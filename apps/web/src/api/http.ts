@@ -50,11 +50,13 @@ async function readError(response: Response): Promise<ApiError> {
   return new ApiError(fallback, response.status, 'unknown');
 }
 
-export async function get<T>(url: string, schema: ZodType<T>): Promise<T> {
+export async function get<T>(url: string, schema: ZodType<T>, options: RequestOptions = {}): Promise<T> {
   const controller = new AbortController();
   const timeout = window.setTimeout(() => controller.abort(), 8000);
   try {
-    return await parseResponse(await fetch(url, {signal: controller.signal}), schema);
+    // 少数读接口(/api/fs/browse 会列出服务器绝对目录)在后端被列为需令牌读取,
+    // 这里按需带上与写请求同一枚令牌;不带就是 401,错误照实抛给界面。
+    return await parseResponse(await fetch(url, {signal: controller.signal, headers: options.headers}), schema);
   } finally {
     window.clearTimeout(timeout);
   }
@@ -67,6 +69,11 @@ const WRITE_TOKEN: string = typeof __MPACK_WRITE_TOKEN__ === 'string' ? __MPACK_
 
 function writeHeaders(): Record<string, string> {
   return {'content-type': 'application/json', 'X-MPack-Token': WRITE_TOKEN};
+}
+
+/** 需令牌的读请求只需要令牌本身,不需要 content-type。 */
+export function tokenHeaders(): Record<string, string> {
+  return {'X-MPack-Token': WRITE_TOKEN};
 }
 
 export type RequestOptions = {headers?: Record<string, string>};

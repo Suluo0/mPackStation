@@ -71,6 +71,10 @@ export const listArtifacts = (packId: string, versionId?: string) =>
 export const listReleases = (packId: string, versionId?: string) =>
   get(`/api/packs/${encodeURIComponent(packId)}/releases${versionId ? `?packVersionId=${encodeURIComponent(versionId)}` : ''}`, page(releaseSchema)).then(v => v.items);
 
+/** 注册一个包版本（草稿或正式）。构建/发布都以 packVersionId 为准，界面必须给入口。 */
+export const createVersion = (packId: string, body: {version: string; channel?: string; changelog?: string}) =>
+  post(`/api/packs/${encodeURIComponent(packId)}/versions`, body, versionSchema);
+
 export const buildPack = (packId: string, body: unknown) =>
   post(`/api/packs/${encodeURIComponent(packId)}/build`, body, z.object({artifact: artifactSchema, sourceFingerprint: z.string()}));
 export const publishPack = (packId: string, provider: string, body: unknown) =>

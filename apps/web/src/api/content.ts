@@ -59,8 +59,12 @@ const listEnvelope = <T extends z.ZodTypeAny>(item: T) =>
 
 export const listContent = (packId: string, kind?: string) =>
   get(`/api/packs/${encodeURIComponent(packId)}/content${kind ? `?kind=${encodeURIComponent(kind)}` : ''}`, listEnvelope(contentDocumentSchema)).then(v => v.items);
+export const createContent = (packId: string, body: {kind: string; slug: string; title: string}) =>
+  post(`/api/packs/${encodeURIComponent(packId)}/content`, body, contentDocumentSchema);
 export const getContent = (packId: string, documentId: string) =>
-  get(`/api/packs/${encodeURIComponent(packId)}/content/${encodeURIComponent(documentId)}`, z.object({document: contentDocumentSchema, revision: revisionSchema}));
+  get(`/api/packs/${encodeURIComponent(packId)}/content/${encodeURIComponent(documentId)}`, z.object({document: contentDocumentSchema, revision: revisionSchema.nullable()}));
+export const contentHistory = (packId: string, documentId: string) =>
+  get(`/api/packs/${encodeURIComponent(packId)}/content/${encodeURIComponent(documentId)}/history`, listEnvelope(revisionSchema)).then(v => v.items);
 export const saveContentDraft = (packId: string, documentId: string, ifMatch: number, payload: unknown) =>
   put(`/api/packs/${encodeURIComponent(packId)}/content/${encodeURIComponent(documentId)}/draft`, {payload}, revisionSchema, {headers: {'If-Match': `"${ifMatch}"`}});
 export const validateContent = (packId: string, documentId: string, revisionId?: string) =>
