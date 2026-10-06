@@ -135,7 +135,7 @@ go test ./...  → 见下
 | B2 | 运行实时输出 + 日志分级 | 内核 `protocol.rs` 增 `log`/`exit` 事件、`install.rs` 返回 `LaunchOutcome`（Attached 流式 / Detached）、`main.rs::stream_game_output`；Go 端 log4j2 正则解析等级落会话 + SSE 推送；修 `statusWriter` 缺 `http.Flusher` 导致 SSE 不推送 | ✅ | 真机会话 1021 行分级日志：**INFO 667 / WARN 123 / ERROR 1 / RAW 230**；SSE 通道实测通 |
 | B5 | 底部运行栏 | `dock/RunBar.tsx` 新增，`BottomDock.tsx` 增 `run` 页签，`url.ts` 增 `dtab:'run'` | ✅ | 启动游戏后 `RunPanel` 自动 `patch({dtab:'run'})` 跳转 |
 | B4 | 实例目录绑定（改绑定式） | 迁移 `0032_packs_instance_dir.sql` 增 `packs.instance_dir`；install/launch 成功后 `BindPackInstanceDir` 自动绑定；解析顺序：包绑定目录 → 安装记录 → 项目目录 → 兜底 | ✅ | 第一批 H1/H7 的推导式升级为持久化绑定，方案口径达成 |
-| B6 | 全局解析入口 | `POST /api/packs/{packId}/content/parse-all`；**`tasks` 表 kind 有 CHECK 约束不可加新枚举**，改复用 `KindParseModContent` + payload `batch:true` 分派（`mod_content_task.go`） | ✅ | 端点编译通过、任务可入队分派（真机全量跑通待最终冒烟） |
+| B6 | 全局解析入口 | `POST /api/packs/{packId}/content/parse-all`；**`tasks` 表 kind 有 CHECK 约束不可加新枚举**，改复用 `KindParseModContent` + payload `batch:true` 分派（`mod_content_task.go`） | 🟡 | **链路真机通过**：202 入队 → 任务 `t-1791…` success 落状态；但**数据面真机未通**（见下「B6 数据面缺口」） |
 | C1 | 增量解析过滤 | batch 分支按 sha1/已有内容过滤，已解析模组跳过（`Force` 可强制重跑） | ✅ | 单模组幂等（第一批已有）+ 任务层入队过滤，两级齐备 |
 | C5 | 顶栏菜单调整 | `TopBar.tsx` 删「自建内容」，换「包模组解析」 | ✅ | ACTIONS 表更新 |
 | C6 | 多模组同时展开 | `SourcesPanel.tsx` `expanded: string \| null` 改 `Set<string>` | ✅ | 多模组可同时展开，互不踢 |
@@ -153,6 +153,17 @@ go test ./...  → 见下
 | SSE 建立后前端收不到推送 | `httpapi.go::statusWriter` 补实现 `http.Flusher` |
 | NavTree「版本管理」引用 `icon:'git'`，但 `ui/Icon.tsx` 图标表无此名（上一轮因限流未查完） | 本轮补：`lucide-react` 的 `GitBranch` 注册为 `git` |
 
+## B6 数据面缺口（2026-10-07 02:00 真机实测发现）
+
+对真实包 `pack-44a01868…`（Project Kindling bak）跑 `parse-all`：任务 success，但
+`total=190 parsed=2 skipped=0 failed=188`，188 个全部 `archive_fetch_failed: failed to fetch content archive`。
+
+根因（`mod_content_task.go::fetchModJarBytes`）：
+1. 第 1 条路 provider 直下失败（188 个含 modrinth 身份的也失败，需查平台侧原因）；
+2. 第 2 条路 `ModFileLocations` 里存的是**实例内相对路径**，代码明确跳过非直链 location（注释："实例内相对路径 —— 本轮还解析不了根目录"）——而 jar 实际就在 B4 绑定的实例目录 `Documents\mPackStation Projects\Project Kindling bak\mods\` 里。
+
+**修法方向**：给 `fetchModJarBytes` 加第 3 条路——按 `packs.instance_dir`（B4 绑定）拼 `<instance_dir>/mods/<file_name>` 直接读本地 jar，sha1 校验后进解析。C1 的增量过滤本身工作正常（幂等按 sha1，重跑跳过已成功项）。
+
 ## 编译与构建验证（2026-10-07 01:46）
 
 - `apps/server`：`go build ./...` → **exit 0**
@@ -162,13 +173,13 @@ go test ./...  → 见下
 
 | 状态 | 项 | 数量 |
 |---|---|---|
-| ✅ 完成 | A1、A2、A3、B1、B2、B3、B4（绑定式）、B5、B6、B7、C1、C2、C3、C4、C5、C6、D1、D2、G-015 | **19** |
-| 🟡 半完成 | Z0（清理完成，**回归重导未跑**） | **1** |
+| ✅ 完成 | A1、A2、A3、B1、B2、B3、B4（绑定式）、B5、B7、C1、C2、C3、C4、C5、C6、D1、D2、G-015 | **18** |
+| 🟡 半完成 | B6（链路通、数据面缺实例 jar 读取）、Z0（清理完成，**回归重导未跑**） | **2** |
 | ⬜ 未动 | 无 | 0 |
 
 ## 遗留事项（下一批收口）
 
-1. **Z0 回归**：清空 → 重导 → 按记录文档跑一轮（唯一未闭环的方案项）。
-2. **B6 真机终极验证**：对真实包跑一次 `parse-all` 全量任务并核对产物（编译/分派已过，差最后一步实跑）。
-3. **18872 最终冒烟**：用最新二进制重启 18872 实例做一轮端到端确认。
+1. **B6 数据面**：`fetchModJarBytes` 加第 3 条路（按 `instance_dir` 读本地 jar），修完对真实包重跑 parse-all 验证 parsed 占比。
+2. **Z0 回归**：清空 → 重导 → 按记录文档跑一轮。
+3. **18872 已收口**：守护服务以当前源码重启（vcs/parse-all 新路由实测在线），18872 冒烟完成。
 4. **改动全部未提交**：apps/server 19 改 + 22 新增、apps/web3 12 改 + 3 新增、launcherCore 9 改、验收文档 1 新增——归档提交见同日 commit。
