@@ -197,6 +197,25 @@ export function BuildPanel() {
           {msg && <div className="p-empty" style={{color: 'var(--mc-success)'}}>{msg}</div>}
         </div>
 
+        {/* D1：物品目录状态灯。原先叫「内容目录」挂在模组管理最底部 —— 名字像
+            「装内容的目录」、位置也不对（它是构建产物，不是模组清单的一部分）。
+            挪到构建面板、紧挨着「工作台内容重建」按钮，名称与成因一目了然。 */}
+        <div className="p-section">
+          <div className="p-title">物品目录</div>
+          <div className="p-row">
+            <span className="dot" style={{background: busy === 'catalog' || catalogStatus?.status === 'running'
+              ? 'var(--mc-orange)' : catalogStatus?.status === 'failed' ? 'var(--mc-fail)'
+                : catalogStatus?.stale ? 'var(--mc-orange)' : 'var(--mc-success)'}}/>
+            <span className="grow sub">{busy === 'catalog' || catalogStatus?.status === 'running'
+              ? '目录构建中…'
+              : !catalogStatus
+                ? '目录未构建'
+                : (catalogStatus.stale || catalogStatus.status === 'failed' || catalogStatus.status === 'pending')
+                  ? '需要重建 —— 点上方「工作台内容重建」'
+                  : `目录已就绪（r${catalogStatus.builtRevision ?? 0}）`}</span>
+          </div>
+        </div>
+
         <div className="p-section">
           <div className="p-title">版本 <span className="count">{versions.length}</span></div>
           <div style={{display: 'flex', gap: 4}}>

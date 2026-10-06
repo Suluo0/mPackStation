@@ -480,6 +480,9 @@ func (a *p7CountingAdapter) Project(context.Context, string) (provider.Project, 
 func (a *p7CountingAdapter) Versions(context.Context, string) ([]provider.Version, error) {
 	return nil, provider.ErrNotFound
 }
+func (a *p7CountingAdapter) VersionByFileHash(context.Context, string) (provider.Version, error) {
+	return provider.Version{}, provider.ErrNotFound
+}
 func (a *p7CountingAdapter) Metadata(context.Context, string, string) (provider.Metadata, error) {
 	return provider.Metadata{}, provider.ErrNotFound
 }

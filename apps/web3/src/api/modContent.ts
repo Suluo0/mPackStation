@@ -80,3 +80,14 @@ export const modContentIconsSchema = z.object({
 /** Resolve fresh icons against the exact vanilla resource version; caches assets locally. */
 export const resolveModContentIcons = (packId: string, modId: string) =>
   post(`${base(packId, modId)}/icons/resolve`, {}, modContentIconsSchema);
+
+/* ---- B6 全局解析入口 ---- */
+
+/**
+ * 解析整个包（一次任务，后端按 sha1 增量跳过已解析的模组 = C1）。
+ * force=true 时全量重跑（分类器修好之后用）。
+ */
+export function parseAllPackContent(packId: string, force = false): Promise<{taskId: string; status: string}> {
+  return post(`/api/packs/${encodeURIComponent(packId)}/content/parse-all${force ? '?force=1' : ''}`,
+    {}, parseResultSchema);
+}

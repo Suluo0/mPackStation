@@ -14,11 +14,13 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"runtime/debug"
 	"slices"
 	"strconv"
 	"strings"
 	"time"
 
+	"mpackstation/internal/logging"
 	"mpackstation/internal/provider"
 	"mpackstation/internal/service"
 	"mpackstation/internal/task"
@@ -108,6 +110,8 @@ func newRouter(app *service.API, taskAPI *service.TaskAPI, p7 *service.P7Service
 	registerModRoutes(mux, app)
 	registerContentRoutes(mux, app)
 	registerModContentRoutes(mux, app)
+	registerRunSessionRoutes(mux, app)
+	registerVCSRoutes(mux, app)
 	registerCatalogRoutes(mux, app)
 	registerPublishRoutes(mux, app, taskAPI, p7, version)
 	registerImportRoutes(mux, importer)
@@ -185,13 +189,62 @@ func parseIfMatch(r *http.Request) (int, bool) {
 	return value, err == nil && value >= 0
 }
 
+// writeError 在错误翻译之外补一层「失败必留痕」：以前这里只把错误翻成响应信封，
+// 一条日志都不写，于是 500 在日志里查无实据（A3 就是这么卡住的）。
+// 现在用 recorder 捕获最终状态码，再按等级记一条带 code / err 的完整上下文。
+func writeError(w http.ResponseWriter, r *http.Request, err error) {
+	rw := &statusWriter{ResponseWriter: w}
+	writeHTTPError(rw, r, err)
+	if rw.status >= 400 {
+		logFailure(r, rw.status, err)
+	}
+}
+
+// logFailure 把一次失败的请求写进日志，带完整上下文。
+// 500 记 error（附堆栈无关的原始 err 文本），4xx 记 warn。
+func logFailure(r *http.Request, status int, err error) {
+	if err == nil {
+		return
+	}
+	attrs := []any{
+		"method", r.Method, "path", r.URL.Path, "status", status,
+		"request_id", RequestID(r.Context()), "err", err.Error(),
+	}
+	var de *service.DomainError
+	if errors.As(err, &de) {
+		attrs = append(attrs, "code", de.Code)
+		if len(de.Details) > 0 {
+			attrs = append(attrs, "details", fmt.Sprint(de.Details))
+		}
+		if de.Wrapped != nil {
+			attrs = append(attrs, "cause", de.Wrapped.Error())
+		}
+	}
+	if status >= 500 {
+		slog.Error("request failed", attrs...)
+	} else {
+		slog.Warn("request rejected", attrs...)
+	}
+	// 打标记：accessLogMiddleware 见到这个标记就不再重复记一条同样 status 的
+	// 失败行。一次失败两行日志，排查时只会让人分不清哪条带原因。
+	if flag, ok := r.Context().Value(failureLoggedKey).(*bool); ok && flag != nil {
+		*flag = true
+	}
+}
+
+// failureLoggedKey 承载「本次请求已经由 logFailure 落过一行」的标记。
+// 值是 *bool，由 requestIDMiddleware 预先放进 context。
+type ctxKeyFailureLogged struct{}
+
+var failureLoggedKey = ctxKeyFailureLogged{}
+
 // writeError is the single error translator at the HTTP boundary (B3 merges
 // the four previous per-family translators). Whatever the interior layers
 // return, the response envelope is always the contract shape. Order: typed
 // DomainError > ValidationError > domain sentinels > generic fallbacks.
 // Contract: same idempotency key with different input is 422
 // idempotency_conflict on every endpoint (contract.md).
-func writeError(w http.ResponseWriter, r *http.Request, err error) {
+func writeHTTPError(w http.ResponseWriter, r *http.Request, err error) {
 	var de *service.DomainError
 	if errors.As(err, &de) {
 		apiError(w, r, de.Status, de.Code, de.Message, de.Details)
@@ -316,6 +369,11 @@ func requestIDMiddleware(next http.Handler) http.Handler {
 			id = fmt.Sprintf("req-%d", time.Now().UnixNano())
 		}
 		ctx := context.WithValue(r.Context(), requestIDKey, id)
+		// 同时塞进 logging 的 context：service / task / launcher 各层打日志时
+		// 自动带上同一个 request_id，排查时一条命令能把整条链串起来（B1）。
+		ctx = logging.WithRequestID(ctx, id)
+		// 失败去重标记：写失败日志时置位，accessLog 见到就不再重复记一行。
+		ctx = context.WithValue(ctx, failureLoggedKey, new(bool))
 		w.Header().Set("X-Request-ID", id)
 		next.ServeHTTP(w, r.WithContext(ctx))
 	})
@@ -331,12 +389,42 @@ func validRequestID(v string) bool {
 	}
 	return true
 }
+// accessLogMiddleware 记录每个请求的出入。
+//
+// 等级按结果分（B1）：5xx → error、4xx → warn、其余 → info。以前一律 INFO，
+// 于是「哪个请求失败了」在日志里翻不出来 —— 只能按 status 字段肉眼过一遍。
+// 查询参数一并记下（本地单用户工具，没有敏感凭据走 query），
+// 但请求体不记：它可能很大，且真正的 payload 错误会由 service 层的
+// 「失败分支」日志带上下文单独记录。
 func accessLogMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		start := time.Now()
 		sw := &statusWriter{ResponseWriter: w}
 		next.ServeHTTP(sw, r)
-		slog.Default().Info("http request", "method", r.Method, "path", r.URL.Path, "status", sw.code(), "duration_ms", time.Since(start).Milliseconds(), "request_id", RequestID(r.Context()))
+		status := sw.code()
+		attrs := []any{
+			"method", r.Method, "path", r.URL.Path,
+			"status", status, "duration_ms", time.Since(start).Milliseconds(),
+			"request_id", RequestID(r.Context()),
+		}
+		if q := r.URL.RawQuery; q != "" {
+			attrs = append(attrs, "query", q)
+		}
+		alreadyLogged := false
+		if flag, ok := r.Context().Value(failureLoggedKey).(*bool); ok && flag != nil {
+			alreadyLogged = *flag
+		}
+		switch {
+		case status >= 500 && !alreadyLogged:
+			// 已经由 logFailure 记过带原因的一行了，这里不重复。
+			slog.Error("http request failed", attrs...)
+		case status >= 500:
+			slog.Debug("http request failed", attrs...)
+		case status >= 400:
+			slog.Warn("http request rejected", attrs...)
+		default:
+			slog.Info("http request", attrs...)
+		}
 	})
 }
 
@@ -364,10 +452,26 @@ func (s *statusWriter) code() int {
 	}
 	return s.status
 }
+
+// Flush 转发底层 http.Flusher。少了这一层，被 accessLogMiddleware 包过的
+// ResponseWriter 就不再实现 Flusher，SSE 端点（运行栏 /api/run-sessions/{id}/stream）
+// 会直接判定「不支持流式」而 500 —— 中间件不该悄悄吃掉流能力（B2）。
+func (s *statusWriter) Flush() {
+	if f, ok := s.ResponseWriter.(http.Flusher); ok {
+		f.Flush()
+	}
+}
 func recoverMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		defer func() {
-			if recover() != nil {
+			if rec := recover(); rec != nil {
+				// panic 是 500 里最难查的一类：以前这里把栈丢掉了，
+				// 日志里只剩「internal server error」四个字。
+				slog.Error("handler panic",
+					"method", r.Method, "path", r.URL.Path,
+					"request_id", RequestID(r.Context()),
+					"panic", fmt.Sprint(rec),
+					"stack", string(debug.Stack()))
 				apiError(w, r, http.StatusInternalServerError, "internal_error", "internal server error")
 			}
 		}()

@@ -6,7 +6,7 @@
    实心与描边混排、线宽写死在 path 里，和这里 16px 的线性风格不同路。 */
 import {
   ArrowDownNarrowWide, ArrowUpNarrowWide, BookOpen, ChevronDown, ChevronLeft,
-  ChevronRight, ChevronUp, Copy, Folder, FolderOpen, FolderPlus, Funnel, Hammer,
+  ChevronRight,   ChevronUp, Copy, Folder, FolderOpen, FolderPlus, Funnel, GitBranch, Hammer,
   Handbag, Layers, LoaderPinwheel, Pause, Play, Plus, RotateCw, Search, Settings,
   Square, Target, Trash2, TriangleAlert, Wrench, type LucideIcon,
 } from 'lucide-react';
@@ -54,6 +54,8 @@ const ICONS: Record<string, LucideIcon> = {
   caretDown: ChevronDown,
   caretLeft: ChevronLeft,
   caretUp: ChevronUp,
+  /* 版本管理（B7）：lucide git-branch，与「版本跟踪」语义一致 */
+  git: GitBranch,
 };
 
 /* 历史遗留的 16 栅格手绘图标（**原样取自 git 历史，不是新画的**：

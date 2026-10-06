@@ -6,7 +6,9 @@ import {get, post} from './http';
    进度与日志从任务域（fetchTasks / 任务日志端点）轮询获取。 */
 
 export type LauncherInstallInput = {
-  version: string;
+  // 已装过的目录走重装/修复：给 versionId。
+  // 首次安装：给 artifactId（该包构建出的 mrpack），版本信息由包内 manifest 决定。
+  version?: string;
   loader?: string;
   // 加载器版本（如 0.16.14）；留空由启动器取 latest。
   loaderVersion?: string;
@@ -14,6 +16,7 @@ export type LauncherInstallInput = {
   javaPath?: string;
   minecraftDir: string;
   packId?: string;
+  artifactId?: string;
 };
 
 export type LauncherLaunchInput = {
@@ -44,13 +47,14 @@ const installsSchema = z.object({installs: z.array(launcherInstallSchema)});
 
 export function installLauncher(input: LauncherInstallInput): Promise<{taskId: string}> {
   return post('/api/launcher/install', {
-    version: input.version,
+    version: input.version ?? '',
     loader: input.loader ?? '',
     loader_version: input.loaderVersion ?? '',
     mirror: input.mirror ?? '',
     java_path: input.javaPath ?? '',
     minecraft_dir: input.minecraftDir,
     pack_id: input.packId ?? '',
+    artifact_id: input.artifactId ?? '',
   }, taskRefSchema);
 }
 
@@ -61,6 +65,53 @@ export function listLauncherInstalls(packId?: string, minecraftDir?: string): Pr
   if (minecraftDir) params.set('minecraftDir', minecraftDir);
   const qs = params.toString();
   return get(`/api/launcher/installs${qs ? `?${qs}` : ''}`, installsSchema).then(r => r.installs);
+}
+
+/* 运行目标：选了包就有目录（用户 2026-10-06 口径，玩家不该手填路径）。
+   minecraftDir 已按「该包最近一次安装且目录仍存在 > <data>/instances/<包名>」解析好；
+   install 是该目录的安装记录（可能没有）；artifactId 是可用的 mrpack 产物（可能没有）；
+   mc/loader 是包自身的版本信息 —— 产物和安装记录都没有时按它直接装。
+   launcherReady 表示服务端能否找到 mpack-launcher 内核，false 时安装/启动必失败。 */
+export const runTargetSchema = z.object({
+  minecraftDir: z.string(),
+  source: z.enum(['install', 'project', 'default']),
+  install: launcherInstallSchema.nullish(),
+  artifactId: z.string().optional(),
+  mcVersion: z.string().optional(),
+  loader: z.string().optional(),
+  loaderVersion: z.string().optional(),
+  launcherReady: z.boolean().optional(),
+  launcherPath: z.string().optional(),
+  // 实例 versions/ 里实际存在的版本目录名（项目实例没有库记录，但有它）。
+  installedVersionId: z.string().optional(),
+});
+export type PackRunTarget = z.infer<typeof runTargetSchema>;
+
+export function fetchRunTarget(packId: string): Promise<PackRunTarget> {
+  return get(`/api/packs/${encodeURIComponent(packId)}/run-target`, runTargetSchema);
+}
+
+/* 内存推荐：按物理内存 + mods/ 里的模组数算出的堆区间，以及要注入的 JVM 调优参数。
+   min/max 是留给用户微调的余地，ceiling 是硬件硬上限（物理内存六成与「减 4 GB」取小）。
+   启动时如果没带 xmx_mb，后端会用同一套算法兜底，所以前端与服务端口径一致。 */
+export const memoryPlanSchema = z.object({
+  total_mb: z.number(),
+  available_mb: z.number(),
+  mod_count: z.number(),
+  need_mb: z.number(),
+  ceiling_mb: z.number(),
+  min_mb: z.number(),
+  recommended_mb: z.number(),
+  max_mb: z.number(),
+  xms_mb: z.number(),
+  jvm_args: z.array(z.string()),
+  notes: z.array(z.string()),
+});
+export type MemoryPlan = z.infer<typeof memoryPlanSchema>;
+
+export function fetchMemoryPlan(minecraftDir: string): Promise<MemoryPlan> {
+  const params = new URLSearchParams({minecraftDir});
+  return get(`/api/launcher/memory?${params.toString()}`, memoryPlanSchema);
 }
 
 export function launchLauncher(input: LauncherLaunchInput): Promise<{taskId: string}> {
@@ -92,4 +143,72 @@ export async function fetchTaskLog(taskId: string): Promise<TaskLogEvent[]> {
   return text.split('\n')
     .filter(Boolean)
     .map(line => JSON.parse(line) as TaskLogEvent);
+}
+
+/* ---- 运行会话（B3）/ 实时输出（B2）---- */
+
+export const runSessionLineSchema = z.object({
+  seq: z.number(),
+  at: z.number(),
+  stream: z.string(),
+  level: z.string(),
+  text: z.string(),
+});
+export type RunSessionLine = z.infer<typeof runSessionLineSchema>;
+
+export const runSessionSchema = z.object({
+  id: z.string(),
+  packId: z.string(),
+  minecraftDir: z.string(),
+  versionId: z.string(),
+  pid: z.number(),
+  status: z.string(),
+  startedAt: z.number(),
+  endedAt: z.number().nullish(),
+  exitCode: z.number().nullish(),
+  error: z.string().optional(),
+  lineCount: z.number().optional(),
+});
+export type RunSession = z.infer<typeof runSessionSchema>;
+
+export const runSessionListSchema = z.object({sessions: z.array(runSessionSchema)});
+
+export function fetchRunSessions(packId?: string, limit = 10): Promise<RunSession[]> {
+  const params = new URLSearchParams();
+  if (packId) params.set('packId', packId);
+  params.set('limit', String(limit));
+  return get(`/api/run-sessions?${params.toString()}`, runSessionListSchema).then(r => r.sessions);
+}
+
+export const runSessionLogSchema = z.object({lines: z.array(runSessionLineSchema)});
+
+/** 回放会话输出；since = 最后拿到的 seq，用于增量轮询。 */
+export function fetchRunSessionLog(id: string, since = 0, limit = 2000): Promise<RunSessionLine[]> {
+  const params = new URLSearchParams({since: String(since), limit: String(limit)});
+  return get(`/api/run-sessions/${encodeURIComponent(id)}/log?${params.toString()}`,
+    runSessionLogSchema).then(r => r.lines);
+}
+
+/**
+ * 会话实时流（SSE，B2）：全仓第一个流式通道。
+ * 返回关闭函数；onEnd 在会话结束（游戏退出）时触发。
+ */
+export function subscribeRunSession(
+  id: string,
+  onLine: (line: RunSessionLine) => void,
+  onEnd?: (session: RunSession) => void,
+): () => void {
+  const es = new EventSource(`/api/run-sessions/${encodeURIComponent(id)}/stream`);
+  es.addEventListener('line', e => {
+    try {
+      onLine(JSON.parse((e as MessageEvent<string>).data) as RunSessionLine);
+    } catch { /* 坏行直接跳过，不让一行脏数据打断整条流 */ }
+  });
+  es.addEventListener('end', e => {
+    try {
+      onEnd?.(JSON.parse((e as MessageEvent<string>).data) as RunSession);
+    } catch { /* 同上 */ }
+    es.close();
+  });
+  return () => es.close();
 }

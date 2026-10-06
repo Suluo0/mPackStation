@@ -7,6 +7,7 @@ import (
 	"database/sql"
 	"flag"
 	"log"
+	"log/slog"
 	"net/http"
 	"os"
 	"os/signal"
@@ -17,6 +18,7 @@ import (
 	"mpackstation/internal/config"
 	"mpackstation/internal/httpapi"
 	"mpackstation/internal/instlock"
+	"mpackstation/internal/logging"
 	"mpackstation/internal/provider"
 	"mpackstation/internal/service"
 	"mpackstation/internal/store"
@@ -110,6 +112,25 @@ func main() {
 		log.Fatalf("create data dir: %v", err)
 	}
 
+	// 日志底座（B1）：分级 + 按天落文件 + stdout + 环形缓冲供 /api/logs/tail。
+	// 放在数据目录建好之后、其余装配之前，这样从 provider 探测到任务执行
+	// 的每一条都进得了文件。写不开日志目录不致命 —— 退回只进内存与 stdout。
+	logger, logErr := logging.New(logging.Options{
+		Dir:      filepath.Join(cfg.DataDir, "logs"),
+		Level:    logging.ParseLevel(cfg.LogLevel),
+		MaxBytes: cfg.LogMaxBytes,
+		Install:  true,
+	})
+	if logErr != nil {
+		log.Printf("file logging disabled: %v", logErr)
+		logger = logging.Nop()
+		slog.SetDefault(slog.New(logger))
+	}
+	defer func() { _ = logger.Close() }()
+	slog.Info("server starting",
+		"version", version, "data_dir", cfg.DataDir,
+		"log_level", logger.Level().String(), "listen", cfg.ListenAddr)
+
 	// 单实例锁：避免两个进程同时写同一个 SQLite 数据库。
 	lock, err := instlock.Acquire(cfg.DataDir)
 	if err != nil {
@@ -168,7 +189,12 @@ func main() {
 	server := &http.Server{
 		Addr: cfg.ListenAddr, Handler: httpapi.NewRouterWithProviders(db, version, registry, queue),
 		ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 30 * time.Second,
-		WriteTimeout: 60 * time.Second, IdleTimeout: 120 * time.Second,
+		// 写超时必须盖得住「一次请求里同步下载一个 jar」这类慢操作。
+		// 原来是 60s：添加模组要在请求内把文件整个拉下来再算哈希，
+		// 慢网下 2MB 就要 60s+，连接被服务端掐断 —— 前端只看到 502
+		// provider unavailable，日志里也只剩一句超时，完全看不出是慢还是坏。
+		// 本工具只监听回环、单用户，长写超时没有慢连接攻击面。
+		WriteTimeout: cfg.HTTPWriteTimeout, IdleTimeout: 120 * time.Second,
 	}
 	go func() {
 		<-ctx.Done()

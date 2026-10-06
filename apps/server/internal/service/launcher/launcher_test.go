@@ -119,7 +119,9 @@ func TestRun_NonZeroExitWithoutResult(t *testing.T) {
 		[]string{"panic: java not found"}, 2)
 	r := &launcher.Runner{BinPath: bin, Available: true}
 
-	_, err := r.Launch(context.Background(), "1.20.1", t.TempDir(), "Player", "", 0, nil)
+	_, err := r.Launch(context.Background(), launcher.LaunchSpec{
+		Version: "1.20.1", MinecraftDir: t.TempDir(), Username: "Player",
+	}, nil)
 	if err == nil {
 		t.Fatal("want error when the binary exits non-zero without a result")
 	}
@@ -180,7 +182,15 @@ func TestLaunch_ForwardsArgs(t *testing.T) {
 	r := &launcher.Runner{BinPath: bin, Available: true}
 
 	dir := t.TempDir()
-	data, err := r.Launch(context.Background(), "1.20.1", dir, "Player", "/usr/bin/java", 4096, nil)
+	data, err := r.Launch(context.Background(), launcher.LaunchSpec{
+		Version:      "1.20.1",
+		MinecraftDir: dir,
+		Username:     "Player",
+		JavaPath:     "/usr/bin/java",
+		XmxMB:        4096,
+		XmsMB:        1024,
+		JVMArgs:      []string{"-XX:+UseG1GC", "-XX:MaxGCPauseMillis=200"},
+	}, nil)
 	if err != nil {
 		t.Fatalf("Launch: %v", err)
 	}
@@ -190,10 +200,40 @@ func TestLaunch_ForwardsArgs(t *testing.T) {
 	if err := json.Unmarshal(data, &out); err != nil {
 		t.Fatalf("result data %s: %v", data, err)
 	}
+	// --xms / --jvm-args 是内核 cli.rs 早就声明、main.rs 却长期丢弃的两个旗标（G-014）；
+	// 另外 --jvm-args 必须用等号形式 —— 值是 `-XX:` 开头的，分离形式要靠 clap 的
+	// allow_hyphen_values 才能活下来。这里把形式和内容一起锁住。
 	for _, want := range []string{"launch", "--version", "1.20.1", "--dir", dir,
-		"--username", "Player", "--java", "/usr/bin/java", "--xmx", "4096"} {
+		"--username", "Player", "--java", "/usr/bin/java", "--xmx", "4096",
+		"--xms", "1024", "--jvm-args=-XX:+UseG1GC -XX:MaxGCPauseMillis=200"} {
 		if !strings.Contains(out.Args, want) {
 			t.Fatalf("argv = %q, missing %q", out.Args, want)
+		}
+	}
+}
+
+// TestLaunch_OptionalArgsOmitted: 缺省的内存/JVM 参数不能变成空旗标 ——
+// 空的 --xmx "" 会让 clap 解析失败，整次启动挂在参数校验上。
+func TestLaunch_OptionalArgsOmitted(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("fake launcher uses /bin/sh")
+	}
+	joined := `printf '{"type":"result","success":true,"data":{"args":"%s"}}\n' "$*"`
+	bin := filepath.Join(t.TempDir(), "mpack-launcher")
+	if err := os.WriteFile(bin, []byte("#!/bin/sh\n"+joined+"\n"), 0o755); err != nil {
+		t.Fatalf("write fake launcher: %v", err)
+	}
+	r := &launcher.Runner{BinPath: bin, Available: true}
+
+	data, err := r.Launch(context.Background(), launcher.LaunchSpec{
+		Version: "1.20.1", MinecraftDir: "/tmp/mc", Username: "Player",
+	}, nil)
+	if err != nil {
+		t.Fatalf("Launch: %v", err)
+	}
+	for _, unwanted := range []string{"--xmx", "--xms", "--jvm-args"} {
+		if strings.Contains(string(data), unwanted) {
+			t.Fatalf("argv = %s, want no %s when unset", data, unwanted)
 		}
 	}
 }

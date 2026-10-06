@@ -36,6 +36,19 @@ func registerModContentRoutes(mux *http.ServeMux, app *service.API) {
 		WriteJSON(w, http.StatusAccepted, map[string]any{"taskId": t.ID, "status": t.Status})
 	})
 
+	// B6 全局解析入口：一次任务解析整个包（handler 内部按 sha1 增量跳过，C1）。
+	// ?force=true 忽略「已解析」判定，全量重跑（分类器修好之后用）。
+	mux.HandleFunc("POST /api/packs/{packId}/content/parse-all", func(w http.ResponseWriter, r *http.Request) {
+		force := r.URL.Query().Get("force") == "true" || r.URL.Query().Get("force") == "1"
+		t, err := app.SubmitParsePackContent(r.Context(), r.PathValue("packId"),
+			service.PackParseRequest{Force: force})
+		if err != nil {
+			writeError(w, r, err)
+			return
+		}
+		WriteJSON(w, http.StatusAccepted, map[string]any{"taskId": t.ID, "status": t.Status})
+	})
+
 	// List extracted content for a mod, optionally filtered by kind.
 	mux.HandleFunc("GET /api/packs/{packId}/mods/{modId}/content", func(w http.ResponseWriter, r *http.Request) {
 		kind := r.URL.Query().Get("kind")

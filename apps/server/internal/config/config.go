@@ -26,11 +26,16 @@ type Config struct {
 	HTTPReadTimeout       time.Duration
 	HTTPWriteTimeout      time.Duration
 	StartupToken          string
+	// LogLevel 是工程日志的阈值：error / warn / info / debug。空串按 info。
+	// 日志写 <DataDir>/logs/ 下的按天文件，不落表（用户 2026-10-06 口径）。
+	LogLevel string
+	// LogMaxBytes 是单个日志文件的字节上限，超过即轮转。0 用内置默认。
+	LogMaxBytes int64
 }
 
 // Default returns safe loopback defaults.
 func Default() Config {
-	return Config{ListenAddr: "127.0.0.1:18871", DataDir: "data", FrontendOrigin: "http://127.0.0.1:5273", ReadOnlySideEffectQPS: 4, DownloadConcurrency: 4, TaskRecoverInterval: 30 * time.Second, HTTPReadHeaderTimeout: 5 * time.Second, HTTPReadTimeout: 30 * time.Second, HTTPWriteTimeout: 60 * time.Second}
+	return Config{ListenAddr: "127.0.0.1:18871", DataDir: "data", FrontendOrigin: "http://127.0.0.1:5273", ReadOnlySideEffectQPS: 4, DownloadConcurrency: 4, TaskRecoverInterval: 30 * time.Second, HTTPReadHeaderTimeout: 5 * time.Second, HTTPReadTimeout: 30 * time.Second, HTTPWriteTimeout: 10 * time.Minute, LogLevel: "info"}
 }
 
 // DefaultPath returns the conventional per-user config file location, aligned
@@ -123,8 +128,18 @@ func apply(c *Config, key, value string) {
 		if v, err := strconv.Atoi(value); err == nil {
 			c.DownloadConcurrency = v
 		}
+	case "http_write_timeout":
+		if v, err := time.ParseDuration(value); err == nil && v > 0 {
+			c.HTTPWriteTimeout = v
+		}
 	case "startup_token":
 		c.StartupToken = value
+	case "log_level":
+		c.LogLevel = strings.TrimSpace(value)
+	case "log_max_bytes":
+		if v, err := strconv.ParseInt(value, 10, 64); err == nil && v > 0 {
+			c.LogMaxBytes = v
+		}
 	}
 }
 

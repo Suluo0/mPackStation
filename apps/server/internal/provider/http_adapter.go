@@ -3,8 +3,10 @@ package provider
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
+	"log/slog"
 	"net/http"
 	"net/url"
 	"sort"
@@ -51,11 +53,22 @@ func (h *HTTPAdapter) call(ctx context.Context, method, path string, q url.Value
 			req.Header.Set("Authorization", h.token)
 		}
 	}
+	start := time.Now()
 	resp, e := h.client.Do(req)
 	if e != nil {
-		return ErrUnavailable
+		// 把底层原因带上：只回 ErrUnavailable 会让「代理挂了」「DNS 失败」
+		// 「证书错误」在调用侧看起来一模一样，排障只能靠猜。
+		slog.Warn("provider call failed",
+			"provider", string(h.name), "method", method, "path", path,
+			"duration_ms", time.Since(start).Milliseconds(), "err", e.Error())
+		return fmt.Errorf("%w: %v", ErrUnavailable, e)
 	}
 	defer resp.Body.Close()
+	// 每次外部调用都留痕（B1）：接口名、状态码、耗时。debug 级，
+	// 默认 info 档不刷屏，但排障时把 MPACK_LOG_LEVEL=debug 打开就能看见全貌。
+	slog.Debug("provider call",
+		"provider", string(h.name), "method", method, "path", path,
+		"status", resp.StatusCode, "duration_ms", time.Since(start).Milliseconds())
 	if resp.StatusCode == 404 {
 		return ErrNotFound
 	}
@@ -66,14 +79,16 @@ func (h *HTTPAdapter) call(ctx context.Context, method, path string, q url.Value
 		return ErrRateLimited
 	}
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return ErrUnavailable
+		slog.Warn("provider returned non-2xx",
+			"provider", string(h.name), "path", path, "status", resp.StatusCode)
+		return fmt.Errorf("%w: HTTP %d", ErrUnavailable, resp.StatusCode)
 	}
 	if out == nil {
 		return nil
 	}
 	b, e := io.ReadAll(io.LimitReader(resp.Body, 8<<20))
 	if e != nil {
-		return ErrUnavailable
+		return fmt.Errorf("%w: read body: %v", ErrUnavailable, e)
 	}
 	if e = json.Unmarshal(b, out); e != nil {
 		return fmt.Errorf("decode provider response: %w", e)
@@ -188,7 +203,7 @@ func (h *HTTPAdapter) Search(ctx context.Context, in SearchRequest) (SearchResul
 			Description string          `json:"description"`
 			IconURL     string          `json:"icon_url"`
 			Downloads   int64           `json:"downloads"`
-			Categories  []string        `json:"categories"`
+			Categories  flexStringSlice `json:"categories"`
 		} `json:"hits"`
 		Data []struct {
 			ID      json.RawMessage `json:"id"`
@@ -199,8 +214,12 @@ func (h *HTTPAdapter) Search(ctx context.Context, in SearchRequest) (SearchResul
 				ThumbnailURL string `json:"thumbnailUrl"`
 				URL          string `json:"url"`
 			} `json:"logo"`
-			Downloads     int64 `json:"downloads"`
-			DownloadCount int64 `json:"downloadCount"`
+			Downloads int64 `json:"downloads"`
+			// CurseForge 搜索结果的分类同样装在 categories 里（对象数组）。
+			// 以前这个字段整个没解析 —— CF 命中项的 Loaders 恒为空，于是
+			// 「一键加装」永远判定它装不进当前包，全被扔进降级区。
+			Categories    flexStringSlice `json:"categories"`
+			DownloadCount int64           `json:"downloadCount"`
 		} `json:"data"`
 		Pagination struct {
 			Total         int `json:"total"`
@@ -240,7 +259,7 @@ func (h *HTTPAdapter) Search(ctx context.Context, in SearchRequest) (SearchResul
 		if icon == "" {
 			icon = x.Logo.URL
 		}
-		out.Items = append(out.Items, Project{ID: id, Slug: x.Slug, Name: name, Summary: x.Summary, IconURL: icon, Downloads: downloads})
+		out.Items = append(out.Items, Project{ID: id, Slug: x.Slug, Name: name, Summary: x.Summary, IconURL: icon, Downloads: downloads, Loaders: pickLoaders(x.Categories)})
 	}
 	out.Total = raw.Pagination.Total
 	if out.Total == 0 {
@@ -283,11 +302,11 @@ func (h *HTTPAdapter) Project(ctx context.Context, id string) (Project, error) {
 		// Modrinth 的项目详情里加载器在专用的 `loaders` 字段(不是混装的 categories)，
 		// 这里必须解析出来 —— 模组搜索的「按 slug 直取」走的就是这个接口，
 		// 拿不到加载器就没法判断它到底装不装得进当前包。
-		Loaders    []string `json:"loaders"`
-		Categories []string `json:"categories"`
+		Loaders    []string        `json:"loaders"`
+		Categories flexStringSlice `json:"categories"`
 	}
 	if e := json.Unmarshal(raw, &x); e != nil {
-		return Project{}, fmt.Errorf("decode project: %w", e)
+		return Project{}, fmt.Errorf("decode project (%s, id %s): %w", h.name, id, e)
 	}
 	loaders := normalizeLoaderList(x.Loaders)
 	if len(loaders) == 0 {
@@ -318,8 +337,94 @@ func (h *HTTPAdapter) Project(ctx context.Context, id string) (Project, error) {
 
 // versionWire 是「一个版本」在两家平台上的并集字段视图（Modrinth 的 snake_case
 // 与 CurseForge 的 camelCase 混在一处），解码后在 toVersion 里归一成领域类型。
+/* flexString 接收「可能是字符串也可能是数字」的字段。
+
+CurseForge 与 Modrinth 对同一语义的字段并不一致：CF 的 dependency.relationType
+是数字枚举（1=embedded / 2=optional / 3=required / 4=tool / 5=incompatible /
+6=include），Modrinth 的 dependency_type 是字符串。写死成 string 时，CF 的响应
+会在 json.Unmarshal 阶段直接炸掉 —— 表现是「搜索能出结果、点进去报 500」，
+而错误信息里只有一句 unmarshal 失败，看不出是哪个 provider 的哪个字段。
+这里按「两种都收、都归一成字符串」处理，避免整条响应因一个非关键字段而全废。*/
+type flexString string
+
+func (f *flexString) UnmarshalJSON(b []byte) error {
+	s := strings.TrimSpace(string(b))
+	if s == "null" {
+		*f = ""
+		return nil
+	}
+	if s != "" && s[0] == '"' {
+		var v string
+		if err := json.Unmarshal(b, &v); err != nil {
+			return err
+		}
+		*f = flexString(v)
+		return nil
+	}
+	var n json.Number
+	if err := json.Unmarshal(b, &n); err != nil {
+		// 既不是字符串也不是数字：保留原文，别把整条响应废掉。
+		*f = flexString(s)
+		return nil
+	}
+	*f = flexString(n.String())
+	return nil
+}
+
+func (f flexString) String() string { return string(f) }
+
+// flexStringSlice 接收「元素可能是字符串、也可能是对象」的数组。
+//
+// CurseForge 的项目详情里 categories 是对象数组（{id, name, slug, ...}），
+// Modrinth 的是字符串数组（["forge","neoforge"]）。写死成 []string 时 CF 的
+// 响应会在解码阶段整条炸掉 —— 表现是「版本列表能出、点添加才 500」，
+// 因为添加那条路要额外回查项目详情。这里两种形状都收，取 slug / name 兜底。
+type flexStringSlice []string
+
+func (f *flexStringSlice) UnmarshalJSON(b []byte) error {
+	s := strings.TrimSpace(string(b))
+	if s == "" || s == "null" {
+		*f = nil
+		return nil
+	}
+	var plain []string
+	if err := json.Unmarshal(b, &plain); err == nil {
+		*f = flexStringSlice(plain)
+		return nil
+	}
+	// 对象里的字段同样可能是数字（CF 的 category.id 就是），所以用
+	// flexString 逐个收，别再因为一个 id 是数字把整条丢掉。
+	var objs []struct {
+		Slug flexString `json:"slug"`
+		Name flexString `json:"name"`
+		ID   flexString `json:"id"`
+	}
+	if err := json.Unmarshal(b, &objs); err != nil {
+		// 形状都认不出来：宁可丢掉这个字段，也不要废掉整条响应。
+		*f = nil
+		return nil
+	}
+	out := make([]string, 0, len(objs))
+	for _, o := range objs {
+		switch {
+		case o.Slug.String() != "":
+			out = append(out, o.Slug.String())
+		case o.Name.String() != "":
+			out = append(out, o.Name.String())
+		case o.ID.String() != "":
+			out = append(out, o.ID.String())
+		}
+		// 对象形态下 CF 的分类名（如 "Fabric"）与加载器同名，
+		// pickLoaders 用的是小写求交，slug 与 name 两种取值都能命中。
+	}
+	*f = flexStringSlice(out)
+	return nil
+}
+
 type versionWire struct {
 	ID             json.RawMessage `json:"id"`
+	ProjectID      string          `json:"project_id"`
+	ProjectIDCamel string          `json:"projectId"`
 	Name           string          `json:"name"`
 	DisplayName    string          `json:"displayName"`
 	VersionNumber  string          `json:"version_number"`
@@ -335,13 +440,13 @@ type versionWire struct {
 		Algo  int    `json:"algo"`
 	} `json:"hashes"`
 	Dependencies []struct {
-		ProjectID      string `json:"project_id"`
-		ProjectIDCamel string `json:"projectId"`
-		VersionID      string `json:"version_id"`
-		VersionIDCamel string `json:"versionId"`
-		Kind           string `json:"dependency_type"`
-		Relation       string `json:"relationType"`
-		Constraint     string `json:"version_range"`
+		ProjectID      string     `json:"project_id"`
+		ProjectIDCamel string     `json:"projectId"`
+		VersionID      string     `json:"version_id"`
+		VersionIDCamel string     `json:"versionId"`
+		Kind           string     `json:"dependency_type"`
+		Relation       flexString `json:"relationType"`
+		Constraint     string     `json:"version_range"`
 	} `json:"dependencies"`
 	DatePublished string `json:"date_published"` // Modrinth
 	FileDate      string `json:"fileDate"`       // CurseForge
@@ -378,11 +483,12 @@ func (x versionWire) toVersion(pid string) (Version, error) {
 	if len(files) == 0 && (x.DownloadURL != "" || x.FileName != "") {
 		files = []File{{Name: x.FileName, DownloadURL: x.DownloadURL, Size: x.FileLength, Primary: true}}
 		for _, hash := range x.Hashes {
-			if hash.Algo == 1 {
+			switch hash.Algo {
+			case 1:
 				files[0].SHA1 = hash.Value
-			}
-			if hash.Algo == 2 {
-				files[0].SHA256 = hash.Value
+			case 2:
+				// CurseForge 的 algo 2 是 MD5，不是 SHA-256。
+				files[0].MD5 = hash.Value
 			}
 		}
 	}
@@ -398,7 +504,7 @@ func (x versionWire) toVersion(pid string) (Version, error) {
 		}
 		kind := d.Kind
 		if kind == "" {
-			kind = d.Relation
+			kind = d.Relation.String()
 		}
 		deps = append(deps, Dependency{ProjectID: depPID, VersionID: depVID, Constraint: d.Constraint, Kind: kind, Reason: "provider dependency"})
 	}
@@ -429,13 +535,16 @@ func (h *HTTPAdapter) Versions(ctx context.Context, id string) ([]Version, error
 	}
 	var raw []versionWire
 	if e := json.Unmarshal(payload, &raw); e != nil {
-		return nil, fmt.Errorf("decode versions: %w", e)
+		return nil, fmt.Errorf("decode versions (%s %s, project %s): %w", h.name, path, id, e)
 	}
 	out := make([]Version, 0, len(raw))
 	for _, x := range raw {
 		v, ve := x.toVersion(id)
 		if ve != nil {
-			return nil, ve
+			// 单个版本解析不出来不该废掉整个列表 —— 记下来，跳过它。
+			slog.Warn("skip undecodable provider version",
+				"provider", string(h.name), "project", id, "err", ve)
+			continue
 		}
 		out = append(out, v)
 	}
@@ -492,6 +601,60 @@ func (h *HTTPAdapter) versionFor(ctx context.Context, pid, vid string) (Version,
 	return Version{}, ErrNotFound
 }
 
+// VersionByFileHash 按 SHA-1 反查版本（见 Adapter 接口上的注释：存量修复的命脉）。
+//
+// Modrinth：GET /v2/version_file/{hash}?algorithm=sha1 → 完整 Version（含 files[].url）。
+// CurseForge：指纹接口只认 murmur2，且要 POST 批量；SHA-1 在这里查不了，
+// 直接回 ErrNotFound —— 调用侧据此把该模组标成「无法反查」而不是失败。
+func (h *HTTPAdapter) VersionByFileHash(ctx context.Context, hash string) (Version, error) {
+	hash = strings.ToLower(strings.TrimSpace(hash))
+	if hash == "" {
+		return Version{}, ErrNotFound
+	}
+	if h.name != Modrinth {
+		slog.Debug("hash lookup unsupported on this provider",
+			"provider", string(h.name), "hash", hash)
+		return Version{}, ErrNotFound
+	}
+	var payload json.RawMessage
+	// 查询参数必须走 call() 的 q 参数：它是用 url.URL{RawQuery} 拼的，
+	// 把 "?algorithm=sha1" 塞进 path 会被当成路径的一部分转义成 %3F，
+	// 平台侧看到的是一个不存在的路径 → 404（188 个模组全部查不到就是这么来的）。
+	path := "/v2/version_file/" + url.PathEscape(hash)
+	q := url.Values{"algorithm": {"sha1"}}
+	if e := h.call(ctx, "GET", path, q, &payload); e != nil {
+		if errors.Is(e, ErrNotFound) {
+			return Version{}, ErrNotFound
+		}
+		return Version{}, e
+	}
+	var envelope struct {
+		Data json.RawMessage `json:"data"`
+	}
+	if e := json.Unmarshal(payload, &envelope); e == nil && len(envelope.Data) > 0 && string(envelope.Data) != "null" {
+		payload = envelope.Data
+	}
+	var x versionWire
+	if e := json.Unmarshal(payload, &x); e != nil {
+		return Version{}, fmt.Errorf("decode version_file (%s?%s): %w", path, q.Encode(), e)
+	}
+	// 反查响应里自带 project_id，不需要调用方另外传。
+	pid := x.ProjectID
+	if pid == "" {
+		pid = x.ProjectIDCamel
+	}
+	v, e := x.toVersion(pid)
+	if e != nil {
+		return Version{}, e
+	}
+	if v.ProjectID == "" {
+		return Version{}, ErrNotFound
+	}
+	slog.Debug("hash lookup resolved", "provider", string(h.name),
+		"hash", hash, "project", v.ProjectID, "version", v.ID)
+	return v, nil
+}
+
 func (h *HTTPAdapter) Metadata(ctx context.Context, pid, vid string) (Metadata, error) {
 	p, e := h.Project(ctx, pid)
 	if e != nil {
@@ -509,16 +672,47 @@ func (h *HTTPAdapter) Metadata(ctx context.Context, pid, vid string) (Metadata, 
 	return Metadata{}, ErrNotFound
 }
 
+// fileTransferTransport 给文件传输单独用：长超时 + 放大连接池。
+//
+// 【不要在这里关 HTTP/2】——记录一次真实的踩坑：
+// 曾经为了「让 6 路并发各自建连、不被多路复用挤在一条限速连接上」，在这里写了
+// `ForceAttemptHTTP2 = false` + `TLSNextProto = map[...]{}`。结果是灾难性的：
+// Go 的 ALPN 仍然协商成 `h2`（这个组合并不会把 h2 从 NextProtos 里摘掉），
+// 但空的 TLSNextProto 把 h2 的 handler 拿掉了，于是连接谈成 h2 却没人处理，
+// 请求刚写出去连接就断——所有下载稳定复现 `Get "https://cdn.modrinth.com/...": EOF`，
+// 而且和走不走代理无关（代理、直连一样炸）。当时误判成「代理并发限流」。
+//
+// 现在保持默认协议（HTTP/2 开着）。若将来确实需要强制 HTTP/1.1，Go 1.24+ 的正确
+// 写法是 `tr.Protocols`（SetHTTP1(true)，别碰 h2），并且必须验证 ALPN 真的变成
+// `http/1.1` —— 见 provider 包测试 TestFileTransferTransportCompletesTLSRoundTrip。
+//
+// 连接池放大：并发下载时默认每主机只留 2 条空闲连接，下一批文件要重新握手。
+var fileTransferTransport = func() *http.Transport {
+	t := http.DefaultTransport.(*http.Transport).Clone()
+	t.MaxIdleConns = 64
+	t.MaxIdleConnsPerHost = 16
+	t.IdleConnTimeout = 90 * time.Second
+	return t
+}()
+
+// DownloadClient 返回「并行拉文件」场景该用的客户端：长超时 + 放大的连接池。
+// 导入、解析等需要自己发起文件下载的调用方都应当用它，而不是默认客户端
+// （默认客户端总超时只有 30 秒，单个大模组就会被掐断）。
+func DownloadClient() *http.Client {
+	return &http.Client{Timeout: 10 * time.Minute, Transport: fileTransferTransport}
+}
+
 // downloadClient 返回用于文件传输的客户端：适配器默认客户端只有 30 秒总超时，
 // 而单个模组动辄几十上百 MB（实测 Cobblemon 122.8MB、本机到模组 CDN 约 2.4MB/s，
 // 需要 50 秒+），用元数据那份超时必然被掐断成 provider unavailable。文件传输用
-// 独立的长超时，元数据调用维持原超时不变。
+// 独立的长超时与独立 Transport（见 fileTransferTransport），元数据调用维持原样。
 func (h *HTTPAdapter) downloadClient() *http.Client {
 	if h.client == nil || h.client.Timeout == 0 {
 		return h.client
 	}
 	c := *h.client
 	c.Timeout = 10 * time.Minute
+	c.Transport = fileTransferTransport
 	return &c
 }
 
@@ -539,24 +733,31 @@ func (h *HTTPAdapter) Download(ctx context.Context, q DownloadRequest) (Download
 	}
 	req, e := http.NewRequestWithContext(ctx, http.MethodGet, chosen.DownloadURL, nil)
 	if e != nil {
-		return DownloadResult{}, ErrUnavailable
+		return DownloadResult{}, fmt.Errorf("%w: build download request: %v", ErrUnavailable, e)
 	}
 	resp, e := h.downloadClient().Do(req)
 	if e != nil {
-		return DownloadResult{}, ErrUnavailable
+		slog.Warn("provider download failed", "provider", string(h.name),
+			"project", q.ProjectID, "version", q.VersionID, "err", e.Error())
+		return DownloadResult{}, fmt.Errorf("%w: %v", ErrUnavailable, e)
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
+		slog.Warn("provider download non-200", "provider", string(h.name),
+			"project", q.ProjectID, "version", q.VersionID, "status", resp.StatusCode)
 		return DownloadResult{}, fmt.Errorf("provider download returned HTTP %d", resp.StatusCode)
 	}
 	const maxBytes = 200 * 1024 * 1024
 	content, e := io.ReadAll(io.LimitReader(resp.Body, maxBytes+1))
 	if e != nil {
-		return DownloadResult{}, ErrUnavailable
+		return DownloadResult{}, fmt.Errorf("%w: read body: %v", ErrUnavailable, e)
 	}
 	if len(content) > maxBytes {
 		return DownloadResult{}, fmt.Errorf("provider download exceeds %d MB limit", maxBytes/(1024*1024))
 	}
+	slog.Debug("provider downloaded", "provider", string(h.name),
+		"project", q.ProjectID, "version", q.VersionID,
+		"file", chosen.Name, "bytes", len(content))
 	return DownloadResult{
 		ProjectID: q.ProjectID, VersionID: ver.ID,
 		FileName: chosen.Name, DownloadURL: chosen.DownloadURL,

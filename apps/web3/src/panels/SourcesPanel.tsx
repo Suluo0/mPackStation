@@ -5,7 +5,7 @@ import {
   type Mod, type ModVersion, type SearchAllItem,
 } from '../api/mods';
 import {
-  getModContentRun, parseModContent,
+  getModContentRun, parseAllPackContent, parseModContent,
   type ModContentRun,
 } from '../api/modContent';
 import {useFocus, useUrlPatch, useUrlState} from '../app/url';
@@ -58,12 +58,18 @@ function SourceTree() {
   const {packId, ns, q} = useUrlState();
   const patch = useUrlPatch();
   const {pack, refresh} = usePackSummary();
-  const {status, refreshing} = useCatalog();
   /* 包名那一行的动作插槽（app/navRootSlot.ts）。面板不在树里渲染时为 null。 */
   const slot = useNavRootSlot();
   const [mods, setMods] = useState<Mod[]>([]);
   const [error, setError] = useState<string | null>(null);
-  const [expanded, setExpanded] = useState<string | null>(null);
+  /* C6：展开是**多选**集合，不是手风琴。以前是 `string | null`，展开第二个模组
+     会把第一个收回 —— 对照两个模组的内容时根本没法用（2026-10-06 用户口径）。 */
+  const [expanded, setExpanded] = useState<Set<string>>(new Set());
+  const toggleExpanded = (id: string) => setExpanded(prev => {
+    const next = new Set(prev);
+    if (next.has(id)) next.delete(id); else next.add(id);
+    return next;
+  });
   /* 顶栏输入框：同一个组件服务两个功能，mode 决定当前高亮与下拉内容（第五轮反馈） */
   const [mode, setMode] = useState<'search' | 'add' | null>(() => (q ? 'search' : null));
   const [input, setInput] = useState('');
@@ -98,8 +104,8 @@ function SourceTree() {
     {label: '浏览它贡献的全部物品', icon: 'search',
       action: () => patch({ns: m.canonicalModId || 'minecraft', mode: 'index', type: null})},
     {separator: true},
-    {label: expanded === m.id ? '收起解析内容' : '展开解析内容', icon: 'layers',
-      action: () => setExpanded(x => (x === m.id ? null : m.id))},
+    {label: expanded.has(m.id) ? '收起解析内容' : '展开解析内容', icon: 'layers',
+      action: () => toggleExpanded(m.id)},
   ];
 
   const modItems = (m: Mod): MenuItem[] => [
@@ -183,7 +189,6 @@ function SourceTree() {
   useEffect(load, [load]);
 
   if (!packId) return null;
-  const busyCatalog = refreshing || status?.status === 'running' || status?.status === 'pending';
   const builtin = mods.filter(m => m.origin === 'builtin');
   const installed = mods.filter(m => m.origin !== 'builtin');
 
@@ -203,6 +208,25 @@ function SourceTree() {
     await resolvePack(packId);
     load();
     refresh();
+  };
+
+  /* B6：全局解析入口。以前只有「展开单个模组 → 解析」，189 个模组要按 189 次。
+     这里一次排队解析整个包，后端按 jar sha1 增量跳过已完成（C1），
+     所以反复点也不会重复劳动。 */
+  const [parsingAll, setParsingAll] = useState(false);
+  const parseAll = async () => {
+    if (!packId) return;
+    setParsingAll(true);
+    setError(null);
+    try {
+      await parseAllPackContent(packId);
+      patch({dock: '1', dtab: 'log'});
+      refresh();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setParsingAll(false);
+    }
   };
 
   /* ── 分类操作 ─────────────────────────────────────────────────── */
@@ -370,6 +394,14 @@ function SourceTree() {
         <button type="button" className="tp-icon-btn" aria-label="解析依赖"
           title="解析全部模组依赖，锁定版本并检测冲突"
           onClick={() => void resolveDeps().catch(e => setError(String(e)))}><Icon name="refresh" size={14}/></button>
+        {/* B6：全局解析。与「解析依赖」是两件事 —— 依赖是版本与冲突，
+            这个是抽取模组 jar 里的物品/配方内容进目录。 */}
+        <button type="button" className={`tp-icon-btn${parsingAll ? ' on' : ''}`} aria-label="解析全部模组内容"
+          title="解析包内全部模组的内容（已解析过的会自动跳过）；进度看底部「日志」"
+          disabled={parsingAll}
+          onClick={() => void parseAll()}>
+          <Icon name="layers" size={14}/>
+        </button>
         <button type="button" className={`tp-icon-btn${mode === 'search' ? ' on' : ''}`} aria-label="搜索物品"
           title="搜索包内物品（本地目录，支持中英文名 / ID / 来源缩写）"
           onClick={() => setMode(m => (m === 'search' ? null : 'search'))}><Icon name="search" size={14}/></button>
@@ -508,13 +540,13 @@ function SourceTree() {
             能按内容类型下钻。差别只有两处 —— 圆点是蓝色（不是装/停的状态灯），
             右键菜单里没有「停用 / 移除 / 归类」（本体不能也不需要）。 */}
         {builtin.map(m => (
-          <ModRow key={m.id} mod={m} expanded={expanded === m.id}
-            onToggleExpand={() => setExpanded(x => x === m.id ? null : m.id)}
+          <ModRow key={m.id} mod={m} expanded={expanded.has(m.id)}
+            onToggleExpand={() => toggleExpanded(m.id)}
             onContextMenu={e => builtinMenu.open(e, builtinItems(m))}
             onParsed={load}
             badge={<span className="sub">原版</span>}/>
         ))}
-        <ModGroups installed={installed} expanded={expanded} setExpanded={setExpanded}
+        <ModGroups installed={installed} expanded={expanded} toggleExpanded={toggleExpanded}
           extraCats={pendingCats}
           onParsed={load}
           onContextMenu={(e, m) => modMenu.open(e, modItems(m))}
@@ -523,28 +555,13 @@ function SourceTree() {
           setRenameCatValue={setRenameCatValue}
           onCommitRenameCat={commitRenameCat} onCancelRenameCat={() => setRenamingCat(null)}/>
         {installed.length === 0 && !error && <div className="p-empty">还没有模组。点顶栏右上「+」搜一个。</div>}
-        {ns && !expanded && (
+        {ns && expanded.size === 0 && (
           <div className="p-row">
             <span className="sub grow">只看 {ns} 贡献的物品</span>
             <button type="button" className="p-btn" onClick={() => patch({ns: null, type: null})}>清除</button>
           </div>
         )}
 
-      <div className="p-section">
-        <div className="p-title">内容目录</div>
-        <div className="p-row">
-          <span className="dot" style={{background: busyCatalog ? 'var(--mc-orange)' : status?.status === 'failed' ? 'var(--mc-fail)' : 'var(--mc-success)'}}/>
-          {/* 用户不关心 revision 计数（2026-10-05）：只用人话表达目录状态，
-              出问题时（过期/失败）才亮出来，平时安静。 */}
-          <span className="grow sub">{busyCatalog
-            ? '目录构建中…'
-            : !status
-              ? '目录未构建'
-              : (status.stale || status.status === 'failed' || status.status === 'pending')
-                ? '物品目录需要重建 —— 到「构建」面板点一次重建'
-                : '目录已就绪'}</span>
-        </div>
-      </div>
       {modMenu.menu}
       {groupMenu.menu}
       {blankMenu.menu}
@@ -703,12 +720,12 @@ function ModRow({mod, expanded, onToggleExpand, onContextMenu, onParsed, badge}:
 
    为什么是组件而不是函数：分组标题要能就地变成输入框（重命名），
    这需要它自己持有展开/编辑态；原来那个函数式渲染没法挂。 */
-function ModGroups({installed, expanded, setExpanded, extraCats, onParsed,
+function ModGroups({installed, expanded, toggleExpanded, extraCats, onParsed,
   onContextMenu, onGroupContextMenu, renamingCat, renameCatValue, setRenameCatValue,
   onCommitRenameCat, onCancelRenameCat}: {
   installed: Mod[];
-  expanded: string | null;
-  setExpanded: (fn: (x: string | null) => string | null) => void;
+  expanded: Set<string>;
+  toggleExpanded: (id: string) => void;
   /* 前端暂存的空分类（新建后还没移入模组）：也要渲染成可折叠的分组。 */
   extraCats: string[];
   onParsed: () => void;
@@ -733,8 +750,8 @@ function ModGroups({installed, expanded, setExpanded, extraCats, onParsed,
   const categorized = [...groups.keys()].filter(k => k !== '').sort((a, b) => a.localeCompare(b, 'zh'));
 
   const row = (m: Mod) => (
-    <ModRow key={m.id} mod={m} expanded={expanded === m.id}
-      onToggleExpand={() => setExpanded(x => x === m.id ? null : m.id)}
+    <ModRow key={m.id} mod={m} expanded={expanded.has(m.id)}
+      onToggleExpand={() => toggleExpanded(m.id)}
       onContextMenu={e => onContextMenu(e, m)}
       onParsed={onParsed}/>
   );

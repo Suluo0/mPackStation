@@ -13,6 +13,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log/slog"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -343,7 +344,21 @@ func (q *Queue) Submit(ctx context.Context, request SubmitRequest) (*Task, bool,
 		return nil, false, fmt.Errorf("commit submit: %w", err)
 	}
 	result, err := q.Get(ctx, id)
+	if err == nil && result != nil {
+		// 任务入队是「产生后端处理的交互行为」的起点（B1 / C4）：
+		// 每条任务都留一条，含 kind 与 pack，便于按包回溯整轮操作。
+		slog.Info("task submitted", "task_id", id, "kind", string(request.Kind),
+			"title", request.Title, "pack_id", packIDOf(request.PackID),
+			"max_attempts", maxAttempts, "idempotent", request.IdempotencyKey != "")
+	}
 	return result, false, err
+}
+
+func packIDOf(p *string) string {
+	if p == nil {
+		return ""
+	}
+	return *p
 }
 
 // Get returns one task by ID.
@@ -481,7 +496,17 @@ func (q *Queue) Begin(ctx context.Context, id, workerID string, epoch int64) err
 	if err := tx.Commit(); err != nil {
 		return fmt.Errorf("commit begin: %w", err)
 	}
+	slog.Info("task started", "task_id", id, "worker", workerID, "epoch", epoch, "kind", q.kindOf(ctx, id))
 	return nil
+}
+
+// kindOf 尽力取一次 kind，只用于日志上下文；取不到就留空，不影响主流程。
+func (q *Queue) kindOf(ctx context.Context, id string) string {
+	t, err := q.Get(ctx, id)
+	if err != nil || t == nil {
+		return ""
+	}
+	return string(t.Kind)
 }
 
 // Heartbeat extends a live lease. It accepts leased and running states.
@@ -723,6 +748,11 @@ func (q *Queue) Recover(ctx context.Context) (int, error) {
 	if err := tx.Commit(); err != nil {
 		return 0, fmt.Errorf("commit recovery: %w", err)
 	}
+	if count > 0 {
+		// 租约恢复是 G-013 的现场：一次误恢复 = 多拉起一个游戏窗口。
+		// 记一条汇总，出问题时能对上「什么时候恢复过几个任务」。
+		slog.Warn("expired task leases recovered", "count", count)
+	}
 	return count, nil
 }
 
@@ -828,6 +858,12 @@ func (q *Queue) finish(ctx context.Context, id, workerID string, epoch int64, st
 	if err := tx.Commit(); err != nil {
 		return fmt.Errorf("commit finish: %w", err)
 	}
+	if status == StatusSucceeded {
+		slog.Info("task succeeded", "task_id", id, "message", message)
+	} else {
+		slog.Warn("task finished", "task_id", id, "status", string(status),
+			"code", code, "message", message, "err", errMessage)
+	}
 	return nil
 }
 
@@ -888,6 +924,16 @@ func (q *Queue) failWithRetry(ctx context.Context, id, workerID string, epoch in
 	}
 	if err := tx.Commit(); err != nil {
 		return fmt.Errorf("commit task failure: %w", err)
+	}
+	if retry {
+		// 失败分支必须留痕：以前任务失败只落库不落日志，排查要反查 DB。
+		slog.Warn("task failed, retry scheduled", "task_id", id, "code", taskErr.Code,
+			"err", taskErr.Message, "attempt", attempt, "max_attempts", maxAttempts,
+			"delay_ms", nextTime-now, "retryable", true)
+	} else {
+		slog.Error("task failed", "task_id", id, "code", taskErr.Code,
+			"err", taskErr.Message, "attempt", attempt, "max_attempts", maxAttempts,
+			"retryable", taskErr.Retryable)
 	}
 	return nil
 }

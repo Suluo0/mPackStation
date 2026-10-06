@@ -1163,6 +1163,103 @@ func (a *API) AddLocalPackMod(ctx context.Context, packID string, in LocalModInp
 	}
 	return modDTO(m), nil
 }
+
+// ImportedModInput 是导入链路登记一个模组所需的全部信息。
+//
+// 与 LocalModInput 的关键差别：导入的模组来自整合包清单，绝大多数**有可追溯的
+// 来源** —— 要么能从清单里的 CDN 直链反解出平台 project/version，要么至少有
+// 一条可复现的下载地址。这些必须落库：它们是「以后还能不能重新拿到这个 jar」
+// 的唯一依据。曾经不落库，189 个模组全被记成 source=local + project_id=NULL，
+// 于是批量解析、构建发布包、物品目录三件事同时失效。
+type ImportedModInput struct {
+	DisplayName string
+	FileName    string
+	SHA1        string
+	SHA256      string
+	Size        int64
+	Required    bool
+	// PlanSource/PlanProjectID/PlanVersionID：能从清单反解出平台身份时填。
+	// 三者必须同时有值 —— schema 的 CHECK 规定 source 非 local 时 project_id 必须非空。
+	PlanSource    string
+	PlanProjectID string
+	PlanVersionID string
+	// DownloadURL：清单给出的直链。即使反解不出平台身份也要存，
+	// 它是 provider 走不通时「再取一次」的最后手段。
+	DownloadURL string
+	// LocalPath：文件在实例目录里的落盘位置（如 mods/xxx.jar）。
+	// 已有字节时它比任何网络路径都可靠。
+	LocalPath string
+}
+
+// AddImportedPackMod 登记一个从整合包清单导入的模组，并保留它的来源身份与
+// 可复现的获取方式（下载地址 / 实例内路径）。
+//
+// 与 AddLocalPackMod 的差别只在「记什么」：后者只记文件名与 sha1，等于把这个
+// 模组变成一个没有出处的字节块；导入链路的模组是有出处的，必须一并存下来。
+// 本方法不写 activity —— 调用方在导入收尾时写一条汇总即可（见 C4：189 条
+// "Added local xxx" 是纯粹的刷屏）。
+func (a *API) AddImportedPackMod(ctx context.Context, packID string, in ImportedModInput, requestID string) (Mod, error) {
+	if err := a.ready(); err != nil {
+		return Mod{}, err
+	}
+	if _, err := a.repo.GetPack(ctx, packID); err != nil {
+		return Mod{}, err
+	}
+	sha1 := strings.ToLower(strings.TrimSpace(in.SHA1))
+	if !validHash(sha1, 40) || strings.TrimSpace(in.DisplayName) == "" || strings.TrimSpace(in.FileName) == "" || in.Size < 0 {
+		return Mod{}, ErrInvalidArgument
+	}
+	// 平台身份要么完整、要么不给：schema 不允许「source=modrinth 但 project_id 为空」。
+	source, projectID, versionID := "local", "", ""
+	if in.PlanSource == "modrinth" || in.PlanSource == "curseforge" {
+		if strings.TrimSpace(in.PlanProjectID) == "" || strings.TrimSpace(in.PlanVersionID) == "" {
+			return Mod{}, ErrInvalidArgument
+		}
+		source, projectID, versionID = in.PlanSource, strings.TrimSpace(in.PlanProjectID), strings.TrimSpace(in.PlanVersionID)
+	}
+	now := time.Now().UnixMilli()
+	id := newID("mod")
+	m := store.PackModRecord{
+		ID: id, PackID: packID, Source: source, ProjectID: projectID, VersionID: versionID,
+		DisplayName: strings.TrimSpace(in.DisplayName), FileName: strings.TrimSpace(in.FileName),
+		SHA1: sha1, Status: "installed", Required: in.Required,
+		AddedAt: now, UpdatedAt: now, Origin: "import",
+	}
+	sha256Hex := strings.ToLower(strings.TrimSpace(in.SHA256))
+	err := a.repo.WithTx(ctx, func(tx *store.Repository) error {
+		if err := tx.UpsertJarIndex(ctx, store.JarIndexRecord{SHA1: m.SHA1, SHA256: sha256Hex, FilePath: "jar://" + m.SHA1, SizeBytes: in.Size, ModIDs: []string{id}, ParsedAt: now}); err != nil {
+			return err
+		}
+		if err := tx.AddPackMod(ctx, &m); err != nil {
+			return err
+		}
+		// 来源留存：把「以后从哪儿还能取到这份字节」写进 file_locations。
+		// 直链与实例内路径各记一条，任一条可用下游就能恢复字节。
+		if validHash(sha256Hex, 64) {
+			for _, loc := range []string{strings.TrimSpace(in.DownloadURL), strings.TrimSpace(in.LocalPath)} {
+				if loc == "" {
+					continue
+				}
+				if err := tx.RecordModFileLocation(ctx, store.PackScopedFile{
+					ID: store.NewGlobalID("file", sha256Hex), SHA256: sha256Hex, SHA1: m.SHA1,
+					SizeBytes: in.Size, MediaType: "application/java-archive",
+					Location: loc, Verified: true,
+				}, now); err != nil {
+					return err
+				}
+			}
+		}
+		if err := tx.InvalidatePackGeneration(ctx, packID); err != nil {
+			return err
+		}
+		return tx.AddOutbox(ctx, newID("outbox"), packID, "pack_mod", m.ID, "mod.added", map[string]any{"mod_id": m.ID}, now)
+	})
+	if err != nil {
+		return Mod{}, err
+	}
+	return modDTO(m), nil
+}
+
 func validHash(v string, n int) bool {
 	if len(v) != n {
 		return false

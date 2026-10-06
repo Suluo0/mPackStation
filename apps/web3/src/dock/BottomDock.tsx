@@ -5,6 +5,7 @@ import {useUrlPatch, useUrlState} from '../app/url';
 import {usePackSummary} from '../app/PackSummaryContext';
 import {ProblemsPanel} from './ProblemsPanel';
 import {HealthPanel} from './HealthPanel';
+import {RunBar} from './RunBar';
 import {Button} from '../ui/Button';
 import {DetailFields} from '../ui/DetailFields';
 import {MasterDetail} from '../ui/MasterDetail';
@@ -40,7 +41,7 @@ function elapsed(t: Task): string {
    布局走 ui/MasterDetail：以前这里手写过「选中项不在列表里就回落到第一条」，
    那份兜底现在由组件统一给。 */
 export function BottomDock() {
-  const {dock, dtab} = useUrlState();
+  const {dock, dtab, packId} = useUrlState();
   const patch = useUrlPatch();
   const {tasks, pendingConflicts} = usePackSummary();
 
@@ -79,13 +80,15 @@ export function BottomDock() {
 
   if (!dock) return null;
 
-  /* 两页签（2026-10-05 用户反馈：健康不是独立页面——打开问题就应先看到健康概览）：
-     顶栏徽标与状态条健康分点击后直接落到问题页签，不再弹窗。日志页签保持原 MasterDetail。 */
+  /* 三页签（2026-10-05 用户反馈：健康不是独立页面——打开问题就应先看到健康概览）：
+     顶栏徽标与状态条健康分点击后直接落到问题页签，不再弹窗。日志页签保持原 MasterDetail。
+     运行栏（B5）展示整场游戏的实时输出，与「任务日志」是两回事：任务只活几百毫秒。 */
   const tabs = [
     {key: 'log' as const, label: `日志${tasks.length ? ` · ${tasks.length}` : ''}`},
+    {key: 'run' as const, label: '运行栏'},
     {key: 'problems' as const, label: `问题${pendingConflicts.length ? ` · ${pendingConflicts.length}` : ''}`},
   ];
-  const openTab = (key: 'log' | 'problems') =>
+  const openTab = (key: 'log' | 'run' | 'problems') =>
     patch(dock && dtab === key ? {dock: null} : {dock: '1', dtab: key});
 
   return (
@@ -103,6 +106,11 @@ export function BottomDock() {
         <span style={{flex: 1}}/>
         <Button onClick={() => patch({dock: null})}>收起</Button>
       </header>
+      {dtab === 'run' && (
+        <div className="dock-body dock-scroll">
+          <RunBar packId={packId}/>
+        </div>
+      )}
       {dtab === 'problems' && (
         <div className="dock-body dock-scroll">
           <HealthPanel/>

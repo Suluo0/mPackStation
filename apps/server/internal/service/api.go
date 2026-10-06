@@ -44,10 +44,11 @@ func IsBuiltinMemberProtected(err error) bool { return errors.Is(err, store.ErrB
 
 // API is the stable application boundary consumed by httpapi.
 type API struct {
-	repo    *store.Repository
-	now     func() time.Time
-	dataDir string
-	queue   *task.Queue
+	repo     *store.Repository
+	now      func() time.Time
+	dataDir  string
+	queue    *task.Queue
+	sessions *RunSessionHub
 }
 
 // SetTaskQueue injects the process queue used for tool-install submissions.
@@ -67,7 +68,17 @@ func New(db *sql.DB) *API {
 	if dir, err := api.repo.DatabaseDir(context.Background()); err == nil {
 		api.dataDir = dir
 	}
+	api.sessions = NewRunSessionHub(api.dataDir)
 	return api
+}
+
+// RunSessions exposes the live session hub (B3) so httpapi can stream and
+// replay game output without knowing where the NDJSON files live.
+func (a *API) RunSessions() *RunSessionHub {
+	if a == nil || a.sessions == nil {
+		return NewRunSessionHub(a.dataDir)
+	}
+	return a.sessions
 }
 
 func (a *API) ready() error {

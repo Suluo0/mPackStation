@@ -1,6 +1,6 @@
 import {useCallback, useEffect, useRef, useState} from 'react';
 import {
-  addMod, listModVersions, searchAllMods, otherLoadersText, providerLabel,
+  addMod, listMods, listModVersions, searchAllMods, otherLoadersText, providerLabel,
   type ModVersion, type SearchAllItem, type CompatRecommendation,
 } from '../api/mods';
 import {loaderLabel} from '../api/packs';
@@ -32,6 +32,20 @@ export function StorePanel() {
      这段时间输入框与结果区都得有反馈，否则看起来像输入没生效。 */
   const [searching, setSearching] = useState(false);
   const searchSeq = useRef(0);
+  /* C2：包内已有模组的平台身份集合。搜索结果据此分「已有 / 外部」两段 ——
+     已有的不再给「添加」按钮（装第二次只会撞唯一约束，还容易误以为换版本）。 */
+  const [owned, setOwned] = useState<Set<string>>(new Set());
+  useEffect(() => {
+    if (!packId) return;
+    listMods(packId).then(mods => {
+      const keys = new Set<string>();
+      for (const m of mods) {
+        if (m.source && m.projectId) keys.add(`${m.source}:${m.projectId}`);
+        if (m.mirrorSource && m.mirrorProjectId) keys.add(`${m.mirrorSource}:${m.mirrorProjectId}`);
+      }
+      setOwned(keys);
+    }).catch(() => setOwned(new Set()));
+  }, [packId, refresh]);
 
   const search = useCallback(async () => {
     if (!packId || !input.trim() || input.trim().length < 2) return;
@@ -108,6 +122,10 @@ export function StorePanel() {
      文案仍然成立 —— 降级区本身的存在就是解释。 */
   const packLabel = pack ? `${pack.mcVersion} · ${loaderLabel(pack.loader)}` : '当前整合包';
 
+  /* C2 分段：命中里属于本包已有模组的放一段，其余放一段。 */
+  const ownedHits = (hits ?? []).filter(h => owned.has(`${h.provider}:${h.id}`));
+  const externalHits = (hits ?? []).filter(h => !owned.has(`${h.provider}:${h.id}`));
+
   return (
     <div className="tp-body">
       <div className="p-section">
@@ -123,7 +141,23 @@ export function StorePanel() {
         {/* 行上有两层动作：单击 = 展开版本列表（要看清装的是哪个版本），
             「添加」/ 双击 = 按本包可用的版本直接装。
             以前只有单击一种，用户双击看到没反应，以为坏了。 */}
-        {!picked && (hits ?? []).map(h => (
+        {!picked && ownedHits.length > 0 && (
+          <>
+            <div className="p-empty">包里已经有了（点击仍可换版本）：</div>
+            {ownedHits.map(h => (
+              <div key={`${h.provider}-${h.id}`} className="p-row click" onClick={() => void pick(h)}
+                title={`${h.summary ?? ''}\n本包已装 —— 这里只为换版本，不再重复添加`}>
+                <span className="grow">{h.name}</span>
+                <span className="sub" style={{color: 'var(--mc-success)'}}>已有</span>
+                <span className="sub">{providerLabel(h.provider)}</span>
+              </div>
+            ))}
+          </>
+        )}
+        {!picked && externalHits.length > 0 && ownedHits.length > 0 && (
+          <div className="p-empty">外部模组：</div>
+        )}
+        {!picked && externalHits.map(h => (
           <div key={`${h.provider}-${h.id}`} className="p-row click" onClick={() => void pick(h)}
             onDoubleClick={() => void quickAdd(h)}
             title={`${h.summary ?? ''}\n双击 = 直接装上本包可用的版本`}>
