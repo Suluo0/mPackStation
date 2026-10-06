@@ -54,9 +54,10 @@ export function useUrlState() {
       mode: isMode(mode) ? mode : 'index',
       tool: isTool(tool) ? tool : 'focus',
       dock: params.get('dock') === '1',
-      /* 底部 dock 的页签：log / problems。徽标与状态条点击时用
+      /* 底部 dock 的页签：log / problems / run（B5 运行栏）。徽标与状态条点击时用
          patch({dock:'1', dtab:...}) 直接落到对应页签，不再弹窗。 */
-      dtab: params.get('dtab') === 'problems' ? 'problems' as const : 'log' as const,
+      dtab: (params.get('dtab') === 'problems' ? 'problems'
+        : params.get('dtab') === 'run' ? 'run' : 'log') as 'log' | 'problems' | 'run',
       item: params.get('item'),
       focusKind: params.get('f') as string | null,
       focusId: params.get('fid'),

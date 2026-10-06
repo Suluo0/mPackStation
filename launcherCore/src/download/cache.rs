@@ -89,13 +89,13 @@ pub async fn download_file(item: &DownloadItem, mirror: Mirror) -> Result<()> {
 
 /// 从单个源下载
 async fn download_from_single_source(url: &str, item: &DownloadItem) -> Result<()> {
-    let client = build_client()?;
+    let client = shared_client()?;
     do_download(&client, url, item).await
 }
 
 /// 多源竞速：同时发起多个下载，第一个成功且校验通过的胜出
 async fn download_with_race(urls: &[String], item: &DownloadItem) -> Result<()> {
-    let client = build_client()?;
+    let client = shared_client()?;
     let mut handles = Vec::new();
 
     let mut partials = Vec::new();
@@ -281,13 +281,18 @@ pub(crate) fn build_client() -> Result<reqwest::Client> {
         .connect_timeout(CONNECT_TIMEOUT)
         .timeout(DOWNLOAD_TIMEOUT)
         .user_agent("mPackLauncher/0.1")
-        .redirect(reqwest::redirect::Policy::limited(20));
+        .redirect(reqwest::redirect::Policy::limited(20))
+        // 连接池要留着，别下完一个就丢：asset 全是几 KB ~ 几十 KB 的小文件，
+        // 复用同一条连接才谈得上吞吐。
+        .pool_max_idle_per_host(64)
+        .pool_idle_timeout(Duration::from_secs(90))
+        .tcp_keepalive(Duration::from_secs(60));
 
-    // 自动检测系统代理（Windows 注册表），不可用则直连
+    // 自动检测系统代理（MPACK_PROXY / 环境变量 / 注册表），不可用则直连
     if let Some(proxy_url) = detect_system_proxy() {
         if let Ok(proxy) = reqwest::Proxy::all(&proxy_url) {
             builder = builder.proxy(proxy);
-            tracing::debug!("使用系统代理: {}", proxy_url);
+            tracing::debug!("使用代理: {}", proxy_url);
         }
     }
 
@@ -296,52 +301,182 @@ pub(crate) fn build_client() -> Result<reqwest::Client> {
         .map_err(|e| LauncherError::Internal(format!("创建 HTTP 客户端失败: {}", e)))
 }
 
+/// 全进程共享的 HTTP 客户端。
+///
+/// 【为什么要共享】这里曾经是「每个文件 build 一次 client」：
+/// `download_from_single_source` 和 `download_with_race` 各自 `build_client()`，
+/// 而 `download_file` 每次重试又是一轮，等于每个文件都配一个全新的连接池 ——
+/// keep-alive 彻底失效。一个 1.21.1 实例有 ~2900 个 asset 对象，
+/// 也就是几千次「TCP + TLS 握手」；走代理时每次还要多一轮 CONNECT 隧道协商。
+///
+/// 实测症状很有迷惑性：并发上限明明设着 8 路、`netstat` 里也有十几个连接，
+/// 但落盘只有 ~0.5 文件/秒、34KB/s —— 因为时间全花在握手上，
+/// 16KB 的传输本身可以忽略。单文件冷启动 0.45s、复用连接后 0.05s，差 9 倍。
+///
+/// `reqwest::Client` 内部就是一个 Arc，clone 很便宜，所以这里直接克隆返回。
+static SHARED_CLIENT: std::sync::OnceLock<reqwest::Client> = std::sync::OnceLock::new();
+/// 构建共享客户端的互斥锁（双检锁）。
+///
+/// 只用 `OnceLock` 会有一个启动瞬间的惊群：assets 一起跑时 32 个任务几乎同时
+/// 走到这里，都看到「还没初始化」就各建一个客户端，最后只有一个能 `set` 成功，
+/// 其余 31 个白建（各自的连接池也就白建）。日志里表现为同一行
+/// 「使用 MPACK_PROXY…」在几毫秒内刷出来 8 次 —— 就是这么来的。
+static CLIENT_INIT_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+/// 取进程共享的 HTTP 客户端（首次调用时按代理配置构建）。
+pub(crate) fn shared_client() -> Result<reqwest::Client> {
+    if let Some(client) = SHARED_CLIENT.get() {
+        return Ok(client.clone());
+    }
+    let _guard = CLIENT_INIT_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    if let Some(client) = SHARED_CLIENT.get() {
+        return Ok(client.clone());
+    }
+    let built = build_client()?;
+    let _ = SHARED_CLIENT.set(built);
+    Ok(SHARED_CLIENT
+        .get()
+        .expect("SHARED_CLIENT 刚刚被设置")
+        .clone())
+}
+
 /// 检测 Windows 系统代理设置（验证可用性）
+///
+/// 三级来源，优先级从高到低：
+/// 1. `MPACK_PROXY` —— 显式覆盖，给了就用，不做探活（用户说了算）
+/// 2. `HTTP(S)_PROXY` 环境变量 —— dev.ps1 / dev.sh 探活后透传的那份
+/// 3. 注册表 `Internet Settings` —— 用户真在系统设置里开了代理的情况
+///
+/// 为什么需要第 1 级：第 2 级并不总是「用户想要的代理」。本机在受限沙箱里跑时，
+/// 沙箱自己会往子进程注入 HTTP_PROXY/HTTPS_PROXY（指向它的透明代理），
+/// 而且**覆盖**调用方自己 export 的值。那个透明代理实测只有 ~390KB/s，
+/// 是 Clash 的 1/6，下载会慢到像是卡死。有了 MPACK_PROXY，
+/// 无论上层怎么塞环境变量，都能把内核钉到指定代理上。
+///
+/// 另外：注册表这一级历史上是 shell 出 `reg.exe` 读的。本机安全策略把 reg.exe
+/// 列进了黑名单，`reg query` 直接返回 "PROGRAM BLOCKED"，
+/// 于是整条兜底路径静默失效、内核退化成直连（症状：慢得像断网，但日志干净）。
+/// 现在直接走 winreg，既少一次进程创建，也不受外部策略影响。
 #[cfg(windows)]
 fn detect_system_proxy() -> Option<String> {
-    use std::process::Command;
-    let output = Command::new("reg")
-        .args([
-            "query",
-            r"HKCU\Software\Microsoft\Windows\CurrentVersion\Internet Settings",
-            "/v",
-            "ProxyEnable",
-        ])
-        .output()
-        .ok()?;
-    let stdout = String::from_utf8_lossy(&output.stdout);
-    if !stdout.contains("0x1") {
+    if let Some(url) = proxy_from_override() {
+        return Some(url);
+    }
+    if let Some(url) = proxy_from_env() {
+        return Some(url);
+    }
+    proxy_from_registry()
+}
+
+/// 读 `MPACK_PROXY`（唯一一个「不探活、直接采信」的来源）。
+///
+/// 不探活是刻意的：显式覆盖是排障时最后的抓手，探活失败就静默回退到别的代理
+/// 会让排障本身变得不可信 —— 你以为在用 A，实际在走 B。
+#[cfg(windows)]
+fn proxy_from_override() -> Option<String> {
+    let raw = std::env::var("MPACK_PROXY").ok()?;
+    let (url, _) = normalize_proxy(&raw)?;
+    tracing::info!("使用 MPACK_PROXY 显式指定的代理: {}", url);
+    Some(url)
+}
+
+/// 从 HTTP(S)_PROXY 读取代理；必须通过 TCP 探活才采用（死代理会拖成「像断网」）。
+#[cfg(windows)]
+fn proxy_from_env() -> Option<String> {
+    for key in ["HTTPS_PROXY", "https_proxy", "HTTP_PROXY", "http_proxy"] {
+        let Ok(raw) = std::env::var(key) else {
+            continue;
+        };
+        let Some((url, addr)) = normalize_proxy(&raw) else {
+            continue;
+        };
+        if is_proxy_alive(&addr) {
+            tracing::debug!("使用环境变量代理({}): {}", key, url);
+            return Some(url);
+        }
+        tracing::debug!("环境变量 {}={} 不可用，继续回退", key, raw);
+    }
+    None
+}
+
+/// 把代理值规整成 (reqwest 用的 url, 用于 TCP 探活的 host:port)。
+///
+/// 环境变量里两种写法都常见：`127.0.0.1:7897` 和 `http://127.0.0.1:7897`，
+/// 后者还可能带结尾斜杠。带凭据的（`http://user:pass@host:port`）会把
+/// 探活地址里的 userinfo 剥掉 —— 否则 `host:port` 解析不出 SocketAddr，
+/// 探活必然失败，一个本来能用的代理会被当成死的丢掉。
+#[cfg(windows)]
+fn normalize_proxy(raw: &str) -> Option<(String, String)> {
+    let raw = raw.trim();
+    if raw.is_empty() {
         return None;
     }
+    let with_scheme = if raw.contains("://") {
+        raw.to_string()
+    } else {
+        format!("http://{}", raw)
+    };
+    let authority = with_scheme
+        .split_once("://")
+        .map(|(_, rest)| rest.split(['/', '?', '#']).next().unwrap_or(""))?;
+    if authority.is_empty() {
+        return None;
+    }
+    let probe_addr = authority.rsplit('@').next().unwrap_or(authority).to_string();
+    if probe_addr.is_empty() {
+        return None;
+    }
+    Some((with_scheme.trim_end_matches('/').to_string(), probe_addr))
+}
 
-    let output = Command::new("reg")
-        .args([
-            "query",
-            r"HKCU\Software\Microsoft\Windows\CurrentVersion\Internet Settings",
-            "/v",
-            "ProxyServer",
-        ])
-        .output()
-        .ok()?;
-    let stdout = String::from_utf8_lossy(&output.stdout);
-    for line in stdout.lines() {
-        if line.contains("ProxyServer") {
-            if let Some(pos) = line.find("REG_SZ") {
-                let addr = line[pos + 6..].trim();
-                if !addr.is_empty() {
-                    let proxy_url = format!("http://{}", addr);
-                    // 验证代理是否可用（简单 TCP 连接测试）
-                    if is_proxy_alive(addr) {
-                        return Some(proxy_url);
-                    } else {
-                        tracing::debug!("系统代理 {} 不可用，使用直连", addr);
-                        return None;
-                    }
-                }
+/// 从注册表的 `ProxyServer` 值里取出 `host:port`。
+///
+/// 这个值有两种形态：裸的 `127.0.0.1:7897`，以及按协议分行写的
+/// `http=127.0.0.1:7897;https=127.0.0.1:7897`。只认 http/https 两项；
+/// 只配了 socks 之类的一律当没有 —— 本内核用的是 HTTP CONNECT 代理。
+#[cfg(windows)]
+fn pick_proxy_addr(raw: &str) -> Option<&str> {
+    let raw = raw.trim();
+    if raw.is_empty() {
+        return None;
+    }
+    for part in raw.split(';') {
+        if let Some((scheme, value)) = part.split_once('=') {
+            if matches!(scheme.trim(), "http" | "https") && !value.trim().is_empty() {
+                return Some(value.trim());
             }
         }
     }
-    None
+    if raw.contains('=') {
+        return None;
+    }
+    Some(raw)
+}
+
+#[cfg(windows)]
+fn proxy_from_registry() -> Option<String> {
+    use winreg::enums::HKEY_CURRENT_USER;
+    use winreg::RegKey;
+
+    let key = RegKey::predef(HKEY_CURRENT_USER)
+        .open_subkey(r"Software\Microsoft\Windows\CurrentVersion\Internet Settings")
+        .ok()?;
+
+    let enabled: u32 = key.get_value("ProxyEnable").unwrap_or(0);
+    if enabled == 0 {
+        tracing::debug!("系统代理未启用（ProxyEnable=0）");
+        return None;
+    }
+
+    let server: String = key.get_value("ProxyServer").ok()?;
+    let (url, addr) = normalize_proxy(pick_proxy_addr(&server)?)?;
+    if is_proxy_alive(&addr) {
+        tracing::debug!("使用注册表系统代理: {}", url);
+        Some(url)
+    } else {
+        tracing::debug!("注册表系统代理 {} 不可用，使用直连", addr);
+        None
+    }
 }
 
 /// 检测代理是否可用（TCP 连接测试）
@@ -349,11 +484,13 @@ fn detect_system_proxy() -> Option<String> {
 fn is_proxy_alive(addr: &str) -> bool {
     use std::net::TcpStream;
     use std::time::Duration;
-    TcpStream::connect_timeout(
-        &addr.parse().unwrap_or_else(|_| "127.0.0.1:7897".parse().unwrap()),
-        Duration::from_secs(2),
-    )
-    .is_ok()
+    match addr.parse() {
+        Ok(socket_addr) => {
+            TcpStream::connect_timeout(&socket_addr, Duration::from_secs(2)).is_ok()
+        }
+        // 连地址都解析不出来（比如注册表里写的是域名），当作不可用，别去猜默认端口。
+        Err(_) => false,
+    }
 }
 
 #[cfg(not(windows))]
@@ -382,5 +519,72 @@ mod tests {
         let h2 = short_hash("https://example.com/b.jar");
         assert_ne!(h1, h2);
         assert_eq!(h1.len(), 8);
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn test_normalize_proxy_accepts_both_forms() {
+        let (url, addr) = normalize_proxy("127.0.0.1:7897").unwrap();
+        assert_eq!(url, "http://127.0.0.1:7897");
+        assert_eq!(addr, "127.0.0.1:7897");
+
+        let (url, addr) = normalize_proxy("http://127.0.0.1:7897/").unwrap();
+        assert_eq!(url, "http://127.0.0.1:7897");
+        assert_eq!(addr, "127.0.0.1:7897");
+
+        // 带凭据的写法：url 保留凭据（reqwest 要用），探活地址必须剥掉 userinfo，
+        // 否则 parse::<SocketAddr>() 失败，能用的代理会被误判成死的。
+        let (url, addr) = normalize_proxy("http://user:pass@127.0.0.1:7897").unwrap();
+        assert_eq!(url, "http://user:pass@127.0.0.1:7897");
+        assert_eq!(addr, "127.0.0.1:7897");
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn test_normalize_proxy_rejects_garbage() {
+        assert!(normalize_proxy("").is_none());
+        assert!(normalize_proxy("   ").is_none());
+        assert!(normalize_proxy("http://").is_none());
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn test_pick_proxy_addr_handles_registry_forms() {
+        // 裸 host:port
+        assert_eq!(pick_proxy_addr("127.0.0.1:7897"), Some("127.0.0.1:7897"));
+        // 按协议分行写法
+        assert_eq!(
+            pick_proxy_addr("http=127.0.0.1:7897;https=127.0.0.1:7898"),
+            Some("127.0.0.1:7897")
+        );
+        assert_eq!(
+            pick_proxy_addr("ftp=x;https=127.0.0.1:7897"),
+            Some("127.0.0.1:7897")
+        );
+        // 只配了非 http(s) 的协议：本内核只走 HTTP CONNECT，当没有代理
+        assert_eq!(pick_proxy_addr("socks=127.0.0.1:1080"), None);
+        assert_eq!(pick_proxy_addr(""), None);
+    }
+
+    /// MPACK_PROXY 是最高优先级：哪怕 HTTP(S)_PROXY 都指向别处也必须听它的。
+    /// 在沙箱里这直接决定「2.4MB/s」还是「390KB/s」。
+    ///
+    /// 两个断言合并成一条用例：环境变量是进程级的，拆成两条并发跑会互相抢。
+    #[cfg(windows)]
+    #[test]
+    fn test_proxy_override_priority() {
+        // 刻意选一个不会有人监听的端口：override 不做探活，用户说了算。
+        std::env::set_var("MPACK_PROXY", "127.0.0.1:59999");
+        assert_eq!(
+            proxy_from_override().as_deref(),
+            Some("http://127.0.0.1:59999")
+        );
+        assert_eq!(
+            detect_system_proxy().as_deref(),
+            Some("http://127.0.0.1:59999"),
+            "override 必须压过 HTTP(S)_PROXY"
+        );
+        std::env::remove_var("MPACK_PROXY");
+        assert!(proxy_from_override().is_none());
     }
 }

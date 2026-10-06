@@ -1,6 +1,9 @@
 package httpapi
 
 import (
+	"encoding/json"
+	"io"
+
 	"mpackstation/internal/service"
 	"net/http"
 	"strings"
@@ -44,6 +47,25 @@ func registerModRoutes(mux *http.ServeMux, app *service.API) {
 			return
 		}
 		WriteJSON(w, http.StatusCreated, v)
+	})
+	mux.HandleFunc("POST /api/packs/{packId}/mods/backfill-sources", func(w http.ResponseWriter, r *http.Request) {
+		// 存量修复入口：按文件哈希反查平台版本，把导入时丢掉的来源身份与
+		// 下载地址补回去。见 service.BackfillPackModSources 的长注释。
+		// 请求体可选：不带也能跑（用默认并发度）。这里不复用 decodeJSON，
+		// 那个要求 Content-Type: application/json 且拒绝多余字段，
+		// 对一个「参数全都有默认值的操作」来说是没必要的门槛。
+		var body struct {
+			Concurrency int `json:"concurrency"`
+		}
+		if r.Body != nil {
+			_ = json.NewDecoder(io.LimitReader(r.Body, 1<<16)).Decode(&body)
+		}
+		v, err := app.BackfillPackModSources(r.Context(), r.PathValue("packId"), body.Concurrency)
+		if err != nil {
+			writeError(w, r, err)
+			return
+		}
+		WriteJSON(w, http.StatusOK, v)
 	})
 	mux.HandleFunc("PATCH /api/packs/{packId}/mods/{modId}", func(w http.ResponseWriter, r *http.Request) {
 		var body service.UpdateModInput

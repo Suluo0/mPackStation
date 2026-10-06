@@ -10,6 +10,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log/slog"
 	"strings"
 	"time"
 
@@ -113,8 +114,142 @@ type ParseResult struct {
 	TotalFiles, ParsedCount, DynamicCount, ErrorCount int
 }
 
+// PackParseRequest 是批量解析（B6）的入参。
+type PackParseRequest struct {
+	// Force=true 时忽略「该 sha1 已解析成功」的跳过判定，全量重跑。
+	Force bool
+	// OnlyModIDs 限定范围；为空表示整个包。
+	OnlyModIDs []string
+}
+
+// PackParseSummary 是批量解析的结果摘要。
+type PackParseSummary struct {
+	Total    int   `json:"total"`
+	Parsed   int   `json:"parsed"`
+	Skipped  int   `json:"skipped"`
+	Failed   int   `json:"failed"`
+	Failures []string `json:"failures"`
+}
+
+// SubmitParsePackContent enqueues one batch parse for a whole pack (B6).
+//
+// 入口层不做过滤（那是 handler 的增量逻辑 C1）：这里只负责把「解析这个包」
+// 变成一条任务，前端因此有了一个「解析全部」而不是 189 次单点的入口。
+func (a *API) SubmitParsePackContent(ctx context.Context, packID string, req PackParseRequest) (*task.Task, error) {
+	if err := a.ready(); err != nil {
+		return nil, err
+	}
+	if a.queue == nil {
+		return nil, &DomainError{Status: 503, Code: "task_queue_unavailable", Message: "task queue not configured"}
+	}
+	if _, err := a.repo.GetPack(ctx, packID); err != nil {
+		if IsNotFound(err) {
+			return nil, NotFoundError("pack_not_found", "pack not found")
+		}
+		return nil, err
+	}
+	// 复用 parse_mod_content 这个 kind：tasks 表对 kind 有 CHECK 约束，新增一个
+	// 枚举值要重建整张表（数据迁移成本远大于收益）。批量与否写在 payload 里，
+	// handler 按 batch 标记分派。
+	payload, _ := json.Marshal(struct {
+		PackID string   `json:"pack_id"`
+		Batch  bool     `json:"batch"`
+		Force  bool     `json:"force"`
+		ModIDs []string `json:"mod_ids,omitempty"`
+	}{packID, true, req.Force, req.OnlyModIDs})
+	t, _, err := a.queue.Submit(ctx, task.SubmitRequest{
+		Kind:        task.KindParseModContent,
+		Title:       "解析包内全部模组内容",
+		Payload:     payload,
+		MaxAttempts: 1,
+		// 同一包短时间内重复提交没有意义：上一次还没跑完时直接复用，
+		// 免得 189 个模组被排队解析两遍。
+		IdempotencyKey: "parse-pack:" + packID,
+	})
+	if err != nil {
+		return nil, err
+	}
+	a.noteAction(ctx, packID, "parse-all", "解析包内全部模组内容",
+		map[string]any{"force": req.Force}, "")
+	return t, nil
+}
+
+// HandleParsePackContentTask 批量解析一个包（B6 + C1）。
+//
+// 增量就在这里落地：**入队之前先按 sha1 过滤**，已经成功解析过的 jar 不再
+// 下载、不再抽取。以前只有单模组路径有幂等（SubmitParseModContentOpts），
+// 批量入口一开就等于「每次都全量重跑」，所以这层过滤是 B6 的前提而不是优化。
+//
+// 单模组失败不中断整批：189 个里挂两三个不该让其余的都白等，失败清单进任务日志。
+func (a *API) HandleParsePackContentTask(ctx context.Context, ex *task.Execution) error {
+	var p struct {
+		PackID string   `json:"pack_id"`
+		Batch  bool     `json:"batch"`
+		Force  bool     `json:"force"`
+		ModIDs []string `json:"mod_ids,omitempty"`
+	}
+	if err := json.Unmarshal(ex.Task.Payload, &p); err != nil {
+		return &task.TaskError{Code: "invalid_payload", Message: "task payload is not valid JSON"}
+	}
+	mods, err := a.repo.ListPackMods(ctx, p.PackID)
+	if err != nil {
+		return err
+	}
+	wanted := map[string]bool{}
+	for _, id := range p.ModIDs {
+		wanted[id] = true
+	}
+	summary := PackParseSummary{Failures: []string{}}
+	for i, mod := range mods {
+		if len(wanted) > 0 && !wanted[mod.ID] {
+			continue
+		}
+		if mod.Status != "installed" && mod.ModID != "minecraft" {
+			continue
+		}
+		summary.Total++
+		if !p.Force && mod.SHA1 != "" {
+			if run, rerr := a.repo.GetModContentRunBySHA(ctx, mod.ID, mod.SHA1); rerr == nil && run.Status == "succeeded" {
+				summary.Skipped++
+				continue
+			}
+		}
+		pct := 5 + float64(i)/float64(len(mods)+1)*90
+		_ = ex.Progress(ctx, pct, "解析 "+mod.DisplayName)
+		if _, perr := a.parseAndPersistModContent(ctx, p.PackID, mod.ID, ex.Task.ID, nil); perr != nil {
+			summary.Failed++
+			if len(summary.Failures) < 20 {
+				summary.Failures = append(summary.Failures, mod.DisplayName+": "+perr.Error())
+			}
+			slog.Warn("pack parse: mod failed", "task_id", ex.Task.ID, "mod", mod.DisplayName, "err", perr.Error())
+			continue
+		}
+		summary.Parsed++
+	}
+	// 整批结束后重建一次目录，而不是每个模组重建一次（单模组路径仍保留逐条触发）。
+	if a.queue != nil && summary.Parsed > 0 {
+		if _, err := a.SubmitCatalogInit(ctx, p.PackID, "zh_cn"); err != nil {
+			slog.Warn("pack parse: catalog rebuild not queued", "pack_id", p.PackID, "err", err.Error())
+		}
+	}
+	slog.Info("pack parse finished", "task_id", ex.Task.ID, "pack_id", p.PackID,
+		"total", summary.Total, "parsed", summary.Parsed, "skipped", summary.Skipped, "failed", summary.Failed)
+	_ = ex.Progress(ctx, 100, fmt.Sprintf("解析完成：新解析 %d，跳过 %d，失败 %d",
+		summary.Parsed, summary.Skipped, summary.Failed))
+	return ex.Succeed(ctx, fmt.Sprintf("解析完成：新解析 %d，跳过 %d，失败 %d",
+		summary.Parsed, summary.Skipped, summary.Failed))
+}
+
 // HandleParseModContentTask is the queue worker for KindParseModContent.
 func (a *API) HandleParseModContentTask(ctx context.Context, ex *task.Execution) error {
+	var probe struct {
+		Batch bool `json:"batch"`
+	}
+	// 批量（B6）与单模组共用 kind，靠 payload 里的 batch 标记分派：
+	// kind 是 tasks 表的 CHECK 枚举，加一个新值要重建整张表，不值得。
+	if err := json.Unmarshal(ex.Task.Payload, &probe); err == nil && probe.Batch {
+		return a.HandleParsePackContentTask(ctx, ex)
+	}
 	var p parseModContentPayload
 	if err := json.Unmarshal(ex.Task.Payload, &p); err != nil {
 		return &task.TaskError{Code: "invalid_payload", Message: "task payload is not valid JSON"}
@@ -358,29 +493,71 @@ func scopedDefinitions(packID, runID string, records []store.ModContentRecord) [
 	return result
 }
 
-// fetchModJarBytes obtains jar bytes by re-downloading from the provider.
-// Local mods without persisted bytes return ErrJarBytesUnavailable.
-// (Blobstore-first caching is a future enhancement; currently mods are not
-// persisted to blobstore at install time.)
+// fetchModJarBytes 取得一个模组的 jar 字节。按可靠性依次尝试，全失败才报错：
+//
+//  1. 平台身份（project/version）→ 走 provider 重新下载；
+//  2. file_locations 里登记的下载直链 → 直接取回，不需要平台元数据与凭据。
+//
+// 以前只有第 1 条，且对 source=local 的模组直接放弃（"local mod has no
+// persisted jar bytes"）——而导入的模组恰好全是 local，于是批量解析整体失败。
+// 现在两条路的失败原因会一起返回，排查时不必再反查数据库里有没有记录。
+//
+// 待补的第三条路是「从实例目录直接读」：导入的 jar 其实已经在 mods/ 里，
+// 读本地比任何网络路径都快。它阻塞在「包 ↔ 实例目录」的绑定上（launcher_installs
+// 只能按 (目录, 版本) 查，无法按包反查），属另一批工作。
 func (a *API) fetchModJarBytes(ctx context.Context, mod store.PackModRecord) ([]byte, error) {
+	var attempted []string
+
 	if mod.Source == "modrinth" || mod.Source == "curseforge" {
-		if mod.ProjectID == "" || mod.VersionID == "" {
-			return nil, fmt.Errorf("%w: missing project/version id", ErrJarBytesUnavailable)
+		switch {
+		case mod.ProjectID == "" || mod.VersionID == "":
+			attempted = append(attempted, "provider: 缺 project/version id")
+		default:
+			ad, err := a.p5Adapter(mod.Source)
+			if err != nil {
+				attempted = append(attempted, "provider: "+err.Error())
+				break
+			}
+			dl, derr := ad.Download(ctx, provider.DownloadRequest{ProjectID: mod.ProjectID, VersionID: mod.VersionID})
+			switch {
+			case derr != nil:
+				attempted = append(attempted, "provider: "+mapProviderError(derr).Error())
+			case len(dl.Content) == 0:
+				attempted = append(attempted, "provider: 返回空内容")
+			case mod.SHA1 != "" && dl.SHA1 != "" && !strings.EqualFold(mod.SHA1, dl.SHA1):
+				// 平台给的字节与清单记录的不一致：不能当成功，继续走后面的路。
+				attempted = append(attempted, fmt.Sprintf("provider: sha1 不匹配（期望 %s 实得 %s）", mod.SHA1, dl.SHA1))
+			default:
+				return dl.Content, nil
+			}
 		}
-		ad, err := a.p5Adapter(mod.Source)
-		if err != nil {
-			return nil, err
-		}
-		dl, err := ad.Download(ctx, provider.DownloadRequest{ProjectID: mod.ProjectID, VersionID: mod.VersionID})
-		if err != nil {
-			return nil, mapProviderError(err)
-		}
-		if len(dl.Content) == 0 {
-			return nil, fmt.Errorf("%w: provider returned empty content", ErrJarBytesUnavailable)
-		}
-		return dl.Content, nil
+	} else {
+		attempted = append(attempted, "provider: source="+mod.Source+" 没有平台身份")
 	}
-	return nil, fmt.Errorf("%w: local mod has no persisted jar bytes", ErrJarBytesUnavailable)
+
+	// 第 2 条路：登记过的位置。导入时写过清单直链，它不依赖平台 API 与凭据。
+	locations, lerr := a.repo.ModFileLocations(ctx, mod.SHA1)
+	if lerr != nil {
+		attempted = append(attempted, "locations: "+lerr.Error())
+	}
+	for _, loc := range locations {
+		if !provider.IsDirectDownloadURL(loc) {
+			// 例如实例内相对路径 —— 本轮还解析不了根目录，明确记下来而不是静默跳过。
+			attempted = append(attempted, "location "+loc+": 不是可直接取回的地址")
+			continue
+		}
+		dl, derr := provider.DirectDownload(ctx, provider.DownloadClient(), loc)
+		switch {
+		case derr != nil:
+			attempted = append(attempted, "location "+loc+": "+derr.Error())
+		case mod.SHA1 != "" && dl.SHA1 != "" && !strings.EqualFold(mod.SHA1, dl.SHA1):
+			attempted = append(attempted, fmt.Sprintf("location %s: sha1 不匹配（期望 %s 实得 %s）", loc, mod.SHA1, dl.SHA1))
+		default:
+			return dl.Content, nil
+		}
+	}
+
+	return nil, fmt.Errorf("%w: 已尝试 %s", ErrJarBytesUnavailable, strings.Join(attempted, "；"))
 }
 
 // ListModContent returns paginated extracted content for a mod.

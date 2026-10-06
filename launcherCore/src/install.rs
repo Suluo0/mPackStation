@@ -8,7 +8,7 @@ use mc_launcher_core::install::client::{load_version_json, write_version_json};
 use crate::download::{Downloader, Mirror};
 use crate::error::LauncherError;
 use crate::java::{mc_version_to_java, JavaRegistry};
-use crate::launch::{build_command, spawn_detached, LaunchParams};
+use crate::launch::{build_command, spawn_detached, JvmTuning, LaunchParams, StreamedGame};
 use crate::lock::DirectoryLock;
 use crate::platform::ensure_disk_space;
 use crate::protocol::{self, Protocol};
@@ -48,10 +48,36 @@ pub async fn install_vanilla(
     .map_err(|e| LauncherError::Internal(format!("写入版本 JSON 任务失败: {}", e)))?
     .map_err(|e| LauncherError::Internal(format!("写入版本 JSON 失败: {}", e)))?;
 
+    // 5. 下载所有文件 + 解压 natives
+    complete_version_files(minecraft_dir, &version, version_id, mirror).await?;
+
+    Protocol::phase(protocol::phase::VERIFYING, "安装完成");
+    // result 只由 main.rs 打一条（protocol.rs 与 docs/active/api/contract.md 的约定是
+    // 「整场只有一条 result」）。此前这里和 main 各打一条，Go 侧 scanStdout
+    // 恰好取最后一条才没暴露 —— 库函数只发 phase，不发 result。
+    Ok(version_id.to_string())
+}
+
+/// 下载并校验一个版本的全部文件（client.jar + libraries + assets），并解压 natives。
+///
+/// 幂等：`FileChecker::should_skip` 会对已存在的文件重算 sha1，对得上的直接跳过，
+/// 所以这个函数既能用于首次安装，也能用来补全被中断的实例 —— 补全的代价只有
+/// 一次哈希遍历，而不是把几百 MB 重新拉一遍。
+///
+/// 拆出来是因为「安装」和「补全」曾经是两套逻辑：`install_vanilla` 顺序执行
+/// 「写版本 JSON → 下载文件」，而调用方一旦看到版本 JSON 存在就整体跳过。
+/// 于是中途被打断的实例（JSON 已落盘、assets 只下了一小半）会被永久当成装好了，
+/// 后续每次加载器安装都直勾勾跳过，游戏起来缺贴图缺音效。
+pub(crate) async fn complete_version_files(
+    minecraft_dir: &Path,
+    version: &VersionJson,
+    version_id: &str,
+    mirror: Mirror,
+) -> Result<()> {
     // 5. 下载所有文件
-    Protocol::phase(protocol::phase::DOWNLOADING_LIBRARIES, "正在下载游戏文件");
+    Protocol::phase(protocol::phase::DOWNLOADING_LIBRARIES, "正在校验并下载游戏文件");
     let downloader = Downloader::new(mirror);
-    downloader.download_version(&version, minecraft_dir).await?;
+    downloader.download_version(version, minecraft_dir).await?;
 
     // 5.5 解压 natives（原生库 .dll/.so/.dylib）
     Protocol::phase(protocol::phase::VERIFYING, "正在解压原生库");
@@ -69,12 +95,22 @@ pub async fn install_vanilla(
     .map_err(|e| LauncherError::Internal(format!("解压 natives 任务失败: {}", e)))?
     .map_err(|e| LauncherError::Internal(format!("解压 natives 失败: {}", e)))?;
 
-    // 6. 校验完成
-    Protocol::phase(protocol::phase::VERIFYING, "安装完成");
-    // result 只由 main.rs 打一条（protocol.rs 与 docs/active/api/contract.md 的约定是
-    // 「整场只有一条 result」）。此前这里和 main 各打一条，Go 侧 scanStdout
-    // 恰好取最后一条才没暴露 —— 库函数只发 phase，不发 result。
-    Ok(version_id.to_string())
+    Ok(())
+}
+
+/// 补全一个已经写过版本 JSON 的实例（加载器安装前调用）。
+///
+/// 版本 JSON 存在 ≠ 实例完整：`install_vanilla` 先写 JSON 再下载文件，
+/// 中间被取消/断网就会留下「有 JSON、没资源」的残缺实例。
+pub(crate) async fn repair_installed_version(
+    minecraft_dir: &Path,
+    version_id: &str,
+    mirror: Mirror,
+) -> Result<()> {
+    let version = load_version_json(minecraft_dir, version_id).map_err(|e| {
+        LauncherError::VersionNotFound(format!("{}: {}", version_id, e))
+    })?;
+    complete_version_files(minecraft_dir, &version, version_id, mirror).await
 }
 
 /// 启动 Minecraft
@@ -84,15 +120,25 @@ pub async fn install_vanilla(
 /// 2. 检测系统 Java，选择合适版本
 /// 3. 构建启动命令
 /// 4. 以 detach 模式启动游戏
+/// 启动结果：detach 只有一个 pid，托管模式把进程句柄交回调用方（B2）
+///
+/// 托管（--wait）时必须把进程交给 main：内核要在输出 result 之后继续读管道，
+/// 把游戏的每一行输出转成 log 事件。直接在这里 wait 的话，pid 要等到游戏退出
+/// 才能发出去，后端任务就被游戏生命周期拖住了（重回 G-013 的坑）。
+pub enum LaunchOutcome {
+    Detached(u32),
+    Attached(StreamedGame),
+}
+
 pub fn launch_game(
     minecraft_dir: &Path,
     version_id: &str,
     username: &str,
     java_path: Option<PathBuf>,
-    max_memory_mb: Option<u32>,
+    tuning: JvmTuning,
     detach: bool,
     log_file: Option<PathBuf>,
-) -> Result<u32> {
+) -> Result<LaunchOutcome> {
     // 1. 加载版本 JSON
     Protocol::phase(protocol::phase::PREPARING, "正在准备启动");
     let version = load_version_json(minecraft_dir, version_id).map_err(|e| {
@@ -131,7 +177,7 @@ pub fn launch_game(
     // 3. 构建启动命令
     Protocol::phase(protocol::phase::LAUNCHING, "正在启动游戏");
     let mut params = LaunchParams::offline(username, java_executable);
-    params.max_memory_mb = max_memory_mb;
+    params.tuning = tuning;
     let command = build_command(&version, minecraft_dir, &params)?;
     // log_file 只在 detach 分支有意义（前台模式下游戏输出本来就接着终端）；
     // 未指定时写到实例目录下的 launcher-launch.log，便于事后排查。
@@ -145,20 +191,13 @@ pub fn launch_game(
     // 与 install_vanilla 同理：result 归 main.rs，这里只回 pid。
     if detach {
         let pid = spawn_detached(&command, version_id, log_file.as_deref())?;
-        Ok(pid)
+        Ok(LaunchOutcome::Detached(pid))
     } else {
-        use crate::launch::GameProcess;
-        let process = GameProcess::spawn(&command, version_id)?;
-        let pid = process.id();
-        // 前台模式等待退出
-        let status = process.wait()?;
-        if !status.success() {
-            return Err(LauncherError::Internal(format!(
-                "游戏异常退出，code={:?}",
-                status.code()
-            )));
-        }
-        Ok(pid)
+        // 托管模式：管道接管，进程句柄交回 main 去流式读（B2）。
+        // 退出码不再在这里判定 —— 它由 main 读完流之后通过 exit 事件报出，
+        // 这样「游戏崩了」也能传出去，而不是让内核自己吞成 Internal 错误。
+        let process = StreamedGame::spawn(&command, version_id)?;
+        Ok(LaunchOutcome::Attached(process))
     }
 }
 
@@ -201,7 +240,7 @@ async fn fetch_version_metadata(version_id: &str, mirror: Mirror) -> Result<Vers
         _ => "https://bmclapi2.bangbang93.com/mc/game/version_manifest_v2.json",
     };
 
-    let client = crate::download::cache::build_client()?;
+    let client = crate::download::cache::shared_client()?;
 
     // 1. 下载版本清单
     let manifest: serde_json::Value = client

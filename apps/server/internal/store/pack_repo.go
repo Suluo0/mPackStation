@@ -81,7 +81,10 @@ func (r *Repository) WithTx(ctx context.Context, fn func(*Repository) error) err
 type PackRecord struct {
 	ID, Name, MCVersion, Loader, LoaderVersion, Description, IconPath string
 	Status                                                            string
-	CreatedAt, UpdatedAt, LastEditedAt                                int64
+	// InstanceDir 是包 ↔ 实例目录的绑定（B4，migrations/0032）。为空表示还没绑定过，
+	// run-target 退回推导链；一旦写入就以它为准。
+	InstanceDir                                    string
+	CreatedAt, UpdatedAt, LastEditedAt             int64
 }
 
 type PackVersionRecord struct {
@@ -196,8 +199,9 @@ func nullStringArg(v sql.NullString) any {
 func (r *Repository) GetPack(ctx context.Context, id string) (PackRecord, error) {
 	var p PackRecord
 	err := r.db.QueryRowContext(ctx, `SELECT id,name,mc_version,loader,loader_version,description,icon_path,status,
-		created_at,updated_at,last_edited_at FROM packs WHERE id=?`, id).Scan(&p.ID, &p.Name, &p.MCVersion,
-		&p.Loader, &p.LoaderVersion, &p.Description, &p.IconPath, &p.Status, &p.CreatedAt, &p.UpdatedAt, &p.LastEditedAt)
+		instance_dir,created_at,updated_at,last_edited_at FROM packs WHERE id=?`, id).Scan(&p.ID, &p.Name, &p.MCVersion,
+		&p.Loader, &p.LoaderVersion, &p.Description, &p.IconPath, &p.Status, &p.InstanceDir,
+		&p.CreatedAt, &p.UpdatedAt, &p.LastEditedAt)
 	if errors.Is(err, sql.ErrNoRows) {
 		return PackRecord{}, ErrNotFound
 	}
@@ -205,6 +209,17 @@ func (r *Repository) GetPack(ctx context.Context, id string) (PackRecord, error)
 		return PackRecord{}, fmt.Errorf("get pack: %w", err)
 	}
 	return p, nil
+}
+
+// SetPackInstanceDir records the pack ↔ instance directory binding (B4).
+// Launch and install paths call it once the directory is known to exist, so the
+// next session opens on the same instance instead of re-deriving one.
+func (r *Repository) SetPackInstanceDir(ctx context.Context, packID, dir string) error {
+	if packID == "" {
+		return nil
+	}
+	_, err := r.db.ExecContext(ctx, `UPDATE packs SET instance_dir=? WHERE id=?`, strings.TrimSpace(dir), packID)
+	return err
 }
 
 func (r *Repository) ListPacks(ctx context.Context, includeArchived bool) ([]PackRecord, error) {

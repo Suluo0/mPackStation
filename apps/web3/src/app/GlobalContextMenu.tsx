@@ -16,7 +16,7 @@ import {ContextMenu, type MenuItem} from '../ui/ContextMenu';
    React 的事件挂在根容器上、这里是 document 上的监听，冒泡顺序保证本函数最后跑，
    所以能可靠地看到 React 那边有没有 preventDefault。 */
 export function GlobalContextMenu({onOpenPalette}: {onOpenPalette: () => void}) {
-  const {packId, mode, view} = useUrlState();
+  const {mode, view} = useUrlState();
   const patch = useUrlPatch();
   const [at, setAt] = useState<{x: number; y: number; inEditor: boolean} | null>(null);
 
@@ -55,10 +55,6 @@ export function GlobalContextMenu({onOpenPalette}: {onOpenPalette: () => void}) 
   }
   items.push({label: '命令面板（⌘K）', action: onOpenPalette});
   items.push({separator: true});
-  items.push({
-    label: '复制整合包 ID', disabled: !packId,
-    action: () => { void navigator.clipboard?.writeText(packId ?? '').catch(() => undefined); },
-  });
   items.push({
     label: '复制当前地址',
     action: () => { void navigator.clipboard?.writeText(location.href).catch(() => undefined); },

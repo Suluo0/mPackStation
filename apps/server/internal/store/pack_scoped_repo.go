@@ -15,6 +15,7 @@ import (
 	"errors"
 	"fmt"
 	"sort"
+	"strings"
 )
 
 type PackScopedFile struct {
@@ -209,6 +210,52 @@ func (r *Repository) registerScopedFile(ctx context.Context, f PackScopedFile, a
 		}
 	}
 	return nil
+}
+
+// RecordModFileLocation 为一个「有字节、但不一定有平台身份」的模组文件登记
+// file_objects + file_locations。
+//
+// 与 EnsurePackSelection 走的是同一条 registerScopedFile，区别只在语义：
+// selection 要求模组能被归到某个平台 project/release 下（platform_projects.platform
+// 的 CHECK 只认 modrinth/curseforge），而导入链路的模组里有一类是
+// 「清单只给了一条 CDN 直链」——它没有平台身份，但**有可复现的获取方式**。
+//
+// 这类模组以前什么都不记（AddLocalPackMod 只写 pack_mods），后果是下游
+// fetchModJarBytes 拿不到任何字节来源，于是解析、构建、物化同时失效。
+// 这个方法补的就是那一层：把「从哪儿能再取到这份字节」落进 file_locations。
+func (r *Repository) RecordModFileLocation(ctx context.Context, f PackScopedFile, at int64) error {
+	if strings.TrimSpace(f.Location) == "" {
+		return nil
+	}
+	return r.registerScopedFile(ctx, f, at)
+}
+
+// ModFileLocations 按 sha1 找出这个模组文件已知的全部位置，可用的排在前面。
+//
+// 导入链路会登记两类位置：清单给出的下载直链（http/https），以及文件在实例
+// 目录里的相对路径（mods/xxx.jar）。这个方法只负责把它们取出来，不去判断
+// 哪一种能用 —— 那是调用方的事（它才知道能不能联网、根目录在哪）。
+func (r *Repository) ModFileLocations(ctx context.Context, sha1Hex string) ([]string, error) {
+	sha1Hex = strings.ToLower(strings.TrimSpace(sha1Hex))
+	if sha1Hex == "" {
+		return nil, nil
+	}
+	rows, err := r.db.QueryContext(ctx, `SELECT fl.location FROM file_locations fl JOIN file_objects fo ON fo.id = fl.file_id WHERE lower(fo.sha1) = ? AND fl.availability <> 'corrupt' ORDER BY CASE fl.availability WHEN 'available' THEN 0 ELSE 1 END, fl.location`, sha1Hex)
+	if err != nil {
+		return nil, fmt.Errorf("query mod file locations: %w", err)
+	}
+	defer rows.Close()
+	var out []string
+	for rows.Next() {
+		var loc string
+		if err := rows.Scan(&loc); err != nil {
+			return nil, fmt.Errorf("scan mod file location: %w", err)
+		}
+		if strings.TrimSpace(loc) != "" {
+			out = append(out, loc)
+		}
+	}
+	return out, rows.Err()
 }
 
 // PersistScopedParse records the immutable run, its frozen input and all

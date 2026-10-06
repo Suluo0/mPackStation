@@ -101,8 +101,13 @@ pub struct LaunchArgs {
     #[arg(long)]
     pub xms: Option<String>,
 
-    /// 额外 JVM 参数
-    #[arg(long, value_delimiter = ' ')]
+    /// 额外 JVM 参数（如 -XX:+UseG1GC）
+    ///
+    /// `allow_hyphen_values` 是必须的：JVM 参数全部以 `-` 开头，clap 默认把这种值
+    /// 当成新的选项，于是 `--jvm-args "-XX:+UseG1GC"` 会报 "unexpected argument '-X' found"，
+    /// GC 调优永远送不进来（2026-10-06 用真实二进制实跑发现）。
+    /// 代价是分离形式下紧跟在后面的选项也会被吃掉，所以调用方应当用 `--jvm-args=<值>`。
+    #[arg(long, value_delimiter = ' ', allow_hyphen_values = true)]
     pub jvm_args: Vec<String>,
 
     /// 额外游戏参数
@@ -160,4 +165,51 @@ pub enum JavaCommand {
         #[arg(long, default_value = "auto")]
         mirror: String,
     },
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use clap::Parser;
+
+    fn launch_args(extra: &[&str]) -> LaunchArgs {
+        let mut argv = vec!["mpack-launcher", "launch", "--version", "1.21.1", "--dir", "/mc"];
+        argv.extend_from_slice(extra);
+        match Cli::try_parse_from(argv).expect("argv 应当能解析").command {
+            Command::Launch(a) => a,
+            _ => panic!("expected launch subcommand"),
+        }
+    }
+
+    /// 回归：JVM 参数全部以 `-` 开头，而 clap 默认把 hyphen 开头的值当成新选项。
+    /// 缺了 `allow_hyphen_values` 时这里会报 "unexpected argument '-X' found" ——
+    /// 也就是说 GC 调优参数会「传了但送不到」，而且看起来像参数写错了。
+    #[test]
+    fn test_jvm_args_accept_hyphen_values_with_equals() {
+        let a = launch_args(&["--jvm-args=-XX:+UseG1GC -XX:MaxGCPauseMillis=200"]);
+        assert_eq!(a.jvm_args, vec!["-XX:+UseG1GC", "-XX:MaxGCPauseMillis=200"]);
+    }
+
+    /// 分离形式也应当可用（调用方改回一个个跟参数时不会静默失败）。
+    #[test]
+    fn test_jvm_args_accept_hyphen_values_separated() {
+        let a = launch_args(&["--jvm-args", "-XX:+UseG1GC"]);
+        assert_eq!(a.jvm_args, vec!["-XX:+UseG1GC"]);
+    }
+
+    #[test]
+    fn test_jvm_args_default_is_empty() {
+        assert!(launch_args(&[]).jvm_args.is_empty());
+    }
+
+    #[test]
+    fn test_memory_flags_parse_in_both_forms() {
+        let a = launch_args(&["--xmx", "8192", "--xms", "1024"]);
+        assert_eq!(a.xmx.as_deref(), Some("8192"));
+        assert_eq!(a.xms.as_deref(), Some("1024"));
+
+        let a = launch_args(&["--xmx=8G", "--xms=1G"]);
+        assert_eq!(a.xmx.as_deref(), Some("8G"));
+        assert_eq!(a.xms.as_deref(), Some("1G"));
+    }
 }

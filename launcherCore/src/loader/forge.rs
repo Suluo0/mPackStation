@@ -4,7 +4,7 @@
 
 use std::path::Path;
 
-use mc_launcher_core::install::loader::{run_loader_installer, InstallerInvocation};
+use mc_launcher_core::install::loader::InstallerInvocation;
 use mc_launcher_core::loader::forge;
 use mc_launcher_core::loader::LoaderKind;
 
@@ -63,14 +63,16 @@ pub async fn install_forge(
         .map(|j| j.executable.clone())
         .ok_or(LauncherError::JavaNotFound { required: required_java })?;
 
-    // 4. 执行 installer（同步阻塞，需spawn_blocking）
+    // 4. 执行 installer（同步阻塞，需spawn_blocking）。
+    //    run_installer 会先补 launcher_profiles.json —— Forge 与 NeoForge 的
+    //    installer 同源，缺了官方启动器档案同样只回一个退出码 1。
     let invocation = InstallerInvocation {
         loader: LoaderKind::Forge,
         java_executable: java_path,
         installer_path: installer_path.clone(),
         minecraft_dir: minecraft_dir.to_path_buf(),
     };
-    tokio::task::spawn_blocking(move || run_loader_installer(&invocation))
+    tokio::task::spawn_blocking(move || super::run_installer(&invocation))
         .await
         .map_err(|e| LauncherError::LoaderInstallFailed(format!("forge: installer join失败: {e}")))?
         .map_err(|e| LauncherError::LoaderInstallFailed(format!("forge: 执行 installer 失败: {e}")))?;

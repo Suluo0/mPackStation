@@ -4,6 +4,7 @@ use mpack_launcher::download::Mirror;
 use mpack_launcher::error::LauncherError;
 use mpack_launcher::auth::{OfflineAccount, StoredAccount, save_account};
 use mpack_launcher::java::{JavaRegistry, download_java};
+use mpack_launcher::launch::JvmTuning;
 use mpack_launcher::protocol::Protocol;
 use serde_json::json;
 
@@ -40,20 +41,43 @@ async fn main() -> Result<(), LauncherError> {
         }
         Command::Launch(args) => {
             let username = args.username.unwrap_or_else(|| "Player".to_string());
-            let max_memory_mb = args.xmx.as_deref().and_then(parse_memory_mb);
             let detach = !args.wait;
+            // `--xms` / `--jvm-args` 在 cli.rs 里一直声明着，但这里此前只读了 `--xmx`，
+            // 另两个被 clap 解析后静默丢弃 —— 于是「固定堆」和「GC 调优」在内核侧根本
+            // 无法生效（见记录文档 G-014）。现在三个都消费掉。
+            let tuning = JvmTuning {
+                max_memory_mb: args.xmx.as_deref().and_then(parse_memory_mb),
+                min_memory_mb: args.xms.as_deref().and_then(parse_memory_mb),
+                extra_jvm_args: args.jvm_args.clone(),
+            };
 
             match mpack_launcher::install::launch_game(
                 &args.dir,
                 &args.version,
                 &username,
                 args.java,
-                max_memory_mb,
+                tuning,
                 detach,
                 args.log_file,
             ) {
-                Ok(pid) => {
+                Ok(mpack_launcher::install::LaunchOutcome::Detached(pid)) => {
                     Protocol::success(json!({ "pid": pid }));
+                    Ok(())
+                }
+                Ok(mpack_launcher::install::LaunchOutcome::Attached(mut game)) => {
+                    // 托管模式（--wait）：先报 pid，再流式转发游戏输出（B2）。
+                    // 顺序很关键 —— pid 必须在读流之前发出，后端任务才能在几百毫秒内
+                    // 结束，而不是被一场几十分钟的游戏拖住（G-013）。
+                    let pid = game.id();
+                    Protocol::success(json!({ "pid": pid, "managed": true }));
+
+                    stream_game_output(&mut game);
+                    // 管道 EOF 之后 wait 立刻返回：拿到真实退出码，崩溃不再报成功。
+                    let code = match game.wait() {
+                        Ok(status) => status.code().unwrap_or(-1),
+                        Err(_) => -1,
+                    };
+                    Protocol::exit(code);
                     Ok(())
                 }
                 Err(e) => Err(e),
@@ -245,6 +269,57 @@ fn parse_memory_mb(s: &str) -> Option<u32> {
     } else {
         s.parse::<u32>().ok()
     }
+}
+
+/// 把游戏进程的 stdout/stderr 逐行转成 log 事件（B2 实时输出）
+///
+/// 两条管道都要读：Minecraft 的主日志走 stdout，很多模组的异常栈走 stderr，
+/// 只读一条会漏掉一半现场。两条流汇到同一个 channel，由专门的打印线程串行输出，
+/// 避免两个线程同时写 stdout 协议通道把 JSON 行撕开。
+fn stream_game_output(game: &mut mpack_launcher::launch::StreamedGame) {
+    use std::io::{BufRead, BufReader};
+    use std::sync::mpsc;
+
+    let (tx, rx) = mpsc::channel::<(String, String)>();
+
+    let printer = std::thread::spawn(move || {
+        for (stream, line) in rx {
+            Protocol::log(&stream, &line);
+        }
+    });
+
+    if let Some(stderr) = game.take_stderr() {
+        let tx_err = tx.clone();
+        std::thread::spawn(move || {
+            for line in BufReader::new(stderr).lines() {
+                match line {
+                    Ok(l) => {
+                        if tx_err.send(("stderr".to_string(), l)).is_err() {
+                            break;
+                        }
+                    }
+                    Err(_) => break,
+                }
+            }
+        });
+    }
+
+    if let Some(stdout) = game.take_stdout() {
+        for line in BufReader::new(stdout).lines() {
+            match line {
+                Ok(l) => {
+                    if tx.send(("stdout".to_string(), l)).is_err() {
+                        break;
+                    }
+                }
+                Err(_) => break,
+            }
+        }
+    }
+
+    // 主线程持有的 sender 必须显式释放，否则 rx 不会关闭、打印线程永远不退出。
+    drop(tx);
+    let _ = printer.join();
 }
 
 #[cfg(test)]
