@@ -4,6 +4,16 @@ This contract describes the current Rust CLI and Go service boundary while the
 launcher recovery work is in progress. It does not declare an OS/loader/account
 combination supported without separate evidence.
 
+## Workbench browser regression
+
+Run `npm run build` and `npm run test:run-workbench` from `apps/web3`.
+Set `MPACK_CHROME_PATH` to a Chromium executable if the browser is outside the
+standard platform locations. The test serves the production bundle and
+intercepts HTTP in Chromium. It runs without a listening service, developer
+database, game, or private QA artifacts. It exercises both launch routes,
+directory selection and pending states, historical log switching, interrupted
+installation, recovered-session controls, onboarding actions and narrow layout.
+
 ## Command and session ownership
 
 The Rust executable owns one command invocation. Go owns that process only until
