@@ -1,0 +1,81 @@
+{
+  "recorded_at_local": "2026-10-08 10:28:51",
+  "archives": [
+    {
+      "file": "Cobblemon-neoforge-1.7.3+1.21.1.jar",
+      "size": 128748941,
+      "entries": 52101,
+      "declared_uncompressed_bytes": 250782216,
+      "data_asset_entries": 20113,
+      "data_asset_bytes": 68183112,
+      "top_level_names": [
+        "META-INF/MANIFEST.MF",
+        "LICENSE",
+        "META-INF/",
+        "META-INF/accesstransformer.cfg",
+        "META-INF/common.kotlin_module",
+        "META-INF/enumextensions.json",
+        "META-INF/maven/",
+        "META-INF/maven/org.jruby.jcodings/",
+        "META-INF/maven/org.jruby.jcodings/jcodings/",
+        "META-INF/maven/org.jruby.jcodings/jcodings/pom.properties",
+        "META-INF/maven/org.jruby.jcodings/jcodings/pom.xml",
+        "META-INF/native-image/",
+        "META-INF/native-image/org.graalvm.home/",
+        "META-INF/native-image/org.graalvm.home/native-image.properties",
+        "META-INF/native-image/org.graalvm.polyglot/",
+        "META-INF/native-image/org.graalvm.polyglot/native-image.properties",
+        "META-INF/native-image/org.graalvm.shadowed.org.jcodings/",
+        "META-INF/native-image/org.graalvm.shadowed.org.jcodings/native-image.properties",
+        "META-INF/native-image/org.mongodb/",
+        "META-INF/native-image/org.mongodb/bson/",
+        "META-INF/native-image/org.mongodb/bson/native-image.properties",
+        "META-INF/neoforge.kotlin_module",
+        "META-INF/neoforge.mods.toml",
+        "META-INF/services/",
+        "META-INF/services/com.cobblemon.mod.relocations.graalvm.home.HomeFinder"
+      ],
+      "manifest_services": {
+        "META-INF/MANIFEST.MF": "Manifest-Version: 1.0\r\n\r\n",
+        "META-INF/services/": "",
+        "META-INF/services/com.cobblemon.mod.relocations.graalvm.home.HomeFinder": "com.cobblemon.mod.relocations.graalvm.home.impl.DefaultHomeFinder",
+        "META-INF/services/com.cobblemon.mod.relocations.graalvm.nativeimage.Platform": "com.cobblemon.mod.relocations.graalvm.nativeimage.Platform$ANDROID_AARCH64\ncom.cobblemon.mod.relocations.graalvm.nativeimage.Platform$IOS_AARCH64\ncom.cobblemon.mod.relocations.graalvm.nativeimage.Platform$IOS_AMD64\ncom.cobblemon.mod.relocations.graalvm.nativeimage.Platform$LINUX_AARCH64\ncom.cobblemon.mod.relocations.graalvm.nativeimage.Platform$LINUX_AMD64\ncom.cobblemon.mod.relocations.graalvm.nativeimage.Platform$MACOS_AARCH64\ncom.cobblemon.mod.relocations.graalvm.nativeimage.Platform$MACOS_AMD64\ncom.cobblemon.mod.relocations.graalvm.nativeimage.Platform$WINDOWS_AARCH64\ncom.cobblemon.mod.relocations.graalvm.nativeimage.Platform$WINDOWS_AMD64",
+        "META-INF/services/com.cobblemon.mod.relocations.graalvm.polyglot.impl.AbstractPolyglotImpl": "com.cobblemon.mod.relocations.oracle.truffle.polyglot.PolyglotImpl",
+        "META-INF/services/com.cobblemon.mod.relocations.oracle.truffle.api.TruffleLanguage$Provider": "com.cobblemon.mod.relocations.oracle.truffle.js.lang.JavaScriptLanguageProvider\ncom.cobblemon.mod.relocations.oracle.truffle.regex.RegexLanguageProvider",
+        "META-INF/services/com.cobblemon.mod.relocations.oracle.truffle.api.instrumentation.TruffleInstrument$Provider": "com.cobblemon.mod.relocations.oracle.truffle.api.debug.impl.DebuggerInstrumentProvider",
+        "META-INF/services/com.cobblemon.mod.relocations.oracle.truffle.api.library.DefaultExportProvider": "com.cobblemon.mod.relocations.oracle.truffle.object.DynamicObjectLibraryImplGen$DynamicObjectLibraryProvider",
+        "META-INF/services/com.cobblemon.mod.relocations.oracle.truffle.api.object.LayoutFactory": "com.cobblemon.mod.relocations.oracle.truffle.object.CoreLayoutFactory",
+        "META-INF/services/com.cobblemon.mod.relocations.oracle.truffle.js.runtime.Evaluator": "com.cobblemon.mod.relocations.oracle.truffle.js.parser.GraalJSEvaluator"
+      }
+    },
+    {
+      "file": "kotlinforforge-5.12.0-all.jar",
+      "size": 7279264,
+      "entries": 15,
+      "declared_uncompressed_bytes": 8072811,
+      "data_asset_entries": 0,
+      "data_asset_bytes": 0,
+      "top_level_names": [
+        "META-INF/",
+        "META-INF/MANIFEST.MF",
+        "META-INF/jarjar/",
+        "META-INF/jarjar/metadata.json",
+        "META-INF/jarjar/thedarkcolour.kfflib-5.12.0.jar",
+        "META-INF/jarjar/kotlin-stdlib-jdk7-2.4.0.jar",
+        "META-INF/jarjar/kotlin-stdlib-2.4.0.jar",
+        "META-INF/jarjar/thedarkcolour.kfflang-5.12.0.jar",
+        "META-INF/jarjar/kotlinx-serialization-core-jvm-1.11.0.jar",
+        "META-INF/jarjar/kotlinx-coroutines-core-jvm-1.11.0.jar",
+        "META-INF/jarjar/kotlinx-coroutines-jdk8-1.11.0.jar",
+        "META-INF/jarjar/kotlinx-serialization-json-jvm-1.11.0.jar",
+        "META-INF/jarjar/kotlin-reflect-2.4.0.jar",
+        "META-INF/jarjar/kotlin-stdlib-jdk8-2.4.0.jar",
+        "META-INF/jarjar/thedarkcolour.kffmod-5.12.0.jar"
+      ],
+      "manifest_services": {
+        "META-INF/MANIFEST.MF": "Manifest-Version: 1.0\r\nFMLModType: LIBRARY\r\n\r\n",
+        "META-INF/jarjar/metadata.json": "{\n  \"jars\": [\n    {\n      \"identifier\": {\n        \"group\": \"org.jetbrains.kotlin\",\n        \"artifact\": \"kotlin-reflect\"\n      },\n      \"version\": {\n        \"range\": \"[2.4.0,)\",\n        \"artifactVersion\": \"2.4.0\"\n      },\n      \"path\": \"META-INF/jarjar/kotlin-reflect-2.4.0.jar\",\n      \"isObfuscated\": false\n    },\n    {\n      \"identifier\": {\n        \"group\": \"org.jetbrains.kotlin\",\n        \"artifact\": \"kotlin-stdlib\"\n      },\n      \"version\": {\n        \"range\": \"[2.4.0,)\",\n        \"artifactVersion\": \"2.4.0\"\n      },\n      \"path\": \"META-INF/jarjar/kotlin-stdlib-2.4.0.jar\",\n      \"isObfuscated\": false\n    },\n    {\n      \"identifier\": {\n        \"group\": \"org.jetbrains.kotlin\",\n        \"artifact\": \"kotlin-stdlib-jdk7\"\n      },\n      \"version\": {\n        \"range\": \"[2.4.0,)\",\n        \"artifactVersion\": \"2.4.0\"\n      },\n      \"path\": \"META-INF/jarjar/kotlin-stdlib-jdk7-2.4.0.jar\",\n      \"isObfuscated\": false\n    },\n    {\n      \"identifier\": {\n        \"group\": \"org.jetbrains.kotlin\",\n        \"artifact\": \"kotlin-stdlib-jdk8\"\n      },\n      \"version\": {\n        \"range\": \"[2.4.0,)\",\n        \"artifactVersion\": \"2.4.0\"\n      },\n      \"path\": \"META-INF/jarjar/kotlin-stdlib-jdk8-2.4.0.jar\",\n      \"isObfuscated\": false\n    },\n    {\n      \"identifier\": {\n        \"group\": \"org.jetbrains.kotlinx\",\n        \"artifact\": \"kotlinx-coroutines-core-jvm\"\n      },\n      \"version\": {\n        \"range\": \"[1.11.0,)\",\n        \"artifactVersion\": \"1.11.0\"\n      },\n      \"path\": \"META-INF/jarjar/kotlinx-coroutines-core-jvm-1.11.0.jar\",\n      \"isObfuscated\": false\n    },\n    {\n      \"identifier\": {\n        \"group\": \"org.jetbrains.kotlinx\",\n        \"artifact\": \"kotlinx-coroutines-jdk8\"\n      },\n      \"version\": {\n        \"range\": \"[1.11.0,)\",\n        \"artifactVersion\": \"1.11.0\"\n      },\n      \"path\": \"META-INF/jarjar/kotlinx-coroutines-jdk8-1.11.0.jar\",\n      \"isObfuscated\": false\n    },\n    {\n      \"identifier\": {\n        \"group\": \"thedarkcolour\",\n        \"artifact\": \"kfflang\"\n      },\n      \"version\": {\n        \"range\": \"[5.12.0,)\",\n        \"artifactVersion\": \"5.12.0\"\n      },\n      \"path\": \"META-INF/jarjar/thedarkcolour.kfflang-5.12.0.jar\",\n      \"isObfuscated\": false\n    },\n    {\n      \"identifier\": {\n        \"group\": \"thedarkcolour\",\n        \"artifact\": \"kfflib\"\n      },\n      \"version\": {\n        \"range\": \"[5.12.0,)\",\n        \"artifactVersion\": \"5.12.0\"\n      },\n      \"path\": \"META-INF/jarjar/thedarkcolour.kfflib-5.12.0.jar\",\n      \"isObfuscated\": false\n    },\n    {\n      \"identifier\": {\n        \"group\": \"thedarkcolour\",\n        \"artifact\": \"kffmod\"\n      },\n      \"version\": {\n        \"range\": \"[5.12.0,)\",\n        \"artifactVersion\": \"5.12.0\"\n      },\n      \"path\": \"META-INF/jarjar/thedarkcolour.kffmod-5.12.0.jar\",\n      \"isObfuscated\": false\n    },\n    {\n      \"identifier\": {\n        \"group\": \"\",\n        \"artifact\": \"kotlinx.serialization.core\"\n      },\n      \"version\": {\n        \"range\": \"[cce19040b3217192d383e28af7ffcb58]\",\n        \"artifactVersion\": \"cce19040b3217192d383e28af7ffcb58\"\n      },\n      \"path\": \"META-INF/jarjar/kotlinx-serialization-core-jvm-1.11.0.jar\",\n      \"isObfuscated\": false\n    },\n    {\n      \"identifier\": {\n        \"group\": \"\",\n        \"artifact\": \"kotlinx.serialization.json\"\n      },\n      \"version\": {\n        \"range\": \"[22c7504f2965bec48288d5efa4886c52]\",\n        \"artifactVersion\": \"22c7504f2965bec48288d5efa4886c52\"\n      },\n      \"path\": \"META-INF/jarjar/kotlinx-serialization-json-jvm-1.11.0.jar\",\n      \"isObfuscated\": false\n    }\n  ]\n}\n"
+      }
+    }
+  ]
+}

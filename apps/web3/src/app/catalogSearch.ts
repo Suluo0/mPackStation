@@ -12,22 +12,29 @@ export type ItemMatch = {item: CatalogItem; score: number};
 /* ── 拼音搜索（2026-10-04 需求：全拼 / 首字母 / 两者混合）────────
    刷怪蛋：shuaguaidan（全拼）、sgd（首字母）、sgdan（首字母+全拼混合）都能命中。
    只对纯 ASCII 字母查询启用 —— 中文原文、# 标签、@ 来源走原有通道。
-   每个名字的拼音形态算一次就缓存（1330 个物品名，换页不重算）；
+   拼音形态随物品对象缓存，换页不重算；旧目录释放后也能释放对应缓存。
    混合匹配是逐音节 DP：每个汉字的音节可以被「整个吃掉」也可以只吃首字母。 */
 type PinyinForms = {syllables: string[]; full: string; initials: string};
-const pinyinMemo = new Map<string, PinyinForms | null>();
+type ItemPinyinForms = {displayName: string; translationNames: string[]; forms: PinyinForms[]};
+const pinyinMemo = new WeakMap<CatalogItem, ItemPinyinForms>();
 
 function pinyinForms(text: string): PinyinForms | null {
-  const hit = pinyinMemo.get(text);
-  if (hit !== undefined) return hit;
   const han = [...text].filter(r => r >= '\u4e00' && r <= '\u9fff');
-  if (han.length === 0) {
-    pinyinMemo.set(text, null);
-    return null;
-  }
+  if (han.length === 0) return null;
   const syllables = pinyin(han.join(''), {toneType: 'none', type: 'array'}).map(s => s.toLowerCase());
   const forms: PinyinForms = {syllables, full: syllables.join(''), initials: syllables.map(s => s[0] ?? '').join('')};
-  pinyinMemo.set(text, forms);
+  return forms;
+}
+
+function itemPinyinForms(item: CatalogItem): PinyinForms[] {
+  const names = item.names ?? [];
+  const hit = pinyinMemo.get(item);
+  if (hit && hit.displayName === item.displayName && hit.translationNames.length === names.length
+    && names.every((name, i) => name.name === hit.translationNames[i])) return hit.forms;
+  // The display name is commonly repeated in the active-language translation.
+  const texts = new Set([item.displayName, ...names.map(name => name.name)]);
+  const forms = [...texts].map(pinyinForms).filter((form): form is PinyinForms => form !== null);
+  pinyinMemo.set(item, {displayName: item.displayName, translationNames: names.map(name => name.name), forms});
   return forms;
 }
 
@@ -58,9 +65,7 @@ function matchSyllables(q: string, forms: PinyinForms): boolean {
 export function pinyinMatchName(item: CatalogItem, needle: string): boolean {
   const q = needle.trim().toLowerCase();
   if (!/^[a-z]+$/.test(q)) return false;
-  for (const text of [item.displayName, ...(item.names ?? []).map(n => n.name)]) {
-    const forms = pinyinForms(text);
-    if (!forms) continue;
+  for (const forms of itemPinyinForms(item)) {
     if (forms.full.includes(q) || forms.initials.includes(q)) return true;
     if (q.length >= 2 && matchSyllables(q, forms)) return true;
   }
@@ -72,6 +77,15 @@ export function pinyinMatchName(item: CatalogItem, needle: string): boolean {
    用 ID 形态推导最稳的一类：`*_spawn_egg` = 刷怪蛋。其余物品跟在后面按 ID 序。 */
 export function typeBucket(item: CatalogItem): number {
   return item.id.toLowerCase().endsWith('_spawn_egg') ? 0 : 1;
+}
+
+/** Whole-result ordering shared by the grid and the backend contract oracle. */
+export function sortCatalogItems(items: CatalogItem[], sort: string, dir: string): CatalogItem[] {
+  let result = items;
+  if (sort === 'name') result = [...items].sort((a, b) => a.displayName.localeCompare(b.displayName, 'zh'));
+  if (sort === 'id') result = [...items].sort((a, b) => a.id.localeCompare(b.id));
+  if (sort === 'type') result = [...items].sort((a, b) => typeBucket(a) - typeBucket(b) || a.id.localeCompare(b.id));
+  return dir === 'desc' ? [...result].reverse() : result;
 }
 
 export function searchCatalogItems(items: CatalogItem[], needle: string, ns: string | null): ItemMatch[] {
@@ -294,6 +308,7 @@ export function textMatchItem(item: CatalogItem, q: string): boolean {
 
 /** 标签谓词：概念表展开（含容错）或标签 ID 匹配。概念展开按查询词记忆，避免逐物品重算。 */
 const conceptMemo = new Map<string, Set<string> | null>();
+const CONCEPT_MEMO_LIMIT = 256;
 function conceptSetFor(q: string): Set<string> | null {
   if (conceptMemo.has(q)) return conceptMemo.get(q) ?? null;
   let set: Set<string> | null = null;
@@ -303,6 +318,7 @@ function conceptSetFor(q: string): Set<string> | null {
       if (levenshtein(q, key) <= 1) { set = new Set(TAG_CONCEPTS[key]); break; }
     }
   }
+  if (conceptMemo.size >= CONCEPT_MEMO_LIMIT) conceptMemo.delete(conceptMemo.keys().next().value!);
   conceptMemo.set(q, set);
   return set;
 }

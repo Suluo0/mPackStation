@@ -1,0 +1,61 @@
+{
+  "recorded_at": "2026-10-12T15:27:12+08:00",
+  "source_schema": 48,
+  "source_sha256": {
+    "apps/server/internal/store/project_file_rename.go": "f1f2bc0df85e80c9bbe05aa4f9b4462aebc4e3988f605c27d2bd0589a445bfa6",
+    "apps/server/internal/store/project_file_move_observation.go": "877d7ee7e310c075c657127c4507cb98b3d2372de882dcda962f5d04f392e121",
+    "apps/server/internal/store/project_file_parse.go": "556b178ae609faf0a65c3a51a208a9e38f4f9c9db7e16e79eecfd955d38097cd",
+    "apps/server/internal/store/project_file_rename_test.go": "9d1019d19c2acf7e46a13c0f5950e6e91bd782b14d719f6992aca0aa436e5237",
+    "apps/server/internal/store/project_file_identity_test.go": "aaaf605a031781014fcee763f8bfb50a785233978d35c514e847d14827f02ba3",
+    "apps/server/internal/service/project_index_task.go": "f71e247637e43a04e939785dadafcce528b5fbe6bf91afa90b49d5239adf7c15",
+    "apps/server/internal/service/project_index_move_test.go": "c723540d18ce0c2c2ad41ef79ee051687f736e60a77e65d00eae067378e20c37",
+    "apps/server/internal/service/project_file_service_test.go": "dfe4770b8aa1c12f1dec3116ae58bb0a1f3281039225de148e679c2d4ac37709",
+    "apps/web3/src/api/fixtures/project-files.json": "f4d083a650c2e7491bd295ab54c70c9e4026354b03044a31953e46233b90572c"
+  },
+  "commands": [
+    {
+      "cwd": "apps/server",
+      "command": "go test -p 1 ./...",
+      "exit_code": 0,
+      "packages_passed": 13,
+      "log": "backend-tests-final.txt"
+    },
+    {
+      "cwd": "apps/server",
+      "command": "go vet -p 1 ./...",
+      "exit_code": 0,
+      "log": "backend-vet.txt"
+    },
+    {
+      "cwd": "apps/web3",
+      "command": "node --test --test-concurrency=1 tests/*.test.mjs",
+      "exit_code": 0,
+      "pass": 184,
+      "fail": 0,
+      "log": "frontend-tests.txt"
+    },
+    {
+      "cwd": "apps/web3",
+      "command": "npm run build",
+      "exit_code": 0,
+      "log": "frontend-build.txt"
+    }
+  ],
+  "regression": {
+    "before_fix": "before-fix.txt",
+    "result": "3 new behavior cases failed before repair; movement now creates fresh path observation, stale queued jobs retire safely"
+  },
+  "unresolved_repro": {
+    "test": "native-publication-repro.go.txt",
+    "result": "native-publication-repro.txt",
+    "exit_code": 1,
+    "claim": "one accepted and explicitly enabled native recipe produces zero published query entries when compatibility catalog is empty",
+    "note": "temporary Go overlay, outside permanent test suite; this known gap is not covered by the green normal checks"
+  },
+  "not_verified": [
+    "actual shared environment migration/browser",
+    "file-to-generation publication",
+    "external changes and whole-project reconcile",
+    "Git/build and new pack/performance acceptance"
+  ]
+}

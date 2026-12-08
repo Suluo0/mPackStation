@@ -1,0 +1,3 @@
+ok  	mpackstation/internal/store	33.455s
+
+exit=0

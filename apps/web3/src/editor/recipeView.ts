@@ -359,14 +359,19 @@ export function buildRecipeView(r: CatalogRecipe, ctx: RecipeCtx): RecipeView {
   return base;
 }
 
-/** 配方卡的视图模型缓存：同一份目录下同一 id 只算一次。 */
+/** Bound retained views when browsing many items or paging through the catalog. */
 export function makeRecipeViewCache(ctx: RecipeCtx) {
   const cache = new Map<string, RecipeView>();
   return (r: CatalogRecipe): RecipeView => {
     const hit = cache.get(r.id);
-    if (hit) return hit;
+    if (hit) {
+      cache.delete(r.id);
+      cache.set(r.id, hit);
+      return hit;
+    }
     const view = buildRecipeView(r, ctx);
     cache.set(r.id, view);
+    if (cache.size > 256) cache.delete(cache.keys().next().value!);
     return view;
   };
 }

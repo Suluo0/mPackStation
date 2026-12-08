@@ -1,0 +1,4 @@
+af0762605d1dca8fd3f6fbc5560d2a547094a560bd894e6ec111496455190e57  apps/server/internal/service/launcher/launcher.go
+e757c9d282034a3c96fcaf71e9cd065d297a5e4914d8386b22fddf717c13b0a5  apps/server/internal/service/launcher/launcher_test.go
+e0034eac3503a4ddb8fa15d34729561e2a8bf8b34ee7838d208128380abb44da  launcherCore/src/download/owned_io.rs
+c7aa98624b05e6f3a6d32b16dbc2a7d0af2f1473245235eab629703ab2194959  docs/active/api/launcher-next-work-design.md

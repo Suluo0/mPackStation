@@ -1,0 +1,2 @@
+ok  	github.com/Suluo0/mPackStation/modules/resourcefs	1.264s
+ok  	github.com/Suluo0/mPackStation/modules/resourcefs/examples/smallhost	0.701s

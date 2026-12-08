@@ -1,0 +1,56 @@
+{
+  "recorded_at": "2026-10-11T22:45:52+08:00",
+  "branch": "DEV_2610-WK2",
+  "head": "e683b07db64bce838964451e31f8267a0db4f3db",
+  "scope": "Two reproduced defects fixed; H03/H04 search callers connected. Complete FS-00–FS-07 remains in progress.",
+  "backend_tests": {
+    "command": "go test -count=1 -p 1 ./...",
+    "exit_code": 0,
+    "packages_passed": 13,
+    "log": "backend-tests.txt"
+  },
+  "backend_vet": {
+    "command": "go vet ./...",
+    "exit_code": 0,
+    "log": "backend-vet.txt"
+  },
+  "frontend_tests": {
+    "command": "node --test --test-concurrency=1 tests/*.test.mjs",
+    "exit_code": 0,
+    "passed": 138,
+    "failed": 0,
+    "skipped": 0,
+    "log": "frontend-tests.txt"
+  },
+  "frontend_build": {
+    "command": "npm run build",
+    "exit_code": 0,
+    "evidence": "Observed exec session 81869 completed successfully; tsc -b and Vite production build, 3694 modules, 5.62s. Dependency annotation, mixed import and large chunk warnings remain; no browser/performance claim."
+  },
+  "shared_services_started": false,
+  "shared_database_modified": false,
+  "browser_validated": false,
+  "new_pack_regression": false,
+  "full_snapshot_main_path_removed": false,
+  "complete_module_accepted": false,
+  "changed_file_sha256": {
+    "apps/server/internal/service/project_file_service.go": "88c39984666ffcd0387e2feb50f01288e016e61a2ab0744f2935e4218bd8a3ba",
+    "apps/server/internal/httpapi/routes_project_files_test.go": "fc4cdcf2190477ac88219cf5555b5ffb8c1fa7f40d0a1b57a19287114d6fda5c",
+    "apps/web3/src/app/catalogRequestStore.ts": "bfeefa690071a7812bc2aef8cf8f32ad4179bffaaeff73688ee17889be7de306",
+    "apps/web3/src/app/catalogResourceClient.ts": "b6fceeeb553134d11a3b64e8a2a9b2e63d3baf5f98c6ec2ba798db4d912e4a96",
+    "apps/web3/src/app/useCatalogSearch.ts": "e3af4623e2a2076a1d428db872f125cbb03e29cd1251643b6216e337bfa58e52",
+    "apps/web3/src/app/PublishedItemIcon.tsx": "763c5dd5cd392b9551c259c2f5b2b2c38269ae9c4460feeeb181b8ae1a862354",
+    "apps/web3/src/app/CatalogState.ts": "98094589097961926fb01be658efc5d9c0aff8b4bcf3343ba4f41da409805a39",
+    "apps/web3/src/app/CatalogContext.tsx": "2d9d8e9ffd553ae0a68a7851a0085c69e1a7ff701789cf28aa1c360f7fc408bc",
+    "apps/web3/src/app/StubItemSearch.tsx": "3a6bdfb2740857cd5d147104a6e036c067c0bebeb174bcb68fcb4fb6159964c5",
+    "apps/web3/src/app/ItemIdInput.tsx": "dd383e4a3603dc9b1d09045fb996cea365bac466128f024db52ba5fdcef52917",
+    "apps/web3/tests/catalog-request-store.test.mjs": "9fb01d937e0c436a0ef64340ae15a2bb0748a6c24b83bb1e35df867d32c1cd88",
+    "apps/web3/tests/catalog-resource-client.test.mjs": "c951b46ef0ebd65ae573ca3fd61cd7ea149aad41e69e3026144d971feb0b5cab",
+    "apps/web3/src/__tests__/advancements.tsx": "30ab28154080933fef14bb32a68e294372a533bf882f2ee4859520a24495ad9b",
+    "apps/web3/src/__tests__/itemRecipeEdit.tsx": "8329905a3b2fc483e1544b98ce1199aac35e57dd3fe580e7923ed5947ab9fb3a",
+    "apps/web3/src/__tests__/objectPanels.tsx": "262b3321ed8bd4a369f65f472fe7bcdcfe366d68ba91d3c7df7df79faad1d67a",
+    "apps/web3/src/__tests__/paneLayout.tsx": "318de770c0e58e7e5030b2bac9cd773eac5886e8bea73f04f498148c00f27371",
+    "apps/web3/src/__tests__/workbenchFolders.tsx": "ec756c74633c3d0b7a6420758309a836e201bef550b08aeb87236cd49770dd9b",
+    "docs/active/api/project-files.md": "f3dc61df9c278fd9ada163bd7487a59a9cf8a61208955523bb6304b52d01af58"
+  }
+}

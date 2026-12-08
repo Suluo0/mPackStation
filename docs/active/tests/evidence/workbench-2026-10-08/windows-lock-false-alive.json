@@ -1,0 +1,8 @@
+{
+  "recorded_at_local": "2026-10-08 14:06:55",
+  "startup_error": "acquire instance lock: another mpackstation server instance is already running (pid 19900)\n",
+  "old_lock_pid": "19900",
+  "old_pid_present": false,
+  "backend_listener_present": false,
+  "fix": "WaitForSingleObject(handle, 0); retained exited process handle regression passed"
+}

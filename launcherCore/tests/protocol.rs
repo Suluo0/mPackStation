@@ -3,7 +3,6 @@
 use mpack_launcher::error::LauncherError;
 use mpack_launcher::protocol::{phase, Protocol};
 use serde_json::Value;
-use std::io::Write;
 
 #[test]
 fn test_phase_constants() {
@@ -45,6 +44,17 @@ fn test_success_event_captured_output() {
     assert_eq!(parsed["success"], true);
     assert_eq!(parsed["data"]["version_id"], "1.20.1");
     assert!(parsed.get("error").is_none());
+}
+
+#[test]
+fn action_required_is_an_intermediate_event_not_a_command_result() {
+    let event = Protocol::build_action_required(serde_json::json!({
+        "action": "microsoft_device_code",
+        "user_code": "ABCD-EFGH"
+    }));
+    assert_eq!(event["type"], "action_required");
+    assert_eq!(event["data"]["action"], "microsoft_device_code");
+    assert!(event.get("success").is_none());
 }
 
 #[test]
@@ -104,7 +114,10 @@ fn test_multiple_events_one_per_line() {
 
 #[test]
 fn test_error_exit_codes() {
-    assert_eq!(LauncherError::InvalidArgument("test".into()).exit_code(), 10);
+    assert_eq!(
+        LauncherError::InvalidArgument("test".into()).exit_code(),
+        10
+    );
     assert_eq!(LauncherError::VersionNotFound("1.0".into()).exit_code(), 11);
     assert_eq!(
         LauncherError::DownloadFailed {

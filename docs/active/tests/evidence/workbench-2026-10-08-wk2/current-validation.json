@@ -1,0 +1,63 @@
+{
+  "recorded_at_local": "2026-10-08 23:56:19",
+  "source_fingerprints": {
+    "backend": "sha256:eddd55efb3d320f1bc069f1db800f9bf8bc6f5e4ca5a8ddf5d0a4fe21e14d476",
+    "frontend": "sha256:15c2d0b77a0090de2251735e8fc28bee5657b65f81f34b46587861ba5da128e4"
+  },
+  "branch": "DEV_2610-WK2",
+  "head": "e683b07db64bce838964451e31f8267a0db4f3db",
+  "pack_id": "pack-c29379abbc4a7914c61475ba",
+  "schema_version": 33,
+  "ready": {
+    "db": true,
+    "status": "ready",
+    "time": 1791474979952,
+    "version": "dev"
+  },
+  "catalog_status": {
+    "sourceRevision": 333849,
+    "builtRevision": 333849,
+    "status": "succeeded",
+    "builtAt": 1791457533665,
+    "lastError": "",
+    "warnings": [
+      "目录来自已验证的 Minecraft 与模组解析批次；运行时脚本注册需要运行时快照才能补齐。"
+    ],
+    "stale": false
+  },
+  "services": {
+    "backend_port": 18872,
+    "backend_pid": 17840,
+    "frontend_port": 5271,
+    "frontend_pid": 33776,
+    "loopback_only": true
+  },
+  "validation_files": [
+    "go-test-catalog-performance.txt",
+    "go-vet-catalog-performance.txt",
+    "frontend-build-catalog-performance.txt",
+    "frontend-tests-catalog-performance.txt"
+  ],
+  "browser_proofs": [
+    "browser-fixture.json",
+    "browser-real-pack.json",
+    "real-bamboo-recipes.png"
+  ],
+  "response_bytes": {
+    "before": 150224646,
+    "workbench": 53682440,
+    "reduction_percent": 64.27
+  },
+  "workbench_http_observations_seconds": [
+    11.085975,
+    11.438728
+  ],
+  "verification": "partial",
+  "acceptance": "pending",
+  "remaining": "首屏仍加载全部物品与配方索引；两次响应超过前端8秒超时，需要继续缩小初始请求并验证重载。未测得修复后浏览器内存或精确R/U延迟。",
+  "goal_tool": {
+    "objective_replacement": "rejected: unfinished goal exists",
+    "latest_status": "active",
+    "project_focus_updated": true
+  }
+}

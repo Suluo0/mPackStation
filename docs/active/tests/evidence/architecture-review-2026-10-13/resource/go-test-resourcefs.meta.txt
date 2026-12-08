@@ -1,0 +1,8 @@
+command=go test ./... (cwd=modules/resourcefs)
+started=2026-10-13T02:47:40.8799328+08:00
+finished=2026-10-13T02:47:41.6479256+08:00
+exit=0
+log=C:\Users\suluo\AppData\Local\Temp\mpackstation-resourcefs-tests-final.log
+log_copy=D:\workIn\mPackStation\docs\active\tests\evidence\architecture-review-2026-10-13\resource\go-test-resourcefs.log
+log_sha256=5b8d5985559a66b5ea581839f6a26d5b3bb3cddaf043b4da340b260ff65c4f7e
+source_sha256=6816e0eac839493858e27c1cbfb3826ef30e6c046ed5ccb22733875baad5c95a  modules/resourcefs/project.go

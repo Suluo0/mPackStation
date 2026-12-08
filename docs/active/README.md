@@ -13,7 +13,7 @@
 | `specs/` | 页面规格（唯一真相） | 每页一份自含规格：行为 + 数据契约 + 设计令牌 + 验收标准 |
 | `issues/` | 问题单 | 按阶段编号的问题记录（P1-P7、DB、FE、HTTP） |
 | `tests/` | 验收证据 | 测试矩阵、分阶段验收记录、缺陷台账、证据日志 |
-| `project-state/` | 项目检查点 | `state.json`、`HANDOFF.md`（持续更新的交接文档） |
+| `project-state/` | 项目检查点 | `state.json`、`HANDOFF.md`（持续更新的交接文档）、`capability-status.md`（按能力写的交接快照：已实现／未实现／卡点／下一步选项） |
 | `decisions/` | 架构决策记录 | ADR：包内容目录、包域模组身份 |
 | `user_check/` | 用户反馈排查记录 | 口述问题的排查确认与修复台账 |
 

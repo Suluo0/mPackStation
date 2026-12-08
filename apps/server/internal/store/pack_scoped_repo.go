@@ -15,6 +15,9 @@ import (
 	"errors"
 	"fmt"
 	"sort"
+	"strings"
+
+	"mpackstation/internal/catalogrecipe"
 )
 
 type PackScopedFile struct {
@@ -51,6 +54,8 @@ type ScopedDefinition struct {
 
 type ScopedParse struct {
 	PackID, RunID, SourceID, TaskID, ParserVersion string
+	Environment                                    json.RawMessage
+	EnvironmentSHA256                              string
 	DeclaredModID, DeclaredVersion, DescriptorPath string
 	ConfigRevision                                 int64
 	InputSHA256                                    string
@@ -196,8 +201,19 @@ func (r *Repository) registerScopedFile(ctx context.Context, f PackScopedFile, a
 	if f.ID == "" || len(f.SHA256) != 64 {
 		return fmt.Errorf("invalid scoped file identity")
 	}
-	if _, err := r.db.ExecContext(ctx, `INSERT OR IGNORE INTO file_objects(id,sha256,sha1,size_bytes,media_type,created_at) VALUES(?,?,?,?,?,?)`, f.ID, f.SHA256, nullString(f.SHA1), f.SizeBytes, f.MediaType, at); err != nil {
+	registered, err := r.db.ExecContext(ctx, `INSERT INTO file_objects(id,sha256,sha1,size_bytes,media_type,created_at) VALUES(?,?,?,?,?,?)
+ ON CONFLICT(id) DO UPDATE SET sha1=CASE WHEN file_objects.sha1 IS NULL AND ? THEN excluded.sha1 ELSE file_objects.sha1 END
+ WHERE file_objects.sha256=excluded.sha256 AND file_objects.size_bytes=excluded.size_bytes
+ AND (file_objects.sha1 IS NULL OR excluded.sha1 IS NULL OR lower(file_objects.sha1)=lower(excluded.sha1))`, f.ID, f.SHA256, nullString(f.SHA1), f.SizeBytes, f.MediaType, at, f.Verified)
+	if err != nil {
 		return fmt.Errorf("register file object: %w", err)
+	}
+	count, err := registered.RowsAffected()
+	if err != nil {
+		return err
+	}
+	if count != 1 {
+		return fmt.Errorf("register file object identity mismatch: %w", ErrConflict)
 	}
 	if f.Location != "" {
 		availability := "missing"
@@ -211,16 +227,110 @@ func (r *Repository) registerScopedFile(ctx context.Context, f PackScopedFile, a
 	return nil
 }
 
+// RecordModFileLocation 为一个「有字节、但不一定有平台身份」的模组文件登记
+// file_objects + file_locations。
+//
+// 与 EnsurePackSelection 走的是同一条 registerScopedFile，区别只在语义：
+// selection 要求模组能被归到某个平台 project/release 下（platform_projects.platform
+// 的 CHECK 只认 modrinth/curseforge），而导入链路的模组里有一类是
+// 「清单只给了一条 CDN 直链」——它没有平台身份，但**有可复现的获取方式**。
+//
+// 这类模组以前什么都不记（AddLocalPackMod 只写 pack_mods），后果是下游
+// fetchModJarBytes 拿不到任何字节来源，于是解析、构建、物化同时失效。
+// 这个方法补的就是那一层：把「从哪儿能再取到这份字节」落进 file_locations。
+func (r *Repository) RecordModFileLocation(ctx context.Context, f PackScopedFile, at int64) error {
+	if strings.TrimSpace(f.Location) == "" {
+		return nil
+	}
+	return r.registerScopedFile(ctx, f, at)
+}
+
+// ModFileLocations 按 sha1 找出这个模组文件已知的全部位置，可用的排在前面。
+//
+// 导入链路会登记两类位置：清单给出的下载直链（http/https），以及文件在实例
+// 目录里的相对路径（mods/xxx.jar）。这个方法只负责把它们取出来，不去判断
+// 哪一种能用 —— 那是调用方的事（它才知道能不能联网、根目录在哪）。
+func (r *Repository) ModFileLocations(ctx context.Context, sha1Hex string) ([]string, error) {
+	sha1Hex = strings.ToLower(strings.TrimSpace(sha1Hex))
+	if sha1Hex == "" {
+		return nil, nil
+	}
+	rows, err := r.db.QueryContext(ctx, `SELECT fl.location FROM file_locations fl JOIN file_objects fo ON fo.id = fl.file_id WHERE lower(fo.sha1) = ? AND fl.availability <> 'corrupt' ORDER BY CASE fl.availability WHEN 'available' THEN 0 ELSE 1 END, fl.location`, sha1Hex)
+	if err != nil {
+		return nil, fmt.Errorf("query mod file locations: %w", err)
+	}
+	defer rows.Close()
+	var out []string
+	for rows.Next() {
+		var loc string
+		if err := rows.Scan(&loc); err != nil {
+			return nil, fmt.Errorf("scan mod file location: %w", err)
+		}
+		if strings.TrimSpace(loc) != "" {
+			out = append(out, loc)
+		}
+	}
+	return out, rows.Err()
+}
+
 // PersistScopedParse records the immutable run, its frozen input and all
 // source definitions. Child tables are filled by PersistScopedDefinition.
 func (r *Repository) PersistScopedParse(ctx context.Context, p ScopedParse) error {
+	// Publish a complete evidence batch atomically. Thousands of definitions
+	// must not each commit separately or expose a succeeded run with missing rows.
+	return r.WithTx(ctx, func(tx *Repository) error {
+		return tx.withPreparedWrites(func(view *Repository) error { return view.persistScopedParse(ctx, p) })
+	})
+}
+
+// HasCurrentScopedParse reports whether the selected source has an immutable
+// successful run for the required parser/environment and exact current inputs.
+func (r *Repository) HasCurrentScopedParse(ctx context.Context, packID, modID, parserVersion, environmentSHA256 string) (bool, error) {
+	var exists int
+	err := r.db.QueryRowContext(ctx, `SELECT EXISTS(
+ SELECT 1 FROM pack_content_sources s
+ JOIN pack_mods pm ON pm.pack_id=s.pack_id AND pm.current_selection_id=s.selection_id
+ JOIN parse_runs r ON r.pack_id=s.pack_id AND r.source_id=s.id
+ WHERE s.pack_id=? AND pm.id=? AND r.execution_status='succeeded'
+ AND r.parser_version=? AND r.environment_sha256=?
+ AND NOT EXISTS(
+   SELECT 1 FROM source_inputs si JOIN file_objects f ON f.id=si.file_id
+   LEFT JOIN parse_run_inputs ri ON ri.pack_id=r.pack_id AND ri.run_id=r.id AND ri.source_input_no=si.input_no
+   WHERE si.pack_id=s.pack_id AND si.source_id=s.id
+   AND (ri.file_id IS NULL OR ri.file_id<>si.file_id OR ri.logical_path<>si.logical_path OR ri.actual_sha256<>f.sha256))
+ AND NOT EXISTS(
+   SELECT 1 FROM parse_run_inputs ri LEFT JOIN source_inputs si
+     ON si.pack_id=r.pack_id AND si.source_id=r.source_id AND si.input_no=ri.source_input_no
+   WHERE ri.pack_id=r.pack_id AND ri.run_id=r.id
+   AND (ri.source_input_no IS NULL OR si.file_id IS NULL OR si.file_id<>ri.file_id))
+ AND NOT EXISTS(
+   SELECT 1 FROM parse_run_inputs ri WHERE ri.pack_id=r.pack_id AND ri.run_id=r.id
+   GROUP BY ri.source_input_no HAVING count(*)<>1)
+)`, packID, modID, parserVersion, environmentSHA256).Scan(&exists)
+	return exists == 1, err
+}
+
+func (r *Repository) persistScopedParse(ctx context.Context, p ScopedParse) error {
 	if p.PackID == "" || p.RunID == "" || p.SourceID == "" || p.File.ID == "" {
 		return ErrInvalidArgument
+	}
+	environment := p.Environment
+	if len(environment) == 0 {
+		environment = json.RawMessage(`{}`)
+	}
+	if !json.Valid(environment) || p.EnvironmentSHA256 != "" && len(p.EnvironmentSHA256) != 64 {
+		return ErrInvalidArgument
+	}
+	if p.EnvironmentSHA256 != "" {
+		digest := sha256.Sum256(environment)
+		if p.EnvironmentSHA256 != hex.EncodeToString(digest[:]) {
+			return ErrInvalidArgument
+		}
 	}
 	if err := r.registerScopedFile(ctx, p.File, p.CreatedAt); err != nil {
 		return err
 	}
-	if _, err := r.db.ExecContext(ctx, `INSERT OR IGNORE INTO source_inputs(pack_id,source_id,input_no,file_id,role,logical_path,provenance) VALUES(?,?,?,?,?,?,?)`, p.PackID, p.SourceID, 0, p.File.ID, nonEmpty(p.FileRole, "primary"), nonEmpty(p.LogicalPath, p.File.ID), `{"verified":true}`); err != nil {
+	if _, err := r.execPrepared(ctx, `INSERT OR IGNORE INTO source_inputs(pack_id,source_id,input_no,file_id,role,logical_path,provenance) VALUES(?,?,?,?,?,?,?)`, p.PackID, p.SourceID, 0, p.File.ID, nonEmpty(p.FileRole, "primary"), nonEmpty(p.LogicalPath, p.File.ID), `{"verified":true}`); err != nil {
 		return fmt.Errorf("freeze source input: %w", err)
 	}
 	for index, input := range p.AdditionalFiles {
@@ -228,7 +338,7 @@ func (r *Repository) PersistScopedParse(ctx context.Context, p ScopedParse) erro
 			return err
 		}
 		inputNo := index + 1
-		if _, err := r.db.ExecContext(ctx, `INSERT OR IGNORE INTO source_inputs(pack_id,source_id,input_no,file_id,role,logical_path,provenance) VALUES(?,?,?,?,?,?,?)`, p.PackID, p.SourceID, inputNo, input.File.ID, input.Role, input.LogicalPath, `{"verified":true}`); err != nil {
+		if _, err := r.execPrepared(ctx, `INSERT OR IGNORE INTO source_inputs(pack_id,source_id,input_no,file_id,role,logical_path,provenance) VALUES(?,?,?,?,?,?,?)`, p.PackID, p.SourceID, inputNo, input.File.ID, input.Role, input.LogicalPath, `{"verified":true}`); err != nil {
 			return fmt.Errorf("freeze additional source input: %w", err)
 		}
 	}
@@ -251,22 +361,22 @@ func (r *Repository) PersistScopedParse(ctx context.Context, p ScopedParse) erro
 		completeness = "partial"
 	}
 	parsedCount := len(p.Definitions) - unsupportedCount - errorCount
-	if _, err := r.db.ExecContext(ctx, `INSERT INTO parse_runs(pack_id,id,source_id,phase,task_id,config_revision,environment_sha256,parser_version,input_sha256,execution_status,completeness,total_files,parsed_count,partial_count,dynamic_count,unsupported_count,error_count,diagnostics,started_at,finished_at,created_at) VALUES(?,?,?,?,?,?,?,?,?,'succeeded',?,?,?,?,?,?,?, '{}',?,?,?)`, p.PackID, p.RunID, p.SourceID, "content", p.TaskID, p.ConfigRevision, "", p.ParserVersion, p.InputSHA256, completeness, len(p.Definitions), parsedCount, partialCount, dynamicCount, unsupportedCount, errorCount, p.CreatedAt, p.CreatedAt, p.CreatedAt); err != nil {
+	if _, err := r.execPrepared(ctx, `INSERT INTO parse_runs(pack_id,id,source_id,phase,task_id,config_revision,environment,environment_sha256,parser_version,input_sha256,execution_status,completeness,total_files,parsed_count,partial_count,dynamic_count,unsupported_count,error_count,diagnostics,started_at,finished_at,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,'succeeded',?,?,?,?,?,?,?, '{}',?,?,?)`, p.PackID, p.RunID, p.SourceID, "content", p.TaskID, p.ConfigRevision, string(environment), p.EnvironmentSHA256, p.ParserVersion, p.InputSHA256, completeness, len(p.Definitions), parsedCount, partialCount, dynamicCount, unsupportedCount, errorCount, p.CreatedAt, p.CreatedAt, p.CreatedAt); err != nil {
 		return fmt.Errorf("create scoped parse run: %w", err)
 	}
-	if _, err := r.db.ExecContext(ctx, `INSERT INTO parse_run_inputs(pack_id,run_id,input_no,source_input_no,logical_path,actual_sha256,file_id) VALUES(?,?,?,?,?,?,?)`, p.PackID, p.RunID, 0, 0, nonEmpty(p.LogicalPath, p.File.ID), p.File.SHA256, p.File.ID); err != nil {
+	if _, err := r.execPrepared(ctx, `INSERT INTO parse_run_inputs(pack_id,run_id,input_no,source_input_no,logical_path,actual_sha256,file_id) VALUES(?,?,?,?,?,?,?)`, p.PackID, p.RunID, 0, 0, nonEmpty(p.LogicalPath, p.File.ID), p.File.SHA256, p.File.ID); err != nil {
 		return fmt.Errorf("record parse input: %w", err)
 	}
 	for index, input := range p.AdditionalFiles {
 		inputNo := index + 1
-		if _, err := r.db.ExecContext(ctx, `INSERT INTO parse_run_inputs(pack_id,run_id,input_no,source_input_no,logical_path,actual_sha256,file_id) VALUES(?,?,?,?,?,?,?)`, p.PackID, p.RunID, inputNo, inputNo, input.LogicalPath, input.File.SHA256, input.File.ID); err != nil {
+		if _, err := r.execPrepared(ctx, `INSERT INTO parse_run_inputs(pack_id,run_id,input_no,source_input_no,logical_path,actual_sha256,file_id) VALUES(?,?,?,?,?,?,?)`, p.PackID, p.RunID, inputNo, inputNo, input.LogicalPath, input.File.SHA256, input.File.ID); err != nil {
 			return fmt.Errorf("record additional parse input: %w", err)
 		}
 	}
 	if p.DeclaredModID != "" {
 		descriptor := nonEmpty(p.DescriptorPath, "builtin:declaration")
 		metadata, _ := json.Marshal(map[string]string{"source": descriptor})
-		if _, err := r.db.ExecContext(ctx, `INSERT INTO file_mod_declarations(pack_id,run_id,input_no,descriptor_path,ordinal,declared_mod_id,declared_version,resolved_mod_id,metadata,status) VALUES(?,?,?,?,0,?,?,?,?,?)`, p.PackID, p.RunID, 0, descriptor, p.DeclaredModID, p.DeclaredVersion, p.DeclaredModID, string(metadata), "resolved"); err != nil {
+		if _, err := r.execPrepared(ctx, `INSERT INTO file_mod_declarations(pack_id,run_id,input_no,descriptor_path,ordinal,declared_mod_id,declared_version,resolved_mod_id,metadata,status) VALUES(?,?,?,?,0,?,?,?,?,?)`, p.PackID, p.RunID, 0, descriptor, p.DeclaredModID, p.DeclaredVersion, p.DeclaredModID, string(metadata), "resolved"); err != nil {
 			return fmt.Errorf("record mod declaration: %w", err)
 		}
 	}
@@ -289,12 +399,15 @@ func (r *Repository) PersistScopedParse(ctx context.Context, p ScopedParse) erro
 		if counts[0] != counts[1] {
 			kindCompleteness = "partial"
 		}
-		if _, err := r.db.ExecContext(ctx, `INSERT INTO parse_coverage(pack_id,run_id,kind,resource_status,completeness,scanned_count,parsed_count) VALUES(?,?,?,'ready',?,?,?)`, p.PackID, p.RunID, kind, kindCompleteness, counts[0], counts[1]); err != nil {
+		if _, err := r.execPrepared(ctx, `INSERT INTO parse_coverage(pack_id,run_id,kind,resource_status,completeness,scanned_count,parsed_count) VALUES(?,?,?,'ready',?,?,?)`, p.PackID, p.RunID, kind, kindCompleteness, counts[0], counts[1]); err != nil {
 			return fmt.Errorf("record parse coverage: %w", err)
 		}
 	}
-	if _, err := r.db.ExecContext(ctx, `INSERT INTO parse_coverage(pack_id,run_id,kind,resource_status,completeness,scanned_count,parsed_count,partial_count,dynamic_count,unsupported_count,invalid_count) VALUES(?,?,'archive','ready',?,?,?,?,?,?,?)`, p.PackID, p.RunID, completeness, len(p.Definitions), parsedCount, partialCount, dynamicCount, unsupportedCount, errorCount); err != nil {
+	if _, err := r.execPrepared(ctx, `INSERT INTO parse_coverage(pack_id,run_id,kind,resource_status,completeness,scanned_count,parsed_count,partial_count,dynamic_count,unsupported_count,invalid_count) VALUES(?,?,'archive','ready',?,?,?,?,?,?,?)`, p.PackID, p.RunID, completeness, len(p.Definitions), parsedCount, partialCount, dynamicCount, unsupportedCount, errorCount); err != nil {
 		return fmt.Errorf("record archive coverage: %w", err)
+	}
+	if _, err := r.execPrepared(ctx, `UPDATE pack_content_sources SET descriptor=json_set(descriptor,'$.resource_parser_version',?,'$.resource_environment_sha256',?,'$.resource_source_rules_version','source-adapter-v1','$.resource_condition_rules_version','mc-condition-evidence-v1') WHERE pack_id=? AND id=?`, p.ParserVersion, p.EnvironmentSHA256, p.PackID, p.SourceID); err != nil {
+		return fmt.Errorf("record source parser expectations: %w", err)
 	}
 	return nil
 }
@@ -313,10 +426,10 @@ func (r *Repository) PersistScopedDefinition(ctx context.Context, packID, runID 
 	if len(diag) == 0 {
 		diag = json.RawMessage(`{}`)
 	}
-	if _, err := r.db.ExecContext(ctx, `INSERT OR IGNORE INTO content_keys(pack_id,id,kind,registry,resource_key,qualifier) VALUES(?,?,?,?,?,?)`, packID, d.KeyID, d.Kind, d.Registry, d.ResourceKey, ""); err != nil {
+	if _, err := r.execPrepared(ctx, `INSERT OR IGNORE INTO content_keys(pack_id,id,kind,registry,resource_key,qualifier) VALUES(?,?,?,?,?,?)`, packID, d.KeyID, d.Kind, d.Registry, d.ResourceKey, ""); err != nil {
 		return fmt.Errorf("create content key: %w", err)
 	}
-	if _, err := r.db.ExecContext(ctx, `INSERT INTO content_definitions(pack_id,id,key_id,run_id,input_no,archive_path,fragment_key,raw_text,parse_status,runtime_status,diagnostics) VALUES(?,?,?,?,?,?,?,?,?,?,?)`, packID, d.ID, d.KeyID, runID, d.InputNo, d.ArchivePath, "", string(d.Payload), d.ParseStatus, d.RuntimeStatus, string(diag)); err != nil {
+	if _, err := r.execPrepared(ctx, `INSERT INTO content_definitions(pack_id,id,key_id,run_id,input_no,archive_path,fragment_key,raw_text,parse_status,runtime_status,diagnostics) VALUES(?,?,?,?,?,?,?,?,?,?,?)`, packID, d.ID, d.KeyID, runID, d.InputNo, d.ArchivePath, "", string(d.Payload), d.ParseStatus, d.RuntimeStatus, string(diag)); err != nil {
 		return fmt.Errorf("create content definition: %w", err)
 	}
 	switch d.Kind {
@@ -325,7 +438,7 @@ func (r *Repository) PersistScopedDefinition(ctx context.Context, packID, runID 
 		_ = json.Unmarshal(d.Payload, &root)
 		recipeType := "unknown"
 		_ = json.Unmarshal(root["type"], &recipeType)
-		_, err := r.db.ExecContext(ctx, `INSERT INTO recipe_definitions(pack_id,definition_id,recipe_type,layout) VALUES(?,?,?,?)`, packID, d.ID, recipeType, string(d.Payload))
+		_, err := r.execPrepared(ctx, `INSERT INTO recipe_definitions(pack_id,definition_id,recipe_type,layout) VALUES(?,?,?,?)`, packID, d.ID, recipeType, string(d.Payload))
 		if err != nil {
 			return fmt.Errorf("create recipe definition: %w", err)
 		}
@@ -339,7 +452,7 @@ func (r *Repository) PersistScopedDefinition(ctx context.Context, packID, runID 
 			Remove  []json.RawMessage `json:"remove"`
 		}
 		_ = json.Unmarshal(d.Payload, &tagRoot)
-		if _, err := r.db.ExecContext(ctx, `INSERT INTO tag_definitions(pack_id,definition_id,replace_existing) VALUES(?,?,?)`, packID, d.ID, boolInt(tagRoot.Replace)); err != nil {
+		if _, err := r.execPrepared(ctx, `INSERT INTO tag_definitions(pack_id,definition_id,replace_existing) VALUES(?,?,?)`, packID, d.ID, boolInt(tagRoot.Replace)); err != nil {
 			return fmt.Errorf("create tag definition: %w", err)
 		}
 		ordinal := 0
@@ -373,14 +486,14 @@ func (r *Repository) PersistScopedDefinition(ctx context.Context, packID, runID 
 				if err != nil {
 					return err
 				}
-				if _, err := r.db.ExecContext(ctx, `INSERT INTO tag_entries(pack_id,definition_id,ordinal,operation,target_kind,target_key_id,required,raw_entry) VALUES(?,?,?,?,?,?,?,?)`, packID, d.ID, ordinal, group.operation, targetKind, targetKeyID, boolInt(required), string(raw)); err != nil {
+				if _, err := r.execPrepared(ctx, `INSERT INTO tag_entries(pack_id,definition_id,ordinal,operation,target_kind,target_key_id,required,raw_entry) VALUES(?,?,?,?,?,?,?,?)`, packID, d.ID, ordinal, group.operation, targetKind, targetKeyID, boolInt(required), string(raw)); err != nil {
 					return fmt.Errorf("create tag entry: %w", err)
 				}
 				ordinal++
 			}
 		}
 	case "lang":
-		if _, err := r.db.ExecContext(ctx, `INSERT INTO language_definitions(pack_id,definition_id,text) VALUES(?,?,?)`, packID, d.ID, string(d.Payload)); err != nil {
+		if _, err := r.execPrepared(ctx, `INSERT INTO language_definitions(pack_id,definition_id,text) VALUES(?,?,?)`, packID, d.ID, string(d.Payload)); err != nil {
 			return fmt.Errorf("create language definition: %w", err)
 		}
 		var values map[string]json.RawMessage
@@ -391,14 +504,14 @@ func (r *Repository) PersistScopedDefinition(ctx context.Context, packID, runID 
 			}
 			sort.Strings(keys)
 			for ordinal, key := range keys {
-				if _, err := r.db.ExecContext(ctx, `INSERT INTO content_text_bindings(pack_id,definition_id,role,ordinal,translation_key,evidence) VALUES(?,?,'translation',?,?,?)`, packID, d.ID, ordinal, key, `{"source":"language_file"}`); err != nil {
+				if _, err := r.execPrepared(ctx, `INSERT INTO content_text_bindings(pack_id,definition_id,role,ordinal,translation_key,evidence) VALUES(?,?,'translation',?,?,?)`, packID, d.ID, ordinal, key, `{"source":"language_file"}`); err != nil {
 					return fmt.Errorf("create language binding: %w", err)
 				}
 			}
 		}
 	case "item_model", "texture", "block_model":
 		form := d.Kind
-		if _, err := r.db.ExecContext(ctx, `INSERT INTO asset_definitions(pack_id,definition_id,form,support_status,reason) VALUES(?,?,?,?,?)`, packID, d.ID, form, d.ParseStatus, ""); err != nil {
+		if _, err := r.execPrepared(ctx, `INSERT INTO asset_definitions(pack_id,definition_id,form,support_status,reason) VALUES(?,?,?,?,?)`, packID, d.ID, form, d.ParseStatus, ""); err != nil {
 			return fmt.Errorf("create asset definition: %w", err)
 		}
 	}
@@ -407,89 +520,27 @@ func (r *Repository) PersistScopedDefinition(ctx context.Context, packID, runID 
 
 func (r *Repository) ensureContentKey(ctx context.Context, packID, kind, registry, resourceKey string) (string, error) {
 	id := NewScopedID("key", packID, kind+"\x00"+registry+"\x00"+resourceKey)
-	_, err := r.db.ExecContext(ctx, `INSERT OR IGNORE INTO content_keys(pack_id,id,kind,registry,resource_key,qualifier) VALUES(?,?,?,?,?,'')`, packID, id, kind, registry, resourceKey)
+	_, err := r.execPrepared(ctx, `INSERT OR IGNORE INTO content_keys(pack_id,id,kind,registry,resource_key,qualifier) VALUES(?,?,?,?,?,'')`, packID, id, kind, registry, resourceKey)
 	return id, err
 }
 
 func (r *Repository) persistRecipeTerms(ctx context.Context, packID, definitionID string, payload json.RawMessage) error {
-	var root map[string]json.RawMessage
-	if json.Unmarshal(payload, &root) != nil {
-		return nil
+	parsed, err := catalogrecipe.Parse(payload)
+	if err != nil {
+		return err
 	}
-	inputSlot := 0
-	insert := func(role string, slot int, raw json.RawMessage) error {
-		alternatives := []json.RawMessage{raw}
-		var array []json.RawMessage
-		if json.Unmarshal(raw, &array) == nil {
-			alternatives = array
+	for _, ref := range parsed.References {
+		kind := "item_model"
+		if ref.Kind == "item_tag" {
+			kind = "tag"
 		}
-		for alternative, value := range alternatives {
-			id, count := "", 1
-			if json.Unmarshal(value, &id) != nil {
-				var object struct {
-					Item, ID, Tag string
-					Count         int
-				}
-				if json.Unmarshal(value, &object) != nil {
-					continue
-				}
-				id, count = object.Item, object.Count
-				if id == "" {
-					id = object.ID
-				}
-				if object.Tag != "" {
-					id = "#" + object.Tag
-				}
-			}
-			if count <= 0 {
-				count = 1
-			}
-			refKind, keyKind := "item", "item_model"
-			if len(id) > 0 && id[0] == '#' {
-				refKind, keyKind, id = "item_tag", "tag", id[1:]
-			}
-			if id == "" {
-				continue
-			}
-			keyID, err := r.ensureContentKey(ctx, packID, keyKind, "item", id)
-			if err != nil {
-				return err
-			}
-			if _, err := r.db.ExecContext(ctx, `INSERT INTO recipe_terms(pack_id,definition_id,role,slot,alternative,ref_kind,target_key_id,count,raw_term) VALUES(?,?,?,?,?,?,?,?,?)`, packID, definitionID, role, slot, alternative, refKind, keyID, count, string(value)); err != nil {
-				return fmt.Errorf("create recipe term: %w", err)
-			}
+		keyID, err := r.ensureContentKey(ctx, packID, kind, "item", ref.ID)
+		if err != nil {
+			return err
 		}
-		return nil
-	}
-	var ingredients []json.RawMessage
-	if json.Unmarshal(root["ingredients"], &ingredients) == nil {
-		for _, ingredient := range ingredients {
-			if err := insert("input", inputSlot, ingredient); err != nil {
-				return err
-			}
-			inputSlot++
+		if _, err := r.execPrepared(ctx, `INSERT INTO recipe_terms(pack_id,definition_id,role,slot,alternative,ref_kind,target_key_id,count,raw_term) VALUES(?,?,?,?,?,?,?,?,?)`, packID, definitionID, ref.Role, ref.Slot, ref.Alternative, ref.Kind, keyID, ref.Count, string(ref.Raw)); err != nil {
+			return fmt.Errorf("create recipe term: %w", err)
 		}
-	} else {
-		var key map[string]json.RawMessage
-		var pattern []string
-		if json.Unmarshal(root["key"], &key) == nil && json.Unmarshal(root["pattern"], &pattern) == nil {
-			for _, row := range pattern {
-				for _, symbol := range row {
-					if symbol == ' ' {
-						continue
-					}
-					if raw := key[string(symbol)]; len(raw) > 0 {
-						if err := insert("input", inputSlot, raw); err != nil {
-							return err
-						}
-						inputSlot++
-					}
-				}
-			}
-		}
-	}
-	if raw := root["result"]; len(raw) > 0 {
-		return insert("output", 0, raw)
 	}
 	return nil
 }

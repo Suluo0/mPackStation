@@ -1,0 +1,60 @@
+{
+  "corpus_load_ms": 19.3963,
+  "go_version": "go1.27.0",
+  "index_build_ms": 437.3538,
+  "posting_ids": 3432752,
+  "queries": {
+    "minecraft:bamboo_door": {
+      "batches": 11,
+      "matches": 1,
+      "median_batch_mean_ms": 0.01434554,
+      "p95_batch_mean_ms": 0.01663756,
+      "queries_per_batch": 10000,
+      "verified_against_linear_scan": true
+    },
+    "not-present-resource-xyz": {
+      "batches": 11,
+      "matches": 0,
+      "median_batch_mean_ms": 0.0038110799999999997,
+      "p95_batch_mean_ms": 0.0043704799999999995,
+      "queries_per_batch": 10000,
+      "verified_against_linear_scan": true
+    },
+    "stone": {
+      "batches": 11,
+      "matches": 3261,
+      "median_batch_mean_ms": 0.04945597,
+      "p95_batch_mean_ms": 0.054533090000000006,
+      "queries_per_batch": 10000,
+      "verified_against_linear_scan": true
+    },
+    "竹门": {
+      "batches": 11,
+      "matches": 1,
+      "median_batch_mean_ms": 0.00015134,
+      "p95_batch_mean_ms": 0.00030598999999999996,
+      "queries_per_batch": 10000,
+      "verified_against_linear_scan": true
+    },
+    "钻石": {
+      "batches": 11,
+      "matches": 98,
+      "median_batch_mean_ms": 0.00101378,
+      "p95_batch_mean_ms": 0.00117388,
+      "queries_per_batch": 10000,
+      "verified_against_linear_scan": true
+    },
+    "门": {
+      "batches": 11,
+      "matches": 452,
+      "median_batch_mean_ms": 0.0044499200000000004,
+      "p95_batch_mean_ms": 0.00523663,
+      "queries_per_batch": 10000,
+      "verified_against_linear_scan": true
+    }
+  },
+  "retained_heap_delta_bytes": 33008480,
+  "rows": 37523,
+  "scope": "Experimental Go in-memory substring candidate index; only IDs and resolved zh_cn names. No HTTP, pinyin, ranking, arbitrary filters, name sorting, version lifecycle, persistence, bodies, icons or recipes. Not production parity or full rebuild evidence.",
+  "unique_grams": 61577
+}

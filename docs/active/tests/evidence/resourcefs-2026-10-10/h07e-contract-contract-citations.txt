@@ -1,0 +1,56 @@
+citations found in docs/active/api/project-files.md: 138
+distinct files resolved: 48
+individual line numbers checked in range: 573
+forward references recognised (must not exist yet): apps/server/internal/httpapi/routes_project_files.go exists: false; apps/web3/src/api/projectFiles.ts exists: false
+files:
+  apps/server/cmd/server/main.go  lines=242
+  apps/server/internal/httpapi/httpapi.go  lines=624
+  apps/server/internal/httpapi/routes_catalog.go  lines=275
+  apps/server/internal/httpapi/routes_fs.go  lines=28
+  apps/server/internal/httpapi/routes_imports.go  lines=51
+  apps/server/internal/httpapi/routes_publish.go  lines=332
+  apps/server/internal/httpapi/routes_workbench_folders.go  lines=52
+  apps/server/internal/service/api.go  lines=881
+  apps/server/internal/service/mod_content_extract.go  lines=527
+  apps/server/internal/service/mods.go  lines=1722
+  apps/server/internal/service/project_files.go  lines=79
+  apps/server/internal/service/project_recovery.go  lines=161
+  apps/server/internal/store/content_repo.go  lines=550
+  apps/server/internal/store/migrations/0002_v7_core.sql  lines=463
+  apps/server/internal/store/migrations/0015_pack_scoped_mod_identity.sql  lines=180
+  apps/server/internal/store/migrations/0035_project_file_journal.sql  lines=68
+  apps/server/internal/store/migrations/0040_project_file_renames.sql  lines=44
+  apps/server/internal/store/migrations/0041_project_file_deletes.sql  lines=53
+  apps/server/internal/store/migrations/0042_project_file_recovery.sql  lines=37
+  apps/server/internal/store/mod_content_repo.go  lines=190
+  apps/server/internal/store/mod_repo.go  lines=440
+  apps/server/internal/store/pack_repo.go  lines=642
+  apps/server/internal/store/pack_scoped_repo.go  lines=573
+  apps/server/internal/store/project_file_delete.go  lines=190
+  apps/server/internal/store/project_file_journal.go  lines=377
+  apps/server/internal/store/project_file_parse.go  lines=204
+  apps/server/internal/store/project_file_recovery.go  lines=134
+  apps/server/internal/store/project_file_rename.go  lines=254
+  apps/web3/src/api/folders.ts  lines=26
+  apps/web3/src/api/http.ts  lines=129
+  apps/web3/tests/folder-contract.test.mjs  lines=48
+  docs/active/api/auth.md  lines=30
+  docs/active/api/catalog-tag-members.md  lines=131
+  docs/active/api/contract.md  lines=1310
+  docs/active/api/errors.md  lines=28
+  docs/active/api/standards.md  lines=269
+  docs/active/api/workbench-folders.md  lines=37
+  docs/active/architecture/backend-architecture.md  lines=721
+  docs/active/architecture/backend-project-filesystem.md  lines=431
+  docs/active/architecture/resourcefs-agent-playbook.md  lines=516
+  docs/active/issues/backend-project-filesystem-progress.md  lines=236
+  modules/resourcefs/delete.go  lines=349
+  modules/resourcefs/directory.go  lines=190
+  modules/resourcefs/errors.go  lines=16
+  modules/resourcefs/files.go  lines=341
+  modules/resourcefs/path.go  lines=44
+  modules/resourcefs/project.go  lines=404
+  modules/resourcefs/rename.go  lines=318
+unresolved: none outside the declared forward references
+out of range: none
+markdown/ADR citations are resolved against docs/active; go citations against the module, store, service, httpapi and cmd trees

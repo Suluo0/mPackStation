@@ -1,0 +1,9 @@
+Command: go test ./internal/service ./internal/store -count=1
+Working directory: D:\workIn\mPackStation\apps\server
+Timestamp: 2026-10-13 09:13 Asia/Hong_Kong
+Exit code: 
+1
+SHA256 internal/service/item_catalog.go: 
+0b2828ec1adcc9369ebb0ff60466de5314035da9e99064c68b488e39bafac892
+SHA256 internal/store/catalog_query_detail.go: 
+843d19eee17b2f49888ad9f226a09fd73049f4877fe1c887569e85d73bf789f9

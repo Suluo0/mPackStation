@@ -3,6 +3,7 @@ package service
 import (
 	"archive/zip"
 	"bytes"
+	"context"
 	"encoding/base64"
 	"encoding/json"
 	"image"
@@ -143,6 +144,89 @@ type iconModel struct {
 	Children  map[string]modelChildRef  `json:"children"`
 	Base      *modelChildRef            `json:"base"`
 	generated bool
+}
+
+const (
+	decodedTextureCacheByteBudget  int64 = 16 << 20
+	decodedTextureCacheEntryBudget       = 64
+)
+
+// decodedTextureCache is scoped to one item icon render. It avoids decoding a
+// repeated face texture more than once without retaining an unbounded set of
+// decoded images. Images beyond either budget are returned to the caller but
+// are not retained by the cache; renderBlockModel may still retain them in its
+// local face list until that one icon finishes.
+type decodedTextureCache struct {
+	images map[string]image.Image
+	bytes  int64
+}
+
+func newDecodedTextureCache() *decodedTextureCache {
+	return &decodedTextureCache{images: make(map[string]image.Image)}
+}
+
+func (c *decodedTextureCache) get(key string) (image.Image, bool) {
+	if c == nil {
+		return nil, false
+	}
+	img, ok := c.images[key]
+	return img, ok
+}
+
+func (c *decodedTextureCache) add(key string, img, backing image.Image) {
+	if c == nil || img == nil || key == "" || len(c.images) >= decodedTextureCacheEntryBudget {
+		return
+	}
+	if _, exists := c.images[key]; exists {
+		return
+	}
+	// A SubImage can keep its full source strip alive, so account the backing
+	// image dimensions rather than only the visible animation frame.
+	if backing == nil {
+		backing = img
+	}
+	bytes := decodedTextureBackingBytes(backing)
+	if bytes <= 0 || bytes > decodedTextureCacheByteBudget-c.bytes {
+		return
+	}
+	c.images[key] = img
+	c.bytes += bytes
+}
+
+// Use the decoded image's retained pixel backing, including row stride. PNG
+// 16-bit images use 8 bytes per pixel and must not be charged as 4-byte RGBA.
+// The generic fallback assumes 8 bytes per pixel so unfamiliar image types
+// remain safely overestimated.
+func decodedTextureBackingBytes(img image.Image) int64 {
+	if img == nil {
+		return 0
+	}
+	switch value := img.(type) {
+	case *image.RGBA:
+		return int64(len(value.Pix))
+	case *image.NRGBA:
+		return int64(len(value.Pix))
+	case *image.RGBA64:
+		return int64(len(value.Pix))
+	case *image.NRGBA64:
+		return int64(len(value.Pix))
+	case *image.Gray:
+		return int64(len(value.Pix))
+	case *image.Gray16:
+		return int64(len(value.Pix))
+	case *image.CMYK:
+		return int64(len(value.Pix))
+	case *image.Paletted:
+		// Pix stores indices; Palette is separately retained by the image.
+		return int64(len(value.Pix)) + int64(len(value.Palette))*16
+	default:
+		bounds := img.Bounds()
+		w, h := int64(bounds.Dx()), int64(bounds.Dy())
+		if w <= 0 || h <= 0 || w > (decodedTextureCacheByteBudget/8)/h {
+			return decodedTextureCacheByteBudget + 1
+		}
+		return w * h * 8
+	}
 }
 
 /* neoforge:composite 的命名子模型引用 / neoforge:separate_transforms 的 base。 */
@@ -321,6 +405,10 @@ func lookupVar(ref string, variables map[string]string) string {
 }
 
 func (r *iconResources) texture(ref string, variables map[string]string) image.Image {
+	return r.textureWithCache(ref, variables, nil)
+}
+
+func (r *iconResources) textureWithCache(ref string, variables map[string]string, cache *decodedTextureCache) image.Image {
 	// 1.21 起面贴图允许把变量名写成不带 # 的裸名字（vanilla 的 block/heavy_core
 	// 就是 "texture": "all"）。不认这一档的话，一个 pure 方块模型会整块判成
 	// missing_texture —— 而这里的其它路径都按 "#var" 处理，差别只在开头那个字符。
@@ -337,7 +425,11 @@ func (r *iconResources) texture(ref string, variables map[string]string) image.I
 		seen[ref] = true
 		ref = variables[strings.TrimPrefix(ref, "#")]
 	}
-	raw := r.textures[resourceID(ref)]
+	key := resourceID(ref)
+	if img, ok := cache.get(key); ok {
+		return img
+	}
+	raw := r.textures[key]
 	if len(raw) == 0 {
 		return nil
 	}
@@ -350,22 +442,28 @@ func (r *iconResources) texture(ref string, variables map[string]string) image.I
 		return nil
 	}
 	// Animation strips use their first square frame, never a squeezed whole strip.
+	backing := img
 	if img.Bounds().Dy() > img.Bounds().Dx() {
-		return img.(interface {
+		img = img.(interface {
 			SubImage(image.Rectangle) image.Image
 		}).SubImage(image.Rect(0, 0, cfg.Width, cfg.Width))
 	}
+	cache.add(key, img, backing)
 	return img
 }
 func (r *iconResources) icon(id string) (image.Image, string) {
-	img, reason := r.iconModel(id)
+	return r.iconWithTextureCache(id, newDecodedTextureCache())
+}
+
+func (r *iconResources) iconWithTextureCache(id string, cache *decodedTextureCache) (image.Image, string) {
+	img, reason := r.iconModelWithTextureCache(id, cache)
 	if img != nil {
 		return img, reason
 	}
 	/* builtin/entity 家族（箱子 / 床 / 旗帜 / 潜影盒 / 头颅）：模型 JSON 里没有几何，
 	   只有一句「交给方块实体渲染器」。这里用合成几何补上，形状与配色都是真的。 */
 	if m, ok := r.entityModel(id); ok {
-		entityImg, entityReason := renderBlockModel(m, func(ref string) image.Image { return r.texture(ref, m.Textures) })
+		entityImg, entityReason := renderBlockModel(m, func(ref string) image.Image { return r.textureWithCache(ref, m.Textures, cache) })
 		if entityImg != nil {
 			return entityImg, "entity_model"
 		}
@@ -377,7 +475,7 @@ func (r *iconResources) icon(id string) (image.Image, string) {
 	   只有一句「交给方块实体渲染器」。退回同名方块模型 —— 形状和贴图都是真的，
 	   少的只是运行时那部分（旗帜图案、床的枕头朝向）。给不出图的时候才叫真缺。 */
 	for _, alt := range blockModelFallbacks(id) {
-		if altImg, _ := r.iconModel(alt); altImg != nil {
+		if altImg, _ := r.iconModelWithTextureCache(alt, cache); altImg != nil {
 			return altImg, "block_fallback"
 		}
 	}
@@ -395,6 +493,10 @@ func blockModelFallbacks(id string) []string {
 }
 
 func (r *iconResources) iconModel(id string) (image.Image, string) {
+	return r.iconModelWithTextureCache(id, nil)
+}
+
+func (r *iconResources) iconModelWithTextureCache(id string, cache *decodedTextureCache) (image.Image, string) {
 	m, ok := r.model(id, map[string]bool{})
 	if !ok {
 		return nil, "unsupported_model"
@@ -407,7 +509,7 @@ func (r *iconResources) iconModel(id string) (image.Image, string) {
 			if ref == "" {
 				continue
 			}
-			tex := r.texture(ref, m.Textures)
+			tex := r.textureWithCache(ref, m.Textures, cache)
 			if tex == nil {
 				return nil, "missing_texture"
 			}
@@ -429,7 +531,7 @@ func (r *iconResources) iconModel(id string) (image.Image, string) {
 	if len(m.Elements) == 0 || len(m.Elements) > 256 {
 		return nil, "unsupported_model"
 	}
-	return renderBlockModel(m, func(ref string) image.Image { return r.texture(ref, m.Textures) })
+	return renderBlockModel(m, func(ref string) image.Image { return r.textureWithCache(ref, m.Textures, cache) })
 }
 func encodeItemIcon(img image.Image, id, source string) ContentItem {
 	var buf bytes.Buffer
@@ -438,6 +540,15 @@ func encodeItemIcon(img image.Image, id, source string) ContentItem {
 	return ContentItem{Kind: "item_icon", Key: id, Path: "generated://item_icon/" + id, Payload: payload}
 }
 func (r *iconResources) icons() ([]ContentItem, map[string]string) {
+	icons, missing, _ := r.iconsContext(context.Background())
+	return icons, missing
+}
+
+// iconsContext renders independent item models concurrently under the shared
+// process-wide icon render limit. Model and texture maps are read-only during
+// this call; every render creates its own decoded model/image state, and result
+// slices/maps are assembled by this goroutine in stable model-key order.
+func (r *iconResources) iconsContext(ctx context.Context) ([]ContentItem, map[string]string, error) {
 	keys := []string{}
 	for key := range r.models {
 		if strings.Contains(key, ":item/") {
@@ -445,16 +556,25 @@ func (r *iconResources) icons() ([]ContentItem, map[string]string) {
 		}
 	}
 	sort.Strings(keys)
-	icons := []ContentItem{}
+	icons := make([]ContentItem, 0, len(keys))
 	missingReasons := map[string]string{}
-	for _, key := range keys {
+	results, err := renderIconResults(ctx, keys, func(key string) iconRenderResult {
 		id := strings.Replace(key, ":item/", ":", 1)
 		img, reason := r.icon(key)
 		if img == nil {
-			missingReasons[id] = reason
+			return iconRenderResult{id: id, reason: reason}
+		}
+		return iconRenderResult{id: id, item: encodeItemIcon(img, id, reason)}
+	})
+	if err != nil {
+		return nil, nil, err
+	}
+	for _, result := range results {
+		if result.item.Kind == "" {
+			missingReasons[result.id] = result.reason
 			continue
 		}
-		icons = append(icons, encodeItemIcon(img, id, reason))
+		icons = append(icons, result.item)
 	}
-	return icons, missingReasons
+	return icons, missingReasons, nil
 }

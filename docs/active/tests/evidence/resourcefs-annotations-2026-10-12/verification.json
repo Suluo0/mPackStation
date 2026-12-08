@@ -1,0 +1,92 @@
+{
+  "recorded_at": "2026-10-12T10:01:35+08:00",
+  "branch": "DEV_2610-WK2",
+  "head": "e683b07db64bce838964451e31f8267a0db4f3db",
+  "scope": "H06 item details and advancement item metadata; full FS module remains in progress",
+  "gates": [
+    {
+      "command": "go test -p 1 ./...",
+      "cwd": "apps/server",
+      "exit_code": 0,
+      "tested_packages": 13,
+      "some_cached": true,
+      "log": "backend-tests.txt"
+    },
+    {
+      "command": "go vet ./...",
+      "cwd": "apps/server",
+      "exit_code": 0,
+      "log": "backend-vet.txt"
+    },
+    {
+      "command": "go test -p 1 ./...",
+      "cwd": "modules/resourcefs",
+      "exit_code": 0,
+      "tested_packages": 2,
+      "log": "module-tests.txt"
+    },
+    {
+      "command": "node --test --test-concurrency=1 tests/*.test.mjs",
+      "cwd": "apps/web3",
+      "exit_code": 0,
+      "passed": 165,
+      "failed": 0,
+      "skipped": 0,
+      "log": "frontend-tests.txt"
+    },
+    {
+      "command": "npm run build",
+      "cwd": "apps/web3",
+      "exit_code": 0,
+      "log": "frontend-build.txt"
+    }
+  ],
+  "source_sha256": {
+    "apps/server/internal/store/migrations/0047_catalog_name_sources.sql": "e5cb1a6ec1dd0bfdb10a4bf26f196733af8add587d6ca54fcc690b6b02ef0cec",
+    "apps/server/internal/store/store.go": "c1f186d8aff1792aadba8c5531a504671383f04ed4c8440453597cd744d16ad0",
+    "apps/server/internal/store/catalog_query_projection.go": "e4c25442ab102d32df46d7b28f35423ff381afdb6d57caecd11bdf6659686dbb",
+    "apps/server/internal/store/catalog_resource_annotations.go": "fb5b8f8bd57deaee87e7910029a0ad8450d45f530fb03b2165736565699bf5ff",
+    "apps/server/internal/store/catalog_resource_annotations_test.go": "7e571d0bca872a81bfd1a38445ea473f5692ecd1d3a3d137fccfe290b72fb94c",
+    "apps/server/internal/service/catalog_resource_annotations.go": "89d6a976601587ff5d336e1b0896b98396c2b8fe36fdd2d47c72748f39423bf5",
+    "apps/server/internal/httpapi/routes_catalog.go": "da1a92ad037ab0995823bcb4b7c74123281229445513375d663b1a4b183b2941",
+    "apps/server/internal/httpapi/catalog_resource_annotations_test.go": "64fce1599c2c42496cae2f4d76b055727891db3fbc30b938cb3248db15dc58e5",
+    "apps/web3/src/api/catalogAnnotations.ts": "b47f2365739077fdfdf6ecbac29439bf536859e4feeba470bb61432b0dcb09fa",
+    "apps/web3/src/api/fixtures/catalog-annotations.json": "cac0ebe717d65a491ba0b9a7419172c1ea1e04c9beb04334d051ecd1319475aa",
+    "apps/web3/src/app/catalogResourceClient.ts": "14300bea13058c62047e8d4b2c955590d8189d65f2e13daa55b2b7e5659ddace",
+    "apps/web3/src/app/catalogNamesRead.ts": "5aa86bb512385884738483f691bb99c381e5dc6184eebc99f6fffef4585dad24",
+    "apps/web3/src/editor/EditorHeader.tsx": "2cbf8d857dc6505400f51739e2d6ad98a4e7d605ae52c5d2c451d571344a74a2",
+    "apps/web3/src/editor/PublishedEditorHeader.tsx": "41a9e9a996935c449c3a37411377f5f0836bf5005652a5c0bf7fa142ed35c480",
+    "apps/web3/src/editor/AdvancementBrowser.tsx": "189db3b0c281cb9cf1490ef702f8eaab7d6b7d013b700f26709e22932d4dc6ec",
+    "apps/web3/src/editor/advancementModel.ts": "96c513c3f27beb753a1471e40fd7cc4c01ffe903c772e6c626973a82fc466bf4",
+    "apps/web3/tests/catalog-annotations.test.mjs": "6eb52acdc92e7976fc93570de4ad7dc841a55d6b514c585f5de2b1f0ca804d54"
+  },
+  "log_sha256": {
+    "backend-tests.txt": "e0a2ae3e66b379d889867d0ec71f3c3acf76abbf1ffc15f0bee44ae99fa40b47",
+    "backend-vet.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "frontend-build.txt": "bb581e473e7233b88e4d4b30823914c953cb2d539650aca2eb7566c149f3371f",
+    "frontend-tests.txt": "8ae1ff84f322c7a974d7542b612e6f2e46d4f5365d18ab45d093be9242dcc952",
+    "module-tests.txt": "5b8d5985559a66b5ea581839f6a26d5b3bb3cddaf043b4da340b260ff65c4f7e"
+  },
+  "coverage": [
+    "one resource translation/member paging, complete counts and view/limit-bound cursor",
+    "actual translation contributor distinct from model source",
+    "old generation retains translation name/source after new publish",
+    "block tags excluded from item membership",
+    "missing resource and unrequested null differ from empty annotations",
+    "real HTTP responses match frontend annotation fixture",
+    "wrong annotation identity rejected before cache and corrected retry succeeds",
+    "visible ID dedup and bounded 200-ID batches/800-ID aggregate"
+  ],
+  "not_verified": [
+    "browser dropdown/paging/icon interaction",
+    "entire advancement source/language loading migration",
+    "chain recursion and Provider full snapshot removal",
+    "distant recipe ordinal restoration",
+    "body GC/global budgets",
+    "shared migration/new pack/real performance/long use",
+    "file edits to incremental publication/Git/build"
+  ],
+  "shared_data_modified": false,
+  "services_started_or_stopped": false,
+  "delivery": "working_tree"
+}

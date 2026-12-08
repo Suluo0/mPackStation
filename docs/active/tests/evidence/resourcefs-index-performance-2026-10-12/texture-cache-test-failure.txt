@@ -1,0 +1,5 @@
+--- FAIL: TestDecodedTextureCacheSkipsEntriesOverCountOrByteBudget (0.00s)
+    item_texture_cache_test.go:101: byte cache state entries=2 bytes=16773640
+FAIL
+FAIL	mpackstation/internal/service	1.670s
+FAIL

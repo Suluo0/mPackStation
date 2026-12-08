@@ -1,0 +1,51 @@
+=== RUN   TestRuntimeReverseProbe
+STATEMENT: SELECT q.key_id AS query_key,q.resource_id,q.kind,q.registry,q.resource_type,e.availability,q.source_name,COALESCE(pr.source_id,''),COALESCE(d.id,''),COALESCE(d.archive_path,q.path),
+    COALESCE(ri.logical_path,''),COALESCE(f.sha256,''),COALESCE(f.size_bytes,0),
+    COALESCE((SELECT value FROM catalog_query_terms t WHERE t.pack_id=q.pack_id AND t.generation_id=q.generation_id AND t.key_id=q.key_id AND t.role='name' AND t.locale=:locale),
+      (SELECT value FROM catalog_query_terms t WHERE t.pack_id=q.pack_id AND t.generation_id=q.generation_id AND t.key_id=q.key_id AND t.role='name' AND t.locale='en_us'),q.resource_id),
+    COALESCE((SELECT locale FROM catalog_query_terms t WHERE t.pack_id=q.pack_id AND t.generation_id=q.generation_id AND t.key_id=q.key_id AND t.role='name' AND t.locale=:locale),
+      (SELECT locale FROM catalog_query_terms t WHERE t.pack_id=q.pack_id AND t.generation_id=q.generation_id AND t.key_id=q.key_id AND t.role='name' AND t.locale='en_us'),''),q.sort_key AS query_sort,0 AS query_score,q.sort_key AS query_tie FROM catalog_query_entries q JOIN catalog_entries e ON e.pack_id=q.pack_id AND e.generation_id=q.generation_id AND e.key_id=q.key_id
+    LEFT JOIN content_definitions d ON d.pack_id=e.pack_id AND d.id=e.winner_definition_id
+    LEFT JOIN parse_runs pr ON pr.pack_id=d.pack_id AND pr.id=d.run_id
+    LEFT JOIN parse_run_inputs ri ON ri.pack_id=d.pack_id AND ri.run_id=d.run_id AND ri.input_no=d.input_no
+    LEFT JOIN file_objects f ON f.id=ri.file_id  WHERE q.pack_id=:pack AND q.generation_id=:generation AND q.kind=:kind AND q.registry=:registry AND q.key_id IN (
+    SELECT recipe_key_id FROM catalog_query_recipe_refs INDEXED BY catalog_query_recipe_reverse WHERE pack_id=:pack AND generation_id=:generation AND ref_kind='item' AND target_id=:related AND (role=:role OR (:role='all' AND role IN('input','output','mention')))
+    UNION SELECT ref.recipe_key_id FROM content_keys item CROSS JOIN catalog_tag_members tm INDEXED BY catalog_query_tag_reverse ON tm.pack_id=item.pack_id AND tm.member_key_id=item.id AND tm.generation_id=:generation AND tm.certainty='confirmed'
+     CROSS JOIN content_keys tag ON tag.pack_id=tm.pack_id AND tag.id=tm.tag_key_id AND tag.kind='tag' AND tag.registry='item'
+     CROSS JOIN catalog_query_recipe_refs ref INDEXED BY catalog_query_recipe_reverse ON ref.pack_id=:pack AND ref.generation_id=:generation AND ref.ref_kind='item_tag' AND ref.target_id=tag.resource_key AND (ref.role=:role OR (:role='all' AND ref.role IN('input','output','mention')))
+     WHERE item.pack_id=:pack AND item.kind='item_model' AND item.registry='item' AND item.resource_key=:related
+   ) ORDER BY q.sort_key,q.key_id LIMIT :limit
+SEARCH q USING INDEX catalog_query_browse (pack_id=? AND generation_id=? AND kind=? AND registry=?)
+LIST SUBQUERY 6
+MERGE (UNION)
+LEFT
+SEARCH catalog_query_recipe_refs USING COVERING INDEX catalog_query_recipe_reverse (pack_id=? AND generation_id=? AND ref_kind=? AND target_id=?)
+USE TEMP B-TREE FOR ORDER BY
+RIGHT
+SEARCH item USING INDEX sqlite_autoindex_content_keys_2 (pack_id=? AND kind=? AND registry=? AND resource_key=?)
+SEARCH tm USING INDEX catalog_query_tag_reverse (pack_id=? AND generation_id=? AND member_key_id=?)
+SEARCH tag USING INDEX sqlite_autoindex_content_keys_1 (pack_id=? AND id=?)
+SEARCH ref USING COVERING INDEX catalog_query_recipe_reverse (pack_id=? AND generation_id=? AND ref_kind=? AND target_id=?)
+USE TEMP B-TREE FOR ORDER BY
+CREATE BLOOM FILTER
+CREATE BLOOM FILTER
+SEARCH e USING INDEX sqlite_autoindex_catalog_entries_1 (pack_id=? AND generation_id=? AND key_id=?)
+SEARCH d USING INDEX uq_content_definitions_pack_id (pack_id=? AND id=?) LEFT-JOIN
+SEARCH pr USING INDEX sqlite_autoindex_parse_runs_1 (pack_id=? AND id=?) LEFT-JOIN
+SEARCH ri USING INDEX sqlite_autoindex_parse_run_inputs_1 (pack_id=? AND run_id=? AND input_no=?) LEFT-JOIN
+SEARCH f USING INDEX sqlite_autoindex_file_objects_1 (id=?) LEFT-JOIN
+CORRELATED SCALAR SUBQUERY 1
+SEARCH t USING INDEX sqlite_autoindex_catalog_query_terms_2 (pack_id=? AND generation_id=? AND key_id=? AND role=? AND locale=?)
+CORRELATED SCALAR SUBQUERY 2
+SEARCH t USING INDEX sqlite_autoindex_catalog_query_terms_2 (pack_id=? AND generation_id=? AND key_id=? AND role=? AND locale=?)
+CORRELATED SCALAR SUBQUERY 3
+SEARCH t USING COVERING INDEX sqlite_autoindex_catalog_query_terms_2 (pack_id=? AND generation_id=? AND key_id=? AND role=? AND locale=?)
+CORRELATED SCALAR SUBQUERY 4
+SEARCH t USING COVERING INDEX sqlite_autoindex_catalog_query_terms_2 (pack_id=? AND generation_id=? AND key_id=? AND role=? AND locale=?)
+RESULT output 1 ELAPSED 92.7624ms ERROR <nil>
+RESULT input 5 ELAPSED 91.0267ms ERROR <nil>
+RESULT mention 5 ELAPSED 91.3398ms ERROR <nil>
+RESULT all 11 ELAPSED 95.226ms ERROR <nil>
+--- PASS: TestRuntimeReverseProbe (0.38s)
+PASS
+ok  	mpackstation/internal/store	0.991s

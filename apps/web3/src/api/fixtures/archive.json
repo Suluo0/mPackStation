@@ -1,0 +1,76 @@
+{
+  "directory": {
+    "items": [
+      {
+        "path": "assets",
+        "name": "assets",
+        "directory": true,
+        "ambiguous": false
+      },
+      {
+        "path": "data",
+        "name": "data",
+        "directory": true,
+        "ambiguous": false
+      },
+      {
+        "path": "fabric.mod.json",
+        "name": "fabric.mod.json",
+        "directory": false,
+        "ambiguous": false
+      }
+    ],
+    "next_cursor": null,
+    "total": 3,
+    "revision": "f8b1c01d45918d5df65d08503a5f14ab931906dd1d27c7d9415b123b24655282"
+  },
+  "index": {
+    "revision": 0,
+    "complete": false,
+    "ready": [],
+    "pending": [
+      "mod-ac45e91249b5f4a608970505"
+    ],
+    "failed": {},
+    "items": [],
+    "total": 0
+  },
+  "preview": {
+    "image": "",
+    "mediaType": "application/json",
+    "path": "data/testmod/recipe/simple.json",
+    "revision": "f8b1c01d45918d5df65d08503a5f14ab931906dd1d27c7d9415b123b24655282",
+    "size": 128,
+    "text": "{\"type\":\"minecraft:crafting_shapeless\",\"ingredients\":[{\"item\":\"minecraft:dirt\"}],\"result\":{\"id\":\"testmod:magic_dirt\",\"count\":1}}",
+    "truncated": false
+  },
+  "search": {
+    "revision": 2,
+    "complete": true,
+    "ready": [
+      "mod-ac45e91249b5f4a608970505"
+    ],
+    "pending": [],
+    "failed": {},
+    "items": [
+      {
+        "source": "mod-ac45e91249b5f4a608970505",
+        "id": "testmod:simple",
+        "kind": "recipe",
+        "path": "data/testmod/recipe/simple.json",
+        "nameEn": "",
+        "nameZh": "",
+        "revision": "f8b1c01d45918d5df65d08503a5f14ab931906dd1d27c7d9415b123b24655282"
+      }
+    ],
+    "total": 1
+  },
+  "stale": {
+    "error": {
+      "code": "archive_changed",
+      "details": {},
+      "message": "原文件已变化，请刷新后重新打开",
+      "request_id": "req-1792997731217873000"
+    }
+  }
+}

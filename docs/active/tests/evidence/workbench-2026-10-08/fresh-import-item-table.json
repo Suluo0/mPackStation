@@ -1,0 +1,11 @@
+{
+  "images": [
+    {
+      "complete": true,
+      "height": 32,
+      "src": "/api/packs/pack-c29379abbc4a7914c61475ba/catalog/icon?itemId=minecraft%3Airon_ingot",
+      "width": 32
+    }
+  ],
+  "text": "名称ID来源铁锭minecraft:iron_ingotminecraft"
+}

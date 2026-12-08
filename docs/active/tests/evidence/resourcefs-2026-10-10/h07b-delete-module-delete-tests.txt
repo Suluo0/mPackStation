@@ -1,0 +1,35 @@
+=== RUN   TestDeleteRemovesThePathAndAcknowledgesOnce
+--- PASS: TestDeleteRemovesThePathAndAcknowledgesOnce (0.00s)
+=== RUN   TestFailedDeleteAcknowledgementKeepsTheRecoveryBytes
+--- PASS: TestFailedDeleteAcknowledgementKeepsTheRecoveryBytes (0.00s)
+=== RUN   TestDeleteWithoutDeleteJournalIsUnsupported
+--- PASS: TestDeleteWithoutDeleteJournalIsUnsupported (0.00s)
+=== RUN   TestDeleteRequiresTheObservedRevision
+--- PASS: TestDeleteRequiresTheObservedRevision (0.00s)
+=== RUN   TestDeleteOfAbsentFileReportsTheOperatingSystemsFact
+--- PASS: TestDeleteOfAbsentFileReportsTheOperatingSystemsFact (0.00s)
+=== RUN   TestDeleteOfADirectoryIsRefused
+--- PASS: TestDeleteOfADirectoryIsRefused (0.00s)
+=== RUN   TestDeleteRetryAppliesOnceAndRejectsADifferentPath
+--- PASS: TestDeleteRetryAppliesOnceAndRejectsADifferentPath (0.01s)
+=== RUN   TestPreparedDeleteBeforeDiskChangeCompletesOnReopen
+--- PASS: TestPreparedDeleteBeforeDiskChangeCompletesOnReopen (0.00s)
+=== RUN   TestDiskDeletedBeforeCommitRecoveryCompletesWithoutSecondRemoval
+--- PASS: TestDiskDeletedBeforeCommitRecoveryCompletesWithoutSecondRemoval (0.01s)
+=== RUN   TestDeleteRecoveryRefusesWhenTheContentIsGoneFromBothPaths
+--- PASS: TestDeleteRecoveryRefusesWhenTheContentIsGoneFromBothPaths (0.00s)
+=== RUN   TestDeleteRecoveryRefusesWhenBothPathsAreOccupied
+--- PASS: TestDeleteRecoveryRefusesWhenBothPathsAreOccupied (0.01s)
+=== RUN   TestValidateDeleteOperationRejectsForgedIntents
+--- PASS: TestValidateDeleteOperationRejectsForgedIntents (0.00s)
+=== RUN   TestDeleteInReadOnlyRootIsRefusedBeforeAnyIntent
+--- PASS: TestDeleteInReadOnlyRootIsRefusedBeforeAnyIntent (0.00s)
+=== RUN   TestDeleteRejectsClosedProjectsAndMalformedArguments
+--- PASS: TestDeleteRejectsClosedProjectsAndMalformedArguments (0.00s)
+=== RUN   TestDeletePrepareAcknowledgementLossStillRecovers
+--- PASS: TestDeletePrepareAcknowledgementLossStillRecovers (0.00s)
+PASS
+ok  	github.com/Suluo0/mPackStation/modules/resourcefs	0.078s
+testing: warning: no tests to run
+PASS
+ok  	github.com/Suluo0/mPackStation/modules/resourcefs/examples/smallhost	0.027s [no tests to run]

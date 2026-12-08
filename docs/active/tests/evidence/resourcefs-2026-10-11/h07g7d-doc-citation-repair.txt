@@ -1,0 +1,18 @@
+project-files.md httpapi.go:486 -> httpapi.go:487  at487=r.Body = http.MaxBytesReader(w, r.Body, 8<<20)
+project-files.md httpapi.go:272-273 -> httpapi.go:273-274  at273=case errors.Is(err, task.ErrIdempotencyConflict), errors.Is(err, task.ErrIdempotencyConsumed):
+project-files.md httpapi.go:331 -> httpapi.go:332  at332=apiError(w, r, http.StatusServiceUnavailable, "not_ready", "service is not ready")
+project-files.md httpapi.go:285-286 -> httpapi.go:286-287  at286=case errors.Is(err, context.Canceled), errors.Is(err, context.DeadlineExceeded):
+project-files.md httpapi.go:181-191 -> httpapi.go:182-192  at182=func parseIfMatch(r *http.Request) (int, bool) {
+project-files.md httpapi.go:250-253 -> httpapi.go:251-254  at251=if errors.As(err, &de) {
+project-files.md httpapi.go:104-121 -> httpapi.go:104-122  at122=}
+project-files.md httpapi.go:272-273 -> httpapi.go:273-274  at273=case errors.Is(err, task.ErrIdempotencyConflict), errors.Is(err, task.ErrIdempotencyConsumed):
+project-files.md httpapi.go:298-299 -> httpapi.go:299-300  at299=case errors.Is(err, service.ErrPublishIdempotencyConflict):
+resourcefs-agent-playbook.md httpapi.go:181-191 -> httpapi.go:182-192  at182=func parseIfMatch(r *http.Request) (int, bool) {
+resourcefs-agent-playbook.md httpapi.go:272-273 -> httpapi.go:273-274  at273=case errors.Is(err, task.ErrIdempotencyConflict), errors.Is(err, task.ErrIdempotencyConsumed):
+backend-project-filesystem-progress.md httpapi.go:285-286 -> httpapi.go:286-287  at286=case errors.Is(err, context.Canceled), errors.Is(err, context.DeadlineExceeded):
+backend-project-filesystem-progress.md httpapi.go:249-250 -> httpapi.go:250-251  at250=var de *service.DomainError
+HANDOFF.md httpapi.go:285-286 -> httpapi.go:286-287  at286=case errors.Is(err, context.Canceled), errors.Is(err, context.DeadlineExceeded):
+HANDOFF.md httpapi.go:258 -> httpapi.go:259  at259=}
+citations_shifted=15 shift_by=1 inserted_at=120 target_lines_now=625
+verify newRouter_end=122:[}] decodeJSON=151:[func decodeJSON(w http.ResponseWriter, r *http.Request, v any) bool {] queryLimit=169:[func queryLimit(r *http.Request, key string, def int) int {] parseIfMatch=182:[func parseIfMatch(r *http.Request) (int, bool) {] domainerror=250:[var de *service.DomainError] idem422=274:[apiError(w, r, http.StatusUnprocessableEntity, "idempotency_conflict", "idempotency key was used] cancel408=287:[apiError(w, r, http.StatusRequestTimeout, "request_canceled", "task request was canceled")] ready503=332:[apiError(w, r, http.StatusServiceUnavailable, "not_ready", "service is not ready")] maxbody=487:[r.Body = http.MaxBytesReader(w, r.Body, 8<<20)]
+exit=0

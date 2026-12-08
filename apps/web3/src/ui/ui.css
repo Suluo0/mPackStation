@@ -132,6 +132,9 @@
   position: fixed;
   z-index: 100;
   min-width: 160px;
+  max-width: calc(100vw - 16px);
+  max-height: calc(100vh - 16px);
+  overflow-y: auto;
   background: var(--mc-fill);
   border: 1px solid var(--mc-line-strong);
   border-radius: var(--mc-radius);
@@ -153,9 +156,11 @@
   padding: 5px 10px;
   border-radius: var(--mc-radius);
   font-size: 12.5px;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .ctx-menu-item:hover:not(:disabled) { background: var(--mc-hover); }
+.ctx-menu-item:focus-visible { background: var(--mc-hover); outline: 1px solid var(--mc-line-strong); outline-offset: -1px; }
 .ctx-menu-item.danger { color: var(--mc-fail); }
 .ctx-menu-item.danger:hover:not(:disabled) { background: var(--mc-fail-bg); }
 .ctx-menu-item:disabled { color: var(--mc-muted); cursor: not-allowed; }

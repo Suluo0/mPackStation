@@ -1,0 +1,28 @@
+{
+  "recorded_at_local": "2026-10-09 00:43:49",
+  "passed": true,
+  "canonical_comparison": {
+    "counts": {
+      "availableLocales": 126,
+      "warnings": 1,
+      "items": 38235,
+      "tags": 4262,
+      "recipes": 43216
+    },
+    "hashes": {
+      "availableLocales": "cf2949bf67b468779fa4cd29bcf0c3b8c1ce1a63542b7b47bf684d1d4463c626",
+      "warnings": "6f620b84af58abe948860d9db5959f9f2aec88369caefe737b12b6adc6779885",
+      "items": "5047ec22b4cfa2e422f33483136232d64b548aeb492c83407d0829c06619b12c",
+      "tags": "2b6b1c5c2411a1ab9b28f48f5bf6012f7dc07529f0ef168e445a5ee793846912",
+      "recipes": "eb312693315c4c80105877e0d96d9221adb825115e51cdcb699fbcd7f5f9a104"
+    },
+    "metadata": {
+      "revision": 333849,
+      "builtAt": 1791457533665,
+      "locale": "zh_cn"
+    }
+  },
+  "previous_bytes": 53682440,
+  "compact_bytes": 27082214,
+  "method": "Streaming record-by-record canonical digests; shared strings only retained. Every item, tag and complete recipe definition/reference is compared."
+}

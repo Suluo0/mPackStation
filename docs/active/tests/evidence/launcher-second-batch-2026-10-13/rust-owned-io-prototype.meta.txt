@@ -1,0 +1,5 @@
+command=cargo test download::owned_io::tests::cancel_while_disk_write_blocked_keeps_target_lock_until_drain -- --exact --nocapture
+started=2026-10-13T08:58:51.0144595+08:00
+finished=2026-10-13T08:58:51.6793875+08:00
+exit_code=0
+scope=prototype only; no cache download path integration

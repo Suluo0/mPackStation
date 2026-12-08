@@ -1,5 +1,21 @@
 # 接口契约
 
+任务恢复执行隔离（2026-10-12 21:26:16）：schema49以持久lease_sequence分配活动epoch；恢复、暂停与重试之后不会复用旧token。同一worker旧执行仍返回既有task_lease_lost；HTTP字段和非活动租约清空语义不变，序号不暴露给用户。[决定](../decisions/ADR-2026-10-12-publication-reuse-and-lease-generation.md)。
+
+已发布资源分页、完整索引搜索、物品合成/用途与单条定义读取见 [catalog-resources.md](./catalog-resources.md)。物品列表、侧栏、R/U、魔改、顶部详情与链路已有按需调用者，Provider常规全目录调用已移除；真实性能仍需真实包验收。
+
+单资源多语言名称、所属标签及翻译来源分页见 [catalog-resource-annotations.md](./catalog-resource-annotations.md)。构造与查询不扫描文件、不隐式重建；版本、key、视图、limit绑定游标，未请求视图明确为null。
+
+拼音索引规则与固定组件边界见 [ADR-2026-10-10-catalog-pinyin-index.md](../decisions/ADR-2026-10-10-catalog-pinyin-index.md)，更新转换规则必须重新发布查询投影；原 API 响应字段不变。
+
+资源查询已增加 #标签概念、@命名空间前缀、ns/f/fmode 组合条件与 /正则；预算、游标绑定及 422 搜索超限错误见 [资源查询契约](./catalog-resources.md)。MC 概念在 service，通用模块接受宿主条件；阶段决定见 [筛选 ADR](../decisions/ADR-2026-10-10-catalog-query-filters.md)、[正则 ADR](../decisions/ADR-2026-10-10-catalog-regex-query.md)。
+
+工作台独立空目录、父子目录及 Git 清单兼容见 [workbench-folders.md](./workbench-folders.md)。目录组织不移动模组 JAR。
+
+模组展开简介只读接口及输入校验见 [mod-description.md](./mod-description.md)。它按当前所选文件读取，不要求强制重解析旧内容。
+
+项目文件读写、目录条目ID、期望修订与变更序列轮询见[project-files.md](./project-files.md)。八条端点及web3客户端已实现；已有文件/目录的明确批次登记见[project-file-registration.md](./project-file-registration.md)，schema48观察记录进入同一变更序列，登记不重写文件。目录页、选中后预览与新建目录已有调用者，完整资源发布/Git/构建及真实包验收尚未完成。
+
 > 本文件定义每个接口的**应然形态**：请求参数、入参与出参校验、异常处理。
 >
 > - 通用规则（状态码语义、命名、分页、错误粒度、鉴权）见 [`standards.md`](./standards.md)，本文不重复
@@ -26,6 +42,14 @@
 ---
 
 ## 2. 领域数据结构
+
+### 整合包目录打开
+
+`POST /api/packs/{packId}/directory/open`：无业务入参，前端发送 `{}`。目录由 service 根据所选包推导，请求体不接受路径或 URL。优先使用显式实例绑定；绑定失效时不改用其他目录。未绑定时沿用运行目标推导，但目录必须真实存在。不得创建目录、修改绑定或物化 Git 内容。
+
+成功返回 `200 {"packId":"pack-...","status":"requested"}`，表示系统文件浏览器接受打开请求，不保证窗口已显示。不返回绝对路径。错误：`400 bad_request`（空 packId）、`404 pack_not_found`、`404 pack_directory_missing`（不存在、非目录或不可访问）、`409 pack_directory_invalid`（非绝对路径绑定）、`500 directory_open_failed`（系统打开失败）。错误信封不暴露系统错误中的绝对路径；底层原因保留在日志。Host／Origin 与其他写端点相同，GET 不执行打开操作。
+
+前端 schema：`apps/web3/src/api/packs.ts`；fixture：`apps/web3/src/api/fixtures/pack-directory-open.json`；HTTP 契约验证：`apps/server/internal/httpapi/pack_directory_test.go`。
 
 集中定义，接口章节直接引用。
 
@@ -490,6 +514,8 @@ MC 版本候选，创建包下拉用。
 
 更新包。字段均可选，未提供的不变。
 
+名称、简介或图标等展示字段的保存不得使物品目录过期，也不得中断目录发布。仅实际变化的游戏版本或加载器字段进入版本更新；展示与版本字段的写入保持事务原子性。
+
 **(a) 请求参数** — `packId`；body：`name` / `mcVersion` / `loader` / `loaderVersion` / `description`，约束同 `POST`
 **(b) 校验** — 同 `POST`（结构 400，语义 422）；出参 `Pack`
 **(c) 异常处理**
@@ -661,6 +687,8 @@ MC 版本候选，创建包下拉用。
 - `errors` 记录单平台失败原因，**另一侧结果照常返回**；两侧都失败才报错
 - `Project`：`{id, slug, name, summary, iconUrl, downloads}`，聚合版多一个 `provider`
 - **跨平台合并**：同一模组在两个平台的命中合并为一张卡——身份表（本机已确认配对 + 随二进制分发的只读知识库）优先，名称规范化（忽略大小写/空格/括号）完全相同兜底；slug 不参与配对。合并卡的 `downloads` 为两边之和，并携带 `mirror: {provider, projectId, slug, downloads}` 指向另一平台；未配对时 `mirror` 缺省。
+- **查询扩展**：精确中文／缩写别名优先；至少两个汉字的唯一别名前缀可展开（“通用”→ `mekanism`），多个不同模组共有前缀不猜测（“精致”不自动选存储或背包）。长度至少 3 的旧别名容错仅在目标唯一时生效。现有 10 个中文名称种子支持完整全拼与首字母（`tongyongjixie`／`tyjx`）；不声称支持任意平台英文模组的中文或拼音搜索。
+- **相关性**：平台返回作为候选池，合并前移除在原查询和扩展词下均无名称、slug、摘要或容错匹配依据的条目；保留摘要命中和空查询发现列表。精确项目 ID／slug 直取保留。排序先看相关度、再看下载量；`total` 是最终主结果数量，不含仅供说明的其他加载器结果。已有模组的判定发生在这些匹配结果之后，不把本地全部模组混入搜索结果。
 
 **(c) 异常处理**
 
@@ -1111,11 +1139,41 @@ CHECK 枚举；在此之前它被 `conflict()` 的白名单悄悄改写成 `depe
 
 ## 5. 历史实现符合度索引
 
-历史缺口的详细状态不再维护在接口正文中，统一见 [`implementation-audit-2026-08-30.md`](./implementation-audit-2026-08-30.md) 及后续 `audit/` 文件。本节仅保留索引，避免契约与状态重复漂移。
+历史缺口的详细状态不再维护在接口正文中，统一见 [`implementation-audit-2026-08-30.md`](../../backup/api/implementation-audit-2026-08-30.md) 及后续 `audit/` 文件。本节仅保留索引，避免契约与状态重复漂移。
 
 当前待决策项和执行顺序记录在项目计划/issue 中，不作为接口契约的一部分。
 
 ## 6. 模组物品图标解析（2026-09-07）
+
+### 6.1 内容解析与任务重跑（2026-10-07）
+
+- 单模组：`POST /api/packs/{packId}/mods/{modId}/content/parse`，body `{}`，可带 `force=true`。
+- 整包：`POST /api/packs/{packId}/content/parse-all`，body `{}`，可带 `force=true` 或 `force=1`。
+- 接受请求返回 `202 {taskId, status}`；任务种类仍为 `parse_mod_content`，单模组与整包任务均保留 `packId`。通过任务详情／日志观察终态。
+- 相同作用域、选项与范围的在途请求复用任务（queued／leased／running／paused）；终态后再次提交可建立新任务。队列永久幂等键的既有语义不变，解析入口改用在途去重。
+- 非强制单模组请求若当前 SHA-1 已成功解析，返回既有 `409 parse_already_current`；整包增量跳过已成功解析的成员。`force=true` 在实际提取层也跳过缓存判断，重新读取、验证并提取归档。
+- 模组归档优先读取该包绑定实例的 `mods/` 文件；不存在或校验失败时继续尝试既有平台／下载来源。绑定实例缺失时不会静默读取另一猜测实例；拒绝文件名穿越、符号链接越界、空文件、超过 200 MiB 和实测 SHA-1 不匹配。
+- 上述来源均不可用时，以已选SHA-1通过Modrinth反查精确版本，只取其中哈希一致的文件（不按primary、名称或最新版替代）；核对实测SHA-1、平台提供的SHA-256/SHA-512、文件大小及归档声明。解析流程验证后以不覆盖方式恢复到显式绑定实例的mods目录，记录验证后的地址；只补齐没有平台身份的local成员，不替换已钉平台版本。读取／Git预览不写文件。目标已有不同字节、身份不符、无精确文件或选中项途中变化均失败，恢复错误为`archive_restore_failed`。用户分类及描述保留。
+- 提取层同样限制归档200 MiB、条目100000个、单条内容50 MiB、可解析内容合计500 MiB；复用已验证归档的随机读取，不再复制完整字节。合计超限返回`extract_failed`且不发布截断结果；不计入未读取的class、音频和库文件。
+- 对声明`FMLModType: LIBRARY/GAMELIBRARY`的Jar-in-Jar库包，仅按`META-INF/jarjar/metadata.json`中列出的路径查找一层内嵌声明（最多32个、单个50 MiB、合计200 MiB）。唯一游戏模组的真实描述符提供身份与版本；元数据路径保留`内嵌文件!描述符`作为证据。缺失/重复/越界路径、多游戏模组、有待独立来源解析的内嵌游戏内容均拒绝；不从文件名猜ID、不递归跟随任意内嵌包，选中身份与SHA校验保持有效。
+- 单模组无法取回归档时任务错误码仍为 `archive_fetch_failed`，用户错误为“无法读取模组文件，请检查实例文件或下载来源”；具体原因写入结构化服务日志和作用域失败记录。
+- 整包解析继续处理其余成员并保留已成功解析的内容；任何成员失败则任务终态为 failed，错误码 `pack_content_parse_failed`，消息包含新解析／跳过／失败数量。任务日志逐条记录失败模组，任务错误 detail 保留摘要与最多 20 条失败说明。全部失败不会显示成功。
+- 失败／运行中记录在此前没有成功结果时只更新诊断，不让现有目录过期；实际内容变化、成功证据增删更新及成功结果撤回仍使目录失效。页面观察相关任务终态后更新该包的来源与目录数据，包括整批部分失败及两次轮询之间已结束的任务；不执行整页导航或清空编辑上下文。
+- 取消在成员之间和归档失败后检查，不把取消计入普通成员失败；成功终态统一由队列 runner 写入，避免重复完成造成 lease lost。
+
+回归用例：`internal/service/mod_content_archive_test.go`、`mod_content_batch_test.go`、`mod_content_task_test.go`；在途去重边界：`internal/task/active_submission_test.go`。上述变化不增加 API 字段、任务状态枚举或数据库迁移。
+
+### 6.1.1 包内资源文件与误登记修正
+
+- `GET /api/packs/{packId}/assets`返回标准列表信封，items为`PackAsset`。仅列出明确登记的非模组构建输入；不存在的包404，不扫描任意本机目录。
+- `POST /api/packs/{packId}/mods/{modId}/reclassify-resourcepack`，body `{}`，成功200返回`PackAsset`。要求local成员尚无声明模组身份/当前选中项；绑定实例resourcepacks文件与原SHA-1一致，有有效pack.mcmeta且无模组/库声明。旧成员软移除，来源保留旧成员证据，文件不移动/覆盖/删除；重复调用不重复变更。
+- 拒绝：409 `resourcepack_reclassification_conflict`（已有模组身份/来源），422 `resourcepack_file_invalid`（文件/声明不可用）、422 `resourcepack_hash_mismatch`。不存在或跨包成员404。归类后目录重建无法排队时503 `catalog_enqueue_failed`，消息明确归类已保存、目录未更新；可通过现有目录重建入口恢复。
+- 导入只把mods路径登记为模组，resourcepacks/datapacks及其他清单文件保留完整逻辑路径/实测哈希/来源并登记为项目输入。metadata.json的mods/files及导入汇总各自统计；资源文件列表支持复制名称/相对路径。
+- 构建保留资源文件的原逻辑路径；验证下载地址及SHA-512齐全时进入mrpack清单，本地来源复核后放入overrides原路径。资源包不进入mods，下载环境server=unsupported；optional保留。缺失或改动的本地资产返回422 `build_asset_unavailable`，不静默漏掉。资源输入及其旧记录不得用模组解析的空结果冒充成功。
+
+回归：`service/pack_assets_test.go`、`httpapi/pack_assets_test.go`、web3 `pack-assets-contract.test.mjs`。模型复用现有schema33，无新增迁移。
+
+### 6.2 物品图标解析
 
 `POST /api/packs/{packId}/mods/{modId}/content/icons/resolve`，请求体 `{}`，要求 Host/Origin 安全校验（无写令牌）。
 
@@ -1148,7 +1206,14 @@ CHECK 枚举；在此之前它被 `conflict()` 的白名单悄悄改写成 `depe
 - `GET /api/packs/{packId}/catalog/status`：返回 `sourceRevision`、`builtRevision`、`status`、`builtAt`、`lastError`、`warnings` 和 `stale`。
 - `POST /api/packs/{packId}/catalog/rebuild?locale=zh_cn`：提交持久化重建任务，返回 `202 {taskId,status}`；要求写令牌和 Host/Origin 校验。
 - `GET /api/packs/{packId}/catalog?locale=zh_cn`：返回物品、方块、两类标签、配方、可用语言和构建警告。
+- `GET /api/packs/{packId}/catalog?view=workbench&locale=zh_cn`：物品工作台投影，保留全部物品、全部配方原始定义及引用、全部物品标签和完整可用语言列表；名称只取请求语言与 `en_us`，`blocks=[]`，不加载方块标签或标签原始定义。响应字段沿用目录结构，未截断物品或配方；默认不带 `view` 的完整目录语义不变。工作台的跨语言名称搜索限当前语言与英文；切换语言会重新加载投影。
+- `GET /api/packs/{packId}/catalog?view=workbench-compact&locale=zh_cn`：上述投影的无损传输格式。`version=1`；revision/builtAt/locale/availableLocales/warnings保持原语义；`strings`为共享字符串表，行内字符串字段使用非负整数索引；`blocks`不传，客户端还原为`[]`。其他`view`值仍返回`400 invalid_argument`，旧目录端点与单物品详情不变。前端严格验证版本、行长度、数字枚举与字符串索引范围，错误响应不能当作空目录。具体行顺序如下：
+  - items：`[id, displayName, resolvedLocale, evidence, modelPath, iconStatus, iconReason, names, tags]`；前7项及tags成员为字符串索引，names为`[locale, name, key, source]`索引元组。
+  - tags：`[id, displayName, resolvedLocale, status, labelSource, diagnostics, members]`；前5项及members成员为字符串索引；registry恒为item；diagnostics为原字符串数组。
+  - recipes：`[id, type, status, payload, diagnostics, refs]`；前3项为字符串索引；payload保留完整JSON值，diagnostics为原字符串数组；refs为`[role, kind, id, slot, alternative, count]`，role的0/1表示input/output，kind的0/1表示item/item_tag，id为字符串索引，其余数字保持原义。
+  - 新前端在滚动更新时，仅收到`400 invalid_argument`才尝试一次兼容投影（旧后端尚不支持紧凑视图会返回此错误；无效语言仍会被兼容端点拒绝）；409过期、404缺包、取消、格式错误均保留错误，不回退。
 - `GET /api/packs/{packId}/catalog/items/{itemId...}`：返回物品名称、来源、模型、图标状态及反向标签。
+  该详情查询只读取指定物品，按需返回它的全部语言名称；同样要求目录当前且完整，缺失物品仍返回 `404 catalog_item_not_found`。
 - `GET /api/packs/{packId}/catalog/tags/{tagId...}?registry=item`：返回物品或方块标签的展开成员和诊断。
 - `GET /api/packs/{packId}/catalog/icon?itemId=minecraft:iron_ingot`：返回当前目录中生成的 PNG。
 
@@ -1204,6 +1269,8 @@ CHECK 枚举；在此之前它被 `conflict()` 的白名单悄悄改写成 `depe
 ### 8.2 响应
 
 - `202 {taskId}`：任务入队（`kind = launcher_install` / `launcher_launch`），进度与日志走任务域 `GET /api/tasks/{id}`、任务日志端点。
+- 2026-10-14：安装/启动的外部动作前必须持久准入。启动会话登记失败时任务失败且不启动进程；授权后取消时不留下准入或starting会话。队列任务与长期运行会话保持独立生命周期。
+- 同一task已有准入、结果未知或已执行时，重试返回任务错误码`launcher_operation_recovery_required`，不重复启动；人工核对/半成品自动恢复尚未实现。入参包与任务作用域不一致为`launcher_pack_scope_mismatch`，安装制品SHA256/大小不匹配为`install_artifact_changed`。这些是任务终态错误，不增加HTTP响应结构。
 - `400 invalid_argument`：必填项缺失或版本名非法。
 - `409 duplicate_inflight`：同一 `(version, minecraft_dir)` 已有活跃安装任务，`{taskId, status, reused:true}` 带回在跑的那条。
 - `409 launcher_not_installed`：`launch` 省略 `version` 且该目录没有安装记录，`message` 指向「先执行安装」；同步拒绝、不入队。
@@ -1241,3 +1308,8 @@ CHECK 枚举；在此之前它被 `conflict()` 的白名单悄悄改写成 `depe
   `cargo build` 出 `mpack-launcher`，用第四套隔离环境（:18874 / `/tmp/mpack-terminal`）跑完
   建包 → 加模组 → 锁 → 构建 `.mrpack` → `install --mrpack` → 对磁盘上每个 jar 复核 manifest 的 sha1，
   加 `--launch` 时再真起一次 Minecraft 并确认进程存活。
+
+
+## Git 版本管理（V01）
+
+`/api/packs/{packId}/vcs/status`、`init`、`commit`、`history`、`restore/preview`、`restore`、`conflicts`、`conflicts/resolve` 的请求、响应和错误语义见[Git API 契约](vcs.md)。既有／缺失对象历史草稿恢复、[文档／整本任务书删除与安全文件清理](content-delete.md)、外部冲突决策、备份和中断恢复已实现；新增 [backups 检索／预览／原文下载／最新及应用内容恢复](vcs-backups.md)。依赖清单、旧历史转换和共享现场完整验收仍待补齐，V01 保持部分完成。

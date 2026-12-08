@@ -1,0 +1,11 @@
+{
+  "recorded_at_local": "2026-10-13 01:31:19",
+  "loaded_in_shared_server": false,
+  "sha256": {
+    "apps/server/internal/store/catalog_generation_repo.go": "a7f782e97ec443f22be379169c6b6ea65d995bb9a8feabf63389c6fc67c52293",
+    "apps/server/internal/store/catalog_query_projection.go": "64d191ab87d48e26451ca0b672b4f9a276393183a67644f50f5dedac63efd654",
+    "apps/server/internal/store/catalog_write_groups.go": "9b2a72977e41c845e454e3a2ff0d98b0ebede3098a3770165437bc825895aede",
+    "apps/server/internal/store/catalog_write_groups_order_test.go": "eb268d40979f377ad15d8468448b8f60813a9801b094fa9c777d1ef7245323bf",
+    "apps/server/internal/store/catalog_publication_signature.go": "67840649a78e5aec8e5fa2494f925db1e9574447eb0029f516ba01fbc201becf"
+  }
+}

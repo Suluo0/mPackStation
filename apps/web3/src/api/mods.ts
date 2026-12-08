@@ -41,6 +41,14 @@ export const modSchema = z.object({
 });
 export type Mod = z.infer<typeof modSchema>;
 
+export const modDescriptionSchema = z.object({
+  packId: z.string(), modId: z.string(), sha1: z.string(),
+  description: z.string().nullable(),
+  source: z.enum(['none', 'custom', 'platform', 'archive', 'builtin']),
+});
+export const getModDescription = (packId: string, modId: string) =>
+  get(`/api/packs/${encodeURIComponent(packId)}/mods/${encodeURIComponent(modId)}/description`, modDescriptionSchema);
+
 export const lockSchema = z.object({
   id: z.string(),
   packId: z.string(),
@@ -162,8 +170,8 @@ function qsOf(query: ModSearchQuery): string {
 
 export const listMods = (packId: string) =>
   get(`/api/packs/${encodeURIComponent(packId)}/mods`, page(modSchema)).then(v => v.items);
-export const listContentSources = (packId: string) =>
-  get(`/api/packs/${encodeURIComponent(packId)}/mods?includeBuiltin=true`, page(modSchema)).then(v => v.items);
+export const listContentSources = (packId: string,signal?:AbortSignal) =>
+  get(`/api/packs/${encodeURIComponent(packId)}/mods?includeBuiltin=true`, page(modSchema),{signal}).then(v => v.items);
 export const searchMods = (packId: string, query: ModSearchQuery) =>
   get(`/api/packs/${encodeURIComponent(packId)}/mod-search?${qsOf(query)}`, modSearchSchema);
 export const searchAllMods = (packId: string, query: ModSearchQuery) =>

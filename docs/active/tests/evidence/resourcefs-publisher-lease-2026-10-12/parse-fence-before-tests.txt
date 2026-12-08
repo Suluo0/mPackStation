@@ -1,0 +1,8 @@
+=== RUN   TestRecoveredProjectParseRejectsOldExecutionOfSameWorker
+2026/10/12 21:17:06 WARN expired task leases recovered count=1
+2026/10/12 21:17:06 INFO task started task_id=parse-task worker=owner epoch=1 kind=index
+    project_parse_recovery_fence_test.go:34: old invocation committed project resource definitions after recovery <nil>
+--- FAIL: TestRecoveredProjectParseRejectsOldExecutionOfSameWorker (0.15s)
+FAIL
+FAIL	mpackstation/internal/store	0.779s
+FAIL

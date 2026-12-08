@@ -1,0 +1,13 @@
+✔ historical completions establish a baseline without triggering refresh (0.5212ms)
+✔ success, failed batches and cancellations refresh their durable partial results once (0.1311ms)
+✔ fast tasks completed entirely between polls still refresh (0.0858ms)
+✔ another pack, unrelated tasks and nonterminal progress do not refresh content (0.0738ms)
+✔ a catalog completion is observed even when a parse finished in the same poll (0.0959ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 131.8867

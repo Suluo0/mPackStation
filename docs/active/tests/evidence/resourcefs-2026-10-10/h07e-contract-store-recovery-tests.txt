@@ -1,0 +1,10 @@
+=== RUN   TestProjectFileRecoveryStatusGatesEveryPrepareKind
+--- PASS: TestProjectFileRecoveryStatusGatesEveryPrepareKind (0.21s)
+=== RUN   TestProjectFileRecoveryTableRejectsImpossibleStates
+--- PASS: TestProjectFileRecoveryTableRejectsImpossibleStates (0.19s)
+=== RUN   TestProjectFileRecoveryBlockedRowCannotVanishWhileIntentsPend
+--- PASS: TestProjectFileRecoveryBlockedRowCannotVanishWhileIntentsPend (0.20s)
+=== RUN   TestProjectFileRecoveryUpgradeFrom41LeavesSavesAdmissible
+--- PASS: TestProjectFileRecoveryUpgradeFrom41LeavesSavesAdmissible (0.21s)
+PASS
+ok  	mpackstation/internal/store	0.915s

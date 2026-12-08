@@ -1,0 +1,31 @@
+{
+ "backend_vs_h07f": {
+  "baseline": "h07f-storage (2387 files)",
+  "baseline_count": 2387,
+  "now_count": 2389,
+  "added": 2,
+  "removed": 0,
+  "changed": 2,
+  "unchanged": 2385,
+  "added_list": [
+   "apps\\server\\internal\\store\\project_file_identity.go",
+   "apps\\server\\internal\\store\\project_file_identity_test.go"
+  ],
+  "removed_list": [],
+  "changed_list": [
+   "apps\\server\\internal\\store\\project_file_journal.go",
+   "apps\\server\\internal\\store\\project_file_rename.go"
+  ],
+  "not_declared_by_this_round": [],
+  "declared_not_in_delta": []
+ },
+ "backend_counts": {
+  "now": 2389,
+  "h07f": 2387
+ },
+ "frontend_vs_h07f": {
+  "now": 233
+ },
+ "backend_passed": true,
+ "frontend_passed": true
+}

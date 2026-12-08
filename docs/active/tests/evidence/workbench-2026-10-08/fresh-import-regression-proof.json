@@ -1,0 +1,2270 @@
+{
+  "recorded_at_local": "2026-10-08 19:27:45",
+  "pack_id": "pack-c29379abbc4a7914c61475ba",
+  "tasks": {
+    "import": {
+      "id": "t-1791456640593119600-1",
+      "type": "import-pack",
+      "title": "Import pack",
+      "packId": null,
+      "packName": null,
+      "status": "success",
+      "progress": 100,
+      "error": null,
+      "startedAt": "2026-10-08T18:50:42.067+08:00",
+      "finishedAt": "2026-10-08T18:51:32.254+08:00"
+    },
+    "parse": {
+      "id": "t-1791457111461700700-402",
+      "type": "parse_mod_content",
+      "title": "解析包内全部模组内容",
+      "packId": "pack-c29379abbc4a7914c61475ba",
+      "packName": null,
+      "status": "success",
+      "progress": 100,
+      "error": null,
+      "startedAt": "2026-10-08T18:58:33.583+08:00",
+      "finishedAt": "2026-10-08T19:02:25.268+08:00"
+    },
+    "catalog": {
+      "id": "t-1791457345267671800-600",
+      "type": "catalog_init",
+      "title": "初始化 Minecraft 内容目录",
+      "packId": "pack-c29379abbc4a7914c61475ba",
+      "packName": null,
+      "status": "success",
+      "progress": 100,
+      "error": null,
+      "startedAt": "2026-10-08T19:02:25.268+08:00",
+      "finishedAt": "2026-10-08T19:08:05.556+08:00"
+    }
+  },
+  "parse_log": [
+    {
+      "id": "t-1791457111462200600-403",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 1,
+      "status": "queued",
+      "message": "queued",
+      "detail": {},
+      "createdAt": "2026-10-08T18:58:31.461+08:00"
+    },
+    {
+      "id": "t-1791457113582727500-404",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 2,
+      "status": "leased",
+      "message": "leased",
+      "detail": {
+        "worker": "server-worker"
+      },
+      "createdAt": "2026-10-08T18:58:33.582+08:00"
+    },
+    {
+      "id": "t-1791457113583231100-405",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 3,
+      "status": "running",
+      "message": "running",
+      "detail": {},
+      "createdAt": "2026-10-08T18:58:33.583+08:00"
+    },
+    {
+      "id": "t-1791457113584230400-406",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 4,
+      "status": "running",
+      "message": "解析 [1.21.1] SecurityCraft v1.10.2.1",
+      "detail": {
+        "progress": 5
+      },
+      "createdAt": "2026-10-08T18:58:33.584+08:00"
+    },
+    {
+      "id": "t-1791457116074385600-407",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 5,
+      "status": "running",
+      "message": "解析 actuallyadditions-1.3.26+mc1.21.1",
+      "detail": {
+        "progress": 5.461538461538462
+      },
+      "createdAt": "2026-10-08T18:58:36.074+08:00"
+    },
+    {
+      "id": "t-1791457117217670200-408",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 6,
+      "status": "running",
+      "message": "解析 almostunified-neoforge-1.21.1-1.4.2",
+      "detail": {
+        "progress": 5.923076923076923
+      },
+      "createdAt": "2026-10-08T18:58:37.217+08:00"
+    },
+    {
+      "id": "t-1791457117231805700-409",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 7,
+      "status": "running",
+      "message": "解析 almostunified_ie-neoforge-1.21.1-1.0.1",
+      "detail": {
+        "progress": 6.384615384615385
+      },
+      "createdAt": "2026-10-08T18:58:37.231+08:00"
+    },
+    {
+      "id": "t-1791457117236305900-410",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 8,
+      "status": "running",
+      "message": "解析 alternate_current-mc1.21-1.9.0",
+      "detail": {
+        "progress": 6.846153846153847
+      },
+      "createdAt": "2026-10-08T18:58:37.236+08:00"
+    },
+    {
+      "id": "t-1791457117240806600-411",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 9,
+      "status": "running",
+      "message": "解析 animal_feeding_trough-1.1.2+1.21-neoforge",
+      "detail": {
+        "progress": 7.3076923076923075
+      },
+      "createdAt": "2026-10-08T18:58:37.24+08:00"
+    },
+    {
+      "id": "t-1791457117256357400-412",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 10,
+      "status": "running",
+      "message": "解析 another_furniture-neoforge-4.0.2",
+      "detail": {
+        "progress": 7.769230769230769
+      },
+      "createdAt": "2026-10-08T18:58:37.256+08:00"
+    },
+    {
+      "id": "t-1791457118921001800-413",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 11,
+      "status": "running",
+      "message": "解析 anvilcraft-neoforge-1.21.1-1.6.0+snapshot.2151",
+      "detail": {
+        "progress": 8.23076923076923
+      },
+      "createdAt": "2026-10-08T18:58:38.921+08:00"
+    },
+    {
+      "id": "t-1791457122582356100-414",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 12,
+      "status": "running",
+      "message": "解析 appleskin-neoforge-mc1.21-3.0.9",
+      "detail": {
+        "progress": 8.692307692307693
+      },
+      "createdAt": "2026-10-08T18:58:42.582+08:00"
+    },
+    {
+      "id": "t-1791457122602355900-415",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 13,
+      "status": "running",
+      "message": "解析 appliedenergistics2-19.2.17",
+      "detail": {
+        "progress": 9.153846153846153
+      },
+      "createdAt": "2026-10-08T18:58:42.602+08:00"
+    },
+    {
+      "id": "t-1791457124249107200-416",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 14,
+      "status": "running",
+      "message": "解析 architectury-13.0.11-neoforge",
+      "detail": {
+        "progress": 9.615384615384615
+      },
+      "createdAt": "2026-10-08T18:58:44.248+08:00"
+    },
+    {
+      "id": "t-1791457124257108100-417",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 15,
+      "status": "running",
+      "message": "解析 ars_nouveau-1.21.1-5.13.0",
+      "detail": {
+        "progress": 10.076923076923077
+      },
+      "createdAt": "2026-10-08T18:58:44.257+08:00"
+    },
+    {
+      "id": "t-1791457126838903900-418",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 16,
+      "status": "running",
+      "message": "解析 artifacts-neoforge-13.2.1",
+      "detail": {
+        "progress": 10.538461538461538
+      },
+      "createdAt": "2026-10-08T18:58:46.838+08:00"
+    },
+    {
+      "id": "t-1791457127195868300-419",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 17,
+      "status": "running",
+      "message": "解析 athena-neoforge-1.21.1-4.0.6",
+      "detail": {
+        "progress": 11
+      },
+      "createdAt": "2026-10-08T18:58:47.194+08:00"
+    },
+    {
+      "id": "t-1791457127201381000-420",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 18,
+      "status": "running",
+      "message": "解析 atmospheric-1.21.1-7.0.1",
+      "detail": {
+        "progress": 11.46153846153846
+      },
+      "createdAt": "2026-10-08T18:58:47.201+08:00"
+    },
+    {
+      "id": "t-1791457129420228100-421",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 19,
+      "status": "running",
+      "message": "解析 autumnity-1.21.1-6.0.1",
+      "detail": {
+        "progress": 11.923076923076923
+      },
+      "createdAt": "2026-10-08T18:58:49.42+08:00"
+    },
+    {
+      "id": "t-1791457130184743500-422",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 20,
+      "status": "running",
+      "message": "解析 BadOptimizations-2.4.1-1.21.1",
+      "detail": {
+        "progress": 12.384615384615385
+      },
+      "createdAt": "2026-10-08T18:58:50.184+08:00"
+    },
+    {
+      "id": "t-1791457130191260200-423",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 21,
+      "status": "running",
+      "message": "解析 balm-neoforge-1.21.1-21.0.65",
+      "detail": {
+        "progress": 12.846153846153847
+      },
+      "createdAt": "2026-10-08T18:58:50.191+08:00"
+    },
+    {
+      "id": "t-1791457130208290100-424",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 22,
+      "status": "running",
+      "message": "解析 better-advanced-tooltips-2101.1.0-build.5",
+      "detail": {
+        "progress": 13.307692307692308
+      },
+      "createdAt": "2026-10-08T18:58:50.208+08:00"
+    },
+    {
+      "id": "t-1791457130269854700-425",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 23,
+      "status": "running",
+      "message": "解析 bettercombat-neoforge-2.4.0+1.21.1",
+      "detail": {
+        "progress": 13.76923076923077
+      },
+      "createdAt": "2026-10-08T18:58:50.269+08:00"
+    },
+    {
+      "id": "t-1791457130371956800-426",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 24,
+      "status": "running",
+      "message": "解析 BiomesOPlenty-neoforge-1.21.1-21.1.0.14",
+      "detail": {
+        "progress": 14.23076923076923
+      },
+      "createdAt": "2026-10-08T18:58:50.371+08:00"
+    },
+    {
+      "id": "t-1791457132613478100-427",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 25,
+      "status": "running",
+      "message": "解析 blockui-1.0.211-1.21.1-snapshot",
+      "detail": {
+        "progress": 14.692307692307693
+      },
+      "createdAt": "2026-10-08T18:58:52.613+08:00"
+    },
+    {
+      "id": "t-1791457132627981600-428",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 26,
+      "status": "running",
+      "message": "解析 blueprint-1.21.1-8.1.1",
+      "detail": {
+        "progress": 15.153846153846153
+      },
+      "createdAt": "2026-10-08T18:58:52.627+08:00"
+    },
+    {
+      "id": "t-1791457132727615200-429",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 27,
+      "status": "running",
+      "message": "解析 BOMD-NeoForge-1.21-1.3.3",
+      "detail": {
+        "progress": 15.615384615384615
+      },
+      "createdAt": "2026-10-08T18:58:52.727+08:00"
+    },
+    {
+      "id": "t-1791457132998929900-430",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 28,
+      "status": "running",
+      "message": "解析 born_in_chaos_[Neoforge]_1.21.1_1.7.6",
+      "detail": {
+        "progress": 16.076923076923077
+      },
+      "createdAt": "2026-10-08T18:58:52.998+08:00"
+    },
+    {
+      "id": "t-1791457134476673200-431",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 29,
+      "status": "running",
+      "message": "解析 BrewinAndChewin-neoforge-4.5.0+1.21.1",
+      "detail": {
+        "progress": 16.538461538461537
+      },
+      "createdAt": "2026-10-08T18:58:54.476+08:00"
+    },
+    {
+      "id": "t-1791457135010772200-432",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 30,
+      "status": "running",
+      "message": "解析 c2me-neoforge-mc1.21.1-0.4.0-alpha.0.120",
+      "detail": {
+        "progress": 17
+      },
+      "createdAt": "2026-10-08T18:58:55.01+08:00"
+    },
+    {
+      "id": "t-1791457135029305200-433",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 31,
+      "status": "running",
+      "message": "解析 cc-tweaked-1.21.1-forge-1.120.2",
+      "detail": {
+        "progress": 17.46153846153846
+      },
+      "createdAt": "2026-10-08T18:58:55.029+08:00"
+    },
+    {
+      "id": "t-1791457135564959000-434",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 32,
+      "status": "running",
+      "message": "解析 CerbonsAPI-NeoForge-1.21-1.3.0",
+      "detail": {
+        "progress": 17.92307692307692
+      },
+      "createdAt": "2026-10-08T18:58:55.564+08:00"
+    },
+    {
+      "id": "t-1791457135572469200-435",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 33,
+      "status": "running",
+      "message": "解析 chipped-neoforge-1.21.1-4.0.2",
+      "detail": {
+        "progress": 18.384615384615387
+      },
+      "createdAt": "2026-10-08T18:58:55.571+08:00"
+    },
+    {
+      "id": "t-1791457154457942300-436",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 34,
+      "status": "running",
+      "message": "解析 Chunky-NeoForge-1.4.23",
+      "detail": {
+        "progress": 18.846153846153847
+      },
+      "createdAt": "2026-10-08T18:59:14.457+08:00"
+    },
+    {
+      "id": "t-1791457154466947100-437",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 35,
+      "status": "running",
+      "message": "解析 cloth-config-15.0.140-neoforge",
+      "detail": {
+        "progress": 19.307692307692307
+      },
+      "createdAt": "2026-10-08T18:59:14.466+08:00"
+    },
+    {
+      "id": "t-1791457154521540800-438",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 36,
+      "status": "running",
+      "message": "解析 Clumps-neoforge-1.21.1-19.0.0.1",
+      "detail": {
+        "progress": 19.76923076923077
+      },
+      "createdAt": "2026-10-08T18:59:14.521+08:00"
+    },
+    {
+      "id": "t-1791457154527551700-439",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 37,
+      "status": "running",
+      "message": "解析 Cobblemon-neoforge-1.7.3+1.21.1",
+      "detail": {
+        "progress": 20.230769230769234
+      },
+      "createdAt": "2026-10-08T18:59:14.527+08:00"
+    },
+    {
+      "id": "t-1791457163480197900-440",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 38,
+      "status": "running",
+      "message": "解析 comforts-neoforge-9.0.5+1.21.1",
+      "detail": {
+        "progress": 20.692307692307693
+      },
+      "createdAt": "2026-10-08T18:59:23.479+08:00"
+    },
+    {
+      "id": "t-1791457163863735700-441",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 39,
+      "status": "running",
+      "message": "解析 commoncapabilities-1.21.1-neoforge-2.11.5-363",
+      "detail": {
+        "progress": 21.153846153846153
+      },
+      "createdAt": "2026-10-08T18:59:23.863+08:00"
+    },
+    {
+      "id": "t-1791457163886277100-442",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 40,
+      "status": "running",
+      "message": "解析 compactmachines-neoforge-7.0.81",
+      "detail": {
+        "progress": 21.615384615384617
+      },
+      "createdAt": "2026-10-08T18:59:23.886+08:00"
+    },
+    {
+      "id": "t-1791457164007406600-443",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 41,
+      "status": "running",
+      "message": "解析 compactmachinespor-0.9.1",
+      "detail": {
+        "progress": 22.076923076923077
+      },
+      "createdAt": "2026-10-08T18:59:24.007+08:00"
+    },
+    {
+      "id": "t-1791457164031436600-444",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 42,
+      "status": "running",
+      "message": "解析 cookingforblockheads-neoforge-1.21.1-21.1.24",
+      "detail": {
+        "progress": 22.53846153846154
+      },
+      "createdAt": "2026-10-08T18:59:24.031+08:00"
+    },
+    {
+      "id": "t-1791457165254716700-445",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 43,
+      "status": "running",
+      "message": "解析 Corgilib-NeoForge-1.21.1-5.0.0.9",
+      "detail": {
+        "progress": 23
+      },
+      "createdAt": "2026-10-08T18:59:25.254+08:00"
+    },
+    {
+      "id": "t-1791457165261729100-446",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 44,
+      "status": "running",
+      "message": "解析 corpse-neoforge-1.21.1-1.1.13",
+      "detail": {
+        "progress": 23.46153846153846
+      },
+      "createdAt": "2026-10-08T18:59:25.261+08:00"
+    },
+    {
+      "id": "t-1791457165315313400-447",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 45,
+      "status": "running",
+      "message": "解析 create-1.21.1-6.0.10",
+      "detail": {
+        "progress": 23.923076923076923
+      },
+      "createdAt": "2026-10-08T18:59:25.315+08:00"
+    },
+    {
+      "id": "t-1791457171973734700-448",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 46,
+      "status": "running",
+      "message": "解析 createdeco-2.1.3",
+      "detail": {
+        "progress": 24.384615384615387
+      },
+      "createdAt": "2026-10-08T18:59:31.973+08:00"
+    },
+    {
+      "id": "t-1791457175394856900-449",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 47,
+      "status": "running",
+      "message": "解析 Cucumber-1.21.1-8.0.16",
+      "detail": {
+        "progress": 24.846153846153847
+      },
+      "createdAt": "2026-10-08T18:59:35.394+08:00"
+    },
+    {
+      "id": "t-1791457175414882600-450",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 48,
+      "status": "running",
+      "message": "解析 curios-neoforge-9.5.1+1.21.1",
+      "detail": {
+        "progress": 25.307692307692307
+      },
+      "createdAt": "2026-10-08T18:59:35.414+08:00"
+    },
+    {
+      "id": "t-1791457175484484400-451",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 49,
+      "status": "running",
+      "message": "解析 cyclopscore-1.21.1-neoforge-1.29.2",
+      "detail": {
+        "progress": 25.76923076923077
+      },
+      "createdAt": "2026-10-08T18:59:35.484+08:00"
+    },
+    {
+      "id": "t-1791457175516002600-452",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 50,
+      "status": "running",
+      "message": "解析 deeperdarker-neoforge-1.21.1-1.4.1",
+      "detail": {
+        "progress": 26.23076923076923
+      },
+      "createdAt": "2026-10-08T18:59:35.516+08:00"
+    },
+    {
+      "id": "t-1791457177267628300-453",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 51,
+      "status": "running",
+      "message": "解析 domum-ornamentum-1.0.234-snapshot-main",
+      "detail": {
+        "progress": 26.692307692307693
+      },
+      "createdAt": "2026-10-08T18:59:37.267+08:00"
+    },
+    {
+      "id": "t-1791457178246480500-454",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 52,
+      "status": "running",
+      "message": "解析 embeddium-1.0.15+mc1.21.1",
+      "detail": {
+        "progress": 27.153846153846153
+      },
+      "createdAt": "2026-10-08T18:59:38.246+08:00"
+    },
+    {
+      "id": "t-1791457178288033100-455",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 53,
+      "status": "running",
+      "message": "解析 enderio-8.2.11-beta",
+      "detail": {
+        "progress": 27.615384615384613
+      },
+      "createdAt": "2026-10-08T18:59:38.288+08:00"
+    },
+    {
+      "id": "t-1791457182484876100-456",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 54,
+      "status": "running",
+      "message": "解析 energizedpower-3.0.0+1.21.1-neoforge",
+      "detail": {
+        "progress": 28.076923076923073
+      },
+      "createdAt": "2026-10-08T18:59:42.484+08:00"
+    },
+    {
+      "id": "t-1791457185273228400-457",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 55,
+      "status": "running",
+      "message": "解析 entangled-1.3.21-neoforge-mc1.21",
+      "detail": {
+        "progress": 28.53846153846154
+      },
+      "createdAt": "2026-10-08T18:59:45.273+08:00"
+    },
+    {
+      "id": "t-1791457185303786600-458",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 56,
+      "status": "running",
+      "message": "解析 entityculling-neoforge-1.10.5-mc1.21.1",
+      "detail": {
+        "progress": 29
+      },
+      "createdAt": "2026-10-08T18:59:45.303+08:00"
+    },
+    {
+      "id": "t-1791457185329807200-459",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 57,
+      "status": "running",
+      "message": "解析 epic-fight-21.17.3.1-mc1.21.1-neoforge",
+      "detail": {
+        "progress": 29.46153846153846
+      },
+      "createdAt": "2026-10-08T18:59:45.329+08:00"
+    },
+    {
+      "id": "t-1791457185924949900-460",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 58,
+      "status": "running",
+      "message": "解析 epicfightcompat-1.1.0-mc1.21.1-neoforge",
+      "detail": {
+        "progress": 29.923076923076923
+      },
+      "createdAt": "2026-10-08T18:59:45.924+08:00"
+    },
+    {
+      "id": "t-1791457185933449100-461",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 59,
+      "status": "running",
+      "message": "解析 evilcraft-1.21.1-neoforge-1.2.93",
+      "detail": {
+        "progress": 30.384615384615383
+      },
+      "createdAt": "2026-10-08T18:59:45.933+08:00"
+    },
+    {
+      "id": "t-1791457186982863600-462",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 60,
+      "status": "running",
+      "message": "解析 ExplorersCompass-1.21.1-3.4.0-neoforge",
+      "detail": {
+        "progress": 30.846153846153843
+      },
+      "createdAt": "2026-10-08T18:59:46.982+08:00"
+    },
+    {
+      "id": "t-1791457187147083300-463",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 61,
+      "status": "running",
+      "message": "解析 ExtremeReactors2-1.21.1-2.4.9",
+      "detail": {
+        "progress": 31.30769230769231
+      },
+      "createdAt": "2026-10-08T18:59:47.147+08:00"
+    },
+    {
+      "id": "t-1791457188502247400-464",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 62,
+      "status": "running",
+      "message": "解析 FarmersDelight-1.21.1-1.3.2",
+      "detail": {
+        "progress": 31.76923076923077
+      },
+      "createdAt": "2026-10-08T18:59:48.502+08:00"
+    },
+    {
+      "id": "t-1791457190438287000-465",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 63,
+      "status": "running",
+      "message": "解析 ferritecore-7.0.3-neoforge",
+      "detail": {
+        "progress": 32.230769230769226
+      },
+      "createdAt": "2026-10-08T18:59:50.438+08:00"
+    },
+    {
+      "id": "t-1791457190473341800-466",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 64,
+      "status": "running",
+      "message": "解析 FluxNetworks-1.21.1-8.0.0",
+      "detail": {
+        "progress": 32.69230769230769
+      },
+      "createdAt": "2026-10-08T18:59:50.473+08:00"
+    },
+    {
+      "id": "t-1791457190651717600-467",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 65,
+      "status": "running",
+      "message": "解析 forbidden_arcanus-2.6.1",
+      "detail": {
+        "progress": 33.15384615384615
+      },
+      "createdAt": "2026-10-08T18:59:50.651+08:00"
+    },
+    {
+      "id": "t-1791457192493298900-468",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 66,
+      "status": "running",
+      "message": "解析 FramedBlocks-10.6.1",
+      "detail": {
+        "progress": 33.61538461538461
+      },
+      "createdAt": "2026-10-08T18:59:52.493+08:00"
+    },
+    {
+      "id": "t-1791457194115312200-469",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 67,
+      "status": "running",
+      "message": "解析 ftb-backups-3-21.1.5",
+      "detail": {
+        "progress": 34.07692307692308
+      },
+      "createdAt": "2026-10-08T18:59:54.115+08:00"
+    },
+    {
+      "id": "t-1791457194127325400-470",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 68,
+      "status": "running",
+      "message": "解析 ftb-chunks-neoforge-2101.1.21",
+      "detail": {
+        "progress": 34.53846153846154
+      },
+      "createdAt": "2026-10-08T18:59:54.127+08:00"
+    },
+    {
+      "id": "t-1791457194242047300-471",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 69,
+      "status": "running",
+      "message": "解析 ftb-library-neoforge-2101.1.35",
+      "detail": {
+        "progress": 35
+      },
+      "createdAt": "2026-10-08T18:59:54.242+08:00"
+    },
+    {
+      "id": "t-1791457194519844500-472",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 70,
+      "status": "running",
+      "message": "解析 ftb-quests-neoforge-2101.1.31",
+      "detail": {
+        "progress": 35.46153846153847
+      },
+      "createdAt": "2026-10-08T18:59:54.519+08:00"
+    },
+    {
+      "id": "t-1791457194814742400-473",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 71,
+      "status": "running",
+      "message": "解析 ftb-teams-neoforge-2101.1.10",
+      "detail": {
+        "progress": 35.92307692307692
+      },
+      "createdAt": "2026-10-08T18:59:54.814+08:00"
+    },
+    {
+      "id": "t-1791457194843777200-474",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 72,
+      "status": "running",
+      "message": "解析 functionalstorage-1.21.1-1.5.7",
+      "detail": {
+        "progress": 36.38461538461539
+      },
+      "createdAt": "2026-10-08T18:59:54.843+08:00"
+    },
+    {
+      "id": "t-1791457195384307700-475",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 73,
+      "status": "running",
+      "message": "解析 fusion-1.3.12-neoforge-mc1.21.1",
+      "detail": {
+        "progress": 36.84615384615385
+      },
+      "createdAt": "2026-10-08T18:59:55.383+08:00"
+    },
+    {
+      "id": "t-1791457195397812800-476",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 74,
+      "status": "running",
+      "message": "解析 geckolib-neoforge-1.21.1-4.9.2",
+      "detail": {
+        "progress": 37.30769230769231
+      },
+      "createdAt": "2026-10-08T18:59:55.397+08:00"
+    },
+    {
+      "id": "t-1791457195405827600-477",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 75,
+      "status": "running",
+      "message": "解析 GlitchCore-neoforge-1.21.1-2.1.0.2",
+      "detail": {
+        "progress": 37.76923076923077
+      },
+      "createdAt": "2026-10-08T18:59:55.405+08:00"
+    },
+    {
+      "id": "t-1791457195410327900-478",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 76,
+      "status": "running",
+      "message": "解析 goety-3.1.2",
+      "detail": {
+        "progress": 38.23076923076923
+      },
+      "createdAt": "2026-10-08T18:59:55.41+08:00"
+    },
+    {
+      "id": "t-1791457202290832800-479",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 77,
+      "status": "running",
+      "message": "解析 guardvillagers-2.4.10-1.21.1",
+      "detail": {
+        "progress": 38.69230769230769
+      },
+      "createdAt": "2026-10-08T19:00:02.29+08:00"
+    },
+    {
+      "id": "t-1791457202331867100-480",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 78,
+      "status": "running",
+      "message": "解析 guideme-21.1.17",
+      "detail": {
+        "progress": 39.15384615384615
+      },
+      "createdAt": "2026-10-08T19:00:02.331+08:00"
+    },
+    {
+      "id": "t-1791457202429479100-481",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 79,
+      "status": "running",
+      "message": "解析 handcrafted-neoforge-1.21.1-4.0.3",
+      "detail": {
+        "progress": 39.61538461538462
+      },
+      "createdAt": "2026-10-08T19:00:02.429+08:00"
+    },
+    {
+      "id": "t-1791457209821726500-482",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 80,
+      "status": "running",
+      "message": "解析 HostileNeuralNetworks-1.21.1-6.5.1",
+      "detail": {
+        "progress": 40.07692307692308
+      },
+      "createdAt": "2026-10-08T19:00:09.821+08:00"
+    },
+    {
+      "id": "t-1791457210022008900-483",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 81,
+      "status": "running",
+      "message": "解析 ImmediatelyFast-NeoForge-1.6.11+1.21.1",
+      "detail": {
+        "progress": 40.53846153846154
+      },
+      "createdAt": "2026-10-08T19:00:10.021+08:00"
+    },
+    {
+      "id": "t-1791457210029009400-484",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 82,
+      "status": "running",
+      "message": "解析 immersive_aircraft-1.4.6+1.21.1-neoforge",
+      "detail": {
+        "progress": 41
+      },
+      "createdAt": "2026-10-08T19:00:10.028+08:00"
+    },
+    {
+      "id": "t-1791457210568063200-485",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 83,
+      "status": "running",
+      "message": "解析 ImmersiveEngineering-1.21.1-12.4.2-194",
+      "detail": {
+        "progress": 41.46153846153846
+      },
+      "createdAt": "2026-10-08T19:00:10.567+08:00"
+    },
+    {
+      "id": "t-1791457216409879100-486",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 84,
+      "status": "running",
+      "message": "解析 industrialforegoing-1.21-3.6.39",
+      "detail": {
+        "progress": 41.92307692307692
+      },
+      "createdAt": "2026-10-08T19:00:16.409+08:00"
+    },
+    {
+      "id": "t-1791457218159934100-487",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 85,
+      "status": "running",
+      "message": "解析 invtweaks-1.21.1-1.2.0",
+      "detail": {
+        "progress": 42.38461538461539
+      },
+      "createdAt": "2026-10-08T19:00:18.159+08:00"
+    },
+    {
+      "id": "t-1791457218170940900-488",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 86,
+      "status": "running",
+      "message": "解析 ironfurnaces-neoforge-1.21.1-4.3.2",
+      "detail": {
+        "progress": 42.84615384615385
+      },
+      "createdAt": "2026-10-08T19:00:18.17+08:00"
+    },
+    {
+      "id": "t-1791457218697009800-489",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 87,
+      "status": "running",
+      "message": "解析 irons_lib-1.21.1-2.1.0",
+      "detail": {
+        "progress": 43.30769230769231
+      },
+      "createdAt": "2026-10-08T19:00:18.697+08:00"
+    },
+    {
+      "id": "t-1791457218785458800-490",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 88,
+      "status": "running",
+      "message": "解析 irons_spellbooks-1.21.1-3.16.2",
+      "detail": {
+        "progress": 43.769230769230774
+      },
+      "createdAt": "2026-10-08T19:00:18.785+08:00"
+    },
+    {
+      "id": "t-1791457221318538500-491",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 89,
+      "status": "running",
+      "message": "解析 Jade-1.21.1-NeoForge-15.10.6",
+      "detail": {
+        "progress": 44.23076923076923
+      },
+      "createdAt": "2026-10-08T19:00:21.318+08:00"
+    },
+    {
+      "id": "t-1791457221401263900-492",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 90,
+      "status": "running",
+      "message": "解析 JadeAddons-1.21.1-NeoForge-6.1.0",
+      "detail": {
+        "progress": 44.69230769230769
+      },
+      "createdAt": "2026-10-08T19:00:21.4+08:00"
+    },
+    {
+      "id": "t-1791457221412778500-493",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 91,
+      "status": "running",
+      "message": "解析 jamlib-neoforge-1.3.6+1.21.1",
+      "detail": {
+        "progress": 45.15384615384615
+      },
+      "createdAt": "2026-10-08T19:00:21.412+08:00"
+    },
+    {
+      "id": "t-1791457221458801600-494",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 92,
+      "status": "running",
+      "message": "解析 JAOPCA-1.21.1-5.0.14.23",
+      "detail": {
+        "progress": 45.61538461538461
+      },
+      "createdAt": "2026-10-08T19:00:21.458+08:00"
+    },
+    {
+      "id": "t-1791457221690005100-495",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 93,
+      "status": "running",
+      "message": "解析 jdttimeaccelerators-neoforge-1.21.1-2.2.0",
+      "detail": {
+        "progress": 46.07692307692307
+      },
+      "createdAt": "2026-10-08T19:00:21.689+08:00"
+    },
+    {
+      "id": "t-1791457221714069000-496",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 94,
+      "status": "running",
+      "message": "解析 jei-1.21.1-neoforge-19.44.0.401",
+      "detail": {
+        "progress": 46.53846153846154
+      },
+      "createdAt": "2026-10-08T19:00:21.714+08:00"
+    },
+    {
+      "id": "t-1791457221970582400-497",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 95,
+      "status": "running",
+      "message": "解析 justdirethings-1.5.7",
+      "detail": {
+        "progress": 47
+      },
+      "createdAt": "2026-10-08T19:00:21.97+08:00"
+    },
+    {
+      "id": "t-1791457223903476500-498",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 96,
+      "status": "running",
+      "message": "解析 kotlinforforge-5.12.0-all",
+      "detail": {
+        "progress": 47.46153846153846
+      },
+      "createdAt": "2026-10-08T19:00:23.903+08:00"
+    },
+    {
+      "id": "t-1791457223990575500-499",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 97,
+      "status": "running",
+      "message": "解析 kubejs-neoforge-2101.7.2-build.377",
+      "detail": {
+        "progress": 47.92307692307693
+      },
+      "createdAt": "2026-10-08T19:00:23.99+08:00"
+    },
+    {
+      "id": "t-1791457224056625000-500",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 98,
+      "status": "running",
+      "message": "解析 L_Ender's Cataclysm 1.21.1-3.32",
+      "detail": {
+        "progress": 48.38461538461539
+      },
+      "createdAt": "2026-10-08T19:00:24.056+08:00"
+    },
+    {
+      "id": "t-1791457226628257800-501",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 99,
+      "status": "running",
+      "message": "解析 laserio-1.9.11",
+      "detail": {
+        "progress": 48.84615384615385
+      },
+      "createdAt": "2026-10-08T19:00:26.628+08:00"
+    },
+    {
+      "id": "t-1791457226886978500-502",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 100,
+      "status": "running",
+      "message": "解析 LeavesBeGone-v21.1.1-1.21.1-NeoForge",
+      "detail": {
+        "progress": 49.30769230769231
+      },
+      "createdAt": "2026-10-08T19:00:26.886+08:00"
+    },
+    {
+      "id": "t-1791457226892500500-503",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 101,
+      "status": "running",
+      "message": "解析 legendary_monsters-2.1.21 MC 1.21.1",
+      "detail": {
+        "progress": 49.769230769230774
+      },
+      "createdAt": "2026-10-08T19:00:26.892+08:00"
+    },
+    {
+      "id": "t-1791457229141780500-504",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 102,
+      "status": "running",
+      "message": "解析 letsdo-beachparty-neoforge-2.1.4",
+      "detail": {
+        "progress": 50.230769230769226
+      },
+      "createdAt": "2026-10-08T19:00:29.141+08:00"
+    },
+    {
+      "id": "t-1791457230061955600-505",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 103,
+      "status": "running",
+      "message": "解析 letsdo-meadow-neoforge-1.4.8",
+      "detail": {
+        "progress": 50.69230769230769
+      },
+      "createdAt": "2026-10-08T19:00:30.061+08:00"
+    },
+    {
+      "id": "t-1791457231722199700-506",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 104,
+      "status": "running",
+      "message": "解析 letsdo-vinery-neoforge-1.5.3",
+      "detail": {
+        "progress": 51.153846153846146
+      },
+      "createdAt": "2026-10-08T19:00:31.722+08:00"
+    },
+    {
+      "id": "t-1791457233012919900-507",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 105,
+      "status": "running",
+      "message": "解析 lionfishapi-3.1",
+      "detail": {
+        "progress": 51.61538461538462
+      },
+      "createdAt": "2026-10-08T19:00:33.012+08:00"
+    },
+    {
+      "id": "t-1791457233038441700-508",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 106,
+      "status": "running",
+      "message": "解析 lithium-neoforge-0.15.4+mc1.21.1",
+      "detail": {
+        "progress": 52.07692307692308
+      },
+      "createdAt": "2026-10-08T19:00:33.038+08:00"
+    },
+    {
+      "id": "t-1791457233046445800-509",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 107,
+      "status": "running",
+      "message": "解析 lithostitched-1.7.13-neoforge-21.1",
+      "detail": {
+        "progress": 52.53846153846154
+      },
+      "createdAt": "2026-10-08T19:00:33.046+08:00"
+    },
+    {
+      "id": "t-1791457233072485600-510",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 108,
+      "status": "running",
+      "message": "解析 lodestone-1.21.1-1.8.2",
+      "detail": {
+        "progress": 53
+      },
+      "createdAt": "2026-10-08T19:00:33.072+08:00"
+    },
+    {
+      "id": "t-1791457233152611600-511",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 109,
+      "status": "running",
+      "message": "解析 logistics-0.8.6+mc1.21.1.neoforge",
+      "detail": {
+        "progress": 53.46153846153846
+      },
+      "createdAt": "2026-10-08T19:00:33.152+08:00"
+    },
+    {
+      "id": "t-1791457234456320300-512",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 110,
+      "status": "running",
+      "message": "解析 lootjs-neoforge-1.21.1-3.7.0",
+      "detail": {
+        "progress": 53.92307692307692
+      },
+      "createdAt": "2026-10-08T19:00:34.456+08:00"
+    },
+    {
+      "id": "t-1791457234463842800-513",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 111,
+      "status": "running",
+      "message": "解析 mahoutsukai-1.21.1-v1.36.8",
+      "detail": {
+        "progress": 54.38461538461539
+      },
+      "createdAt": "2026-10-08T19:00:34.463+08:00"
+    },
+    {
+      "id": "t-1791457235703816800-514",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 112,
+      "status": "running",
+      "message": "解析 malum-1.21.1-1.8.2",
+      "detail": {
+        "progress": 54.84615384615385
+      },
+      "createdAt": "2026-10-08T19:00:35.703+08:00"
+    },
+    {
+      "id": "t-1791457239785314100-515",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 113,
+      "status": "running",
+      "message": "解析 mca-neoforge-7.7.35-beta.3+1.21.1",
+      "detail": {
+        "progress": 55.30769230769231
+      },
+      "createdAt": "2026-10-08T19:00:39.785+08:00"
+    },
+    {
+      "id": "t-1791457242587643700-516",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 114,
+      "status": "running",
+      "message": "解析 mcjtylib-1.21-9.0.21",
+      "detail": {
+        "progress": 55.76923076923077
+      },
+      "createdAt": "2026-10-08T19:00:42.587+08:00"
+    },
+    {
+      "id": "t-1791457242597642400-517",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 115,
+      "status": "running",
+      "message": "解析 Mekanism-1.21.1-10.7.19.85",
+      "detail": {
+        "progress": 56.230769230769226
+      },
+      "createdAt": "2026-10-08T19:00:42.597+08:00"
+    },
+    {
+      "id": "t-1791457246987911700-518",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 116,
+      "status": "running",
+      "message": "解析 Modern-Dynamics-0.9.6",
+      "detail": {
+        "progress": 56.692307692307686
+      },
+      "createdAt": "2026-10-08T19:00:46.987+08:00"
+    },
+    {
+      "id": "t-1791457247125699300-519",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 117,
+      "status": "running",
+      "message": "解析 Modern-Industrialization-2.5.6",
+      "detail": {
+        "progress": 57.15384615384616
+      },
+      "createdAt": "2026-10-08T19:00:47.125+08:00"
+    },
+    {
+      "id": "t-1791457252131038700-520",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 118,
+      "status": "running",
+      "message": "解析 modernfix-neoforge-5.27.20+mc1.21.1",
+      "detail": {
+        "progress": 57.61538461538462
+      },
+      "createdAt": "2026-10-08T19:00:52.131+08:00"
+    },
+    {
+      "id": "t-1791457252161572300-521",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 119,
+      "status": "running",
+      "message": "解析 modonomicon-1.21.1-neoforge-1.120.4",
+      "detail": {
+        "progress": 58.07692307692308
+      },
+      "createdAt": "2026-10-08T19:00:52.161+08:00"
+    },
+    {
+      "id": "t-1791457252281195800-522",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 120,
+      "status": "running",
+      "message": "解析 modular-routers-13.2.7+mc1.21.1",
+      "detail": {
+        "progress": 58.53846153846154
+      },
+      "createdAt": "2026-10-08T19:00:52.281+08:00"
+    },
+    {
+      "id": "t-1791457252665358600-523",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 121,
+      "status": "running",
+      "message": "解析 moonlight-1.21.1-3.3.3-neoforge",
+      "detail": {
+        "progress": 59
+      },
+      "createdAt": "2026-10-08T19:00:52.664+08:00"
+    },
+    {
+      "id": "t-1791457252823623400-524",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 122,
+      "status": "running",
+      "message": "解析 MouseTweaks-neoforge-mc1.21-2.26.1",
+      "detail": {
+        "progress": 59.46153846153846
+      },
+      "createdAt": "2026-10-08T19:00:52.823+08:00"
+    },
+    {
+      "id": "t-1791457252830623100-525",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 123,
+      "status": "running",
+      "message": "解析 mowziesmobs-1.21.1-1.8.2",
+      "detail": {
+        "progress": 59.92307692307693
+      },
+      "createdAt": "2026-10-08T19:00:52.83+08:00"
+    },
+    {
+      "id": "t-1791457253569561100-526",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 124,
+      "status": "running",
+      "message": "解析 multipiston-1.2.58-1.21.1",
+      "detail": {
+        "progress": 60.38461538461539
+      },
+      "createdAt": "2026-10-08T19:00:53.569+08:00"
+    },
+    {
+      "id": "t-1791457253582586200-527",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 125,
+      "status": "running",
+      "message": "解析 MysticalAgriculture-1.21.1-8.0.27",
+      "detail": {
+        "progress": 60.84615384615385
+      },
+      "createdAt": "2026-10-08T19:00:53.582+08:00"
+    },
+    {
+      "id": "t-1791457257101781600-528",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 126,
+      "status": "running",
+      "message": "解析 naturalist-2.0.2-neoforge-1.21.1",
+      "detail": {
+        "progress": 61.30769230769231
+      },
+      "createdAt": "2026-10-08T19:00:57.101+08:00"
+    },
+    {
+      "id": "t-1791457258425413900-529",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 127,
+      "status": "running",
+      "message": "解析 NaturesAura-41.9",
+      "detail": {
+        "progress": 61.76923076923077
+      },
+      "createdAt": "2026-10-08T19:00:58.425+08:00"
+    },
+    {
+      "id": "t-1791457259399338300-530",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 128,
+      "status": "running",
+      "message": "解析 NaturesCompass-1.21.1-3.4.0-neoforge",
+      "detail": {
+        "progress": 62.230769230769226
+      },
+      "createdAt": "2026-10-08T19:00:59.399+08:00"
+    },
+    {
+      "id": "t-1791457259554934600-531",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 129,
+      "status": "running",
+      "message": "解析 nexuslib-neoforge-1.21.1-1.1.5",
+      "detail": {
+        "progress": 62.6923076923077
+      },
+      "createdAt": "2026-10-08T19:00:59.554+08:00"
+    },
+    {
+      "id": "t-1791457259567934600-532",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 130,
+      "status": "running",
+      "message": "解析 noisium-neoforge-2.3.0+mc1.21-1.21.1",
+      "detail": {
+        "progress": 63.15384615384616
+      },
+      "createdAt": "2026-10-08T19:00:59.567+08:00"
+    },
+    {
+      "id": "t-1791457259572951900-533",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 131,
+      "status": "running",
+      "message": "解析 NuclearCraft-1.21.1-1.3.0-beta1",
+      "detail": {
+        "progress": 63.61538461538462
+      },
+      "createdAt": "2026-10-08T19:00:59.572+08:00"
+    },
+    {
+      "id": "t-1791457267122097200-534",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 132,
+      "status": "running",
+      "message": "解析 NuclearRadiation-1.21.1-1.0.9",
+      "detail": {
+        "progress": 64.07692307692308
+      },
+      "createdAt": "2026-10-08T19:01:07.122+08:00"
+    },
+    {
+      "id": "t-1791457267457895900-535",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 133,
+      "status": "running",
+      "message": "解析 occultism-1.21.1-neoforge-1.224.2",
+      "detail": {
+        "progress": 64.53846153846155
+      },
+      "createdAt": "2026-10-08T19:01:07.457+08:00"
+    },
+    {
+      "id": "t-1791457271248375100-536",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 134,
+      "status": "running",
+      "message": "解析 OctoLib-NEOFORGE-0.6.2+1.21",
+      "detail": {
+        "progress": 65
+      },
+      "createdAt": "2026-10-08T19:01:11.248+08:00"
+    },
+    {
+      "id": "t-1791457271256502600-537",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 135,
+      "status": "running",
+      "message": "解析 Oh-The-Biomes-Weve-Gone-NeoForge-2.6.0",
+      "detail": {
+        "progress": 65.46153846153845
+      },
+      "createdAt": "2026-10-08T19:01:11.256+08:00"
+    },
+    {
+      "id": "t-1791457277094362200-538",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 136,
+      "status": "running",
+      "message": "解析 Oh-The-Trees-Youll-Grow-neoforge-1.21.1-5.3.2",
+      "detail": {
+        "progress": 65.92307692307693
+      },
+      "createdAt": "2026-10-08T19:01:17.094+08:00"
+    },
+    {
+      "id": "t-1791457277107860200-539",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 137,
+      "status": "running",
+      "message": "解析 oritech-neoforge-1.21.1-1.2.10",
+      "detail": {
+        "progress": 66.38461538461539
+      },
+      "createdAt": "2026-10-08T19:01:17.107+08:00"
+    },
+    {
+      "id": "t-1791457280220961200-540",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 138,
+      "status": "running",
+      "message": "解析 owo-lib-neoforge-0.12.15.5-beta.1+1.21",
+      "detail": {
+        "progress": 66.84615384615384
+      },
+      "createdAt": "2026-10-08T19:01:20.22+08:00"
+    },
+    {
+      "id": "t-1791457280238469600-541",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 139,
+      "status": "running",
+      "message": "解析 Patchouli-1.21.1-93-NEOFORGE",
+      "detail": {
+        "progress": 67.3076923076923
+      },
+      "createdAt": "2026-10-08T19:01:20.238+08:00"
+    },
+    {
+      "id": "t-1791457280333568700-542",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 140,
+      "status": "running",
+      "message": "解析 pipez-neoforge-1.21.1-1.2.31",
+      "detail": {
+        "progress": 67.76923076923077
+      },
+      "createdAt": "2026-10-08T19:01:20.333+08:00"
+    },
+    {
+      "id": "t-1791457280479247700-543",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 141,
+      "status": "running",
+      "message": "解析 Placebo-1.21.1-9.9.2",
+      "detail": {
+        "progress": 68.23076923076923
+      },
+      "createdAt": "2026-10-08T19:01:20.478+08:00"
+    },
+    {
+      "id": "t-1791457280496745000-544",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 142,
+      "status": "running",
+      "message": "解析 player-animation-lib-forge-2.0.4+1.21.1",
+      "detail": {
+        "progress": 68.6923076923077
+      },
+      "createdAt": "2026-10-08T19:01:20.496+08:00"
+    },
+    {
+      "id": "t-1791457280502281800-545",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 143,
+      "status": "running",
+      "message": "解析 pneumaticcraft-repressurized-8.2.23+mc1.21.1",
+      "detail": {
+        "progress": 69.15384615384616
+      },
+      "createdAt": "2026-10-08T19:01:20.501+08:00"
+    },
+    {
+      "id": "t-1791457283355400000-546",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 144,
+      "status": "running",
+      "message": "解析 polymorph-neoforge-1.1.0+1.21.1",
+      "detail": {
+        "progress": 69.61538461538461
+      },
+      "createdAt": "2026-10-08T19:01:23.355+08:00"
+    },
+    {
+      "id": "t-1791457283373400100-547",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 145,
+      "status": "running",
+      "message": "解析 potentials-neoforge-1.21-0.7.1",
+      "detail": {
+        "progress": 70.07692307692308
+      },
+      "createdAt": "2026-10-08T19:01:23.373+08:00"
+    },
+    {
+      "id": "t-1791457283377900700-548",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 146,
+      "status": "running",
+      "message": "解析 Powah-6.2.10",
+      "detail": {
+        "progress": 70.53846153846153
+      },
+      "createdAt": "2026-10-08T19:01:23.377+08:00"
+    },
+    {
+      "id": "t-1791457284560951300-549",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 147,
+      "status": "running",
+      "message": "解析 prickle-neoforge-1.21.1-21.1.11",
+      "detail": {
+        "progress": 71
+      },
+      "createdAt": "2026-10-08T19:01:24.56+08:00"
+    },
+    {
+      "id": "t-1791457284566450600-550",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 148,
+      "status": "running",
+      "message": "解析 productivebees-1.21.1-13.13.0",
+      "detail": {
+        "progress": 71.46153846153847
+      },
+      "createdAt": "2026-10-08T19:01:24.566+08:00"
+    },
+    {
+      "id": "t-1791457288685844800-551",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 149,
+      "status": "running",
+      "message": "解析 productivemetalworks-1.21.1-1.15.1",
+      "detail": {
+        "progress": 71.92307692307692
+      },
+      "createdAt": "2026-10-08T19:01:28.685+08:00"
+    },
+    {
+      "id": "t-1791457290578981100-552",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 150,
+      "status": "running",
+      "message": "解析 PuzzlesLib-v21.1.52-1.21.1-NeoForge",
+      "detail": {
+        "progress": 72.38461538461539
+      },
+      "createdAt": "2026-10-08T19:01:30.578+08:00"
+    },
+    {
+      "id": "t-1791457290590981700-553",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 151,
+      "status": "running",
+      "message": "解析 Quark-4.1-482",
+      "detail": {
+        "progress": 72.84615384615384
+      },
+      "createdAt": "2026-10-08T19:01:30.59+08:00"
+    },
+    {
+      "id": "t-1791457296593799000-554",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 152,
+      "status": "running",
+      "message": "解析 Re-Avaritia-neoforge-1.21.1-1.4.1-release",
+      "detail": {
+        "progress": 73.3076923076923
+      },
+      "createdAt": "2026-10-08T19:01:36.593+08:00"
+    },
+    {
+      "id": "t-1791457297567804400-555",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 153,
+      "status": "running",
+      "message": "解析 rechiseled-1.2.5-neoforge-mc1.21",
+      "detail": {
+        "progress": 73.76923076923076
+      },
+      "createdAt": "2026-10-08T19:01:37.567+08:00"
+    },
+    {
+      "id": "t-1791457310058511100-556",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 154,
+      "status": "running",
+      "message": "解析 refinedstorage-neoforge-2.0.9",
+      "detail": {
+        "progress": 74.23076923076924
+      },
+      "createdAt": "2026-10-08T19:01:50.058+08:00"
+    },
+    {
+      "id": "t-1791457312552454900-557",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 155,
+      "status": "running",
+      "message": "解析 relics-1.21.1-0.12.8",
+      "detail": {
+        "progress": 74.6923076923077
+      },
+      "createdAt": "2026-10-08T19:01:52.552+08:00"
+    },
+    {
+      "id": "t-1791457313323333200-558",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 156,
+      "status": "running",
+      "message": "解析 resourcefullib-neoforge-1.21-3.0.12",
+      "detail": {
+        "progress": 75.15384615384616
+      },
+      "createdAt": "2026-10-08T19:01:53.323+08:00"
+    },
+    {
+      "id": "t-1791457313331357700-559",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 157,
+      "status": "running",
+      "message": "解析 rftoolsbase-1.21-6.0.11",
+      "detail": {
+        "progress": 75.61538461538461
+      },
+      "createdAt": "2026-10-08T19:01:53.331+08:00"
+    },
+    {
+      "id": "t-1791457313490969600-560",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 158,
+      "status": "running",
+      "message": "解析 rftoolsutility-1.21-7.0.12",
+      "detail": {
+        "progress": 76.07692307692308
+      },
+      "createdAt": "2026-10-08T19:01:53.49+08:00"
+    },
+    {
+      "id": "t-1791457314130817800-561",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 159,
+      "status": "running",
+      "message": "解析 rhino-2101.2.8-build.91",
+      "detail": {
+        "progress": 76.53846153846153
+      },
+      "createdAt": "2026-10-08T19:01:54.13+08:00"
+    },
+    {
+      "id": "t-1791457314140317600-562",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 160,
+      "status": "running",
+      "message": "解析 rightclickharvest-neoforge-4.6.1+1.21.1",
+      "detail": {
+        "progress": 77
+      },
+      "createdAt": "2026-10-08T19:01:54.14+08:00"
+    },
+    {
+      "id": "t-1791457314163355500-563",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 161,
+      "status": "running",
+      "message": "解析 saturn-mc1.21.1-0.1.5",
+      "detail": {
+        "progress": 77.46153846153847
+      },
+      "createdAt": "2026-10-08T19:01:54.163+08:00"
+    },
+    {
+      "id": "t-1791457314213438000-564",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 162,
+      "status": "running",
+      "message": "解析 SmartBrainLib-neoforge-1.21.1-1.16.11",
+      "detail": {
+        "progress": 77.92307692307692
+      },
+      "createdAt": "2026-10-08T19:01:54.212+08:00"
+    },
+    {
+      "id": "t-1791457314218938800-565",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 163,
+      "status": "running",
+      "message": "解析 sophisticatedbackpacks-1.21.1-3.25.77.2086",
+      "detail": {
+        "progress": 78.38461538461539
+      },
+      "createdAt": "2026-10-08T19:01:54.218+08:00"
+    },
+    {
+      "id": "t-1791457314805333600-566",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 164,
+      "status": "running",
+      "message": "解析 sophisticatedcore-1.21.1-1.4.86.2259",
+      "detail": {
+        "progress": 78.84615384615384
+      },
+      "createdAt": "2026-10-08T19:01:54.805+08:00"
+    },
+    {
+      "id": "t-1791457314915567500-567",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 165,
+      "status": "running",
+      "message": "解析 sophisticatedstorage-1.21.1-1.5.85.2077",
+      "detail": {
+        "progress": 79.3076923076923
+      },
+      "createdAt": "2026-10-08T19:01:54.915+08:00"
+    },
+    {
+      "id": "t-1791457316386411400-568",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 166,
+      "status": "running",
+      "message": "解析 spark-1.10.124-neoforge",
+      "detail": {
+        "progress": 79.76923076923077
+      },
+      "createdAt": "2026-10-08T19:01:56.386+08:00"
+    },
+    {
+      "id": "t-1791457316405938100-569",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 167,
+      "status": "running",
+      "message": "解析 stellaris-1.21-neoforge-1.4.25",
+      "detail": {
+        "progress": 80.23076923076923
+      },
+      "createdAt": "2026-10-08T19:01:56.405+08:00"
+    },
+    {
+      "id": "t-1791457318689627500-570",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 168,
+      "status": "running",
+      "message": "解析 storagedelight-26.07.01a-1.21-neoforge",
+      "detail": {
+        "progress": 80.6923076923077
+      },
+      "createdAt": "2026-10-08T19:01:58.689+08:00"
+    },
+    {
+      "id": "t-1791457320054957400-571",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 169,
+      "status": "running",
+      "message": "解析 structurize-1.0.832-1.21.1",
+      "detail": {
+        "progress": 81.15384615384615
+      },
+      "createdAt": "2026-10-08T19:02:00.054+08:00"
+    },
+    {
+      "id": "t-1791457320399799800-572",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 170,
+      "status": "running",
+      "message": "解析 Super Factory Manager (SFM)-MC1.21.1-4.34.0",
+      "detail": {
+        "progress": 81.61538461538461
+      },
+      "createdAt": "2026-10-08T19:02:00.399+08:00"
+    },
+    {
+      "id": "t-1791457320614554900-573",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 171,
+      "status": "running",
+      "message": "解析 supermartijn642configlib-1.1.8-neoforge-mc1.21",
+      "detail": {
+        "progress": 82.07692307692307
+      },
+      "createdAt": "2026-10-08T19:02:00.614+08:00"
+    },
+    {
+      "id": "t-1791457320621055200-574",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 172,
+      "status": "running",
+      "message": "解析 supermartijn642corelib-1.1.24-neoforge-mc1.21",
+      "detail": {
+        "progress": 82.53846153846155
+      },
+      "createdAt": "2026-10-08T19:02:00.621+08:00"
+    },
+    {
+      "id": "t-1791457320633576700-575",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 173,
+      "status": "running",
+      "message": "解析 supplementaries-1.21.1-3.8.9-neoforge",
+      "detail": {
+        "progress": 83
+      },
+      "createdAt": "2026-10-08T19:02:00.633+08:00"
+    },
+    {
+      "id": "t-1791457324384822600-576",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 174,
+      "status": "running",
+      "message": "解析 tectonic-3.0.26-neoforge-21.1",
+      "detail": {
+        "progress": 83.46153846153847
+      },
+      "createdAt": "2026-10-08T19:02:04.384+08:00"
+    },
+    {
+      "id": "t-1791457324394835400-577",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 175,
+      "status": "running",
+      "message": "解析 TerraBlender-neoforge-1.21.1-4.1.0.8",
+      "detail": {
+        "progress": 83.92307692307692
+      },
+      "createdAt": "2026-10-08T19:02:04.394+08:00"
+    },
+    {
+      "id": "t-1791457324406363200-578",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 176,
+      "status": "running",
+      "message": "解析 Terralith_1.21.x_v2.5.8",
+      "detail": {
+        "progress": 84.38461538461539
+      },
+      "createdAt": "2026-10-08T19:02:04.406+08:00"
+    },
+    {
+      "id": "t-1791457325739455900-579",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 177,
+      "status": "running",
+      "message": "解析 TF_Lost_Blocks-1.21.1-1.5.0",
+      "detail": {
+        "progress": 84.84615384615384
+      },
+      "createdAt": "2026-10-08T19:02:05.739+08:00"
+    },
+    {
+      "id": "t-1791457326809114800-580",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 178,
+      "status": "running",
+      "message": "解析 the_bumblezone-7.15.3+1.21.1-neoforge",
+      "detail": {
+        "progress": 85.3076923076923
+      },
+      "createdAt": "2026-10-08T19:02:06.809+08:00"
+    },
+    {
+      "id": "t-1791457330799451800-581",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 179,
+      "status": "running",
+      "message": "解析 The_Undergarden-1.21.1-0.9.6",
+      "detail": {
+        "progress": 85.76923076923077
+      },
+      "createdAt": "2026-10-08T19:02:10.799+08:00"
+    },
+    {
+      "id": "t-1791457333780471900-582",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 180,
+      "status": "running",
+      "message": "解析 titanium-1.21-4.0.45",
+      "detail": {
+        "progress": 86.23076923076923
+      },
+      "createdAt": "2026-10-08T19:02:13.78+08:00"
+    },
+    {
+      "id": "t-1791457333894110200-583",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 181,
+      "status": "running",
+      "message": "解析 torchmaster-neoforge-1.21.1-21.1.9",
+      "detail": {
+        "progress": 86.6923076923077
+      },
+      "createdAt": "2026-10-08T19:02:13.894+08:00"
+    },
+    {
+      "id": "t-1791457333922647500-584",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 182,
+      "status": "running",
+      "message": "解析 touhoulittlemaid-1.5.3-neoforge+mc1.21.1",
+      "detail": {
+        "progress": 87.15384615384615
+      },
+      "createdAt": "2026-10-08T19:02:13.922+08:00"
+    },
+    {
+      "id": "t-1791457335052635300-585",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 183,
+      "status": "running",
+      "message": "解析 towntalk-1.2.0",
+      "detail": {
+        "progress": 87.61538461538461
+      },
+      "createdAt": "2026-10-08T19:02:15.052+08:00"
+    },
+    {
+      "id": "t-1791457335273931500-586",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 184,
+      "status": "running",
+      "message": "解析 tramplenomore-neoforge-1.21.1-21.1.2",
+      "detail": {
+        "progress": 88.07692307692308
+      },
+      "createdAt": "2026-10-08T19:02:15.273+08:00"
+    },
+    {
+      "id": "t-1791457335281432400-587",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 185,
+      "status": "running",
+      "message": "解析 twilightforest-1.21.1-4.8.3345-universal",
+      "detail": {
+        "progress": 88.53846153846155
+      },
+      "createdAt": "2026-10-08T19:02:15.281+08:00"
+    },
+    {
+      "id": "t-1791457340822773800-588",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 186,
+      "status": "running",
+      "message": "解析 upgrade_aquatic-1.21.1-7.0.1",
+      "detail": {
+        "progress": 89
+      },
+      "createdAt": "2026-10-08T19:02:20.822+08:00"
+    },
+    {
+      "id": "t-1791457343504899400-589",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 187,
+      "status": "running",
+      "message": "解析 valhelsia_core-neoforge-1.21.1-1.1.4",
+      "detail": {
+        "progress": 89.46153846153847
+      },
+      "createdAt": "2026-10-08T19:02:23.504+08:00"
+    },
+    {
+      "id": "t-1791457343511981600-590",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 188,
+      "status": "running",
+      "message": "解析 villager-trading-plus-1.1+1.21",
+      "detail": {
+        "progress": 89.92307692307692
+      },
+      "createdAt": "2026-10-08T19:02:23.511+08:00"
+    },
+    {
+      "id": "t-1791457343520983300-591",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 189,
+      "status": "running",
+      "message": "解析 visible_energy-v0.0.2-1.21.1",
+      "detail": {
+        "progress": 90.38461538461539
+      },
+      "createdAt": "2026-10-08T19:02:23.52+08:00"
+    },
+    {
+      "id": "t-1791457343526981500-592",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 190,
+      "status": "running",
+      "message": "解析 waystones-neoforge-1.21.1-21.1.41",
+      "detail": {
+        "progress": 90.84615384615385
+      },
+      "createdAt": "2026-10-08T19:02:23.526+08:00"
+    },
+    {
+      "id": "t-1791457344217364900-593",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 191,
+      "status": "running",
+      "message": "解析 xaerominimap-neoforge-1.21.1-26.4.2",
+      "detail": {
+        "progress": 91.3076923076923
+      },
+      "createdAt": "2026-10-08T19:02:24.216+08:00"
+    },
+    {
+      "id": "t-1791457344468211300-594",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 192,
+      "status": "running",
+      "message": "解析 xaeroworldmap-neoforge-1.21.1-1.44.2",
+      "detail": {
+        "progress": 91.76923076923077
+      },
+      "createdAt": "2026-10-08T19:02:24.468+08:00"
+    },
+    {
+      "id": "t-1791457344488742100-595",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 193,
+      "status": "running",
+      "message": "解析 xnet-1.21-7.0.7",
+      "detail": {
+        "progress": 92.23076923076923
+      },
+      "createdAt": "2026-10-08T19:02:24.488+08:00"
+    },
+    {
+      "id": "t-1791457344773086900-596",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 194,
+      "status": "running",
+      "message": "解析 YungsApi-1.21.1-NeoForge-5.1.6",
+      "detail": {
+        "progress": 92.6923076923077
+      },
+      "createdAt": "2026-10-08T19:02:24.772+08:00"
+    },
+    {
+      "id": "t-1791457344783107300-597",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 195,
+      "status": "running",
+      "message": "解析 YungsCaveBiomes-1.21.1-NeoForge-3.1.1",
+      "detail": {
+        "progress": 93.15384615384615
+      },
+      "createdAt": "2026-10-08T19:02:24.783+08:00"
+    },
+    {
+      "id": "t-1791457345234138600-598",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 196,
+      "status": "running",
+      "message": "解析 ZeroCore2-1.21.1-2.4.9",
+      "detail": {
+        "progress": 93.61538461538461
+      },
+      "createdAt": "2026-10-08T19:02:25.233+08:00"
+    },
+    {
+      "id": "t-1791457345256670800-599",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 197,
+      "status": "running",
+      "message": "解析 Zeta-1.1-40",
+      "detail": {
+        "progress": 94.07692307692308
+      },
+      "createdAt": "2026-10-08T19:02:25.256+08:00"
+    },
+    {
+      "id": "t-1791457345268170800-602",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 198,
+      "status": "running",
+      "message": "解析完成：新解析 194，跳过 0，失败 0",
+      "detail": {
+        "progress": 100
+      },
+      "createdAt": "2026-10-08T19:02:25.268+08:00"
+    },
+    {
+      "id": "t-1791457345268170800-603",
+      "taskId": "t-1791457111461700700-402",
+      "sequence": 199,
+      "status": "succeeded",
+      "message": "succeeded",
+      "detail": {
+        "error_code": ""
+      },
+      "createdAt": "2026-10-08T19:02:25.268+08:00"
+    }
+  ],
+  "catalog_status": {
+    "sourceRevision": 333849,
+    "builtRevision": 333849,
+    "status": "succeeded",
+    "builtAt": 1791457533665,
+    "lastError": "",
+    "warnings": [
+      "目录来自已验证的 Minecraft 与模组解析批次；运行时脚本注册需要运行时快照才能补齐。"
+    ],
+    "stale": false
+  },
+  "ready": {
+    "db": true,
+    "status": "ready",
+    "time": 1791458865248,
+    "version": "dev"
+  },
+  "identity": {
+    "dataDir": "C:\\Users\\suluo\\AppData\\Local\\Temp\\mpack-data",
+    "pid": 30740
+  },
+  "task_recover_counts": {
+    "t-1791456640593119600-1": 0,
+    "t-1791457111461700700-402": 0,
+    "t-1791457345267671800-600": 0
+  },
+  "catalog_counts": {
+    "pack_catalog_items": 38235,
+    "pack_catalog_blocks": 29621,
+    "pack_catalog_tags": 6812,
+    "pack_catalog_recipes": 43216
+  },
+  "item_columns": [
+    "pack_id",
+    "item_id",
+    "evidence",
+    "source",
+    "model_path",
+    "icon_status",
+    "icon_reason"
+  ]
+}

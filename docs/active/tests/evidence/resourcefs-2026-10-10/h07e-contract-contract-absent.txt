@@ -1,0 +1,13 @@
+PASS	contract endpoints declared	actual=8	contract-says=8
+PASS	contract endpoints registered in httpapi	actual=0	contract-says=0
+PASS	route patterns registered in total	actual=137	contract-says=137
+PASS	routes_project_files.go present	actual=false	contract-says=false
+PASS	routes mentioning project-file	actual=0	contract-says=0
+PASS	web3 modules mentioning project files	actual=0	contract-says=0
+PASS	src/api/projectFiles.ts present	actual=false	contract-says=false
+PASS	host callers of the directory primitives	actual=0	contract-says=0
+PASS	migrations defining project_file_directories	actual=0	contract-says=0
+PASS	migrations defining entry_id	actual=0	contract-says=0
+PASS	CurrentSchemaVersion	actual=42	contract-says=42
+PASS	highest migration file number	actual=0042	contract-says=0042
+absent gate: declared=8 failed=0

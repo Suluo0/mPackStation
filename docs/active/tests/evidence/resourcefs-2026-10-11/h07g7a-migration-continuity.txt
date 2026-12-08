@@ -1,0 +1,4 @@
+migration_files=43 first=0001_legacy_baseline.sql last=0043_project_file_directory_identity.sql
+highest_number=43 gaps=[]
+constant_decl_line=41 text="const CurrentSchemaVersion = 43" files_equal_to_numbers=true
+this_round_added_migrations=0

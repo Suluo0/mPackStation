@@ -1,0 +1,11 @@
+=== RUN   TestCompletedDeleteRecordsTheRetiredEntryID
+--- PASS: TestCompletedDeleteRecordsTheRetiredEntryID (0.19s)
+=== RUN   TestTombstoneOfAnUnregisteredEntryRecordsNoIdentity
+--- PASS: TestTombstoneOfAnUnregisteredEntryRecordsNoIdentity (0.20s)
+=== RUN   TestTombstoneIdentityIsWrittenOnce
+--- PASS: TestTombstoneIdentityIsWrittenOnce (0.18s)
+=== RUN   TestIdenticalRecreationAfterDeleteReturnsTheSameEntryID
+--- PASS: TestIdenticalRecreationAfterDeleteReturnsTheSameEntryID (0.20s)
+PASS
+ok  	mpackstation/internal/store	0.870s
+exit=0

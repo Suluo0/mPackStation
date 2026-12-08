@@ -1,0 +1,50 @@
+{
+ "backend_counts": {
+  "now": 2396,
+  "h07g7c": 2394,
+  "h07g7b": 2391,
+  "h02d": 2367
+ },
+ "vs_h07g7c": {
+  "added": 2,
+  "changed": 1,
+  "removed": 0,
+  "unchanged": 2393,
+  "added_list": [
+   "apps\\server\\internal\\httpapi\\routes_project_files.go",
+   "apps\\server\\internal\\httpapi\\routes_project_files_test.go"
+  ],
+  "changed_list": [
+   "apps\\server\\internal\\httpapi\\httpapi.go"
+  ],
+  "not_declared": 0,
+  "declared_not_in_delta": 0
+ },
+ "vs_h07g7b": {
+  "added": 5,
+  "changed": 3,
+  "not_declared": 5
+ },
+ "vs_h02d": {
+  "added": 29,
+  "changed": 10,
+  "removed": 0,
+  "unchanged": 2357,
+  "not_declared": 36,
+  "unattributed": 0,
+  "unattributed_list": []
+ },
+ "frontend": {
+  "now": 233,
+  "baseline": 233,
+  "changed": 0,
+  "added": 0,
+  "removed": 0,
+  "not_declared": 0,
+  "vs_h02d_changed": 0,
+  "vs_h02d_added": 0,
+  "vs_h02d_removed": 0
+ },
+ "backend_passed": true,
+ "frontend_passed": true
+}

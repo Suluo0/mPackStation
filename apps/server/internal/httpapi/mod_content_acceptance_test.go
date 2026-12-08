@@ -45,7 +45,7 @@ func modContentHTTPFixture(t *testing.T) (*service.API, *task.Queue, string, str
 	}
 	app.SetTaskQueue(q)
 	t.Cleanup(func() { _ = db.Close() })
-	return app, q, pack.ID, mod.ID, NewRouterWithService(app, "test")
+	return app, q, pack.ID, mod.ID, newRouter(app, newTaskAPIForTest(db), nil, nil, "test")
 }
 
 type fakeHTTPProvider struct {
@@ -123,6 +123,45 @@ func TestPOST_ParseModContent_202(t *testing.T) {
 	}
 	if resp.TaskID == "" {
 		t.Error("taskId is empty")
+	}
+}
+
+func TestParseTaskDetailsStayPackScoped(t *testing.T) {
+	for _, batch := range []bool{false, true} {
+		t.Run(map[bool]string{false: "single", true: "batch"}[batch], func(t *testing.T) {
+			_, _, packID, modID, handler := modContentHTTPFixture(t)
+			path := "/api/packs/" + packID + "/mods/" + modID + "/content/parse"
+			title := "解析模组内容：Test Mod"
+			if batch {
+				path = "/api/packs/" + packID + "/content/parse-all"
+				title = "解析包内全部模组内容"
+			}
+			submission := mcDo(t, handler, "POST", path, true)
+			if submission.Code != http.StatusAccepted {
+				t.Fatalf("submit: %d %s", submission.Code, submission.Body.String())
+			}
+			var accepted struct {
+				TaskID string `json:"taskId"`
+			}
+			if err := json.Unmarshal(submission.Body.Bytes(), &accepted); err != nil {
+				t.Fatal(err)
+			}
+			response := mcDo(t, handler, "GET", "/api/tasks/"+accepted.TaskID, false)
+			if response.Code != http.StatusOK {
+				t.Fatalf("task detail: %d %s", response.Code, response.Body.String())
+			}
+			var actual map[string]any
+			if err := json.Unmarshal(response.Body.Bytes(), &actual); err != nil {
+				t.Fatal(err)
+			}
+			// Contract fixture uses the generated IDs; null-valued fields must be present.
+			fixture := map[string]any{"id": accepted.TaskID, "type": "parse_mod_content", "title": title, "packId": packID, "packName": nil, "status": "queued", "progress": float64(0), "error": nil, "startedAt": nil, "finishedAt": nil}
+			for key, want := range fixture {
+				if got, exists := actual[key]; !exists || got != want {
+					t.Errorf("%s: got %v (present %v), want %v", key, got, exists, want)
+				}
+			}
+		})
 	}
 }
 

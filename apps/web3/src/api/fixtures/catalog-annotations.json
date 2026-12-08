@@ -1,0 +1,38 @@
+{
+  "names": {
+    "completeness": "complete",
+    "generation": "<generation>",
+    "keyId": "<key>",
+    "limit": 1,
+    "names": [
+      {
+        "locale": "zh_cn",
+        "name": "Bamboo",
+        "source": ""
+      }
+    ],
+    "nextCursor": "",
+    "stale": false,
+    "tags": null,
+    "total": 1,
+    "view": "names"
+  },
+  "tags": {
+    "completeness": "complete",
+    "generation": "<generation>",
+    "keyId": "<key>",
+    "limit": 1,
+    "names": null,
+    "nextCursor": "",
+    "stale": false,
+    "tags": [
+      {
+        "certainty": "confirmed",
+        "id": "demo:tools",
+        "keyId": "key-992d811ad81b2dcb15c4fbb7"
+      }
+    ],
+    "total": 1,
+    "view": "tags"
+  }
+}

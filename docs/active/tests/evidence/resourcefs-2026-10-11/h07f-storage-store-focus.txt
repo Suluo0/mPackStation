@@ -1,0 +1,26 @@
+=== RUN   TestCountPendingProjectFileChangesCountsOnePacksPendingRows
+--- PASS: TestCountPendingProjectFileChangesCountsOnePacksPendingRows (0.19s)
+=== RUN   TestProjectFileDirectoryIdentitySchemaCarriesTheContractColumns
+--- PASS: TestProjectFileDirectoryIdentitySchemaCarriesTheContractColumns (0.18s)
+=== RUN   TestProjectFileDirectoryKeepsOneRowPerFoldedPathAndItsIDIsScopedPerRoot
+--- PASS: TestProjectFileDirectoryKeepsOneRowPerFoldedPathAndItsIDIsScopedPerRoot (0.19s)
+=== RUN   TestProjectFileDirectoryCannotTakeAPathHeldByAFile
+--- PASS: TestProjectFileDirectoryCannotTakeAPathHeldByAFile (0.20s)
+=== RUN   TestProjectFileEntryCannotTakeAPathHeldByADirectory
+--- PASS: TestProjectFileEntryCannotTakeAPathHeldByADirectory (0.19s)
+=== RUN   TestProjectFileDirectoryIdentitySurvivesAPathChangeButNotAnIdentityChange
+--- PASS: TestProjectFileDirectoryIdentitySurvivesAPathChangeButNotAnIdentityChange (0.22s)
+=== RUN   TestProjectFileDirectoryRowCannotBeDeletedWhileAnIntentIsPrepared
+--- PASS: TestProjectFileDirectoryRowCannotBeDeletedWhileAnIntentIsPrepared (0.19s)
+=== RUN   TestProjectFileDirectoryChecksRejectUnfitIdentityAndReplayProof
+--- PASS: TestProjectFileDirectoryChecksRejectUnfitIdentityAndReplayProof (0.18s)
+=== RUN   TestProjectFileEntryIDIsUnregisteredUntilTheScanMintsIt
+--- PASS: TestProjectFileEntryIDIsUnregisteredUntilTheScanMintsIt (0.20s)
+=== RUN   TestProjectFileEntryIDIsMintedOnceAndNeverRewritten
+--- PASS: TestProjectFileEntryIDIsMintedOnceAndNeverRewritten (0.21s)
+=== RUN   TestProjectFileDirectoryUpgradeFrom42PreservesEveryExistingRow
+--- PASS: TestProjectFileDirectoryUpgradeFrom42PreservesEveryExistingRow (0.21s)
+=== RUN   TestProjectFileDirectoryRowsFollowTheirRootAndCannotNameNothing
+--- PASS: TestProjectFileDirectoryRowsFollowTheirRootAndCannotNameNothing (0.23s)
+PASS
+ok  	mpackstation/internal/store	2.485s

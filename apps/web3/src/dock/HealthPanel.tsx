@@ -1,6 +1,6 @@
 import {useEffect, useState} from 'react';
 import {fetchHealth, type SystemHealth} from '../api/system';
-import {usePackSummary} from '../app/PackSummaryContext';
+import {usePackSummary} from '../app/PackSummaryState';
 
 /* 健康面板（dock「健康」页签，2026-10-05）：原来「健康 97」点了弹窗，
    现在常驻在这里 —— 健康分 + 扣分项 + 环境信号（平台可达 / 存储 / CF 密钥）。 */

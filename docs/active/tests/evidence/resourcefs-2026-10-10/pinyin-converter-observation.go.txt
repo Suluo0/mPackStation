@@ -1,0 +1,14 @@
+package main
+import (
+ "encoding/json"
+ "os"
+ "runtime"
+ pinyinpro "github.com/yngpiu/pinyin-pro-go"
+)
+func main(){
+ var before,after runtime.MemStats
+ runtime.ReadMemStats(&before)
+ result:=pinyinpro.Pinyin("悦灵刷怪蛋",pinyinpro.Options{Type:"array",ToneType:pinyinpro.ToneTypeNone})
+ runtime.ReadMemStats(&after)
+ _=json.NewEncoder(os.Stdout).Encode(map[string]any{"go_version":runtime.Version(),"heap_alloc_at_main":before.HeapAlloc,"heap_inuse_at_main":before.HeapInuse,"sys_at_main":before.Sys,"heap_alloc_after_one_name":after.HeapAlloc,"converted":result,"forced_gc":false,"profile":false,"scope":"single standalone converter process; not app/frontend memory or net dependency overhead"})
+}

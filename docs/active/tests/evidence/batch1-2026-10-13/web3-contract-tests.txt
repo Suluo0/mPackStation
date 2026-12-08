@@ -1,0 +1,1957 @@
+TAP version 13
+# Subtest: advancement names, old/new item icons, hidden flags and unknown conditions retain the actual definition
+ok 1 - advancement names, old/new item icons, hidden flags and unknown conditions retain the actual definition
+  ---
+  duration_ms: 1.5343
+  type: 'test'
+  ...
+# Subtest: explicit requirements preserve AND-of-OR groups; malformed and missing references never imply completion
+ok 2 - explicit requirements preserve AND-of-OR groups; malformed and missing references never imply completion
+  ---
+  duration_ms: 0.4589
+  type: 'test'
+  ...
+# Subtest: recipe unlocks, invisible advancements and visible game goals stay distinct without discarding entries
+ok 3 - recipe unlocks, invisible advancements and visible game goals stay distinct without discarding entries
+  ---
+  duration_ms: 0.1746
+  type: 'test'
+  ...
+# Subtest: text components honor translation fallback, arguments, extras and plain text without executing component actions
+ok 4 - text components honor translation fallback, arguments, extras and plain text without executing component actions
+  ---
+  duration_ms: 0.3175
+  type: 'test'
+  ...
+# Subtest: parent chains are navigation relationships; cycles and external parents terminate without dropping nodes
+ok 5 - parent chains are navigation relationships; cycles and external parents terminate without dropping nodes
+  ---
+  duration_ms: 0.548
+  type: 'test'
+  ...
+# Subtest: condition resource names use catalog/real language text and leave unknown identifiers intact
+ok 6 - condition resource names use catalog/real language text and leave unknown identifiers intact
+  ---
+  duration_ms: 0.1798
+  type: 'test'
+  ...
+# Subtest: selected source pagination reads beyond 1000 entries with encoded scope and rejects a stalled cursor
+ok 7 - selected source pagination reads beyond 1000 entries with encoded scope and rejects a stalled cursor
+  ---
+  duration_ms: 33.9013
+  type: 'test'
+  ...
+# Subtest: source cancellation prevents a second page and propagates the request signal
+ok 8 - source cancellation prevents a second page and propagates the request signal
+  ---
+  duration_ms: 0.6155
+  type: 'test'
+  ...
+# Subtest: language resources use English fallback, selected locale and source overrides; failure remains explicit
+ok 9 - language resources use English fallback, selected locale and source overrides; failure remains explicit
+  ---
+  duration_ms: 4.3452
+  type: 'test'
+  ...
+# Subtest: recorded real annotation bodies distinguish empty and unrequested views and retain complete totals
+ok 10 - recorded real annotation bodies distinguish empty and unrequested views and retain complete totals
+  ---
+  duration_ms: 3.6234
+  type: 'test'
+  ...
+# Subtest: annotation requests pin the key/view/cursor/version and mismatched responses never land
+ok 11 - annotation requests pin the key/view/cursor/version and mismatched responses never land
+  ---
+  duration_ms: 21.0759
+  type: 'test'
+  ...
+# Subtest: visible name batches stay finite and never enumerate the catalog
+ok 12 - visible name batches stay finite and never enumerate the catalog
+  ---
+  duration_ms: 1.5276
+  type: 'test'
+  ...
+# Subtest: decoded indexes reuse canonical objects and retain every raw ref and payload
+ok 13 - decoded indexes reuse canonical objects and retain every raw ref and payload
+  ---
+  duration_ms: 5.6237
+  type: 'test'
+  ...
+# Subtest: background decode enforces compact version, dictionary references and response structure
+ok 14 - background decode enforces compact version, dictionary references and response structure
+  ---
+  duration_ms: 2.8788
+  type: 'test'
+  ...
+# Subtest: successful worker response transfers the input and terminates exactly once
+ok 15 - successful worker response transfers the input and terminates exactly once
+  ---
+  duration_ms: 14.382
+  type: 'test'
+  ...
+# Subtest: scope cancellation rejects old work, removes listeners and ignores a late result
+ok 16 - scope cancellation rejects old work, removes listeners and ignores a late result
+  ---
+  duration_ms: 0.831
+  type: 'test'
+  ...
+# Subtest: already-cancelled and cancellation-during-start paths cannot leave a worker alive
+ok 17 - already-cancelled and cancellation-during-start paths cannot leave a worker alive
+  ---
+  duration_ms: 0.4424
+  type: 'test'
+  ...
+# Subtest: worker validation failure, startup error and unreadable messages never publish data
+ok 18 - worker validation failure, startup error and unreadable messages never publish data
+  ---
+  duration_ms: 0.6923
+  type: 'test'
+  ...
+# Subtest: HTTP snapshot read preserves encoded scope and only the unsupported-view compatibility fallback
+ok 19 - HTTP snapshot read preserves encoded scope and only the unsupported-view compatibility fallback
+  ---
+  duration_ms: 4.2299
+  type: 'test'
+  ...
+# Subtest: HTTP deadline covers background work after the response body has finished
+ok 20 - HTTP deadline covers background work after the response body has finished
+  ---
+  duration_ms: 0.6801
+  type: 'test'
+  ...
+# Subtest: definition transfer removes raw graphs, keeps indexes, and hydrates only the accessed recipe
+ok 21 - definition transfer removes raw graphs, keeps indexes, and hydrates only the accessed recipe
+  ---
+  duration_ms: 0.7883
+  type: 'test'
+  ...
+# Subtest: definition decoding preserves identity and deep mutations after hundreds of other reads and assignment
+ok 22 - definition decoding preserves identity and deep mutations after hundreds of other reads and assignment
+  ---
+  duration_ms: 9.1696
+  type: 'test'
+  ...
+# Subtest: empty, primitive, Unicode and nested JSON definitions remain lossless; omitted definitions retain schema rejection
+ok 23 - empty, primitive, Unicode and nested JSON definitions remain lossless; omitted definitions retain schema rejection
+  ---
+  duration_ms: 1.045
+  type: 'test'
+  ...
+# Subtest: malformed definition offsets reject before any getters are installed or catalog is published
+ok 24 - malformed definition offsets reject before any getters are installed or catalog is published
+  ---
+  duration_ms: 1.0987
+  type: 'test'
+  ...
+# Subtest: lazy definitions produce the same visible recipe slots and full chain as the original definitions
+ok 25 - lazy definitions produce the same visible recipe slots and full chain as the original definitions
+  ---
+  duration_ms: 1.6096
+  type: 'test'
+  ...
+# Subtest: inline fallback and Worker definition packets have the same lazy payload contract
+ok 26 - inline fallback and Worker definition packets have the same lazy payload contract
+  ---
+  duration_ms: 0.3627
+  type: 'test'
+  ...
+# Subtest: production worker posts both definition buffers as transfers and retains validated mention indexes
+ok 27 - production worker posts both definition buffers as transfers and retains validated mention indexes
+  ---
+  duration_ms: 57.2629
+  type: 'test'
+  ...
+# Subtest: compact catalog preserves optional generation-pinned item keys without changing item tuples
+ok 28 - compact catalog preserves optional generation-pinned item keys without changing item tuples
+  ---
+  duration_ms: 3.3594
+  type: 'test'
+  ...
+# Subtest: the recorded live HTTP bodies pass the zod boundary unchanged
+ok 29 - the recorded live HTTP bodies pass the zod boundary unchanged
+  ---
+  duration_ms: 5.5931
+  type: 'test'
+  ...
+# Subtest: the detail boundary reuses the page summary fields instead of a second copy
+ok 30 - the detail boundary reuses the page summary fields instead of a second copy
+  ---
+  duration_ms: 0.2552
+  type: 'test'
+  ...
+# Subtest: zod keeps the server budgets and rejects impossible numbers
+ok 31 - zod keeps the server budgets and rejects impossible numbers
+  ---
+  duration_ms: 2.0494
+  type: 'test'
+  ...
+# Subtest: detail and name calls hit the registered routes once with the pinned version
+ok 32 - detail and name calls hit the registered routes once with the pinned version
+  ---
+  duration_ms: 17.6912
+  type: 'test'
+  ...
+# Subtest: a version conflict or a pinned-generation miss is one error, never a fallback read
+ok 33 - a version conflict or a pinned-generation miss is one error, never a fallback read
+  ---
+  duration_ms: 4.2372
+  type: 'test'
+  ...
+# Subtest: a late detail or name response is cancelled when the scope changes
+ok 34 - a late detail or name response is cancelled when the scope changes
+  ---
+  duration_ms: 0.7033
+  type: 'test'
+  ...
+# Subtest: these reads never borrow the whole-catalog snapshot
+ok 35 - these reads never borrow the whole-catalog snapshot
+  ---
+  duration_ms: 3.3085
+  type: 'test'
+  ...
+# Subtest: backend filter oracle follows current production predicates, concept order and wire decoding
+ok 36 - backend filter oracle follows current production predicates, concept order and wire decoding
+  ---
+  duration_ms: 64.0766
+  type: 'test'
+  ...
+# Subtest: legacy icon URLs can pin the displayed catalog generation while old callers remain compatible
+ok 37 - legacy icon URLs can pin the displayed catalog generation while old callers remain compatible
+  ---
+  duration_ms: 0.6856
+  type: 'test'
+  ...
+# Subtest: the common window supports small recipe pages and pins first/end navigation to its opened generation
+ok 38 - the common window supports small recipe pages and pins first/end navigation to its opened generation
+  ---
+  duration_ms: 2.1118
+  type: 'test'
+  ...
+# Subtest: first load requests one finite page with complete query and whole-generation totals
+ok 39 - first load requests one finite page with complete query and whole-generation totals
+  ---
+  duration_ms: 1.003
+  type: 'test'
+  ...
+# Subtest: forward and backward traversal has no gaps or duplicates and drops distant pages
+ok 40 - forward and backward traversal has no gaps or duplicates and drops distant pages
+  ---
+  duration_ms: 6.292
+  type: 'test'
+  ...
+# Subtest: End seeks directly and Home seeks first without walking intermediate pages
+ok 41 - End seeks directly and Home seeks first without walking intermediate pages
+  ---
+  duration_ms: 0.4241
+  type: 'test'
+  ...
+# Subtest: keyboard destinations cross the loaded boundary instead of clamping to its last item
+ok 42 - keyboard destinations cross the loaded boundary instead of clamping to its last item
+  ---
+  duration_ms: 0.8232
+  type: 'test'
+  ...
+# Subtest: simultaneous next-page requests merge into one pending operation
+ok 43 - simultaneous next-page requests merge into one pending operation
+  ---
+  duration_ms: 0.4528
+  type: 'test'
+  ...
+# Subtest: reopening cancels old scope and late data cannot overwrite the new seek
+ok 44 - reopening cancels old scope and late data cannot overwrite the new seek
+  ---
+  duration_ms: 3.4246
+  type: 'test'
+  ...
+# Subtest: edge failure preserves displayed data; retry repeats the same cursor
+ok 45 - edge failure preserves displayed data; retry repeats the same cursor
+  ---
+  duration_ms: 0.6062
+  type: 'test'
+  ...
+# Subtest: empty, unresolved and invalid pagination remain explicit
+ok 46 - empty, unresolved and invalid pagination remain explicit
+  ---
+  duration_ms: 0.5165
+  type: 'test'
+  ...
+# Subtest: workspace reads request the bounded translation projection and still validate the response
+ok 47 - workspace reads request the bounded translation projection and still validate the response
+  ---
+  duration_ms: 23.2023
+  type: 'test'
+  ...
+# Subtest: compact transport preserves names, tags, raw definitions and all reference roles and quantities
+ok 48 - compact transport preserves names, tags, raw definitions and all reference roles and quantities
+  ---
+  duration_ms: 3.7319
+  type: 'test'
+  ...
+# Subtest: only an unsupported view falls back during a frontend/backend update
+ok 49 - only an unsupported view falls back during a frontend/backend update
+  ---
+  duration_ms: 2.2491
+  type: 'test'
+  ...
+# Subtest: switching catalog scope aborts an in-flight read, including an already aborted scope
+ok 50 - switching catalog scope aborts an in-flight read, including an already aborted scope
+  ---
+  duration_ms: 0.6905
+  type: 'test'
+  ...
+# Subtest: a read deadline is distinct from scope cancellation and never falls back or rebuilds
+ok 51 - a read deadline is distinct from scope cancellation and never falls back or rebuilds
+  ---
+  duration_ms: 0.8586
+  type: 'test'
+  ...
+# Subtest: generated metadata oracle still equals the current production client functions
+ok 52 - generated metadata oracle still equals the current production client functions
+  ---
+  duration_ms: 21.2072
+  type: 'test'
+  ...
+# Subtest: shared helpers keep their old empty and bounded behaviour
+ok 53 - shared helpers keep their old empty and bounded behaviour
+  ---
+  duration_ms: 0.196
+  type: 'test'
+  ...
+# Subtest: the recorded live HTTP bodies pass the zod boundary unchanged
+ok 54 - the recorded live HTTP bodies pass the zod boundary unchanged
+  ---
+  duration_ms: 5.9867
+  type: 'test'
+  ...
+# Subtest: zod keeps the server budgets and rejects impossible numbers
+ok 55 - zod keeps the server budgets and rejects impossible numbers
+  ---
+  duration_ms: 1.2749
+  type: 'test'
+  ...
+# Subtest: helper calls hit the registered routes once and drop empty parameters
+ok 56 - helper calls hit the registered routes once and drop empty parameters
+  ---
+  duration_ms: 18.2724
+  type: 'test'
+  ...
+# Subtest: an unbuilt or conflicting generation is one error, never a whole-catalog fallback
+ok 57 - an unbuilt or conflicting generation is one error, never a whole-catalog fallback
+  ---
+  duration_ms: 3.9561
+  type: 'test'
+  ...
+# Subtest: a late helper response is cancelled when the scope changes
+ok 58 - a late helper response is cancelled when the scope changes
+  ---
+  duration_ms: 0.4298
+  type: 'test'
+  ...
+# Subtest: the workbench reads these numbers from the shared helpers, not a second copy
+ok 59 - the workbench reads these numbers from the shared helpers, not a second copy
+  ---
+  duration_ms: 8.1512
+  type: 'test'
+  ...
+# Subtest: 38,235 items mount only visible rows and a small overscan buffer
+ok 60 - 38,235 items mount only visible rows and a small overscan buffer
+  ---
+  duration_ms: 0.5922
+  type: 'test'
+  ...
+# Subtest: the last partial row is reachable, resizing changes columns, and empty lists have zero height
+ok 61 - the last partial row is reachable, resizing changes columns, and empty lists have zero height
+  ---
+  duration_ms: 0.6338
+  type: 'test'
+  ...
+# Subtest: backend phonetic oracle stays bound to the actual frontend converter and predicates
+ok 62 - backend phonetic oracle stays bound to the actual frontend converter and predicates
+  ---
+  duration_ms: 59.0601
+  type: 'test'
+  ...
+# Subtest: real HTTP fixtures separate one-page summaries from original definition text
+ok 63 - real HTTP fixtures separate one-page summaries from original definition text
+  ---
+  duration_ms: 8.5
+  type: 'test'
+  ...
+# Subtest: reads exactly one page, encodes scope and filters, and keeps the supplied generation
+ok 64 - reads exactly one page, encodes scope and filters, and keeps the supplied generation
+  ---
+  duration_ms: 19.2379
+  type: 'test'
+  ...
+# Subtest: body reads require an explicit generation/key and retain malformed or custom source text
+ok 65 - body reads require an explicit generation/key and retain malformed or custom source text
+  ---
+  duration_ms: 0.5162
+  type: 'test'
+  ...
+# Subtest: cursor/unready errors cause no whole-catalog retry or hidden fallback
+ok 66 - cursor/unready errors cause no whole-catalog retry or hidden fallback
+  ---
+  duration_ms: 1.742
+  type: 'test'
+  ...
+# Subtest: switching scope cancels the in-flight page request and does not fetch the next page
+ok 67 - switching scope cancels the in-flight page request and does not fetch the next page
+  ---
+  duration_ms: 0.5298
+  type: 'test'
+  ...
+# Subtest: only the selected complete native body is editable; display summaries never replace custom fields
+ok 68 - only the selected complete native body is editable; display summaries never replace custom fields
+  ---
+  duration_ms: 26.2094
+  type: 'test'
+  ...
+# Subtest: a mismatched body cancels a held sibling immediately instead of waiting for read timeout
+ok 69 - a mismatched body cancels a held sibling immediately instead of waiting for read timeout
+  ---
+  duration_ms: 2.9908
+  type: 'test'
+  ...
+# Subtest: cancelled definition loading cannot replace the next selected edit
+ok 70 - cancelled definition loading cannot replace the next selected edit
+  ---
+  duration_ms: 1.9846
+  type: 'test'
+  ...
+# Subtest: R/U reads one pinned page with full count; never drains 50000 recipes
+ok 71 - R/U reads one pinned page with full count; never drains 50000 recipes
+  ---
+  duration_ms: 34.6393
+  type: 'test'
+  ...
+# Subtest: card reads keep published shape/status and only the first tag page; mentions never become slots
+ok 72 - card reads keep published shape/status and only the first tag page; mentions never become slots
+  ---
+  duration_ms: 12.5413
+  type: 'test'
+  ...
+# Subtest: historical missing display and wrong generation fail visibly without mutable fallback
+ok 73 - historical missing display and wrong generation fail visibly without mutable fallback
+  ---
+  duration_ms: 1.984
+  type: 'test'
+  ...
+# Subtest: detail fanout is four and cancellation prevents further cards or names
+ok 74 - detail fanout is four and cancellation prevents further cards or names
+  ---
+  duration_ms: 4.8645
+  type: 'test'
+  ...
+# Subtest: failed card cancels sibling reads and never returns an incomplete ready page
+ok 75 - failed card cancels sibling reads and never returns an incomplete ready page
+  ---
+  duration_ms: 3.2585
+  type: 'test'
+  ...
+# Subtest: backend regex oracle uses production text/filter predicates and JavaScript RegExp semantics
+not ok 76 - backend regex oracle uses production text/filter predicates and JavaScript RegExp semantics
+  ---
+  duration_ms: 8.338
+  type: 'test'
+  location: 'D:\\workIn\\mPackStation\\apps\\web3\\tests\\catalog-regex-parity.test.mjs:10:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    (?<a>a)|(?<a>b)
+    + actual - expected
+    ... Skipped lines
+    
+      [
+    -   true,
+        false,
+        false,
+    -   true,
+        false,
+        false,
+    -   true,
+    -   true,
+    -   true,
+    -   true,
+    -   true,
+        false,
+        false,
+        false,
+        false,
+        false,
+    ...
+        false,
+    -   true,
+        false,
+        false,
+        false,
+        false,
+        false,
+    ...
+        false,
+    -   true,
+        false,
+        false,
+        false,
+        false,
+        false,
+    ...
+        false,
+    -   true,
+        false,
+        false,
+        false,
+        false,
+        false,
+    ...
+        false,
+    -   true,
+        false,
+        false,
+        false,
+        false,
+        false,
+    ...
+        false,
+    -   true,
+        false,
+        false,
+        false,
+        false,
+        false,
+    ...
+        false,
+    -   true,
+    -   true,
+    -   true,
+    -   true,
+    -   true,
+        false,
+    -   true,
+    -   true,
+    -   true,
+    -   true,
+    -   true,
+    -   true,
+    -   true,
+    -   true,
+    -   true,
+        false,
+    -   true,
+    -   true,
+    -   true,
+    -   true,
+    -   true,
+    -   true,
+    -   true,
+    -   true,
+    -   true,
+        false,
+    -   true,
+    -   true,
+    -   true,
+    -   true,
+    -   true,
+    -   true,
+    -   true,
+    -   true,
+    -   true,
+        false,
+        false,
+        false,
+        false,
+        false,
+    -   true,
+        false,
+        false,
+        false,
+        false,
+        false,
+    ...
+        false,
+    -   true,
+        false,
+        false,
+        false,
+        false,
+        false,
+    ...
+        false,
+    -   true,
+        false,
+        false,
+        false,
+        false,
+        false,
+    ...
+        false,
+    -   true,
+        false,
+        false,
+        false,
+        false,
+        false,
+    ...
+        false,
+    -   true,
+        false,
+        false,
+        false,
+        false,
+        false,
+    ...
+        false,
+    -   true,
+        false,
+        false,
+        false,
+        false,
+        false,
+    ...
+        false,
+    -   true,
+        false,
+        false,
+        false,
+        false,
+        false,
+    ...
+        false,
+    -   true,
+        false,
+        false,
+        false,
+        false,
+        false,
+    ...
+        false,
+    -   true,
+        false,
+        false,
+        false,
+        false,
+        false,
+    ...
+        false,
+    -   true,
+        false,
+        false,
+        false,
+        false,
+        false,
+    ...
+        false,
+    -   true,
+        false,
+        false,
+        false,
+        false,
+        false,
+    ...
+        false,
+    -   true,
+    -   true,
+    -   true,
+    -   true,
+    -   true,
+        false,
+        false,
+        false,
+        false,
+        false,
+    -   true,
+    -   true,
+    -   true,
+    -   true,
+    -   true,
+        false,
+        false,
+        false,
+        false,
+        false,
+    -   true,
+        false,
+        false,
+        false,
+        false,
+        false,
+    ...
+        false,
+    +   false,
+    +   false,
+    +   false,
+    +   false,
+    +   false,
+    +   false,
+    +   false,
+    +   false,
+    +   false,
+    +   false,
+    +   false,
+    +   false,
+    +   false,
+    +   false,
+    +   false,
+    +   false,
+    +   false,
+    +   false,
+    +   false,
+    +   false,
+    +   false,
+    +   false,
+    +   false,
+    +   false,
+    +   false,
+    +   false,
+    +   false,
+    +   false,
+    +   false,
+    +   false,
+    +   false,
+    +   false,
+    +   false,
+    +   false,
+    +   false,
+    +   false,
+    +   false,
+    +   false,
+    +   false,
+    +   false,
+    +   false,
+    +   false,
+    +   false,
+    +   false,
+    +   false,
+    +   false,
+    +   false,
+    +   false,
+    +   false,
+    +   false,
+    +   false,
+    +   false,
+    +   false,
+    +   false,
+    +   false,
+    +   false,
+    +   false,
+    +   false,
+    +   false,
+    +   false,
+    +   false,
+    +   false,
+    +   false,
+    +   false,
+    +   false,
+    +   false
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: true
+    1: false
+    2: false
+    3: true
+    4: false
+    5: false
+    6: true
+    7: true
+    8: true
+    9: true
+    10: true
+    11: false
+    12: false
+    13: false
+    14: false
+    15: false
+    16: false
+    17: false
+    18: false
+    19: false
+    20: true
+    21: false
+    22: false
+    23: false
+    24: false
+    25: false
+    26: false
+    27: false
+    28: false
+    29: false
+    30: true
+    31: false
+    32: false
+    33: false
+    34: false
+    35: false
+    36: false
+    37: false
+    38: false
+    39: false
+    40: true
+    41: false
+    42: false
+    43: false
+    44: false
+    45: false
+    46: false
+    47: false
+    48: false
+    49: false
+    50: true
+    51: false
+    52: false
+    53: false
+    54: false
+    55: false
+    56: false
+    57: false
+    58: false
+    59: false
+    60: true
+    61: false
+    62: false
+    63: false
+    64: false
+    65: false
+    66: false
+    67: false
+    68: false
+    69: false
+    70: true
+    71: true
+    72: true
+    73: true
+    74: true
+    75: false
+    76: true
+    77: true
+    78: true
+    79: true
+    80: true
+    81: true
+    82: true
+    83: true
+    84: true
+    85: false
+    86: true
+    87: true
+    88: true
+    89: true
+    90: true
+    91: true
+    92: true
+    93: true
+    94: true
+    95: false
+    96: true
+    97: true
+    98: true
+    99: true
+    100: true
+    101: true
+    102: true
+    103: true
+    104: true
+    105: false
+    106: false
+    107: false
+    108: false
+    109: false
+    110: true
+    111: false
+    112: false
+    113: false
+    114: false
+    115: false
+    116: false
+    117: false
+    118: false
+    119: false
+    120: true
+    121: false
+    122: false
+    123: false
+    124: false
+    125: false
+    126: false
+    127: false
+    128: false
+    129: false
+    130: true
+    131: false
+    132: false
+    133: false
+    134: false
+    135: false
+    136: false
+    137: false
+    138: false
+    139: false
+    140: true
+    141: false
+    142: false
+    143: false
+    144: false
+    145: false
+    146: false
+    147: false
+    148: false
+    149: false
+    150: true
+    151: false
+    152: false
+    153: false
+    154: false
+    155: false
+    156: false
+    157: false
+    158: false
+    159: false
+    160: true
+    161: false
+    162: false
+    163: false
+    164: false
+    165: false
+    166: false
+    167: false
+    168: false
+    169: false
+    170: true
+    171: false
+    172: false
+    173: false
+    174: false
+    175: false
+    176: false
+    177: false
+    178: false
+    179: false
+    180: true
+    181: false
+    182: false
+    183: false
+    184: false
+    185: false
+    186: false
+    187: false
+    188: false
+    189: false
+    190: true
+    191: false
+    192: false
+    193: false
+    194: false
+    195: false
+    196: false
+    197: false
+    198: false
+    199: false
+    200: true
+    201: false
+    202: false
+    203: false
+    204: false
+    205: false
+    206: false
+    207: false
+    208: false
+    209: false
+    210: true
+    211: false
+    212: false
+    213: false
+    214: false
+    215: false
+    216: false
+    217: false
+    218: false
+    219: false
+    220: true
+    221: true
+    222: true
+    223: true
+    224: true
+    225: false
+    226: false
+    227: false
+    228: false
+    229: false
+    230: true
+    231: true
+    232: true
+    233: true
+    234: true
+    235: false
+    236: false
+    237: false
+    238: false
+    239: false
+    240: true
+    241: false
+    242: false
+    243: false
+    244: false
+    245: false
+    246: false
+    247: false
+    248: false
+    249: false
+  actual:
+    0: false
+    1: false
+    2: false
+    3: false
+    4: false
+    5: false
+    6: false
+    7: false
+    8: false
+    9: false
+    10: false
+    11: false
+    12: false
+    13: false
+    14: false
+    15: false
+    16: false
+    17: false
+    18: false
+    19: false
+    20: false
+    21: false
+    22: false
+    23: false
+    24: false
+    25: false
+    26: false
+    27: false
+    28: false
+    29: false
+    30: false
+    31: false
+    32: false
+    33: false
+    34: false
+    35: false
+    36: false
+    37: false
+    38: false
+    39: false
+    40: false
+    41: false
+    42: false
+    43: false
+    44: false
+    45: false
+    46: false
+    47: false
+    48: false
+    49: false
+    50: false
+    51: false
+    52: false
+    53: false
+    54: false
+    55: false
+    56: false
+    57: false
+    58: false
+    59: false
+    60: false
+    61: false
+    62: false
+    63: false
+    64: false
+    65: false
+    66: false
+    67: false
+    68: false
+    69: false
+    70: false
+    71: false
+    72: false
+    73: false
+    74: false
+    75: false
+    76: false
+    77: false
+    78: false
+    79: false
+    80: false
+    81: false
+    82: false
+    83: false
+    84: false
+    85: false
+    86: false
+    87: false
+    88: false
+    89: false
+    90: false
+    91: false
+    92: false
+    93: false
+    94: false
+    95: false
+    96: false
+    97: false
+    98: false
+    99: false
+    100: false
+    101: false
+    102: false
+    103: false
+    104: false
+    105: false
+    106: false
+    107: false
+    108: false
+    109: false
+    110: false
+    111: false
+    112: false
+    113: false
+    114: false
+    115: false
+    116: false
+    117: false
+    118: false
+    119: false
+    120: false
+    121: false
+    122: false
+    123: false
+    124: false
+    125: false
+    126: false
+    127: false
+    128: false
+    129: false
+    130: false
+    131: false
+    132: false
+    133: false
+    134: false
+    135: false
+    136: false
+    137: false
+    138: false
+    139: false
+    140: false
+    141: false
+    142: false
+    143: false
+    144: false
+    145: false
+    146: false
+    147: false
+    148: false
+    149: false
+    150: false
+    151: false
+    152: false
+    153: false
+    154: false
+    155: false
+    156: false
+    157: false
+    158: false
+    159: false
+    160: false
+    161: false
+    162: false
+    163: false
+    164: false
+    165: false
+    166: false
+    167: false
+    168: false
+    169: false
+    170: false
+    171: false
+    172: false
+    173: false
+    174: false
+    175: false
+    176: false
+    177: false
+    178: false
+    179: false
+    180: false
+    181: false
+    182: false
+    183: false
+    184: false
+    185: false
+    186: false
+    187: false
+    188: false
+    189: false
+    190: false
+    191: false
+    192: false
+    193: false
+    194: false
+    195: false
+    196: false
+    197: false
+    198: false
+    199: false
+    200: false
+    201: false
+    202: false
+    203: false
+    204: false
+    205: false
+    206: false
+    207: false
+    208: false
+    209: false
+    210: false
+    211: false
+    212: false
+    213: false
+    214: false
+    215: false
+    216: false
+    217: false
+    218: false
+    219: false
+    220: false
+    221: false
+    222: false
+    223: false
+    224: false
+    225: false
+    226: false
+    227: false
+    228: false
+    229: false
+    230: false
+    231: false
+    232: false
+    233: false
+    234: false
+    235: false
+    236: false
+    237: false
+    238: false
+    239: false
+    240: false
+    241: false
+    242: false
+    243: false
+    244: false
+    245: false
+    246: false
+    247: false
+    248: false
+    249: false
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/workIn/mPackStation/apps/web3/tests/catalog-regex-parity.test.mjs:14:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: default budget counts UTF-8 payload bytes for strings and JSON objects
+ok 77 - default budget counts UTF-8 payload bytes for strings and JSON objects
+  ---
+  duration_ms: 1.3318
+  type: 'test'
+  ...
+# Subtest: activity prunes all expired entries, including keys nobody reads again
+ok 78 - activity prunes all expired entries, including keys nobody reads again
+  ---
+  duration_ms: 0.4439
+  type: 'test'
+  ...
+# Subtest: a cache key separates every part the server answers differently
+ok 79 - a cache key separates every part the server answers differently
+  ---
+  duration_ms: 0.2643
+  type: 'test'
+  ...
+# Subtest: concurrent reads of one key merge and a settled key is served from cache
+ok 80 - concurrent reads of one key merge and a settled key is served from cache
+  ---
+  duration_ms: 0.3368
+  type: 'test'
+  ...
+# Subtest: one caller cancelling does not take the answer away from the others
+ok 81 - one caller cancelling does not take the answer away from the others
+  ---
+  duration_ms: 0.6002
+  type: 'test'
+  ...
+# Subtest: the last waiter leaving cancels the request and frees the in-flight slot
+ok 82 - the last waiter leaving cancels the request and frees the in-flight slot
+  ---
+  duration_ms: 3.3914
+  type: 'test'
+  ...
+# Subtest: a failed load is not cached and frees its slot
+ok 83 - a failed load is not cached and frees its slot
+  ---
+  duration_ms: 0.3885
+  type: 'test'
+  ...
+# Subtest: a superseded scope refuses its late answer while other readers keep theirs
+ok 84 - a superseded scope refuses its late answer while other readers keep theirs
+  ---
+  duration_ms: 0.2282
+  type: 'test'
+  ...
+# Subtest: an entry over the entry budget evicts the least recently used answer
+ok 85 - an entry over the entry budget evicts the least recently used answer
+  ---
+  duration_ms: 0.3435
+  type: 'test'
+  ...
+# Subtest: the byte budget binds before the entry budget and an oversized answer is only returned
+ok 86 - the byte budget binds before the entry budget and an oversized answer is only returned
+  ---
+  duration_ms: 0.5536
+  type: 'test'
+  ...
+# Subtest: age expires an answer even when the entry count never moved
+ok 87 - age expires an answer even when the entry count never moved
+  ---
+  duration_ms: 0.2248
+  type: 'test'
+  ...
+# Subtest: evict drops cached answers by scope prefix and leaves running requests alone
+ok 88 - evict drops cached answers by scope prefix and leaves running requests alone
+  ---
+  duration_ms: 0.2197
+  type: 'test'
+  ...
+# Subtest: observe keeps pending apart from an empty result
+ok 89 - observe keeps pending apart from an empty result
+  ---
+  duration_ms: 3.0301
+  type: 'test'
+  ...
+# Subtest: observe delivers errors and releases its slot on unsubscribe
+ok 90 - observe delivers errors and releases its slot on unsubscribe
+  ---
+  duration_ms: 0.6092
+  type: 'test'
+  ...
+# Subtest: a group that observed two generations is re-read pinned to one and never spliced
+ok 91 - a group that observed two generations is re-read pinned to one and never spliced
+  ---
+  duration_ms: 0.3135
+  type: 'test'
+  ...
+# Subtest: a group that agrees on one generation is read exactly once per key
+ok 92 - a group that agrees on one generation is read exactly once per key
+  ---
+  duration_ms: 0.1376
+  type: 'test'
+  ...
+# Subtest: a group that stays inconsistent reports a conflict instead of mixing versions
+ok 93 - a group that stays inconsistent reports a conflict instead of mixing versions
+  ---
+  duration_ms: 0.2595
+  type: 'test'
+  ...
+# Subtest: the shipped budget is the documented one and nonsense is refused
+ok 94 - the shipped budget is the documented one and nonsense is refused
+  ---
+  duration_ms: 0.2595
+  type: 'test'
+  ...
+# Subtest: search uses one bounded ranked page and names pinned to the same generation
+ok 95 - search uses one bounded ranked page and names pinned to the same generation
+  ---
+  duration_ms: 35.3658
+  type: 'test'
+  ...
+# Subtest: recipe statistics and parse-state query stay pinned without a whole-catalog fallback
+ok 96 - recipe statistics and parse-state query stay pinned without a whole-catalog fallback
+  ---
+  duration_ms: 2.0887
+  type: 'test'
+  ...
+# Subtest: recipe output-name search is forwarded to the complete published query, never filtered locally
+ok 97 - recipe output-name search is forwarded to the complete published query, never filtered locally
+  ---
+  duration_ms: 0.561
+  type: 'test'
+  ...
+# Subtest: explicitly pinned reads never turn an empty version into a latest-version fallback
+ok 98 - explicitly pinned reads never turn an empty version into a latest-version fallback
+  ---
+  duration_ms: 0.7447
+  type: 'test'
+  ...
+# Subtest: identical live consumers merge; cancelling one preserves the remaining search
+ok 99 - identical live consumers merge; cancelling one preserves the remaining search
+  ---
+  duration_ms: 2.0149
+  type: 'test'
+  ...
+# Subtest: reload cancels old reads, notifies callers and never reuses their latest-generation cache
+ok 100 - reload cancels old reads, notifies callers and never reuses their latest-generation cache
+  ---
+  duration_ms: 5.8073
+  type: 'test'
+  ...
+# Subtest: mismatched pinned responses fail without snapshot fallback or follow-up pages
+ok 101 - mismatched pinned responses fail without snapshot fallback or follow-up pages
+  ---
+  duration_ms: 1.4599
+  type: 'test'
+  ...
+# Subtest: empty, failed and cancelled reads keep distinct meanings
+ok 102 - empty, failed and cancelled reads keep distinct meanings
+  ---
+  duration_ms: 1.9704
+  type: 'test'
+  ...
+# Subtest: icon addresses carry generation and safely escape pack/key identifiers
+ok 103 - icon addresses carry generation and safely escape pack/key identifiers
+  ---
+  duration_ms: 0.1897
+  type: 'test'
+  ...
+# Subtest: item list forwards cursor, seek, filters and ordering without client sorting or body reads
+ok 104 - item list forwards cursor, seek, filters and ordering without client sorting or body reads
+  ---
+  duration_ms: 1.0782
+  type: 'test'
+  ...
+# Subtest: production search requests match the fixture replayed through real backend routes
+ok 105 - production search requests match the fixture replayed through real backend routes
+  ---
+  duration_ms: 4.6705
+  type: 'test'
+  ...
+# Subtest: metadata helpers share a pinned generation and match the real-route request fixture
+ok 106 - metadata helpers share a pinned generation and match the real-route request fixture
+  ---
+  duration_ms: 5.1682
+  type: 'test'
+  ...
+# Subtest: prefix hints query remote tags/namespaces and search preview keeps full matching total
+ok 107 - prefix hints query remote tags/namespaces and search preview keeps full matching total
+  ---
+  duration_ms: 1.4341
+  type: 'test'
+  ...
+# Subtest: warm pinyin searches retain full, initial and mixed syllable matching
+ok 108 - warm pinyin searches retain full, initial and mixed syllable matching
+  ---
+  duration_ms: 15.8293
+  type: 'test'
+  ...
+# Subtest: renames and translation edits invalidate a warmed item search
+ok 109 - renames and translation edits invalidate a warmed item search
+  ---
+  duration_ms: 0.7238
+  type: 'test'
+  ...
+# Subtest: the same item ID in a new project uses that project’s actual names
+ok 110 - the same item ID in a new project uses that project’s actual names
+  ---
+  duration_ms: 0.2361
+  type: 'test'
+  ...
+# Subtest: concept searches stay correct after many unrelated query terms
+ok 111 - concept searches stay correct after many unrelated query terms
+  ---
+  duration_ms: 5.877
+  type: 'test'
+  ...
+# Subtest: a broad tag search reports 38,235 matches from a page of only 30 rows
+ok 112 - a broad tag search reports 38,235 matches from a page of only 30 rows
+  ---
+  duration_ms: 13.3431
+  type: 'test'
+  ...
+# Subtest: ordinary search reports its full count and offers the same complete-result route
+ok 113 - ordinary search reports its full count and offers the same complete-result route
+  ---
+  duration_ms: 4.4336
+  type: 'test'
+  ...
+# Subtest: small results stay complete and empty searches do not offer a misleading view-all action
+ok 114 - small results stay complete and empty searches do not offer a misleading view-all action
+  ---
+  duration_ms: 3.9478
+  type: 'test'
+  ...
+# Subtest: production sorts still match the shared SQL ordering oracle without changing source items
+ok 115 - production sorts still match the shared SQL ordering oracle without changing source items
+  ---
+  duration_ms: 9.2342
+  type: 'test'
+  ...
+# Subtest: production bootstrap/reload loads only statistics and status, with no full catalog or worker
+ok 116 - production bootstrap/reload loads only statistics and status, with no full catalog or worker
+  ---
+  duration_ms: 27.5653
+  type: 'test'
+  ...
+# Subtest: failed metadata preserves independent status and never starts a rebuild or compatibility fallback
+ok 117 - failed metadata preserves independent status and never starts a rebuild or compatibility fallback
+  ---
+  duration_ms: 1.4989
+  type: 'test'
+  ...
+# Subtest: the recorded live HTTP bodies pass the zod boundary unchanged
+ok 118 - the recorded live HTTP bodies pass the zod boundary unchanged
+  ---
+  duration_ms: 6.2714
+  type: 'test'
+  ...
+# Subtest: a member row reuses the page summary fields and drops only relations
+ok 119 - a member row reuses the page summary fields and drops only relations
+  ---
+  duration_ms: 0.3932
+  type: 'test'
+  ...
+# Subtest: zod keeps the member, evidence and page budgets and fails closed
+ok 120 - zod keeps the member, evidence and page budgets and fails closed
+  ---
+  duration_ms: 6.4943
+  type: 'test'
+  ...
+# Subtest: the member page hits the registered route once with the pinned version
+ok 121 - the member page hits the registered route once with the pinned version
+  ---
+  duration_ms: 19.6147
+  type: 'test'
+  ...
+# Subtest: a conflict, an absent tag or an oversized page is one error, never a fallback read
+ok 122 - a conflict, an absent tag or an oversized page is one error, never a fallback read
+  ---
+  duration_ms: 3.4082
+  type: 'test'
+  ...
+# Subtest: a late member page is cancelled when the scope changes
+ok 123 - a late member page is cancelled when the scope changes
+  ---
+  duration_ms: 0.794
+  type: 'test'
+  ...
+# Subtest: this read never borrows the whole-catalog snapshot
+ok 124 - this read never borrows the whole-catalog snapshot
+  ---
+  duration_ms: 6.7283
+  type: 'test'
+  ...
+# Subtest: historical completions establish a baseline without triggering refresh
+ok 125 - historical completions establish a baseline without triggering refresh
+  ---
+  duration_ms: 0.9034
+  type: 'test'
+  ...
+# Subtest: success, failed batches and cancellations refresh their durable partial results once
+ok 126 - success, failed batches and cancellations refresh their durable partial results once
+  ---
+  duration_ms: 0.2205
+  type: 'test'
+  ...
+# Subtest: fast tasks completed entirely between polls still refresh
+ok 127 - fast tasks completed entirely between polls still refresh
+  ---
+  duration_ms: 0.1901
+  type: 'test'
+  ...
+# Subtest: another pack, unrelated tasks and nonterminal progress do not refresh content
+ok 128 - another pack, unrelated tasks and nonterminal progress do not refresh content
+  ---
+  duration_ms: 0.1455
+  type: 'test'
+  ...
+# Subtest: a catalog completion is observed even when a parse finished in the same poll
+ok 129 - a catalog completion is observed even when a parse finished in the same poll
+  ---
+  duration_ms: 0.1947
+  type: 'test'
+  ...
+# Subtest: trace survives a document restart, bounds count and includes actual signal details
+ok 130 - trace survives a document restart, bounds count and includes actual signal details
+  ---
+  duration_ms: 4.78
+  type: 'test'
+  ...
+# Subtest: oversized payloads, corrupt storage and quota errors cannot disrupt the app
+ok 131 - oversized payloads, corrupt storage and quota errors cannot disrupt the app
+  ---
+  duration_ms: 16.3996
+  type: 'test'
+  ...
+# Subtest: development signals are distinguished and every listener is removed on dispose
+ok 132 - development signals are distinguished and every listener is removed on dispose
+  ---
+  duration_ms: 0.8652
+  type: 'test'
+  ...
+# Subtest: folder contract preserves stable identity, parent and mod membership keys
+ok 133 - folder contract preserves stable identity, parent and mod membership keys
+  ---
+  duration_ms: 3.8771
+  type: 'test'
+  ...
+# Subtest: folder API scopes and encodes each mutation, and keeps empty list responses
+ok 134 - folder API scopes and encodes each mutation, and keeps empty list responses
+  ---
+  duration_ms: 19.8036
+  type: 'test'
+  ...
+# Subtest: Home and End use the current expanded or narrowed list
+ok 135 - Home and End use the current expanded or narrowed list
+  ---
+  duration_ms: 0.892
+  type: 'test'
+  ...
+# Subtest: a burst carries its selection through each direction and opens the final item
+ok 136 - a burst carries its selection through each direction and opens the final item
+  ---
+  duration_ms: 0.1608
+  type: 'test'
+  ...
+# Subtest: boundary moves clamp to the first and last item including a partial row
+ok 137 - boundary moves clamp to the first and last item including a partial row
+  ---
+  duration_ms: 0.1367
+  type: 'test'
+  ...
+# Subtest: an empty list and an invalid Enter selection never open an old item
+ok 138 - an empty list and an invalid Enter selection never open an old item
+  ---
+  duration_ms: 0.1466
+  type: 'test'
+  ...
+# Subtest: unknown keys do not move selection and commands after opening are not replayed
+ok 139 - unknown keys do not move selection and commands after opening are not replayed
+  ---
+  duration_ms: 0.1383
+  type: 'test'
+  ...
+# Subtest: requested output count drives quantities instead of the largest coproduct
+ok 140 - requested output count drives quantities instead of the largest coproduct
+  ---
+  duration_ms: 1.0442
+  type: 'test'
+  ...
+# Subtest: candidate preference uses target yield, then parsed evidence and deterministic identity
+ok 141 - candidate preference uses target yield, then parsed evidence and deterministic identity
+  ---
+  duration_ms: 8.5594
+  type: 'test'
+  ...
+# Subtest: path cycles, unresolved tag membership and node budget remain explicit without reading descendants
+ok 142 - path cycles, unresolved tag membership and node budget remain explicit without reading descendants
+  ---
+  duration_ms: 0.3946
+  type: 'test'
+  ...
+# Subtest: cancellation stops expansion and cannot publish a partly completed chain
+ok 143 - cancellation stops expansion and cannot publish a partly completed chain
+  ---
+  duration_ms: 0.4955
+  type: 'test'
+  ...
+# Subtest: indexed lookup checks every matching page before choosing; no whole catalog or payload collection remains
+ok 144 - indexed lookup checks every matching page before choosing; no whole catalog or payload collection remains
+  ---
+  duration_ms: 3.1605
+  type: 'test'
+  ...
+# Subtest: candidate budget fails explicitly instead of selecting the best from a truncated first page
+ok 145 - candidate budget fails explicitly instead of selecting the best from a truncated first page
+  ---
+  duration_ms: 0.1666
+  type: 'test'
+  ...
+# Subtest: item editing collects direct, tag, bidirectional and unresolved relations once without dropping evidence
+ok 146 - item editing collects direct, tag, bidirectional and unresolved relations once without dropping evidence
+  ---
+  duration_ms: 1.0925
+  type: 'test'
+  ...
+# Subtest: related selection never reads lazy definitions for the entire collection
+ok 147 - related selection never reads lazy definitions for the entire collection
+  ---
+  duration_ms: 2.2464
+  type: 'test'
+  ...
+# Subtest: replacement draft retains the native pattern, alternatives, components and custom fields without changing the source
+ok 148 - replacement draft retains the native pattern, alternatives, components and custom fields without changing the source
+  ---
+  duration_ms: 0.3177
+  type: 'test'
+  ...
+# Subtest: new item draft keeps its explicit output and stable target; invalid JSON is never saved as a recipe
+ok 149 - new item draft keeps its explicit output and stable target; invalid JSON is never saved as a recipe
+  ---
+  duration_ms: 0.3635
+  type: 'test'
+  ...
+# Subtest: first item save writes once with encoded pack scope and reads the actual saved revision
+ok 150 - first item save writes once with encoded pack scope and reads the actual saved revision
+  ---
+  duration_ms: 20.685
+  type: 'test'
+  ...
+# Subtest: retry after a lost create response reuses the same slug and cannot create a second document
+ok 151 - retry after a lost create response reuses the same slug and cannot create a second document
+  ---
+  duration_ms: 5.2041
+  type: 'test'
+  ...
+# Subtest: saved draft edits use If-Match and reject a changed revision without overwriting it
+ok 152 - saved draft edits use If-Match and reject a changed revision without overwriting it
+  ---
+  duration_ms: 2.6391
+  type: 'test'
+  ...
+# Subtest: description accepts a declared summary or explicit absence and rejects an unknown source
+ok 153 - description accepts a declared summary or explicit absence and rejects an unknown source
+  ---
+  duration_ms: 1.7264
+  type: 'test'
+  ...
+# Subtest: expanded member read is scoped and preserves unreadable-file errors
+ok 154 - expanded member read is scoped and preserves unreadable-file errors
+  ---
+  duration_ms: 23.5981
+  type: 'test'
+  ...
+# Subtest: asset schema accepts real file roles and rejects synthetic mods or malformed hashes
+ok 155 - asset schema accepts real file roles and rejects synthetic mods or malformed hashes
+  ---
+  duration_ms: 2.3976
+  type: 'test'
+  ...
+# Subtest: reclassification adapts the real response and refreshes only the affected pack
+ok 156 - reclassification adapts the real response and refreshes only the affected pack
+  ---
+  duration_ms: 19.7577
+  type: 'test'
+  ...
+# Subtest: asset listing uses the backend API path and validates its envelope
+ok 157 - asset listing uses the backend API path and validates its envelope
+  ---
+  duration_ms: 1.6267
+  type: 'test'
+  ...
+# Subtest: a saved classification still refreshes when queuing the catalog fails
+ok 158 - a saved classification still refreshes when queuing the catalog fails
+  ---
+  duration_ms: 1.4469
+  type: 'test'
+  ...
+# Subtest: selected unregistered entry is admitted once; known identity requires no new observation
+ok 159 - selected unregistered entry is admitted once; known identity requires no new observation
+  ---
+  duration_ms: 26.9548
+  type: 'test'
+  ...
+# Subtest: wrong-path receipt and cancelled scope cannot become a selected file
+ok 160 - wrong-path receipt and cancelled scope cannot become a selected file
+  ---
+  duration_ms: 2.5195
+  type: 'test'
+  ...
+# Subtest: tests\\project-file-editor.test.mjs
+ok 33 - tests\\project-file-editor.test.mjs
+  ---
+  duration_ms: 525.7438
+  type: 'test'
+  ...
+# Subtest: actual Go route responses preserve null unregistered identities and native file/directory shapes
+ok 162 - actual Go route responses preserve null unregistered identities and native file/directory shapes
+  ---
+  duration_ms: 7.6152
+  type: 'test'
+  ...
+# Subtest: directory reads stay one page, encode scope and forward cancellation without HTTP cache
+ok 163 - directory reads stay one page, encode scope and forward cancellation without HTTP cache
+  ---
+  duration_ms: 21.8103
+  type: 'test'
+  ...
+# Subtest: content remains binary and conditional 304 preserves the known version instead of an empty file
+ok 164 - content remains binary and conditional 304 preserves the known version instead of an empty file
+  ---
+  duration_ms: 1.7027
+  type: 'test'
+  ...
+# Subtest: body budgets cancel oversized streams even without Content-Length; cancelled reads return no partial bytes
+ok 165 - body budgets cancel oversized streams even without Content-Length; cancelled reads return no partial bytes
+  ---
+  duration_ms: 5.3331
+  type: 'test'
+  ...
+# Subtest: writes keep caller-owned operation keys, quoted versions, binary encoding, and 204 acknowledgements
+ok 166 - writes keep caller-owned operation keys, quoted versions, binary encoding, and 204 acknowledgements
+  ---
+  duration_ms: 3.9811
+  type: 'test'
+  ...
+# Subtest: real error envelopes preserve status/code; uncertain writes never auto-retry
+ok 167 - real error envelopes preserve status/code; uncertain writes never auto-retry
+  ---
+  duration_ms: 1.3647
+  type: 'test'
+  ...
+# Subtest: change cursors follow increasing durable sequence while total retains pending-count semantics
+ok 168 - change cursors follow increasing durable sequence while total retains pending-count semantics
+  ---
+  duration_ms: 2.2255
+  type: 'test'
+  ...
+# Subtest: an already cancelled mutation does not submit and deadline aborts the original request only
+ok 169 - an already cancelled mutation does not submit and deadline aborts the original request only
+  ---
+  duration_ms: 4.9101
+  type: 'test'
+  ...
+# Subtest: registration uses real backend observations, keeps stable identities and rejects hidden recursive batches
+ok 170 - registration uses real backend observations, keeps stable identities and rejects hidden recursive batches
+  ---
+  duration_ms: 1.8627
+  type: 'test'
+  ...
+# Subtest: browsing thousands of recipes releases old views while retaining recently used views
+ok 171 - browsing thousands of recipes releases old views while retaining recently used views
+  ---
+  duration_ms: 5.8909
+  type: 'test'
+  ...
+# Subtest: replay follows the explicit watermark even when the first page is short
+ok 172 - replay follows the explicit watermark even when the first page is short
+  ---
+  duration_ms: 1.415
+  type: 'test'
+  ...
+# Subtest: tail truncation is reported instead of being treated as complete history
+ok 173 - tail truncation is reported instead of being treated as complete history
+  ---
+  duration_ms: 0.1868
+  type: 'test'
+  ...
+# Subtest: legacy lines-only response remains readable but never proves history complete
+ok 174 - legacy lines-only response remains readable but never proves history complete
+  ---
+  duration_ms: 0.161
+  type: 'test'
+  ...
+# Subtest: live output received before history stays present and duplicates merge once
+ok 175 - live output received before history stays present and duplicates merge once
+  ---
+  duration_ms: 2.5769
+  type: 'test'
+  ...
+# Subtest: late response after switching sessions never publishes
+ok 176 - late response after switching sessions never publishes
+  ---
+  duration_ms: 0.32
+  type: 'test'
+  ...
+# Subtest: read errors and non-advancing watermarks are rejected without spinning
+ok 177 - read errors and non-advancing watermarks are rejected without spinning
+  ---
+  duration_ms: 0.6128
+  type: 'test'
+  ...
+# Subtest: all levels including unknown and RAW are on by default; search combines with exclusions
+ok 178 - all levels including unknown and RAW are on by default; search combines with exclusions
+  ---
+  duration_ms: 0.3006
+  type: 'test'
+  ...
+# Subtest: lost and truncated replay have explicit user-facing notices
+ok 179 - lost and truncated replay have explicit user-facing notices
+  ---
+  duration_ms: 0.1314
+  type: 'test'
+  ...
+# Subtest: run-session replay schema preserves metadata and accepts legacy lines-only responses
+ok 180 - run-session replay schema preserves metadata and accepts legacy lines-only responses
+  ---
+  duration_ms: 3.3585
+  type: 'test'
+  ...
+# Subtest: SSE subscription carries the cursor and ignores duplicate replay after reconnect
+ok 181 - SSE subscription carries the cursor and ignores duplicate replay after reconnect
+  ---
+  duration_ms: 1.0456
+  type: 'test'
+  ...
+# Subtest: task detail accepts the actual Windows local-offset completion response
+ok 182 - task detail accepts the actual Windows local-offset completion response
+  ---
+  duration_ms: 22.9352
+  type: 'test'
+  ...
+# Subtest: task times accept UTC, positive/negative offsets and null, but reject unzoned or malformed values
+ok 183 - task times accept UTC, positive/negative offsets and null, but reject unzoned or malformed values
+  ---
+  duration_ms: 0.5652
+  type: 'test'
+  ...
+# Subtest: clear search and select an item before a commit preserve both user actions and filters
+ok 184 - clear search and select an item before a commit preserve both user actions and filters
+  ---
+  duration_ms: 1.4276
+  type: 'test'
+  ...
+# Subtest: an intermediate navigation acknowledgment retains newer typing and dock selection
+ok 185 - an intermediate navigation acknowledgment retains newer typing and dock selection
+  ---
+  duration_ms: 0.3614
+  type: 'test'
+  ...
+# Subtest: latest acknowledgment and repeated identical targets retain subsequent edits
+ok 186 - latest acknowledgment and repeated identical targets retain subsequent edits
+  ---
+  duration_ms: 0.2822
+  type: 'test'
+  ...
+# Subtest: history POP takes precedence even when it matches a pending intermediate search
+ok 187 - history POP takes precedence even when it matches a pending intermediate search
+  ---
+  duration_ms: 0.1701
+  type: 'test'
+  ...
+# Subtest: external project/path/hash navigation discards pending work from the previous page
+ok 188 - external project/path/hash navigation discards pending work from the previous page
+  ---
+  duration_ms: 0.2768
+  type: 'test'
+  ...
+# Subtest: empty and null values remove keys; Unicode and punctuation survive navigation encoding
+ok 189 - empty and null values remove keys; Unicode and punctuation survive navigation encoding
+  ---
+  duration_ms: 0.1815
+  type: 'test'
+  ...
+# Subtest: two router instances cannot carry search or project changes into each other
+ok 190 - two router instances cannot carry search or project changes into each other
+  ---
+  duration_ms: 0.1713
+  type: 'test'
+  ...
+# Subtest: readiness waits for the newest patch and clears on history navigation
+ok 191 - readiness waits for the newest patch and clears on history navigation
+  ---
+  duration_ms: 0.1232
+  type: 'test'
+  ...
+1..191
+# tests 191
+# suites 0
+# pass 190
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 22435.9825

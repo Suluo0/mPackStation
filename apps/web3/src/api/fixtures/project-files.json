@@ -1,0 +1,339 @@
+[
+  {
+    "name": "unregistered-list",
+    "status": 200,
+    "headers": {
+      "Cache-Control": "private, no-store",
+      "Content-Type": "application/json; charset=utf-8"
+    },
+    "body": {
+      "items": [
+        {
+          "kind": "file",
+          "entryId": null,
+          "directoryId": null,
+          "path": "existing.txt",
+          "name": "existing.txt",
+          "size": 14,
+          "mode": null,
+          "revision": null,
+          "indexed": null,
+          "modifiedAt": "2026-10-12T07:14:03.195Z",
+          "writable": true
+        }
+      ],
+      "next_cursor": null,
+      "total": 1
+    }
+  },
+  {
+    "name": "create-directory",
+    "status": 201,
+    "headers": {
+      "Cache-Control": "private, no-store",
+      "Content-Type": "application/json; charset=utf-8"
+    },
+    "body": {
+      "kind": "directory",
+      "entryId": null,
+      "directoryId": "pdir-ecdf8a3ff0bf2e3a08159c84",
+      "path": "config",
+      "name": "config",
+      "size": 0,
+      "mode": null,
+      "revision": null,
+      "indexed": null,
+      "modifiedAt": "2026-10-12T07:14:03.209Z",
+      "writable": true,
+      "reused": false
+    }
+  },
+  {
+    "name": "create-file",
+    "status": 201,
+    "headers": {
+      "Cache-Control": "private, no-store",
+      "Content-Type": "application/json; charset=utf-8",
+      "ETag": "\"7b4557036189c443dff444cb76d83e438af82f9438cbd4d5d450a533be554e10\""
+    },
+    "body": {
+      "kind": "file",
+      "entryId": "pfile-7675b6a00fe39027c367014e",
+      "directoryId": null,
+      "path": "config/door.json",
+      "name": "door.json",
+      "size": 9,
+      "mode": 420,
+      "revision": "7b4557036189c443dff444cb76d83e438af82f9438cbd4d5d450a533be554e10",
+      "indexed": false,
+      "modifiedAt": "2026-10-12T07:14:03.213Z",
+      "writable": true,
+      "sourceId": "project-source-1a5a7f774788aa779f1136fc",
+      "operationId": "fixture-file",
+      "reused": false
+    }
+  },
+  {
+    "name": "replay-create",
+    "status": 201,
+    "headers": {
+      "Cache-Control": "private, no-store",
+      "Content-Type": "application/json; charset=utf-8",
+      "ETag": "\"7b4557036189c443dff444cb76d83e438af82f9438cbd4d5d450a533be554e10\""
+    },
+    "body": {
+      "kind": "file",
+      "entryId": "pfile-7675b6a00fe39027c367014e",
+      "directoryId": null,
+      "path": "config/door.json",
+      "name": "door.json",
+      "size": 9,
+      "mode": 420,
+      "revision": "7b4557036189c443dff444cb76d83e438af82f9438cbd4d5d450a533be554e10",
+      "indexed": false,
+      "modifiedAt": "2026-10-12T07:14:03.213Z",
+      "writable": true,
+      "sourceId": "project-source-1a5a7f774788aa779f1136fc",
+      "operationId": "fixture-file",
+      "reused": true
+    }
+  },
+  {
+    "name": "metadata",
+    "status": 200,
+    "headers": {
+      "Cache-Control": "private, no-store",
+      "Content-Type": "application/json; charset=utf-8",
+      "ETag": "\"7b4557036189c443dff444cb76d83e438af82f9438cbd4d5d450a533be554e10\""
+    },
+    "body": {
+      "kind": "file",
+      "entryId": "pfile-7675b6a00fe39027c367014e",
+      "directoryId": null,
+      "path": "config/door.json",
+      "name": "door.json",
+      "size": 9,
+      "mode": 420,
+      "revision": "7b4557036189c443dff444cb76d83e438af82f9438cbd4d5d450a533be554e10",
+      "indexed": false,
+      "modifiedAt": "2026-10-12T07:14:03.213Z",
+      "writable": true,
+      "sourceId": "project-source-1a5a7f774788aa779f1136fc",
+      "operationId": "fixture-file"
+    }
+  },
+  {
+    "name": "content",
+    "status": 200,
+    "headers": {
+      "Cache-Control": "private, no-store",
+      "Content-Type": "application/octet-stream",
+      "ETag": "\"7b4557036189c443dff444cb76d83e438af82f9438cbd4d5d450a533be554e10\"",
+      "X-Content-Type-Options": "nosniff"
+    },
+    "bodyBase64": "56u56ZeoCgD/"
+  },
+  {
+    "name": "not-modified",
+    "status": 304,
+    "headers": {
+      "Cache-Control": "private, no-store",
+      "ETag": "\"7b4557036189c443dff444cb76d83e438af82f9438cbd4d5d450a533be554e10\""
+    }
+  },
+  {
+    "name": "child-list",
+    "status": 200,
+    "headers": {
+      "Cache-Control": "private, no-store",
+      "Content-Type": "application/json; charset=utf-8"
+    },
+    "body": {
+      "items": [
+        {
+          "kind": "file",
+          "entryId": "pfile-7675b6a00fe39027c367014e",
+          "directoryId": null,
+          "path": "config/door.json",
+          "name": "door.json",
+          "size": 9,
+          "mode": 420,
+          "revision": "7b4557036189c443dff444cb76d83e438af82f9438cbd4d5d450a533be554e10",
+          "indexed": false,
+          "modifiedAt": "2026-10-12T07:14:03.213Z",
+          "writable": true,
+          "sourceId": "project-source-1a5a7f774788aa779f1136fc",
+          "operationId": "fixture-file"
+        }
+      ],
+      "next_cursor": null,
+      "total": 1
+    }
+  },
+  {
+    "name": "missing-expectation",
+    "status": 400,
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8"
+    },
+    "body": {
+      "error": {
+        "code": "invalid_argument",
+        "details": {},
+        "message": "request argument is invalid",
+        "request_id": "req-1791789243218546700"
+      }
+    }
+  },
+  {
+    "name": "save",
+    "status": 200,
+    "headers": {
+      "Cache-Control": "private, no-store",
+      "Content-Type": "application/json; charset=utf-8",
+      "ETag": "\"11507a0e2f5e69d5dfa40a62a1bd7b6ee57e6bcd85c67c9b8431b36fff21c437\""
+    },
+    "body": {
+      "kind": "file",
+      "entryId": "pfile-7675b6a00fe39027c367014e",
+      "directoryId": null,
+      "path": "config/door.json",
+      "name": "door.json",
+      "size": 3,
+      "mode": 438,
+      "revision": "11507a0e2f5e69d5dfa40a62a1bd7b6ee57e6bcd85c67c9b8431b36fff21c437",
+      "indexed": false,
+      "modifiedAt": "2026-10-12T07:14:03.223Z",
+      "writable": true,
+      "sourceId": "project-source-1a5a7f774788aa779f1136fc",
+      "operationId": "fixture-save",
+      "reused": false
+    }
+  },
+  {
+    "name": "move",
+    "status": 200,
+    "headers": {
+      "Cache-Control": "private, no-store",
+      "Content-Type": "application/json; charset=utf-8",
+      "ETag": "\"11507a0e2f5e69d5dfa40a62a1bd7b6ee57e6bcd85c67c9b8431b36fff21c437\""
+    },
+    "body": {
+      "kind": "file",
+      "entryId": "pfile-7675b6a00fe39027c367014e",
+      "directoryId": null,
+      "path": "renamed.json",
+      "name": "renamed.json",
+      "size": 3,
+      "mode": 438,
+      "revision": "11507a0e2f5e69d5dfa40a62a1bd7b6ee57e6bcd85c67c9b8431b36fff21c437",
+      "indexed": false,
+      "modifiedAt": "2026-10-12T07:14:03.223Z",
+      "writable": true,
+      "sourceId": "project-source-1a5a7f774788aa779f1136fc",
+      "operationId": "pobserve-aa6846d7a43093e3dd1b34d9",
+      "reused": false
+    }
+  },
+  {
+    "name": "changes",
+    "status": 200,
+    "headers": {
+      "Cache-Control": "private, no-store",
+      "Content-Type": "application/json; charset=utf-8"
+    },
+    "body": {
+      "items": [
+        {
+          "sequence": 1,
+          "path": "config/door.json",
+          "operationId": "fixture-file",
+          "beforeSha256": "",
+          "revision": "7b4557036189c443dff444cb76d83e438af82f9438cbd4d5d450a533be554e10",
+          "status": "superseded",
+          "createdAt": "2026-10-12T07:14:03.215Z"
+        }
+      ],
+      "next_cursor": "1",
+      "total": 1
+    }
+  },
+  {
+    "name": "delete",
+    "status": 204,
+    "headers": {}
+  },
+  {
+    "name": "gone",
+    "status": 410,
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8"
+    },
+    "body": {
+      "error": {
+        "code": "project_file_gone",
+        "details": {
+          "path": "renamed.json"
+        },
+        "message": "这个条目已经被删除，ID 不再复用",
+        "request_id": "req-1791789243234016000"
+      }
+    }
+  },
+  {
+    "name": "register-existing",
+    "status": 200,
+    "headers": {
+      "Cache-Control": "private, no-store",
+      "Content-Type": "application/json; charset=utf-8"
+    },
+    "body": {
+      "items": [
+        {
+          "kind": "file",
+          "entryId": "pfile-1d54667cdfe644d54c03a2ad",
+          "directoryId": null,
+          "path": "existing.txt",
+          "name": "existing.txt",
+          "size": 14,
+          "mode": 438,
+          "revision": "47e5e206b5d6615efb2fb323fa9b27bd5ca7b4bdd58c6db8478b6c5c8d27def8",
+          "indexed": false,
+          "modifiedAt": "2026-10-12T07:14:03.195Z",
+          "writable": true,
+          "sourceId": "project-source-343b8d01bbf2b67bfe47ebaa",
+          "operationId": "pobserve-07368aa6085fe8302bccb2f8"
+        }
+      ],
+      "reused": false
+    }
+  },
+  {
+    "name": "register-replay",
+    "status": 200,
+    "headers": {
+      "Cache-Control": "private, no-store",
+      "Content-Type": "application/json; charset=utf-8"
+    },
+    "body": {
+      "items": [
+        {
+          "kind": "file",
+          "entryId": "pfile-1d54667cdfe644d54c03a2ad",
+          "directoryId": null,
+          "path": "existing.txt",
+          "name": "existing.txt",
+          "size": 14,
+          "mode": 438,
+          "revision": "47e5e206b5d6615efb2fb323fa9b27bd5ca7b4bdd58c6db8478b6c5c8d27def8",
+          "indexed": false,
+          "modifiedAt": "2026-10-12T07:14:03.195Z",
+          "writable": true,
+          "sourceId": "project-source-343b8d01bbf2b67bfe47ebaa",
+          "operationId": "pobserve-07368aa6085fe8302bccb2f8"
+        }
+      ],
+      "reused": true
+    }
+  }
+]

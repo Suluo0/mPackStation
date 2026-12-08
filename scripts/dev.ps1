@@ -38,7 +38,7 @@ if ($sysProxy) {
         $alive = $true
     } catch {
         # 4xx/5xx 也算代理活着（说明链路通）
-        if ($_.Exception.Response) { $alive = $true }
+        if ($_.Exception.PSObject.Properties['Response'] -and $_.Exception.Response) { $alive = $true }
     }
     if ($alive) {
         $env:HTTP_PROXY = $sysProxy

@@ -1,0 +1,15 @@
+{
+  "path": "D:\\workIn\\mPackStation",
+  "branch": "DEV_2610-WK2",
+  "head": "e683b07db64bce838964451e31f8267a0db4f3db",
+  "detached_head": false,
+  "working_tree_clean": false,
+  "working_tree_fingerprint": "sha256:6a166a48eaafbc8d4ab6a765d54d3db83f11774a6a85b4eddb1ac294be427d85",
+  "operation_in_progress": {
+    "merge": false,
+    "rebase": false,
+    "cherry_pick": false,
+    "revert": false
+  },
+  "scope": "Observed before checkpoint document updates; source-inventory has source hashes for audit applicability."
+}

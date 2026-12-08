@@ -1,0 +1,24 @@
+{
+  "expanded": {
+    "count": "物品 38235 / 38235 · 可合成 18571 · 配方 43216",
+    "focusedRole": "grid",
+    "last": "zerocore:debugtool",
+    "q": "",
+    "scroll": 209990,
+    "selected": "zerocore:debugtool",
+    "tiles": 99
+  },
+  "afterLeft": {
+    "focusedRole": "grid",
+    "q": "",
+    "selected": "yungscavebiomes:travertine",
+    "tiles": 99
+  },
+  "narrowed": {
+    "focusedRole": "grid",
+    "q": "竹门",
+    "scroll": 0,
+    "selected": "minecraft:bamboo_door",
+    "tiles": 1
+  }
+}

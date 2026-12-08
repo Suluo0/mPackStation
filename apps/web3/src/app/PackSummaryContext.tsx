@@ -1,43 +1,14 @@
-import {createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode} from 'react';
+import {useCallback, useEffect, useMemo, useRef, useState, type ReactNode} from 'react';
+import {Ctx, type PackSummary} from './PackSummaryState';
 import {packHealth, listLocks, listConflicts, type PackHealth, type Lock, type Conflict} from '../api/mods';
 import {fetchTasks, type Task} from '../api/tasks';
 import {fetchDashboard, type DashboardPack} from '../api/dashboard';
 import {useUrlState} from './url';
+import {SERVICE_RECONNECTED} from './serviceConnection';
+import {contentChangedEvent, type DeletedContent} from './contentEvents';
 
 /* 迁自 web2 PackSummaryContext，一处适配：packId 从 useParams().id 改为 URL ?pack=。
    健康分公式只此一处：error 级待解决 -8，warning -3，崩溃 -6，可更新 -1，下限 0 上限 100。 */
-
-export type PackSummary = {
-  packId: string | null;
-  anchorPackId: string | null;
-  pack: DashboardPack | null;
-  health: PackHealth | null;
-  locks: Lock[];
-  pendingConflicts: Conflict[];
-  tasks: Task[];
-  score: number;
-  alertCount: number;
-  loading: boolean;
-  error: string | null;
-  refresh: () => void;
-};
-
-const Ctx = createContext<PackSummary | null>(null);
-
-export function usePackSummary(): PackSummary {
-  const v = useContext(Ctx);
-  if (!v) throw new Error('usePackSummary 必须在 PackSummaryProvider 内使用');
-  return v;
-}
-
-/* 可选版本：给「可以没有它，但不能因此白屏」的面板用（商店这类独立面板）。
-   为什么需要：开发时 vite 的 Fast Refresh 在文件同时导出组件和普通函数时会放弃
-   热替换、把整棵树 invalidate 重建；重建的一瞬间新旧两份 Context 并存，
-   旧组件读到 null 就抛「必须在 Provider 内使用」。那是假错误，但会让整个界面
-   崩掉，用户看到的是「商店点不了」。真放错位置时，这里退化成空实现而不是崩。 */
-export function usePackSummaryOptional(): PackSummary | null {
-  return useContext(Ctx);
-}
 
 function computeScore(h: PackHealth | null, p: DashboardPack | null): number {
   return Math.max(0, Math.min(100,
@@ -62,49 +33,84 @@ export function PackSummaryProvider({children}: {children: ReactNode}) {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const request = useRef(0);
+  const [loadedPackId, setLoadedPackId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
-    if (!packId) { setPack(null); setHealth(null); setLocks([]); setPending([]); return; }
+    const id = ++request.current;
+    if (!packId) {
+      setPack(null); setHealth(null); setLocks([]); setPending([]);
+      setError(null); setLoading(false); setLoadedPackId(null);
+      return;
+    }
     setLoading(true);
     try {
       const [dash, h, l, c] = await Promise.all([
         fetchDashboard(), packHealth(packId), listLocks(packId), listConflicts(packId),
       ]);
+      if (id !== request.current) return;
       setPack(dash.packs.find(p => p.id === packId) ?? null);
       setHealth(h); setLocks(l);
       setPending(c.filter(x => !SETTLED.has(x.status)));
       setError(null);
+      setLoadedPackId(packId);
     } catch (e) {
+      if (id !== request.current) return;
       setError(e instanceof Error ? e.message : String(e));
+      setLoadedPackId(packId);
+      setPack(null); setHealth(null); setLocks([]); setPending([]);
     } finally {
-      setLoading(false);
+      if (id === request.current) setLoading(false);
     }
   }, [packId]);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    void load();
+    const reload = () => void load();
+    const contentChanged = (e: Event) => { if ((e as CustomEvent<DeletedContent>).detail.packId === packId) void load(); };
+    window.addEventListener(SERVICE_RECONNECTED, reload);
+    window.addEventListener(contentChangedEvent, contentChanged);
+    return () => { ++request.current; window.removeEventListener(SERVICE_RECONNECTED, reload); window.removeEventListener(contentChangedEvent, contentChanged); };
+  }, [load]);
 
   /* 无包上下文时取最近编辑包，给 ⌘K/迎新当锚点；包内不额外发请求。 */
   useEffect(() => {
     if (packId) return;
-    void fetchDashboard().then(d => setLastEdited(d.lastEditedPackId)).catch(() => setLastEdited(null));
+    let active = true;
+    void fetchDashboard().then(d => { if (active) setLastEdited(d.lastEditedPackId); })
+      .catch(() => { if (active) setLastEdited(null); });
+    return () => { active = false; };
   }, [packId]);
 
   /* 任务轮询 5s，放 context：切 tab/切面板/开关停靠都不丢进度（v2.1 §5-6 沿用）。 */
   useEffect(() => {
+    let active = true;
+    let pending = false;
     const tick = async () => {
-      try { setTasks(await fetchTasks()); } catch { /* 下一轮再试 */ }
+      if (pending) return;
+      pending = true;
+      try {
+        const result = await fetchTasks();
+        if (active) setTasks(result);
+      } catch { /* 下一轮再试 */ }
+      finally { pending = false; }
     };
     void tick();
     const t = window.setInterval(tick, 5000);
-    return () => window.clearInterval(t);
+    return () => { active = false; window.clearInterval(t); };
   }, []);
 
   const value = useMemo<PackSummary>(() => ({
-    packId, anchorPackId: packId ?? lastEdited, pack, health, locks, pendingConflicts: pending, tasks,
-    score: computeScore(health, pack),
-    alertCount: (health?.pendingErrors ?? 0) + (pack?.alerts.crashes ?? 0),
-    loading, error, refresh: () => void load(),
-  }), [packId, lastEdited, pack, health, locks, pending, tasks, loading, error, load]);
+    packId, anchorPackId: packId ?? lastEdited,
+    pack: loadedPackId === packId ? pack : null,
+    health: loadedPackId === packId ? health : null,
+    locks: loadedPackId === packId ? locks : [],
+    pendingConflicts: loadedPackId === packId ? pending : [], tasks,
+    score: loadedPackId === packId ? computeScore(health, pack) : 100,
+    alertCount: loadedPackId === packId ? (health?.pendingErrors ?? 0) + (pack?.alerts.crashes ?? 0) : 0,
+    loading: loading || loadedPackId !== packId,
+    error: loadedPackId === packId ? error : null, refresh: () => void load(),
+  }), [packId, loadedPackId, lastEdited, pack, health, locks, pending, tasks, loading, error, load]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

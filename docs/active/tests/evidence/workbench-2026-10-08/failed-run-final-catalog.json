@@ -1,0 +1,521 @@
+{
+  "recorded_at_local": "2026-10-08 11:21:11",
+  "task": {
+    "id": "t-1791429528360419500-8",
+    "type": "catalog_init",
+    "title": "初始化 Minecraft 内容目录",
+    "packId": "pack-44a01868d84cd1248352802b",
+    "packName": null,
+    "status": "success",
+    "progress": 100,
+    "error": null,
+    "startedAt": "2026-10-08T11:18:48.361+08:00",
+    "finishedAt": "2026-10-08T11:21:10.456+08:00"
+  },
+  "samples": [
+    {
+      "at": "2026-10-08 11:18:49",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 20
+    },
+    {
+      "at": "2026-10-08 11:18:51",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 40
+    },
+    {
+      "at": "2026-10-08 11:18:53",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 60
+    },
+    {
+      "at": "2026-10-08 11:18:55",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 60
+    },
+    {
+      "at": "2026-10-08 11:18:57",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 60
+    },
+    {
+      "at": "2026-10-08 11:18:59",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 60
+    },
+    {
+      "at": "2026-10-08 11:19:01",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 60
+    },
+    {
+      "at": "2026-10-08 11:19:03",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 60
+    },
+    {
+      "at": "2026-10-08 11:19:05",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 80
+    },
+    {
+      "at": "2026-10-08 11:19:07",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 80
+    },
+    {
+      "at": "2026-10-08 11:19:09",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 80
+    },
+    {
+      "at": "2026-10-08 11:19:11",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 80
+    },
+    {
+      "at": "2026-10-08 11:19:13",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 80
+    },
+    {
+      "at": "2026-10-08 11:19:15",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 80
+    },
+    {
+      "at": "2026-10-08 11:19:17",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 80
+    },
+    {
+      "at": "2026-10-08 11:19:19",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 80
+    },
+    {
+      "at": "2026-10-08 11:19:21",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 80
+    },
+    {
+      "at": "2026-10-08 11:19:23",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 80
+    },
+    {
+      "at": "2026-10-08 11:19:25",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 90
+    },
+    {
+      "at": "2026-10-08 11:19:27",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 90
+    },
+    {
+      "at": "2026-10-08 11:19:29",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 90
+    },
+    {
+      "at": "2026-10-08 11:19:31",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 90
+    },
+    {
+      "at": "2026-10-08 11:19:33",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 90
+    },
+    {
+      "at": "2026-10-08 11:19:35",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 90
+    },
+    {
+      "at": "2026-10-08 11:19:37",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 90
+    },
+    {
+      "at": "2026-10-08 11:19:39",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 90
+    },
+    {
+      "at": "2026-10-08 11:19:41",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 90
+    },
+    {
+      "at": "2026-10-08 11:19:43",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 90
+    },
+    {
+      "at": "2026-10-08 11:19:45",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 90
+    },
+    {
+      "at": "2026-10-08 11:19:47",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 90
+    },
+    {
+      "at": "2026-10-08 11:19:49",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 90
+    },
+    {
+      "at": "2026-10-08 11:19:51",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 90
+    },
+    {
+      "at": "2026-10-08 11:19:53",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 90
+    },
+    {
+      "at": "2026-10-08 11:19:55",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 90
+    },
+    {
+      "at": "2026-10-08 11:19:57",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 90
+    },
+    {
+      "at": "2026-10-08 11:19:59",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 90
+    },
+    {
+      "at": "2026-10-08 11:20:01",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 90
+    },
+    {
+      "at": "2026-10-08 11:20:03",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 90
+    },
+    {
+      "at": "2026-10-08 11:20:05",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 90
+    },
+    {
+      "at": "2026-10-08 11:20:07",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 90
+    },
+    {
+      "at": "2026-10-08 11:20:09",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 90
+    },
+    {
+      "at": "2026-10-08 11:20:11",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 90
+    },
+    {
+      "at": "2026-10-08 11:20:13",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 90
+    },
+    {
+      "at": "2026-10-08 11:20:15",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 90
+    },
+    {
+      "at": "2026-10-08 11:20:17",
+      "ok": true,
+      "ms": 10,
+      "status": "running",
+      "progress": 90
+    },
+    {
+      "at": "2026-10-08 11:20:19",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 90
+    },
+    {
+      "at": "2026-10-08 11:20:21",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 90
+    },
+    {
+      "at": "2026-10-08 11:20:23",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 90
+    },
+    {
+      "at": "2026-10-08 11:20:25",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 90
+    },
+    {
+      "at": "2026-10-08 11:20:27",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 90
+    },
+    {
+      "at": "2026-10-08 11:20:29",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 90
+    },
+    {
+      "at": "2026-10-08 11:20:31",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 90
+    },
+    {
+      "at": "2026-10-08 11:20:33",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 90
+    },
+    {
+      "at": "2026-10-08 11:20:35",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 90
+    },
+    {
+      "at": "2026-10-08 11:20:37",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 90
+    },
+    {
+      "at": "2026-10-08 11:20:39",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 90
+    },
+    {
+      "at": "2026-10-08 11:20:41",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 90
+    },
+    {
+      "at": "2026-10-08 11:20:43",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 90
+    },
+    {
+      "at": "2026-10-08 11:20:45",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 90
+    },
+    {
+      "at": "2026-10-08 11:20:47",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 90
+    },
+    {
+      "at": "2026-10-08 11:20:49",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 90
+    },
+    {
+      "at": "2026-10-08 11:20:51",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 90
+    },
+    {
+      "at": "2026-10-08 11:20:53",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 90
+    },
+    {
+      "at": "2026-10-08 11:20:55",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 90
+    },
+    {
+      "at": "2026-10-08 11:20:57",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 90
+    },
+    {
+      "at": "2026-10-08 11:20:59",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 90
+    },
+    {
+      "at": "2026-10-08 11:21:01",
+      "ok": true,
+      "ms": 0,
+      "status": "running",
+      "progress": 90
+    },
+    {
+      "at": "2026-10-08 11:21:03",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 90
+    },
+    {
+      "at": "2026-10-08 11:21:05",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 90
+    },
+    {
+      "at": "2026-10-08 11:21:07",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 90
+    },
+    {
+      "at": "2026-10-08 11:21:09",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 90
+    },
+    {
+      "at": "2026-10-08 11:21:11",
+      "ok": true,
+      "ms": 1,
+      "status": "success",
+      "progress": 100
+    }
+  ]
+}

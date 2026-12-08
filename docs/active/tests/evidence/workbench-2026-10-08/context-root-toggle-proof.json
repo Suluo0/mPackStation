@@ -1,0 +1,64 @@
+{
+  "recorded_at_local": "2026-10-08 14:56:14",
+  "expanded": [
+    {
+      "expanded": "true",
+      "name": "内容管理"
+    },
+    {
+      "expanded": "true",
+      "name": "模组管理189/189"
+    },
+    {
+      "expanded": "true",
+      "name": "物品管理"
+    },
+    {
+      "expanded": "true",
+      "name": "配方管理"
+    },
+    {
+      "expanded": "true",
+      "name": "资源包与项目文件"
+    },
+    {
+      "expanded": "true",
+      "name": "任务书管理"
+    },
+    {
+      "expanded": "true",
+      "name": "自建内容管理0"
+    }
+  ],
+  "collapsed": [
+    {
+      "expanded": "false",
+      "name": "内容管理"
+    },
+    {
+      "expanded": "false",
+      "name": "模组管理189/189"
+    },
+    {
+      "expanded": "false",
+      "name": "物品管理"
+    },
+    {
+      "expanded": "false",
+      "name": "配方管理"
+    },
+    {
+      "expanded": "false",
+      "name": "资源包与项目文件"
+    },
+    {
+      "expanded": "false",
+      "name": "任务书管理"
+    },
+    {
+      "expanded": "false",
+      "name": "自建内容管理0"
+    }
+  ],
+  "copy_result": "Project Kindling bak"
+}

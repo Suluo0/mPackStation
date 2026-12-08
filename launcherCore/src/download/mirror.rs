@@ -129,7 +129,8 @@ mod tests {
 
     #[test]
     fn test_third_party_not_rewritten() {
-        let url = "https://maven.fabricmc.net/net/fabricmc/fabric-loader/0.16.5/fabric-loader-0.16.5.jar";
+        let url =
+            "https://maven.fabricmc.net/net/fabricmc/fabric-loader/0.16.5/fabric-loader-0.16.5.jar";
         assert_eq!(rewrite_to_bmclapi(url), url);
     }
 

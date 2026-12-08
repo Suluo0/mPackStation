@@ -1,0 +1,251 @@
+{
+  "recorded_at_local": "2026-10-12 17:43:08",
+  "pack_id": "pack-c29379abbc4a7914c61475ba",
+  "requests": [
+    {
+      "method": "POST",
+      "path": "/project-files/register",
+      "status": 200,
+      "elapsed_ms": 63.0,
+      "bytes": 249,
+      "etag": null,
+      "response": {
+        "items": [
+          {
+            "kind": "directory",
+            "entryId": null,
+            "directoryId": "pdir-02d5f5048e6c7b0cd7fa6074",
+            "path": "config",
+            "name": "config",
+            "size": 0,
+            "mode": null,
+            "revision": null,
+            "indexed": null,
+            "modifiedAt": "2026-10-08T10:51:32.082Z",
+            "writable": true
+          }
+        ],
+        "reused": false
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/project-files/register",
+      "status": 200,
+      "elapsed_ms": 0.0,
+      "bytes": 260,
+      "etag": null,
+      "response": {
+        "items": [
+          {
+            "kind": "directory",
+            "entryId": null,
+            "directoryId": "pdir-d37e814cb4970ffea731879c",
+            "path": "config/Mekanism",
+            "name": "Mekanism",
+            "size": 0,
+            "mode": null,
+            "revision": null,
+            "indexed": null,
+            "modifiedAt": "2026-10-12T09:41:40.091Z",
+            "writable": true
+          }
+        ],
+        "reused": false
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/project-files/register",
+      "status": 200,
+      "elapsed_ms": 0.0,
+      "bytes": 305,
+      "etag": null,
+      "response": {
+        "items": [
+          {
+            "kind": "directory",
+            "entryId": null,
+            "directoryId": "pdir-f73cd7f963564c7b8168dddd",
+            "path": "config/Mekanism/.mpack-regression-20261012",
+            "name": ".mpack-regression-20261012",
+            "size": 0,
+            "mode": null,
+            "revision": null,
+            "indexed": null,
+            "modifiedAt": "2026-10-12T09:41:40.091Z",
+            "writable": true
+          }
+        ],
+        "reused": false
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/project-files",
+      "status": 201,
+      "elapsed_ms": 15.0,
+      "bytes": 459,
+      "etag": "\"6a9cb7bc7e3d42de67ba087571a6a20de403caa0c44bdb90f5c7f3fa8640bf16\"",
+      "response": {
+        "kind": "file",
+        "entryId": "pfile-ba1e0cb0a23fbd828e0fb607",
+        "directoryId": null,
+        "path": "config/Mekanism/.mpack-regression-20261012/roundtrip.txt",
+        "name": "roundtrip.txt",
+        "size": 36,
+        "mode": 420,
+        "revision": "6a9cb7bc7e3d42de67ba087571a6a20de403caa0c44bdb90f5c7f3fa8640bf16",
+        "indexed": false,
+        "modifiedAt": "2026-10-12T09:43:09.013Z",
+        "writable": true,
+        "sourceId": "project-source-9ffe0227f4736dc36515aa64",
+        "operationId": "d24435c3-dee0-4c24-9c79-e89d782cda88",
+        "reused": false
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/project-files",
+      "status": 201,
+      "elapsed_ms": 0.0,
+      "bytes": 458,
+      "etag": "\"6a9cb7bc7e3d42de67ba087571a6a20de403caa0c44bdb90f5c7f3fa8640bf16\"",
+      "response": {
+        "kind": "file",
+        "entryId": "pfile-ba1e0cb0a23fbd828e0fb607",
+        "directoryId": null,
+        "path": "config/Mekanism/.mpack-regression-20261012/roundtrip.txt",
+        "name": "roundtrip.txt",
+        "size": 36,
+        "mode": 420,
+        "revision": "6a9cb7bc7e3d42de67ba087571a6a20de403caa0c44bdb90f5c7f3fa8640bf16",
+        "indexed": false,
+        "modifiedAt": "2026-10-12T09:43:09.013Z",
+        "writable": true,
+        "sourceId": "project-source-9ffe0227f4736dc36515aa64",
+        "operationId": "d24435c3-dee0-4c24-9c79-e89d782cda88",
+        "reused": true
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/project-files/pfile-ba1e0cb0a23fbd828e0fb607/content",
+      "status": 200,
+      "elapsed_ms": 16.0,
+      "bytes": 36,
+      "etag": "\"6a9cb7bc7e3d42de67ba087571a6a20de403caa0c44bdb90f5c7f3fa8640bf16\""
+    },
+    {
+      "method": "GET",
+      "path": "/project-files/pfile-ba1e0cb0a23fbd828e0fb607/content",
+      "status": 304,
+      "elapsed_ms": 0.0,
+      "bytes": 0,
+      "etag": "\"6a9cb7bc7e3d42de67ba087571a6a20de403caa0c44bdb90f5c7f3fa8640bf16\""
+    },
+    {
+      "method": "PUT",
+      "path": "/project-files/pfile-ba1e0cb0a23fbd828e0fb607",
+      "status": 200,
+      "elapsed_ms": 16.0,
+      "bytes": 459,
+      "etag": "\"bd8105092b521c0454cfab1876fad77c4858382061bd1669c48943453e6901fb\"",
+      "response": {
+        "kind": "file",
+        "entryId": "pfile-ba1e0cb0a23fbd828e0fb607",
+        "directoryId": null,
+        "path": "config/Mekanism/.mpack-regression-20261012/roundtrip.txt",
+        "name": "roundtrip.txt",
+        "size": 36,
+        "mode": 438,
+        "revision": "bd8105092b521c0454cfab1876fad77c4858382061bd1669c48943453e6901fb",
+        "indexed": false,
+        "modifiedAt": "2026-10-12T09:43:09.042Z",
+        "writable": true,
+        "sourceId": "project-source-9ffe0227f4736dc36515aa64",
+        "operationId": "6ba42d28-abca-42b0-b914-601b443bcfb8",
+        "reused": false
+      }
+    },
+    {
+      "method": "PUT",
+      "path": "/project-files/pfile-ba1e0cb0a23fbd828e0fb607",
+      "status": 412,
+      "elapsed_ms": 15.0,
+      "bytes": 226,
+      "etag": null,
+      "response": {
+        "error": {
+          "code": "revision_conflict",
+          "details": {
+            "expected": "6a9cb7bc7e3d42de67ba087571a6a20de403caa0c44bdb90f5c7f3fa8640bf16"
+          },
+          "message": "If-Match 与这个条目登记的修订不符",
+          "request_id": "req-1791798189059611000"
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/project-files/pfile-ba1e0cb0a23fbd828e0fb607/move",
+      "status": 200,
+      "elapsed_ms": 0.0,
+      "bytes": 468,
+      "etag": "\"bd8105092b521c0454cfab1876fad77c4858382061bd1669c48943453e6901fb\"",
+      "response": {
+        "kind": "file",
+        "entryId": "pfile-ba1e0cb0a23fbd828e0fb607",
+        "directoryId": null,
+        "path": "config/Mekanism/.mpack-regression-20261012/roundtrip-moved.txt",
+        "name": "roundtrip-moved.txt",
+        "size": 36,
+        "mode": 438,
+        "revision": "bd8105092b521c0454cfab1876fad77c4858382061bd1669c48943453e6901fb",
+        "indexed": false,
+        "modifiedAt": "2026-10-12T09:43:09.042Z",
+        "writable": true,
+        "sourceId": "project-source-9ffe0227f4736dc36515aa64",
+        "operationId": "pobserve-104d518eac97fddb734f7cb1",
+        "reused": false
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/project-files/pfile-ba1e0cb0a23fbd828e0fb607/content",
+      "status": 200,
+      "elapsed_ms": 0.0,
+      "bytes": 36,
+      "etag": "\"bd8105092b521c0454cfab1876fad77c4858382061bd1669c48943453e6901fb\""
+    },
+    {
+      "method": "DELETE",
+      "path": "/project-files/pfile-ba1e0cb0a23fbd828e0fb607",
+      "status": 204,
+      "elapsed_ms": 16.0,
+      "bytes": 0,
+      "etag": null
+    },
+    {
+      "method": "GET",
+      "path": "/project-files/pfile-ba1e0cb0a23fbd828e0fb607",
+      "status": 410,
+      "elapsed_ms": 0.0,
+      "bytes": 220,
+      "etag": null,
+      "response": {
+        "error": {
+          "code": "project_file_gone",
+          "details": {
+            "path": "config/Mekanism/.mpack-regression-20261012/roundtrip-moved.txt"
+          },
+          "message": "这个条目已经被删除，ID 不再复用",
+          "request_id": "req-1791798189080655300"
+        }
+      }
+    }
+  ],
+  "original_options_sha256": "5fbbc760f80f84220150bbec00fdec61518f34a0d5122fd21bd6ed60ea528da4",
+  "original_options_unchanged": true,
+  "passed": true
+}

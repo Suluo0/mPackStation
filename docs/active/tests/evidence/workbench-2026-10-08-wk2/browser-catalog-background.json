@@ -1,0 +1,242 @@
+[
+  {
+    "action": "initial",
+    "worker": {
+      "created": 1,
+      "terminated": 1,
+      "active": 0,
+      "transfers": [
+        {
+          "before": 5517,
+          "after": 0
+        }
+      ]
+    },
+    "catalog": {
+      "pack": "fixture-a",
+      "items": 100,
+      "refreshing": false,
+      "error": null,
+      "canonicalItem": true,
+      "canonicalRecipe": true,
+      "inputCopies": 1,
+      "rawRefs": 3,
+      "payload": {
+        "pattern": [
+          "##"
+        ],
+        "custom": {
+          "preserved": true
+        }
+      }
+    }
+  },
+  {
+    "action": "invalid-retains-catalog",
+    "worker": {
+      "created": 2,
+      "terminated": 2,
+      "active": 0,
+      "transfers": [
+        {
+          "before": 5517,
+          "after": 0
+        },
+        {
+          "before": 5517,
+          "after": 0
+        }
+      ]
+    },
+    "catalog": {
+      "pack": "fixture-a",
+      "items": 100,
+      "refreshing": false,
+      "error": "接口数据结构不符合约定：Invalid input: expected 1",
+      "canonicalItem": true,
+      "canonicalRecipe": true,
+      "inputCopies": 1,
+      "rawRefs": 3,
+      "payload": {
+        "pattern": [
+          "##"
+        ],
+        "custom": {
+          "preserved": true
+        }
+      }
+    }
+  },
+  {
+    "action": "retry",
+    "worker": {
+      "created": 3,
+      "terminated": 3,
+      "active": 0,
+      "transfers": [
+        {
+          "before": 5517,
+          "after": 0
+        },
+        {
+          "before": 5517,
+          "after": 0
+        },
+        {
+          "before": 5517,
+          "after": 0
+        }
+      ]
+    },
+    "catalog": {
+      "pack": "fixture-a",
+      "items": 100,
+      "refreshing": false,
+      "error": null,
+      "canonicalItem": true,
+      "canonicalRecipe": true,
+      "inputCopies": 1,
+      "rawRefs": 3,
+      "payload": {
+        "pattern": [
+          "##"
+        ],
+        "custom": {
+          "preserved": true
+        }
+      }
+    }
+  },
+  {
+    "action": "held",
+    "worker": {
+      "created": 4,
+      "terminated": 3,
+      "active": 1,
+      "transfers": [
+        {
+          "before": 5517,
+          "after": 0
+        },
+        {
+          "before": 5517,
+          "after": 0
+        },
+        {
+          "before": 5517,
+          "after": 0
+        },
+        {
+          "before": 5517,
+          "after": 0
+        }
+      ]
+    },
+    "catalog": {
+      "pack": "fixture-a",
+      "items": 100,
+      "refreshing": true,
+      "error": null,
+      "canonicalItem": true,
+      "canonicalRecipe": true,
+      "inputCopies": 1,
+      "rawRefs": 3,
+      "payload": {
+        "pattern": [
+          "##"
+        ],
+        "custom": {
+          "preserved": true
+        }
+      }
+    }
+  },
+  {
+    "action": "released",
+    "worker": {
+      "created": 4,
+      "terminated": 4,
+      "active": 0,
+      "transfers": [
+        {
+          "before": 5517,
+          "after": 0
+        },
+        {
+          "before": 5517,
+          "after": 0
+        },
+        {
+          "before": 5517,
+          "after": 0
+        },
+        {
+          "before": 5517,
+          "after": 0
+        }
+      ]
+    },
+    "catalog": {
+      "pack": "fixture-a",
+      "items": 100,
+      "refreshing": false,
+      "error": null,
+      "canonicalItem": true,
+      "canonicalRecipe": true,
+      "inputCopies": 1,
+      "rawRefs": 3,
+      "payload": {
+        "pattern": [
+          "##"
+        ],
+        "custom": {
+          "preserved": true
+        }
+      }
+    }
+  },
+  {
+    "action": "scope-cancel",
+    "worker": {
+      "created": 6,
+      "terminated": 6,
+      "active": 0,
+      "transfers": [
+        {
+          "before": 5517,
+          "after": 0
+        },
+        {
+          "before": 5517,
+          "after": 0
+        },
+        {
+          "before": 5517,
+          "after": 0
+        },
+        {
+          "before": 5517,
+          "after": 0
+        },
+        {
+          "before": 5517,
+          "after": 0
+        },
+        {
+          "before": 228,
+          "after": 0
+        }
+      ]
+    },
+    "catalog": {
+      "pack": "fixture-b",
+      "items": 1,
+      "refreshing": false,
+      "error": null,
+      "canonicalItem": true,
+      "canonicalRecipe": false,
+      "inputCopies": 0,
+      "rawRefs": 0
+    }
+  }
+]

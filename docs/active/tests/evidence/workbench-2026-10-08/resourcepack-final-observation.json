@@ -1,0 +1,63 @@
+{
+  "recorded_at_local": "2026-10-08 14:33:35",
+  "batch": {
+    "id": "t-1791441213770290500-13",
+    "type": "parse_mod_content",
+    "title": "解析包内全部模组内容",
+    "packId": "pack-44a01868d84cd1248352802b",
+    "packName": null,
+    "status": "success",
+    "progress": 100,
+    "error": null,
+    "startedAt": "2026-10-08T14:33:34.02+08:00",
+    "finishedAt": "2026-10-08T14:33:34.038+08:00"
+  },
+  "catalog": {
+    "id": "t-1791441029018923600-1",
+    "type": "catalog_init",
+    "title": "初始化 Minecraft 内容目录",
+    "packId": "pack-44a01868d84cd1248352802b",
+    "packName": null,
+    "status": "success",
+    "progress": 100,
+    "error": null,
+    "startedAt": "2026-10-08T14:30:30.644+08:00",
+    "finishedAt": "2026-10-08T14:33:32.517+08:00"
+  },
+  "before": {
+    "sourceRevision": 341707,
+    "builtRevision": 341707,
+    "status": "succeeded",
+    "builtAt": 1791441048343,
+    "lastError": "",
+    "warnings": [
+      "目录来自已验证的 Minecraft 与模组解析批次；运行时脚本注册需要运行时快照才能补齐。"
+    ],
+    "stale": false
+  },
+  "after": {
+    "sourceRevision": 341707,
+    "builtRevision": 341707,
+    "status": "succeeded",
+    "builtAt": 1791441048343,
+    "lastError": "",
+    "warnings": [
+      "目录来自已验证的 Minecraft 与模组解析批次；运行时脚本注册需要运行时快照才能补齐。"
+    ],
+    "stale": false
+  },
+  "assets": {
+    "items": [
+      {
+        "id": "asset-adb0dd4d6e1bb2f79f1b33db",
+        "kind": "resourcepack",
+        "name": "[Moonsu] Better GUI for T.B. 2.0 1.21.X",
+        "path": "resourcepacks/[Moonsu] Better GUI for T.B. 2.0 1.21.X.zip",
+        "sha1": "b411ffa21295c92484c80c1a5b90138846a823ac",
+        "sizeBytes": 294655
+      }
+    ],
+    "next_cursor": null,
+    "total": 1
+  }
+}

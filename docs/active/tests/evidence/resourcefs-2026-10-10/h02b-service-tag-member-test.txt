@@ -1,0 +1,8 @@
+=== RUN   TestCatalogTagMemberViewMatchesThePageSummary
+--- PASS: TestCatalogTagMemberViewMatchesThePageSummary (0.00s)
+=== RUN   TestCatalogTagMemberViewReportsAbsentEvidenceAndIcon
+--- PASS: TestCatalogTagMemberViewReportsAbsentEvidenceAndIcon (0.00s)
+=== RUN   TestCatalogTagMemberEvidenceViewNamesTheDefinitionChain
+--- PASS: TestCatalogTagMemberEvidenceViewNamesTheDefinitionChain (0.00s)
+PASS
+ok  	mpackstation/internal/service	0.064s

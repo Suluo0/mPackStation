@@ -1,0 +1,21 @@
+{
+  "health": {
+    "db": true,
+    "status": "ready",
+    "storageWritable": true,
+    "time": 1793116635602,
+    "version": "dev"
+  },
+  "packs": 3,
+  "requests": "GET only; no service restart/migration/index submission",
+  "pass": true,
+  "pack": "pack-c29379abbc4a7914c61475ba",
+  "source": "mod-ee1af89c22d2f9ffde4644d8",
+  "rootEntries": 9,
+  "revision": "75ac9e73c60caf58df7069f167dbacc00a640e1418207dff654f56a5fdb5f229",
+  "rawFilePass": true,
+  "rawPath": "pack.mcmeta",
+  "rawBytes": 163,
+  "rawSHA256": "75894a9ce356814de1b7f29446d714144230adeeb0048ae7ac21f3724796664a",
+  "rawETag": "\"75ac9e73c60caf58df7069f167dbacc00a640e1418207dff654f56a5fdb5f229\""
+}

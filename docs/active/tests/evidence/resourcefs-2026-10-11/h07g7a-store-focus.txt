@@ -1,0 +1,27 @@
+=== RUN   TestWriteCompletionMintsTheEntryIDOnce
+--- PASS: TestWriteCompletionMintsTheEntryIDOnce (0.17s)
+=== RUN   TestRewriteKeepsTheMintedEntryIDAndOnlyMovesTheContentVersion
+--- PASS: TestRewriteKeepsTheMintedEntryIDAndOnlyMovesTheContentVersion (0.17s)
+=== RUN   TestRenameCarriesTheEntryIDToTheNewPath
+--- PASS: TestRenameCarriesTheEntryIDToTheNewPath (0.18s)
+=== RUN   TestProjectFileEntryByIDResolvesTheRegisteredRow
+--- PASS: TestProjectFileEntryByIDResolvesTheRegisteredRow (0.19s)
+=== RUN   TestProjectFileEntryByIDRefusesAnUnknownIDAndAnotherRoot
+--- PASS: TestProjectFileEntryByIDRefusesAnUnknownIDAndAnotherRoot (0.15s)
+=== RUN   TestRegisterProjectFileDirectoryStoresTheReplayCredential
+--- PASS: TestRegisterProjectFileDirectoryStoresTheReplayCredential (0.16s)
+=== RUN   TestRegisterProjectFileDirectoryRefusesAForeignPathAndBadIdentity
+--- PASS: TestRegisterProjectFileDirectoryRefusesAForeignPathAndBadIdentity (0.16s)
+=== RUN   TestRegisterProjectFileDirectoryRefusesAnAmbiguousReplayKey
+--- PASS: TestRegisterProjectFileDirectoryRefusesAnAmbiguousReplayKey (0.16s)
+=== RUN   TestProjectFileDirectoryLookupsFoldCaseAndScopeByRoot
+--- PASS: TestProjectFileDirectoryLookupsFoldCaseAndScopeByRoot (0.15s)
+=== RUN   TestProjectFileIdentitiesByPathsAnswersEveryRequestedPath
+--- PASS: TestProjectFileIdentitiesByPathsAnswersEveryRequestedPath (0.17s)
+=== RUN   TestProjectFileIdentitiesByPathsRefusesAnUnboundedRequest
+--- PASS: TestProjectFileIdentitiesByPathsRefusesAnUnboundedRequest (0.16s)
+=== RUN   TestProjectFileDirectoryIDIsMintedByTheHostFromRootAndPath
+--- PASS: TestProjectFileDirectoryIDIsMintedByTheHostFromRootAndPath (0.15s)
+PASS
+ok  	mpackstation/internal/store	2.112s
+exit=0

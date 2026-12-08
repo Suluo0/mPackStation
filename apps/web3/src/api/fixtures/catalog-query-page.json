@@ -1,0 +1,45 @@
+{
+  "completeness": "complete",
+  "generation": "generation-40b35f5e6bdd7bc9bcef609d",
+  "locale": "zh_cn",
+  "nextCursor": "",
+  "previousCursor": "",
+  "resources": [
+    {
+      "availability": "available",
+      "definitionId": "definition",
+      "definitionPath": "data/demo/recipes/sticks.json",
+      "displayName": "demo:sticks",
+      "id": "demo:sticks",
+      "keyId": "key-63987526dfda1ea336014f76",
+      "kind": "recipe",
+      "registry": "recipe",
+      "relations": [
+        {
+          "alternative": 0,
+          "certainty": "confirmed",
+          "count": 1,
+          "id": "minecraft:bamboo",
+          "kind": "item",
+          "role": "input",
+          "slot": 0
+        },
+        {
+          "alternative": 0,
+          "certainty": "confirmed",
+          "count": 1,
+          "id": "minecraft:stick",
+          "kind": "item",
+          "role": "output",
+          "slot": 0
+        }
+      ],
+      "resolvedLocale": "",
+      "sourceId": "source",
+      "sourceName": "Demo",
+      "type": "minecraft:crafting_shapeless"
+    }
+  ],
+  "stale": false,
+  "total": 1
+}

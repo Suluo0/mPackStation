@@ -1,0 +1,31 @@
+=== RUN   TestFailedDeleteAcknowledgementKeepsTheRecoveryBytes
+--- PASS: TestFailedDeleteAcknowledgementKeepsTheRecoveryBytes (0.01s)
+=== RUN   TestDiskDeletedBeforeCommitRecoveryCompletesWithoutSecondRemoval
+--- PASS: TestDiskDeletedBeforeCommitRecoveryCompletesWithoutSecondRemoval (0.01s)
+=== RUN   TestDeleteRecoveryRefusesWhenTheContentIsGoneFromBothPaths
+--- PASS: TestDeleteRecoveryRefusesWhenTheContentIsGoneFromBothPaths (0.00s)
+=== RUN   TestDeleteRecoveryRefusesWhenBothPathsAreOccupied
+--- PASS: TestDeleteRecoveryRefusesWhenBothPathsAreOccupied (0.01s)
+=== RUN   TestDeletePrepareAcknowledgementLossStillRecovers
+--- PASS: TestDeletePrepareAcknowledgementLossStillRecovers (0.00s)
+=== RUN   TestPreparedBeforeDiskInterruptionRecoversAfterRootReopen
+--- PASS: TestPreparedBeforeDiskInterruptionRecoversAfterRootReopen (0.01s)
+=== RUN   TestDiskAppliedBeforeCommitFailureRecoversWithoutOverwriting
+--- PASS: TestDiskAppliedBeforeCommitFailureRecoversWithoutOverwriting (0.01s)
+=== RUN   TestExternalConflictRetainsTargetAndRecoveryCopies
+--- PASS: TestExternalConflictRetainsTargetAndRecoveryCopies (0.01s)
+=== RUN   TestRenameRecoveryRefusesADestinationDirectoryThatVanished
+--- PASS: TestRenameRecoveryRefusesADestinationDirectoryThatVanished (0.01s)
+=== RUN   TestPreparedRenameBeforeDiskChangeRecoversAfterRootReopen
+--- PASS: TestPreparedRenameBeforeDiskChangeRecoversAfterRootReopen (0.01s)
+=== RUN   TestDiskRenamedBeforeCommitRecoveryCompletesWithoutSecondMove
+--- PASS: TestDiskRenamedBeforeCommitRecoveryCompletesWithoutSecondMove (0.01s)
+=== RUN   TestRenameRecoveryRefusesAnExternallyOccupiedTarget
+--- PASS: TestRenameRecoveryRefusesAnExternallyOccupiedTarget (0.00s)
+=== RUN   TestRenameCommitFailureKeepsTheAppliedMoveRecoverable
+--- PASS: TestRenameCommitFailureKeepsTheAppliedMoveRecoverable (0.01s)
+PASS
+ok  	github.com/Suluo0/mPackStation/modules/resourcefs	0.118s
+testing: warning: no tests to run
+PASS
+ok  	github.com/Suluo0/mPackStation/modules/resourcefs/examples/smallhost	0.032s [no tests to run]

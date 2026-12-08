@@ -1,0 +1,25 @@
+ok   test-first red reproduced in a temp copy -> h07g7d-routes-red.txt exit=1 undefined-symbols=2 build_failed_reported=true acceptable_red=true
+ok   unregistered routes fail in a temp copy -> h07g7d-unregistered-copy.txt exit=1 FAIL=9 PASS=1 not_found_envelopes=9 acceptable_red=true
+ok   httpapi focused regression (-run TestProjectFile, the eight endpoints) -> h07g7d-httpapi-focus.txt exit=0 (3s)
+ok   httpapi full-package regression, no cache -> h07g7d-httpapi-full.txt exit=0 (26.9s)
+ok   store full-package regression, no cache -> h07g7d-store-full.txt exit=0 (39.5s)
+ok   service full-package regression, no cache -> h07g7d-service-full.txt exit=0 (68.6s)
+ok   backend full regression, no cache (-p 1) -> h07g7d-backend.txt exit=0 (143.8s)
+ok   go build ./... (apps/server) -> h07g7d-server-build.txt exit=0 (2.1s)
+ok   go vet ./... (apps/server) -> h07g7d-server-vet.txt exit=0 (0.7s)
+ok   gofmt -l over the three Go files this round touched -> h07g7d-gofmt.txt exit=0 (0s)
+ok   resourcefs module tests (GOWORK=off) -> h07g7d-module-tests.txt exit=0 (1.8s)
+ok   resourcefs module vet (GOWORK=off) -> h07g7d-module-vet.txt exit=0 (0.3s)
+ok   go mod verify (apps/server) -> h07g7d-server-modverify.txt exit=0 (2.9s)
+ok   go mod verify (modules/resourcefs) -> h07g7d-module-modverify.txt exit=0 (0.1s)
+ok   regexp2 native tests -> h07g7d-native.txt exit=0 (2.7s)
+ok   regexp2 native vet -> h07g7d-native-vet.txt exit=0 (0.4s)
+ok   web3 contract suite (node --test, explicit file list) -> h07g7d-web3-suite.txt exit=0 (1.9s)
+ok   web3 typecheck (tsc --noEmit) -> h07g7d-web3-tsc.txt exit=0 (5.6s)
+ok   web3 build typecheck (tsc -b) -> h07g7d-web3-tsc-build.txt exit=0 (5.6s)
+ok   web3 production build (vite build) -> h07g7d-web3-build.txt exit=0 (7.4s)
+snap worktree discipline snapshot -> h07g7d-worktree.txt
+snap migration continuity snapshot -> h07g7d-migration-continuity.txt
+snap shared development database, stat only -> h07g7d-shared-db-stat.txt
+
+battery rows=23 command=20 snapshot=3 unexpected_failures=0

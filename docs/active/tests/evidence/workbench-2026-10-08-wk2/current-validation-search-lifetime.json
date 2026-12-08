@@ -1,0 +1,50 @@
+{
+  "recorded_at_local": "2026-10-09 03:53:39",
+  "branch": "DEV_2610-WK2",
+  "head": "e683b07db64bce838964451e31f8267a0db4f3db",
+  "source_fingerprints": {
+    "backend": "sha256:2b7d39773aa71a801661061e8555494c07359f26c328605440b25a21ea71fa01",
+    "frontend": "sha256:f4885ca8342158f4bafa6a6e46d19ce5d2ce2f5077a28ce9ff4faa2dd4b359d6"
+  },
+  "frontend_gates": {
+    "build": "frontend-build-search-lifetime.txt",
+    "tests": "frontend-test-search-lifetime.txt",
+    "count": 39,
+    "result": "passed"
+  },
+  "backend_gates": {
+    "reused_from": "current-validation-folder-ui.json",
+    "source_fingerprint_matches": true,
+    "result": "passed"
+  },
+  "heap": {
+    "first_at": "2026-10-08T19:39:03.161Z",
+    "last_at": "2026-10-08T19:42:18.160Z",
+    "count": 40,
+    "min_bytes": 97278810,
+    "max_bytes": 130912536,
+    "first_bytes": 100573977,
+    "last_bytes": 115287339,
+    "phase": "before search-cache changes; read-recovery changes loaded",
+    "scope": "coarse optional Chromium JS heap; excludes images/GPU/whole browser process; bounded short observation, not long-session acceptance"
+  },
+  "browser_heap": "browser-heap-phase-one.json",
+  "browser_search": "browser-pinyin-lifetime.json",
+  "computation": "catalog-compute-search-lifetime.json",
+  "screenshot": "search-lifetime-real.png",
+  "service_restart": false,
+  "migration_loaded": false,
+  "project_data_writes": false,
+  "source_schema": 34,
+  "runtime_schema_last_observed": 33,
+  "verification": "partial",
+  "acceptance": "pending",
+  "remaining": [
+    "whole browser process memory and long-session use",
+    "quantify final cache lifetime effect if needed",
+    "intermittent initial reads",
+    "rapid consecutive URL patches need focused regression",
+    "migration34 current explicit loading approval and real directory validation",
+    "other WK2 and old unresolved requirements"
+  ]
+}

@@ -1,5 +1,7 @@
-import {useCallback, useRef, useState, type ReactNode} from 'react';
+import {type ReactNode} from 'react';
 import {Spinner} from './Spinner';
+import {ResizeHandle} from './ResizeHandle';
+import {usePaneBounds, usePaneSize} from './paneSize';
 
 /* 主-从（Master–Detail）布局骨架：大标题 + 左列表 + 右详情。
 
@@ -56,6 +58,7 @@ export type MasterDetailProps<T> = {
   listWidth?: number;
   minListWidth?: number;
   maxListWidth?: number;
+  listSizeKey?: string;
 
   /** 方向键在列表中移动选中项。默认关：全局快捷键也用方向键走格，
       开了会和 useHotkeys 抢，需要开的调用方自己确认不冲突。 */
@@ -73,32 +76,13 @@ export function MasterDetail<T>({
   renderDetail, detailTitle, detailActions, detailEmpty = '左侧选一条查看细节。', detailLoading,
   listLoading, error,
   listWidth = 260, minListWidth = 150, maxListWidth = 520,
+  listSizeKey,
   keyboardNav = false,
   className,
 }: MasterDetailProps<T>) {
-  const [lw, setLw] = useState(listWidth);
-  const bodyRef = useRef<HTMLDivElement>(null);
-
-  /* 拖拽期间只改本地宽度，不上 URL：这是视图偏好，不是文档状态。 */
-  const startDrag = useCallback((e: React.MouseEvent) => {
-    e.preventDefault();
-    const rect = bodyRef.current?.getBoundingClientRect();
-    if (!rect) return;
-    const move = (ev: MouseEvent) => {
-      const next = Math.min(maxListWidth, Math.max(minListWidth, ev.clientX - rect.left));
-      setLw(next);
-    };
-    const up = () => {
-      document.removeEventListener('mousemove', move);
-      document.removeEventListener('mouseup', up);
-      document.body.style.cursor = '';
-      document.body.style.userSelect = '';
-    };
-    document.addEventListener('mousemove', move);
-    document.addEventListener('mouseup', up);
-    document.body.style.cursor = 'col-resize';
-    document.body.style.userSelect = 'none';
-  }, [minListWidth, maxListWidth]);
+  const bounds = usePaneBounds();
+  const minimum = Math.max(listWidth, minListWidth);
+  const size = usePaneSize(listSizeKey, minimum, Math.min(maxListWidth, bounds.width - 265));
 
   /* 选中项可能已经不在列表里（任务结束被顶掉、文档被删）。
      这里算成 null，右栏就走空态 —— 调用方不必各自写这段兜底。 */
@@ -122,8 +106,8 @@ export function MasterDetail<T>({
         {actions}
       </header>
 
-      <div className="md-body" ref={bodyRef}>
-        <div className="md-list" style={{width: lw}}
+      <div className="md-body" ref={bounds.ref}>
+        <div className="md-list" style={{width: size.value}}
           tabIndex={keyboardNav ? 0 : undefined}
           onKeyDown={keyboardNav ? e => {
             if (e.key === 'ArrowDown') { e.preventDefault(); step(1); }
@@ -148,8 +132,8 @@ export function MasterDetail<T>({
           })}
         </div>
 
-        <div className="md-divider" role="separator" aria-orientation="vertical"
-          title="拖动调整左栏宽度" onMouseDown={startDrag}/>
+        <ResizeHandle className="md-divider" orientation="vertical" label="调整列表宽度"
+          value={size.value} min={size.min} max={size.max} onChange={size.resize}/>
 
         <div className="md-detail">
           {selected ? (

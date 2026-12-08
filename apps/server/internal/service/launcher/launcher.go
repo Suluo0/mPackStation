@@ -18,6 +18,9 @@ import (
 )
 
 // Event is one line of stdout from mPackLauncher.
+//
+// Type 取值见 launcherCore/src/protocol.rs：phase / log / exit / result。
+// Stream 与 Line 只有 log 事件带；Code 只有 exit 事件带。
 type Event struct {
 	Type    string          `json:"type"`
 	Success bool            `json:"success"`
@@ -25,6 +28,9 @@ type Event struct {
 	Message string          `json:"message"`
 	Data    json.RawMessage `json:"data"`
 	Error   string          `json:"error"`
+	Stream  string          `json:"stream"`
+	Line    string          `json:"line"`
+	Code    int             `json:"code"`
 }
 
 // PhaseHandler is called for each phase event emitted by the binary.
@@ -40,16 +46,31 @@ type Runner struct {
 }
 
 // NewRunner resolves the launcher binary: MPACK_LAUNCHER_BIN wins, then the
-// workbench-local copy under .tools/launcher/, then PATH. The Windows build is
-// named mpack-launcher.exe; on macOS/Linux there is no extension, and the old
-// hardcoded .exe path made every install/launch task fail on this machine.
+// workbench-local copy under .tools/launcher/, then copies reachable from the
+// server executable, then PATH. The Windows build is named mpack-launcher.exe;
+// on macOS/Linux there is no extension, and the old hardcoded .exe path made
+// every install/launch task fail on this machine.
+//
+// 为什么还要看服务端可执行文件的位置：workbenchRoot 是 `filepath.Dir(dataDir)`，
+// 一旦数据目录不在仓库内（例如 -data %TEMP%\mpack-data 的临时实例），
+// 仓库里的 .tools/launcher/ 就永远解析不到，install/launch 全报
+// 「mpack-launcher 未安装」——2026-10-06 用户实测就是这个症状。
+// 服务端二进制自己活在 <root>/.tools/bin/ 下，从它往上找是可靠的。
 func NewRunner(workbenchRoot string) *Runner {
 	name := "mpack-launcher"
 	if runtime.GOOS == "windows" {
 		name += ".exe"
 	}
 	fallback := filepath.Join(workbenchRoot, ".tools", "launcher", name)
-	for _, candidate := range []string{os.Getenv("MPACK_LAUNCHER_BIN"), fallback} {
+	candidates := []string{os.Getenv("MPACK_LAUNCHER_BIN"), fallback}
+	if exe, err := os.Executable(); err == nil {
+		binDir := filepath.Dir(exe)
+		candidates = append(candidates,
+			filepath.Join(binDir, name),                           // <root>/.tools/bin/<name>
+			filepath.Join(filepath.Dir(binDir), "launcher", name), // <root>/.tools/launcher/<name>
+		)
+	}
+	for _, candidate := range candidates {
 		if candidate == "" {
 			continue
 		}
@@ -104,21 +125,273 @@ func (r *Runner) InstallFromMrpack(ctx context.Context, mrpackPath, minecraftDir
 	return r.run(ctx, args, phaseFn)
 }
 
-// Launch runs `mpack-launcher launch --version <version> --dir <dir> --username <username> [--java <path>] [--xmx <mb>]`.
-func (r *Runner) Launch(ctx context.Context, version, minecraftDir, username string, javaPath string, xmxMB int, phaseFn PhaseHandler) (json.RawMessage, error) {
-	args := []string{"launch", "--version", version, "--dir", minecraftDir, "--username", username}
-	if javaPath != "" {
-		args = append(args, "--java", javaPath)
+// LaunchSpec 是一次启动的完整入参。
+//
+// 收成一个结构体，是因为「内存 + JVM 调优」这一组值同源（都出自内存推荐算法），
+// 拆成位置参数之后调用点会长到看不清哪个是哪个。
+type LaunchSpec struct {
+	Version      string
+	MinecraftDir string
+	Username     string
+	JavaPath     string
+	// XmxMB 最大堆；0 表示不注入 -Xmx（由 JVM 自取物理内存的 1/4）。
+	XmxMB int
+	// XmsMB 初始堆；0 表示不注入。内核会把大于 Xmx 的值压到 Xmx。
+	XmsMB int
+	// JVMArgs 额外 JVM 参数（GC 调优等）。
+	JVMArgs []string
+	AIDebug bool
+}
+
+// Launch runs `mpack-launcher launch --version <v> --dir <d> --username <u>
+// [--java <path>] [--xmx <mb>] [--xms <mb>] [--jvm-args "<a b c>"]`.
+//
+// --xms 与 --jvm-args 在 launcherCore 的 cli.rs 里一直有声明，但 main.rs 长期只消费
+// --xmx，另两个被 clap 解析后静默丢弃（记录文档 G-014）。内核侧已接好，这里把口子连上。
+func (r *Runner) Launch(ctx context.Context, spec LaunchSpec, phaseFn PhaseHandler) (json.RawMessage, error) {
+	args := []string{
+		"launch",
+		"--version", spec.Version,
+		"--dir", spec.MinecraftDir,
+		"--username", spec.Username,
 	}
-	if xmxMB > 0 {
-		args = append(args, "--xmx", fmt.Sprintf("%d", xmxMB))
+	if spec.JavaPath != "" {
+		args = append(args, "--java", spec.JavaPath)
+	}
+	if spec.XmxMB > 0 {
+		args = append(args, "--xmx", fmt.Sprintf("%d", spec.XmxMB))
+	}
+	if spec.XmsMB > 0 {
+		args = append(args, "--xms", fmt.Sprintf("%d", spec.XmsMB))
+	}
+	if len(spec.JVMArgs) > 0 {
+		// 用等号形式一次传完：JVM 参数全部以 `-` 开头，分离形式要靠 clap 的
+		// allow_hyphen_values 兜（cli.rs 已开），等号形式则没有歧义空间。
+		args = append(args, "--jvm-args="+JoinJVMArgs(spec.JVMArgs))
 	}
 	return r.run(ctx, args, phaseFn)
 }
 
+// LaunchStart is the outcome of LaunchManaged: the pid of the game and whether
+// the kernel is still holding the process (managed) or already let it go.
+type LaunchStart struct {
+	PID            int
+	Managed        bool
+	DebugSessionID string
+}
+
+// ManagedHandlers receives the stream of a managed launch. OnLog is called for
+// every line the game writes; OnExit fires once, when the game process ends.
+type ManagedHandlers struct {
+	OnPhase func(phase, message string)
+	OnLog   func(stream, line string)
+	OnExit  func(code int)
+	// OnLost reports that the launcher observer ended without an exit event.
+	// The PID is retained as evidence; this does not stop the game process.
+	OnLost func(pid int, cause error)
+}
+
+// LaunchManaged starts the game through the kernel in --wait mode and returns as
+// soon as the pid is known. The kernel process stays alive for the whole game,
+// piping every line to OnLog; the caller's task therefore finishes in
+// milliseconds while the session keeps collecting output.
+//
+// 为什么不能用 exec.CommandContext(taskCtx)：任务一结束 ctx 就被取消，内核会被杀，
+// 日志流随即断掉，而且游戏可能跟着被带走。托管进程必须活过任务，所以要一个
+// 不受任务 ctx 约束的进程，靠 Close() 显式收尾。
+func (r *Runner) LaunchManaged(ctx context.Context, spec LaunchSpec, h ManagedHandlers) (LaunchStart, error) {
+	if err := ctx.Err(); err != nil {
+		return LaunchStart{}, err
+	}
+	args := []string{
+		"launch",
+		"--version", spec.Version,
+		"--dir", spec.MinecraftDir,
+		"--username", spec.Username,
+		"--wait",
+	}
+	if spec.AIDebug {
+		args = append(args, "--ai-debug")
+	}
+	if spec.JavaPath != "" {
+		args = append(args, "--java", spec.JavaPath)
+	}
+	if spec.XmxMB > 0 {
+		args = append(args, "--xmx", fmt.Sprintf("%d", spec.XmxMB))
+	}
+	if spec.XmsMB > 0 {
+		args = append(args, "--xms", fmt.Sprintf("%d", spec.XmsMB))
+	}
+	if len(spec.JVMArgs) > 0 {
+		args = append(args, "--jvm-args="+JoinJVMArgs(spec.JVMArgs))
+	}
+
+	cmd := exec.Command(r.BinPath, args...)
+	cmd.WaitDelay = 3 * time.Second
+	stdout, err := cmd.StdoutPipe()
+	if err != nil {
+		return LaunchStart{}, fmt.Errorf("create stdout pipe: %w", err)
+	}
+	cmd.Stderr = os.Stderr
+
+	processes, err := startProcessTree(cmd)
+	if err != nil {
+		return LaunchStart{}, fmt.Errorf("start mpack-launcher: %w", err)
+	}
+
+	started := make(chan LaunchStart, 1)
+	failed := make(chan error, 1)
+	finished := make(chan struct{})
+	go func() {
+		scanner := bufio.NewScanner(stdout)
+		scanner.Buffer(make([]byte, 0, 64*1024), 1024*1024)
+		resultSeen := false
+		exitSeen := false
+		startedPID := 0
+	scanLoop:
+		for scanner.Scan() {
+			raw := scanner.Bytes()
+			if len(raw) == 0 {
+				continue
+			}
+			var ev Event
+			if err := json.Unmarshal(raw, &ev); err != nil {
+				continue
+			}
+			switch ev.Type {
+			case "phase":
+				if h.OnPhase != nil {
+					h.OnPhase(ev.Phase, ev.Message)
+				}
+			case "log":
+				if h.OnLog != nil {
+					h.OnLog(ev.Stream, ev.Line)
+				}
+			case "exit":
+				exitSeen = true
+				if h.OnExit != nil {
+					h.OnExit(ev.Code)
+				}
+			case "result":
+				if !ev.Success {
+					select {
+					case failed <- fmt.Errorf("%s: %s", ev.Error, ev.Message):
+					default:
+					}
+					resultSeen = true
+					processes.terminate()
+					break scanLoop
+				}
+				var info struct {
+					PID            int    `json:"pid"`
+					Managed        bool   `json:"managed"`
+					DebugSessionID string `json:"debugSessionId"`
+				}
+				if err := json.Unmarshal(ev.Data, &info); err != nil || info.PID <= 0 || !info.Managed {
+					if err == nil {
+						err = fmt.Errorf("managed launch result must include a positive pid and managed=true")
+					}
+					select {
+					case failed <- fmt.Errorf("invalid managed launch result: %w", err):
+					default:
+					}
+					resultSeen = true
+					processes.terminate()
+					break scanLoop
+				}
+				startedPID = info.PID
+				select {
+				case started <- LaunchStart{PID: info.PID, Managed: info.Managed, DebugSessionID: info.DebugSessionID}:
+				default:
+				}
+				resultSeen = true
+				// 继续读：result 不是流的终点，后面还有整场游戏的 log 与 exit。
+			}
+		}
+		scanErr := scanner.Err()
+		if scanErr != nil && startedPID == 0 {
+			processes.terminate()
+			select {
+			case failed <- fmt.Errorf("read launcher stdout: %w", scanErr):
+			default:
+			}
+		}
+		reaped := make(chan error, 1)
+		// Start process reaping only after stdout reaches EOF/error. os/exec
+		// requires StdoutPipe to be drained before Wait; after this point the
+		// dedicated reaper owns cmd.Wait independently of the launch task.
+		go func() {
+			waitErr := cmd.Wait()
+			processes.close()
+			reaped <- waitErr
+			close(finished)
+		}()
+		if startedPID > 0 && !exitSeen && h.OnLost != nil {
+			cause := scanErr
+			if cause == nil {
+				cause = fmt.Errorf("mpack-launcher observer stream ended without an exit event")
+			}
+			h.OnLost(startedPID, cause)
+		}
+		if startedPID == 0 && scanErr == nil && !resultSeen {
+			waitErr := <-reaped
+			err := fmt.Errorf("mpack-launcher exited without a launch result: %v", waitErr)
+			select {
+			case failed <- err:
+			default:
+			}
+		}
+	}()
+
+	cleanupBeforeStart := func(cause error) error {
+		processes.terminate()
+		select {
+		case <-finished:
+			return cause
+		case <-time.After(3 * time.Second):
+			return fmt.Errorf("%w (process cleanup not confirmed after 3s)", cause)
+		}
+	}
+
+	timer := time.NewTimer(120 * time.Second)
+	defer timer.Stop()
+	select {
+	case st := <-started:
+		return st, nil
+	case err := <-failed:
+		return LaunchStart{}, cleanupBeforeStart(err)
+	case <-ctx.Done():
+		// Give a result already written to stdout a chance to win the race with
+		// cancellation. Once started has been observed, the process is the
+		// session observer and must outlive the task context.
+		select {
+		case st := <-started:
+			return st, nil
+		case <-time.After(50 * time.Millisecond):
+		}
+		processes.terminate()
+		// The stream scanner hands cmd.Wait to its independent reaper at EOF;
+		// do not return from pre-start cancellation until that reaper confirms.
+		select {
+		case <-finished:
+		case <-time.After(3 * time.Second):
+			return LaunchStart{}, fmt.Errorf("mpack-launcher 已取消: %w (process cleanup not confirmed after 3s)", ctx.Err())
+		}
+		return LaunchStart{}, fmt.Errorf("mpack-launcher 已取消: %w", ctx.Err())
+	case <-timer.C:
+		processes.terminate()
+		select {
+		case <-finished:
+		case <-time.After(3 * time.Second):
+			return LaunchStart{}, fmt.Errorf("mpack-launcher 在 120s 内没有返回启动结果 (process cleanup not confirmed after 3s)")
+		}
+		return LaunchStart{}, fmt.Errorf("mpack-launcher 在 120s 内没有返回启动结果")
+	}
+}
+
 // run executes the binary and parses JSON Lines from stdout.
 func (r *Runner) run(ctx context.Context, args []string, phaseFn PhaseHandler) (json.RawMessage, error) {
-	cmd := exec.CommandContext(ctx, r.BinPath, args...)
+	cmd := exec.Command(r.BinPath, args...)
 	// 取消/异常时兜底：启动器会派生 java 子进程并让它继承 stdout 管道，
 	// 只杀启动器不会让管道 EOF，Wait 于是永远阻塞、任务卡在「启动中」。
 	// WaitDelay 保证进程退出后最多再等 3 秒就强制关闭描述符。
@@ -133,7 +406,8 @@ func (r *Runner) run(ctx context.Context, args []string, phaseFn PhaseHandler) (
 		return nil, fmt.Errorf("create stderr pipe: %w", err)
 	}
 
-	if err := cmd.Start(); err != nil {
+	processes, err := startProcessTree(cmd)
+	if err != nil {
 		return nil, fmt.Errorf("start mpack-launcher: %w", err)
 	}
 
@@ -147,31 +421,59 @@ func (r *Runner) run(ctx context.Context, args []string, phaseFn PhaseHandler) (
 		stderrMu.Unlock()
 	}()
 
-	// Parse JSON Lines on its own goroutine: the scanner blocks on read, and a
-	// blocking read cannot be interrupted when the task is canceled.
-	events := make(chan scanResult, 1)
-	go func() { events <- scanStdout(stdout, phaseFn) }()
+	// 扫描协程只负责「交付结果」：解析到 result 立刻投递并返回，**不等 stdout EOF**。
+	// detach 启动的游戏是启动器的孙进程，整套句柄表继承下来，stdout 管道的写端被
+	// 游戏攥着 —— 等 EOF 就等于把任务的生命周期绑在游戏进程上：游戏不退，任务不结束，
+	// 30s 租约一过期就被 Recover 重新排队，于是「关掉一个窗口，马上又冒出一个」。
+	// 2026-10-06 在真实实例上实证（见记录文档 G-013）。
+	delivered := make(chan scanResult, 1)
+	go scanStdout(stdout, phaseFn, delivered)
+
+	// 进程回收与结果交付并行等待：任务只以「拿到 result」或「进程退出」为终点。
+	exited := make(chan error, 1)
+	go func() {
+		err := cmd.Wait()
+		processes.close()
+		exited <- err
+	}()
+
+	reportExit := func(waitErr error) (json.RawMessage, error) {
+		stderrMu.Lock()
+		msg := string(stderrBuf)
+		stderrMu.Unlock()
+		if waitErr != nil {
+			return nil, fmt.Errorf("mpack-launcher exited: %w (stderr: %s)", waitErr, msg)
+		}
+		return nil, fmt.Errorf("mpack-launcher 退出但没有返回 result (stderr: %s)", msg)
+	}
 
 	select {
-	case ev := <-events:
-		waitErr := cmd.Wait()
+	case ev := <-delivered:
 		if ev.err != nil {
 			return nil, ev.err
 		}
-		if waitErr != nil {
-			stderrMu.Lock()
-			msg := string(stderrBuf)
-			stderrMu.Unlock()
-			return nil, fmt.Errorf("mpack-launcher exited: %w (stderr: %s)", waitErr, msg)
+		if len(ev.data) > 0 {
+			return ev.data, nil
 		}
-		return ev.data, nil
+		// 干净 EOF 且没有 result：拿退出码 + stderr 定性（崩溃必须报错，不能报成功）。
+		return reportExit(<-exited)
+	case waitErr := <-exited:
+		// 进程先退出：result 可能仍躺在管道缓冲里，给扫描协程一个很短的窗口。
+		select {
+		case ev := <-delivered:
+			if ev.err != nil {
+				return nil, ev.err
+			}
+			if len(ev.data) > 0 {
+				return ev.data, nil
+			}
+		case <-time.After(500 * time.Millisecond):
+		}
+		return reportExit(waitErr)
 	case <-ctx.Done():
-		// 取消路径：杀进程 + Wait。Wait 会关闭父进程侧的管道描述符，扫描协程随之
-		// 结束；如果游戏进程还持有写端（--wait 模式下 GameProcess::spawn 会继承
-		// stdout），WaitDelay 保证最多 3 秒后强制收摊。
-		_ = cmd.Process.Kill()
-		_ = cmd.Wait()
-		<-events
+		// Stop the whole child tree and reap the launcher before returning.
+		processes.terminate()
+		<-exited
 		return nil, fmt.Errorf("mpack-launcher 已取消: %w", ctx.Err())
 	}
 }
@@ -184,8 +486,10 @@ type scanResult struct {
 // scanStdout parses the launcher's JSON Lines protocol (launcherCore/src/protocol.rs):
 // {"type":"phase",...} events stream out as they arrive and the single
 // {"type":"result",...} line decides the task outcome.
-func scanStdout(stdout io.Reader, phaseFn PhaseHandler) scanResult {
-	var res scanResult
+//
+// 交付语义（一次 run 只会投递一次）：解析到 result 立即投递并返回；干净 EOF 投递零值；
+// 读取出错投递错误。**故意不等 EOF 之后才投递** —— 调用方不能以管道 EOF 判定任务结束。
+func scanStdout(stdout io.Reader, phaseFn PhaseHandler, out chan<- scanResult) {
 	scanner := bufio.NewScanner(stdout)
 	scanner.Buffer(make([]byte, 0, 64*1024), 1024*1024)
 	for scanner.Scan() {
@@ -205,14 +509,16 @@ func scanStdout(stdout io.Reader, phaseFn PhaseHandler) scanResult {
 			}
 		case "result":
 			if ev.Success {
-				res.data = ev.Data
+				out <- scanResult{data: ev.Data}
 			} else {
-				res.err = fmt.Errorf("%s: %s", ev.Error, ev.Message)
+				out <- scanResult{err: fmt.Errorf("%s: %s", ev.Error, ev.Message)}
 			}
+			return
 		}
 	}
 	if err := scanner.Err(); err != nil {
-		return scanResult{err: fmt.Errorf("read stdout: %w", err)}
+		out <- scanResult{err: fmt.Errorf("read stdout: %w", err)}
+		return
 	}
-	return res
+	out <- scanResult{}
 }

@@ -1,0 +1,139 @@
+{
+  "source": "cached actual compact response + production search/recipe functions; Node timing, not browser input-to-paint or browser memory",
+  "items": 38235,
+  "recipes": 43216,
+  "results": [
+    {
+      "label": "sidebar 竹门",
+      "ms": 44.88929999999999,
+      "count": 1
+    },
+    {
+      "label": "index 竹门",
+      "ms": 30.659999999999968,
+      "count": 1
+    },
+    {
+      "label": "sidebar bamboo",
+      "ms": 183.62890000000004,
+      "count": 315
+    },
+    {
+      "label": "index bamboo",
+      "ms": 38.59490000000005,
+      "count": 315
+    },
+    {
+      "label": "sidebar bamboo",
+      "ms": 45.21100000000001,
+      "count": 315
+    },
+    {
+      "label": "index bamboo",
+      "ms": 31.001199999999926,
+      "count": 315
+    },
+    {
+      "label": "sidebar iron",
+      "ms": 45.92140000000006,
+      "count": 899
+    },
+    {
+      "label": "index iron",
+      "ms": 32.200199999999995,
+      "count": 899
+    },
+    {
+      "label": "sidebar zhumen",
+      "ms": 46.12289999999996,
+      "count": 1
+    },
+    {
+      "label": "index zhumen",
+      "ms": 29.663400000000024,
+      "count": 1
+    },
+    {
+      "label": "sidebar zhumen",
+      "ms": 40.183200000000056,
+      "count": 1
+    },
+    {
+      "label": "index zhumen",
+      "ms": 31.741800000000012,
+      "count": 1
+    },
+    {
+      "label": "recipe edge index",
+      "ms": 10.843799999999987,
+      "count": 27378
+    },
+    {
+      "label": "minecraft:bamboo_door R collect",
+      "ms": 0.05480000000000018,
+      "count": 1
+    },
+    {
+      "label": "minecraft:bamboo_door R first 12 views",
+      "ms": 0.4250000000000682,
+      "count": 1
+    },
+    {
+      "label": "minecraft:bamboo_door U collect",
+      "ms": 0.007699999999999818,
+      "count": 5
+    },
+    {
+      "label": "minecraft:bamboo_door U first 12 views",
+      "ms": 0.6766999999999825,
+      "count": 5
+    },
+    {
+      "label": "minecraft:iron_ingot R collect",
+      "ms": 0.033599999999978536,
+      "count": 77
+    },
+    {
+      "label": "minecraft:iron_ingot R first 12 views",
+      "ms": 0.10490000000004329,
+      "count": 12
+    },
+    {
+      "label": "minecraft:iron_ingot U collect",
+      "ms": 0.17439999999999145,
+      "count": 696
+    },
+    {
+      "label": "minecraft:iron_ingot U first 12 views",
+      "ms": 0.14879999999993743,
+      "count": 12
+    },
+    {
+      "label": "minecraft:bamboo_door R collect",
+      "ms": 0.0016000000000531145,
+      "count": 1
+    },
+    {
+      "label": "minecraft:bamboo_door R first 12 views",
+      "ms": 0.001299999999901047,
+      "count": 1
+    },
+    {
+      "label": "minecraft:bamboo_door U collect",
+      "ms": 0.0019999999999527063,
+      "count": 5
+    },
+    {
+      "label": "minecraft:bamboo_door U first 12 views",
+      "ms": 0.0013999999999896318,
+      "count": 5
+    }
+  ],
+  "nodeMemoryBytes": {
+    "rss": 374562816,
+    "heapTotal": 322023424,
+    "heapUsed": 201889232,
+    "external": 4019289,
+    "arrayBuffers": 1665232
+  }
+}

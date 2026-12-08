@@ -119,3 +119,58 @@ func TestParseImportManifestCurseForgeManifest(t *testing.T) {
 		t.Errorf("Files = %+v, want one CF entry 12345/67890", m.Files)
 	}
 }
+
+/* mrpack 规范里 downloads 为空数组表示「这个文件由包自己携带」——字节放在
+overrides/ 随包分发。以前 importManifest 要求 URL 非空才收，这类文件被整条
+丢掉：不进 pack_mods、不进构建产物，用户看到的是「导入完凭空少几个模组」。
+这条用例锁住「空 downloads 也要收，且标记成 CarriedInPack」。*/
+func TestParseImportManifestKeepsPackCarriedFiles(t *testing.T) {
+	index := `{
+		"formatVersion": 1,
+		"game": "minecraft",
+		"versionId": "1.0.0",
+		"name": "Carried Pack",
+		"dependencies": {"minecraft": "1.21.1", "neoforge": "21.1.247"},
+		"files": [
+			{
+				"path": "mods/downloaded-1.0.jar",
+				"hashes": {"sha1": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},
+				"fileSize": 1234,
+				"downloads": ["https://cdn.modrinth.com/data/abc/versions/v1/downloaded-1.0.jar"]
+			},
+			{
+				"path": "mods/carried-2.0.jar",
+				"hashes": {"sha1": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"},
+				"fileSize": 5678,
+				"downloads": []
+			}
+		]
+	}`
+	path := filepath.Join(t.TempDir(), "carried.mrpack")
+	writeZipEntry(t, path, map[string]string{"modrinth.index.json": index})
+
+	m, err := parseImportManifest(path)
+	if err != nil {
+		t.Fatalf("parse: %v", err)
+	}
+	if len(m.Files) != 2 {
+		t.Fatalf("Files = %d, want 2（空 downloads 的条目也必须保留）", len(m.Files))
+	}
+	byPath := map[string]importFileSpec{}
+	for _, f := range m.Files {
+		byPath[f.Path] = f
+	}
+	if got := byPath["mods/downloaded-1.0.jar"]; got.CarriedInPack || got.URL == "" {
+		t.Errorf("有直链的条目不该被标成包内携带: %+v", got)
+	}
+	carried := byPath["mods/carried-2.0.jar"]
+	if !carried.CarriedInPack {
+		t.Errorf("空 downloads 的条目应标记 CarriedInPack: %+v", carried)
+	}
+	if carried.URL != "" {
+		t.Errorf("包内携带的条目不应有 URL: %q", carried.URL)
+	}
+	if carried.Sha1 != "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" || carried.Size != 5678 {
+		t.Errorf("包内携带条目的哈希与体积应照常解析: %+v", carried)
+	}
+}

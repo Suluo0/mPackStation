@@ -1,0 +1,618 @@
+{
+  "recorded_at_local": "2026-10-08 09:34:42",
+  "task": {
+    "id": "t-1791423127171093400-1",
+    "type": "catalog_init",
+    "title": "初始化 Minecraft 内容目录",
+    "packId": "pack-44a01868d84cd1248352802b",
+    "packName": null,
+    "status": "success",
+    "progress": 100,
+    "error": null,
+    "startedAt": "2026-10-08T09:32:09.872+08:00",
+    "finishedAt": "2026-10-08T09:34:40.163+08:00"
+  },
+  "catalog": {
+    "sourceRevision": 274243,
+    "builtRevision": 274243,
+    "status": "succeeded",
+    "builtAt": 1791423144053,
+    "lastError": "",
+    "warnings": [
+      "目录来自已验证的 Minecraft 与模组解析批次；运行时脚本注册需要运行时快照才能补齐。",
+      "[Moonsu] Better GUI for T.B. 2.0 1.21.X 尚无已验证的精确版本选择，未纳入目录。",
+      "animal_feeding_trough-1.1.2+1.21-neoforge 尚无已验证的精确版本选择，未纳入目录。",
+      "anvilcraft-neoforge-1.21.1-1.6.0+snapshot.2151 尚无已验证的精确版本选择，未纳入目录。",
+      "atmospheric-1.21.1-7.0.1 尚无已验证的精确版本选择，未纳入目录。",
+      "autumnity-1.21.1-6.0.1 尚无已验证的精确版本选择，未纳入目录。",
+      "bettercombat-neoforge-2.4.0+1.21.1 尚无已验证的精确版本选择，未纳入目录。",
+      "BiomesOPlenty-neoforge-1.21.1-21.1.0.14 尚无已验证的精确版本选择，未纳入目录。",
+      "Cobblemon-neoforge-1.7.3+1.21.1 尚无已验证的精确版本选择，未纳入目录。",
+      "createdeco-2.1.3 尚无已验证的精确版本选择，未纳入目录。",
+      "epic-fight-21.17.3.1-mc1.21.1-neoforge 尚无已验证的精确版本选择，未纳入目录。",
+      "epicfightcompat-1.1.0-mc1.21.1-neoforge 尚无已验证的精确版本选择，未纳入目录。",
+      "goety-3.1.2 尚无已验证的精确版本选择，未纳入目录。",
+      "guardvillagers-2.4.10-1.21.1 尚无已验证的精确版本选择，未纳入目录。",
+      "immersive_aircraft-1.4.6+1.21.1-neoforge 尚无已验证的精确版本选择，未纳入目录。",
+      "ironfurnaces-neoforge-1.21.1-4.3.2 尚无已验证的精确版本选择，未纳入目录。",
+      "jdttimeaccelerators-neoforge-1.21.1-2.2.0 尚无已验证的精确版本选择，未纳入目录。",
+      "kotlinforforge-5.12.0-all 尚无已验证的精确版本选择，未纳入目录。",
+      "logistics-0.8.6+mc1.21.1.neoforge 尚无已验证的精确版本选择，未纳入目录。",
+      "Modern-Dynamics-0.9.6 尚无已验证的精确版本选择，未纳入目录。",
+      "occultism-1.21.1-neoforge-1.224.2 尚无已验证的精确版本选择，未纳入目录。",
+      "Oh-The-Biomes-Weve-Gone-NeoForge-2.6.0 尚无已验证的精确版本选择，未纳入目录。",
+      "refinedstorage-neoforge-2.0.9 尚无已验证的精确版本选择，未纳入目录。",
+      "tectonic-3.0.26-neoforge-21.1 尚无已验证的精确版本选择，未纳入目录。",
+      "Terralith_1.21.x_v2.5.8 尚无已验证的精确版本选择，未纳入目录。",
+      "YungsCaveBiomes-1.21.1-NeoForge-3.1.1 尚无已验证的精确版本选择，未纳入目录。"
+    ],
+    "stale": false
+  },
+  "readings": [
+    {
+      "at": "2026-10-08 09:32:07",
+      "ms": 3,
+      "ok": true,
+      "status": "queued",
+      "progress": 0,
+      "taskId": "t-1791423127171093400-1"
+    },
+    {
+      "at": "2026-10-08 09:32:09",
+      "ms": 1,
+      "ok": true,
+      "status": "queued",
+      "progress": 0,
+      "taskId": "t-1791423127171093400-1"
+    },
+    {
+      "at": "2026-10-08 09:32:11",
+      "ms": 19,
+      "ok": true,
+      "status": "running",
+      "progress": 20,
+      "taskId": "t-1791423127171093400-1"
+    },
+    {
+      "at": "2026-10-08 09:32:13",
+      "ms": 1,
+      "ok": true,
+      "status": "running",
+      "progress": 40,
+      "taskId": "t-1791423127171093400-1"
+    },
+    {
+      "at": "2026-10-08 09:32:15",
+      "ms": 2,
+      "ok": true,
+      "status": "running",
+      "progress": 60,
+      "taskId": "t-1791423127171093400-1"
+    },
+    {
+      "at": "2026-10-08 09:32:17",
+      "ms": 1,
+      "ok": true,
+      "status": "running",
+      "progress": 60,
+      "taskId": "t-1791423127171093400-1"
+    },
+    {
+      "at": "2026-10-08 09:32:19",
+      "ms": 1,
+      "ok": true,
+      "status": "running",
+      "progress": 60,
+      "taskId": "t-1791423127171093400-1"
+    },
+    {
+      "at": "2026-10-08 09:32:21",
+      "ms": 1,
+      "ok": true,
+      "status": "running",
+      "progress": 60,
+      "taskId": "t-1791423127171093400-1"
+    },
+    {
+      "at": "2026-10-08 09:32:23",
+      "ms": 1,
+      "ok": true,
+      "status": "running",
+      "progress": 60,
+      "taskId": "t-1791423127171093400-1"
+    },
+    {
+      "at": "2026-10-08 09:32:25",
+      "ms": 2,
+      "ok": true,
+      "status": "running",
+      "progress": 80,
+      "taskId": "t-1791423127171093400-1"
+    },
+    {
+      "at": "2026-10-08 09:32:27",
+      "ms": 3,
+      "ok": true,
+      "status": "running",
+      "progress": 80,
+      "taskId": "t-1791423127171093400-1"
+    },
+    {
+      "at": "2026-10-08 09:32:29",
+      "ms": 314,
+      "ok": true,
+      "status": "running",
+      "progress": 80,
+      "taskId": "t-1791423127171093400-1"
+    },
+    {
+      "at": "2026-10-08 09:32:32",
+      "ms": 987,
+      "ok": true,
+      "status": "running",
+      "progress": 80,
+      "taskId": "t-1791423127171093400-1"
+    },
+    {
+      "at": "2026-10-08 09:32:39",
+      "ms": 5010,
+      "ok": false,
+      "error": "The request was canceled due to the configured HttpClient.Timeout of 5 seconds elapsing.",
+      "taskId": "t-1791423127171093400-1"
+    },
+    {
+      "at": "2026-10-08 09:32:46",
+      "ms": 5001,
+      "ok": false,
+      "error": "The request was canceled due to the configured HttpClient.Timeout of 5 seconds elapsing.",
+      "taskId": "t-1791423127171093400-1"
+    },
+    {
+      "at": "2026-10-08 09:32:52",
+      "ms": 3491,
+      "ok": true,
+      "status": "running",
+      "progress": 80,
+      "taskId": "t-1791423127171093400-1"
+    },
+    {
+      "at": "2026-10-08 09:32:54",
+      "ms": 26,
+      "ok": true,
+      "status": "running",
+      "progress": 80,
+      "taskId": "t-1791423127171093400-1"
+    },
+    {
+      "at": "2026-10-08 09:32:56",
+      "ms": 382,
+      "ok": true,
+      "status": "running",
+      "progress": 90,
+      "taskId": "t-1791423127171093400-1"
+    },
+    {
+      "at": "2026-10-08 09:32:58",
+      "ms": 1,
+      "ok": true,
+      "status": "running",
+      "progress": 90,
+      "taskId": "t-1791423127171093400-1"
+    },
+    {
+      "at": "2026-10-08 09:33:00",
+      "ms": 53,
+      "ok": true,
+      "status": "running",
+      "progress": 90,
+      "taskId": "t-1791423127171093400-1"
+    },
+    {
+      "at": "2026-10-08 09:33:02",
+      "ms": 18,
+      "ok": true,
+      "status": "running",
+      "progress": 90,
+      "taskId": "t-1791423127171093400-1"
+    },
+    {
+      "at": "2026-10-08 09:33:04",
+      "ms": 4,
+      "ok": true,
+      "status": "running",
+      "progress": 90,
+      "taskId": "t-1791423127171093400-1"
+    },
+    {
+      "at": "2026-10-08 09:33:06",
+      "ms": 43,
+      "ok": true,
+      "status": "running",
+      "progress": 90,
+      "taskId": "t-1791423127171093400-1"
+    },
+    {
+      "at": "2026-10-08 09:33:08",
+      "ms": 5,
+      "ok": true,
+      "status": "running",
+      "progress": 90,
+      "taskId": "t-1791423127171093400-1"
+    },
+    {
+      "at": "2026-10-08 09:33:10",
+      "ms": 11,
+      "ok": true,
+      "status": "running",
+      "progress": 90,
+      "taskId": "t-1791423127171093400-1"
+    },
+    {
+      "at": "2026-10-08 09:33:12",
+      "ms": 23,
+      "ok": true,
+      "status": "running",
+      "progress": 90,
+      "taskId": "t-1791423127171093400-1"
+    },
+    {
+      "at": "2026-10-08 09:33:14",
+      "ms": 37,
+      "ok": true,
+      "status": "running",
+      "progress": 90,
+      "taskId": "t-1791423127171093400-1"
+    },
+    {
+      "at": "2026-10-08 09:33:16",
+      "ms": 3,
+      "ok": true,
+      "status": "running",
+      "progress": 90,
+      "taskId": "t-1791423127171093400-1"
+    },
+    {
+      "at": "2026-10-08 09:33:18",
+      "ms": 23,
+      "ok": true,
+      "status": "running",
+      "progress": 90,
+      "taskId": "t-1791423127171093400-1"
+    },
+    {
+      "at": "2026-10-08 09:33:20",
+      "ms": 69,
+      "ok": true,
+      "status": "running",
+      "progress": 90,
+      "taskId": "t-1791423127171093400-1"
+    },
+    {
+      "at": "2026-10-08 09:33:22",
+      "ms": 23,
+      "ok": true,
+      "status": "running",
+      "progress": 90,
+      "taskId": "t-1791423127171093400-1"
+    },
+    {
+      "at": "2026-10-08 09:33:24",
+      "ms": 46,
+      "ok": true,
+      "status": "running",
+      "progress": 90,
+      "taskId": "t-1791423127171093400-1"
+    },
+    {
+      "at": "2026-10-08 09:33:26",
+      "ms": 37,
+      "ok": true,
+      "status": "running",
+      "progress": 90,
+      "taskId": "t-1791423127171093400-1"
+    },
+    {
+      "at": "2026-10-08 09:33:28",
+      "ms": 54,
+      "ok": true,
+      "status": "running",
+      "progress": 90,
+      "taskId": "t-1791423127171093400-1"
+    },
+    {
+      "at": "2026-10-08 09:33:31",
+      "ms": 46,
+      "ok": true,
+      "status": "running",
+      "progress": 90,
+      "taskId": "t-1791423127171093400-1"
+    },
+    {
+      "at": "2026-10-08 09:33:33",
+      "ms": 26,
+      "ok": true,
+      "status": "running",
+      "progress": 90,
+      "taskId": "t-1791423127171093400-1"
+    },
+    {
+      "at": "2026-10-08 09:33:35",
+      "ms": 7,
+      "ok": true,
+      "status": "running",
+      "progress": 90,
+      "taskId": "t-1791423127171093400-1"
+    },
+    {
+      "at": "2026-10-08 09:33:37",
+      "ms": 17,
+      "ok": true,
+      "status": "running",
+      "progress": 90,
+      "taskId": "t-1791423127171093400-1"
+    },
+    {
+      "at": "2026-10-08 09:33:39",
+      "ms": 61,
+      "ok": true,
+      "status": "running",
+      "progress": 90,
+      "taskId": "t-1791423127171093400-1"
+    },
+    {
+      "at": "2026-10-08 09:33:41",
+      "ms": 30,
+      "ok": true,
+      "status": "running",
+      "progress": 90,
+      "taskId": "t-1791423127171093400-1"
+    },
+    {
+      "at": "2026-10-08 09:33:43",
+      "ms": 53,
+      "ok": true,
+      "status": "running",
+      "progress": 90,
+      "taskId": "t-1791423127171093400-1"
+    },
+    {
+      "at": "2026-10-08 09:33:45",
+      "ms": 52,
+      "ok": true,
+      "status": "running",
+      "progress": 90,
+      "taskId": "t-1791423127171093400-1"
+    },
+    {
+      "at": "2026-10-08 09:33:47",
+      "ms": 85,
+      "ok": true,
+      "status": "running",
+      "progress": 90,
+      "taskId": "t-1791423127171093400-1"
+    },
+    {
+      "at": "2026-10-08 09:33:49",
+      "ms": 25,
+      "ok": true,
+      "status": "running",
+      "progress": 90,
+      "taskId": "t-1791423127171093400-1"
+    },
+    {
+      "at": "2026-10-08 09:33:51",
+      "ms": 46,
+      "ok": true,
+      "status": "running",
+      "progress": 90,
+      "taskId": "t-1791423127171093400-1"
+    },
+    {
+      "at": "2026-10-08 09:33:53",
+      "ms": 20,
+      "ok": true,
+      "status": "running",
+      "progress": 90,
+      "taskId": "t-1791423127171093400-1"
+    },
+    {
+      "at": "2026-10-08 09:33:55",
+      "ms": 3,
+      "ok": true,
+      "status": "running",
+      "progress": 90,
+      "taskId": "t-1791423127171093400-1"
+    },
+    {
+      "at": "2026-10-08 09:33:57",
+      "ms": 17,
+      "ok": true,
+      "status": "running",
+      "progress": 90,
+      "taskId": "t-1791423127171093400-1"
+    },
+    {
+      "at": "2026-10-08 09:33:59",
+      "ms": 26,
+      "ok": true,
+      "status": "running",
+      "progress": 90,
+      "taskId": "t-1791423127171093400-1"
+    },
+    {
+      "at": "2026-10-08 09:34:01",
+      "ms": 22,
+      "ok": true,
+      "status": "running",
+      "progress": 90,
+      "taskId": "t-1791423127171093400-1"
+    },
+    {
+      "at": "2026-10-08 09:34:03",
+      "ms": 7,
+      "ok": true,
+      "status": "running",
+      "progress": 90,
+      "taskId": "t-1791423127171093400-1"
+    },
+    {
+      "at": "2026-10-08 09:34:05",
+      "ms": 2,
+      "ok": true,
+      "status": "running",
+      "progress": 90,
+      "taskId": "t-1791423127171093400-1"
+    },
+    {
+      "at": "2026-10-08 09:34:07",
+      "ms": 74,
+      "ok": true,
+      "status": "running",
+      "progress": 90,
+      "taskId": "t-1791423127171093400-1"
+    },
+    {
+      "at": "2026-10-08 09:34:09",
+      "ms": 14,
+      "ok": true,
+      "status": "running",
+      "progress": 90,
+      "taskId": "t-1791423127171093400-1"
+    },
+    {
+      "at": "2026-10-08 09:34:11",
+      "ms": 23,
+      "ok": true,
+      "status": "running",
+      "progress": 90,
+      "taskId": "t-1791423127171093400-1"
+    },
+    {
+      "at": "2026-10-08 09:34:13",
+      "ms": 15,
+      "ok": true,
+      "status": "running",
+      "progress": 90,
+      "taskId": "t-1791423127171093400-1"
+    },
+    {
+      "at": "2026-10-08 09:34:15",
+      "ms": 17,
+      "ok": true,
+      "status": "running",
+      "progress": 90,
+      "taskId": "t-1791423127171093400-1"
+    },
+    {
+      "at": "2026-10-08 09:34:17",
+      "ms": 30,
+      "ok": true,
+      "status": "running",
+      "progress": 90,
+      "taskId": "t-1791423127171093400-1"
+    },
+    {
+      "at": "2026-10-08 09:34:19",
+      "ms": 6,
+      "ok": true,
+      "status": "running",
+      "progress": 90,
+      "taskId": "t-1791423127171093400-1"
+    },
+    {
+      "at": "2026-10-08 09:34:21",
+      "ms": 12,
+      "ok": true,
+      "status": "running",
+      "progress": 90,
+      "taskId": "t-1791423127171093400-1"
+    },
+    {
+      "at": "2026-10-08 09:34:23",
+      "ms": 19,
+      "ok": true,
+      "status": "running",
+      "progress": 90,
+      "taskId": "t-1791423127171093400-1"
+    },
+    {
+      "at": "2026-10-08 09:34:25",
+      "ms": 75,
+      "ok": true,
+      "status": "running",
+      "progress": 90,
+      "taskId": "t-1791423127171093400-1"
+    },
+    {
+      "at": "2026-10-08 09:34:27",
+      "ms": 86,
+      "ok": true,
+      "status": "running",
+      "progress": 90,
+      "taskId": "t-1791423127171093400-1"
+    },
+    {
+      "at": "2026-10-08 09:34:29",
+      "ms": 38,
+      "ok": true,
+      "status": "running",
+      "progress": 90,
+      "taskId": "t-1791423127171093400-1"
+    },
+    {
+      "at": "2026-10-08 09:34:32",
+      "ms": 2,
+      "ok": true,
+      "status": "running",
+      "progress": 90,
+      "taskId": "t-1791423127171093400-1"
+    },
+    {
+      "at": "2026-10-08 09:34:34",
+      "ms": 18,
+      "ok": true,
+      "status": "running",
+      "progress": 90,
+      "taskId": "t-1791423127171093400-1"
+    },
+    {
+      "at": "2026-10-08 09:34:36",
+      "ms": 25,
+      "ok": true,
+      "status": "running",
+      "progress": 90,
+      "taskId": "t-1791423127171093400-1"
+    },
+    {
+      "at": "2026-10-08 09:34:38",
+      "ms": 28,
+      "ok": true,
+      "status": "running",
+      "progress": 90,
+      "taskId": "t-1791423127171093400-1"
+    },
+    {
+      "at": "2026-10-08 09:34:40",
+      "ms": 13,
+      "ok": true,
+      "status": "running",
+      "progress": 90,
+      "taskId": "t-1791423127171093400-1"
+    },
+    {
+      "at": "2026-10-08 09:34:42",
+      "ms": 1,
+      "ok": true,
+      "status": "success",
+      "progress": 100,
+      "taskId": "t-1791423127171093400-1"
+    }
+  ],
+  "internal_task": {
+    "id": "t-1791423127171093400-1",
+    "status": "succeeded",
+    "recover_count": 0,
+    "started_at": 1791423129872,
+    "finished_at": 1791423280163
+  }
+}

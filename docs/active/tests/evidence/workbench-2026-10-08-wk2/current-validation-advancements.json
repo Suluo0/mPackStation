@@ -1,0 +1,47 @@
+{
+  "recorded_at_local": "2026-10-09 18:36:46",
+  "branch": "DEV_2610-WK2",
+  "head": "e683b07db64bce838964451e31f8267a0db4f3db",
+  "source_fingerprints": {
+    "backend": "sha256:2b7d39773aa71a801661061e8555494c07359f26c328605440b25a21ea71fa01",
+    "frontend": "sha256:6be931845315f42a76d74f2af1e766ca0b22701baad3f16ab88420ba622b1496"
+  },
+  "frontend_gates": {
+    "build": "frontend-build-advancements.txt",
+    "tests": "frontend-test-advancements.txt",
+    "count": 76,
+    "result": "passed",
+    "warnings": "existing bundle-size, mods mixed import and zod annotation warnings"
+  },
+  "backend_gates": {
+    "reused_from": "current-validation-folder-ui.json",
+    "source_fingerprint_matches": true,
+    "result": "passed"
+  },
+  "real_data": "advancements-real-data.json",
+  "real_ui": "browser-advancements-real.json",
+  "fixture": "browser-advancements.json",
+  "fixture_phase": "before fixed pagination; final pagination separately validated, reader/model unchanged",
+  "pagination": "browser-advancements-pagination.json",
+  "screenshots": [
+    "advancements-real.png",
+    "advancements-fixture-desktop.png",
+    "advancements-fixture-narrow.png"
+  ],
+  "visual_checks": [
+    "沿用工作台纸色/暖色选中态及字体，标题/说明/条件层次清晰，无新增视觉体系",
+    "实际图标32像素加载成功，选中行与详情名称一致；未知图标用字符回退",
+    "1280宽真实工作台的关系按钮、搜索、分类控件未溢出，条件内容可读",
+    "390×844夹具搜索控件换行，页面宽高不溢出，目录/详情分别滚动",
+    "固定目录60条分页，末页15条、搜索末项可达，关系跳转同步选中行和页面",
+    "异常/外部上级/自定义条件保留可读提示，完整定义延迟展开"
+  ],
+  "summary": "进度页由元数据表改为名称与图标目录、上级关系/分支、真实达成条件及奖励详情。仅读取选中来源，逐页200条完整取回，目录每页固定60条；搜索末项及关系跳转会定位对应页。语言使用真实原版和当前来源资源，中文优先于英文回退；条件保持“组间同时满足、组内任选”的语义，目录上级不被误当成达成前提。",
+  "validation": "最终前端构建与76项回归通过（新增9项进度语义/分页/取消/语言层级测试）。只读真实包1399条：122条游戏进度、1276条配方解锁、1条隐藏条件；122条游戏标题全部解析。“来硬的”原位置为第1399条，旧表格limit1000确实遗漏，现在能显示铁锭条件与四级关系；实际图标32像素加载成功。12项浏览器夹具覆盖翻译、条件、分类、缺失上级、循环、错误条件、读取失败保留/恢复及切换项目取消旧请求；最终固定分页追加5项验证，60/60/15条、末项检索及上级定位通过。真实1280宽页面无横向溢出；390×844夹具无页面溢出，导航/详情独立滚动。后端未改，源码摘要匹配复用目录UI阶段完整Go/vet。",
+  "limitations": "A01部分完成、用户验收待进行：当前关系仅限所选来源，跨模组上级明确显示缺失；模组自定义触发器及未知条件字段保留原标识/值，尚无通用业务解释；没有标题的配方解锁仍使用标识末段辅助命名，尚未解析配方名称；这是只读游戏进度浏览器，未实现进度编辑，也不替代FTB任务书。当前来源定义仍完整加载，未实现服务端搜索或按条读取。P01长时使用与进程总内存下降、新R/U时序，以及其它WK2、旧377文件导出遗漏、Git历史恢复、S01和bak保留事项均未完成；schema34仍未获当前明确加载答复，未重启迁移。",
+  "service_restart": false,
+  "migration_loaded": false,
+  "project_data_writes": false,
+  "verification": "partial",
+  "acceptance": "pending"
+}

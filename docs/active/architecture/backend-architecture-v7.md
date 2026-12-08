@@ -2,7 +2,7 @@
 
 > 本文是三路 v7 草案合并后的唯一执行版，不修改 `docs/active/architecture/backend-architecture.md` 或三份草案。它把运行时、数据、任务、Provider、文件、安全、前端领域契约和工程交付统一为一套可直接开工的设计；本文件内的命名和状态优先于草案中的旧写法。
 >
-> v7 的部署目标是本机单实例服务；不建立 tenant/workspace 之间的数据隔离模型，但保留账号、会话、成员、角色和协作能力。“鉴权”和“安全边界”合并为一个维度与一个章节。本文中的接口、表、状态、脚本和验收门槛是实现时的约束，不是建议清单。
+> 当前部署目标是回环本机单用户服务；不建立tenant/workspace隔离，不实现本地账号、成员或角色。2026-10-13按AGENTS用户定稿校正冲突，依据[架构治理ADR](../decisions/ADR-2026-10-13-architecture-governance-alignment.md)。本文的目标要求不构成实现已经完成的证据；架构重构进度见[缺陷台账](../issues/architecture-defects-2026-10-13.md)。
 
 ## 0. v7 目标与边界
 
@@ -23,7 +23,7 @@
 
 ### 0.2 非目标
 
-- 不做多租户数据隔离、云同步、远程数据库或跨实例共享；账号登录、成员协作、角色权限和操作审计属于本地单实例能力。
+- 不做多租户数据隔离、云同步、远程数据库或跨实例共享；当前不实现本地账号登录、成员协作和角色权限，保留操作审计边界。
 - 不做分布式 worker、多副本协调、WebSocket 推送或插件市场。
 - 不把前端视觉细节复制进后端；后端只提供稳定语义和可验证数据。
 - 所有业务数据属于当前本机实例；若未来改变部署边界，必须另起架构评审和迁移设计，不在本版预留空壳抽象。
@@ -48,7 +48,7 @@
 | 打包发布 | `buildsvc`、`publishsvc` | `pack_versions`、`delivery_checks`、`artifacts`、`releases` | 交付检查、版本、可复现 zip、产物登记、目标发布、重试与失败原因 |
 | 设置 | `settingssvc`、`systemsvc` | `settings`、`secrets`、`allowed_export_dirs` | Provider 连接测试、目录登记、缓存统计、默认包偏好、密钥不回显 |
 
-所有页面使用的原始响应必须先经过 `apps/web/src/api` 的 zod 适配器；组件不得读取数据库字段名或自行拼接业务状态。
+所有页面使用的原始响应必须先经过`apps/web3/src/api`的zod适配器；组件不得读取数据库字段名或自行拼接业务状态。
 
 ## 2. 仓库框架与模块边界
 
@@ -61,6 +61,7 @@ mPackStation/
 │  │  ├─ cmd/server/main.go              # 仅进程装配与退出码
 │  │  ├─ internal/
 │  │  │  ├─ config/                      # 配置来源、默认值、校验
+│  │  │  ├─ application/composition/     # 服务、Provider、同一队列装配
 │  │  │  ├─ httpapi/                     # 路由、解码、HTTP 错误、中间件
 │  │  │  ├─ service/                     # 领域规则、事务编排、任务 handler
 │  │  │  │  ├─ dashboardsvc/
@@ -82,7 +83,7 @@ mPackStation/
 │  │  │  └─ platform/                    # clock、id、路径、密钥保护、磁盘
 │  │  ├─ store/migrations/               # 发布后的迁移文件（嵌入 binary）
 │  │  └─ testdata/                       # SQL、Provider、导入、API fixtures
-│  └─ web/
+│  └─ web3/
 │     ├─ src/api/                        # HTTP client + zod contract adapters
 │     ├─ src/features/                   # 页面和领域 UI
 │     └─ src/mocks/                      # 仅开发/截图，不能成为生产回退
@@ -102,7 +103,8 @@ mPackStation/
 ### 2.2 依赖方向
 
 ```text
-cmd/server → httpapi → service → {store, task, provider, blobstore, obs, platform}
+cmd/server → application → {httpapi, service, task, provider}
+httpapi   → service → {store, task, provider, blobstore, obs, platform, resourcefs适配器}
 task      → store + platform + obs
 store     → platform（仅迁移所需 clock）
 provider  → platform + obs
@@ -115,7 +117,7 @@ blobstore → platform + obs
 - `store` 是唯一直接执行 SQL 的包；repository 不返回 `*sql.Rows`，而返回领域 DTO。
 - `task` 只认识任务状态、租约、心跳和 handler registry，不认识包、模组或 Provider。
 - Provider 是唯一直接发外部 HTTP/下载请求的包；service 不得自行创建 `http.Client`。
-- blobstore 是唯一直接操作业务文件的包；service 只处理对象句柄和校验结果。
+- 文件访问归受控文件适配器：项目根经resourcefs Root/Journal，blobstore管理暂存、对象引用与提交/回收；service组织用例并处理句柄和校验结果。遗留直接文件调用按B-02继续迁移。
 - 非 `cmd` 包禁止标准库 `log`；全部使用注入的结构化 logger。
 - 任务、outbox、audit 的写入必须经过明确的 service/task API，不允许业务包旁路写表。
 
@@ -131,10 +133,10 @@ CI 用 `go list -deps` + depguard/自定义脚本验证禁依赖；用 `rg` 检�
 
 ```go
 type Config struct {
-    ListenAddr string // 默认 127.0.0.1:18871
+    ListenAddr string // 默认 127.0.0.1:18872
     AllowLAN bool // 默认 false；开启时必须配置随机 auth token
     DataDir string
-    FrontendOrigin string // 默认 http://127.0.0.1:5273
+    FrontendOrigin string // 默认 http://127.0.0.1:5271
     ReadOnlySideEffectQPS int // provider/meta GET 全局限速
     DownloadConcurrency int // 默认 4，上限 16
     TaskRecoverInterval time.Duration // 默认 30s
@@ -153,7 +155,7 @@ type Config struct {
 根目录脚本是跨平台入口，PowerShell 与 POSIX wrapper 只做参数转发，业务命令保持一致：
 
 ```text
-scripts/dev.ps1       # 启动 web + server，固定 5273/18871
+scripts/dev.ps1       # 启动 apps/web3 + server，固定 5271/18872
 scripts/build.ps1     # npm ci/build + go build，注入 version/commit/build_time
 scripts/test.ps1      # go test ./...、go vet ./...、npm test
 scripts/verify.ps1    # migration checksum、depguard、contract、lint、产物检查
@@ -195,13 +197,13 @@ dist/mpackstation-<version>/
 
 ### 5.1 单机模型与未来身份入口
 
-数据库不包含 tenant/workspace 隔离列，也不把同一实例拆成多个数据域。所有业务表按业务主键和 `pack_id` 分域；全局设置属于本机实例。当前版本不做本地账号、成员、角色或协作管理，HTTP 主体只表达本机请求和启动 token：
+数据库不包含tenant/workspace隔离列，也不把同一实例拆成多个数据域。所有业务表按业务主键和pack_id分域；全局设置属于本机实例。当前版本不做本地账号、成员、角色或协作管理，HTTP主体只表达本机请求，不使用启动写令牌：
 
 ```go
 type Principal struct { ID, Kind string } // 当前 ID 固定为 local
 ```
 
-所有 pack 读写仍经过统一 `authorize(Principal, Resource)` 入口，但当前只做本机 token、Host/Origin 和 endpoint action 检查。未来接入 GitHub 时，新增 `internal/identity` 的 OAuth/device-flow 适配器，将 GitHub identity 映射为 Principal；不得把 GitHub 用户、组织或仓库引入 tenant/workspace 数据隔离模型。启动 token 负责本机 bootstrap，未来 GitHub 身份负责外部用户识别，两者保持可替换。
+包读写由service校验资源范围和操作资格，HTTP校验Host/Origin。当前不建立账号权限模型。未来接入GitHub时，使用独立identity/provider适配器；不得自动引入tenant/workspace隔离或把Minecraft账号当IDE用户身份。是否引入远程身份须另行评审。
 
 ### 5.2 核心表与 v7 领域表
 
@@ -597,9 +599,9 @@ data/
 
 ## 8. 鉴权与安全边界（合并维度）
 
-安全目标是防恶意网页、跨源浏览器请求、任意文件读写、凭据泄露、资源耗尽和 Provider 配额滥用；不防同机同 OS 用户进程。启动 token 用于本机 bootstrap；未来 GitHub identity 仅作为可替换的身份入口，不改变单机数据模型。
+安全目标是防恶意网页、跨源浏览器请求、任意文件读写、凭据泄露、资源耗尽和Provider配额滥用；不防同机同OS用户进程。当前两端只绑定回环，不使用启动写令牌；未来GitHub identity仅作为可替换入口，不改变单机数据模型。
 
-- 启动生成至少 128 bit 随机 token，写入仅当前运行期可读的内存和本地受保护文件；API 不回显 token。浏览器由启动页一次注入，写请求带 `X-MPack-Token`，比较使用常数时间。
+- 不生成或要求X-MPack-Token；合法回环请求按当前[安全契约](../api/auth.md)处理。扩大监听必须先重新评审并落实鉴权。
 - 校验 `Host`、`Origin`、方法和 Content-Type；CORS 默认只允许配置的 FrontendOrigin。`AllowLAN=true` 时所有端点均需 token，并拒绝通配 Origin。
 - Provider/meta/search 等副作用 GET 走全局限速；Provider 自身再按 CF/MR 限流、熔断、deadline 和 Retry-After。
 - JSON body 默认 8 MiB；导入流式上限 512 MiB，最多 50,000 条目、总展开 2 GiB、压缩比 100:1，限制单文件大小、解析深度和并发；逐条验证后才写目标目录。
@@ -607,7 +609,7 @@ data/
 - API Key 使用 Windows DPAPI/macOS Keychain，Linux 使用权限 0600 的降级密钥文件；数据库只存 `v1:<keyID>:<nonce>:<ciphertext>`，轮换按新 key→逐行重加密→删除旧 key 续跑；日志、错误、活动和前端响应永不出现明文 key。
 - 错误信息不泄漏 SQL、绝对路径、上游 token 或内部栈；详细栈只进受控日志。
 - 每个写/执行动作写 audit：principal kind、action、target、request_id、detail、时间；审计查询只返回脱敏后的稳定字段。
-- 启动 token、未来 GitHub OAuth/device-flow、密钥操作和导出均写 audit；任何未来身份适配器都不得把凭据原文写入数据库、日志或任务 payload。
+- 未来GitHub OAuth/device-flow、密钥操作和导出均写audit；任何未来身份适配器都不得把凭据原文写入数据库、日志或任务payload。
 - 读写 timeout、优雅退出、磁盘预检、单实例 OS lock、SQLite busy timeout、WAL checkpoint 和 crash recovery 属于同一安全/健壮性边界，不可在“本地应用”中省略。
 
 ## 9. 可观测性
@@ -625,7 +627,7 @@ blob_bytes / cache_bytes / disk_free_bytes
 outbox_pending / outbox_delivery_failures
 ```
 
-`GET /api/system/status` 输出面向用户的聚合状态；内部 debug/metrics 不作为前端契约。每个 task 有最近 200 条事件，日志流端点按 task 授权和 token 策略提供。
+`GET /api/system/status`输出面向用户的聚合状态；内部debug/metrics不作为前端契约。每个task有最近200条事件，日志流端点按当前Host/Origin及资源范围校验提供。
 
 ## 10. 开发规范、受保护文件与变更流程
 
@@ -638,10 +640,10 @@ docs/active/architecture/backend-architecture.md                 # v6，禁止�
 docs/active/architecture/backend-architecture-v7.md              # v7 变更需 ADR/评审记录
 apps/server/internal/store/migrations/*.sql  # 已发布 migration 禁止修改
 apps/server/internal/store/schema.sql        # 仅由 migration 生成/校验
-apps/web/src/api/**/types.ts                 # 必须同步 zod + contract fixture
-apps/web/src/api/http.ts                     # 必须跑 CORS/token/timeout 测试
+apps/web3/src/api/**/types.ts                # 必须同步 zod + contract fixture
+apps/web3/src/api/http.ts                    # 必须跑 Host/Origin/CORS/timeout 测试
 apps/server/go.mod, go.sum
-apps/web/package.json, package-lock.json
+apps/web3/package.json, package-lock.json
 scripts/build.ps1, scripts/verify.ps1
 ```
 
@@ -712,7 +714,7 @@ scripts/package.ps1
 | 异步任务能力 | 9/10 | lease/fencing/幂等/恢复/取消/暂停/重试/事件和 handler 归属明确；仍需 kill-restart 测试兑现。 |
 | Provider 扩展能力 | 8.5/10 | 统一 DTO、适配器隔离、限流熔断缓存、fixture 和发布状态覆盖；各平台差异仍需实现时验证。 |
 | 可观测性 | 8.5/10 | request/task/pack 关联日志、审计、指标、任务日志和用户状态聚合齐全；尚未指定具体 metrics 导出实现。 |
-| 鉴权与安全边界 | 8.8/10 | 当前单机 token/来源校验边界清晰，并为未来 GitHub 身份接入保留可替换 Principal 入口；不提前引入本地账号管理，OAuth 细节留待后续验证。 |
+| 鉴权与安全边界 | 历史自评不作为当前验收 | 当前回环单用户无写令牌；Host/Origin及文件/Provider边界须以实际测试证明，不提前引入本地账号管理。 |
 | 工程化交付 | 8.5/10 | 仓库框架、依赖、脚本、部署、升级、受保护文件、契约测试和验收流程明确；跨平台安装器细节留给 build/deploy 实作。 |
 
 **总评：88.5/100（8.85/10）。** 主要扣分项不是设计缺口，而是“规范、脚本、migration、契约 fixture、恢复测试尚未变成仓库中的可执行资产”。
@@ -720,7 +722,7 @@ scripts/package.ps1
 ## 13. v7 决策记录
 
 1. 本应用是本机单实例服务，不建立 tenant/workspace 数据隔离；前期不做本地账号管理。
-2. 将鉴权与安全边界合并成一个设计维度：启动 token 负责 bootstrap，未来可替换接入 GitHub identity，但不改变数据模型。
+2. 当前回环单用户不使用写令牌；未来身份入口保持可替换，监听范围或身份变化须另行评审，不自动改变数据模型。
 3. 将 v6 留下的 M3/M4 schema/接口补为正式 revision、任务书、pack version、delivery check、artifact、release 模型。
 4. 将前端展示枚举与后端领域枚举分离，通过 API adapter 固定映射，避免数据库字段迁就 UI 文案。
 5. 将工程构建/部署与产品构建/发布明确区分；两者均必须可在干净目录验证。

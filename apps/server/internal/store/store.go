@@ -38,7 +38,15 @@ type migration struct {
 // CurrentSchemaVersion is the highest migration shipped by this binary.
 // 加一条 migrations/*.sql 就要同步这里：migration_test 的两处断言
 // （MAX(version) 与 COUNT(*)）会在不一致时直接红，不会静默放过。
-const CurrentSchemaVersion = 30
+const CurrentSchemaVersion = 51
+
+// One writer gets a suggested 64 MiB SQLite page cache. This reduces random
+// index-page eviction during publication; it is not a total-process heap cap.
+const writerPageCacheKiB = 64 * 1024
+
+// Amortize checkpoint I/O over 32 MiB of WAL pages rather than every 4 MiB.
+// Active readers can keep a larger WAL alive; this is a trigger, not a size cap.
+const writerWALCheckpointPages = 8192
 
 // V7AcceptanceEvidence is a documentation anchor used by the human-readable
 // schema acceptance examples.
@@ -54,7 +62,7 @@ func Open(path string) (*sql.DB, error) {
 	if err != nil {
 		return nil, fmt.Errorf("resolve database path: %w", err)
 	}
-	db, err := sql.Open("sqlite", absPath+"?_pragma=busy_timeout(5000)&_pragma=foreign_keys(1)&_pragma=journal_mode(WAL)")
+	db, err := sql.Open("sqlite", absPath+fmt.Sprintf("?_pragma=busy_timeout(5000)&_pragma=foreign_keys(1)&_pragma=journal_mode(WAL)&_pragma=synchronous(NORMAL)&_pragma=cache_size(-%d)&_pragma=wal_autocheckpoint(%d)", writerPageCacheKiB, writerWALCheckpointPages))
 	if err != nil {
 		return nil, fmt.Errorf("open sqlite: %w", err)
 	}
@@ -70,12 +78,8 @@ func Open(path string) (*sql.DB, error) {
 		_ = db.Close()
 		return nil, err
 	}
-	// Integrity is checked on every startup, including when no migration ran.
-	// This prevents a previously-corrupted database from reaching HTTP listen.
-	if err := CheckIntegrity(db); err != nil {
-		_ = db.Close()
-		return nil, err
-	}
+	// migrate checks the final database before returning, including when no
+	// migration ran. Do not scan the same database again here.
 	return db, nil
 }
 
@@ -102,6 +106,8 @@ func configure(db *sql.DB) error {
 		"PRAGMA busy_timeout = 5000",
 		"PRAGMA journal_mode = WAL",
 		"PRAGMA synchronous = NORMAL",
+		fmt.Sprintf("PRAGMA cache_size = -%d", writerPageCacheKiB),
+		fmt.Sprintf("PRAGMA wal_autocheckpoint = %d", writerWALCheckpointPages),
 	} {
 		if _, err := db.Exec(pragma); err != nil {
 			return fmt.Errorf("configure sqlite (%s): %w", pragma, err)
@@ -198,15 +204,17 @@ func migrate(db *sql.DB) error {
 	if current > migrations[len(migrations)-1].version {
 		return fmt.Errorf("database schema version %d is newer than server version %d", current, migrations[len(migrations)-1].version)
 	}
+	var pending []migration
 	for _, m := range migrations {
 		if m.version <= current {
 			continue
 		}
-		if err := applyMigration(db, m); err != nil {
-			return err
-		}
+		pending = append(pending, m)
 	}
-	return nil
+	if len(pending) == 0 {
+		return CheckIntegrity(db)
+	}
+	return applyMigrationBatch(db, pending)
 }
 
 type migrationRow struct {
@@ -310,28 +318,39 @@ func backfillLegacyMigration(db *sql.DB, m migration) error {
 }
 
 func applyMigration(db *sql.DB, m migration) error {
+	return applyMigrationBatch(db, []migration{m})
+}
+
+// applyMigrationBatch verifies the complete resulting schema once, before
+// committing any of its changes. SQL errors, broken references or failed
+// integrity checks roll back the entire upgrade, including its receipts.
+func applyMigrationBatch(db *sql.DB, pending []migration) error {
+	if len(pending) == 0 {
+		return CheckIntegrity(db)
+	}
 	tx, err := db.Begin()
 	if err != nil {
-		return fmt.Errorf("begin migration %04d: %w", m.version, err)
+		return fmt.Errorf("begin migration batch: %w", err)
 	}
 	defer func() { _ = tx.Rollback() }()
-	if m.version == 2 && legacySchemaPresentTx(tx) {
-		if err := upgradeLegacyV1(tx); err != nil {
-			return fmt.Errorf("upgrade legacy v1: %w", err)
+	for _, m := range pending {
+		if m.version == 2 && legacySchemaPresentTx(tx) {
+			if err := upgradeLegacyV1(tx); err != nil {
+				return fmt.Errorf("upgrade legacy v1: %w", err)
+			}
+		}
+		if _, err := tx.Exec(m.sql); err != nil {
+			return fmt.Errorf("apply migration %04d (%s): %w", m.version, m.name, err)
+		}
+		if _, err := tx.Exec(`INSERT INTO schema_migrations(version, name, checksum, applied_at) VALUES (?, ?, ?, ?)`, m.version, m.name, m.hash, time.Now().UnixMilli()); err != nil {
+			return fmt.Errorf("record migration %04d: %w", m.version, err)
 		}
 	}
-	if _, err := tx.Exec(m.sql); err != nil {
-		return fmt.Errorf("apply migration %04d (%s): %w", m.version, m.name, err)
-	}
 	if err := checkIntegrity(tx); err != nil {
-		return fmt.Errorf("migration %04d integrity check: %w", m.version, err)
-	}
-	now := time.Now().UnixMilli()
-	if _, err := tx.Exec(`INSERT INTO schema_migrations(version, name, checksum, applied_at) VALUES (?, ?, ?, ?)`, m.version, m.name, m.hash, now); err != nil {
-		return fmt.Errorf("record migration %04d: %w", m.version, err)
+		return fmt.Errorf("migration batch integrity check: %w", err)
 	}
 	if err := tx.Commit(); err != nil {
-		return fmt.Errorf("commit migration %04d: %w", m.version, err)
+		return fmt.Errorf("commit migration batch: %w", err)
 	}
 	return nil
 }

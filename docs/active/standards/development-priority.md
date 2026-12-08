@@ -78,7 +78,7 @@ Provider → 搜索 → 加入包 → 下载 → SHA-1/JAR 索引
 1. 统一前端 HTTP 封装、领域 API adapter、zod 请求/响应契约和错误处理。
 2. 接入 Pack 列表/详情、模组搜索与管理、依赖/冲突/健康、内容 revision、任务书、构建/产物/发布。
 3. 导入采用 inspect/confirm；允许入队时 packId 为 null，依靠任务状态确认结果。
-4. 内容/任务书保存携带 If-Match；写操作保留 token、幂等和错误语义，不通过放宽后端安全验证解决对接问题。
+4. 内容/任务书保存携带If-Match；写操作保留Host/Origin、幂等和错误语义。当前回环单用户部署无写令牌，依据[安全契约](../api/auth.md)与[架构治理ADR](../decisions/ADR-2026-10-13-architecture-governance-alignment.md)。
 5. 后端尚无能力的设置、真实平台发布等入口明确显示不可用或真实错误，不生成模拟成功结果。
 6. 使用独立测试数据目录进行真实服务、前端 adapter 和浏览器联调；分别记录请求、状态码、响应断言和刷新后持久性。
 

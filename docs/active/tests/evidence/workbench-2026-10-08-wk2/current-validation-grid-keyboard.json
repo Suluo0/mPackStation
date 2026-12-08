@@ -1,0 +1,41 @@
+{
+  "recorded_at_local": "2026-10-09 08:41:47",
+  "branch": "DEV_2610-WK2",
+  "head": "e683b07db64bce838964451e31f8267a0db4f3db",
+  "source_fingerprints": {
+    "backend": "sha256:2b7d39773aa71a801661061e8555494c07359f26c328605440b25a21ea71fa01",
+    "frontend": "sha256:d3b31a9d55aa1d81324c897dceae57046446f49857f09b7b0ee5e4bcf3ea3063"
+  },
+  "frontend_gates": {
+    "build": "frontend-build-grid-keyboard.txt",
+    "tests": "frontend-test-grid-keyboard.txt",
+    "count": 52,
+    "result": "passed",
+    "warnings": "existing bundle-size and mods mixed import warnings"
+  },
+  "backend_gates": {
+    "reused_from": "current-validation-folder-ui.json",
+    "source_fingerprint_matches": true,
+    "result": "passed"
+  },
+  "browser_before": "browser-grid-keyboard-baseline.json",
+  "browser_after": "browser-grid-keyboard-after.json",
+  "browser_delayed": "browser-grid-keyboard-delayed.json",
+  "browser_real": "browser-grid-keyboard-real.json",
+  "screenshot": "grid-keyboard-real.png",
+  "summary": "搜索变化与网格键盘定位的时序已处理：修复前同轮清空搜索并End仍选旧列表末项；现在等当前URL补丁提交后，在最新已提交列表及列数上执行连续按键。动作排队只按提交信号唤醒，不持续轮询动画帧；关闭网格、空结果及项目切换撤销旧动作。移动前将键盘焦点放回网格，避免所聚焦格子被虚拟滚动卸载后丢失后续方向键。",
+  "validation": "200物品小夹具验证展开/缩小后End、连续方向键与Enter、空结果、卸载取消；手工控制导航提交验证等待及新项目不继承旧定位。真实38235物品包清空检索后只按一次End即到zerocore:debugtool，99个挂载格子；继续向左到yungscavebiomes:travertine，焦点保持网格；输入竹门后立即End定位竹门。前端最终构建与52项回归通过，后端未改，源码摘要匹配并复用完整Go/vet。",
+  "limitations": "这次证明键盘定位时序与焦点保持，不等于整体性能验收。未测量新的按键到绘制耗时、长期使用、缓存释放收益或浏览器进程总内存；初次目录读取偶发超时根因未定位。目录schema34仍待已有当前加载确认；其它WK2及旧导出377文件遗漏/S01/bak要求继续保留。",
+  "service_restart": false,
+  "migration_loaded": false,
+  "project_data_writes": false,
+  "verification": "partial",
+  "acceptance": "pending",
+  "remaining": [
+    "whole browser process memory and long-session use",
+    "quantify final cache lifetime effects",
+    "intermittent initial reads",
+    "migration34 current loading approval and real directory/Git validation",
+    "other WK2 and old unresolved requirements"
+  ]
+}

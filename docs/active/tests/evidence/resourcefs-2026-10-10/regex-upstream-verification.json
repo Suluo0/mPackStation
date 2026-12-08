@@ -1,0 +1,25 @@
+{
+  "timestamp": "2026-10-10 08:12:08",
+  "timezone": "Asia/Hong_Kong",
+  "passed": true,
+  "upstream": "github.com/dlclark/regexp2/v2",
+  "version": "v2.8.4",
+  "commit": "e8c451ca75d22a6862c1e9b9f8f03175d20fcdda",
+  "original_files": 2000,
+  "original_bytes": 1836801,
+  "changed_original_files": [
+    "runner.go",
+    "syntax/charclass.go",
+    "syntax/parser.go",
+    "syntax/tree.go"
+  ],
+  "added_files": [
+    "MPS_PATCHES.md",
+    "PATCHES.diff",
+    "UPSTREAM.json",
+    "ecma_mps_test.go",
+    "syntax/ecma_canonical.go"
+  ],
+  "patch_sha256": "8805914cef01cd41752e233714fe0232850cdd8b89b2dc574951137fc94a4b40",
+  "note": "Original hashes verified against pinned Go module cache; all original tests and license retained. go mod verify does not verify local replace; final verification fingerprints the full snapshot."
+}

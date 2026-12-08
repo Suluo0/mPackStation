@@ -1,0 +1,12 @@
+import {build} from 'esbuild';
+import {writeFile} from 'node:fs/promises';
+import {fileURLToPath} from 'node:url';
+const root=fileURLToPath(new URL('../',import.meta.url));
+const result=await build({entryPoints:[root+'src/app/catalogSearch.ts'],bundle:true,write:false,platform:'node',format:'esm'});
+const search=await import(`data:text/javascript;base64,${Buffer.from(result.outputFiles[0].text).toString('base64')}`);
+const labels=['竹门','铁锭','木棍','煤炭','铜锭','通用机械','通用机械的机械动力兼容模组','刷怪蛋','悦灵刷怪蛋','银行','重力','重复','长剑','长大','橡木门','竹子','石头','黄金','钻石','木镐','泥土','白桦木','苹果','花岗岩','骷髅','苦力怕','末影珍珠','下界合金','Book','book','Bookshelf','Bamboo Door','Door 2','Door 10','é','é','É','ſ','s','K','k','ß','ẞ','i','İ','σ','ς','😀','𠀀','same','same','  door','door','door  ','!door','_door','-door'];
+const items=labels.map((displayName,i)=>({id:`${i%2?'demo':'minecraft'}:item_${String(i).padStart(3,'0')}${i%7===0?'_spawn_egg':''}`,displayName,names:[{locale:'zh_cn',name:displayName}],tags:[],iconStatus:'missing'})).sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);
+const cases=[];
+for(const sort of ['def','id','name','type'])for(const dir of ['asc','desc']) cases.push({sort,dir,ids:search.sortCatalogItems(items,sort,dir).map(i=>i.id)});
+await writeFile(new URL('../../server/internal/store/testdata/frontend-sort.json',import.meta.url),JSON.stringify({nodeVersion:process.version,defaultLocale:new Intl.Collator().resolvedOptions().locale,items,cases})+'\n');
+process.stdout.write(JSON.stringify({items:items.length,cases:cases.length})+'\n');

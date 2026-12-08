@@ -1,0 +1,1 @@
+ok  	mpackstation/internal/service	1.557s

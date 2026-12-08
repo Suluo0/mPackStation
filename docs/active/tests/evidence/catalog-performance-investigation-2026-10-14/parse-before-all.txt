@@ -1,0 +1,296 @@
+File: parse-before.test.exe
+Build ID: C:\Users\suluo\AppData\Local\Temp\go-build3533647419\b001\service.test.exe2026-10-14 09:39:14.2321574 +0800 CST
+Type: cpu
+Time: 2026-10-14 09:39:15 CST
+Duration: 69.69s, Total samples = 74.12s (106.35%)
+Showing nodes accounting for 55.57s, 74.97% of 74.12s total
+Dropped 1233 nodes (cum <= 0.37s)
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%     63.91s 86.23%  testing.tRunner
+         0     0%     0%     63.85s 86.14%  mpackstation/internal/service.TestRealPackParseAndCatalogPerformance
+         0     0%     0%     63.60s 85.81%  mpackstation/internal/service.(*API).parseAndPersistModContent (inline)
+         0     0%     0%     63.60s 85.81%  mpackstation/internal/service.(*API).parseAndPersistModContentOpts
+         0     0%     0%     60.23s 81.26%  mpackstation/internal/store.(*Repository).WithTx
+     0.01s 0.013% 0.013%     59.33s 80.05%  database/sql.withLock
+         0     0% 0.013%     47.66s 64.30%  mpackstation/internal/store.(*Repository).PersistScopedParse (inline)
+     0.01s 0.013% 0.027%     44.04s 59.42%  database/sql.(*Tx).ExecContext
+     0.03s  0.04% 0.067%     43.99s 59.35%  database/sql.(*DB).execDC
+     0.03s  0.04%  0.11%     43.89s 59.21%  database/sql.(*DB).execDC.func2
+     0.01s 0.013%  0.12%     43.66s 58.90%  modernc.org/sqlite/lib.Xsqlite3_step
+     0.02s 0.027%  0.15%     43.60s 58.82%  modernc.org/sqlite/lib._sqlite3Step
+     0.03s  0.04%  0.19%     43.56s 58.77%  database/sql.ctxDriverExec
+     0.01s 0.013%   0.2%     43.53s 58.73%  modernc.org/sqlite.(*conn).ExecContext
+     0.02s 0.027%  0.23%     43.53s 58.73%  modernc.org/sqlite.(*conn).exec
+         0     0%  0.23%     33.08s 44.63%  mpackstation/internal/store.(*Repository).PersistScopedParse.func1
+     0.01s 0.013%  0.24%     33.08s 44.63%  mpackstation/internal/store.(*Repository).persistScopedParse
+     0.07s 0.094%  0.34%     32.98s 44.50%  mpackstation/internal/store.(*Repository).PersistScopedDefinition
+     1.27s  1.71%  2.05%     31.76s 42.85%  modernc.org/sqlite/lib._sqlite3VdbeExec
+     0.05s 0.067%  2.12%     30.13s 40.65%  modernc.org/sqlite.(*stmt).exec
+     0.01s 0.013%  2.13%        30s 40.47%  syscall.SyscallN
+     0.02s 0.027%  2.16%     29.99s 40.46%  syscall.syscalln
+    29.76s 40.15% 42.31%     29.97s 40.43%  runtime.cgocall
+     0.03s  0.04% 42.35%     29.05s 39.19%  modernc.org/sqlite.(*stmt).exec.func2
+     0.02s 0.027% 42.38%     28.35s 38.25%  modernc.org/sqlite.(*conn).step
+     0.03s  0.04% 42.42%     21.59s 29.13%  golang.org/x/sys/windows.(*LazyProc).Call
+     0.04s 0.054% 42.47%     21.55s 29.07%  golang.org/x/sys/windows.(*Proc).Call
+         0     0% 42.47%     15.39s 20.76%  modernc.org/sqlite/lib.Xsqlite3_exec
+         0     0% 42.47%     15.33s 20.68%  database/sql.(*Tx).Commit
+         0     0% 42.47%     15.33s 20.68%  database/sql.(*Tx).Commit.func1
+         0     0% 42.47%     15.33s 20.68%  modernc.org/sqlite.(*tx).Commit
+         0     0% 42.47%     15.33s 20.68%  modernc.org/sqlite.(*tx).exec
+     0.18s  0.24% 42.71%     13.61s 18.36%  modernc.org/sqlite/lib._sqlite3BtreeInsert
+     0.01s 0.013% 42.73%     12.73s 17.17%  modernc.org/sqlite/lib._sqlite3OsWrite (inline)
+         0     0% 42.73%     12.68s 17.11%  modernc.org/sqlite.newStmt
+         0     0% 42.73%     12.66s 17.08%  modernc.org/sqlite.(*conn).prepare (inline)
+     0.01s 0.013% 42.74%     12.65s 17.07%  modernc.org/sqlite.(*conn).prepareV2
+         0     0% 42.74%     12.57s 16.96%  modernc.org/sqlite/lib.Xsqlite3_prepare_v2 (inline)
+     0.03s  0.04% 42.78%     12.57s 16.96%  modernc.org/sqlite/lib._sqlite3LockAndPrepare
+     0.05s 0.067% 42.85%     12.57s 16.96%  modernc.org/sqlite/lib._sqlite3Prepare
+     0.02s 0.027% 42.88%     12.55s 16.93%  modernc.org/sqlite/lib._winWrite
+         0     0% 42.88%     12.52s 16.89%  mpackstation/internal/store.(*Repository).ReplaceModContentAndFinishRun (inline)
+     0.02s 0.027% 42.90%     12.50s 16.86%  modernc.org/libc.XWriteFile
+     0.07s 0.094% 43.00%     12.42s 16.76%  modernc.org/sqlite/lib._sqlite3RunParser
+     0.05s 0.067% 43.07%     12.17s 16.42%  modernc.org/sqlite/lib._sqlite3Parser
+         0     0% 43.07%     11.84s 15.97%  modernc.org/sqlite/lib._sqlite3WalCheckpoint
+         0     0% 43.07%     11.84s 15.97%  modernc.org/sqlite/lib._walCheckpoint
+         0     0% 43.07%     11.82s 15.95%  modernc.org/sqlite/lib.Xsqlite3_wal_checkpoint (inline)
+         0     0% 43.07%     11.82s 15.95%  modernc.org/sqlite/lib.Xsqlite3_wal_checkpoint_v2
+         0     0% 43.07%     11.82s 15.95%  modernc.org/sqlite/lib._doWalCallbacks
+         0     0% 43.07%     11.82s 15.95%  modernc.org/sqlite/lib._sqlite3BtreeCheckpoint
+         0     0% 43.07%     11.82s 15.95%  modernc.org/sqlite/lib._sqlite3Checkpoint
+         0     0% 43.07%     11.82s 15.95%  modernc.org/sqlite/lib._sqlite3PagerCheckpoint
+         0     0% 43.07%     11.82s 15.95%  modernc.org/sqlite/lib._sqlite3WalDefaultHook
+     0.02s 0.027% 43.09%     11.79s 15.91%  mpackstation/internal/store.(*Repository).ReplaceModContentAndFinishRun.func1
+     0.21s  0.28% 43.38%     11.74s 15.84%  modernc.org/sqlite/lib._yy_reduce
+     0.26s  0.35% 43.73%     10.41s 14.04%  modernc.org/sqlite/lib._sqlite3Insert
+     0.01s 0.013% 43.74%      8.97s 12.10%  modernc.org/sqlite/lib._subjournalPageIfRequired
+     0.02s 0.027% 43.77%      8.91s 12.02%  modernc.org/sqlite/lib._subjournalPage
+     0.01s 0.013% 43.78%      8.89s 11.99%  modernc.org/sqlite/lib._sqlite3PagerWrite
+         0     0% 43.78%      7.72s 10.42%  golang.org/x/sys/windows.FlushFileBuffers
+         0     0% 43.78%      7.72s 10.42%  modernc.org/libc.XFlushFileBuffers
+         0     0% 43.78%      7.72s 10.42%  modernc.org/sqlite/lib._sqlite3OsSync
+         0     0% 43.78%      7.72s 10.42%  modernc.org/sqlite/lib._winSync
+     0.05s 0.067% 43.85%      5.85s  7.89%  modernc.org/sqlite/lib._sqlite3VdbeHalt
+     0.09s  0.12% 43.97%      5.81s  7.84%  modernc.org/sqlite/lib._insertCellFast
+     0.02s 0.027% 44.00%      5.75s  7.76%  modernc.org/sqlite/lib._balance
+     0.10s  0.13% 44.13%      5.40s  7.29%  runtime.systemstack
+        1s  1.35% 45.48%      5.31s  7.16%  modernc.org/sqlite/lib._sqlite3BtreeIndexMoveto
+         0     0% 45.48%      5.07s  6.84%  modernc.org/sqlite/lib._write32bits
+         0     0% 45.48%      4.86s  6.56%  modernc.org/libc.XReadFile
+         0     0% 45.48%      4.86s  6.56%  modernc.org/sqlite/lib._sqlite3OsRead (inline)
+         0     0% 45.48%      4.86s  6.56%  modernc.org/sqlite/lib._winRead
+     0.39s  0.53% 46.01%      4.56s  6.15%  modernc.org/sqlite/lib._balance_nonroot
+     0.04s 0.054% 46.06%      4.28s  5.77%  modernc.org/sqlite/lib._sqlite3PagerGet (inline)
+     0.09s  0.12% 46.18%      4.24s  5.72%  modernc.org/sqlite/lib._getPageNormal
+         0     0% 46.18%      3.72s  5.02%  modernc.org/sqlite/lib._pagerWalFrames
+         0     0% 46.18%      3.72s  5.02%  modernc.org/sqlite/lib._sqlite3WalFrames (inline)
+     0.06s 0.081% 46.26%      3.72s  5.02%  modernc.org/sqlite/lib._walFrames
+     0.09s  0.12% 46.38%      3.55s  4.79%  modernc.org/sqlite/lib._sqlite3FkCheck
+         0     0% 46.38%      3.53s  4.76%  modernc.org/sqlite/lib._vdbeCommit
+         0     0% 46.38%      3.49s  4.71%  modernc.org/sqlite/lib._sqlite3BtreeCommitPhaseOne
+         0     0% 46.38%      3.49s  4.71%  modernc.org/sqlite/lib._sqlite3PagerCommitPhaseOne
+     0.03s  0.04% 46.42%      3.46s  4.67%  runtime.wakep
+     0.29s  0.39% 46.82%      3.43s  4.63%  modernc.org/sqlite/lib._sqlite3GenerateConstraintChecks
+     0.03s  0.04% 46.86%      3.37s  4.55%  runtime.startm
+     0.11s  0.15% 47.00%      3.34s  4.51%  modernc.org/sqlite/lib._sqlite3Malloc
+     0.05s 0.067% 47.07%      3.31s  4.47%  modernc.org/libc.Xfree
+     0.03s  0.04% 47.11%      3.23s  4.36%  runtime.notewakeup
+     3.23s  4.36% 51.47%      3.23s  4.36%  runtime.semawakeup
+     0.04s 0.054% 51.52%      3.21s  4.33%  modernc.org/sqlite/lib.Xsqlite3_free
+     0.14s  0.19% 51.71%      3.20s  4.32%  modernc.org/memory.(*Allocator).UintptrFree
+     0.01s 0.013% 51.73%      3.17s  4.28%  modernc.org/sqlite/lib._sqlite3MemFree
+     1.30s  1.75% 53.48%      3.17s  4.28%  modernc.org/sqlite/lib._sqlite3MemMalloc
+     0.01s 0.013% 53.49%      3.06s  4.13%  modernc.org/memory.(*Allocator).unmap
+         0     0% 53.49%      2.97s  4.01%  runtime.mcall
+         0     0% 53.49%      2.94s  3.97%  modernc.org/memory.unmap (inline)
+     0.10s  0.13% 53.63%      2.87s  3.87%  runtime.schedule
+         0     0% 53.63%      2.86s  3.86%  mpackstation/internal/store.(*Repository).persistRecipeTerms
+     0.05s 0.067% 53.70%      2.75s  3.71%  modernc.org/sqlite/lib._fkScanChildren
+     0.03s  0.04% 53.74%      2.74s  3.70%  modernc.org/sqlite/lib._sqlite3VdbeFreeCursorNN
+     0.05s 0.067% 53.80%      2.71s  3.66%  modernc.org/sqlite/lib._sqlite3BtreeCloseCursor
+     0.01s 0.013% 53.82%      2.62s  3.53%  modernc.org/sqlite/lib._closeCursorsInFrame
+     0.11s  0.15% 53.97%      2.57s  3.47%  modernc.org/sqlite/lib._sqlite3WhereBegin
+     0.07s 0.094% 54.06%      2.55s  3.44%  modernc.org/sqlite/lib._getAndInitPage
+     0.03s  0.04% 54.10%      2.39s  3.22%  modernc.org/sqlite/lib._pcache1Alloc
+     0.01s 0.013% 54.11%      2.38s  3.21%  modernc.org/sqlite/lib._sqlite3BtreeClose
+     0.28s  0.38% 54.49%      2.24s  3.02%  modernc.org/memory.(*Allocator).UintptrMalloc
+     0.01s 0.013% 54.51%      2.23s  3.01%  modernc.org/sqlite/lib._walWriteOneFrame
+     0.01s 0.013% 54.52%      2.20s  2.97%  modernc.org/sqlite/lib._closeAllCursors
+     0.21s  0.28% 54.80%      2.20s  2.97%  modernc.org/sqlite/lib._vdbeRecordCompareString
+     0.02s 0.027% 54.83%      2.16s  2.91%  modernc.org/sqlite/lib._sqlite3CodeRowTrigger
+     0.01s 0.013% 54.84%      2.15s  2.90%  modernc.org/sqlite/lib._codeRowTrigger
+         0     0% 54.84%      2.15s  2.90%  modernc.org/sqlite/lib._getRowTrigger
+         0     0% 54.84%      2.14s  2.89%  modernc.org/sqlite/lib._sqlite3CodeRowTriggerDirect
+         0     0% 54.84%      2.14s  2.89%  modernc.org/sqlite/lib._walWriteToLog
+     0.05s 0.067% 54.91%      2.04s  2.75%  modernc.org/sqlite/lib._sqlite3ExprIfTrue
+     0.01s 0.013% 54.92%      1.98s  2.67%  modernc.org/sqlite/lib._pcache1Free
+         0     0% 54.92%      1.97s  2.66%  modernc.org/sqlite/lib._sqlite3PageFree (inline)
+     0.03s  0.04% 54.96%      1.96s  2.64%  modernc.org/sqlite/lib._sqlite3PcacheFetch
+     0.50s  0.67% 55.64%      1.95s  2.63%  modernc.org/memory.(*Allocator).mmap
+     0.08s  0.11% 55.75%      1.95s  2.63%  modernc.org/sqlite/lib._pcache1Fetch
+     0.01s 0.013% 55.76%      1.94s  2.62%  modernc.org/memory.(*Allocator).newSharedPage
+     0.02s 0.027% 55.79%      1.93s  2.60%  modernc.org/libc.Xmalloc
+     0.02s 0.027% 55.81%      1.87s  2.52%  modernc.org/sqlite/lib._pcache1FetchWithMutex
+     0.02s 0.027% 55.84%      1.86s  2.51%  modernc.org/sqlite/lib._btreeGetPage
+         0     0% 55.84%      1.80s  2.43%  modernc.org/sqlite/lib._sqlite3PageMalloc (inline)
+     0.11s  0.15% 55.99%      1.78s  2.40%  runtime.findRunnable
+     0.45s  0.61% 56.60%      1.68s  2.27%  modernc.org/sqlite/lib._pcache1FetchNoMutex
+         0     0% 56.60%      1.68s  2.27%  runtime.goexit0
+     0.31s  0.42% 57.02%      1.61s  2.17%  modernc.org/sqlite/lib._sqlite3ExprCodeTarget
+         0     0% 57.02%      1.55s  2.09%  mpackstation/internal/service.measuredArchive
+         0     0% 57.02%      1.55s  2.09%  mpackstation/internal/service.validateMeasuredDownload
+     0.04s 0.054% 57.07%      1.54s  2.08%  runtime.newproc.func1
+         0     0% 57.07%      1.53s  2.06%  runtime.gcBgMarkWorker
+         0     0% 57.07%      1.53s  2.06%  runtime.gcBgMarkWorker.func2
+     0.03s  0.04% 57.11%      1.53s  2.06%  runtime.gcDrain
+     0.81s  1.09% 58.20%      1.52s  2.05%  modernc.org/sqlite/lib._sqlite3VdbeRecordCompareWithSkip
+     0.01s 0.013% 58.22%      1.40s  1.89%  modernc.org/memory.mmap
+     0.04s 0.054% 58.27%      1.40s  1.89%  modernc.org/sqlite/lib._allocateBtreePage
+     0.01s 0.013% 58.28%      1.39s  1.88%  modernc.org/sqlite/lib._sqlite3BtreeOpen
+     0.01s 0.013% 58.30%      1.39s  1.88%  mpackstation/internal/service.renderIconResults.func1
+         0     0% 58.30%      1.37s  1.85%  mpackstation/internal/service.(*iconResources).iconsContext.func1
+         0     0% 58.30%      1.34s  1.81%  modernc.org/sqlite/lib._readDbPage
+         0     0% 58.30%      1.34s  1.81%  modernc.org/sqlite/lib._walRewriteChecksums
+         0     0% 58.30%      1.32s  1.78%  mpackstation/internal/service.(*API).fetchModContentArchive
+         0     0% 58.30%      1.32s  1.78%  mpackstation/internal/service.(*API).readInstanceModArchive
+         0     0% 58.30%      1.31s  1.77%  modernc.org/sqlite/lib._freeTempSpace
+     0.05s 0.067% 58.36%      1.30s  1.75%  modernc.org/sqlite/lib._sqlite3PagerOpen
+     0.01s 0.013% 58.38%      1.25s  1.69%  runtime.park_m
+     0.06s 0.081% 58.46%      1.23s  1.66%  modernc.org/sqlite/lib._pcache1FetchStage2
+     0.12s  0.16% 58.62%      1.23s  1.66%  runtime.mallocgc
+     0.03s  0.04% 58.66%      1.18s  1.59%  modernc.org/sqlite/lib._sqlite3ExprCodeTemp
+     0.03s  0.04% 58.70%      1.18s  1.59%  modernc.org/sqlite/lib._sqlite3PagerSetPagesize
+     0.56s  0.76% 59.46%      1.15s  1.55%  modernc.org/sqlite/lib._pcache1AllocPage
+         0     0% 59.46%      1.08s  1.46%  modernc.org/sqlite/lib._btreeGetUnusedPage
+         0     0% 59.46%      1.06s  1.43%  modernc.org/sqlite/lib._codeTriggerProgram
+     1.05s  1.42% 60.87%      1.05s  1.42%  runtime.memmove
+         0     0% 60.87%      1.04s  1.40%  mpackstation/internal/service.extractModContentArchive (inline)
+     0.02s 0.027% 60.90%      1.04s  1.40%  mpackstation/internal/service.extractModContentArchiveLevel
+     0.20s  0.27% 61.17%      1.03s  1.39%  modernc.org/sqlite/lib._sqlite3WalkExprNN
+     0.09s  0.12% 61.29%      1.01s  1.36%  modernc.org/sqlite/lib._sqlite3WhereCodeOneLoopStart
+     0.02s 0.027% 61.32%      0.98s  1.32%  modernc.org/sqlite/lib._sqlite3BtreeCursor
+     0.97s  1.31% 62.63%      0.97s  1.31%  modernc.org/libc.Xmemcmp (inline)
+     0.19s  0.26% 62.88%      0.97s  1.31%  runtime.stealWork
+     0.08s  0.11% 62.99%      0.96s  1.30%  modernc.org/sqlite/lib._btreeCursor
+     0.20s  0.27% 63.26%      0.95s  1.28%  runtime.scanObject
+     0.01s 0.013% 63.28%      0.94s  1.27%  modernc.org/sqlite/lib._sqlite3BtreeBeginTrans
+     0.02s 0.027% 63.30%      0.93s  1.25%  modernc.org/sqlite/lib._btreeBeginTrans
+     0.14s  0.19% 63.49%      0.93s  1.25%  modernc.org/sqlite/lib._sqlite3VdbeAddOp3
+         0     0% 63.49%      0.93s  1.25%  runtime.(*pageAlloc).scavenge.func1
+     0.01s 0.013% 63.51%      0.93s  1.25%  runtime.(*pageAlloc).scavengeOne
+         0     0% 63.51%      0.92s  1.24%  _.goready.func1
+         0     0% 63.51%      0.92s  1.24%  runtime.ready
+     0.91s  1.23% 64.73%      0.91s  1.23%  modernc.org/libc.Xmemset
+     0.03s  0.04% 64.77%      0.91s  1.23%  modernc.org/sqlite/lib._sqlite3ExprCodeIN
+     0.02s 0.027% 64.80%      0.89s  1.20%  runtime.resetspinning
+     0.02s 0.027% 64.83%      0.88s  1.19%  modernc.org/sqlite/lib._allocateTempSpace
+     0.03s  0.04% 64.87%      0.88s  1.19%  modernc.org/sqlite/lib._sqlite3DbMallocRaw
+     0.01s 0.013% 64.88%      0.88s  1.19%  modernc.org/sqlite/lib._sqlite3PagerClose
+         0     0% 64.88%      0.88s  1.19%  runtime.sysUnused (inline)
+     0.88s  1.19% 66.07%      0.88s  1.19%  runtime.sysUnusedOS
+         0     0% 66.07%      0.87s  1.17%  encoding/json.Unmarshal (inline)
+     0.01s 0.013% 66.08%      0.87s  1.17%  encoding/json/v2.Unmarshal
+     0.01s 0.013% 66.10%      0.87s  1.17%  mpackstation/internal/service.classifyAndParse
+         0     0% 66.10%      0.86s  1.16%  crypto/internal/fips140/sha512.(*Digest).Write
+         0     0% 66.10%      0.86s  1.16%  crypto/internal/fips140/sha512.block
+     0.86s  1.16% 67.26%      0.86s  1.16%  crypto/internal/fips140/sha512.blockAVX2
+         0     0% 67.26%      0.86s  1.16%  crypto/sha512.Sum512
+     0.02s 0.027% 67.28%      0.86s  1.16%  modernc.org/sqlite/lib._codeAllEqualityTerms
+     0.03s  0.04% 67.32%      0.86s  1.16%  modernc.org/sqlite/lib._lockBtree
+         0     0% 67.32%      0.86s  1.16%  runtime.gcDrainMarkWorkerDedicated (inline)
+         0     0% 67.32%      0.84s  1.13%  mpackstation/internal/store.(*Repository).ensureContentKey
+     0.03s  0.04% 67.36%      0.83s  1.12%  modernc.org/sqlite/lib._btreeCreateTable
+         0     0% 67.36%      0.83s  1.12%  modernc.org/sqlite/lib._sqlite3BtreeCreateTable
+         0     0% 67.36%      0.82s  1.11%  encoding/json/v2.unmarshalDecode
+     0.05s 0.067% 67.43%      0.82s  1.11%  modernc.org/sqlite/lib._sqlite3Update
+         0     0% 67.43%      0.79s  1.07%  modernc.org/sqlite/lib._growOp3
+     0.04s 0.054% 67.49%      0.79s  1.07%  modernc.org/sqlite/lib._growOpArray
+     0.03s  0.04% 67.53%      0.78s  1.05%  modernc.org/sqlite/lib._jsonValidFunc
+     0.03s  0.04% 67.57%      0.78s  1.05%  modernc.org/sqlite/lib._sqlite3VdbeAddOp2 (inline)
+         0     0% 67.57%      0.77s  1.04%  modernc.org/sqlite/lib._sqlite3DbRealloc
+         0     0% 67.57%      0.76s  1.03%  mpackstation/internal/service.encodeItemIcon
+     0.01s 0.013% 67.58%      0.74s     1%  modernc.org/sqlite/lib._dbReallocFinish
+     0.02s 0.027% 67.61%      0.74s     1%  modernc.org/sqlite/lib._jsonParseFuncArg
+     0.01s 0.013% 67.62%      0.72s  0.97%  modernc.org/sqlite.(*conn).exec.func1
+         0     0% 67.62%      0.71s  0.96%  image/png.(*Encoder).Encode
+         0     0% 67.62%      0.71s  0.96%  image/png.(*encoder).writeIDATs
+         0     0% 67.62%      0.71s  0.96%  image/png.Encode (inline)
+     0.02s 0.027% 67.65%      0.71s  0.96%  modernc.org/sqlite.(*stmt).Close
+     0.19s  0.26% 67.90%      0.71s  0.96%  modernc.org/sqlite/lib._resolveExprStep
+     0.01s 0.013% 67.92%      0.70s  0.94%  modernc.org/sqlite/lib._sqlite3ResolveExprNames
+         0     0% 67.92%      0.68s  0.92%  image/png.(*encoder).writeImage
+     0.02s 0.027% 67.94%      0.68s  0.92%  modernc.org/sqlite.(*conn).finalize
+     0.67s   0.9% 68.85%      0.67s   0.9%  modernc.org/libc.(*TLS).Alloc
+     0.01s 0.013% 68.86%      0.67s   0.9%  modernc.org/sqlite/lib._pager_write
+         0     0% 68.86%      0.67s   0.9%  runtime.gcDrainMarkWorkerIdle (inline)
+     0.16s  0.22% 69.08%      0.66s  0.89%  modernc.org/libc.Xmemcpy (inline)
+         0     0% 69.08%      0.66s  0.89%  modernc.org/sqlite/lib.Xsqlite3_finalize
+     0.01s 0.013% 69.09%      0.65s  0.88%  modernc.org/sqlite/lib._sqlite3DbFree (inline)
+     0.33s  0.45% 69.54%      0.65s  0.88%  modernc.org/sqlite/lib._sqlite3DbMallocRawNN
+     0.05s 0.067% 69.60%      0.65s  0.88%  modernc.org/sqlite/lib._sqlite3Realloc
+         0     0% 69.60%      0.65s  0.88%  modernc.org/sqlite/lib._sqlite3VdbeClearObject
+         0     0% 69.60%      0.65s  0.88%  modernc.org/sqlite/lib._sqlite3VdbeDelete
+     0.05s 0.067% 69.67%      0.64s  0.86%  modernc.org/sqlite/lib._sqlite3DbFreeNN
+     0.07s 0.094% 69.77%      0.64s  0.86%  modernc.org/sqlite/lib._vdbeFreeOpArray
+     0.09s  0.12% 69.89%      0.63s  0.85%  modernc.org/sqlite.(*conn).bind
+     0.06s 0.081% 69.97%      0.63s  0.85%  modernc.org/sqlite/lib._sqlite3Select
+         0     0% 69.97%      0.61s  0.82%  modernc.org/sqlite/lib._btreeOverwriteCell
+         0     0% 69.97%      0.61s  0.82%  modernc.org/sqlite/lib._btreeOverwriteContent
+         0     0% 69.97%      0.61s  0.82%  mpackstation/internal/service.(*iconResources).icon (inline)
+     0.01s 0.013% 69.98%      0.61s  0.82%  mpackstation/internal/service.(*iconResources).iconModelWithTextureCache
+         0     0% 69.98%      0.61s  0.82%  mpackstation/internal/service.(*iconResources).iconWithTextureCache
+     0.11s  0.15% 70.13%      0.60s  0.81%  modernc.org/sqlite/lib._sqlite3DbNNFreeNN
+         0     0% 70.13%      0.60s  0.81%  modernc.org/sqlite/lib._sqlite3MemRealloc
+     0.01s 0.013% 70.14%      0.59s   0.8%  modernc.org/libc.Xrealloc
+         0     0% 70.14%      0.59s   0.8%  runtime.goschedImpl
+         0     0% 70.14%      0.58s  0.78%  modernc.org/memory.(*Allocator).UintptrRealloc
+     0.01s 0.013% 70.16%      0.58s  0.78%  modernc.org/sqlite/lib._sqlite3MPrintf
+         0     0% 70.16%      0.58s  0.78%  modernc.org/sqlite/lib._sqlite3VdbeFrameRestore
+     0.04s 0.054% 70.21%      0.57s  0.77%  modernc.org/sqlite/lib._sqlite3ExprIfFalse
+     0.04s 0.054% 70.26%      0.57s  0.77%  modernc.org/sqlite/lib._sqlite3FindInIndex
+     0.02s 0.027% 70.29%      0.57s  0.77%  modernc.org/sqlite/lib._sqlite3VMPrintf
+     0.01s 0.013% 70.30%      0.57s  0.77%  runtime.newstack
+     0.56s  0.76% 71.06%      0.57s  0.77%  runtime.osyield.func1
+         0     0% 71.06%      0.56s  0.76%  runtime.morestack
+         0     0% 71.06%      0.55s  0.74%  modernc.org/sqlite/lib._sqlite3PcacheFetchStress
+         0     0% 71.06%      0.55s  0.74%  runtime.gopreempt_m (inline)
+         0     0% 71.06%      0.54s  0.73%  modernc.org/sqlite/lib._pagerStress
+     0.01s 0.013% 71.07%      0.54s  0.73%  modernc.org/sqlite/lib._sqlite3CodeSubselect
+     0.04s 0.054% 71.13%      0.54s  0.73%  modernc.org/sqlite/lib._sqlite3ExprDup
+     0.06s 0.081% 71.21%      0.54s  0.73%  runtime.runqgrab
+         0     0% 71.21%      0.54s  0.73%  runtime.runqsteal
+     0.01s 0.013% 71.22%      0.53s  0.72%  modernc.org/sqlite.interruptOnDone
+     0.28s  0.38% 71.60%      0.53s  0.72%  modernc.org/sqlite/lib._exprDup
+         0     0% 71.60%      0.51s  0.69%  runtime.osyield (inline)
+     0.02s 0.027% 71.63%      0.50s  0.67%  encoding/json/v2.makeMapArshaler.func3
+     0.01s 0.013% 71.64%      0.50s  0.67%  modernc.org/sqlite/lib._whereLoopAddAll
+     0.50s  0.67% 72.32%      0.50s  0.67%  runtime.memclrNoHeapPointers
+     0.08s  0.11% 72.42%      0.48s  0.65%  modernc.org/sqlite/lib._whereLoopAddBtree
+     0.12s  0.16% 72.58%      0.47s  0.63%  modernc.org/sqlite/lib._exprAnalyze
+     0.01s 0.013% 72.60%      0.47s  0.63%  modernc.org/sqlite/lib._sqlite3FinishCoding
+         0     0% 72.60%      0.47s  0.63%  modernc.org/sqlite/lib._sqlite3WhereExprAnalyze
+     0.01s 0.013% 72.61%      0.47s  0.63%  runtime.makeslice
+     0.28s  0.38% 72.99%      0.46s  0.62%  modernc.org/sqlite/lib.Xsqlite3_str_vappendf
+     0.02s 0.027% 73.02%      0.46s  0.62%  modernc.org/sqlite/lib._jsonConvertTextToBlob
+     0.05s 0.067% 73.08%      0.46s  0.62%  modernc.org/sqlite/lib._sqlite3VdbeAddOp4
+         0     0% 73.08%      0.46s  0.62%  mpackstation/internal/service.readModContentZipEntry
+         0     0% 73.08%      0.46s  0.62%  runtime.mallocgcLarge
+     0.45s  0.61% 73.69%      0.45s  0.61%  modernc.org/libc.(*TLS).Free
+     0.06s 0.081% 73.77%      0.45s  0.61%  modernc.org/sqlite/lib._moveToRoot
+         0     0% 73.77%      0.44s  0.59%  compress/flate.(*decompressor).Read
+         0     0% 73.77%      0.44s  0.59%  io.ReadAll
+     0.17s  0.23% 74.00%      0.44s  0.59%  modernc.org/sqlite/lib._jsonTranslateTextToBlob
+         0     0% 74.00%      0.44s  0.59%  runtime.scanSpan
+     0.09s  0.12% 74.12%      0.43s  0.58%  modernc.org/sqlite/lib._sqlite3VdbeChangeP4
+         0     0% 74.12%      0.42s  0.57%  mpackstation/internal/service.simpleItem
+     0.21s  0.28% 74.41%      0.42s  0.57%  runtime.scanObjectsSmall
+     0.01s 0.013% 74.42%      0.41s  0.55%  io.ReadAtLeast
+         0     0% 74.42%      0.41s  0.55%  io.ReadFull (inline)
+         0     0% 74.42%      0.40s  0.54%  archive/zip.(*checksumReader).Read
+         0     0% 74.42%      0.40s  0.54%  io.(*LimitedReader).Read
+         0     0% 74.42%      0.39s  0.53%  archive/zip.(*pooledFlateReader).Read
+         0     0% 74.42%      0.39s  0.53%  internal/poll.(*FD).execIO
+     0.04s 0.054% 74.47%      0.39s  0.53%  modernc.org/sqlite/lib._sqlite3VdbeMakeReady
+     0.04s 0.054% 74.53%      0.38s  0.51%  modernc.org/sqlite/lib._sqlite3CodeRhsOfIN
+         0     0% 74.53%      0.38s  0.51%  runtime.memclrNoHeapPointersChunked
+     0.33s  0.45% 74.97%      0.38s  0.51%  runtime.typePointers.next

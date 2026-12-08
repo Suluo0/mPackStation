@@ -1,0 +1,67 @@
+{
+  "scope": "fixture transport; shared project not written",
+  "steps": [
+    {
+      "step": "create_root_child_and_remount",
+      "database": "{\"fixture-a\":{\"folders\":[{\"id\":\"wdir-fixture-1791483599084-1\",\"area\":\"mods\",\"parentId\":null,\"name\":\"科技\",\"categoryKey\":\"wdir-fixture-1791483599084-1\"},{\"id\":\"wdir-fixture-1791483612020-2\",\"area\":\"mods\",\"parentId\":\"wdir-fixture-1791483599084-1\",\"name\":\"机器\",\"categoryKey\":\"wdir-fixture-1791483612020-2\"}],\"category\":\"\"}}",
+      "tree": "内容管理\n模组管理\n0/1\n验收模组\n科技\n机器\n空目录\n物品管理\n配方管理\n资源包与项目文件\n任务书管理\n自建内容管理\n0"
+    },
+    {
+      "step": "member_in_child_delete_disabled",
+      "database": "{\"fixture-a\":{\"folders\":[{\"id\":\"wdir-fixture-1791483599084-1\",\"area\":\"mods\",\"parentId\":null,\"name\":\"科技\",\"categoryKey\":\"wdir-fixture-1791483599084-1\"},{\"id\":\"wdir-fixture-1791483612020-2\",\"area\":\"mods\",\"parentId\":\"wdir-fixture-1791483599084-1\",\"name\":\"机器\",\"categoryKey\":\"wdir-fixture-1791483612020-2\"}],\"category\":\"wdir-fixture-1791483612020-2\"}}",
+      "deleteEnabled": false
+    },
+    {
+      "step": "rename_keeps_member_key",
+      "database": "{\"fixture-a\":{\"folders\":[{\"id\":\"wdir-fixture-1791483599084-1\",\"area\":\"mods\",\"parentId\":null,\"name\":\"科技\",\"categoryKey\":\"wdir-fixture-1791483599084-1\"},{\"id\":\"wdir-fixture-1791483612020-2\",\"area\":\"mods\",\"parentId\":\"wdir-fixture-1791483599084-1\",\"name\":\"机器配方\",\"categoryKey\":\"wdir-fixture-1791483612020-2\"}],\"category\":\"wdir-fixture-1791483612020-2\"}}",
+      "tree": "内容管理\n模组管理\n0/1\n科技\n机器配方\n验收模组\n物品管理\n配方管理\n资源包与项目文件\n任务书管理\n自建内容管理\n0"
+    },
+    {
+      "step": "create_failure_keeps_input",
+      "input": "优化",
+      "error": "名称已被使用，或目录数量已达上限。",
+      "database": "{\"fixture-a\":{\"folders\":[{\"id\":\"wdir-fixture-1791483599084-1\",\"area\":\"mods\",\"parentId\":null,\"name\":\"科技\",\"categoryKey\":\"wdir-fixture-1791483599084-1\"},{\"id\":\"wdir-fixture-1791483612020-2\",\"area\":\"mods\",\"parentId\":\"wdir-fixture-1791483599084-1\",\"name\":\"机器配方\",\"categoryKey\":\"wdir-fixture-1791483612020-2\"}],\"category\":\"wdir-fixture-1791483612020-2\"}}"
+    },
+    {
+      "step": "empty_delete",
+      "database": "{\"fixture-a\":{\"folders\":[{\"id\":\"wdir-fixture-1791483599084-1\",\"area\":\"mods\",\"parentId\":null,\"name\":\"科技\",\"categoryKey\":\"wdir-fixture-1791483599084-1\"},{\"id\":\"wdir-fixture-1791483612020-2\",\"area\":\"mods\",\"parentId\":\"wdir-fixture-1791483599084-1\",\"name\":\"机器配方\",\"categoryKey\":\"wdir-fixture-1791483612020-2\"}],\"category\":\"wdir-fixture-1791483612020-2\"}}"
+    },
+    {
+      "step": "created_but_move_failed",
+      "database": "{\"fixture-a\":{\"folders\":[{\"id\":\"wdir-fixture-1791483599084-1\",\"area\":\"mods\",\"parentId\":null,\"name\":\"科技\",\"categoryKey\":\"wdir-fixture-1791483599084-1\"},{\"id\":\"wdir-fixture-1791483612020-2\",\"area\":\"mods\",\"parentId\":\"wdir-fixture-1791483599084-1\",\"name\":\"机器配方\",\"categoryKey\":\"wdir-fixture-1791483612020-2\"},{\"id\":\"wdir-fixture-1791483904652-4\",\"area\":\"mods\",\"parentId\":null,\"name\":\"主线\",\"categoryKey\":\"wdir-fixture-1791483904652-4\"}],\"category\":\"wdir-fixture-1791483612020-2\"}}",
+      "error": "目录已创建，模组移入未完成。可以重试。"
+    },
+    {
+      "step": "retry_move_without_duplicate_create",
+      "database": "{\"fixture-a\":{\"folders\":[{\"id\":\"wdir-fixture-1791483599084-1\",\"area\":\"mods\",\"parentId\":null,\"name\":\"科技\",\"categoryKey\":\"wdir-fixture-1791483599084-1\"},{\"id\":\"wdir-fixture-1791483612020-2\",\"area\":\"mods\",\"parentId\":\"wdir-fixture-1791483599084-1\",\"name\":\"机器配方\",\"categoryKey\":\"wdir-fixture-1791483612020-2\"},{\"id\":\"wdir-fixture-1791483904652-4\",\"area\":\"mods\",\"parentId\":null,\"name\":\"主线\",\"categoryKey\":\"wdir-fixture-1791483904652-4\"}],\"category\":\"wdir-fixture-1791483904652-4\"}}",
+      "calls": "GET /api/packs/fixture-a/mods \nGET /api/packs/fixture-a/folders \nGET /api/packs/fixture-a/mods \nGET /api/packs/fixture-a/folders \nPOST /api/packs/fixture-a/folders {\"area\":\"mods\",\"parentId\":null,\"name\":\"科技\"}\nPOST /api/packs/fixture-a/folders {\"area\":\"mods\",\"parentId\":\"wdir-fixture-1791483599084-1\",\"name\":\"机器\"}\nGET /api/packs/fixture-a/mods \nGET /api/packs/fixture-a/folders \nGET /api/packs/fixture-a/mods \nGET /api/packs/fixture-a/folders \nPATCH /api/packs/fixture-a/mods/fixture-mod {\"category\":\"wdir-fixture-1791483612020-2\"}\nGET /api/packs/fixture-a/mods \nGET /api/packs/fixture-a/folders \nPATCH /api/packs/fixture-a/folders/wdir-fixture-1791483612020-2 {\"name\":\"机器配方\"}\nPOST /api/packs/fixture-a/folders {\"area\":\"mods\",\"parentId\":null,\"name\":\"优化\"}\nPOST /api/packs/fixture-a/folders {\"area\":\"mods\",\"parentId\":null,\"name\":\"优化\"}\nDELETE /api/packs/fixture-a/folders/wdir-fixture-1791483888516-3 \nPOST /api/packs/fixture-a/folders {\"area\":\"mods\",\"parentId\":null,\"name\":\"主线\"}\nPATCH /api/packs/fixture-a/mods/fixture-mod {\"category\":\"wdir-fixture-1791483904652-4\"}\nGET /api/packs/fixture-a/mods \nGET /api/packs/fixture-a/folders \nPATCH /api/packs/fixture-a/mods/fixture-mod {\"category\":\"wdir-fixture-1791483904652-4\"}\nGET /api/packs/fixture-a/mods \nGET /api/packs/fixture-a/folders "
+    },
+    {
+      "step": "collapse_keeps_header_actions",
+      "actions": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "directoryButtonVisible": true
+    },
+    {
+      "step": "other_area_directory",
+      "database": "{\"fixture-a\":{\"folders\":[{\"id\":\"wdir-fixture-1791483599084-1\",\"area\":\"mods\",\"parentId\":null,\"name\":\"科技\",\"categoryKey\":\"wdir-fixture-1791483599084-1\"},{\"id\":\"wdir-fixture-1791483612020-2\",\"area\":\"mods\",\"parentId\":\"wdir-fixture-1791483599084-1\",\"name\":\"机器配方\",\"categoryKey\":\"wdir-fixture-1791483612020-2\"},{\"id\":\"wdir-fixture-1791483904652-4\",\"area\":\"mods\",\"parentId\":null,\"name\":\"主线\",\"categoryKey\":\"wdir-fixture-1791483904652-4\"},{\"id\":\"wdir-fixture-1791483984883-5\",\"area\":\"recipes\",\"parentId\":null,\"name\":\"主线配方\"}],\"category\":\"wdir-fixture-1791483904652-4\"}}",
+      "tree": "内容管理\n模组管理\n0/1\n物品管理\n配方管理\n主线配方\n空目录\n配方\n0\n目录里还没有配方 —— 到「构建」面板点「工作台内容重建」。\n资源包与项目文件\n任务书管理\n自建内容管理\n0"
+    },
+    {
+      "step": "old_read_after_pack_switch",
+      "tree": "目录验收 fixture-b\n1.21.1 · NeoForge\n内容管理\n模组管理\n0/1\n验收模组\n物品管理\n配方管理\n资源包与项目文件\n任务书管理\n自建内容管理\n0"
+    },
+    {
+      "step": "switch_back_restores_tree",
+      "tree": "目录验收 fixture-a\n1.21.1 · NeoForge\n内容管理\n模组管理\n0/1\n科技\n机器配方\n空目录\n主线\n验收模组\n物品管理\n配方管理\n资源包与项目文件\n任务书管理\n自建内容管理\n0"
+    },
+    {
+      "step": "all_eight_area_create",
+      "database": "{\"fixture-a\":{\"folders\":[{\"id\":\"wdir-fixture-1791483599084-1\",\"area\":\"mods\",\"parentId\":null,\"name\":\"科技\",\"categoryKey\":\"wdir-fixture-1791483599084-1\"},{\"id\":\"wdir-fixture-1791483612020-2\",\"area\":\"mods\",\"parentId\":\"wdir-fixture-1791483599084-1\",\"name\":\"机器配方\",\"categoryKey\":\"wdir-fixture-1791483612020-2\"},{\"id\":\"wdir-fixture-1791483904652-4\",\"area\":\"mods\",\"parentId\":null,\"name\":\"主线\",\"categoryKey\":\"wdir-fixture-1791483904652-4\"},{\"id\":\"wdir-fixture-1791483984883-5\",\"area\":\"recipes\",\"parentId\":null,\"name\":\"主线配方\"},{\"id\":\"wdir-fixture-1791484080062-6\",\"area\":\"game\",\"parentId\":null,\"name\":\"游戏资料\"},{\"id\":\"wdir-fixture-1791484080881-7\",\"area\":\"items\",\"parentId\":null,\"name\":\"物品草稿\"},{\"id\":\"wdir-fixture-1791484081706-8\",\"area\":\"assets\",\"parentId\":null,\"name\":\"贴图草稿\"},{\"id\":\"wdir-fixture-1791484082546-9\",\"area\":\"quest\",\"parentId\":null,\"name\":\"章节草稿\"},{\"id\":\"wdir-fixture-1791484083379-10\",\"area\":\"content\",\"parentId\":null,\"name\":\"自建草稿\"},{\"id\":\"wdir-fixture-1791484094957-11\",\"area\":\"project\",\"parentId\":null,\"name\":\"开发资料\"}],\"category\":\"wdir-fixture-1791483904652-4\"},\"fixture-b\":{\"folders\":[],\"category\":\"\"}}"
+    }
+  ]
+}

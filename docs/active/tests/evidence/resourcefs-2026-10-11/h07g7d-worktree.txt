@@ -1,0 +1,5 @@
+branch=DEV_2610-WK2
+head=e683b07db64bce838964451e31f8267a0db4f3db
+porcelain_uall=3288
+staged=0
+exit=0

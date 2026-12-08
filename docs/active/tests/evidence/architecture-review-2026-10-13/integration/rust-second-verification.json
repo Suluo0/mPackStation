@@ -1,0 +1,50 @@
+{
+  "exit_code": 0,
+  "counts_per_suite": [
+    [
+      93,
+      0,
+      1
+    ],
+    [
+      4,
+      0,
+      0
+    ],
+    [
+      9,
+      0,
+      0
+    ],
+    [
+      3,
+      0,
+      0
+    ],
+    [
+      11,
+      0,
+      0
+    ],
+    [
+      10,
+      0,
+      0
+    ]
+  ],
+  "passed": 130,
+  "failed": 0,
+  "ignored": 1,
+  "files_changed_since_first_attempt": [
+    "launcherCore/src/download/cache.rs"
+  ],
+  "changed_scope": "only download/cache.rs canceled-task fixture assertion and fixture digest; production source unchanged during retries",
+  "previous_failed_logs": [
+    "cargo-second-test.log",
+    "cargo-second-test-final.log",
+    "cargo-second-test-verified.log"
+  ],
+  "verified_log": "cargo-second-test-after-fixture-fix.log",
+  "source_fingerprint": "rust-second-final.json",
+  "runtime_verified": false
+}

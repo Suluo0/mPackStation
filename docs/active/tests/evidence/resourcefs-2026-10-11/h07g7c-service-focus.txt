@@ -1,0 +1,32 @@
+=== RUN   TestListProjectFilesIsOneBoundedLevelWithStoredIdentities
+--- PASS: TestListProjectFilesIsOneBoundedLevelWithStoredIdentities (0.18s)
+=== RUN   TestProjectFileMetadataAndBytesAddressOneEntry
+--- PASS: TestProjectFileMetadataAndBytesAddressOneEntry (0.18s)
+=== RUN   TestCreateProjectFileEntryShapes
+--- PASS: TestCreateProjectFileEntryShapes (0.17s)
+=== RUN   TestSaveProjectFileReplacesBytesAndJudgesEveryConflict
+--- PASS: TestSaveProjectFileReplacesBytesAndJudgesEveryConflict (0.18s)
+=== RUN   TestMoveProjectFileCarriesIdentityAndSeparatesItsConflicts
+--- PASS: TestMoveProjectFileCarriesIdentityAndSeparatesItsConflicts (0.19s)
+=== RUN   TestDeleteProjectFileRemovesBytesAndRetiresTheIdentity
+--- PASS: TestDeleteProjectFileRemovesBytesAndRetiresTheIdentity (0.17s)
+=== RUN   TestListProjectFileChangesPollsTheSequenceAndCountsBacklog
+--- PASS: TestListProjectFileChangesPollsTheSequenceAndCountsBacklog (0.18s)
+=== RUN   TestProjectFileFailureTableNamesEveryDocumentedRow
+--- PASS: TestProjectFileFailureTableNamesEveryDocumentedRow (0.17s)
+=== RUN   TestProjectFilesDurableSaveUsesBoundRootAndProtectsDependencies
+--- PASS: TestProjectFilesDurableSaveUsesBoundRootAndProtectsDependencies (0.16s)
+=== RUN   TestRecoverProjectFilesReplaysCrashedWriteMoveAndRemoval
+--- PASS: TestRecoverProjectFilesReplaysCrashedWriteMoveAndRemoval (0.18s)
+=== RUN   TestRecoverProjectFilesBlockedOnExternalConflictUntilResolved
+--- PASS: TestRecoverProjectFilesBlockedOnExternalConflictUntilResolved (0.18s)
+=== RUN   TestRecoverProjectFilesRevisitsRootsStillUnderAVerdict
+--- PASS: TestRecoverProjectFilesRevisitsRootsStillUnderAVerdict (0.19s)
+=== RUN   TestRecoverProjectFilesLeavesQuietRootsUnreported
+--- PASS: TestRecoverProjectFilesLeavesQuietRootsUnreported (0.18s)
+=== RUN   TestRecoverProjectFilesContinuesPastARootItCannotOpen
+--- PASS: TestRecoverProjectFilesContinuesPastARootItCannotOpen (0.19s)
+PASS
+ok  	mpackstation/internal/service	2.575s
+
+exit=0

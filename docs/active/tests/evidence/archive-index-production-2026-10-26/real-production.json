@@ -1,0 +1,15 @@
+{
+  "archives": 195,
+  "basicIndexMS": 9460.709,
+  "exactHTTPReads": 196,
+  "firstDirectoryMS": 19.228,
+  "indexBytes": 227370269,
+  "legacyParseRuns": 0,
+  "originalFiles": 496021,
+  "pass": true,
+  "reopenAppendedBytes": 0,
+  "reopenDirectoryMS": 15.509,
+  "reopenIndexMS": 3450.666,
+  "sampleJSON": "computercraft.forge.mixins.json",
+  "scope": "production service and HTTP handlers; original JARs read-only; all unique ZIP file entries independently counted; OS caches uncontrolled"
+}

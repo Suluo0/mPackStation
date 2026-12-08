@@ -1,0 +1,65 @@
+{
+  "recordedAtLocal": "2026-10-09 00:52:57",
+  "packId": "pack-c29379abbc4a7914c61475ba",
+  "checks": [
+    {
+      "collapsedCards": 0,
+      "graphText": [
+        " 其他配方 19334"
+      ],
+      "rail": [
+        "项目管理",
+        "新增模组",
+        "版本管理",
+        "构建",
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "relations": [
+        "作为产物 1 R",
+        "作为原料 5 U"
+      ],
+      "stage": "compact-loaded"
+    },
+    {
+      "checkboxCount": 379,
+      "navigation": [
+        "项目管理",
+        "新增模组",
+        "版本管理",
+        "构建",
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "stage": "real-git-entry",
+      "tabs": "改动历史包版本"
+    },
+    {
+      "stage": "real-history",
+      "snapshot": "- banner:\n  - button \"Project Kindling NeoForge All Candidates Test · 1.21.1 · NeoForge\":\n    - generic: Project Kindling NeoForge All Candidates Test\n    - generic: ·\n    - generic: 1.21.1\n    - generic: ·\n    - generic: NeoForge\n  - button \"✓\"\n  - generic: v0.1.0\n  - button \"包模组解析\"\n  - button \"运行\":\n    - text: 运行\n  - button \"⌘K\":\n    - text: ⌘K\n- navigation:\n  - button \"项目管理\":\n  - button \"新增模组\":\n  - button \"版本管理\" [expanded]:\n  - button \"构建\":\n- complementary:\n  - generic: 版本管理\n  - button \"刷新\"\n  - button \"检查文件冲突\"\n  - button \"内容备份\"\n  - generic: master\n  - group \"版本管理视图\":\n    - button \"改动\"\n    - button \"历史\" [active]\n    - button \"包版本\"\n  - text: 提交历史\n  - generic: \"2\"\n  - generic \"mPackStation · 2026-10-08\":\n    - generic \"4c05c3ec82972ad4767f07917dee20242398814e\": 4c05c3ec\n    - generic: 回归验证：仅提交临时名称变更\n    - generic: 2026-10-08\n    - generic: 1 个文件\n    - button \"预览恢复\"\n  - generic \"mPackStation · 2026-10-08\":\n    - generic \"eaeaba328352e115e2ac08708fd547e8848d8c7f\": eaeaba32\n    - generic: 初始提交：包清单与自建内容\n    - generic: 2026-10-08\n    - generic: 2 个文件\n    - button \"预览恢复\"\n  - generic \"edit · 编辑了整合包「Project Kindling NeoForge All Candidates Test」\":\n    - generic: 编辑了整合包「Project Kindling NeoForge All Candidates Test」\n  - generic \"edit · 编辑了整合包「Project Kindling NeoForge All Candidates Test · 展示保存回归」\":\n    - generic: 编辑了整合包「Project Kindling NeoForge All Candidates Test · 展示保存回归」\n  - generic \"edit · catalog.rebuild\":\n    - generic: catalog.rebuild\n  - separator \"调整侧边栏宽度\"\n- main:\n  - button \"竹门 item 清除焦点\":\n    - generic: 竹门\n    - generic: item\n    - button \"清除焦点\": ✕\n  - navigation:\n    - button \"索引\"\n    - button \"关系 ↵\":\n      - text: 关系\n      - superscript: ↵\n    - button \"链路 C\":\n      - text: 链路\n      - superscript: C\n    - button \"魔改 E\":\n      - text: 魔改\n      - superscript: E\n    - button \"编排 Q\":\n      - text: 编排\n      - superscript: Q\n  - generic: 关系\n  - generic \"竹门\"\n  - generic \"minecraft:bamboo_door\"\n  - group \"关系方向\":\n    - button \"作为产物 1 R\":\n      - text: 作为产物 1\n      - generic: R\n    - button \"作为原料 5 U\":\n      - text: 作为原料 5\n      - generic: U\n  - group \"关系视图\":\n    - button \"画布\"\n    - button \"清单\"\n  - button \"竹门\":\n    - generic: 竹门\n  - generic: 工作台\n  - generic \"minecraft:bamboo_door\"\n  - generic: 有序\n  - generic: 3×2\n  - generic: 产出 ×3\n  - button \"上一张（←）\" [disabled]:\n  - generic: 1/1\n  - button \"下一张（→）\" [disabled]:\n  - button \"竹板 minecraft:bamboo_planks 点击进它的关系\"\n  - button \"竹板 minecraft:bamboo_planks 点击进它的关系\"\n  - button \"竹板 minecraft:bamboo_planks 点击进它的关系\"\n  - button \"竹板 minecraft:bamboo_planks 点击进它的关系\"\n  - button \"竹板 minecraft:bamboo_planks 点击进它的关系\"\n  - button \"竹板 minecraft:bamboo_planks 点击进它的关系\"\n  - generic: 工作台\n  - generic: →\n  - button \"3\":\n    - generic: \"3\"\n  - text: 竹门\n  - generic: ×3\n  - generic: 作为产物 1 条 · 位置 1/1 · 点材料槽下钻\n  - complementary:\n    - text: 同一焦点的其它配方\n    - generic: \"0\"\n    - generic: 这是该方向唯一的一条。\n  - text: 相关配方 · 暂无预览\n  - generic: \"6\"\n  - generic: sawmill\n  - generic \"energizedpower:sawmill/bamboo_planks_from_sawing_bamboo_door\"\n  - generic: 暂时无法展示这类配方的材料与产物。\n  - generic: cutting\n  - generic \"farmersdelight:salvaging/bamboo_furniture\"\n  - generic: 暂时无法展示这类配方的材料与产物。\n  - generic: sawmill\n  - generic \"immersiveengineering:sawmill/bamboo_door\"\n  - generic: 暂时无法展示这类配方的材料与产物。\n  - generic: sawmill\n  - generic \"logistics:sawmill/bamboo_"
+    },
+    {
+      "stage": "real-pack-versions",
+      "snapshot": "- banner:\n  - button \"Project Kindling NeoForge All Candidates Test · 1.21.1 · NeoForge\":\n    - generic: Project Kindling NeoForge All Candidates Test\n    - generic: ·\n    - generic: 1.21.1\n    - generic: ·\n    - generic: NeoForge\n  - button \"✓\"\n  - generic: v0.1.0\n  - button \"包模组解析\"\n  - button \"运行\":\n    - text: 运行\n  - button \"⌘K\":\n    - text: ⌘K\n- navigation:\n  - button \"项目管理\":\n  - button \"新增模组\":\n  - button \"版本管理\" [expanded]:\n  - button \"构建\":\n- complementary:\n  - generic: 版本管理\n  - group \"版本管理视图\":\n    - button \"改动\"\n    - button \"历史\"\n    - button \"包版本\" [active]\n  - text: 包版本\n  - generic: \"1\"\n  - generic: 0.1.0\n  - generic: draft\n  - button \"新建版本…\":\n    - text: 新建版本…\n  - generic \"edit · 编辑了整合包「Project Kindling NeoForge All Candidates Test」\":\n    - generic: 编辑了整合包「Project Kindling NeoForge All Candidates Test」\n  - generic \"edit · 编辑了整合包「Project Kindling NeoForge All Candidates Test · 展示保存回归」\":\n    - generic: 编辑了整合包「Project Kindling NeoForge All Candidates Test · 展示保存回归」\n  - generic \"edit · catalog.rebuild\":\n    - generic: catalog.rebuild\n  - separator \"调整侧边栏宽度\"\n- main:\n  - button \"竹门 item 清除焦点\":\n    - generic: 竹门\n    - generic: item\n    - button \"清除焦点\": ✕\n  - navigation:\n    - button \"索引\"\n    - button \"关系 ↵\":\n      - text: 关系\n      - superscript: ↵\n    - button \"链路 C\":\n      - text: 链路\n      - superscript: C\n    - button \"魔改 E\":\n      - text: 魔改\n      - superscript: E\n    - button \"编排 Q\":\n      - text: 编排\n      - superscript: Q\n  - generic: 关系\n  - generic \"竹门\"\n  - generic \"minecraft:bamboo_door\"\n  - group \"关系方向\":\n    - button \"作为产物 1 R\":\n      - text: 作为产物 1\n      - generic: R\n    - button \"作为原料 5 U\":\n      - text: 作为原料 5\n      - generic: U\n  - group \"关系视图\":\n    - button \"画布\"\n    - button \"清单\"\n  - button \"竹门\":\n    - generic: 竹门\n  - generic: 工作台\n  - generic \"minecraft:bambo"
+    },
+    {
+      "stage": "bamboo-use-settled",
+      "snapshot": "  - navigation:\n    - button \"索引\"\n    - button \"关系 ↵\":\n      - text: 关系\n      - superscript: ↵\n    - button \"链路 C\":\n      - text: 链路\n      - superscript: C\n    - button \"魔改 E\":\n      - text: 魔改\n      - superscript: E\n    - button \"编排 Q\":\n      - text: 编排\n      - superscript: Q\n  - generic: 关系\n  - generic \"竹门\"\n  - generic \"minecraft:bamboo_door\"\n  - group \"关系方向\":\n    - button \"作为产物 1 R\":\n      - text: 作为产物 1\n      - generic: R\n    - button \"作为原料 5 U\" [active]:\n      - text: 作为原料 5\n      - generic: U\n  - group \"关系视图\":\n    - button \"画布\"\n    - button \"清单\"\n  - button \"竹门\":\n    - generic: 竹门\n  - generic: 工作台\n  - generic \"create:crafting/kinetics/andesite_door\"\n  - generic: 无序\n  - generic \"焦点物品是 minecraft:wooden_doors 的成员，所以命中这条\": \"经标签 #wooden_doors\"\n  - button \"上一张（←）\":\n  - generic: 1/5\n  - button \"下一张（→）\":\n  - button \"至高木门 ars_nouveau:archwood_door 来自「任意 wooden doors」标签（313 种候选 · [ ] 或滚轮轮换） 点击进它的关系\"\n  - button \"轮换候选（[ ] 或滚轮） · 共 313 种\"\n  - button \"安山机壳 create:andesite_casing 点击进它的关系\"\n  - generic: 工作台\n  - generic: →\n  - button \"安山门 create:andesite_door 点击进它的关系\"\n  - generic: 安山门\n  - generic: 任意\n  - generic \"minecraft:wooden_doors 313 种同类物品，任意一种都行\": wooden doors\n  - generic: 同类的任意一种都行\n  - generic: 作为原料 5 条 · 位置 1/5 · ← → 换配方 · [ ] 或滚轮轮换候选 · 点材料槽下钻\n  - complementary:\n    - text: 同一焦点的其它配方\n    - generic: \"4\"\n    - button \"工作台 2\":\n      - generic: 工作台\n      - generic: \"2\"\n    - generic: 工作台\n    - generic \"create:crafting/kinetics/brass_door\"\n    - generic: 无序\n    - generic \"焦点物品是 minecraft:wooden_doors 的成员，所以命中这条\": \"经标签 #wooden_doors\"\n    - button \"至高木门 ars_nouveau:archwood_door 来自「任意 wooden doors」标签（313 种候选 · [ ] 或滚轮轮换） 点击进它的关系\"\n    - button \"轮换候选（[ ] 或滚轮） · 共 313 种\"\n    - button \"黄铜机壳 create:brass_casing 点击进它的关系\"\n    - generic: 工作台\n    - generic: →\n    - button \"黄铜门 create:brass_door 点击进它的关系\"\n    - generic: 黄铜门\n    - generic: 任意\n    - generic \"minecraft:wooden_doors 313 种同类物品，任意一种都行\": wooden doors\n    - generic: 同类的任意一种都行\n    - button \"工作台 3\":\n      - generic: 工作台\n      - generic: \"3\"\n    - generic: 工作台\n    - generic \"create:crafting/kinetics/copper_door\"\n    - generic: 无序\n    - generic \"焦点物品是 minecraft:wooden_doors 的成员，所以命中这条\": \"经标签 #wooden_doors\"\n    - button \"至高木门 ars_nouveau:archwood_door 来自「任意 wooden doors」标签（313 种候选 · [ ] 或滚轮轮换） 点击进它的关系\"\n    - button \"轮换候选（[ ] 或滚轮） · 共 313 种\"\n    - button \"铜机壳 create:copper_casing 点击进它的关系\"\n    - generic: 工作台\n    - generic: →\n    - button \"铜门 create:copper_door 点击进它的关系\"\n    - generic: 铜门\n    - generic: 任意\n    - generic \"minecraft:wooden_doors 313 种同类物品，任意一种都行\": wooden doors\n    - generic: 同类的任意一种都行\n    - button \"工作台 4\":\n      - generic: 工作台\n      - generic: \"4\"\n    - generic: 工作台\n    - generic \"create:crafting/kinetics/framed_glass_door\"\n    - generic: 无序\n    - generic \"焦点物品是 minecraft:wooden_doors 的成员，所以命中这条\": \"经标签 #wooden_doors\"\n    - button \"至高木门 ars_nouveau:archwood_door 来自「任意 wooden doors」标签（313 种候选 · [ ] 或滚轮轮换） 点击进它的关系\"\n    - button \"轮换候选（[ ] 或滚轮） · 共 313 种\"\n    - button \"边框玻璃 create:framed_glass 点击进它的关系\"\n    - generic: 工作台\n    - generic: →\n    - button \"边框玻璃门 create:framed_glass_door 点击进它的关系\"\n    - generic: 边框玻璃门\n    - generic: 任意\n    - generic \"minecraft:wooden_doors 313 种同类物品，任意一种都行\": wooden doors\n    - generic: 同类的任意一种都行\n    - button \"工作台 5\":\n      - generic: 工作台\n      - generic: \"5\"\n    - generic: 工作台\n    - generic \"create:crafting/kinetics/train_door\"\n    - generic: 无序\n    - generic \"焦点物品是 minecraft:wooden_doors 的成员，所以命中这条\": \"经标签 #wooden_doors\"\n    - button \"至高木门 ars_nouveau:archwood_door 来自「任意 wooden doors」标签（313 种候选 · [ ] 或滚轮轮换） 点击进它的关系\"\n    - button \"轮换候选（[ ] 或滚轮） · 共 313 种\"\n    - button \"列车机壳 create:railway_casing 点击进它的关系\"\n    - generic: 工作台\n    - generic: →\n    - button \"列车门 create:train_door 点击进它的关系\"\n    - generic: 列车门\n    - generic: 任意\n    - generic \"minecraft:wooden_doors 313 种同类物品",
+      "latency": "Not measured: immediate snapshot preceded React commit"
+    },
+    {
+      "stage": "bamboo-produce-settled",
+      "snapshot": "- main:\n  - button \"竹门 item 清除焦点\":\n    - generic: 竹门\n    - generic: item\n    - button \"清除焦点\": ✕\n  - navigation:\n    - button \"索引\"\n    - button \"关系 ↵\":\n      - text: 关系\n      - superscript: ↵\n    - button \"链路 C\":\n      - text: 链路\n      - superscript: C\n    - button \"魔改 E\":\n      - text: 魔改\n      - superscript: E\n    - button \"编排 Q\":\n      - text: 编排\n      - superscript: Q\n  - generic: 关系\n  - generic \"竹门\"\n  - generic \"minecraft:bamboo_door\"\n  - group \"关系方向\":\n    - button \"作为产物 1 R\" [active]:\n      - text: 作为产物 1\n      - generic: R\n    - button \"作为原料 5 U\":\n      - text: 作为原料 5\n      - generic: U\n  - group \"关系视图\":\n    - button \"画布\"\n    - button \"清单\"\n  - button \"竹门\":\n    - generic: 竹门\n  - generic: 工作台\n  - generic \"minecraft:bamboo_door\"\n  - generic: 有序\n  - generic: 3×2\n  - generic: 产出 ×3\n  - button \"上一张（←）\" [disabled]:\n  - generic: 1/1\n  - button \"下一张（→）\" [disabled]:\n  - button \"竹板 minecraft:bamboo_planks 点击进它的关系\"\n  - button \"竹板 minecraft:bamboo_planks 点击进它的关系\"\n  - button \"竹板 minecraft:bamboo_planks 点击进它的关系\"\n  - button \"竹板 minecraft:bamboo_planks 点击进它的关系\"\n  - button \"竹板 minecraft:bamboo_planks 点击进它的关系\"\n  - button \"竹板 minecraft:bamboo_planks 点击进它的关系\"\n  - generic: 工作台\n  - generic: →\n  - button \"3\":\n    - generic: \"3\"\n  - text: 竹门\n  - generic: ×3\n  - generic: 作为产物 1 条 · 位置 1/1 · 点材料槽下钻\n  - complementary:\n    - text: 同一焦点的其它配方\n    - generic: \"0\"\n    - generic: 这是该方向唯一的一条。\n  - text: 相关配方 · 暂无预览\n  - generic: \"6\"\n  - generic: sawmill\n  - generic \"energizedpower:sawmill/bamboo_planks_from_sawing_bamboo_door\"\n  - generic: 暂时无法展示这类配方的材料与产物。\n  - generic: cutting\n  - generic \"farmersdelight:salvaging/bamboo_furniture\"\n  - generic: 暂时无法展示这类配方的材料与产物。\n  - generic: sawmill\n  - generic \"immersiveengineering:sawmill/bamboo_door\"\n  - generic: 暂时无法展示这类配方的材料与产物。\n  - generic: sawmill\n  - generic \"logistics:sawmill/bamboo_door\"\n  - generic: 暂时无法展示这类配方的材料与产物。\n  - generic: sawing\n  - generic \"mekanism:sawing/door/bamboo\"\n  - generic: 暂时无法展示这类配方的材料与产物。\n  - generic: workbench\n  - generic \"chipped:carpenters_table\"\n  - generic: 暂时无法展示这类配方的材料与产物。\n  - generic: 这些配方与当前物品有关，暂时无法预览材料和产物。\n  - generic \"其他配方 19334\":\n    - text: 其他配方\n    - generic: \"19334\"\n",
+      "latency": "not measured"
+    }
+  ],
+  "reload": "Observed completed; no precise browser reload timing claimed",
+  "memoryAcceptance": "pending",
+  "gitWritesPerformed": false
+}

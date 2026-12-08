@@ -1,0 +1,4 @@
+# gofmt -l .
+internal\service\import_manifest_test.go
+internal\store\catalog_generation_legacy_adapter.go
+EXIT=0

@@ -1,0 +1,29 @@
+File: parse-before.test.exe
+Build ID: C:\Users\suluo\AppData\Local\Temp\go-build3533647419\b001\service.test.exe2026-10-14 09:39:14.2321574 +0800 CST
+Type: cpu
+Time: 2026-10-14 09:39:15 CST
+Duration: 69.69s, Total samples = 74.12s (106.35%)
+Showing nodes accounting for 46.45s, 62.67% of 74.12s total
+Dropped 1233 nodes (cum <= 0.37s)
+Showing top 20 nodes out of 288
+      flat  flat%   sum%        cum   cum%
+    29.76s 40.15% 40.15%     29.97s 40.43%  runtime.cgocall
+     3.23s  4.36% 44.51%      3.23s  4.36%  runtime.semawakeup
+     1.30s  1.75% 46.26%      3.17s  4.28%  modernc.org/sqlite/lib._sqlite3MemMalloc
+     1.27s  1.71% 47.98%     31.76s 42.85%  modernc.org/sqlite/lib._sqlite3VdbeExec
+     1.05s  1.42% 49.39%      1.05s  1.42%  runtime.memmove
+        1s  1.35% 50.74%      5.31s  7.16%  modernc.org/sqlite/lib._sqlite3BtreeIndexMoveto
+     0.97s  1.31% 52.05%      0.97s  1.31%  modernc.org/libc.Xmemcmp (inline)
+     0.91s  1.23% 53.28%      0.91s  1.23%  modernc.org/libc.Xmemset
+     0.88s  1.19% 54.47%      0.88s  1.19%  runtime.sysUnusedOS
+     0.86s  1.16% 55.63%      0.86s  1.16%  crypto/internal/fips140/sha512.blockAVX2
+     0.81s  1.09% 56.72%      1.52s  2.05%  modernc.org/sqlite/lib._sqlite3VdbeRecordCompareWithSkip
+     0.67s   0.9% 57.62%      0.67s   0.9%  modernc.org/libc.(*TLS).Alloc
+     0.56s  0.76% 58.38%      1.15s  1.55%  modernc.org/sqlite/lib._pcache1AllocPage
+     0.56s  0.76% 59.13%      0.57s  0.77%  runtime.osyield.func1
+     0.50s  0.67% 59.81%      1.95s  2.63%  modernc.org/memory.(*Allocator).mmap
+     0.50s  0.67% 60.48%      0.50s  0.67%  runtime.memclrNoHeapPointers
+     0.45s  0.61% 61.09%      0.45s  0.61%  modernc.org/libc.(*TLS).Free
+     0.45s  0.61% 61.70%      1.68s  2.27%  modernc.org/sqlite/lib._pcache1FetchNoMutex
+     0.39s  0.53% 62.22%      4.56s  6.15%  modernc.org/sqlite/lib._balance_nonroot
+     0.33s  0.45% 62.67%      0.65s  0.88%  modernc.org/sqlite/lib._sqlite3DbMallocRawNN

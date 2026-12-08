@@ -1,0 +1,28 @@
+package store
+
+import (
+ "context"
+ "fmt"
+ "testing"
+ "time"
+)
+
+func TestCatalogPublishCostProbe(t *testing.T) {
+ f := newProjectJournalFixture(t, true)
+ c := Catalog{BuiltAt: 1}
+ for i:=0; i<3000; i++ {
+  c.Items=append(c.Items,CatalogItem{ID:fmt.Sprintf("demo:item_%05d",i),Evidence:"reference",IconStatus:"missing",Names:[]CatalogName{{Locale:"en_us",Name:fmt.Sprintf("Example item %05d",i)},{Locale:"zh_cn",Name:fmt.Sprintf("示例物品第%d个",i)},{Locale:"ja_jp",Name:fmt.Sprintf("アイテム%d",i)}}})
+ }
+ ctx:=context.Background()
+ state,err:=f.repo.ReadCatalogState(ctx,"journal-pack");if err!=nil{t.Fatal(err)}
+ c.Revision=state.SourceRevision
+ if err=f.repo.ReplaceCatalog(ctx,"journal-pack",c,"cost-probe");err!=nil{t.Fatal(err)}
+ rev,err:=f.repo.GetPackConfigRevision(ctx,"journal-pack");if err!=nil{t.Fatal(err)}
+ start:=time.Now()
+ if err=f.repo.PublishCatalogGeneration(ctx,"journal-pack",rev,c,"cost-probe","cost-probe");err!=nil{t.Fatal(err)}
+ t.Logf("3000 items / 9000 translations publication: %s",time.Since(start))
+ c.BuiltAt=2
+ start=time.Now()
+ if err=f.repo.PublishCatalogGeneration(ctx,"journal-pack",rev,c,"cost-probe","cost-probe-retry");err!=nil{t.Fatal(err)}
+ t.Logf("identical publication retry: %s",time.Since(start))
+}

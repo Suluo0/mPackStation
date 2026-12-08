@@ -1,0 +1,169 @@
+Browser tab: 2, Title: "mPackStation", URL: "http://127.0.0.1:5271/?pack=pack-c29379abbc4a7914c61475ba".
+0 AXWebArea mPackStation, URL: 127.0.0.1:5271/?pack=pack-c29379abbc4a7914c61475ba
+	1 container root
+		2 container
+			3 button Project Kindling NeoForge All Candidates Test · 1.21.1 · NeoForge
+				4 text Project Kindling NeoForge All Candidates Test
+				5 text ·
+				6 text 1.21.1
+				7 text ·
+				8 text NeoForge
+			9 button ✓, Help: 没有待解决问题
+			10 text v 0.1.0
+			11 button 包模组解析, Help: 解析包内全部模组的内容（已解析过的自动跳过）；进度看底部「日志」
+			12 button 运行
+			13 button ⌘K
+		14 container
+			15 button (expanded) Description: 项目管理, Secondary Actions: Collapse
+			16 button (collapsed) Description: 新增模组, Secondary Actions: Expand
+			17 button (collapsed) Description: 版本管理, Secondary Actions: Expand
+			18 button (collapsed) Description: 构建, Secondary Actions: Expand
+			19 container
+				20 text Project Kindling NeoForge All Candidates Test 1.21.1  ·  NeoForge
+				21 button Description: 目录, Help: 目录管理（0 个）
+				22 button Description: 解析依赖, Help: 解析全部模组依赖，锁定版本并检测冲突
+				23 button Description: 解析全部模组内容, Help: 解析包内全部模组的内容（已解析过的会自动跳过）；进度看底部「日志」
+				24 button Description: 搜索物品, Help: 搜索包内物品（本地目录，支持中英文名 / ID / 来源缩写）
+			25 container
+				26 button (expanded) 内容管理, Secondary Actions: Collapse
+				27 button (collapsed) 模组管理 194/194, Secondary Actions: Expand
+					28 text 模组管理
+					29 text 194/194
+				30 button (collapsed) 物品管理, Secondary Actions: Expand
+				31 button (collapsed) 配方管理, Secondary Actions: Expand
+				32 button (expanded) 资源包与项目文件, Secondary Actions: Collapse
+				33 checkbox 项目目录, Value: 1
+				34 checkbox 导入资源, Value: 0
+				35 container 项目目录
+					36 button 上一级
+					37 button 刷新
+					38 button 新建目录
+					39 text 项目目录 / config
+					40 text 目录已创建：config/Mekanism/.mpack-regression-20261012
+					41 button Mekanism 目录, Help: config/Mekanism
+						42 text Mekanism
+						43 text 目录
+					44 button accessories.json5 文件, Help: config/accessories.json5
+						45 text accessories.json5
+						46 text 文件
+					47 button actuallyadditions-client.toml 文件, Help: config/actuallyadditions-client.toml
+						48 text actuallyadditions-client.toml
+						49 text 文件
+					50 button actuallyadditions-common.toml 文件, Help: config/actuallyadditions-common.toml
+						51 text actuallyadditions-common.toml
+						52 text 文件
+					53 button ae2-client.toml 文件, Help: config/ae2-client.toml
+						54 text ae2-client.toml
+						55 text 文件
+					56 button ae2-common.toml 文件, Help: config/ae2-common.toml
+						57 text ae2-common.toml
+						58 text 文件
+					59 button aether-startup.toml 文件, Help: config/aether-startup.toml
+						60 text aether-startup.toml
+						61 text 文件
+					62 button ageratum-client.toml 文件, Help: config/ageratum-client.toml
+						63 text ageratum-client.toml
+						64 text 文件
+					65 button anvilcraft-client.toml 文件, Help: config/anvilcraft-client.toml
+						66 text anvilcraft-client.toml
+						67 text 文件
+					68 button anvilcraft-server.toml 文件, Help: config/anvilcraft-server.toml
+						69 text anvilcraft-server.toml
+						70 text 文件
+					71 button anvillib 目录, Help: config/anvillib
+						72 text anvillib
+						73 text 目录
+					74 button anvillib_explosion-common.toml 文件, Help: config/anvillib_explosion-common.toml
+						75 text anvillib_explosion-common.toml
+						76 text 文件
+					77 button anvillib_multiblock-common.toml 文件, Help: config/anvillib_multiblock-common.toml
+						78 text anvillib_multiblock-common.toml
+						79 text 文件
+					80 button anvillib_recipe-common.toml 文件, Help: config/anvillib_recipe-common.toml
+						81 text anvillib_recipe-common.toml
+						82 text 文件
+					83 button ars_nouveau 目录, Help: config/ars_nouveau
+						84 text ars_nouveau
+						85 text 目录
+					86 button ars_nouveau-client.toml 文件, Help: config/ars_nouveau-client.toml
+						87 text ars_nouveau-client.toml
+						88 text 文件
+					89 button ars_nouveau-common.toml 文件, Help: config/ars_nouveau-common.toml
+						90 text ars_nouveau-common.toml
+						91 text 文件
+					92 button ars_nouveau-server.toml 文件, Help: config/ars_nouveau-server.toml
+						93 text ars_nouveau-server.toml
+						94 text 文件
+					95 button ars_nouveau-startup.toml 文件, Help: config/ars_nouveau-startup.toml
+						96 text ars_nouveau-startup.toml
+						97 text 文件
+					98 button artifacts 目录, Help: config/artifacts
+						99 text artifacts
+						100 text 目录
+					101 button (disabled) 上一页
+					102 text 共  203  个条目
+					103 button 下一页
+				104 button (collapsed) 任务书管理, Secondary Actions: Expand
+				105 button (collapsed) 自建内容管理 0, Secondary Actions: Expand
+					106 text 自建内容管理
+					107 text 0
+			108 text 编辑了整合包「Project Kindling NeoForge All Candidates Test」
+			109 text 编辑了整合包「Project Kindling NeoForge All Candidates Test · 展示保存回归」
+			110 text catalog.rebuild
+			111 splitter Description: 调整侧边栏宽度, Value: 320
+			112 text 未选中物品 —— 点索引或 Ctrl/⌘K 选一个
+			113 container
+				114 button 索引
+				115 button (disabled) 关系 ↵, Help: 先在索引中选中一个物品
+					116 text 关系
+					117 text ↵
+				118 button (disabled) 链路 C, Help: 先在索引中选中一个物品
+					119 text 链路
+					120 text C
+				121 button 魔改 E
+					122 text 魔改
+					123 text E
+				124 button 编排 Q
+					125 text 编排
+					126 text Q
+			127 text 索引
+			128 text field (settable)
+			129 checkbox Description: 高级搜索（多条件组合）, Value: 0
+			130 pop up button (collapsed, settable) Description: 排序, Value: 默认排序, Secondary Actions: Expand
+				131 menu
+					132 (selected) 默认排序
+					133 按名称
+					134 按 ID
+					135 按类型
+			136 button Description: 当前升序，点击切到降序, Help: 当前：升序，点击切到降序
+			137 container 物品 = 目录全部物品（含不可合成）；可合成 = 有配方输出的物品种数；配方 = 配方条目数（同一物品可能有多条）
+				138 text 物品  …
+			139 button 网格
+			140 button 表格
+			141 container
+				142 text 目录查询索引尚未准备好，请重建目录
+				143 button 重试
+				144 button 重新解析
+			145 table 物品网格
+		146 container
+			147 button 健康 100, Help: 没有任何扣分项
+				148 text 健康 100
+			149 text Project Kindling NeoForge All Candidates Test  · v 0.1.0  ·  1.21.1  ·  NeoForge 模组  194 / 194
+			150 button 运行栏
+			151 button 日志
+		152 container
+			153 text 上手  2 / 4
+			154 button ✓ 新建 / 导入整合包
+				155 text ✓
+				156 text 新建 / 导入整合包
+			157 button ✓ 添加第一个模组
+				158 text ✓
+				159 text 添加第一个模组
+			160 button ○ 配置 CurseForge Key
+				161 text ○
+				162 text 配置 CurseForge Key
+			163 button ○ 启动器就绪并起窗
+				164 text ○
+				165 text 启动器就绪并起窗
+
+The focused UI element is 0 AXWebArea mPackStation, URL: 127.0.0.1:5271/?pack=pack-c29379abbc4a7914c61475ba

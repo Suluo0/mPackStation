@@ -1,0 +1,243 @@
+package store
+
+import (
+	"context"
+	"database/sql/driver"
+	"errors"
+	"fmt"
+	"strings"
+	"sync/atomic"
+	"testing"
+
+	"github.com/Suluo0/mPackStation/modules/resourcefs"
+	"modernc.org/sqlite"
+	"mpackstation/internal/catalogtext"
+)
+
+var catalogStageCancelSequence atomic.Uint64
+
+// More than one transfer window exercises sparse TEMP generation, indexed
+// keyset copying, and the final partial window. Compare the durable rows to the
+// legacy direct-insert projection: staging changes insertion order only.
+func TestNameOrderStageMatchesDirectProjectionAcrossWindows(t *testing.T) {
+	f := newProjectJournalFixture(t, true)
+	items := make([]CatalogItem, 600)
+	for i := range items {
+		items[i] = CatalogItem{ID: fmt.Sprintf("demo:item_%04d", i), Names: []CatalogName{
+			{Locale: "en_us", Name: fmt.Sprintf("English %04d", i)},
+			{Locale: "zh_cn", Name: fmt.Sprintf("中文名 %04d", 599-i)},
+		}}
+	}
+	catalog := Catalog{BuiltAt: 1, Items: items}
+	state, err := f.repo.ReadCatalogState(context.Background(), "journal-pack")
+	if err != nil {
+		t.Fatal(err)
+	}
+	catalog.Revision = state.SourceRevision
+	for i := range catalog.Items {
+		catalog.Items[i].Evidence = "reference"
+		catalog.Items[i].IconStatus = "missing"
+	}
+	if err := f.repo.ReplaceCatalog(context.Background(), "journal-pack", catalog, "ordered-stage"); err != nil {
+		t.Fatal(err)
+	}
+	revision, err := f.repo.GetPackConfigRevision(context.Background(), "journal-pack")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var nameOrderMetrics CatalogPublicationProgress
+	ctx := ObserveCatalogPublication(context.Background(), func(progress CatalogPublicationProgress) {
+		if progress.Phase == "name_orders" {
+			nameOrderMetrics = progress
+		}
+	})
+	if err := f.repo.PublishCatalogGeneration(ctx, "journal-pack", revision, catalog, "test", "ordered-stage"); err != nil {
+		t.Fatal(err)
+	}
+	var generation string
+	if err := f.db.QueryRow(`SELECT current_generation_id FROM packs WHERE id='journal-pack'`).Scan(&generation); err != nil {
+		t.Fatal(err)
+	}
+	// Operations/statements also include unindexed TEMP generation; the extra
+	// 1200 main rows and three INSERT-SELECT calls must be represented in totals.
+	if nameOrderMetrics.Operations < 2400 || nameOrderMetrics.Statements < 3 || nameOrderMetrics.Transactions < 3 || nameOrderMetrics.WriteTime <= 0 || nameOrderMetrics.CommitTime < 0 {
+		t.Fatalf("name order metrics omit copy work: %#v", nameOrderMetrics)
+	}
+	rows, err := f.db.Query(`SELECT n.locale,n.kind,n.registry,n.name_order,n.base_order,n.key_id FROM catalog_query_name_orders n WHERE n.pack_id='journal-pack' AND n.generation_id=? ORDER BY n.locale,n.kind,n.registry,n.name_order,n.base_order,n.key_id`, generation)
+	if err != nil {
+		t.Fatal(err)
+	}
+	type row struct{ locale, kind, registry, name, base, key string }
+	actual := []row{}
+	for rows.Next() {
+		var r row
+		if err := rows.Scan(&r.locale, &r.kind, &r.registry, &r.name, &r.base, &r.key); err != nil {
+			rows.Close()
+			t.Fatal(err)
+		}
+		actual = append(actual, r)
+	}
+	if err := rows.Err(); err != nil {
+		rows.Close()
+		t.Fatal(err)
+	}
+	if err := rows.Close(); err != nil {
+		t.Fatal(err)
+	}
+
+	sorter := catalogtext.NewSorter()
+	expected := make([]row, 0, 1200)
+	for i := range items {
+		id := items[i].ID
+		key := NewScopedID("key", "journal-pack", "item_model\x00item\x00"+id)
+		base := catalogQueryNormalize(id)
+		expected = append(expected,
+			row{"", "item_model", "item", sorter.NameKey(fmt.Sprintf("English %04d", i)), base, key},
+			row{"zh_cn", "item_model", "item", sorter.NameKey(fmt.Sprintf("中文名 %04d", 599-i)), base, key},
+		)
+	}
+	// The index order is exactly the old projection's row ordering when
+	// materialized for browsing; compare the same six ordering/key fields.
+	if len(actual) != len(expected) {
+		t.Fatalf("rows=%d, want %d", len(actual), len(expected))
+	}
+	counts := make(map[row]int, len(actual))
+	for _, got := range actual {
+		counts[got]++
+	}
+	for _, want := range expected {
+		if counts[want] != 1 {
+			t.Fatalf("legacy projection row count for %#v = %d", want, counts[want])
+		}
+		delete(counts, want)
+	}
+	var leaked int
+	if err := f.db.QueryRow(`SELECT count(*) FROM sqlite_temp_master WHERE type='table' AND name LIKE 'catalog_name_orders_%'`).Scan(&leaked); err != nil {
+		t.Fatal(err)
+	}
+	if leaked != 0 {
+		t.Fatalf("staging tables leaked: %d", leaked)
+	}
+
+	page, err := f.repo.QueryCatalogResources(context.Background(), "journal-pack", resourcefs.Query{Kind: "item_model", Registry: "item", Locale: "zh_cn", Sort: "name", Limit: 32})
+	if err != nil || len(page.Resources) != 32 {
+		t.Fatalf("name query after staged copy: %d resources, %v", len(page.Resources), err)
+	}
+}
+
+func TestNameOrderStageLaterWindowFailureKeepsOldGenerationAndCleansTemp(t *testing.T) {
+	f := newProjectJournalFixture(t, true)
+	old := publishQueryFixture(t, f, Catalog{BuiltAt: 1, Items: []CatalogItem{{ID: "demo:old", Names: []CatalogName{{Locale: "en_us", Name: "old"}}}}}, "old")
+	catalog := stagedTestCatalog(600)
+	revision, err := f.repo.GetPackConfigRevision(context.Background(), "journal-pack")
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := f.repo.ReadCatalogState(context.Background(), "journal-pack")
+	if err != nil {
+		t.Fatal(err)
+	}
+	catalog.Revision = state.SourceRevision
+	for i := range catalog.Items {
+		catalog.Items[i].Evidence = "reference"
+		catalog.Items[i].IconStatus = "missing"
+	}
+	if err := f.repo.ReplaceCatalog(context.Background(), "journal-pack", catalog, "later-window-failure"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := f.db.Exec(`CREATE TRIGGER fail_later_name_order_copy BEFORE INSERT ON catalog_query_name_orders WHEN (SELECT count(*) FROM catalog_query_name_orders WHERE generation_id=NEW.generation_id)>=512 BEGIN SELECT RAISE(ABORT,'injected later-window failure'); END`); err != nil {
+		t.Fatal(err)
+	}
+	err = f.repo.PublishCatalogGeneration(context.Background(), "journal-pack", revision, catalog, "test", "later-window-failure")
+	if err == nil || !strings.Contains(err.Error(), "injected later-window failure") {
+		t.Fatalf("publish failure = %v", err)
+	}
+	var current string
+	if err := f.db.QueryRow(`SELECT current_generation_id FROM packs WHERE id='journal-pack'`).Scan(&current); err != nil {
+		t.Fatal(err)
+	}
+	if current != old {
+		t.Fatalf("current generation changed to %s, want %s", current, old)
+	}
+	var retained int
+	if err := f.db.QueryRow(`SELECT count(*) FROM catalog_query_name_orders WHERE generation_id<>(?)`, old).Scan(&retained); err != nil {
+		t.Fatal(err)
+	}
+	if retained != catalogNameOrderCopyBatch {
+		t.Fatalf("rows retained from committed first window=%d, want %d", retained, catalogNameOrderCopyBatch)
+	}
+	assertNoNameOrderStageTables(t, f)
+}
+
+func TestNameOrderStageCancellationDuringMainInsertCleansTempAndDoesNotPublish(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	function := fmt.Sprintf("mps_cancel_name_copy_%x", catalogStageCancelSequence.Add(1))
+	sqlite.MustRegisterScalarFunction(function, 0, func(_ *sqlite.FunctionContext, _ []driver.Value) (driver.Value, error) {
+		cancel()
+		return int64(0), nil
+	})
+	f := newProjectJournalFixture(t, true)
+	old := publishQueryFixture(t, f, Catalog{BuiltAt: 1, Items: []CatalogItem{{ID: "demo:old", Names: []CatalogName{{Locale: "en_us", Name: "old"}}}}}, "old")
+	catalog := stagedTestCatalog(600)
+	revision, err := f.repo.GetPackConfigRevision(context.Background(), "journal-pack")
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := f.repo.ReadCatalogState(context.Background(), "journal-pack")
+	if err != nil {
+		t.Fatal(err)
+	}
+	catalog.Revision = state.SourceRevision
+	for i := range catalog.Items {
+		catalog.Items[i].Evidence = "reference"
+		catalog.Items[i].IconStatus = "missing"
+	}
+	if err := f.repo.ReplaceCatalog(context.Background(), "journal-pack", catalog, "copy-cancel"); err != nil {
+		t.Fatal(err)
+	}
+	trigger := `CREATE TRIGGER cancel_name_order_copy AFTER INSERT ON catalog_query_name_orders BEGIN SELECT ` + function + `(); END`
+	if _, err := f.db.Exec(trigger); err != nil {
+		cancel()
+		t.Fatal(err)
+	}
+	err = f.repo.PublishCatalogGeneration(ctx, "journal-pack", revision, catalog, "test", "copy-cancel")
+	cancel()
+	_, _ = f.db.Exec(`DROP TRIGGER IF EXISTS cancel_name_order_copy`)
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("publish cancellation = %v", err)
+	}
+	var current string
+	if err := f.db.QueryRow(`SELECT current_generation_id FROM packs WHERE id='journal-pack'`).Scan(&current); err != nil {
+		t.Fatal(err)
+	}
+	if current != old {
+		t.Fatalf("current generation changed to %s, want %s", current, old)
+	}
+	var rows int
+	if err := f.db.QueryRow(`SELECT count(*) FROM catalog_query_name_orders WHERE generation_id<>?`, old).Scan(&rows); err != nil {
+		t.Fatal(err)
+	}
+	if rows != 0 {
+		t.Fatalf("canceled main transaction committed %d rows", rows)
+	}
+	assertNoNameOrderStageTables(t, f)
+}
+
+func stagedTestCatalog(n int) Catalog {
+	items := make([]CatalogItem, n)
+	for i := range items {
+		items[i] = CatalogItem{ID: fmt.Sprintf("demo:bulk_%04d", i), Names: []CatalogName{{Locale: "en_us", Name: fmt.Sprintf("English %04d", i)}, {Locale: "zh_cn", Name: fmt.Sprintf("中文名 %04d", n-i)}}}
+	}
+	return Catalog{BuiltAt: 2, Items: items}
+}
+
+func assertNoNameOrderStageTables(t *testing.T, f *projectJournalFixture) {
+	t.Helper()
+	var leaked int
+	if err := f.db.QueryRow(`SELECT count(*) FROM sqlite_temp_master WHERE type='table' AND name LIKE 'catalog_name_orders_%'`).Scan(&leaked); err != nil {
+		t.Fatal(err)
+	}
+	if leaked != 0 {
+		t.Fatalf("staging tables leaked: %d", leaked)
+	}
+}

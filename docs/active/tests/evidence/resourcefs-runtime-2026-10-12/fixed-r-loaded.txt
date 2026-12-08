@@ -1,0 +1,122 @@
+Browser tab: 2, Title: "mPackStation", URL: "http://127.0.0.1:5271/?pack=pack-c29379abbc4a7914c61475ba&q=%E7%AB%B9%E9%97%A8&item=minecraft%3Abamboo_door&mode=graph".
+1 AXWebArea mPackStation, URL: 127.0.0.1:5271/?pack=pack-c29379abbc4a7914c61475ba&q=%E7%AB%B9%E9%97%A8&item=minecraft%3Abamboo_door&mode=graph
+	2 container root
+		3 container
+			4 button Project Kindling NeoForge All Candidates Test · 1.21.1 · NeoForge
+				92 text Project Kindling NeoForge All Candidates Test
+				93 text ·
+				94 text 1.21.1
+				95 text ·
+				96 text NeoForge
+			5 button ✓, Help: 没有待解决问题
+			97 text v 0.1.0
+			6 button 包模组解析, Help: 解析包内全部模组的内容（已解析过的自动跳过）；进度看底部「日志」
+			7 button 运行
+			8 button ⌘K
+		9 container
+			10 button (expanded) Description: 项目管理, Secondary Actions: Collapse
+			11 button (collapsed) Description: 新增模组, Secondary Actions: Expand
+			12 button (collapsed) Description: 版本管理, Secondary Actions: Expand
+			13 button (collapsed) Description: 构建, Secondary Actions: Expand
+			14 container
+				15 text Project Kindling NeoForge All Candidates Test
+				16 button Description: 目录, Help: 目录管理（0 个）
+				17 text field (settable) 竹门
+				18 button 清空输入
+				19 button Description: 解析依赖, Help: 解析全部模组依赖，锁定版本并检测冲突
+				20 button Description: 解析全部模组内容, Help: 解析包内全部模组的内容（已解析过的会自动跳过）；进度看底部「日志」
+				21 button Description: 搜索物品, Help: 搜索包内物品（本地目录，支持中英文名 / ID / 来源缩写）
+				22 container
+					23 text 命中 1
+					762 container minecraft:bamboo_door
+						763 text 竹门 minecraft:bamboo_door
+			764 button (expanded) 内容管理, Secondary Actions: Collapse
+			765 button (collapsed) 模组管理 194/194, Secondary Actions: Expand
+				766 text 模组管理
+				767 text 194/194
+			768 button (collapsed) 物品管理, Secondary Actions: Expand
+			769 button (collapsed) 配方管理, Secondary Actions: Expand
+			770 button (collapsed) 资源包与项目文件, Secondary Actions: Expand
+			771 button (collapsed) 任务书管理, Secondary Actions: Expand
+			772 button (collapsed) 自建内容管理 0, Secondary Actions: Expand
+				773 text 自建内容管理
+				774 text 0
+			32 text catalog.rebuild
+			33 text catalog.rebuild
+			34 text catalog.rebuild
+			35 splitter Description: 调整侧边栏宽度, Value: 320
+			36 button 竹门 物品 清除焦点, Help: 展开/收起详情
+				38 text 竹门
+				39 text 物品
+				40 button 清除焦点
+			41 container
+				42 button 索引
+				43 button 关系 ↵
+					44 text 关系
+					45 text ↵
+				46 button 链路 C
+					47 text 链路
+					48 text C
+				49 button 魔改 E
+					50 text 魔改
+					51 text E
+				52 button 编排 Q
+					53 text 编排
+					54 text Q
+			55 text 关系 竹门 minecraft:bamboo_door
+			56 container 关系方向
+				57 button 作为产物 1 R
+					58 text 作为产物 
+					59 text 1
+					60 text R
+				61 button 作为原料 5 U
+					62 text 作为原料 
+					63 text 5
+					64 text U
+			65 container 关系视图
+				66 button 画布
+				67 button 清单
+			740 container
+				741 button 竹门
+				742 text 部分内容尚未解析，以下结果可能不完整。 工作台 minecraft:bamboo_door 有序 3×2 产出 ×3
+				743 button (disabled) 上一张（←）
+				744 text 1 / 1
+				745 button (disabled) 下一张（→）
+				746 button 竹板 minecraft:bamboo_planks 点击进它的关系
+				747 button 竹板 minecraft:bamboo_planks 点击进它的关系
+				748 button 竹板 minecraft:bamboo_planks 点击进它的关系
+				749 button 竹板 minecraft:bamboo_planks 点击进它的关系
+				750 button 竹板 minecraft:bamboo_planks 点击进它的关系
+				751 button 竹板 minecraft:bamboo_planks 点击进它的关系
+				752 text 工作台 →
+				753 button 3, Help: 竹门 minecraft:bamboo_door 点击进它的关系
+				754 text 竹门 × 3 第  1  /  1  条 · ← → 换配方 · 点材料继续查看 其他配方
+				755 text 以下配方提及此物品，暂无法确认它的材料或产物关系。
+				756 container
+					757 text 相关配方 · 暂无完整预览 5 部分内容尚未解析，以下结果可能不完整。 sawmill energizedpower:sawmill/bamboo_planks_from_sawing_bamboo_door 暂时无法展示这类配方的材料与产物。 cutting farmersdelight:salvaging/bamboo_furniture 暂时无法展示这类配方的材料与产物。 sawmill immersiveengineering:sawmill/bamboo_door 暂时无法展示这类配方的材料与产物。 sawmill logistics:sawmill/bamboo_door 暂时无法展示这类配方的材料与产物。 sawing mekanism:sawing/door/bamboo 暂时无法展示这类配方的材料与产物。 第 1—5 条 / 共 5 条 
+					758 button (disabled) 上一页
+					759 button (disabled) 下一页
+				760 button (collapsed) 其他配方, Secondary Actions: Expand
+					761 text 其他配方
+		72 container
+			73 button 健康 100, Help: 没有任何扣分项
+				74 text 健康 100
+			739 text Project Kindling NeoForge All Candidates Test  · v 0.1.0  ·  1.21.1  ·  NeoForge 模组  194 / 194
+			76 button 运行栏
+			77 button 日志
+		78 container
+			79 text 上手  2 / 4
+			80 button ✓ 新建 / 导入整合包
+				81 text ✓
+				82 text 新建 / 导入整合包
+			83 button ✓ 添加第一个模组
+				84 text ✓
+				85 text 添加第一个模组
+			86 button ○ 配置 CurseForge Key
+				87 text ○
+				88 text 配置 CurseForge Key
+			89 button ○ 启动器就绪并起窗
+				90 text ○
+				91 text 启动器就绪并起窗
+
+The focused UI element is 57 button 作为产物 1 R

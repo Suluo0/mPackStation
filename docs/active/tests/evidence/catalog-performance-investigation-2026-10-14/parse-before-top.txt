@@ -1,0 +1,34 @@
+File: parse-before.test.exe
+Build ID: C:\Users\suluo\AppData\Local\Temp\go-build3533647419\b001\service.test.exe2026-10-14 09:39:14.2321574 +0800 CST
+Type: cpu
+Time: 2026-10-14 09:39:15 CST
+Duration: 69.69s, Total samples = 74.12s (106.35%)
+Showing nodes accounting for 31.41s, 42.38% of 74.12s total
+Dropped 1233 nodes (cum <= 0.37s)
+Showing top 25 nodes out of 288
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%     63.91s 86.23%  testing.tRunner
+         0     0%     0%     63.85s 86.14%  mpackstation/internal/service.TestRealPackParseAndCatalogPerformance
+         0     0%     0%     63.60s 85.81%  mpackstation/internal/service.(*API).parseAndPersistModContent (inline)
+         0     0%     0%     63.60s 85.81%  mpackstation/internal/service.(*API).parseAndPersistModContentOpts
+         0     0%     0%     60.23s 81.26%  mpackstation/internal/store.(*Repository).WithTx
+     0.01s 0.013% 0.013%     59.33s 80.05%  database/sql.withLock
+         0     0% 0.013%     47.66s 64.30%  mpackstation/internal/store.(*Repository).PersistScopedParse (inline)
+     0.01s 0.013% 0.027%     44.04s 59.42%  database/sql.(*Tx).ExecContext
+     0.03s  0.04% 0.067%     43.99s 59.35%  database/sql.(*DB).execDC
+     0.03s  0.04%  0.11%     43.89s 59.21%  database/sql.(*DB).execDC.func2
+     0.01s 0.013%  0.12%     43.66s 58.90%  modernc.org/sqlite/lib.Xsqlite3_step
+     0.02s 0.027%  0.15%     43.60s 58.82%  modernc.org/sqlite/lib._sqlite3Step
+     0.03s  0.04%  0.19%     43.56s 58.77%  database/sql.ctxDriverExec
+     0.01s 0.013%   0.2%     43.53s 58.73%  modernc.org/sqlite.(*conn).ExecContext
+     0.02s 0.027%  0.23%     43.53s 58.73%  modernc.org/sqlite.(*conn).exec
+         0     0%  0.23%     33.08s 44.63%  mpackstation/internal/store.(*Repository).PersistScopedParse.func1
+     0.01s 0.013%  0.24%     33.08s 44.63%  mpackstation/internal/store.(*Repository).persistScopedParse
+     0.07s 0.094%  0.34%     32.98s 44.50%  mpackstation/internal/store.(*Repository).PersistScopedDefinition
+     1.27s  1.71%  2.05%     31.76s 42.85%  modernc.org/sqlite/lib._sqlite3VdbeExec
+     0.05s 0.067%  2.12%     30.13s 40.65%  modernc.org/sqlite.(*stmt).exec
+     0.01s 0.013%  2.13%        30s 40.47%  syscall.SyscallN
+     0.02s 0.027%  2.16%     29.99s 40.46%  syscall.syscalln
+    29.76s 40.15% 42.31%     29.97s 40.43%  runtime.cgocall
+     0.03s  0.04% 42.35%     29.05s 39.19%  modernc.org/sqlite.(*stmt).exec.func2
+     0.02s 0.027% 42.38%     28.35s 38.25%  modernc.org/sqlite.(*conn).step
