@@ -2,6 +2,7 @@ import {StrictMode,useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import {MemoryRouter} from './fixtureRouter';
 import {CatalogProvider} from '../app/CatalogContext';
+import {Ctx as PackSummaryContext, type PackSummary} from '../app/PackSummaryState';
 import {ModeChain} from '../editor/ModeChain';
 import {useCatalog} from '../app/CatalogState';
 import {useFocus} from '../app/url';
@@ -43,5 +44,18 @@ function Fixture(){
  </div><output style={{maxHeight:150,overflow:'auto'}}>{record}</output><ModeChain/></main>;
 }
 const root=createRoot(document.getElementById('root')!);
-root.render(<StrictMode><MemoryRouter initialEntries={['/?pack=fixture-chain&mode=chain&item=demo:target']}><CatalogProvider><Fixture/></CatalogProvider></MemoryRouter></StrictMode>);
+const summary: PackSummary = {
+  packId: 'fixture-chain', anchorPackId: 'fixture-chain', pack: null, health: null,
+  locks: [], pendingConflicts: [], tasks: [], score: 0, alertCount: 0,
+  loading: false, error: null, refresh: () => {},
+};
+root.render(
+  <StrictMode>
+    <MemoryRouter initialEntries={['/?pack=fixture-chain&mode=chain&item=demo:target']}>
+      <PackSummaryContext.Provider value={summary}>
+        <CatalogProvider><Fixture/></CatalogProvider>
+      </PackSummaryContext.Provider>
+    </MemoryRouter>
+  </StrictMode>,
+);
 if(import.meta.hot)import.meta.hot.dispose(()=>{root.unmount();window.fetch=original;});
