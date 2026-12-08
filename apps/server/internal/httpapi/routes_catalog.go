@@ -10,6 +10,28 @@ import (
 )
 
 func registerCatalogRoutes(mux *http.ServeMux, app *service.API) {
+	mux.HandleFunc("GET /api/packs/{packId}/catalog/recipe-override", func(w http.ResponseWriter, r *http.Request) {
+		state, err := app.GetRecipeOverride(r.Context(), r.PathValue("packId"), r.URL.Query().Get("id"))
+		if err != nil {
+			writeError(w, r, err)
+			return
+		}
+		projectFileNoStore(w)
+		WriteJSON(w, http.StatusOK, state)
+	})
+	mux.HandleFunc("PUT /api/packs/{packId}/catalog/recipe-override", func(w http.ResponseWriter, r *http.Request) {
+		var input service.SaveRecipeOverrideInput
+		if !decodeJSON(w, r, &input) {
+			return
+		}
+		state, err := app.SaveRecipeOverride(r.Context(), r.PathValue("packId"), r.URL.Query().Get("id"), r.Header.Get("Idempotency-Key"), input)
+		if err != nil {
+			writeError(w, r, err)
+			return
+		}
+		projectFileNoStore(w)
+		WriteJSON(w, http.StatusOK, state)
+	})
 	mux.HandleFunc("GET /api/packs/{packId}/catalog/resources/{keyId}/annotations", func(w http.ResponseWriter, r *http.Request) {
 		q := r.URL.Query()
 		limit := 0

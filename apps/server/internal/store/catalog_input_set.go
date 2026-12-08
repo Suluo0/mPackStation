@@ -17,6 +17,8 @@ type CatalogSourceManifest struct {
 	InputFingerprint       string
 	EnabledResult          string
 	ConditionResult        string
+	ProjectPath            string
+	KubeJS2101             bool
 }
 
 type CatalogHostSnapshot struct {
@@ -135,7 +137,10 @@ func validCatalogSourceExpectation(source CatalogSourceExpectation) bool {
 func (r *Repository) CatalogSourceManifest(ctx context.Context, packID string) ([]CatalogSourceManifest, string, error) {
 	rows, err := r.db.QueryContext(ctx, `SELECT s.id,s.kind,
 CASE WHEN json_extract(s.descriptor,'$.resource_enabled')=0 THEN 'false' WHEN json_extract(s.descriptor,'$.resource_enabled')=1 THEN 'true' WHEN s.selection_id IS NOT NULL THEN 'true' ELSE 'unknown' END,
-CASE WHEN json_extract(s.descriptor,'$.resource_condition_result') IN('true','false','unknown') THEN json_extract(s.descriptor,'$.resource_condition_result') WHEN s.selection_id IS NOT NULL THEN 'true' ELSE 'unknown' END
+CASE WHEN json_extract(s.descriptor,'$.resource_condition_result') IN('true','false','unknown') THEN json_extract(s.descriptor,'$.resource_condition_result') WHEN s.selection_id IS NOT NULL THEN 'true' ELSE 'unknown' END,
+COALESCE((SELECT e.path FROM project_file_entries e WHERE e.pack_id=s.pack_id AND e.source_id=s.id),''),
+EXISTS(SELECT 1 FROM pack_mods pm WHERE pm.pack_id=s.pack_id AND pm.current_selection_id=s.selection_id
+ AND pm.status='installed' AND pm.mod_id='kubejs' AND pm.file_name GLOB 'kubejs-neoforge-2101.*.jar')
 FROM pack_content_sources s WHERE s.pack_id=? AND (
 (s.selection_id IS NOT NULL AND EXISTS(SELECT 1 FROM pack_mod_selections x JOIN pack_mods pm ON pm.pack_id=x.pack_id AND pm.id=x.pack_mod_id AND pm.current_selection_id=x.id WHERE x.pack_id=s.pack_id AND x.id=s.selection_id AND pm.status='installed'))
 OR (s.selection_id IS NULL AND json_extract(s.descriptor,'$.resource_indexed')=1 AND EXISTS(SELECT 1 FROM project_file_entries e JOIN project_roots pr ON pr.pack_id=e.pack_id AND pr.id=e.root_id JOIN packs p ON p.id=e.pack_id WHERE e.pack_id=s.pack_id AND e.source_id=s.id AND pr.directory=p.instance_dir))) ORDER BY s.id`, packID)
@@ -146,7 +151,7 @@ OR (s.selection_id IS NULL AND json_extract(s.descriptor,'$.resource_indexed')=1
 	for rows.Next() {
 		var source CatalogSourceManifest
 		source.PackID = packID
-		if err := rows.Scan(&source.SourceID, &source.Kind, &source.EnabledResult, &source.ConditionResult); err != nil {
+		if err := rows.Scan(&source.SourceID, &source.Kind, &source.EnabledResult, &source.ConditionResult, &source.ProjectPath, &source.KubeJS2101); err != nil {
 			rows.Close()
 			return nil, "", err
 		}
