@@ -466,7 +466,7 @@ func deriveKey(p string) string {
 func stripCategoryPrefix(rest string) string {
 	categories := []string{
 		"recipe/", "recipes/",
-		"models/item/", "models/block/",
+		"models/item/", "models/block/", "models/",
 		"lang/",
 		"worldgen/structure/", "worldgen/configured_feature/", "worldgen/placed_feature/",
 		"worldgen/biome/", "worldgen/structure_set/", "worldgen/noise_settings/",
