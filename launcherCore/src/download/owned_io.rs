@@ -39,7 +39,9 @@ fn remove_scratch(path: &Path, purpose: &str) {
     match std::fs::remove_file(path) {
         Ok(()) => {}
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
-        Err(error) => tracing::error!(path = %path.display(), %error, purpose, "launcher download scratch cleanup failed; recovery may be required"),
+        Err(error) => {
+            tracing::error!(path = %path.display(), %error, purpose, "launcher download scratch cleanup failed; recovery may be required")
+        }
     }
 }
 
@@ -196,6 +198,7 @@ impl DiskWriter {
         append: bool,
         size: Option<u64>,
         sha1: Option<String>,
+        sha512: Option<String>,
         target_permit: Arc<OwnedSemaphorePermit>,
         disk_permit: OwnedSemaphorePermit,
         instance_owner: Option<Arc<dyn Send + Sync>>,
@@ -213,21 +216,22 @@ impl DiskWriter {
             .name(format!("launcher-download-{token}"))
             .spawn(move || {
                 use std::io::Write;
+                let mut file = std::fs::OpenOptions::new()
+                    .write(true)
+                    .create_new(true)
+                    .open(&job_partial)
+                    .map_err(|e| LauncherError::Internal(format!("open download partial: {e}")))?;
                 let mut cleanup = StageCleanup {
                     partial: job_partial.clone(),
                     stage: job_stage.clone(),
                     armed: true,
                 };
-                if append && resume_for_worker.is_file() {
-                    std::fs::copy(&resume_for_worker, &job_partial)
-                        .map_err(|e| LauncherError::Internal(format!("复制断点分片失败: {e}")))?;
+                if append {
+                    let mut resume = std::fs::File::open(&resume_for_worker)?;
+                    std::io::copy(&mut resume, &mut file).map_err(|e| {
+                        LauncherError::Internal(format!("copy resume partial: {e}"))
+                    })?;
                 }
-                let mut file = if append && job_partial.is_file() {
-                    std::fs::OpenOptions::new().append(true).open(&job_partial)
-                } else {
-                    std::fs::File::create(&job_partial)
-                }
-                .map_err(|e| LauncherError::Internal(format!("open download partial: {e}")))?;
                 let mode = loop {
                     match rx.blocking_recv() {
                         Some(WriteCommand::Bytes(bytes)) => {
@@ -269,19 +273,11 @@ impl DiskWriter {
                                 });
                             }
                         }
-                        if let Some(expected) = sha1 {
-                            let actual =
-                                crate::download::item::sha1_file(&job_partial).map_err(|e| {
-                                    LauncherError::Internal(format!("SHA1 计算失败: {e}"))
-                                })?;
-                            if actual != expected {
-                                return Err(LauncherError::ChecksumMismatch {
-                                    file: job_partial.to_string_lossy().to_string(),
-                                    expected,
-                                    actual,
-                                });
-                            }
-                        }
+                        crate::download::item::verify_digests(
+                            &job_partial,
+                            sha1.as_deref(),
+                            sha512.as_deref(),
+                        )?;
                         std::fs::rename(&job_partial, &job_stage).map_err(|e| {
                             LauncherError::Internal(format!("发布verified stage失败: {e}"))
                         })?;
@@ -438,6 +434,7 @@ mod tests {
             false,
             Some(4),
             None,
+            None,
             target_lock,
             disk_permit,
             None,
@@ -472,6 +469,7 @@ mod tests {
             dir.join("target.partial.test"),
             false,
             Some(3),
+            None,
             None,
             next_target_permit.clone(),
             next_disk_permit,
