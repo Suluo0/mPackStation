@@ -169,6 +169,9 @@ func main() {
 				if _, err := queue.Recover(ctx); err != nil && ctx.Err() == nil {
 					log.Printf("recover expired tasks: %v", err)
 				}
+				if _, err := projectFiles.CleanupProjectWrites(ctx); err != nil && ctx.Err() == nil {
+					log.Printf("cleanup completed project writes: %v", err)
+				}
 			}
 		}
 	}()
