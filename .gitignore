@@ -4,6 +4,8 @@ data/
 .tools/
 .tmp/
 *.log
+!/docs/active/tests/evidence/*.log
+!/docs/active/tests/evidence/**/*.reviewed.log
 *.tsbuildinfo
 __pycache__/
 .DS_Store

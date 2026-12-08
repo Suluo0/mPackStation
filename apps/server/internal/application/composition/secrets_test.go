@@ -7,6 +7,7 @@ package composition
 
 import (
 	"context"
+	"mpackstation/internal/config"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -36,7 +37,7 @@ func TestHTTPInstallsProcessSecretBox(t *testing.T) {
 	}
 	t.Cleanup(func() { _ = reader.Close() })
 
-	services, err := HTTP(db, reader, nil, nil)
+	services, err := HTTP(db, reader, nil, nil, config.Default())
 	if err != nil {
 		t.Fatalf("assemble application: %v", err)
 	}

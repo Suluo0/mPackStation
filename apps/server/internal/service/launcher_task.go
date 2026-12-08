@@ -4,9 +4,12 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log/slog"
 	"os"
+	"path/filepath"
+	"runtime"
 	"strings"
 	"time"
 
@@ -30,6 +33,8 @@ type LauncherInstallPayload struct {
 	Mirror        string `json:"mirror,omitempty"`
 	MinecraftDir  string `json:"minecraft_dir"`
 	JavaPath      string `json:"java_path,omitempty"`
+	// RecoveryOf is populated by RecoverLauncherInstall from a prior task.
+	RecoveryOf string `json:"recovery_of,omitempty"`
 }
 
 // LauncherLaunchPayload is the task payload for KindLauncherLaunch.
@@ -90,16 +95,25 @@ func (a *API) HandleLauncherInstallTask(ctx context.Context, ex *task.Execution)
 		if aerr != nil {
 			return &task.TaskError{Code: "install_artifact_unavailable", Message: aerr.Error()}
 		}
-		mrpackPath = art.Path
-		if err := verifyArtifactFile(art.Path, art.SHA256, art.SizeBytes); err != nil {
-			return &task.TaskError{Code: "install_artifact_changed", Message: "安装制品校验不匹配，请重新构建"}
+		staged, err := a.stageLauncherArtifact(art.Path, art.SHA256, art.SizeBytes)
+		if err != nil {
+			if errors.Is(err, ErrArtifactMissing) {
+				return &task.TaskError{Code: "install_artifact_changed", Message: "安装制品校验不匹配，请重新构建"}
+			}
+			return &task.TaskError{Code: "install_artifact_stage_failed", Message: "无法读取或暂存安装制品，请检查磁盘空间及文件权限"}
 		}
+		mrpackPath = staged
+		defer func() {
+			if err := os.Remove(staged); err != nil && !errors.Is(err, os.ErrNotExist) {
+				slog.Warn("failed to remove staged installer artifact", "task_id", ex.Task.ID, "err", err)
+			}
+		}()
 		artifactVersion = fmt.Sprintf("%s:%d", art.SHA256, art.SizeBytes)
 	}
 	// 安装会写 Minecraft 目录、拉 loader 与模组：这是不可逆副作用，必须凭提交
 	// 授权执行，而不是看 ctx 还活着（B-14）。输入版本绑定制品路径/版本与目标目录，
 	// 执行中任一被替换都会在提交时被拒。
-	version := launcherEffectVersion(p, artifactVersion)
+	version := launcherInstallEffectVersion(p, artifactVersion)
 	auth, cerr := ex.Authorize(ctx, task.Operation{
 		Kind: task.KindLauncherInstall, PackID: ex.Task.PackID, Key: p.PackID,
 	}, task.StatusRunning, version)
@@ -109,7 +123,7 @@ func (a *API) HandleLauncherInstallTask(ctx context.Context, ex *task.Execution)
 	// 安装记录是这次安装唯一的权威落库事实：它必须在授权仍然成立的同一个
 	// fenced 事务里写入。外部进程与磁盘写入发生在事务之外（B-14）。
 	a = a.withFencedCommit(ex, auth, version)
-	if cerr := a.admitLauncherEffect(ctx, ex, version, p.PackID, p.MinecraftDir, p.Version, nil); cerr != nil {
+	if cerr := a.admitLauncherEffect(ctx, ex, version, p.PackID, p.MinecraftDir, p.Version, nil, p.RecoveryOf); cerr != nil {
 		return cerr
 	}
 	_ = ex.Progress(ctx, 2, "starting mpack-launcher install")
@@ -154,7 +168,11 @@ func (a *API) HandleLauncherInstallTask(ctx context.Context, ex *task.Execution)
 	}
 	// 把内核返回的版本目录 ID 落到库里：启动要用它，而不是包的 mc_version。
 	// 之前这里是 `_, err :=`，结果整包丢弃，「装完就能启动」在真实二进制上必然失败。
-	versionID := installedVersionID(installed, p.Version)
+	versionID := installedVersionID(installed, "")
+	if versionID == "" {
+		a.observeLauncherEffect(ex.Task.ID, "unknown")
+		return &task.TaskError{Code: "install_result_invalid", Message: "安装器未返回已安装版本，需恢复安装"}
+	}
 	if _, rerr := a.recordLauncherInstall(ctx, p, versionID, ex.Task.ID); rerr != nil {
 		a.observeLauncherEffect(ex.Task.ID, "unknown")
 		return &task.TaskError{Code: "install_record_failed", Message: rerr.Error()}
@@ -241,6 +259,23 @@ func (a *API) recordLauncherInstall(ctx context.Context, p LauncherInstallPayloa
 				}
 			}
 		}
+		if p.RecoveryOf != "" {
+			operation, err := repo.GetLauncherOperation(ctx, taskID)
+			if err != nil {
+				return err
+			}
+			prior, err := repo.ListPendingLauncherInstalls(ctx)
+			if err != nil {
+				return err
+			}
+			for _, item := range prior {
+				if item.TaskID != taskID && item.PackID == p.PackID && item.InputVersion == operation.InputVersion && sameInstanceDirectory(item.MinecraftDir, p.MinecraftDir) {
+					if err := repo.ObserveLauncherOperation(ctx, item.TaskID, "succeeded", a.nowMillis()); err != nil {
+						return err
+					}
+				}
+			}
+		}
 		return repo.ObserveLauncherOperation(ctx, taskID, "succeeded", a.nowMillis())
 	})
 	return rec, err
@@ -267,7 +302,7 @@ func (a *API) HandleLauncherLaunchTask(ctx context.Context, ex *task.Execution) 
 
 	// 内存与 JVM 调优：调用方没给值时用推荐算法兜底，并把决策依据写进任务日志。
 	// 放在心跳之前，免得这条记录立刻被心跳的「launching…」冲掉。
-	plan := launcher.PlanFor(p.MinecraftDir)
+	plan := launcher.PlanForVersion(p.MinecraftDir, p.Version)
 	if p.XmxMB <= 0 {
 		p.XmxMB = int(plan.RecommendedMB)
 	}
@@ -348,6 +383,7 @@ func (a *API) HandleLauncherLaunchTask(ctx context.Context, ex *task.Execution) 
 		XmsMB:        p.XmsMB,
 		JVMArgs:      p.JvmArgs,
 		AIDebug:      p.AIDebug,
+		IdentityFile: hub.identityPath(sessionID),
 	}, launcher.ManagedHandlers{
 		OnPhase: func(phase, message string) {
 			if pct, ok := phaseProgress[phase]; ok {
@@ -398,7 +434,12 @@ func (a *API) HandleLauncherLaunchTask(ctx context.Context, ex *task.Execution) 
 		a.observeLauncherEffect(ex.Task.ID, "unknown")
 		slog.Error("launch failed", "task_id", ex.Task.ID, "dir", p.MinecraftDir,
 			"version", p.Version, "xmx_mb", p.XmxMB, "err", err.Error())
-		if sessionID != "" {
+		var rejected *launcher.LaunchRejected
+		if errors.As(err, &rejected) {
+			now := a.nowMillis()
+			_, _ = a.repo.TransitionRunSessionStatus(context.Background(), sessionID, []string{"starting"}, "failed", 0, nil, &now, err.Error())
+			hub.CloseSession(sessionID)
+		} else {
 			_ = a.MarkRunSessionLost(context.Background(), sessionID, 0, err.Error())
 		}
 		return &task.TaskError{Code: "launch_failed", Message: err.Error()}
@@ -429,12 +470,12 @@ func (a *API) HandleLauncherLaunchTask(ctx context.Context, ex *task.Execution) 
 //
 // 只读探测，没有副作用，可以随便调。前端在启动前拿它来展示合理区间，
 // 而不是让用户拍脑袋填一个数。
-func (a *API) LauncherMemoryPlan(_ context.Context, minecraftDir string) (launcher.MemoryPlan, error) {
+func (a *API) LauncherMemoryPlan(_ context.Context, minecraftDir, version string) (launcher.MemoryPlan, error) {
 	if strings.TrimSpace(minecraftDir) == "" {
 		return launcher.MemoryPlan{}, &DomainError{Status: 400, Code: "invalid_argument",
 			Message: "minecraftDir is required"}
 	}
-	return launcher.PlanFor(minecraftDir), nil
+	return launcher.PlanForVersion(minecraftDir, version), nil
 }
 
 // launcherPreflight is the synchronous gate in front of both launcher submits.
@@ -456,11 +497,30 @@ func (a *API) launcherPreflight(minecraftDir string) error {
 
 // SubmitLauncherInstall queues a launcher install task.
 func (a *API) SubmitLauncherInstall(ctx context.Context, p LauncherInstallPayload) (*task.Task, bool, error) {
+	if p.RecoveryOf != "" {
+		return nil, false, &DomainError{Status: 400, Code: "invalid_argument", Message: "请通过恢复安装入口继续安装"}
+	}
+	return a.submitLauncherInstall(ctx, p)
+}
+
+func (a *API) submitLauncherInstall(ctx context.Context, p LauncherInstallPayload) (*task.Task, bool, error) {
 	if a.queue == nil {
 		return nil, false, &DomainError{Status: 503, Code: "task_queue_unavailable", Message: "task queue not configured"}
 	}
+	p.MinecraftDir = strings.TrimSpace(p.MinecraftDir)
 	if err := a.launcherPreflight(p.MinecraftDir); err != nil {
 		return nil, false, err
+	}
+	if err := a.refreshOpenInstanceSessions(ctx, p.MinecraftDir); err != nil {
+		return nil, false, err
+	}
+	if err := checkOpenInstanceSession(ctx, a.repo, p.MinecraftDir); err != nil {
+		return nil, false, err
+	}
+	if p.RecoveryOf == "" {
+		if err := checkPendingInstall(ctx, a.repo, p.MinecraftDir, p.PackID, "", ""); err != nil {
+			return nil, false, err
+		}
 	}
 	if strings.TrimSpace(p.Version) == "" && strings.TrimSpace(p.ArtifactID) == "" {
 		return nil, false, &DomainError{Status: 400, Code: "invalid_argument",
@@ -477,23 +537,28 @@ func (a *API) SubmitLauncherInstall(ctx context.Context, p LauncherInstallPayloa
 			}
 		}
 	}
+	idempotencyKey := ""
+	if p.RecoveryOf != "" {
+		idempotencyKey = "launcher-install-recovery:" + p.RecoveryOf
+	}
 	payload, _ := json.Marshal(p)
-	t, _, err := a.queue.Submit(ctx, task.SubmitRequest{
+	t, reused, err := a.queue.Submit(ctx, task.SubmitRequest{
 		// PackID is part of the operation identity, not decoration: pack
 		// deletion and other guards only see work that names its pack (R-11).
-		PackID:      strPtr(p.PackID),
-		Kind:        task.KindLauncherInstall,
-		Title:       fmt.Sprintf("Install Minecraft %s", p.Version),
-		Payload:     json.RawMessage(payload),
-		MaxAttempts: 1,
+		PackID:         strPtr(p.PackID),
+		Kind:           task.KindLauncherInstall,
+		Title:          fmt.Sprintf("Install Minecraft %s", p.Version),
+		Payload:        json.RawMessage(payload),
+		MaxAttempts:    1,
+		IdempotencyKey: idempotencyKey,
 	})
-	if err == nil {
+	if err == nil && !reused {
 		// C4：动作发起留痕。装没装过、什么时候装过，回看时能查到。
 		a.noteAction(ctx, p.PackID, "install",
 			fmt.Sprintf("安装游戏文件 %s → %s", p.Version, p.MinecraftDir),
 			map[string]any{"version": p.Version, "dir": p.MinecraftDir}, "")
 	}
-	return t, false, err
+	return t, reused, err
 }
 
 // SubmitLauncherLaunch queues a launcher launch task.
@@ -501,7 +566,17 @@ func (a *API) SubmitLauncherLaunch(ctx context.Context, p LauncherLaunchPayload)
 	if a.queue == nil {
 		return nil, false, &DomainError{Status: 503, Code: "task_queue_unavailable", Message: "task queue not configured"}
 	}
+	p.MinecraftDir = strings.TrimSpace(p.MinecraftDir)
 	if err := a.launcherPreflight(p.MinecraftDir); err != nil {
+		return nil, false, err
+	}
+	if err := a.refreshOpenInstanceSessions(ctx, p.MinecraftDir); err != nil {
+		return nil, false, err
+	}
+	if err := checkOpenInstanceSession(ctx, a.repo, p.MinecraftDir); err != nil {
+		return nil, false, err
+	}
+	if err := checkPendingInstall(ctx, a.repo, p.MinecraftDir, p.PackID, "", ""); err != nil {
 		return nil, false, err
 	}
 	if strings.TrimSpace(p.Username) == "" {
@@ -543,12 +618,30 @@ func (a *API) resolveLaunchVersion(ctx context.Context, p *LauncherLaunchPayload
 		return &DomainError{Status: 503, Code: "database_unavailable", Message: "repository not configured"}
 	}
 	rec, err := a.repo.LatestLauncherInstall(ctx, p.PackID, p.MinecraftDir)
-	if err != nil {
-		return &DomainError{Status: 409, Code: "launcher_not_installed",
-			Message: fmt.Sprintf("该目录里还没有装好的 Minecraft 版本，请先执行安装: %s", p.MinecraftDir), Wrapped: err}
+	if err == nil {
+		p.Version = rec.VersionID
+		return nil
 	}
-	p.Version = rec.VersionID
-	return nil
+	if !errors.Is(err, store.ErrNotFound) {
+		return err
+	}
+	// Imported or manually bound instances may never have used our installer.
+	if p.PackID != "" {
+		target, err := a.PackRunTargetForDirectory(ctx, p.PackID, p.MinecraftDir)
+		if err != nil {
+			return err
+		}
+		if target.Install != nil {
+			p.Version = target.Install.VersionID
+			return nil
+		}
+		if target.InstalledVersionID != "" {
+			p.Version = target.InstalledVersionID
+			return nil
+		}
+	}
+	return &DomainError{Status: 409, Code: "launcher_not_installed",
+		Message: "该目录里没有可启动的 Minecraft 版本，请先安装游戏文件"}
 }
 
 // launcherInputVersion 指纹化启动器操作的输入：版本、制品、制品落盘路径与实例
@@ -557,4 +650,21 @@ func (a *API) resolveLaunchVersion(ctx context.Context, p *LauncherLaunchPayload
 // 所以这里同样按长度前缀摘要。
 func launcherInputVersion(version, artifactID, artifactPath, minecraftDir string) string {
 	return digestFields([]byte(version), []byte(artifactID), []byte(artifactPath), []byte(minecraftDir))
+}
+
+// sameInstanceDirectory also recognizes symlink/junction aliases to an existing instance.
+func sameInstanceDirectory(first, second string) bool {
+	firstPath, firstErr := filepath.Abs(first)
+	secondPath, secondErr := filepath.Abs(second)
+	if firstErr == nil && secondErr == nil {
+		if firstPath == secondPath {
+			return true
+		}
+		if runtime.GOOS == "windows" && strings.EqualFold(firstPath, secondPath) {
+			return true
+		}
+	}
+	a, aerr := os.Stat(first)
+	b, berr := os.Stat(second)
+	return aerr == nil && berr == nil && os.SameFile(a, b)
 }

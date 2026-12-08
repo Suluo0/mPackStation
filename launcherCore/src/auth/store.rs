@@ -1,7 +1,7 @@
 //! 凭证存储：基于 keyring 的安全存储
 //!
 //! 存储 Minecraft 账号的 access_token / refresh_token / username / uuid。
-//! Windows 上使用 Windows Credential Manager，macOS 使用 Keychain，Linux 使用 Secret Service。
+//! Windows 使用 Credential Manager、macOS 使用 Keychain。其他系统的离线启动仍可用。
 
 use serde::{Deserialize, Serialize};
 
@@ -11,7 +11,7 @@ use crate::Result;
 const KEYRING_SERVICE: &str = "mPackLauncher";
 
 /// 存储的账号凭证
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Clone, Serialize, Deserialize)]
 pub struct StoredAccount {
     /// 用户名（Minecraft 玩家名）
     pub username: String,
@@ -54,8 +54,19 @@ impl StoredAccount {
     }
 }
 
+pub fn ensure_credential_store_supported() -> Result<()> {
+    if cfg!(any(windows, target_os = "macos")) {
+        Ok(())
+    } else {
+        Err(LauncherError::AuthFailed(
+            "此平台未启用系统凭据存储，可使用离线启动".into(),
+        ))
+    }
+}
+
 /// 保存账号凭证到 keyring
 pub fn save_account(account: &StoredAccount) -> Result<()> {
+    ensure_credential_store_supported()?;
     let entry = keyring::Entry::new(KEYRING_SERVICE, &account.username)
         .map_err(|e| LauncherError::Internal(format!("keyring 创建失败: {e}")))?;
 
@@ -66,12 +77,17 @@ pub fn save_account(account: &StoredAccount) -> Result<()> {
         .set_password(&json)
         .map_err(|e| LauncherError::Internal(format!("keyring 写入失败: {e}")))?;
 
-    tracing::info!("账号凭证已保存: {} ({})", account.username, account.account_type);
+    tracing::info!(
+        "账号凭证已保存: {} ({})",
+        account.username,
+        account.account_type
+    );
     Ok(())
 }
 
 /// 从 keyring 加载指定用户名的账号凭证
 pub fn load_account(username: &str) -> Result<Option<StoredAccount>> {
+    ensure_credential_store_supported()?;
     let entry = keyring::Entry::new(KEYRING_SERVICE, username)
         .map_err(|e| LauncherError::Internal(format!("keyring 创建失败: {e}")))?;
 
@@ -87,16 +103,17 @@ pub fn load_account(username: &str) -> Result<Option<StoredAccount>> {
 }
 
 /// 删除指定用户名的账号凭证
-pub fn delete_account(username: &str) -> Result<()> {
+pub fn delete_account(username: &str) -> Result<bool> {
+    ensure_credential_store_supported()?;
     let entry = keyring::Entry::new(KEYRING_SERVICE, username)
         .map_err(|e| LauncherError::Internal(format!("keyring 创建失败: {e}")))?;
 
     match entry.delete_credential() {
         Ok(()) => {
             tracing::info!("账号凭证已删除: {}", username);
-            Ok(())
+            Ok(true)
         }
-        Err(keyring::Error::NoEntry) => Ok(()), // 不存在也算成功
+        Err(keyring::Error::NoEntry) => Ok(false),
         Err(e) => Err(LauncherError::Internal(format!("keyring 删除失败: {e}"))),
     }
 }
@@ -132,26 +149,39 @@ mod tests {
         assert_eq!(account.refresh_token.as_deref(), Some("refresh"));
     }
 
+    #[cfg(any(windows, target_os = "macos"))]
     #[test]
-    #[ignore = "依赖系统 keyring，需手动运行"]
+    #[ignore = "需要显式启用系统凭据夹具"]
     fn test_keyring_save_load_delete() {
-        // 使用测试用户名避免冲突
-        let test_user = "mpack_test_user_xyz";
-        let account = StoredAccount::offline(test_user, "test-uuid");
+        let test_user = format!("mpack-credential-fixture-{}", uuid::Uuid::new_v4());
+        struct Cleanup<'a>(&'a str);
+        impl Drop for Cleanup<'_> {
+            fn drop(&mut self) {
+                let _ = delete_account(self.0);
+            }
+        }
+        let _cleanup = Cleanup(&test_user);
+        let account = StoredAccount::microsoft(
+            &test_user,
+            "fixture-uuid",
+            "fixture-token",
+            "fixture-refresh",
+        );
 
         // 保存
         save_account(&account).expect("save should work");
 
         // 加载
-        let loaded = load_account(test_user).expect("load should work");
+        let loaded = load_account(&test_user).expect("load should work");
         assert!(loaded.is_some());
         assert_eq!(loaded.unwrap().username, test_user);
 
         // 删除
-        delete_account(test_user).expect("delete should work");
+        assert!(delete_account(&test_user).expect("delete should work"));
+        assert!(!delete_account(&test_user).expect("deletion is idempotent"));
 
         // 确认已删除
-        let loaded = load_account(test_user).expect("load after delete should work");
+        let loaded = load_account(&test_user).expect("load after delete should work");
         assert!(loaded.is_none());
     }
 }

@@ -1,0 +1,32 @@
+=== RUN   TestRealPackParseAndCatalogPerformance
+    mod_content_performance_test.go:178: persisted=25/194 elapsed=11.0034437s
+    mod_content_performance_test.go:178: persisted=50/194 elapsed=28.0624127s
+    mod_content_performance_test.go:178: persisted=75/194 elapsed=45.7219662s
+    mod_content_performance_test.go:178: persisted=100/194 elapsed=1m10.1764429s
+    mod_content_performance_test.go:178: persisted=125/194 elapsed=1m48.6715635s
+    mod_content_performance_test.go:178: persisted=150/194 elapsed=2m12.0669128s
+    mod_content_performance_test.go:178: persisted=175/194 elapsed=2m25.2458344s
+    mod_content_performance_test.go:182: parse_and_persist_completed mods=194 elapsed_ms=155378
+2026/10/14 09:58:37 INFO catalog stage completed pack_id=pack-6a79a83e86914ef0944e369a request_id=real-byte-probe stage=minecraft_input elapsed_ms=7203
+2026/10/14 09:58:37 INFO catalog stage started pack_id=pack-6a79a83e86914ef0944e369a request_id=real-byte-probe stage=source_snapshot
+2026/10/14 09:58:41 INFO catalog stage completed pack_id=pack-6a79a83e86914ef0944e369a request_id=real-byte-probe stage=source_snapshot elapsed_ms=4180
+2026/10/14 09:58:41 INFO catalog stage started pack_id=pack-6a79a83e86914ef0944e369a request_id=real-byte-probe stage=resolve_content
+2026/10/14 09:58:46 INFO catalog stage completed pack_id=pack-6a79a83e86914ef0944e369a request_id=real-byte-probe stage=resolve_content elapsed_ms=4810
+2026/10/14 09:58:46 INFO catalog stage started pack_id=pack-6a79a83e86914ef0944e369a request_id=real-byte-probe stage=render_icons
+2026/10/14 09:59:40 INFO catalog stage completed pack_id=pack-6a79a83e86914ef0944e369a request_id=real-byte-probe stage=render_icons elapsed_ms=53823
+2026/10/14 09:59:40 INFO catalog stage started pack_id=pack-6a79a83e86914ef0944e369a request_id=real-byte-probe stage=generation_publish
+2026/10/14 09:59:41 INFO catalog publication phase completed pack_id=pack-6a79a83e86914ef0944e369a request_id=real-byte-probe phase=fingerprint elapsed_ms=1316 operations=0 statements=0 transactions=0 write_ms=0 writer_wait_and_finalize_ms=0
+2026/10/14 09:59:44 INFO catalog publication phase completed pack_id=pack-6a79a83e86914ef0944e369a request_id=real-byte-probe phase=inputs_and_winners elapsed_ms=2915 operations=0 statements=0 transactions=0 write_ms=0 writer_wait_and_finalize_ms=0
+2026/10/14 10:00:15 INFO catalog publication phase completed pack_id=pack-6a79a83e86914ef0944e369a request_id=real-byte-probe phase=project_recipes elapsed_ms=31201 operations=217377 statements=3480 transactions=145 write_ms=8611 writer_wait_and_finalize_ms=21109
+2026/10/14 10:01:26 INFO catalog publication phase completed pack_id=pack-6a79a83e86914ef0944e369a request_id=real-byte-probe phase=items elapsed_ms=70931 operations=836614 statements=55168 transactions=558 write_ms=28876 writer_wait_and_finalize_ms=37977
+2026/10/14 10:02:12 INFO catalog publication phase completed pack_id=pack-6a79a83e86914ef0944e369a request_id=real-byte-probe phase=blocks elapsed_ms=46200 operations=374742 statements=34164 transactions=250 write_ms=20110 writer_wait_and_finalize_ms=23172
+2026/10/14 10:03:08 INFO catalog publication phase completed pack_id=pack-6a79a83e86914ef0944e369a request_id=real-byte-probe phase=recipes elapsed_ms=55931 operations=445517 statements=7907 transactions=298 write_ms=17859 writer_wait_and_finalize_ms=36574
+2026/10/14 10:04:27 INFO catalog publication phase completed pack_id=pack-6a79a83e86914ef0944e369a request_id=real-byte-probe phase=tags elapsed_ms=78440 operations=478190 statements=26117 transactions=319 write_ms=20374 writer_wait_and_finalize_ms=57533
+2026/10/14 10:04:34 INFO catalog publication phase completed pack_id=pack-6a79a83e86914ef0944e369a request_id=real-byte-probe phase=icons elapsed_ms=7416 operations=97490 statements=97490 transactions=65 write_ms=2616 writer_wait_and_finalize_ms=4723
+2026/10/14 10:06:56 INFO catalog publication phase completed pack_id=pack-6a79a83e86914ef0944e369a request_id=real-byte-probe phase=name_orders elapsed_ms=141298 operations=1236148 statements=11098 transactions=1622 write_ms=78927 writer_wait_and_finalize_ms=51106
+2026/10/14 10:06:56 INFO catalog publication phase completed pack_id=pack-6a79a83e86914ef0944e369a request_id=real-byte-probe phase=final_input_fence elapsed_ms=512 operations=0 statements=0 transactions=0 write_ms=0 writer_wait_and_finalize_ms=0
+2026/10/14 10:06:56 INFO catalog stage exited pack_id=pack-6a79a83e86914ef0944e369a request_id=real-byte-probe stage=generation_publish elapsed_ms=436216
+    mod_content_performance_test.go:211: {"catalogIncludingVanillaMs":506249,"mods":194,"parseAndPersistMs":155378,"scope":"real selected mod+vanilla inputs in fresh disposable DB; no network; excludes shared DB history and server queue wait; OS file cache uncontrolled","totalMs":661628}
+--- PASS: TestRealPackParseAndCatalogPerformance (668.66s)
+PASS
+ok  	mpackstation/internal/service	669.435s

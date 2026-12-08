@@ -9,7 +9,10 @@
 //! 6. 深度目录扫描（全盘3层 + 跳过规则 + 关键词前缀匹配）
 
 use std::path::{Path, PathBuf};
-use std::process::Command;
+use std::process::{Command, Stdio};
+use std::time::Duration;
+
+use crate::process_output::{bounded_lines, OwnedChild};
 
 /// 已检测到的 Java 运行时
 #[derive(Debug, Clone)]
@@ -27,13 +30,29 @@ pub struct JavaRuntime {
 impl JavaRuntime {
     /// 检测指定 java 可执行文件的版本信息
     pub fn detect_from(executable: &Path) -> Option<Self> {
-        let output = Command::new(executable)
+        let mut command = Command::new(executable);
+        command
             .arg("-version")
-            .output()
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::piped());
+        let mut child = OwnedChild::spawn(&mut command).ok()?;
+        let stderr = child.child.stderr.take()?;
+        let reader = std::thread::spawn(move || {
+            let mut lines = Vec::new();
+            bounded_lines(stderr, |line| {
+                if lines.len() < 8 {
+                    lines.push(line);
+                }
+            })
             .ok()?;
-
-        // java -version 输出到 stderr
-        let stderr = String::from_utf8_lossy(&output.stderr);
+            Some(lines.join("\n"))
+        });
+        let status = child.wait(Duration::from_secs(5));
+        let stderr = reader.join().ok()??;
+        if !status.ok()?.success() {
+            return None;
+        }
         let version_info = parse_java_version_output(&stderr)?;
 
         Some(Self {
@@ -54,13 +73,11 @@ struct ParsedVersion {
 
 /// 解析 `java -version` 输出
 fn parse_java_version_output(output: &str) -> Option<ParsedVersion> {
-    let first_line = output.lines().next()?;
+    let first_line = output
+        .lines()
+        .find(|line| line.starts_with("java version") || line.starts_with("openjdk version"))?;
 
-    let version_str = first_line
-        .split('"')
-        .nth(1)
-        .unwrap_or("")
-        .to_string();
+    let version_str = first_line.split('"').nth(1).unwrap_or("").to_string();
 
     if version_str.is_empty() {
         return None;
@@ -74,18 +91,23 @@ fn parse_java_version_output(output: &str) -> Option<ParsedVersion> {
             .unwrap_or(0)
     } else {
         version_str
-            .split('.')
+            .split(['.', '-', '+'])
             .next()
             .and_then(|s| s.parse().ok())
             .unwrap_or(0)
     };
+
+    if major == 0 {
+        return None;
+    }
 
     let vendor = output.lines().nth(1).and_then(|line| {
         if line.contains("Microsoft") {
             Some("Microsoft".to_string())
         } else if line.contains("Oracle") {
             Some("Oracle".to_string())
-        } else if line.contains("Adoptium") || line.contains("Eclipse") || line.contains("Temurin") {
+        } else if line.contains("Adoptium") || line.contains("Eclipse") || line.contains("Temurin")
+        {
             Some("Adoptium".to_string())
         } else if line.contains("Amazon") {
             Some("Amazon Corretto".to_string())
@@ -117,7 +139,9 @@ pub fn scan_system_java() -> Vec<JavaRuntime> {
 
     // 1. JAVA_HOME
     if let Ok(java_home) = std::env::var("JAVA_HOME") {
-        let java_exe = PathBuf::from(&java_home).join("bin").join(java_executable_name());
+        let java_exe = PathBuf::from(&java_home)
+            .join("bin")
+            .join(java_executable_name());
         if let Some(rt) = check_and_add(&java_exe, &mut seen) {
             runtimes.push(rt);
         }
@@ -247,7 +271,10 @@ fn is_java_dir_name(name: &str) -> bool {
     let lower = name.to_lowercase();
 
     // 这些前缀后面必须跟非字母字符（数字、连字符、点号、下划线）或结束
-    let prefixes = ["jdk", "jre", "temurin", "zulu", "corretto", "adoptium", "semeru", "liberica", "openjdk", "graalvm"];
+    let prefixes = [
+        "jdk", "jre", "temurin", "zulu", "corretto", "adoptium", "semeru", "liberica", "openjdk",
+        "graalvm",
+    ];
     for p in &prefixes {
         if lower.starts_with(p) {
             let rest = &lower[p.len()..];
@@ -315,10 +342,7 @@ fn available_drives() -> Vec<PathBuf> {
 }
 
 /// 检查 java 可执行文件并添加到结果中（去重）
-fn check_and_add(
-    exe: &Path,
-    seen: &mut std::collections::HashSet<String>,
-) -> Option<JavaRuntime> {
+fn check_and_add(exe: &Path, seen: &mut std::collections::HashSet<String>) -> Option<JavaRuntime> {
     if !exe.is_file() {
         return None;
     }
@@ -378,9 +402,15 @@ fn find_java_exec_shallow(dir: &Path, depth: u32) -> Option<PathBuf> {
             Ok(t) => t,
             Err(_) => continue,
         };
-        if file_type.is_file() && path.file_name().map(|n| n == java_executable_name()) == Some(true) {
+        if file_type.is_file()
+            && path.file_name().map(|n| n == java_executable_name()) == Some(true)
+        {
             // 只认 bin/ 下的那个，避免撞到别的同名文件
-            if path.parent().map(|p| p.file_name().map(|n| n == "bin").unwrap_or(false)) == Some(true) {
+            if path
+                .parent()
+                .map(|p| p.file_name().map(|n| n == "bin").unwrap_or(false))
+                == Some(true)
+            {
                 return Some(path);
             }
         } else if file_type.is_dir() {
@@ -443,7 +473,7 @@ fn common_java_dirs() -> Vec<PathBuf> {
 
 #[cfg(windows)]
 fn scan_registry_java() -> Vec<JavaRuntime> {
-    use winreg::enums::{HKEY_LOCAL_MACHINE, HKEY_CURRENT_USER};
+    use winreg::enums::{HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE};
     use winreg::RegKey;
 
     let mut runtimes = Vec::new();

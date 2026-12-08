@@ -8,6 +8,7 @@ import (
 	"strings"
 	"testing"
 
+	"mpackstation/internal/config"
 	"mpackstation/internal/provider"
 	"mpackstation/internal/service"
 	"mpackstation/internal/store"
@@ -20,11 +21,11 @@ func TestHTTPRegistersAllProcessHandlersOnSharedQueue(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer db.Close()
-	queue, err := task.NewQueue(db)
+	queue, err := task.NewQueue(store.NewTaskStore(db))
 	if err != nil {
 		t.Fatal(err)
 	}
-	services, err := HTTP(db, nil, provider.NewRegistry(), queue)
+	services, err := HTTP(db, nil, provider.NewRegistry(), queue, config.Default())
 	if err != nil {
 		t.Fatalf("HTTP composition: %v", err)
 	}
@@ -91,21 +92,21 @@ func TestHTTPReturnsHandlerRegistrationError(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer db.Close()
-	queue, err := task.NewQueue(db, task.WithRegistry(nil))
+	queue, err := task.NewQueue(store.NewTaskStore(db), task.WithRegistry(nil))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := HTTP(db, nil, provider.NewRegistry(), queue); err == nil {
+	if _, err := HTTP(db, nil, provider.NewRegistry(), queue, config.Default()); err == nil {
 		t.Fatal("composition swallowed the handler registration failure")
 	}
 }
 
 func TestProviderConfigurationErrorsKeepPlatformContext(t *testing.T) {
-	_, err := buildProviderRegistry("not a URL", "https://api.curseforge.com", "", "")
+	_, err := buildProviderRegistry("not a URL", "https://api.curseforge.com", "", "", 4)
 	if err == nil || !strings.Contains(err.Error(), "configure Modrinth provider") {
 		t.Fatalf("provider construction error = %v, want Modrinth context", err)
 	}
-	_, err = buildProviderRegistry("https://api.modrinth.com", "not a URL", "", "configured-key")
+	_, err = buildProviderRegistry("https://api.modrinth.com", "not a URL", "", "configured-key", 4)
 	if err == nil || !strings.Contains(err.Error(), "configure CurseForge provider") {
 		t.Fatalf("provider construction error = %v, want CurseForge context", err)
 	}

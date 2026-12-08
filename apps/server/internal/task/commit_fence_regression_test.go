@@ -15,6 +15,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"mpackstation/internal/store"
 	"strings"
 	"testing"
 	"time"
@@ -24,11 +25,9 @@ import (
 func fencedFixture(t *testing.T) (*Queue, *Execution, *fakeClock, *sql.DB) {
 	t.Helper()
 	db := openTaskTestDB(t)
-	if _, err := db.Exec(`CREATE TABLE business_writes (id TEXT PRIMARY KEY, note TEXT NOT NULL)`); err != nil {
-		t.Fatal(err)
-	}
+	createEffectActivities(t, db)
 	clock := &fakeClock{now: time.UnixMilli(1000)}
-	queue, err := NewQueue(db, WithClock(clock), WithIDGenerator(sequenceIDs()), WithLeaseTTL(time.Second))
+	queue, err := NewQueue(store.NewTaskStore(db), WithClock(clock), WithIDGenerator(sequenceIDs()), WithLeaseTTL(time.Second))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -82,7 +81,7 @@ func TestCommitAuthorityRechecksFenceInsideTransaction(t *testing.T) {
 	}
 	defer reader.Close()
 	reader.SetMaxOpenConns(1)
-	queue.reader = reader
+	queue.persistence = store.NewTaskStore(db, reader)
 
 	auth, err := execution.Authorize(ctx, Operation{Kind: KindBuild, Key: "op-1"}, StatusRunning, "input-v1")
 	if err != nil {
@@ -135,13 +134,12 @@ func TestCommitEffectSharesTheFenceTransaction(t *testing.T) {
 	queue, execution, _, db := fencedFixture(t)
 	ctx := context.Background()
 
-	write := func(ctx context.Context, tx *sql.Tx) error {
-		_, err := tx.ExecContext(ctx, `INSERT INTO business_writes(id, note) VALUES(?, ?)`, "biz-1", "build output")
-		return err
+	write := func(ctx context.Context, tx *store.Repository) error {
+		return tx.AddActivity(ctx, store.ActivityRecord{ID: "biz-1", Kind: "task", Action: "write", Text: "build output"}, nil, "fixture")
 	}
 	countRows := func() int {
 		var n int
-		if err := db.QueryRow(`SELECT COUNT(*) FROM business_writes`).Scan(&n); err != nil {
+		if err := db.QueryRow(`SELECT COUNT(*) FROM activities`).Scan(&n); err != nil {
 			t.Fatal(err)
 		}
 		return n

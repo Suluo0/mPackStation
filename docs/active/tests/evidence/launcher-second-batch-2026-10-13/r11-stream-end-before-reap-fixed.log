@@ -1,0 +1,4 @@
+=== RUN   TestLaunchManaged_ReportsLostAtStreamEndBeforeCLIExit
+--- PASS: TestLaunchManaged_ReportsLostAtStreamEndBeforeCLIExit (0.08s)
+PASS
+ok  	mpackstation/internal/service/launcher	0.777s

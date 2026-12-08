@@ -127,22 +127,22 @@ CI 用 `go list -deps` + depguard/自定义脚本验证禁依赖；用 `rg` 检�
 
 ### 3.1 配置契约
 
-配置顺序固定为：内置默认值 → `data/config.toml` → `MPACK_*` 环境变量 → CLI flag。非法值拒绝启动并给出字段名；密钥禁止出现在配置文件、命令行、日志和 crash dump。
+配置顺序固定为：内置默认值 → 用户配置文件 → `MPACK_*` 环境变量 → 显式 CLI flag。非法值拒绝启动并给出字段名；密钥禁止出现在配置文件、命令行、日志和 crash dump。
 
 最小配置模型：
 
 ```go
 type Config struct {
-    ListenAddr string // 默认 127.0.0.1:18872
-    AllowLAN bool // 默认 false；开启时必须配置随机 auth token
+    ListenAddr string // 固定 127.0.0.1:18872
+    AllowLAN bool // 固定 false，由本机单用户边界强制执行
     DataDir string
-    FrontendOrigin string // 默认 http://127.0.0.1:5271
+    FrontendOrigin string // 固定 http://127.0.0.1:5271
     ReadOnlySideEffectQPS int // provider/meta GET 全局限速
-    DownloadConcurrency int // 默认 4，上限 16
+    DownloadConcurrency int // 整包导入下载 worker 数，默认 4，上限 16
     TaskRecoverInterval time.Duration // 默认 30s
     HTTPReadHeaderTimeout time.Duration // 5s
     HTTPReadTimeout time.Duration // 30s，流式上传按 handler 限制
-    HTTPWriteTimeout time.Duration // 60s，日志流按 handler 限制
+    HTTPWriteTimeout time.Duration // 默认 10 分钟，日志流按 handler 限制
     Provider map[string]ProviderConfig
     Build BuildConfig
 }

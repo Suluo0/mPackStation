@@ -23,20 +23,12 @@ pub async fn install_fabric(
     //    指向不存在的文件，后面的 load_version/下载层直接崩。
     super::ensure_vanilla_installed(minecraft_dir, mc_version, mirror, context).await?;
 
-    // 1. 确定 loader 版本
+    const META: &str = "https://meta.fabricmc.net/v2";
     let loader_ver = match loader_version {
-        Some(v) => v.to_string(),
+        Some(version) => version.to_owned(),
         None => {
-            let versions = tokio::task::spawn_blocking(|| fabric::list_loader_versions())
-                .await
-                .map_err(|e| {
-                    LauncherError::LoaderInstallFailed(format!("fabric: 获取版本列表join失败: {e}"))
-                })?
-                .map_err(|e| {
-                    LauncherError::LoaderInstallFailed(format!(
-                        "fabric: 获取 loader 版本列表失败: {e}"
-                    ))
-                })?;
+            let versions: Vec<fabric::FabricLoaderVersion> =
+                super::metadata_json(&format!("{META}/versions/loader")).await?;
             let latest = fabric::latest_stable_loader(&versions).map_err(|e| {
                 LauncherError::LoaderInstallFailed(format!("fabric: 获取最新稳定版失败: {e}"))
             })?;
@@ -44,22 +36,20 @@ pub async fn install_fabric(
         }
     };
 
-    // 2. 获取 profile JSON（同步HTTP，需spawn_blocking）
-    let mc = mc_version.to_string();
-    let lv = loader_ver.clone();
-    let profile = tokio::task::spawn_blocking(move || fabric::fetch_profile(&mc, &lv))
-        .await
-        .map_err(|e| {
-            LauncherError::LoaderInstallFailed(format!("fabric: 获取profile join失败: {e}"))
-        })?
-        .map_err(|e| {
-            LauncherError::LoaderInstallFailed(format!("fabric: 获取 profile 失败: {e}"))
-        })?;
-
-    let version_id = profile
-        .id
-        .clone()
-        .unwrap_or_else(|| format!("fabric-loader-{loader_ver}-{mc_version}"));
+    super::validate_version_component(&loader_ver)?;
+    let profile: mc_launcher_core::core::version::VersionJson = super::metadata_json(&format!(
+        "{META}/versions/loader/{mc_version}/{loader_ver}/profile/json"
+    ))
+    .await?;
+    let version_id = format!("fabric-loader-{loader_ver}-{mc_version}");
+    if profile.id.as_deref() != Some(&version_id)
+        || profile.inherits_from.as_deref() != Some(mc_version)
+    {
+        return Err(LauncherError::LoaderInstallFailed(
+            "Loader profile does not match the requested version".into(),
+        ));
+    }
+    super::validate_profile_target(minecraft_dir, &version_id)?;
 
     // 3. 写入版本 JSON
     write_loader_profile(minecraft_dir, &profile).map_err(|e| {

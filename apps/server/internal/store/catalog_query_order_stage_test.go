@@ -21,11 +21,11 @@ var catalogStageCancelSequence atomic.Uint64
 // legacy direct-insert projection: staging changes insertion order only.
 func TestNameOrderStageMatchesDirectProjectionAcrossWindows(t *testing.T) {
 	f := newProjectJournalFixture(t, true)
-	items := make([]CatalogItem, 600)
+	items := make([]CatalogItem, catalogNameOrderCopyBatch/2+76)
 	for i := range items {
 		items[i] = CatalogItem{ID: fmt.Sprintf("demo:item_%04d", i), Names: []CatalogName{
 			{Locale: "en_us", Name: fmt.Sprintf("English %04d", i)},
-			{Locale: "zh_cn", Name: fmt.Sprintf("中文名 %04d", 599-i)},
+			{Locale: "zh_cn", Name: fmt.Sprintf("中文名 %04d", len(items)-1-i)},
 		}}
 	}
 	catalog := Catalog{BuiltAt: 1, Items: items}
@@ -59,8 +59,8 @@ func TestNameOrderStageMatchesDirectProjectionAcrossWindows(t *testing.T) {
 		t.Fatal(err)
 	}
 	// Operations/statements also include unindexed TEMP generation; the extra
-	// 1200 main rows and three INSERT-SELECT calls must be represented in totals.
-	if nameOrderMetrics.Operations < 2400 || nameOrderMetrics.Statements < 3 || nameOrderMetrics.Transactions < 3 || nameOrderMetrics.WriteTime <= 0 || nameOrderMetrics.CommitTime < 0 {
+	// Every sparse row is staged and copied across two main-table transactions.
+	if nameOrderMetrics.Operations != int64(len(items)*4) || nameOrderMetrics.Statements < 3 || nameOrderMetrics.Transactions < 3 || nameOrderMetrics.WriteTime <= 0 || nameOrderMetrics.CommitTime < 0 {
 		t.Fatalf("name order metrics omit copy work: %#v", nameOrderMetrics)
 	}
 	rows, err := f.db.Query(`SELECT n.locale,n.kind,n.registry,n.name_order,n.base_order,n.key_id FROM catalog_query_name_orders n WHERE n.pack_id='journal-pack' AND n.generation_id=? ORDER BY n.locale,n.kind,n.registry,n.name_order,n.base_order,n.key_id`, generation)
@@ -86,14 +86,14 @@ func TestNameOrderStageMatchesDirectProjectionAcrossWindows(t *testing.T) {
 	}
 
 	sorter := catalogtext.NewSorter()
-	expected := make([]row, 0, 1200)
+	expected := make([]row, 0, len(items)*2)
 	for i := range items {
 		id := items[i].ID
 		key := NewScopedID("key", "journal-pack", "item_model\x00item\x00"+id)
 		base := catalogQueryNormalize(id)
 		expected = append(expected,
 			row{"", "item_model", "item", sorter.NameKey(fmt.Sprintf("English %04d", i)), base, key},
-			row{"zh_cn", "item_model", "item", sorter.NameKey(fmt.Sprintf("中文名 %04d", 599-i)), base, key},
+			row{"zh_cn", "item_model", "item", sorter.NameKey(fmt.Sprintf("中文名 %04d", len(items)-1-i)), base, key},
 		)
 	}
 	// The index order is exactly the old projection's row ordering when
@@ -128,7 +128,7 @@ func TestNameOrderStageMatchesDirectProjectionAcrossWindows(t *testing.T) {
 func TestNameOrderStageLaterWindowFailureKeepsOldGenerationAndCleansTemp(t *testing.T) {
 	f := newProjectJournalFixture(t, true)
 	old := publishQueryFixture(t, f, Catalog{BuiltAt: 1, Items: []CatalogItem{{ID: "demo:old", Names: []CatalogName{{Locale: "en_us", Name: "old"}}}}}, "old")
-	catalog := stagedTestCatalog(600)
+	catalog := stagedTestCatalog(catalogNameOrderCopyBatch/2 + 76)
 	revision, err := f.repo.GetPackConfigRevision(context.Background(), "journal-pack")
 	if err != nil {
 		t.Fatal(err)
@@ -145,7 +145,8 @@ func TestNameOrderStageLaterWindowFailureKeepsOldGenerationAndCleansTemp(t *test
 	if err := f.repo.ReplaceCatalog(context.Background(), "journal-pack", catalog, "later-window-failure"); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := f.db.Exec(`CREATE TRIGGER fail_later_name_order_copy BEFORE INSERT ON catalog_query_name_orders WHEN (SELECT count(*) FROM catalog_query_name_orders WHERE generation_id=NEW.generation_id)>=512 BEGIN SELECT RAISE(ABORT,'injected later-window failure'); END`); err != nil {
+	trigger := fmt.Sprintf(`CREATE TRIGGER fail_later_name_order_copy BEFORE INSERT ON catalog_query_name_orders WHEN (SELECT count(*) FROM catalog_query_name_orders WHERE generation_id=NEW.generation_id)>=%d BEGIN SELECT RAISE(ABORT,'injected later-window failure'); END`, catalogNameOrderCopyBatch)
+	if _, err := f.db.Exec(trigger); err != nil {
 		t.Fatal(err)
 	}
 	err = f.repo.PublishCatalogGeneration(context.Background(), "journal-pack", revision, catalog, "test", "later-window-failure")

@@ -106,8 +106,8 @@ func admissionContext(ctx context.Context) (context.Context, context.CancelFunc)
 
 func fencedCommit(repo *store.Repository, ex *task.Execution, auth *task.CommitAuthority, inputVersion string) func(context.Context, func(context.Context, *store.Repository) error) error {
 	return func(ctx context.Context, fn func(ctx context.Context, repo *store.Repository) error) error {
-		return ex.CommitEffect(ctx, auth, inputVersion, func(ctx context.Context, tx *sql.Tx) error {
-			return fn(ctx, repo.WithExecutor(tx))
+		return ex.CommitEffect(ctx, auth, inputVersion, func(ctx context.Context, tx *store.Repository) error {
+			return fn(ctx, repo.OnTaskTransaction(tx))
 		})
 	}
 }

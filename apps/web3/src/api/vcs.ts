@@ -54,3 +54,10 @@ export const resolveVcsConflicts = (packId: string, decisions: VcsConflictDecisi
   post(`${endpoint(packId)}/conflicts/resolve`, {decisions}, z.object({
     resolvedPaths: z.array(z.string()), importedPaths: z.array(z.string()), exportPending: z.boolean(), warning: z.string(),
   }));
+
+const vcsDiffSchema=z.object({path:z.string().min(1),patch:z.string()});
+export async function getVcsDiff(packId:string,path:string,signal?:AbortSignal) {
+  const result=await get(endpoint(packId)+'/diff?'+new URLSearchParams({path}),vcsDiffSchema,{signal,cache:'no-store'});
+  if(result.path!==path)throw new Error('返回的差异与所选文件不一致。');
+  return result;
+}

@@ -59,3 +59,28 @@ func (r *Repository) ObserveLauncherOperation(ctx context.Context, taskID, statu
 		WHERE task_id=? AND (status='admitted' OR (status='unknown' AND ? IN ('started','succeeded')))`, status, at, taskID, status)
 	return err
 }
+
+// PendingLauncherInstall is durable admission without a verified install result.
+type PendingLauncherInstall struct {
+	TaskID, PackID, InputVersion, MinecraftDir, TaskStatus string
+}
+
+func (r *Repository) ListPendingLauncherInstalls(ctx context.Context) ([]PendingLauncherInstall, error) {
+	rows, err := r.db.QueryContext(ctx, `SELECT o.task_id,o.pack_id,o.input_version,o.minecraft_dir,t.status
+		FROM launcher_operations AS o JOIN tasks AS t ON t.id=o.task_id
+		WHERE o.kind='launcher_install' AND o.status IN ('admitted','unknown')
+		ORDER BY o.admitted_at DESC,o.task_id DESC`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := []PendingLauncherInstall{}
+	for rows.Next() {
+		var item PendingLauncherInstall
+		if err := rows.Scan(&item.TaskID, &item.PackID, &item.InputVersion, &item.MinecraftDir, &item.TaskStatus); err != nil {
+			return nil, err
+		}
+		out = append(out, item)
+	}
+	return out, rows.Err()
+}

@@ -37,6 +37,6 @@
 
 ## 再生路径
 
-- 链路基座：`bash scripts/chain-test-run.sh /tmp/chain-runN.log`（自重建 fixture）。
+- 当前链路基座：`bash scripts/chain-test-run.sh`，通过进程内 HTTP 与客户端夹具验证。
 - 日常测试包：UI 建包 → 加 JEI → 目录自动重建（约几分钟）；readd-test 的任务书需手工重建或从
   09-19 Evo 快照捞（schema 16 → 需走 17..26 迁移链，不建议直接混用）。

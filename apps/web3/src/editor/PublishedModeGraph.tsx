@@ -1,3 +1,4 @@
+import {commandShortcutLabel} from '../app/shortcutLabels';
 import {useCallback, useContext, useEffect, useRef, useState} from 'react';
 import type {CatalogResourceSummary} from '../api/catalogQuery';
 import {useFocus, useUrlPatch, useUrlState} from '../app/url';
@@ -106,7 +107,7 @@ export function ModeGraph() {
   }, [goTo, up, rv, trail.length, state?.total]);
 
   if (!packId) return null;
-  if (!id) return <div className="ed-placeholder">先在索引里选一个物品，或按 Ctrl/⌘K 搜索。<button className="p-btn" onClick={() => patch({mode: 'index'})}>去索引</button></div>;
+  if (!id) return <div className="ed-placeholder">先在索引里选一个物品，或按 {commandShortcutLabel} 搜索。<button className="p-btn" onClick={() => patch({mode: 'index'})}>去索引</button></div>;
   const name = names.get(id);
   const render = (resource: CatalogResourceSummary, fixedGeneration: string, main = false) => <PublishedRecipeCard
     key={`${fixedGeneration}:${resource.keyId}`} packId={packId} generation={fixedGeneration} row={resource} onDrill={drill} main={main}

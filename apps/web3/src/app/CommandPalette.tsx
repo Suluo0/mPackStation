@@ -2,6 +2,7 @@ import {useMemo, useState} from 'react';
 import {Modal, Input} from 'antd';
 import {useUrlPatch, useUrlState, useFocus, MODES, TOOLS} from './url';
 import {StubItemSearch} from './StubItemSearch';
+import {usePackSummaryOptional} from './PackSummaryState';
 
 type Props = {open: boolean; onOpenChange: (v: boolean) => void};
 
@@ -10,16 +11,17 @@ type Props = {open: boolean; onOpenChange: (v: boolean) => void};
 export function CommandPalette({open, onOpenChange}: Props) {
   const [query, setQuery] = useState('');
   const {packId} = useUrlState();
+  const anchor = usePackSummaryOptional()?.anchorPackId ?? packId;
   const patch = useUrlPatch();
   const [focus, setFocus] = useFocus();
 
   const commands = useMemo(() => {
     const out: {label: string; patch: Record<string, string | null>}[] = [];
     if (packId) for (const m of MODES) out.push({label: `编辑器 · ${m.label}`, patch: {mode: m.mode}});
-    for (const t of TOOLS) out.push({label: `面板 · ${t.label}`, patch: {tool: t.tool}});
+    if (anchor) for (const t of TOOLS) out.push({label: `面板 · ${t.label}`, patch: {pack: anchor, tool: t.tool, panel: '1'}});
     out.push({label: '设置', patch: {settings: '1'}});
     return out;
-  }, [packId]);
+  }, [packId, anchor]);
 
   const hits = useMemo(() => {
     const q = query.trim().toLowerCase();

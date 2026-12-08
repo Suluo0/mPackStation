@@ -9,12 +9,13 @@
 //! `formatVersion / game / versionId / name / files / dependencies`，
 //! 旧稿里的 `manifestVersion` / `version` 仍按别名接受，避免历史产物读不动。
 
-use std::collections::BTreeMap;
-use std::io::Read;
+pub(crate) mod archive;
+
+use std::collections::{BTreeMap, HashSet};
 use std::path::{Component, Path, PathBuf};
 
+use archive::{Archive, MAX_ENTRIES, MAX_ENTRY_BYTES, MAX_EXPANDED_BYTES};
 use serde::Deserialize;
-use zip::ZipArchive;
 
 use crate::download::concurrent::{ConcurrentDownloader, DownloadGroup};
 use crate::download::item::DownloadItem;
@@ -25,6 +26,7 @@ use crate::loader::{LoaderInstaller, LoaderType};
 use crate::protocol::{self, Protocol};
 use crate::Result;
 
+pub(crate) const ISOLATED_INSTANCE_MARKER: &str = ".mpack-isolated-profile";
 pub const MANIFEST_NAME: &str = "modrinth.index.json";
 pub const OVERRIDES_DIR: &str = "overrides";
 pub const CLIENT_OVERRIDES_DIR: &str = "client-overrides";
@@ -91,8 +93,9 @@ pub struct ImportPlan {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ModDownload {
     pub relative_path: String,
-    pub url: String,
+    pub urls: Vec<String>,
     pub sha1: String,
+    pub sha512: String,
     pub size: u64,
 }
 
@@ -122,6 +125,17 @@ pub fn plan_from_manifest(manifest: &MrpackManifest) -> Result<ImportPlan> {
             LauncherError::InvalidArgument("manifest 缺 dependencies.minecraft".to_string())
         })?;
     let (loader, loader_version) = loader_from_dependencies(&manifest.dependencies)?;
+    validate_version_component(&mc_version)?;
+    if let Some(version) = &loader_version {
+        validate_version_component(version)?;
+    }
+    if manifest.files.len() > MAX_ENTRIES {
+        return Err(LauncherError::InvalidArgument(
+            "mrpack has too many downloads".into(),
+        ));
+    }
+    let mut targets = HashSet::new();
+    let mut bytes: u64 = 0;
     let mut mods = Vec::new();
     for file in &manifest.files {
         if file.optional {
@@ -132,19 +146,72 @@ pub fn plan_from_manifest(manifest: &MrpackManifest) -> Result<ImportPlan> {
                 continue;
             }
         }
-        let url = file.downloads.first().ok_or_else(|| {
-            LauncherError::InvalidArgument(format!("模组 {} 没有下载地址", file.path))
-        })?;
+        if file.downloads.is_empty()
+            || file.downloads.len() > 16
+            || file.downloads.iter().any(|url| {
+                !reqwest::Url::parse(url).is_ok_and(|url| {
+                    matches!(url.scheme(), "http" | "https")
+                        && url.host().is_some()
+                        && url.username().is_empty()
+                        && url.password().is_none()
+                })
+            })
+        {
+            return Err(LauncherError::InvalidArgument(format!(
+                "Invalid download sources for {}",
+                file.path
+            )));
+        }
         // 路径必须先过穿越检查，再落到实例目录里
         let relative = safe_join_relative(Path::new(""), &file.path)?
             .to_string_lossy()
             .replace('\\', "/");
+        if !targets.insert(archive::target_key(Path::new(&relative))) {
+            return Err(LauncherError::InvalidArgument(format!(
+                "Duplicate download target: {relative}"
+            )));
+        }
+        if !valid_digest(&file.hashes.sha1, 40) && !valid_digest(&file.hashes.sha512, 128) {
+            return Err(LauncherError::InvalidArgument(format!(
+                "No verified digest for {relative}"
+            )));
+        }
+        bytes = bytes.saturating_add(if file.file_size == 0 {
+            MAX_ENTRY_BYTES
+        } else {
+            file.file_size
+        });
+        if file.file_size > MAX_ENTRY_BYTES || bytes > MAX_EXPANDED_BYTES {
+            return Err(LauncherError::InvalidArgument(
+                "mrpack downloads exceed the install limit".into(),
+            ));
+        }
         mods.push(ModDownload {
             relative_path: relative,
-            url: url.clone(),
-            sha1: file.hashes.sha1.clone(),
+            urls: file.downloads.clone(),
+            sha1: if valid_digest(&file.hashes.sha1, 40) {
+                file.hashes.sha1.clone()
+            } else {
+                String::new()
+            },
+            sha512: if valid_digest(&file.hashes.sha512, 128) {
+                file.hashes.sha512.clone()
+            } else {
+                String::new()
+            },
             size: file.file_size,
         });
+    }
+    for file in &mods {
+        if Path::new(&file.relative_path)
+            .ancestors()
+            .skip(1)
+            .any(|parent| targets.contains(&archive::target_key(parent)))
+        {
+            return Err(LauncherError::InvalidArgument(
+                "mrpack downloads conflict with a directory".into(),
+            ));
+        }
     }
     Ok(ImportPlan {
         mc_version,
@@ -152,6 +219,23 @@ pub fn plan_from_manifest(manifest: &MrpackManifest) -> Result<ImportPlan> {
         loader_version,
         mods,
     })
+}
+
+pub(crate) fn validate_version_component(version: &str) -> Result<()> {
+    if version.is_empty()
+        || version.len() > 128
+        || version.contains(['/', char::from(92), ':'])
+        || version == "."
+        || version == ".."
+        || invalid_path_component(version)
+    {
+        return Err(LauncherError::UnsafePath(version.to_owned()));
+    }
+    Ok(())
+}
+
+pub(crate) fn valid_digest(value: &str, length: usize) -> bool {
+    value.len() == length && value.bytes().all(|byte| byte.is_ascii_hexdigit())
 }
 
 /// 加载器依赖键 -> LoaderType + 版本。识别不了的键必须报错，
@@ -188,17 +272,12 @@ fn loader_from_dependencies(
 
 /// 拒绝绝对路径与 `..` 穿越，返回规范化相对路径。
 pub fn safe_join_relative(root: &Path, raw: &str) -> Result<PathBuf> {
-    if raw.is_empty() {
+    if raw.is_empty() || raw.len() > 4096 || raw.contains(':') || raw.contains('\0') {
         return Err(LauncherError::UnsafePath(raw.to_string()));
     }
-    let candidate = Path::new(raw);
-    if candidate.is_absolute() {
-        return Err(LauncherError::UnsafePath(raw.to_string()));
-    }
-    // Windows 形状的路径在 Unix 上不会 is_absolute()，反斜杠会被当成一个普通
-    // 段名（`C:\\Windows\\x` 是一段，不是穿越），所以必须按字面显式拦掉。
-    let first = raw.chars().next().unwrap_or(' ');
-    if (first.is_ascii_alphabetic() && raw.get(1..2) == Some(":")) || raw.starts_with("\\\\") {
+    let normalized = raw.replace(char::from(92), "/");
+    let candidate = Path::new(&normalized);
+    if candidate.is_absolute() || normalized.starts_with('/') {
         return Err(LauncherError::UnsafePath(raw.to_string()));
     }
     // 逐段归一化：`..` 允许，但不允许越过实例根（depth 计数而不是靠 out.pop()，
@@ -208,6 +287,10 @@ pub fn safe_join_relative(root: &Path, raw: &str) -> Result<PathBuf> {
     for part in candidate.components() {
         match part {
             Component::Normal(seg) => {
+                let name = seg.to_string_lossy();
+                if invalid_path_component(&name) {
+                    return Err(LauncherError::UnsafePath(raw.to_string()));
+                }
                 out.push(seg);
                 depth += 1;
             }
@@ -230,77 +313,34 @@ pub fn safe_join_relative(root: &Path, raw: &str) -> Result<PathBuf> {
     Ok(out)
 }
 
+fn invalid_path_component(name: &str) -> bool {
+    let base = name
+        .split('.')
+        .next()
+        .unwrap_or_default()
+        .to_ascii_uppercase();
+    name.len() > 255
+        || name.ends_with([' ', '.'])
+        || name.to_ascii_lowercase().starts_with(".mpack-")
+        || name
+            .chars()
+            .any(|c| c.is_control() || matches!(c, '<' | '>' | '"' | '|' | '?' | '*'))
+        || matches!(base.as_str(), "CON" | "PRN" | "AUX" | "NUL")
+        || ["COM", "LPT"].iter().any(|prefix| {
+            base.strip_prefix(prefix).is_some_and(|suffix| {
+                matches!(suffix, "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9")
+            })
+        })
+}
+
 /// 从 .mrpack 读出 manifest。
 pub fn read_manifest(path: &Path) -> Result<MrpackManifest> {
-    let file = std::fs::File::open(path)
-        .map_err(|e| LauncherError::Internal(format!("打开 .mrpack 失败: {e}")))?;
-    let mut zip = ZipArchive::new(file)
-        .map_err(|e| LauncherError::Internal(format!("打开 .mrpack zip 失败: {e}")))?;
-    let mut reader = zip.by_name(MANIFEST_NAME).map_err(|_| {
-        LauncherError::InvalidArgument(format!("{MANIFEST_NAME} 不在包内（不是有效的 .mrpack）"))
-    })?;
-    let mut buf = Vec::new();
-    reader
-        .read_to_end(&mut buf)
-        .map_err(|e| LauncherError::Internal(format!("读取 manifest 失败: {e}")))?;
-    serde_json::from_slice::<MrpackManifest>(&buf)
-        .map_err(|e| LauncherError::InvalidArgument(format!("manifest 解析失败: {e}")))
+    Archive::open(path)?.manifest()
 }
 
-/// 解压 overrides/ 与 client-overrides/ 到实例根目录。
-///
-/// 顺序固定：先 `overrides/` 后 `client-overrides/`，同路径文件后者胜出。
-/// 不能按 zip 条目顺序处理——那会让落地结果随打包时的遍历顺序变化，
-/// 同一个包两次安装可能得到不同内容。每个条目都过穿越检查，无关文件按原样落地。
+/// Extract validated server-independent and client overrides in precedence order.
 pub fn extract_overrides(zip_path: &Path, instance_dir: &Path) -> Result<usize> {
-    let file = std::fs::File::open(zip_path)
-        .map_err(|e| LauncherError::Internal(format!("打开 .mrpack 失败: {e}")))?;
-    let mut zip = ZipArchive::new(file)
-        .map_err(|e| LauncherError::Internal(format!("打开 .mrpack zip 失败: {e}")))?;
-    let written = write_override_group(&mut zip, instance_dir, OVERRIDES_DIR)?
-        + write_override_group(&mut zip, instance_dir, CLIENT_OVERRIDES_DIR)?;
-    Ok(written)
-}
-
-/// 把 `<group>/` 前缀下的条目落到实例目录，返回写入的文件数。
-fn write_override_group<R: Read + std::io::Seek>(
-    zip: &mut ZipArchive<R>,
-    instance_dir: &Path,
-    group: &str,
-) -> Result<usize> {
-    let prefix = format!("{group}/");
-    let mut written = 0usize;
-    for idx in 0..zip.len() {
-        let mut entry = zip
-            .by_index(idx)
-            .map_err(|e| LauncherError::Internal(format!("读取 zip 条目失败: {e}")))?;
-        let name = entry.name().to_string();
-        let Some(raw) = name.strip_prefix(prefix.as_str()) else {
-            continue;
-        };
-        let relative = raw.replace('\\', "/");
-        if relative.is_empty() {
-            continue;
-        }
-        let dest = safe_join_relative(instance_dir, &relative)?;
-        if entry.is_dir() {
-            std::fs::create_dir_all(&dest)
-                .map_err(|e| LauncherError::Internal(format!("创建目录失败: {e}")))?;
-            continue;
-        }
-        if let Some(parent) = dest.parent() {
-            std::fs::create_dir_all(parent)
-                .map_err(|e| LauncherError::Internal(format!("创建目录失败: {e}")))?;
-        }
-        let mut buf = Vec::new();
-        entry
-            .read_to_end(&mut buf)
-            .map_err(|e| LauncherError::Internal(format!("解压失败: {e}")))?;
-        std::fs::write(&dest, &buf)
-            .map_err(|e| LauncherError::Internal(format!("写入覆盖文件失败: {e}")))?;
-        written += 1;
-    }
-    Ok(written)
+    Archive::open(zip_path)?.write_overrides(instance_dir)
 }
 
 /// 导入结果（由调用方按 JSON Lines 协议输出，模块自身不决定协议形状）
@@ -338,10 +378,15 @@ pub(crate) async fn install_from_mrpack_unlocked(
 ) -> Result<ImportReport> {
     Protocol::phase(protocol::phase::RESOLVING_VERSION, "正在解析 .mrpack");
     let zip = zip_path.to_path_buf();
-    let manifest = tokio::task::spawn_blocking(move || read_manifest(&zip))
-        .await
-        .map_err(|e| LauncherError::Internal(format!("解析任务失败: {e}")))??;
-    let plan = plan_from_manifest(&manifest)?;
+    let (archive, manifest, plan) = tokio::task::spawn_blocking(move || -> Result<_> {
+        let mut archive = Archive::open(&zip)?;
+        let manifest = archive.manifest()?;
+        let plan = plan_from_manifest(&manifest)?;
+        archive.validate_downloads(&plan.mods)?;
+        Ok((archive, manifest, plan))
+    })
+    .await
+    .map_err(|e| LauncherError::Internal(format!("解析任务失败: {e}")))??;
     tracing::info!(
         "导入 {} {}：mc {}，loader {:?} {:?}，模组 {} 个",
         manifest.name,
@@ -380,20 +425,23 @@ pub(crate) async fn install_from_mrpack_unlocked(
     };
 
     // 2. overrides（版本隔离实例根目录）
-    let instance_dir = minecraft_dir.join("versions").join(&version_id);
+    let relative_instance =
+        Path::new("versions").join(safe_join_relative(Path::new(""), &version_id)?);
+    let instance_dir = archive::checked_target(minecraft_dir, &relative_instance, true)?;
     std::fs::create_dir_all(&instance_dir)
         .map_err(|e| LauncherError::Internal(format!("创建实例目录失败: {e}")))?;
     Protocol::phase(protocol::phase::PREPARING, "正在写入 overrides");
-    let zip_for_overrides = zip_path.to_path_buf();
+    for file in &plan.mods {
+        archive::checked_target(&instance_dir, Path::new(&file.relative_path), false)?;
+    }
     let target = instance_dir.clone();
     let _instance_owner = context.owner();
-    let override_count =
-        tokio::task::spawn_blocking(move || {
-            let _owner = _instance_owner;
-            extract_overrides(&zip_for_overrides, &target)
-        })
-            .await
-            .map_err(|e| LauncherError::Internal(format!("overrides 任务失败: {e}")))??;
+    let override_count = tokio::task::spawn_blocking(move || {
+        let _owner = _instance_owner;
+        archive.write_overrides(&target)
+    })
+    .await
+    .map_err(|e| LauncherError::Internal(format!("overrides 任务失败: {e}")))??;
 
     // 3. files[]
     if !plan.mods.is_empty() {
@@ -404,9 +452,14 @@ pub(crate) async fn install_from_mrpack_unlocked(
             .map(|m| {
                 let dest = instance_dir.join(&m.relative_path);
                 let mut item =
-                    DownloadItem::new(m.url.clone(), dest, format!("mod {}", m.relative_path));
+                    DownloadItem::new(m.urls[0].clone(), dest, format!("mod {}", m.relative_path));
+                item.alternate_urls = m.urls[1..].to_vec();
+                item.max_bytes = Some(MAX_ENTRY_BYTES);
                 if !m.sha1.is_empty() {
                     item = item.with_sha1(m.sha1.clone());
+                }
+                if !m.sha512.is_empty() {
+                    item = item.with_sha512(m.sha512.clone());
                 }
                 if m.size > 0 {
                     item = item.with_size(m.size);
@@ -421,6 +474,9 @@ pub(crate) async fn install_from_mrpack_unlocked(
             .await?;
     }
 
+    // Installation completion selects the same game directory that received
+    // the pack files, even when the root already contains another profile.
+    std::fs::write(instance_dir.join(ISOLATED_INSTANCE_MARKER), b"1")?;
     Ok(ImportReport {
         version_id,
         pack_name: manifest.name,
@@ -493,7 +549,7 @@ mod tests {
             "dependencies": {"minecraft": "1.21.1"},
             "files": [
                 {"path": "mods/a.jar", "downloads": ["https://x/a.jar"], "fileSize": 1,
-                 "hashes": {"sha1": "aa"}, "env": {"client": "required", "server": "required"}},
+                 "hashes": {"sha1": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}, "env": {"client": "required", "server": "required"}},
                 {"path": "mods/b.jar", "downloads": ["https://x/b.jar"], "fileSize": 1,
                  "hashes": {"sha1": "bb"}, "env": {"client": "unsupported", "server": "required"}},
                 {"path": "mods/c.jar", "downloads": ["https://x/c.jar"], "fileSize": 1,
@@ -611,6 +667,89 @@ mod tests {
         );
 
         std::fs::remove_dir_all(&dir).ok();
+    }
+
+    fn override_fixture(zip_path: &Path, entries: &[(&str, &[u8])]) {
+        use std::io::Write;
+        let file = std::fs::File::create(zip_path).unwrap();
+        let mut writer = zip::ZipWriter::new(file);
+        let options = zip::write::SimpleFileOptions::default()
+            .compression_method(zip::CompressionMethod::Stored);
+        for (name, content) in entries {
+            writer.start_file(*name, options).unwrap();
+            writer.write_all(content).unwrap();
+        }
+        writer.finish().unwrap();
+    }
+
+    #[test]
+    fn archive_rejects_duplicate_normalized_targets_before_output() {
+        let temp = crate::test_temp_dir("mrpack-duplicate").unwrap();
+        let target = temp.join("instance");
+        std::fs::create_dir(&target).unwrap();
+        let pack = temp.join("fixture.mrpack");
+        override_fixture(
+            &pack,
+            &[
+                ("overrides/config/a", b"x"),
+                ("overrides/config/../config/a", b"y"),
+            ],
+        );
+        assert!(extract_overrides(&pack, &target).is_err());
+        assert_eq!(std::fs::read_dir(&target).unwrap().count(), 0);
+        std::fs::remove_dir_all(temp).unwrap();
+    }
+
+    #[test]
+    fn archive_detects_late_crc_failure_before_replacing_an_existing_file() {
+        let temp = crate::test_temp_dir("mrpack-crc").unwrap();
+        let target = temp.join("instance");
+        std::fs::create_dir(&target).unwrap();
+        let first = target.join("a.conf");
+        std::fs::write(&first, b"user prior bytes").unwrap();
+        let pack = temp.join("fixture.mrpack");
+        let corrupt = b"fixture CRC payload";
+        override_fixture(
+            &pack,
+            &[
+                ("overrides/a.conf", b"verified staged override"),
+                ("overrides/z.conf", corrupt),
+            ],
+        );
+        let mut bytes = std::fs::read(&pack).unwrap();
+        let position = bytes
+            .windows(corrupt.len())
+            .position(|part| part == corrupt)
+            .unwrap();
+        bytes[position] ^= 1;
+        std::fs::write(&pack, bytes).unwrap();
+        assert!(extract_overrides(&pack, &target).is_err());
+        assert_eq!(std::fs::read(first).unwrap(), b"user prior bytes");
+        assert_eq!(std::fs::read_dir(&target).unwrap().count(), 1);
+        std::fs::remove_dir_all(temp).unwrap();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn archive_refuses_to_follow_destination_symlinks() {
+        let temp = crate::test_temp_dir("mrpack-link").unwrap();
+        let target = temp.join("instance");
+        let other = temp.join("outside");
+        std::fs::create_dir(&target).unwrap();
+        std::fs::create_dir(&other).unwrap();
+        std::os::unix::fs::symlink(&other, target.join("config")).unwrap();
+        let pack = temp.join("fixture.mrpack");
+        override_fixture(&pack, &[("overrides/config/a", b"unsafe target")]);
+        assert!(extract_overrides(&pack, &target).is_err());
+        assert_eq!(std::fs::read_dir(&other).unwrap().count(), 0);
+        std::fs::remove_dir_all(temp).unwrap();
+    }
+
+    #[test]
+    fn manifest_requires_a_valid_download_digest_before_install() {
+        let missing = OUR_MANIFEST.replace("853deece496debf2c04941db954fc881ee786d10", "");
+        let error = plan_from_manifest(&parse(&missing)).unwrap_err();
+        assert!(error.to_string().contains("digest"));
     }
 
     #[test]

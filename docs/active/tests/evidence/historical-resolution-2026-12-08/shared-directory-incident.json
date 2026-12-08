@@ -1,0 +1,87 @@
+{
+  "date": "2026-12-08",
+  "timezone": "America/Los_Angeles",
+  "server_started_local": "03:52:28.312",
+  "schema_verified": 53,
+  "integrity_check_ms": 298,
+  "health_local": "03:52:29.145",
+  "stop_requested_utc": "11:52:49",
+  "listeners_at_utc_115340": [],
+  "before": [
+    {
+      "name": "mpackstation.db-shm",
+      "bytes": 32768,
+      "sha256": "FD4C9FDA9CD3F9AE7C962B0DDF37232294D55580E1AA165AA06129B8549389EB",
+      "modifiedUTC": "2026-12-02T05:59:14.5974584Z"
+    },
+    {
+      "name": "mpackstation.db-wal",
+      "bytes": 0,
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+      "modifiedUTC": "2026-12-02T05:56:04.2512468Z"
+    },
+    {
+      "name": "server.lock",
+      "bytes": 6,
+      "sha256": "081563055D0E70DC18A0F536BADF6EF374F9CB040C0C32883FF9D0B1BC7DFB5D",
+      "modifiedUTC": "2026-12-02T05:59:14.5943158Z"
+    },
+    {
+      "name": "logs\\mpackstation-2026-12-01.log",
+      "bytes": 526,
+      "sha256": "ABD509A6091DBCBD04FCA6C1A9F60C4D618C09636CB17C183953024E6200FEAF",
+      "modifiedUTC": "2026-12-02T05:59:14.5948436Z"
+    }
+  ],
+  "after": [
+    {
+      "name": "mpackstation.db",
+      "bytes": 4096,
+      "sha256": "52A371445CE0812CA930AEA418E7D7E9D6459F1778A6E14CB56592F08F5A08AF",
+      "createdUTC": "2026-12-08T11:52:28.3216035Z",
+      "modifiedUTC": "2026-12-08T11:52:28.3380566Z",
+      "before": "added"
+    },
+    {
+      "name": "mpackstation.db-shm",
+      "bytes": 32768,
+      "sha256": "1F475683F8CA7DF7B6EFAC0CCF6721DB958E5FC37AC754CBF3DAEB5A980F6A0F",
+      "createdUTC": "2026-12-02T05:56:04.2517738Z",
+      "modifiedUTC": "2026-12-08T11:52:28.3442277Z",
+      "before": "changed"
+    },
+    {
+      "name": "mpackstation.db-wal",
+      "bytes": 1783992,
+      "sha256": "750978A6FD83B35AB9F2D9FC22418A503802158E6553E6872F1BF56D91EE0C16",
+      "createdUTC": "2026-12-02T05:56:04.2512468Z",
+      "modifiedUTC": "2026-12-08T11:52:32.1178162Z",
+      "before": "changed"
+    },
+    {
+      "name": "server.lock",
+      "bytes": 6,
+      "sha256": "DA84B431A0DD232F7AA8FA6C5B0A481CC1C3C4475442A488CFA51502F3B1B5B0",
+      "createdUTC": "2026-12-02T05:56:04.1375195Z",
+      "modifiedUTC": "2026-12-08T11:52:28.31669Z",
+      "before": "changed"
+    },
+    {
+      "name": "logs\\mpackstation-2026-12-01.log",
+      "bytes": 526,
+      "sha256": "ABD509A6091DBCBD04FCA6C1A9F60C4D618C09636CB17C183953024E6200FEAF",
+      "createdUTC": "2026-12-02T05:56:04.1375195Z",
+      "modifiedUTC": "2026-12-02T05:59:14.5948436Z",
+      "before": "same"
+    },
+    {
+      "name": "logs\\mpackstation-2026-12-08.log",
+      "bytes": 660,
+      "sha256": "57AD80E42FACCAB25B9E61BBAB3783991DAC500540511CD2037B145EAC331D18",
+      "createdUTC": "2026-12-08T11:52:28.3127294Z",
+      "modifiedUTC": "2026-12-08T11:52:29.146482Z",
+      "before": "added"
+    }
+  ],
+  "backup_copy_sha256_verified": true
+}

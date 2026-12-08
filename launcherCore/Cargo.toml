@@ -14,6 +14,7 @@ reqwest = { version = "0.12", features = ["json", "stream"] }
 # 序列化
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+sha2 = "0.11"
 
 # 日志
 tracing = "0.1"
@@ -52,6 +53,7 @@ uuid = { version = "1", features = ["v3", "v4"] }
 libc = "0.2"
 
 [target.'cfg(windows)'.dependencies]
+keyring = { version = "3", features = ["windows-native"] }
 winreg = "0.52"
 windows-sys = { version = "0.61.2", features = [
     "Win32_Foundation",
@@ -60,6 +62,9 @@ windows-sys = { version = "0.61.2", features = [
     "Win32_System_JobObjects",
     "Win32_System_Threading",
 ] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+keyring = { version = "3", features = ["apple-native"] }
 
 [profile.release]
 opt-level = "z"

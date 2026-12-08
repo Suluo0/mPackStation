@@ -221,7 +221,7 @@ func TestSubmitParseModContent_CreatesTask(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	q, err := task.NewQueue(db)
+	q, err := task.NewQueue(store.NewTaskStore(db))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -447,7 +447,7 @@ func TestSubmitParseModContent_ModNotFound_Code(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	q, _ := task.NewQueue(db)
+	q, _ := task.NewQueue(store.NewTaskStore(db))
 	a.SetTaskQueue(q)
 	_, _, err = a.SubmitParseModContent(context.Background(), p.ID, "nonexistent-mod")
 	if err == nil {

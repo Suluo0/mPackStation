@@ -73,4 +73,8 @@ func TestPackRunTargetAliveInstallWins(t *testing.T) {
 	if target.Install.VersionID != "neoforge-21.1.247" {
 		t.Fatalf("versionId 应来自安装记录，got %q", target.Install.VersionID)
 	}
+	bound, err := app.BindPackInstanceDir(context.Background(), packID, alive)
+	if err != nil || bound.Source != "bound" || bound.Install == nil || bound.Install.VersionID != "neoforge-21.1.247" {
+		t.Fatalf("bound instance lost its install record: %+v, %v", bound, err)
+	}
 }

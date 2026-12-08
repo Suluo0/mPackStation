@@ -2,18 +2,18 @@ package task
 
 import (
 	"context"
+	"database/sql"
 	"errors"
+	"mpackstation/internal/store"
 	"testing"
 )
 
 func TestSubmitWithEffectCommitsOrRollsBackWithTask(t *testing.T) {
 	ctx := context.Background()
 	db := openTaskTestDB(t)
-	q, err := NewQueue(db)
+	createEffectActivities(t, db)
+	q, err := NewQueue(store.NewTaskStore(db))
 	if err != nil {
-		t.Fatal(err)
-	}
-	if _, err := db.Exec(`CREATE TABLE business_effects (task_id TEXT PRIMARY KEY)`); err != nil {
 		t.Fatal(err)
 	}
 	injected := errors.New("injected business write failure")
@@ -25,11 +25,13 @@ func TestSubmitWithEffectCommitsOrRollsBackWithTask(t *testing.T) {
 			t.Fatalf("%s = %d, %v, want %d", table, actual, err, want)
 		}
 	}
-	insert := func(ctx context.Context, tx SubmitTransaction, task *Task, reused bool) error {
-		_, err := tx.ExecContext(ctx, "INSERT OR IGNORE INTO business_effects(task_id) VALUES (?)", task.ID)
-		return err
+	insert := func(ctx context.Context, tx *store.Repository, task *Task, reused bool) error {
+		if reused {
+			return nil
+		}
+		return tx.AddActivity(ctx, store.ActivityRecord{ID: "effect", Kind: "task", Action: "create", Text: task.ID}, nil, "fixture")
 	}
-	if _, _, err := q.SubmitWithEffect(ctx, in, func(ctx context.Context, tx SubmitTransaction, task *Task, reused bool) error {
+	if _, _, err := q.SubmitWithEffect(ctx, in, func(ctx context.Context, tx *store.Repository, task *Task, reused bool) error {
 		if err := insert(ctx, tx, task, reused); err != nil {
 			return err
 		}
@@ -37,29 +39,37 @@ func TestSubmitWithEffectCommitsOrRollsBackWithTask(t *testing.T) {
 	}); !errors.Is(err, injected) {
 		t.Fatalf("first submission returned %v", err)
 	}
-	for _, table := range []string{"tasks", "task_events", "task_idem_keys", "business_effects"} {
+	for _, table := range []string{"tasks", "task_events", "task_idem_keys", "activities"} {
 		count(table, 0)
 	}
 	first, reused, err := q.SubmitWithEffect(ctx, in, insert)
 	if err != nil || reused {
 		t.Fatalf("submission = %+v, %t, %v", first, reused, err)
 	}
-	if _, _, err := q.SubmitWithEffect(ctx, in, func(ctx context.Context, tx SubmitTransaction, task *Task, reused bool) error {
+	if _, _, err := q.SubmitWithEffect(ctx, in, func(ctx context.Context, tx *store.Repository, task *Task, reused bool) error {
 		if !reused || task.ID != first.ID {
 			t.Fatalf("expected replay of %s, got %+v", first.ID, task)
 		}
-		if _, err := tx.ExecContext(ctx, "DELETE FROM business_effects WHERE task_id=?", task.ID); err != nil {
+		if err := tx.AddActivity(ctx, store.ActivityRecord{ID: "replay-effect", Kind: "task", Action: "replay", Text: task.ID}, nil, "fixture"); err != nil {
 			return err
 		}
 		return injected
 	}); !errors.Is(err, injected) {
 		t.Fatalf("replay returned %v", err)
 	}
-	for _, table := range []string{"tasks", "task_events", "task_idem_keys", "business_effects"} {
+	for _, table := range []string{"tasks", "task_events", "task_idem_keys", "activities"} {
 		count(table, 1)
 	}
 	replay, reused, err := q.SubmitWithEffect(ctx, in, insert)
 	if err != nil || !reused || replay.ID != first.ID {
 		t.Fatalf("replay = %+v, %t, %v", replay, reused, err)
+	}
+}
+
+func createEffectActivities(t *testing.T, db *sql.DB) {
+	t.Helper()
+	_, err := db.Exec("CREATE TABLE activities (id TEXT PRIMARY KEY,pack_id TEXT,task_id TEXT,kind TEXT NOT NULL,action TEXT NOT NULL,text TEXT NOT NULL,detail TEXT NOT NULL,request_id TEXT NOT NULL,created_at INTEGER NOT NULL)")
+	if err != nil {
+		t.Fatal(err)
 	}
 }

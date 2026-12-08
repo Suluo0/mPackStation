@@ -1,0 +1,23 @@
+=== RUN   TestIndependentCommitRejectsExpiredLease
+2026/10/13 22:29:33 INFO task submitted task_id=id-001 kind=build title="independent authority fixture" pack_id="" max_attempts=3 idempotent=false
+2026/10/13 22:29:33 INFO task started task_id=id-001 worker=worker-a epoch=1 kind=build
+2026/10/13 22:29:33 INFO business commit authorized task_id=id-001 operation=build owner=worker-a epoch=1 input_version=bytes-v1
+    independent_batch2_review_test.go:15: expired lease authorized and recorded a business commit while owner/epoch fields remained unchanged
+--- FAIL: TestIndependentCommitRejectsExpiredLease (0.09s)
+=== RUN   TestIndependentCommitRechecksFenceInsideWriteTransaction
+2026/10/13 22:29:33 INFO task submitted task_id=id-001 kind=build title="independent authority fixture" pack_id="" max_attempts=3 idempotent=false
+2026/10/13 22:29:33 INFO task started task_id=id-001 worker=worker-a epoch=1 kind=build
+2026/10/13 22:29:33 INFO business commit authorized task_id=id-001 operation=build owner=worker-a epoch=1 input_version=bytes-v1
+    independent_batch2_review_test.go:30: business commit accepted after cancellation between authority read and writer transaction
+--- FAIL: TestIndependentCommitRechecksFenceInsideWriteTransaction (0.05s)
+FAIL
+FAIL	mpackstation/internal/task	1.164s
+=== RUN   TestIndependentBuildVersionBindsSnapshotBytes
+    independent_batch2_review_test.go:6: different snapshot bytes of equal length share the same build input version
+--- FAIL: TestIndependentBuildVersionBindsSnapshotBytes (0.00s)
+=== RUN   TestIndependentBuildVersionBindsPackVersion
+    independent_batch2_review_test.go:10: different pack version IDs share the same build input version
+--- FAIL: TestIndependentBuildVersionBindsPackVersion (0.00s)
+FAIL
+FAIL	mpackstation/internal/service	0.925s
+FAIL
