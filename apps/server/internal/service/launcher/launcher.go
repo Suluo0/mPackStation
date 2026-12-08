@@ -244,6 +244,11 @@ func (r *Runner) LaunchManaged(ctx context.Context, spec LaunchSpec, h ManagedHa
 	}
 	cmd.Stderr = os.Stderr
 
+	if err := ctx.Err(); err != nil {
+		_ = stdout.Close()
+		return LaunchStart{}, err
+	}
+
 	processes, err := startProcessTree(cmd)
 	if err != nil {
 		return LaunchStart{}, fmt.Errorf("start mpack-launcher: %w", err)
@@ -315,6 +320,12 @@ func (r *Runner) LaunchManaged(ctx context.Context, spec LaunchSpec, h ManagedHa
 					processes.terminate()
 					break scanLoop
 				}
+				if err := ctx.Err(); err != nil {
+					failed <- err
+					resultSeen = true
+					processes.terminate()
+					break scanLoop
+				}
 				startedPID = info.PID
 				select {
 				case started <- LaunchStart{PID: info.PID, Managed: info.Managed, DebugSessionID: info.DebugSessionID}:
@@ -377,13 +388,12 @@ func (r *Runner) LaunchManaged(ctx context.Context, spec LaunchSpec, h ManagedHa
 	case err := <-failed:
 		return LaunchStart{}, cleanupBeforeStart(err)
 	case <-ctx.Done():
-		// Give a result already written to stdout a chance to win the race with
-		// cancellation. Once started has been observed, the process is the
-		// session observer and must outlive the task context.
+		// Only a result already observed by the scanner completes the
+		// handoff. A canceled invocation cannot wait for a future start.
 		select {
 		case st := <-started:
 			return st, nil
-		case <-time.After(50 * time.Millisecond):
+		default:
 		}
 		processes.terminate()
 		// The stream scanner hands cmd.Wait to its independent reaper at EOF;
