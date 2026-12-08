@@ -96,7 +96,23 @@ func (a *API) loadVCSRestore(ctx context.Context, packID, dir, commit string) (V
 	if _, err := platform.ReadGit(ctx, dir, 1024, "rev-parse", "--verify", commit+"^{commit}"); err != nil {
 		return out, nil, vcsRestoreError("vcs_commit_unavailable", "提交不存在或不可读取", err)
 	}
-	manifest, err := platform.ReadGit(ctx, dir, 1<<20, "show", commit+":"+packLogFile)
+	listing, err := platform.ReadGit(ctx, dir, 1<<20, "--literal-pathspecs", "ls-tree", "-r", "-z", "--full-tree", commit, "--", packLogFile, "content", "quests")
+	if err != nil {
+		return out, nil, vcsRestoreError("vcs_snapshot_unavailable", "读取提交文件失败", err)
+	}
+	records := strings.Split(string(listing), "\x00")
+	var manifestObject string
+	for _, record := range records {
+		meta, path, ok := strings.Cut(record, "\t")
+		if ok && path == packLogFile {
+			manifestObject = vcsRegularBlobID(meta)
+			break
+		}
+	}
+	if manifestObject == "" {
+		return out, nil, vcsRestoreError("vcs_snapshot_unsupported", "这个提交没有可识别的整合包快照", nil)
+	}
+	manifest, err := platform.ReadGit(ctx, dir, 1<<20, "cat-file", "blob", manifestObject)
 	if err != nil {
 		return out, nil, vcsRestoreError("vcs_snapshot_unsupported", "这个提交没有可识别的整合包快照", err)
 	}
@@ -104,12 +120,8 @@ func (a *API) loadVCSRestore(ctx context.Context, packID, dir, commit string) (V
 	if json.Unmarshal(manifest, &packLog) != nil || (packLog.Format != 1 && packLog.Format != 2 && packLog.Format != 3) || packLog.PackID != packID {
 		return out, nil, vcsRestoreError("vcs_snapshot_unsupported", "提交属于其他整合包或使用旧版快照，需要先完成格式转换", nil)
 	}
-	listing, err := platform.ReadGit(ctx, dir, 1<<20, "--literal-pathspecs", "ls-tree", "-r", "-z", "--full-tree", commit, "--", packLogFile, "content", "quests")
-	if err != nil {
-		return out, nil, vcsRestoreError("vcs_snapshot_unavailable", "读取提交文件失败", err)
-	}
 	budget := 32 << 20
-	for _, record := range strings.Split(string(listing), "\x00") {
+	for _, record := range records {
 		if record == "" {
 			continue
 		}
@@ -120,9 +132,9 @@ func (a *API) loadVCSRestore(ctx context.Context, packID, dir, commit string) (V
 		if !ok {
 			return out, nil, vcsRestoreError("vcs_snapshot_unavailable", "提交文件列表不完整", nil)
 		}
-		fields := strings.Fields(meta)
+		objectID := vcsRegularBlobID(meta)
 		f := VCSRestoreFile{Path: path, Label: path, Kind: "file", Reason: "此文件暂不支持恢复到工作台", Before: json.RawMessage("null"), After: json.RawMessage("null")}
-		if len(fields) != 3 || fields[1] != "blob" || (fields[0] != "100644" && fields[0] != "100755") {
+		if objectID == "" {
 			f.Reason = "链接或特殊对象不能恢复"
 			out.Files = append(out.Files, f)
 			continue
@@ -149,7 +161,9 @@ func (a *API) loadVCSRestore(ctx context.Context, packID, dir, commit string) (V
 		if isQuest {
 			limit = 8 << 20
 		}
-		body, err := platform.ReadGit(ctx, dir, limit, "show", commit+":"+path)
+		// An explicit object ID avoids Git's revision-vs-working-path check,
+		// which can fail on Windows even when the actual file fits.
+		body, err := platform.ReadGit(ctx, dir, limit, "cat-file", "blob", objectID)
 		if err != nil {
 			return out, nil, vcsRestoreError("vcs_snapshot_unavailable", "提交中的开发内容不可读取或超过大小限制", err)
 		}
@@ -167,6 +181,14 @@ func (a *API) loadVCSRestore(ctx context.Context, packID, dir, commit string) (V
 		out.Files = append(out.Files, f)
 	}
 	return out, objects, nil
+}
+
+func vcsRegularBlobID(meta string) string {
+	fields := strings.Fields(meta)
+	if len(fields) != 3 || fields[1] != "blob" || (fields[0] != "100644" && fields[0] != "100755") || !vcsCommitHash(fields[2]) {
+		return ""
+	}
+	return fields[2]
 }
 
 // previewVCSSnapshot shares identity/payload checks between Git and private backups.

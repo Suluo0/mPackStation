@@ -10,8 +10,24 @@ import (
 )
 
 func TestVCSRecreateDeletedContentAndQuestAfterCommittedDeletion(t *testing.T) {
+	recreateDeletedContentAndQuest(t, t.TempDir())
+}
+
+func TestVCSRecreateLongWorktree(t *testing.T) {
+	root := t.TempDir()
+	// Leave room for real repository paths while making a synthetic
+	// <commit>:<path> relative to this directory exceed Windows MAX_PATH.
+	dir := filepath.Join(root, strings.Repeat("x", max(1, 190-len(root)-1)))
+	if err := os.Mkdir(dir, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	recreateDeletedContentAndQuest(t, dir)
+}
+
+func recreateDeletedContentAndQuest(t *testing.T, dir string) {
+	t.Helper()
 	a, db, packID := p6Fixture(t)
-	ctx, dir := context.Background(), t.TempDir()
+	ctx := context.Background()
 	if err := a.repo.SetPackInstanceDir(ctx, packID, dir); err != nil {
 		t.Fatal(err)
 	}
