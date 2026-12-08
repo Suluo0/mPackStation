@@ -363,7 +363,23 @@ func NewQueue(db *sql.DB, options ...Option) (*Queue, error) {
 // Submit persists a queued task and its first event. Idempotency keys are
 // retained forever and bind an endpoint/kind to the canonical payload hash.
 func (q *Queue) Submit(ctx context.Context, request SubmitRequest) (*Task, bool, error) {
-	return q.submit(ctx, request, false)
+	return q.submit(ctx, request, false, nil)
+}
+
+// SubmitTransaction is the transaction executor used by repository adapters
+// that atomically bind a task to a domain operation. The caller never owns its
+// commit or rollback.
+type SubmitTransaction interface {
+	ExecContext(context.Context, string, ...any) (sql.Result, error)
+	QueryContext(context.Context, string, ...any) (*sql.Rows, error)
+	QueryRowContext(context.Context, string, ...any) *sql.Row
+}
+
+// SubmitWithEffect runs effect after the task and initial event are durable
+// within the submission transaction. It runs for a new task and an
+// idempotency replay. It must return promptly and perform no external I/O.
+func (q *Queue) SubmitWithEffect(ctx context.Context, request SubmitRequest, effect func(context.Context, SubmitTransaction, *Task, bool) error) (*Task, bool, error) {
+	return q.submit(ctx, request, false, effect)
 }
 
 // SubmitActive coalesces identical in-flight work inside the submission transaction.
@@ -374,10 +390,10 @@ func (q *Queue) SubmitActive(ctx context.Context, request SubmitRequest) (*Task,
 	if request.IdempotencyKey != "" {
 		return q.Submit(ctx, request)
 	}
-	return q.submit(ctx, request, true)
+	return q.submit(ctx, request, true, nil)
 }
 
-func (q *Queue) submit(ctx context.Context, request SubmitRequest, reuseActive bool) (*Task, bool, error) {
+func (q *Queue) submit(ctx context.Context, request SubmitRequest, reuseActive bool, effect func(context.Context, SubmitTransaction, *Task, bool) error) (*Task, bool, error) {
 	if err := validateSubmit(request); err != nil {
 		return nil, false, err
 	}
@@ -417,7 +433,7 @@ func (q *Queue) submit(ctx context.Context, request SubmitRequest, reuseActive b
 			if existing.Kind != request.Kind || !samePackScope(existing.PackID, request.PackID) {
 				return nil, false, ErrIdempotencyConflict
 			}
-			return existing, true, nil
+			return commitSubmission(ctx, tx, existing, true, effect)
 		}
 		if !errors.Is(err, sql.ErrNoRows) {
 			return nil, false, fmt.Errorf("read idempotency key: %w", err)
@@ -428,7 +444,10 @@ func (q *Queue) submit(ctx context.Context, request SubmitRequest, reuseActive b
 		err = tx.QueryRowContext(ctx, `SELECT id FROM tasks WHERE COALESCE(pack_id,'')=COALESCE(?,'') AND kind=? AND payload=? AND status IN ('queued','leased','running','paused') ORDER BY created_at DESC, id DESC LIMIT 1`, request.PackID, request.Kind, string(payload)).Scan(&activeID)
 		if err == nil {
 			existing, loadErr := q.loadTask(ctx, tx, activeID)
-			return existing, true, loadErr
+			if loadErr != nil {
+				return nil, false, loadErr
+			}
+			return commitSubmission(ctx, tx, existing, true, effect)
 		}
 		if !errors.Is(err, sql.ErrNoRows) {
 			return nil, false, fmt.Errorf("read active task: %w", err)
@@ -449,10 +468,11 @@ func (q *Queue) submit(ctx context.Context, request SubmitRequest, reuseActive b
 	if err := q.appendEvent(ctx, tx, id, StatusQueued, "queued", []byte(`{}`), now); err != nil {
 		return nil, false, err
 	}
-	if err := tx.Commit(); err != nil {
-		return nil, false, fmt.Errorf("commit submit: %w", err)
+	persisted, err := q.loadTask(ctx, tx, id)
+	if err != nil {
+		return nil, false, err
 	}
-	result, err := q.Get(ctx, id)
+	result, _, err := commitSubmission(ctx, tx, persisted, false, effect)
 	if err == nil && result != nil {
 		// 任务入队是「产生后端处理的交互行为」的起点（B1 / C4）：
 		// 每条任务都留一条，含 kind 与 pack，便于按包回溯整轮操作。
@@ -461,6 +481,18 @@ func (q *Queue) submit(ctx context.Context, request SubmitRequest, reuseActive b
 			"max_attempts", maxAttempts, "idempotent", request.IdempotencyKey != "")
 	}
 	return result, false, err
+}
+
+func commitSubmission(ctx context.Context, tx *sql.Tx, persisted *Task, reused bool, effect func(context.Context, SubmitTransaction, *Task, bool) error) (*Task, bool, error) {
+	if effect != nil {
+		if err := effect(ctx, tx, persisted, reused); err != nil {
+			return nil, false, err
+		}
+	}
+	if err := tx.Commit(); err != nil {
+		return nil, false, fmt.Errorf("commit submit: %w", err)
+	}
+	return persisted, reused, nil
 }
 
 func packIDOf(p *string) string {
