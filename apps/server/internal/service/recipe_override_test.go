@@ -78,6 +78,9 @@ func TestRecipeOverrideCatalogGitAndMrpackUseSameBytes(t *testing.T) {
 	if err := app.RegisterProjectIndexHandler(q); err != nil {
 		t.Fatal(err)
 	}
+	if err := q.RegisterHandler(task.KindCatalogInit, task.HandlerFunc(app.HandleCatalogInitTask)); err != nil {
+		t.Fatal(err)
+	}
 	changed := strings.ReplaceAll(original.RawText, "minecraft:iron_ingot", "minecraft:diamond")
 	input := SaveRecipeOverrideInput{Generation: original.Generation, KeyID: original.KeyID, DefinitionID: original.DefinitionID, Definition: changed}
 	override, err := app.SaveRecipeOverride(ctx, pack.ID, id, "create", input)
@@ -118,11 +121,25 @@ func TestRecipeOverrideCatalogGitAndMrpackUseSameBytes(t *testing.T) {
 		}
 	}
 	f := projectIndexFixture{app: app, queue: q}
+	if count, err := app.DispatchRecipeCatalogPublications(ctx); err != nil || count != 0 {
+		t.Fatalf("published before parsing: %d %v", count, err)
+	}
 	f.dispatch(t)
 	f.run(t, task.StatusSucceeded)
-	if _, err := reopened.RebuildItemCatalog(ctx, pack.ID, "en_us", "changed"); err != nil {
-		t.Fatal(err)
+	publish := func() {
+		t.Helper()
+		// A fresh API with the same durable database can schedule work left by
+		// another process, with no reliance on editor state or the save request.
+		reopened.SetTaskQueue(q)
+		if count, err := reopened.DispatchRecipeCatalogPublications(ctx); err != nil || count != 1 {
+			t.Fatalf("dispatch publication: %d %v", count, err)
+		}
+		f.run(t, task.StatusSucceeded)
+		if count, err := reopened.DispatchRecipeCatalogPublications(ctx); err != nil || count != 0 {
+			t.Fatalf("duplicate publication: %d %v", count, err)
+		}
 	}
+	publish()
 	published := lookup(reopened)
 	if published.RawText != changed || published.DefinitionPath != opened.Path {
 		t.Fatalf("published wrong bytes: %+v", published)
@@ -132,19 +149,20 @@ func TestRecipeOverrideCatalogGitAndMrpackUseSameBytes(t *testing.T) {
 	if err != nil || len(status.Changes) != 1 || status.Changes[0].Path != opened.Path {
 		t.Fatalf("workbench Git status did not track the native file: %+v %v", status, err)
 	}
-	if _, err := runGit(instance, "add", "--intent-to-add", "--", opened.Path); err != nil {
+	indexPath := filepath.Join(instance, ".git", "index")
+	indexBefore, err := os.ReadFile(indexPath)
+	if err != nil {
 		t.Fatal(err)
 	}
-	diff, err := runGit(instance, "diff", "--", opened.Path)
-	if err != nil || !strings.Contains(diff, "+"+changed) {
-		t.Fatalf("Git diff did not describe exact override: %q %v", diff, err)
+	diff, err := reopened.PreviewVCSFileDiff(ctx, pack.ID, opened.Path)
+	if err != nil || !strings.Contains(diff.Patch, "+"+changed) {
+		t.Fatalf("Git preview did not describe exact override: %q %v", diff, err)
+	}
+	indexAfter, err := os.ReadFile(indexPath)
+	if err != nil || string(indexAfter) != string(indexBefore) {
+		t.Fatal("preview changed the original Git index", err)
 	}
 	if err := app.RegisterExportDirectory(ctx, "fixture", filepath.Join(root, "export")); err != nil {
-		t.Fatal(err)
-	}
-	// Remove the test-only intent-to-add marker before checking the user's
-	// unstaged save and undo workflow.
-	if _, err := runGit(instance, "update-index", "--force-remove", "--", opened.Path); err != nil {
 		t.Fatal(err)
 	}
 	mrpackContains(t, app, pack.ID, "1.0.1", opened.Path, changed)
@@ -155,16 +173,14 @@ func TestRecipeOverrideCatalogGitAndMrpackUseSameBytes(t *testing.T) {
 	if err != nil || opened.Entry != nil {
 		t.Fatalf("override remained after undo: %+v %v", opened, err)
 	}
-	if _, err := reopened.RebuildItemCatalog(ctx, pack.ID, "en_us", "reverted"); err != nil {
-		t.Fatal(err)
-	}
+	publish()
 	if got := lookup(reopened); got.RawText != original.RawText || got.DefinitionPath != original.DefinitionPath {
 		t.Fatalf("undo did not restore original catalog bytes: %+v", got)
 	}
 	mrpackContains(t, app, pack.ID, "1.0.2", opened.Path, "")
-	diff, err = runGit(instance, "diff", "--", opened.Path)
-	if err != nil || diff != "" {
-		t.Fatalf("undo left Git changes: %q %v", diff, err)
+	status, err = reopened.VCSStatus(ctx, pack.ID)
+	if err != nil || len(status.Changes) != 0 {
+		t.Fatalf("undo left Git changes: %+v %v", status, err)
 	}
 }
 
