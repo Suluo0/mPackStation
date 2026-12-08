@@ -7,6 +7,19 @@ import (
 )
 
 func registerImportRoutes(mux *http.ServeMux, importer *service.ImportService) {
+	mux.HandleFunc("POST /api/packs/{packId}/import-overrides/register", func(w http.ResponseWriter, r *http.Request) {
+		var body struct{ Path string }
+		if !decodeJSON(w, r, &body) {
+			return
+		}
+		result, err := importer.RegisterExistingImportOverrides(r.Context(), r.PathValue("packId"), body.Path, RequestID(r.Context()))
+		if err != nil {
+			writeError(w, r, err)
+			return
+		}
+		WriteJSON(w, http.StatusOK, result)
+	})
+
 	mux.HandleFunc("POST /api/packs/import/inspect", func(w http.ResponseWriter, r *http.Request) {
 		if importer == nil {
 			writeError(w, r, service.ErrUnavailable)
