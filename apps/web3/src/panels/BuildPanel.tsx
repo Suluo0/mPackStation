@@ -3,12 +3,12 @@ import {
   buildPack, createVersion, listArtifacts, listDeliveryChecks, listReleases, listVersions, pollRelease, publishPack, retryRelease, runDeliveryChecks,
   type Artifact, type DeliveryCheck, type PackVersion, type Release,
 } from '../api/releases';
-import {listExportDirs, browseDirectories, registerExportDir, type ExportDir, type FsBrowse} from '../api/fs';
+import {listExportDirs, registerExportDir, type ExportDir} from '../api/fs';
 import {usePackSummary} from '../app/PackSummaryState';
 import {useCatalog} from '../app/CatalogState';
 import {useUrlState} from '../app/url';
 import {Icon} from '../ui/Icon';
-import {Modal} from '../ui/Modal';
+import {DirectoryPicker} from '../ui/DirectoryPicker';
 
 /* 构建面板（版本/构建语义 + 四个构建动作）：
    注意口径：这里没有 Git —— 后端不存在任何 git 集成，「分支图标」是早期
@@ -353,74 +353,13 @@ export function BuildPanel() {
       </div>
 
       {picking && (
-        <DirPicker onClose={() => setPicking(false)}
-          onPicked={name => { setDirName(name); setPicking(false); load(); }}/>
+        <DirectoryPicker title="选择产物目录" onClose={() => setPicking(false)}
+          onPick={async path => {
+            const name = path.split(/[\/]/).filter(Boolean).pop() || 'export';
+            await registerExportDir(name, path);
+            setDirName(name); setPicking(false); load();
+          }}/>
       )}
     </>
-  );
-}
-
-/* 目录选择器：后端枚举（浏览器拿不到服务端绝对路径），选定后立即注册成批准目录。 */
-function DirPicker({onClose, onPicked}: {onClose: () => void; onPicked: (name: string) => void}) {
-  const [browse, setBrowse] = useState<FsBrowse | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-
-  const go = useCallback((path?: string) => {
-    browseDirectories(path).then(b => { setBrowse(b); setError(null); }).catch(e => setError(String(e)));
-  }, []);
-  useEffect(() => { go(); }, [go]);
-
-  const take = async (path: string) => {
-    const name = path.split('/').filter(Boolean).pop() || 'export';
-    setBusy(true);
-    try {
-      await registerExportDir(name, path);
-      onPicked(name);
-    } catch (e) { setError(e instanceof Error ? e.message : String(e)); } finally { setBusy(false); }
-  };
-
-  return (
-    /* 弹层走 ui/Modal：portal 出去 + Esc 独占（内联渲染时画布宿主会抢走点击，
-       Esc 不截住会连视图一起切走）。内容仍是这个面板自己的目录列表。 */
-    <Modal onClose={onClose} className="dir-modal">
-      <>
-        <div className="p-title">选择产物目录</div>
-        <div className="dm-path">
-          <span className="mono grow">{browse?.path ?? '…'}</span>
-          <button type="button" className="p-btn" onClick={() => browse?.parent && go(browse.parent)}>上一级</button>
-          <button type="button" className="p-btn primary" disabled={!browse || busy}
-            onClick={() => browse && void take(browse.path)}>用这个目录</button>
-        </div>
-        {error && <div className="p-empty">{error}</div>}
-        <div className="dm-list">
-          {(browse?.directories ?? []).map(d => (
-            <div key={d.path} className="p-row click" onClick={() => go(d.path)} title={d.path}>
-              <span className="grow">{d.name}</span>
-              <span className="sub" style={{display: 'inline-flex', alignItems: 'center', gap: 3}}>
-                进入 <Icon name="caretRight" size={12}/>
-              </span>
-              <button type="button" className="p-btn" disabled={busy}
-                onClick={e => { e.stopPropagation(); void take(d.path); }}>选它</button>
-            </div>
-          ))}
-          {browse && browse.directories.length === 0 && <div className="p-empty">这个目录下没有子目录。</div>}
-        </div>
-        {!!browse?.suggested.length && (
-          <>
-            <div className="p-title" style={{marginTop: 6}}>常用位置</div>
-            {browse.suggested.map(d => (
-              <div key={d.path} className="p-row click" onClick={() => void take(d.path)} title={d.path}>
-                <span className="grow">{d.name}</span>
-                <span className="sub">{d.path}</span>
-              </div>
-            ))}
-          </>
-        )}
-        <div style={{display: 'flex', justifyContent: 'flex-end', marginTop: 8}}>
-          <button type="button" className="p-btn" onClick={onClose}>取消</button>
-        </div>
-      </>
-    </Modal>
   );
 }
