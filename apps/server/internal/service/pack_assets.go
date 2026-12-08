@@ -93,7 +93,9 @@ func (a *API) registerImportedAsset(ctx context.Context, packID string, spec imp
 			return store.PackAssetRecord{}, err
 		}
 	}
-	return asset, a.repo.RegisterPackAsset(ctx, asset)
+	return asset, a.commitRepo(ctx, func(ctx context.Context, repo *store.Repository) error {
+		return repo.RegisterPackAsset(ctx, asset)
+	})
 }
 
 // Reclassification keeps the historical member as a soft-removed record and

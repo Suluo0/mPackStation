@@ -93,6 +93,17 @@ downloaded partial is not an installed result. The `installed` result is emitted
 only after all required files are complete and verified. Interrupted work stays
 repairable and is not recorded by Go as a successful install.
 
+An interrupted workbench installation blocks launch for that directory until
+the operator resumes it. The recovery task is a separate, idempotent request
+using the same directory, source and verified input fingerprint. Successful
+recovery records one completed installation and clears same-input outstanding
+operations. mrpack override files are copied to same-directory stages and
+renamed only after the file was read and flushed. This supports replay of the
+original install and prevents publishing a truncated override. It does not
+provide all-file rollback or resolve historical failures whose sources have
+changed. A launcher-owned version-isolated layout keeps mods, AI bridge and
+the game working directory aligned. Existing imported root layouts remain usable.
+
 Downloads write to identity-scoped partial files. A partial becomes the target
 only after HTTP range semantics, expected size when available, and expected hash
 when available have been checked. Racing sources are joined before their partial

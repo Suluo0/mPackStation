@@ -34,7 +34,7 @@ func launcherEffectVersion(payload any, artifactVersion string) string {
 
 // admitLauncherEffect writes the durable operation and optional session through
 // this invocation's fence. Neither hub activation nor a process starts on error.
-func (a *API) admitLauncherEffect(ctx context.Context, ex *task.Execution, version, packID, directory, versionID string, session *store.RunSessionRecord) error {
+func (a *API) admitLauncherEffect(ctx context.Context, ex *task.Execution, version, packID, directory, versionID string, session *store.RunSessionRecord, recoveryOf ...string) error {
 	if valueOrEmpty(ex.Task.PackID) != packID {
 		return &task.TaskError{Code: "launcher_pack_scope_mismatch", Message: "启动器任务与整合包身份不一致"}
 	}
@@ -58,6 +58,17 @@ func (a *API) admitLauncherEffect(ctx context.Context, ex *task.Execution, versi
 			return err
 		}
 		if err := checkOpenInstanceSession(ctx, repo, directory); err != nil {
+			var conflict *DomainError
+			if errors.As(err, &conflict) {
+				return &task.TaskError{Code: conflict.Code, Message: conflict.Message}
+			}
+			return err
+		}
+		recoverTask := ""
+		if len(recoveryOf) != 0 {
+			recoverTask = recoveryOf[0]
+		}
+		if err := checkPendingInstall(ctx, repo, directory, packID, recoverTask, version); err != nil {
 			var conflict *DomainError
 			if errors.As(err, &conflict) {
 				return &task.TaskError{Code: conflict.Code, Message: conflict.Message}

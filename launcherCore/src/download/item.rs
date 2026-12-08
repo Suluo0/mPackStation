@@ -7,12 +7,15 @@ use std::path::{Path, PathBuf};
 pub struct DownloadItem {
     /// 原始下载 URL
     pub url: String,
+    pub alternate_urls: Vec<String>,
     /// 目标文件路径
     pub destination: PathBuf,
     /// 期望的 SHA1 校验值（无则不校验）
     pub sha1: Option<String>,
+    pub sha512: Option<String>,
     /// 文件大小（字节，用于预估和日志）
     pub size: Option<u64>,
+    pub max_bytes: Option<u64>,
     /// 人类可读标签
     pub label: String,
 }
@@ -26,9 +29,12 @@ impl DownloadItem {
     ) -> Self {
         Self {
             url: url.into(),
+            alternate_urls: Vec::new(),
             destination: destination.into(),
             sha1: None,
+            sha512: None,
             size: None,
+            max_bytes: None,
             label: label.into(),
         }
     }
@@ -37,6 +43,15 @@ impl DownloadItem {
     pub fn with_sha1(mut self, sha1: impl Into<String>) -> Self {
         self.sha1 = Some(sha1.into());
         self
+    }
+
+    pub fn with_sha512(mut self, digest: impl Into<String>) -> Self {
+        self.sha512 = Some(digest.into());
+        self
+    }
+
+    pub(crate) fn has_digest(&self) -> bool {
+        self.sha1.is_some() || self.sha512.is_some()
     }
 
     /// 设置文件大小
@@ -53,29 +68,83 @@ impl FileChecker {
     /// 检查文件是否已存在且 SHA1 匹配
     ///
     /// 返回 true 表示文件已存在且校验通过，可以跳过下载。
-    /// 无 SHA1 时，如果文件存在也返回 true（信任已存在文件）。
+    /// 无摘要时，只有与已知大小匹配的文件可以跳过。
     pub fn should_skip(item: &DownloadItem) -> bool {
-        if !item.destination.is_file() {
+        let Ok(info) = std::fs::symlink_metadata(&item.destination) else {
+            return false;
+        };
+        if !info.is_file()
+            || item.size.is_some_and(|expected| info.len() != expected)
+            || item.max_bytes.is_some_and(|limit| info.len() > limit)
+        {
             return false;
         }
 
-        if let Some(expected) = item.size {
-            if std::fs::metadata(&item.destination).map(|m| m.len()).ok() != Some(expected) {
-                return false;
-            }
+        if !item.has_digest() {
+            return item.size.is_some();
         }
+        verify_digests(
+            &item.destination,
+            item.sha1.as_deref(),
+            item.sha512.as_deref(),
+        )
+        .is_ok()
+    }
+}
 
-        match &item.sha1 {
-            Some(expected) => {
-                // 计算现有文件的 SHA1
-                match sha1_file(&item.destination) {
-                    Ok(actual) => actual == *expected,
-                    Err(_) => false,
-                }
-            }
-            None => true, // 无校验值，文件存在即跳过
+pub(crate) fn verify_digests(
+    path: &Path,
+    sha1: Option<&str>,
+    sha512: Option<&str>,
+) -> crate::Result<()> {
+    use crate::error::LauncherError;
+    use sha2::{Digest, Sha512};
+    use std::fmt::Write;
+    use std::io::Read;
+
+    if sha1.is_none() && sha512.is_none() {
+        return Ok(());
+    }
+    let mut file = std::fs::File::open(path)?;
+    let mut first = sha1.map(|_| Sha1Hasher::new());
+    let mut second = sha512.map(|_| Sha512::new());
+    let mut buffer = [0u8; 8192];
+    loop {
+        let count = file.read(&mut buffer)?;
+        if count == 0 {
+            break;
+        }
+        if let Some(hasher) = &mut first {
+            hasher.update(&buffer[..count]);
+        }
+        if let Some(hasher) = &mut second {
+            hasher.update(&buffer[..count]);
         }
     }
+    for (expected, actual) in [
+        (sha1, first.map(Sha1Hasher::finalize)),
+        (
+            sha512,
+            second.map(|hasher| {
+                let mut digest = String::with_capacity(128);
+                for byte in hasher.finalize() {
+                    write!(digest, "{byte:02x}").expect("write to string");
+                }
+                digest
+            }),
+        ),
+    ] {
+        if let (Some(expected), Some(actual)) = (expected, actual) {
+            if !actual.eq_ignore_ascii_case(expected) {
+                return Err(LauncherError::ChecksumMismatch {
+                    file: path.display().to_string(),
+                    expected: expected.to_owned(),
+                    actual,
+                });
+            }
+        }
+    }
+    Ok(())
 }
 
 /// 计算文件的 SHA1 哈希（十六进制字符串）
