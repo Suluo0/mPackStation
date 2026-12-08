@@ -16,7 +16,7 @@ var iconRenderSlots = make(chan struct{}, maxConcurrentIconRenders)
 type iconRenderResult struct {
 	id     string
 	reason string
-	item   ContentItem
+	data   []byte
 }
 
 // renderIconResults runs at most min(GOMAXPROCS, the hard process cap) jobs per
