@@ -6,6 +6,9 @@ import (
 	"errors"
 	"io"
 	"os"
+	"path"
+	"runtime"
+	"strings"
 )
 
 func directoryReceiptName(proof string) (string, error) {
@@ -43,56 +46,154 @@ func (r *Root) CreateDirectoryWithReceipt(ctx context.Context, name, proof strin
 	if err := r.check(name, false); err != nil {
 		return Entry{}, err
 	}
-	info, err := r.dir.Lstat(name)
-	if err == nil {
-		if !info.IsDir() {
+	parentName := parentOf(name)
+	expected, err := r.dir.Lstat(parentName)
+	if err != nil {
+		return Entry{}, err
+	}
+	parent, err := r.dir.OpenRoot(parentName)
+	if err != nil {
+		return Entry{}, err
+	}
+	defer parent.Close()
+	pinned, err := parent.Open(".")
+	if err != nil {
+		return Entry{}, err
+	}
+	defer pinned.Close()
+	captured, err := pinned.Stat()
+	if err != nil || isLink(expected) || !os.SameFile(expected, captured) {
+		return Entry{}, errors.Join(ErrConflict, err)
+	}
+	target := path.Base(name)
+	if info, err := parent.Lstat(target); err == nil {
+		if isLink(info) || !info.IsDir() {
 			return Entry{}, ErrConflict
 		}
-		if err := r.verifyDirectoryReceipt(name, marker, proof); err != nil {
+		if err := verifyDirectoryReceipt(parent, target, marker, proof); err != nil {
+			return Entry{}, err
+		}
+		if err := syncDirectory(pinned); err != nil {
 			return Entry{}, err
 		}
 		return entryOf(name, info), nil
-	}
-	if !errors.Is(err, os.ErrNotExist) {
+	} else if !errors.Is(err, os.ErrNotExist) {
 		return Entry{}, err
 	}
-	if err := r.dir.Mkdir(name, 0755); err != nil {
+
+	stage := marker + "-stage"
+	if err := prepareDirectoryStage(parent, stage, marker, proof); err != nil {
+		return Entry{}, err
+	}
+	if err := ctx.Err(); err != nil {
+		return Entry{}, err
+	}
+	if err := renameDirectoryNoReplace(pinned, stage, target); err != nil {
 		if errors.Is(err, os.ErrExist) {
+			return Entry{}, ErrConflict
+		}
+		// Some filesystems report access denied when the target is a directory.
+		if _, statErr := parent.Lstat(target); statErr == nil {
 			return Entry{}, ErrConflict
 		}
 		return Entry{}, err
 	}
-	info, err = r.dir.Lstat(name)
+	if err := syncDirectory(pinned); err != nil {
+		return Entry{}, err
+	}
+	info, err := parent.Lstat(target)
 	if err != nil || isLink(info) || !info.IsDir() {
 		return Entry{}, errors.Join(ErrConflict, err)
 	}
-	created, err := r.dir.OpenRoot(name)
-	if err != nil {
+	if err := verifyDirectoryReceipt(parent, target, marker, proof); err != nil {
 		return Entry{}, err
 	}
-	defer created.Close()
-	captured, err := created.Stat(".")
-	if err != nil || !os.SameFile(info, captured) {
+	// A detached or replaced parent must never be acknowledged as the requested path.
+	current, err := r.dir.Lstat(parentName)
+	if err != nil || isLink(current) || !os.SameFile(captured, current) {
 		return Entry{}, errors.Join(ErrConflict, err)
 	}
-	file, err := created.OpenFile(marker, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
+	return entryOf(name, info), nil
+}
+
+func prepareDirectoryStage(parent *os.Root, stage, marker, proof string) error {
+	if err := parent.Mkdir(stage, 0755); err != nil && !errors.Is(err, os.ErrExist) {
+		return err
+	}
+	info, err := parent.Lstat(stage)
+	if err != nil || isLink(info) || !info.IsDir() {
+		return errors.Join(ErrConflict, err)
+	}
+	staged, err := parent.OpenRoot(stage)
 	if err != nil {
-		return Entry{}, err
+		return err
+	}
+	defer staged.Close()
+	dir, err := staged.Open(".")
+	if err != nil {
+		return err
+	}
+	defer dir.Close()
+	captured, err := dir.Stat()
+	if err != nil || !os.SameFile(info, captured) {
+		return errors.Join(ErrConflict, err)
+	}
+	entries, err := dir.ReadDir(2)
+	if err != nil && !errors.Is(err, io.EOF) {
+		return err
+	}
+	if len(entries) > 1 || (len(entries) == 1 && entries[0].Name() != marker) {
+		return ErrConflict
+	}
+	if len(entries) == 1 {
+		markerInfo, err := entries[0].Info()
+		if err != nil || isLink(markerInfo) || !markerInfo.Mode().IsRegular() || markerInfo.Size() > int64(len(proof)) {
+			return errors.Join(ErrConflict, err)
+		}
+		file, err := staged.Open(marker)
+		if err != nil {
+			return err
+		}
+		body, readErr := io.ReadAll(io.LimitReader(file, int64(len(proof)+1)))
+		if err := errors.Join(readErr, file.Close()); err != nil {
+			return err
+		}
+		if !strings.HasPrefix(proof, string(body)) {
+			return ErrConflict
+		}
+		if string(body) == proof {
+			return syncDirectory(dir)
+		}
+		// Only this intent's private staging entry can contain an incomplete receipt.
+		if err := staged.Remove(marker); err != nil {
+			return err
+		}
+	}
+	file, err := staged.OpenFile(marker, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
+	if err != nil {
+		return err
 	}
 	_, err = io.WriteString(file, proof)
 	if err == nil {
 		err = file.Sync()
 	}
 	if err = errors.Join(err, file.Close()); err != nil {
-		_ = created.Remove(marker)
-		return Entry{}, err
+		return err
 	}
-	return entryOf(name, info), nil
+	return syncDirectory(dir)
 }
 
-func (r *Root) verifyDirectoryReceipt(name, marker, proof string) error {
+func syncDirectory(directory *os.File) error {
+	// Windows does not support FlushFileBuffers on directory handles.
+	if runtime.GOOS == "windows" {
+		return nil
+	}
+	return directory.Sync()
+}
+
+func verifyDirectoryReceipt(root *os.Root, name, marker, proof string) error {
 	markerPath := name + "/" + marker
-	info, err := r.dir.Lstat(markerPath)
+	info, err := root.Lstat(markerPath)
 	if errors.Is(err, os.ErrNotExist) {
 		return ErrConflict
 	}
@@ -102,7 +203,7 @@ func (r *Root) verifyDirectoryReceipt(name, marker, proof string) error {
 	if isLink(info) || !info.Mode().IsRegular() || info.Size() != int64(len(proof)) {
 		return ErrConflict
 	}
-	file, err := r.dir.Open(markerPath)
+	file, err := root.Open(markerPath)
 	if err != nil {
 		return err
 	}
@@ -129,7 +230,7 @@ func (r *Root) RemoveDirectoryReceipt(name, proof string) error {
 	if err := r.check(name, false); err != nil {
 		return err
 	}
-	if err := r.verifyDirectoryReceipt(name, marker, proof); err != nil {
+	if err := verifyDirectoryReceipt(r.dir, name, marker, proof); err != nil {
 		return err
 	}
 	return r.dir.Remove(name + "/" + marker)
