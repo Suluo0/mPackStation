@@ -1,4 +1,6 @@
-import {listModContent,type ModContentItem} from './modContent';
+import {z} from 'zod';
+import {get} from './http';
+import {listModContent,modContentItemSchema,type ModContentItem} from './modContent';
 import {listContentSources} from './mods';
 type Languages=Map<string,string>;
 
@@ -48,4 +50,16 @@ export async function readAdvancementLanguages(pack:string,source:string,locale:
     if(result.status==='fulfilled')for(const [key,value] of result.value[layer])language.set(key,value);
   if(results.some(result=>result.status==='rejected'))warnings.push('部分语言暂时无法读取，可重新读取。');
   return {language,warnings:[...new Set(warnings)]};
+}
+
+export async function locateAdvancementSources(pack:string,key:string,from:string,signal:AbortSignal) {
+  const query = new URLSearchParams({key,from});
+  const result = await get(`/api/packs/${encodeURIComponent(pack)}/content/advancement-sources?${query}`,z.object({
+    sources:z.array(z.object({sourceId:z.string(),sourceName:z.string(),item:modContentItemSchema})).max(8),
+    hasMore:z.boolean(),
+  }),{signal});
+  if(result.sources.some(row=>row.sourceId===from || row.item.key!==key || row.item.kind!=='advancement')) {
+    throw new Error('进度来源与查询条件不一致。');
+  }
+  return result;
 }
