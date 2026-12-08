@@ -170,6 +170,9 @@ export const runSessionSchema = z.object({
   exitCode: z.number().nullish(),
   error: z.string().optional(),
   lineCount: z.number().optional(),
+  observing: z.boolean().optional(),
+  canStop: z.boolean().optional(),
+  canConfirmClosed: z.boolean().optional(),
 });
 export type RunSession = z.infer<typeof runSessionSchema>;
 
@@ -180,6 +183,14 @@ export function fetchRunSessions(packId?: string, limit = 10): Promise<RunSessio
   if (packId) params.set('packId', packId);
   params.set('limit', String(limit));
   return get(`/api/run-sessions?${params.toString()}`, runSessionListSchema).then(r => r.sessions);
+}
+
+export function stopRunSession(id: string): Promise<RunSession> {
+  return post(`/api/run-sessions/${encodeURIComponent(id)}/stop`, {}, runSessionSchema);
+}
+
+export function confirmRunSessionClosed(id: string): Promise<RunSession> {
+  return post(`/api/run-sessions/${encodeURIComponent(id)}/confirm-closed`, {}, runSessionSchema);
 }
 
 export const runSessionLogSchema = z.object({

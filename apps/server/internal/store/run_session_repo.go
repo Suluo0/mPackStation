@@ -77,6 +77,11 @@ func (r *Repository) ListRunSessions(ctx context.Context, packID string, limit i
 	return r.queryRunSessions(ctx, clause, args...)
 }
 
+// ListOpenRunSessions includes sessions that could still own an instance.
+func (r *Repository) ListOpenRunSessions(ctx context.Context) ([]RunSessionRecord, error) {
+	return r.queryRunSessions(ctx, `WHERE status IN ('starting','running','lost')`)
+}
+
 func (r *Repository) queryRunSession(ctx context.Context, clause string, args ...any) (RunSessionRecord, error) {
 	rows, err := r.queryRunSessions(ctx, clause, args...)
 	if err != nil {

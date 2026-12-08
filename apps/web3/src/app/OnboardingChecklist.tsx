@@ -19,7 +19,7 @@ export function OnboardingChecklist() {
     if (key === 'firstPack') return () => patch({pack: null});
     if (key === 'curseforgeKey') return () => patch({settings: '1'});
     if (key === 'firstMod') return anchorPackId ? () => patch({pack: anchorPackId, tool: 'sources'}) : null;
-    if (key === 'launcherReady') return anchorPackId ? () => patch({pack: anchorPackId, tool: 'run'}) : null;
+    if (key === 'launcherReady') return anchorPackId ? () => patch({pack: anchorPackId, tool: 'run', panel: '1'}) : null;
     return null;
   };
 

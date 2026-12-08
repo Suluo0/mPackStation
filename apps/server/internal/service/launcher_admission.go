@@ -44,7 +44,26 @@ func (a *API) admitLauncherEffect(ctx context.Context, ex *task.Execution, versi
 	if session != nil {
 		rec.SessionID = sql.NullString{String: session.ID, Valid: true}
 	}
+	// Resolve prior sessions before the fenced insert, and check again inside
+	// the writer transaction to close the race between different launch tasks.
+	if ctx.Err() == nil {
+		if err := a.refreshOpenInstanceSessions(ctx, directory); err != nil && ctx.Err() == nil {
+			return err
+		}
+	}
 	err := a.commitRepo(ctx, func(ctx context.Context, repo *store.Repository) error {
+		if _, err := repo.GetLauncherOperation(ctx, ex.Task.ID); err == nil {
+			return store.ErrLauncherAlreadyAdmitted
+		} else if !errors.Is(err, store.ErrNotFound) {
+			return err
+		}
+		if err := checkOpenInstanceSession(ctx, repo, directory); err != nil {
+			var conflict *DomainError
+			if errors.As(err, &conflict) {
+				return &task.TaskError{Code: conflict.Code, Message: conflict.Message}
+			}
+			return err
+		}
 		if session != nil {
 			if err := repo.CreateRunSession(ctx, *session); err != nil {
 				return err
@@ -66,4 +85,36 @@ func (a *API) observeLauncherEffect(taskID, state string) {
 		// permits replay. The operation can be reconciled after a restart.
 		slog.Warn("launcher operation observation could not be recorded", "task_id", taskID, "state", state, "err", err)
 	}
+}
+
+func (a *API) refreshOpenInstanceSessions(ctx context.Context, directory string) error {
+	recs, err := a.repo.ListOpenRunSessions(ctx)
+	if err != nil {
+		return err
+	}
+	for _, rec := range recs {
+		if sameInstanceDirectory(rec.MinecraftDir, directory) {
+			if _, err := a.refreshRunSession(ctx, rec); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+func checkOpenInstanceSession(ctx context.Context, repo *store.Repository, directory string) error {
+	recs, err := repo.ListOpenRunSessions(ctx)
+	if err != nil {
+		return err
+	}
+	for _, rec := range recs {
+		if !sameInstanceDirectory(rec.MinecraftDir, directory) {
+			continue
+		}
+		if rec.Status == "lost" {
+			return &DomainError{Status: 409, Code: "run_session_recovery_required", Message: "请在运行栏核对该实例的上一次游戏会话"}
+		}
+		return &DomainError{Status: 409, Code: "launcher_instance_running", Message: "此实例已有游戏会话，请先在运行栏查看或关闭游戏"}
+	}
+	return nil
 }

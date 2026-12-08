@@ -220,14 +220,6 @@ function PackRunPanel({packId}: {packId: string}) {
               : '解析出游戏目录后，按该实例的模组数与本机内存自动给出区间'}
           </span>
         </div>
-        {plan && (
-          <div className="p-row">
-            <span className="sub grow">
-              {`${plan.mod_count} 个模组｜初始堆 ${fmtMb(plan.xms_mb)}｜G1 调优 ${plan.jvm_args.length} 项`}
-            </span>
-          </div>
-        )}
-        {plan?.notes.map(n => <div key={n} className="p-empty">{n}</div>)}
         <div style={{display: 'flex', gap: 4}}>
           <button type="button" className="p-btn" disabled={!canInstall || busy} onClick={() => void doInstall()}
             title={sourceLabel}>{installedVersion ? '安装/修复游戏文件' : '安装游戏文件'}</button>
