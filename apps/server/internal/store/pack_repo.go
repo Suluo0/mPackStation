@@ -216,7 +216,13 @@ func (r *Repository) WithTx(ctx context.Context, fn func(*Repository) error) err
 		_, err := r.db.ExecContext(ctx, "RELEASE "+name)
 		return err
 	}
-	tx, err := r.writerDatabase().BeginTx(ctx, nil)
+	beginner, ok := r.db.(interface {
+		BeginTx(context.Context, *sql.TxOptions) (*sql.Tx, error)
+	})
+	if !ok {
+		beginner = r.writerDatabase()
+	}
+	tx, err := beginner.BeginTx(ctx, nil)
 	if err != nil {
 		return fmt.Errorf("begin transaction: %w", err)
 	}
