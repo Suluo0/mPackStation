@@ -1,0 +1,12 @@
+=== RUN   TestCatalogTagMemberPagesWalkKeysetAndMatchBrowseOrder
+--- PASS: TestCatalogTagMemberPagesWalkKeysetAndMatchBrowseOrder (0.16s)
+=== RUN   TestCatalogTagMemberEvidenceNamesItsDefinitionOrReportsNone
+--- PASS: TestCatalogTagMemberEvidenceNamesItsDefinitionOrReportsNone (0.17s)
+=== RUN   TestCatalogTagMemberEvidenceBudgets
+--- PASS: TestCatalogTagMemberEvidenceBudgets (0.21s)
+=== RUN   TestCatalogTagMemberCursorBindingGenerationAndInputs
+--- PASS: TestCatalogTagMemberCursorBindingGenerationAndInputs (0.17s)
+=== RUN   TestCatalogTagMemberRejectsUnknownKeysAndBadInput
+--- PASS: TestCatalogTagMemberRejectsUnknownKeysAndBadInput (0.30s)
+PASS
+ok  	mpackstation/internal/store	1.096s

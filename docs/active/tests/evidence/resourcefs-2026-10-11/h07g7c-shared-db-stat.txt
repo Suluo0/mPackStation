@@ -1,0 +1,2 @@
+shared_data_dir=C:\Users\suluo\AppData\Local\Temp\mpack-data present=yes file=mpackstation.db size_bytes=9453961216 mtime_utc=2026-10-08T11:08:05.468Z wal_size_bytes=486460792 wal_mtime_utc=2026-10-08T18:15:09.794Z opened=no migrated=no written=no (stat only; this round never opened this database)
+exit=0

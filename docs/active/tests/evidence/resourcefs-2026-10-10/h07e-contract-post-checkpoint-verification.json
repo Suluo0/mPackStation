@@ -1,0 +1,369 @@
+{
+  "timestamp": "2026-10-11 05:17:24",
+  "timezone": "Asia/Hong_Kong",
+  "round": "H07 slice five — FS-02 formal HTTP contract (documentation round)",
+  "checkpoint": "cp-2026-10-11-h07-project-files-http-contract",
+  "task_index": 60,
+  "gates_total": 25,
+  "gates_all_zero": true,
+  "gate_logs_present": 25,
+  "hash_mismatches_total": 0,
+  "missing_files_total": 0,
+  "proofs": [
+    {
+      "record": "h07e-contract-backend-verification.json",
+      "keys_relative_to": "repository root",
+      "source_count": 2384,
+      "hashes_rechecked": 2384,
+      "rechecked_equals_declared": true,
+      "keys_that_exist_at_the_other_root": 0
+    },
+    {
+      "record": "h07e-contract-frontend-verification.json",
+      "keys_relative_to": "apps/web3",
+      "source_count": 233,
+      "hashes_rechecked": 233,
+      "rechecked_equals_declared": true,
+      "keys_that_exist_at_the_other_root": 0
+    }
+  ],
+  "gate_ledger": {
+    "rows": 25,
+    "done_row": "DONE\t2026-10-11 04:57:21",
+    "window": {
+      "started_at": "2026-10-11 04:53:49",
+      "finished_at": "2026-10-11 04:57:21",
+      "done": "2026-10-11 04:57:21"
+    },
+    "matches_stamp": true,
+    "agrees_with_both_jsons": true,
+    "orphan_log_files": [],
+    "doc_gates": [
+      {
+        "gate": "contract citations resolved against the tree",
+        "log": "h07e-contract-contract-citations.txt",
+        "end": "2026-10-11 04:53:49"
+      },
+      {
+        "gate": "contract load-bearing facts",
+        "log": "h07e-contract-contract-facts.txt",
+        "end": "2026-10-11 04:53:51"
+      },
+      {
+        "gate": "contract forward declarations still absent",
+        "log": "h07e-contract-contract-absent.txt",
+        "end": "2026-10-11 04:53:52"
+      },
+      {
+        "gate": "docs/active markdown link integrity",
+        "log": "h07e-contract-contract-links.txt",
+        "end": "2026-10-11 04:53:52"
+      },
+      {
+        "gate": "gofmt (every file landed on the read path so far)",
+        "log": "h07e-contract-backend-gofmt.txt",
+        "end": "2026-10-11 04:54:04"
+      }
+    ]
+  },
+  "code_freshness": {
+    "first_gate_at": "2026-10-11 04:53:49",
+    "code_files_considered": 2384,
+    "code_files_modified_after_the_first_gate": [],
+    "gofmt_gate_file_count": 46,
+    "note": "a documentation round has no owned code file, so the freshness test is that nothing on the backend tree was touched while the gates ran"
+  },
+  "focused_gate_counts": [
+    {
+      "gate": "module directory focused tests",
+      "claimed_top_level": 15,
+      "measured_top_level": 15,
+      "pass_lines": 15,
+      "skip": 0,
+      "fail": 0,
+      "agrees": true
+    },
+    {
+      "gate": "module rename focused tests",
+      "claimed_top_level": 14,
+      "measured_top_level": 14,
+      "pass_lines": 14,
+      "skip": 0,
+      "fail": 0,
+      "agrees": true
+    },
+    {
+      "gate": "module recovery focused tests",
+      "claimed_top_level": 13,
+      "measured_top_level": 13,
+      "pass_lines": 13,
+      "skip": 0,
+      "fail": 0,
+      "agrees": true
+    },
+    {
+      "gate": "store rename focused tests",
+      "claimed_top_level": 8,
+      "measured_top_level": 8,
+      "pass_lines": 8,
+      "skip": 0,
+      "fail": 0,
+      "agrees": true
+    },
+    {
+      "gate": "store delete focused tests",
+      "claimed_top_level": 10,
+      "measured_top_level": 10,
+      "pass_lines": 10,
+      "skip": 0,
+      "fail": 0,
+      "agrees": true
+    },
+    {
+      "gate": "store recovery focused tests",
+      "claimed_top_level": 4,
+      "measured_top_level": 4,
+      "pass_lines": 4,
+      "skip": 0,
+      "fail": 0,
+      "agrees": true
+    },
+    {
+      "gate": "store project-file journal focused tests",
+      "claimed_top_level": 34,
+      "measured_top_level": 34,
+      "pass_lines": 34,
+      "skip": 0,
+      "fail": 0,
+      "agrees": true
+    },
+    {
+      "gate": "store schema upgrade focused tests",
+      "claimed_top_level": 13,
+      "measured_top_level": 13,
+      "pass_lines": 13,
+      "skip": 0,
+      "fail": 0,
+      "agrees": true
+    },
+    {
+      "gate": "service recovery focused tests",
+      "claimed_top_level": 5,
+      "measured_top_level": 5,
+      "pass_lines": 5,
+      "skip": 0,
+      "fail": 0,
+      "agrees": true
+    },
+    {
+      "gate": "service project-file focused tests",
+      "claimed_top_level": 11,
+      "measured_top_level": 11,
+      "pass_lines": 11,
+      "skip": 0,
+      "fail": 0,
+      "agrees": true
+    }
+  ],
+  "focused_counts_all_match": true,
+  "doc_gate_scripts": [
+    {
+      "script": "h07e-contract-contract-citations.mjs",
+      "present": true,
+      "hash_matches_record": true,
+      "rerun_exit": 0,
+      "rerun_failed_assertions": false
+    },
+    {
+      "script": "h07e-contract-contract-facts.mjs",
+      "present": true,
+      "hash_matches_record": true,
+      "rerun_exit": 0,
+      "rerun_failed_assertions": false
+    },
+    {
+      "script": "h07e-contract-contract-links.mjs",
+      "present": true,
+      "hash_matches_record": true,
+      "rerun_exit": 0,
+      "rerun_failed_assertions": false
+    },
+    {
+      "script": "h07e-contract-contract-absent.mjs",
+      "present": true,
+      "hash_matches_record": true,
+      "rerun_exit": 0,
+      "rerun_failed_assertions": false
+    }
+  ],
+  "implementation_facts": {
+    "httpapi_route_count": 137,
+    "httpapi_project_file_routes": [],
+    "contract_endpoints_declared_in_document": [
+      "GET /api/packs/{packId}/project-files",
+      "GET /api/packs/{packId}/project-files/{entryId}",
+      "GET /api/packs/{packId}/project-files/{entryId}/content",
+      "POST /api/packs/{packId}/project-files",
+      "PUT /api/packs/{packId}/project-files/{entryId}",
+      "POST /api/packs/{packId}/project-files/{entryId}/move",
+      "DELETE /api/packs/{packId}/project-files/{entryId}",
+      "GET /api/packs/{packId}/project-files/changes"
+    ],
+    "contract_endpoints_already_registered": [],
+    "routes_project_files_go_exists": false,
+    "web3_projectFiles_ts_exists": false,
+    "host_directory_primitives_callers": "0",
+    "directory_journal_symbol_hits": "0",
+    "migrations_defining_directories_or_entry_id": "0",
+    "outbox_reads_in_go": "7",
+    "outbox_reads_outside_tests": "0",
+    "delivered_at_in_go": "0",
+    "list_project_file_changes_production_lines": "2",
+    "recover_project_files_production_lines": "2",
+    "contract_lines": 206,
+    "contract_sha256": "E68AC42BC32086EB54E5B865DC011D8FC158D875D4B9034C379FC6FB98CAEC03"
+  },
+  "implementation_facts_cross_check": [
+    {
+      "metric": "host_directory_primitives_callers",
+      "shell": 0,
+      "node": 0,
+      "agree": true
+    },
+    {
+      "metric": "directory_journal_symbol_hits",
+      "shell": 0,
+      "node": 0,
+      "agree": true
+    },
+    {
+      "metric": "migrations_defining_directories_or_entry_id",
+      "shell": 0,
+      "node": 0,
+      "agree": true
+    },
+    {
+      "metric": "outbox_reads_in_go",
+      "shell": 7,
+      "node": 7,
+      "agree": true
+    },
+    {
+      "metric": "outbox_reads_outside_tests",
+      "shell": 0,
+      "node": 0,
+      "agree": true
+    },
+    {
+      "metric": "delivered_at_in_go",
+      "shell": 0,
+      "node": 0,
+      "agree": true
+    },
+    {
+      "metric": "list_project_file_changes_production_lines",
+      "shell": 2,
+      "node": 2,
+      "agree": true
+    },
+    {
+      "metric": "recover_project_files_production_lines",
+      "shell": 2,
+      "node": 2,
+      "agree": true
+    },
+    {
+      "metric": "httpapi_route_count",
+      "shell": 137,
+      "node": 137,
+      "agree": true
+    }
+  ],
+  "scan_controls": {
+    "create_directory_definition_in_the_module": 1,
+    "project_save_definition_in_the_module": 1,
+    "module_references_from_the_host_service": 155,
+    "routes_found_by_the_same_httpapi_scan": 137,
+    "endpoints_declared_by_the_contract": 8,
+    "migration_files_scanned": 42
+  },
+  "symbol_line_locations": {
+    "ListProjectFileChanges": [
+      "apps/server/internal/store/project_file_journal.go:356: // ListProjectFileChanges reads a bounded pack-scoped change sequence. Consumers",
+      "apps/server/internal/store/project_file_journal.go:358: func (r *Repository) ListProjectFileChanges(ctx context.Context, packID string, after int6"
+    ],
+    "RecoverProjectFiles": [
+      "apps/server/internal/service/project_recovery.go:33: func (a *API) RecoverProjectFiles(ctx context.Context) ([]ProjectFileRecoveryReport, error",
+      "apps/server/cmd/server/main.go:182: recovered, err := projectFiles.RecoverProjectFiles(context.Background())"
+    ]
+  },
+  "frontend_facts": {
+    "test_files": "26",
+    "tests": 130,
+    "pass": 130,
+    "fail": 0,
+    "skipped": 0,
+    "contract_tests": 14,
+    "contract_pass": 14,
+    "build_modules": 3687
+  },
+  "migration_reference": {
+    "newest_migration_file": "0042_project_file_recovery.sql",
+    "current_schema_version": "42",
+    "shared_database": {
+      "present": true,
+      "path": "C:\\Users\\suluo\\AppData\\Local\\Temp\\mpack-data\\mpackstation.db",
+      "mtime": "2026-10-08 19:08:05",
+      "size_bytes": 9453961216,
+      "older_than_first_gate": true,
+      "opened": false,
+      "migrated": false
+    }
+  },
+  "prior_round_snapshot": {
+    "record": "h07d-directory-backend-verification.json",
+    "files_recorded": 2384,
+    "identical_now": 2384,
+    "files_now_differing": [],
+    "h07d_round_files_still_identical": "5/5",
+    "unexplained_drift": []
+  },
+  "attribution": {
+    "changed_by_others": 0,
+    "added_by_others": 0,
+    "this_round_files_backend": 0,
+    "this_round_files_frontend": 0,
+    "drift_vs_h07d": {
+      "changed": 0,
+      "added": 0,
+      "removed": 0,
+      "unchanged": 2384
+    }
+  },
+  "stamp_alignment": {
+    "round_stamp": "2026-10-11 04:57:21",
+    "checkpoint_id": "cp-2026-10-11-h07-project-files-http-contract",
+    "task_updated_at": "2026-10-11T04:57:21+08:00",
+    "handoff_top_block": "2026-10-11 04:57:21",
+    "progress_latest_bullet": "2026-10-11 04:57:21",
+    "progress_latest_stage_record": "2026-10-11 04:57:21",
+    "progress_header_stamp": "2026-10-11 04:57:21",
+    "history_title": "H07 项目文件 HTTP 契约阶段报告 · 2026-10-11 04:57:21"
+  },
+  "broken_markdown_links": [
+    "docs/active/project-state/HANDOFF.md -> ../tests/evidence/workbench-2026-10-08/go-vet-vcs-assets.txt"
+  ],
+  "broken_links_in_docs_this_round_wrote": [],
+  "worktree": {
+    "porcelain_count": 3093,
+    "staged_count": 0,
+    "head": "e683b07db64bce838964451e31f8267a0db4f3db",
+    "branch": "DEV_2610-WK2",
+    "state_json_paths_this_round_may_change": [
+      "repository.status_porcelain",
+      "repository.working_tree_fingerprint",
+      "tasks[60].evidence",
+      "tasks[60].related_files"
+    ]
+  }
+}

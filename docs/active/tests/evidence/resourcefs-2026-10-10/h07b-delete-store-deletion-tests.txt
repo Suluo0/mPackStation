@@ -1,0 +1,12 @@
+=== RUN   TestProjectFileDeletePendingIntentBlocksDeletionAndMutation
+--- PASS: TestProjectFileDeletePendingIntentBlocksDeletionAndMutation (0.16s)
+=== RUN   TestProjectFileDeleteUpgradeFrom40PreservesJournalAndEnablesDeletion
+--- PASS: TestProjectFileDeleteUpgradeFrom40PreservesJournalAndEnablesDeletion (0.17s)
+=== RUN   TestProjectFileJournalExternalConflictRetainsRecoveryAndBlocksDeletion
+--- PASS: TestProjectFileJournalExternalConflictRetainsRecoveryAndBlocksDeletion (0.16s)
+=== RUN   TestProjectParseCacheReuseVersionScopeAndDeletion
+--- PASS: TestProjectParseCacheReuseVersionScopeAndDeletion (0.16s)
+=== RUN   TestProjectFileRenamePendingIntentBlocksDeletionAndMutation
+--- PASS: TestProjectFileRenamePendingIntentBlocksDeletionAndMutation (0.16s)
+PASS
+ok  	mpackstation/internal/store	0.885s

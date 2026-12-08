@@ -2,15 +2,13 @@ package service
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
-	"sort"
 	"strconv"
 	"strings"
-	"time"
+
+	"mpackstation/internal/platform"
 )
 
 /* B7 Git 版本跟踪（形态对标 IDEA）。
@@ -44,11 +42,11 @@ assets/
 # 运行时产物
 logs/
 crash-reports/
-config/
 saves/
 # 本地缓存与临时文件
 *.tmp
 .cache/
+.mpackstation/
 `
 
 // packLogFile 是物化出来的包清单文件名。
@@ -56,60 +54,84 @@ const packLogFile = "pack-log.json"
 
 // PackLog 是物化到磁盘的包清单（git 真正要跟踪的东西）。
 type PackLog struct {
-	Format    int              `json:"format"`
-	PackID    string           `json:"packId"`
-	Name      string           `json:"name"`
-	MCVersion string           `json:"mcVersion"`
-	Loader    string           `json:"loader"`
+	Format    int    `json:"format"`
+	PackID    string `json:"packId"`
+	Name      string `json:"name"`
+	MCVersion string `json:"mcVersion"`
+	Loader    string `json:"loader"`
 	// LoaderVersion 与模组清单一起构成「这个包是什么」的完整答案。
-	LoaderVersion string        `json:"loaderVersion"`
-	GeneratedAt   int64         `json:"generatedAt"`
-	Mods          []PackLogMod  `json:"mods"`
+	LoaderVersion string             `json:"loaderVersion"`
+	GeneratedAt   int64              `json:"generatedAt,omitempty"`
+	Mods          []PackLogMod       `json:"mods"`
+	Assets        []PackLogAsset     `json:"assets"`
+	Folders       *[]WorkbenchFolder `json:"folders,omitempty"`
 }
 
 // PackLogMod 是清单里的一条模组。只有身份与出处，没有字节。
 type PackLogMod struct {
-	FileName   string `json:"fileName"`
-	Source     string `json:"source"`
-	ProjectID  string `json:"projectId,omitempty"`
-	VersionID  string `json:"versionId,omitempty"`
-	SHA1       string `json:"sha1,omitempty"`
-	DisplayName string `json:"displayName,omitempty"`
-	Required   bool   `json:"required"`
+	ID              string `json:"id,omitempty"`
+	ModID           string `json:"modId,omitempty"`
+	SelectionID     string `json:"selectionId,omitempty"`
+	Origin          string `json:"origin,omitempty"`
+	Description     string `json:"description,omitempty"`
+	MirrorSource    string `json:"mirrorSource,omitempty"`
+	MirrorProjectID string `json:"mirrorProjectId,omitempty"`
+	MirrorVersionID string `json:"mirrorVersionId,omitempty"`
+	FileName        string `json:"fileName"`
+	Source          string `json:"source"`
+	ProjectID       string `json:"projectId,omitempty"`
+	VersionID       string `json:"versionId,omitempty"`
+	SHA1            string `json:"sha1,omitempty"`
+	DisplayName     string `json:"displayName,omitempty"`
+	Required        bool   `json:"required"`
+	Status          string `json:"status"`
+	Category        string `json:"category,omitempty"`
 }
 
 // VCSStatus 是「IDEA Commit 工具窗口」的那份数据：改动文件列表 + 分支 + 是否有仓库。
 type VCSStatus struct {
-	Available   bool         `json:"available"`
-	Initialized bool         `json:"initialized"`
-	Dir         string       `json:"dir"`
-	Branch      string       `json:"branch"`
-	Changes     []VCSChange  `json:"changes"`
+	Available   bool        `json:"available"`
+	Initialized bool        `json:"initialized"`
+	Dir         string      `json:"dir"`
+	Branch      string      `json:"branch"`
+	Changes     []VCSChange `json:"changes"`
 	// Materialized 说明物化产物是否写出来了（pack-log.json / content/）。
 	// 没有物化就没有可跟踪对象，git 仓库是空的 —— 这一步是 B7 的前提。
-	Materialized bool        `json:"materialized"`
-	Error        string      `json:"error,omitempty"`
+	Materialized bool   `json:"materialized"`
+	Error        string `json:"error,omitempty"`
 }
 
 // VCSChange 是一个改动文件。Status 用 porcelain 的两字符码（?? / M / A / D…）。
 type VCSChange struct {
-	Path   string `json:"path"`
-	Status string `json:"status"`
+	Path    string `json:"path"`
+	Status  string `json:"status"`
+	OldPath string `json:"oldPath,omitempty"`
 }
 
 // VCSCommit 是一条提交历史（IDEA Git Log 工具窗口的每一行）。
 type VCSCommit struct {
-	Hash      string `json:"hash"`
-	Author    string `json:"author"`
-	Date      string `json:"date"`
-	Message   string `json:"message"`
-	ChangedFiles int `json:"changedFiles"`
+	Hash         string `json:"hash"`
+	Author       string `json:"author"`
+	Date         string `json:"date"`
+	Message      string `json:"message"`
+	ChangedFiles int    `json:"changedFiles"`
 }
 
 // vcsInstanceDir 解析包对应的实例目录：绑定优先，其次 run-target 的推导。
 func (a *API) vcsInstanceDir(ctx context.Context, packID string) (string, error) {
-	if pack, err := a.repo.GetPack(ctx, packID); err == nil && strings.TrimSpace(pack.InstanceDir) != "" {
-		return strings.TrimSpace(pack.InstanceDir), nil
+	pack, err := a.repo.GetPack(ctx, packID)
+	if err != nil {
+		return "", err
+	}
+	if dir := strings.TrimSpace(pack.InstanceDir); dir != "" {
+		if !filepath.IsAbs(dir) {
+			return "", ErrInvalidArgument
+		}
+		info, err := os.Stat(dir)
+		if err != nil || !info.IsDir() {
+			return "", &DomainError{Status: 409, Code: "vcs_instance_missing", Message: "绑定的实例目录不可用"}
+		}
+		return filepath.Clean(dir), nil
 	}
 	target, err := a.PackRunTarget(ctx, packID)
 	if err != nil {
@@ -134,6 +156,8 @@ func (a *API) MaterializePack(ctx context.Context, packID string) (string, error
 	if dir == "" {
 		return "", &DomainError{Status: 400, Code: "no_instance_dir", Message: "这个包还没有实例目录"}
 	}
+	unlock := vcsLockDirectory(dir)
+	defer unlock()
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return "", err
 	}
@@ -142,53 +166,7 @@ func (a *API) MaterializePack(ctx context.Context, packID string) (string, error
 	if err != nil {
 		return "", err
 	}
-	mods, err := a.repo.ListPackMods(ctx, packID)
-	if err != nil {
-		return "", err
-	}
-	sort.Slice(mods, func(i, j int) bool { return mods[i].FileName < mods[j].FileName })
-
-	log := PackLog{
-		Format: 1, PackID: packID, Name: pack.Name,
-		MCVersion: pack.MCVersion, Loader: pack.Loader, LoaderVersion: pack.LoaderVersion,
-		GeneratedAt: a.nowMillis(),
-		Mods: make([]PackLogMod, 0, len(mods)),
-	}
-	for _, m := range mods {
-		log.Mods = append(log.Mods, PackLogMod{
-			FileName: m.FileName, Source: m.Source,
-			ProjectID: m.ProjectID, VersionID: m.VersionID,
-			SHA1: m.SHA1, DisplayName: m.DisplayName, Required: m.Required,
-		})
-	}
-	body, err := json.MarshalIndent(log, "", "  ")
-	if err != nil {
-		return "", err
-	}
-	if err := os.WriteFile(filepath.Join(dir, packLogFile), append(body, '\n'), 0o644); err != nil {
-		return "", err
-	}
-
-	// 自建内容：content_documents → content/<id>.json。本包实测 0 行，
-	// 所以这一步现在是零成本 —— 等开始写自建内容再迁移就贵了。
-	contentDir := filepath.Join(dir, "content")
-	docs, derr := a.repo.ListContentDocuments(ctx, packID, "")
-	if derr == nil {
-		if len(docs) > 0 {
-			if err := os.MkdirAll(contentDir, 0o755); err != nil {
-				return "", err
-			}
-		}
-		for _, d := range docs {
-			db, merr := json.MarshalIndent(d, "", "  ")
-			if merr != nil {
-				continue
-			}
-			_ = os.WriteFile(filepath.Join(contentDir, d.ID+".json"), append(db, '\n'), 0o644)
-		}
-	}
-
-	if err := os.WriteFile(filepath.Join(dir, ".gitignore"), []byte(VCSGitignore), 0o644); err != nil {
+	if err := a.materializeVCSFiles(ctx, pack, dir); err != nil {
 		return "", err
 	}
 	return dir, nil
@@ -201,10 +179,12 @@ func (a *API) VCSStatus(ctx context.Context, packID string) (VCSStatus, error) {
 	}
 	dir, err := a.MaterializePack(ctx, packID)
 	if err != nil {
-		return VCSStatus{Error: err.Error()}, nil
+		return VCSStatus{}, err
 	}
 	out := VCSStatus{Available: true, Dir: dir, Materialized: true, Changes: []VCSChange{}}
-	if _, err := exec.LookPath("git"); err != nil {
+	unlock := vcsLockDirectory(dir)
+	defer unlock()
+	if !platform.GitAvailable() {
 		out.Available = false
 		out.Error = "系统里没有 git：PATH 里找不到 git 可执行文件"
 		return out, nil
@@ -217,23 +197,17 @@ func (a *API) VCSStatus(ctx context.Context, packID string) (VCSStatus, error) {
 	if branch, err := runGit(dir, "rev-parse", "--abbrev-ref", "HEAD"); err == nil {
 		out.Branch = strings.TrimSpace(branch)
 	}
-	porcelain, err := runGit(dir, "status", "--porcelain")
+	if err := vcsRequireRoot(dir); err != nil {
+		return out, err
+	}
+	porcelain, err := runGit(dir, "status", "--porcelain=v1", "-z", "--untracked-files=all")
 	if err != nil {
 		out.Error = err.Error()
 		return out, nil
 	}
-	for _, line := range strings.Split(porcelain, "\n") {
-		if strings.TrimSpace(line) == "" {
-			continue
-		}
-		// porcelain 格式：XY PATH（X=索引状态，Y=工作区状态），后面可能带 " -> 重命名目标"
-		code := line[:2]
-		rest := strings.TrimSpace(line[2:])
-		if idx := strings.Index(rest, " -> "); idx >= 0 {
-			rest = rest[idx+4:]
-		}
-		rest = strings.Trim(rest, `"`)
-		out.Changes = append(out.Changes, VCSChange{Path: rest, Status: strings.TrimSpace(code)})
+	out.Changes, err = parseVCSStatus(porcelain)
+	if err != nil {
+		return out, err
 	}
 	return out, nil
 }
@@ -245,55 +219,96 @@ func (a *API) VCSInit(ctx context.Context, packID string) (VCSStatus, error) {
 	}
 	dir, err := a.MaterializePack(ctx, packID)
 	if err != nil {
-		return VCSStatus{Error: err.Error()}, nil
+		return VCSStatus{}, err
 	}
-	if _, err := os.Stat(filepath.Join(dir, ".git")); err == nil {
-		return a.VCSStatus(ctx, packID)
-	}
-	if _, err := runGit(dir, "init"); err != nil {
-		return VCSStatus{Dir: dir, Error: err.Error()}, nil
-	}
-	// 仓库内提交要有身份；没配 user.email 时 git 会直接失败。
-	if _, err := runGit(dir, "config", "user.name", "mPackStation"); err != nil {
-		return VCSStatus{Dir: dir, Error: err.Error()}, nil
-	}
-	if _, err := runGit(dir, "config", "user.email", "mpackstation@localhost"); err != nil {
-		return VCSStatus{Dir: dir, Error: err.Error()}, nil
-	}
-	if _, err := runGit(dir, "add", "-A"); err != nil {
-		return VCSStatus{Dir: dir, Error: err.Error()}, nil
-	}
-	if _, err := runGit(dir, "commit", "-m", "初始提交：包清单与自建内容"); err != nil {
-		return VCSStatus{Dir: dir, Error: err.Error()}, nil
+	err = func() error {
+		unlock := vcsLockDirectory(dir)
+		defer unlock()
+		if _, err := os.Stat(filepath.Join(dir, ".git")); err == nil {
+			return nil
+		} else if !os.IsNotExist(err) {
+			return err
+		}
+		if _, err := runGit(dir, "init"); err != nil {
+			return err
+		}
+		// 仓库内提交要有身份；没配 user.email 时 git 会直接失败。
+		if _, err := runGit(dir, "config", "user.name", "mPackStation"); err != nil {
+			return err
+		}
+		if _, err := runGit(dir, "config", "user.email", "mpackstation@localhost"); err != nil {
+			return err
+		}
+		paths, err := a.vcsInitialPaths(ctx, packID, dir)
+		if err != nil {
+			return err
+		}
+		if _, err := runGit(dir, append([]string{"--literal-pathspecs", "add", "--"}, paths...)...); err != nil {
+			return err
+		}
+		if _, err := runGit(dir, "commit", "-m", "初始提交：包清单与自建内容"); err != nil {
+			return err
+		}
+		return nil
+	}()
+	if err != nil {
+		return VCSStatus{}, &DomainError{Status: 409, Code: "vcs_init_failed", Message: "初始化 Git 仓库失败", Wrapped: err}
 	}
 	return a.VCSStatus(ctx, packID)
 }
 
 // VCSCommitAll 提交指定文件（IDEA 的勾选 + Commit）。
-// paths 为空表示全部（git add -A）。
+// 必须显式选择文件；提交仅包含选择的工作区文件，不带入其他暂存内容。
 func (a *API) VCSCommitAll(ctx context.Context, packID, message string, paths []string) (VCSStatus, error) {
 	if err := a.ready(); err != nil {
 		return VCSStatus{}, err
 	}
 	dir, err := a.vcsInstanceDir(ctx, packID)
 	if err != nil {
-		return VCSStatus{Error: err.Error()}, nil
+		return VCSStatus{}, err
 	}
 	if strings.TrimSpace(message) == "" {
-		return VCSStatus{Dir: dir, Error: "提交说明不能为空"}, nil
+		return VCSStatus{}, &DomainError{Status: 400, Code: "vcs_message_required", Message: "提交说明不能为空"}
 	}
-	args := []string{"add"}
 	if len(paths) == 0 {
-		args = append(args, "-A")
-	} else {
-		args = append(args, paths...)
+		return VCSStatus{}, &DomainError{Status: 400, Code: "vcs_paths_required", Message: "请勾选要提交的文件"}
 	}
-	if _, err := runGit(dir, args...); err != nil {
-		return VCSStatus{Dir: dir, Error: err.Error()}, nil
-	}
-	// 没有暂存内容时 commit 会失败，这不是错误 —— 前端提示「没有可提交的改动」。
-	if out, err := runGit(dir, "commit", "-m", message); err != nil {
-		return VCSStatus{Dir: dir, Error: strings.TrimSpace(out)}, nil
+	err = func() error {
+		unlock := vcsLockDirectory(dir)
+		defer unlock()
+		if err := vcsRequireRoot(dir); err != nil {
+			return err
+		}
+		pack, err := a.repo.GetPack(ctx, packID)
+		if err != nil {
+			return err
+		}
+		// Export saves made since the last status read before resolving selection.
+		// A conflict aborts before staging or committing any file.
+		if err := a.materializeVCSFiles(ctx, pack, dir); err != nil {
+			return err
+		}
+		paths, err = vcsSelectedPaths(dir, paths)
+		if err != nil {
+			return err
+		}
+		stagePaths, err := vcsStagingPaths(dir, paths)
+		if err != nil {
+			return err
+		}
+		if len(stagePaths) > 0 {
+			if _, err := runGit(dir, append([]string{"--literal-pathspecs", "add", "-A", "--"}, stagePaths...)...); err != nil {
+				return &DomainError{Status: 409, Code: "vcs_stage_failed", Message: "暂存所选文件失败", Wrapped: err}
+			}
+		}
+		// 没有暂存内容时 commit 会失败，这不是错误 —— 前端提示「没有可提交的改动」。
+		if out, err := runGit(dir, append([]string{"--literal-pathspecs", "commit", "--only", "-m", message, "--"}, paths...)...); err != nil {
+			return &DomainError{Status: 409, Code: "vcs_commit_failed", Message: "提交失败：" + strings.TrimSpace(out), Wrapped: err}
+		}
+		return nil
+	}()
+	if err != nil {
+		return VCSStatus{}, err
 	}
 	return a.VCSStatus(ctx, packID)
 }
@@ -310,29 +325,36 @@ func (a *API) VCSHistory(ctx context.Context, packID string, limit int) ([]VCSCo
 	if limit <= 0 {
 		limit = 30
 	}
-	raw, err := runGit(dir, "log", "--pretty=format:%h\x1f%an\x1f%ad\x1f%s", "--date=short",
-		"--name-only", "-n", strconv.Itoa(limit))
-	if err != nil {
+	if limit > 100 {
+		limit = 100
+	}
+	if _, err := os.Stat(filepath.Join(dir, ".git")); os.IsNotExist(err) {
 		return []VCSCommit{}, nil
 	}
+	if err := vcsRequireRoot(dir); err != nil {
+		return nil, err
+	}
+	raw, err := runGit(dir, "log", "--pretty=format:%H%x1f%an%x1f%ad%x1f%s%x1e", "--date=short",
+		"-n", strconv.Itoa(limit))
+	if err != nil {
+		return nil, &DomainError{Status: 409, Code: "vcs_history_failed", Message: "读取提交历史失败", Wrapped: err}
+	}
 	out := []VCSCommit{}
-	// 每个提交块：第一行是 \x1f 分隔的元信息，后面若干行是变更文件，空行分隔。
-	for _, block := range strings.Split(raw, "\n\n") {
+	// Git %xNN emits actual separators; count NUL-delimited paths separately.
+	for _, block := range strings.Split(raw, "\x1e") {
 		block = strings.TrimSpace(block)
 		if block == "" {
 			continue
 		}
-		lines := strings.Split(block, "\n")
-		fields := strings.Split(lines[0], "\x1f")
-		if len(fields) < 4 {
-			continue
+		fields := strings.SplitN(block, "\x1f", 4)
+		if len(fields) != 4 {
+			return nil, fmt.Errorf("invalid Git history record")
 		}
-		files := 0
-		for _, l := range lines[1:] {
-			if strings.TrimSpace(l) != "" {
-				files++
-			}
+		names, err := runGit(dir, "diff-tree", "--root", "--no-commit-id", "--name-only", "-r", "-z", fields[0])
+		if err != nil {
+			return nil, err
 		}
+		files := strings.Count(names, "\x00")
 		out = append(out, VCSCommit{
 			Hash: fields[0], Author: fields[1], Date: fields[2],
 			Message: fields[3], ChangedFiles: files,
@@ -344,19 +366,5 @@ func (a *API) VCSHistory(ctx context.Context, packID string, limit int) ([]VCSCo
 // runGit 在一个目录里执行 git，返回标准输出（失败时 stdout 与 error 一起回，
 // 因为 git 把人话都写在 stdout 上，比如「nothing to commit」）。
 func runGit(dir string, args ...string) (string, error) {
-	cmd := exec.Command("git", args...)
-	cmd.Dir = dir
-	// 关掉交互式凭据弹窗与分页器：这是被服务端调用，没有任何人能回答。
-	cmd.Env = append(os.Environ(),
-		"GIT_TERMINAL_PROMPT=0",
-		"GIT_PAGER=cat",
-		"GIT_CONFIG_NOSYSTEM=0",
-	)
-	out, err := cmd.CombinedOutput()
-	if err != nil {
-		return string(out), fmt.Errorf("%w: %s", err, strings.TrimSpace(string(out)))
-	}
-	return string(out), nil
+	return platform.RunGit(dir, args...)
 }
-
-var _ = time.Now

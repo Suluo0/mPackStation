@@ -1,0 +1,213 @@
+{
+  "recorded_at_local": "2026-10-12 18:30:36",
+  "schema_version": 48,
+  "migration_checksums": [
+    {
+      "version": 1,
+      "checksum_matches_source": true
+    },
+    {
+      "version": 2,
+      "checksum_matches_source": true
+    },
+    {
+      "version": 3,
+      "checksum_matches_source": true
+    },
+    {
+      "version": 4,
+      "checksum_matches_source": true
+    },
+    {
+      "version": 5,
+      "checksum_matches_source": true
+    },
+    {
+      "version": 6,
+      "checksum_matches_source": true
+    },
+    {
+      "version": 7,
+      "checksum_matches_source": true
+    },
+    {
+      "version": 8,
+      "checksum_matches_source": true
+    },
+    {
+      "version": 9,
+      "checksum_matches_source": true
+    },
+    {
+      "version": 10,
+      "checksum_matches_source": true
+    },
+    {
+      "version": 11,
+      "checksum_matches_source": true
+    },
+    {
+      "version": 12,
+      "checksum_matches_source": true
+    },
+    {
+      "version": 13,
+      "checksum_matches_source": true
+    },
+    {
+      "version": 14,
+      "checksum_matches_source": true
+    },
+    {
+      "version": 15,
+      "checksum_matches_source": true
+    },
+    {
+      "version": 16,
+      "checksum_matches_source": true
+    },
+    {
+      "version": 17,
+      "checksum_matches_source": true
+    },
+    {
+      "version": 18,
+      "checksum_matches_source": true
+    },
+    {
+      "version": 19,
+      "checksum_matches_source": true
+    },
+    {
+      "version": 20,
+      "checksum_matches_source": true
+    },
+    {
+      "version": 21,
+      "checksum_matches_source": true
+    },
+    {
+      "version": 22,
+      "checksum_matches_source": true
+    },
+    {
+      "version": 23,
+      "checksum_matches_source": true
+    },
+    {
+      "version": 24,
+      "checksum_matches_source": true
+    },
+    {
+      "version": 25,
+      "checksum_matches_source": true
+    },
+    {
+      "version": 26,
+      "checksum_matches_source": true
+    },
+    {
+      "version": 27,
+      "checksum_matches_source": true
+    },
+    {
+      "version": 28,
+      "checksum_matches_source": true
+    },
+    {
+      "version": 29,
+      "checksum_matches_source": true
+    },
+    {
+      "version": 30,
+      "checksum_matches_source": true
+    },
+    {
+      "version": 31,
+      "checksum_matches_source": true
+    },
+    {
+      "version": 32,
+      "checksum_matches_source": true
+    },
+    {
+      "version": 33,
+      "checksum_matches_source": true
+    },
+    {
+      "version": 34,
+      "checksum_matches_source": true
+    },
+    {
+      "version": 35,
+      "checksum_matches_source": true
+    },
+    {
+      "version": 36,
+      "checksum_matches_source": true
+    },
+    {
+      "version": 37,
+      "checksum_matches_source": true
+    },
+    {
+      "version": 38,
+      "checksum_matches_source": true
+    },
+    {
+      "version": 39,
+      "checksum_matches_source": true
+    },
+    {
+      "version": 40,
+      "checksum_matches_source": true
+    },
+    {
+      "version": 41,
+      "checksum_matches_source": true
+    },
+    {
+      "version": 42,
+      "checksum_matches_source": true
+    },
+    {
+      "version": 43,
+      "checksum_matches_source": true
+    },
+    {
+      "version": 44,
+      "checksum_matches_source": true
+    },
+    {
+      "version": 45,
+      "checksum_matches_source": true
+    },
+    {
+      "version": 46,
+      "checksum_matches_source": true
+    },
+    {
+      "version": 47,
+      "checksum_matches_source": true
+    },
+    {
+      "version": 48,
+      "checksum_matches_source": true
+    }
+  ],
+  "packs": [
+    [
+      "pack-0f586ca37fcb82671aad39a2",
+      "__a3probe"
+    ],
+    [
+      "pack-44a01868d84cd1248352802b",
+      "Project Kindling bak"
+    ],
+    [
+      "pack-c29379abbc4a7914c61475ba",
+      "Project Kindling NeoForge All Candidates Test"
+    ]
+  ],
+  "startup_full_checks": "Server log confirms quick_check/foreign_key_check succeeded before listen at both authorized starts."
+}

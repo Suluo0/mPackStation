@@ -1,0 +1,5 @@
+# mpackstation/internal/httpapi [mpackstation/internal/httpapi.test]
+internal\httpapi\routes_project_files_test.go:167:15: undefined: parseIfMatchFingerprint
+FAIL	mpackstation/internal/httpapi [build failed]
+FAIL
+exit=1

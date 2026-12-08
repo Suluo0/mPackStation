@@ -1,0 +1,19 @@
+{
+  "recorded_at_local": "2026-10-08 18:41:44",
+  "ready": {
+    "db": true,
+    "status": "ready",
+    "time": 1791456104074,
+    "version": "dev"
+  },
+  "description": {
+    "packId": "pack-44a01868d84cd1248352802b",
+    "modId": "mod-5df8f914def4d87f519b2eec",
+    "sha1": "b78945c40cfe7640408f3fd1e44da385a8c8b805",
+    "description": "Mekanism is a Minecraft add-on featuring high-tech machinery that can be used to create powerful tools, armor, and weapons.",
+    "source": "archive"
+  },
+  "backend_pid": 11156,
+  "data_dir": "C:\\Users\\suluo\\AppData\\Local\\Temp\\mpack-data",
+  "runtime_source": ".tmp/dev/server.log and listener"
+}

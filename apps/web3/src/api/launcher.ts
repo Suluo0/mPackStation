@@ -28,6 +28,7 @@ export type LauncherLaunchInput = {
   javaPath?: string;
   xmxMb?: number;
   packId?: string;
+  aiDebug?: boolean;
 };
 
 export const launcherInstallSchema = z.object({
@@ -115,7 +116,8 @@ export function fetchMemoryPlan(minecraftDir: string): Promise<MemoryPlan> {
 }
 
 export function launchLauncher(input: LauncherLaunchInput): Promise<{taskId: string}> {
-  return post('/api/launcher/launch', {
+  const path = input.aiDebug ? '/api/launcher/launch-ai-debug' : '/api/launcher/launch';
+  return post(path, {
     version: input.version ?? '',
     username: input.username,
     minecraft_dir: input.minecraftDir,
@@ -180,14 +182,33 @@ export function fetchRunSessions(packId?: string, limit = 10): Promise<RunSessio
   return get(`/api/run-sessions?${params.toString()}`, runSessionListSchema).then(r => r.sessions);
 }
 
-export const runSessionLogSchema = z.object({lines: z.array(runSessionLineSchema)});
+export const runSessionLogSchema = z.object({
+  lines: z.array(runSessionLineSchema),
+  replayGap: z.boolean().optional(),
+  earliestSeq: z.number().optional().default(0),
+  nextSeq: z.number().optional(),
+  throughSeq: z.number().optional(),
+});
+export type RunSessionReplay = z.infer<typeof runSessionLogSchema>;
+
+/** Read a bounded replay page with explicit loss and watermark metadata. */
+export function fetchRunSessionReplay(id: string, since = 0, limit = 2000): Promise<RunSessionReplay> {
+  const params = new URLSearchParams({since: String(since), limit: String(limit)});
+  return get(`/api/run-sessions/${encodeURIComponent(id)}/log?${params.toString()}`,
+    runSessionLogSchema);
+}
 
 /** 回放会话输出；since = 最后拿到的 seq，用于增量轮询。 */
 export function fetchRunSessionLog(id: string, since = 0, limit = 2000): Promise<RunSessionLine[]> {
-  const params = new URLSearchParams({since: String(since), limit: String(limit)});
-  return get(`/api/run-sessions/${encodeURIComponent(id)}/log?${params.toString()}`,
-    runSessionLogSchema).then(r => r.lines);
+  return fetchRunSessionReplay(id, since, limit).then(r => r.lines);
 }
+
+export type RunSessionReplayGap = {
+  earliestSeq?: number;
+  fromSeq?: number;
+  throughSeq?: number;
+  recovered?: boolean;
+};
 
 /**
  * 会话实时流（SSE，B2）：全仓第一个流式通道。
@@ -197,18 +218,38 @@ export function subscribeRunSession(
   id: string,
   onLine: (line: RunSessionLine) => void,
   onEnd?: (session: RunSession) => void,
+  options: {
+    onOpen?: () => void;
+    onError?: (message: string) => void;
+    onReplayGap?: (gap: RunSessionReplayGap) => void;
+    since?: number;
+  } = {},
 ): () => void {
-  const es = new EventSource(`/api/run-sessions/${encodeURIComponent(id)}/stream`);
+  const params = new URLSearchParams();
+  if (options.since != null && options.since > 0) params.set('since', String(options.since));
+  const query = params.size ? `?${params.toString()}` : '';
+  const es = new EventSource(`/api/run-sessions/${encodeURIComponent(id)}/stream${query}`);
+  let lastSeq = options.since ?? 0;
   es.addEventListener('line', e => {
     try {
-      onLine(JSON.parse((e as MessageEvent<string>).data) as RunSessionLine);
-    } catch { /* 坏行直接跳过，不让一行脏数据打断整条流 */ }
+      const line = runSessionLineSchema.parse(JSON.parse((e as MessageEvent<string>).data));
+      if (line.seq <= lastSeq) return;
+      lastSeq = line.seq;
+      onLine(line);
+    } catch { options.onError?.('收到无法读取的日志，请刷新重试。'); }
+  });
+  es.addEventListener('replay-gap', e => {
+    try {
+      options.onReplayGap?.(JSON.parse((e as MessageEvent<string>).data) as RunSessionReplayGap);
+    } catch { options.onError?.('部分较早日志无法读取。'); }
   });
   es.addEventListener('end', e => {
     try {
-      onEnd?.(JSON.parse((e as MessageEvent<string>).data) as RunSession);
-    } catch { /* 同上 */ }
+      onEnd?.(runSessionSchema.parse(JSON.parse((e as MessageEvent<string>).data)));
+    } catch { options.onError?.('无法读取运行结束状态，请刷新重试。'); }
     es.close();
   });
+  es.addEventListener('open', () => options.onOpen?.());
+  es.addEventListener('error', () => options.onError?.('实时日志连接中断，正在重连…'));
   return () => es.close();
 }

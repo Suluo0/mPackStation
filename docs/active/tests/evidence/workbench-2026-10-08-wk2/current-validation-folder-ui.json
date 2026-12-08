@@ -1,0 +1,35 @@
+{
+  "recorded_at_local": "2026-10-09 02:33:36",
+  "branch": "DEV_2610-WK2",
+  "head": "e683b07db64bce838964451e31f8267a0db4f3db",
+  "source_fingerprints": {
+    "backend": "sha256:2b7d39773aa71a801661061e8555494c07359f26c328605440b25a21ea71fa01",
+    "frontend": "sha256:2fcff2626fe34e15c9f8f850eda8cced560b94b9d6b9b00d1e429ec0e37ffd28"
+  },
+  "backend_gates": {
+    "go_test": "go-test-folder-ui.txt",
+    "go_vet": "go-vet-folder-ui.txt",
+    "result": "passed"
+  },
+  "frontend_gates": {
+    "build": "frontend-build-folder-ui.txt",
+    "tests": "frontend-test-folder-ui.txt",
+    "test_count": 34,
+    "result": "passed"
+  },
+  "browser": "browser-folder-tree.json",
+  "screenshot": "folder-tree-fixture.png",
+  "source_schema": 34,
+  "runtime_schema_last_observed": 33,
+  "migration_loaded": false,
+  "service_restart": false,
+  "project_data_writes": false,
+  "verification": "partial",
+  "acceptance": "pending",
+  "remaining": [
+    "standard shared service restart and migration34 requires current explicit approval per AGENTS.md",
+    "real project directory persistence and mod membership validation",
+    "real Git historical restore and broader content directory assignment",
+    "P01 memory, long session and precise R/U latency"
+  ]
+}

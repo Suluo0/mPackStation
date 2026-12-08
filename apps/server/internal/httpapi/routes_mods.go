@@ -10,6 +10,34 @@ import (
 )
 
 func registerModRoutes(mux *http.ServeMux, app *service.API) {
+	mux.HandleFunc("GET /api/packs/{packId}/mods/{modId}/description", func(w http.ResponseWriter, r *http.Request) {
+		value, err := app.GetModDescription(r.Context(), r.PathValue("packId"), r.PathValue("modId"))
+		if err != nil {
+			writeError(w, r, err)
+			return
+		}
+		WriteJSON(w, http.StatusOK, value)
+	})
+	mux.HandleFunc("GET /api/packs/{packId}/assets", func(w http.ResponseWriter, r *http.Request) {
+		items, err := app.ListPackAssets(r.Context(), r.PathValue("packId"))
+		if err != nil {
+			writeError(w, r, err)
+			return
+		}
+		WriteJSON(w, http.StatusOK, map[string]any{"items": items, "next_cursor": nil, "total": len(items)})
+	})
+	mux.HandleFunc("POST /api/packs/{packId}/mods/{modId}/reclassify-resourcepack", func(w http.ResponseWriter, r *http.Request) {
+		var body struct{}
+		if !decodeJSON(w, r, &body) {
+			return
+		}
+		asset, err := app.ReclassifyResourcepack(r.Context(), r.PathValue("packId"), r.PathValue("modId"), RequestID(r.Context()))
+		if err != nil {
+			writeError(w, r, err)
+			return
+		}
+		WriteJSON(w, http.StatusOK, asset)
+	})
 	mux.HandleFunc("GET /api/packs/{packId}/mods", func(w http.ResponseWriter, r *http.Request) {
 		var v []service.Mod
 		var err error

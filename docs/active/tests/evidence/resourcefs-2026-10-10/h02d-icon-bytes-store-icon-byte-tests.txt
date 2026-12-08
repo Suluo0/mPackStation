@@ -1,0 +1,10 @@
+=== RUN   TestCatalogNameBatchResolvesOrderScopeMissingAndIconStatus
+--- PASS: TestCatalogNameBatchResolvesOrderScopeMissingAndIconStatus (0.22s)
+=== RUN   TestCatalogGenerationRecordsIconFailureReasons
+--- PASS: TestCatalogGenerationRecordsIconFailureReasons (0.22s)
+=== RUN   TestCatalogIconFileReadReportsTheBlobItsOwnGenerationRecorded
+--- PASS: TestCatalogIconFileReadReportsTheBlobItsOwnGenerationRecorded (0.24s)
+=== RUN   TestCatalogIconFileReadDistinguishesNoBytesFromNoIcon
+--- PASS: TestCatalogIconFileReadDistinguishesNoBytesFromNoIcon (0.21s)
+PASS
+ok  	mpackstation/internal/store	1.002s

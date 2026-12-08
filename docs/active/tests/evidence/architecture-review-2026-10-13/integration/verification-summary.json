@@ -1,0 +1,43 @@
+{
+  "captured_at": "2026-10-13T00:39:26.338978+00:00",
+  "source_changes": [
+    "apps/server/internal/store/catalog_generation_repo.go"
+  ],
+  "checks": {
+    "go-test-all.log": {
+      "sha256": "d2b33c9fc5ff20f3a575d17b5cb527386a74f8766d3361c835104cbf50aa270a",
+      "bytes": 788,
+      "exit": "exit_code=0"
+    },
+    "go-test-final.log": {
+      "sha256": "3c0a916329ffa75e46909d90c03aa3418466026ca725c7f32f528d29cb708f78",
+      "bytes": 804,
+      "exit": "exit_code=0"
+    },
+    "go-vet-all.log": {
+      "sha256": "4c77943c2544d2207775527d6e01ae7e030c627a8d5efc0ec868b91125d76be8",
+      "bytes": 95,
+      "exit": "exit_code=1"
+    },
+    "go-vet-final.log": {
+      "sha256": "a9f58776a09b5dac438049683f24bf85764e0ff8e7455952456165c68c158627",
+      "bytes": 13,
+      "exit": "exit_code=0"
+    },
+    "cargo-test.log": {
+      "sha256": "a29cd8b976648d743fecf61b24d8cf74ec413206ac4bc8a3a6b4dd2b9d320a3b",
+      "bytes": 11863,
+      "exit": "exit_code=0"
+    },
+    "frontend-build.log": {
+      "sha256": "bbd7f9cea12273b19a33c014109f078957633f9d7a5f8a9964eca05bf65bd7c5",
+      "bytes": 2361,
+      "exit": "exit_code=0"
+    },
+    "frontend-contracts.log": {
+      "sha256": "f0d2199a144182b3bb1d024402b3a8313b6fbef6750d05c2f6786aa1e8caba35",
+      "bytes": 18316,
+      "exit": "exit_code=0"
+    }
+  }
+}

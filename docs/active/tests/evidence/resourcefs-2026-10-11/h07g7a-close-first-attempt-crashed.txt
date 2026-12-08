@@ -1,0 +1,12 @@
+file:///D:/workIn/mPackStation/docs/active/tests/evidence/resourcefs-2026-10-11/h07g7a-close.mjs:296
+task.verification.push('H07第七段·上：写入路径铸造`entry_id`、移动只搬运、五个寻址与目录登记端口落地（12条store身份用例全绿、后端13包ok、43条文档锚点命中、2389/233源码指纹归属清楚、收尾逐项重测通过）；登记扫描与八个端点仍未做。');
+                  ^
+
+TypeError: task.verification.push is not a function
+    at file:///D:/workIn/mPackStation/docs/active/tests/evidence/resourcefs-2026-10-11/h07g7a-close.mjs:296:19
+    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)
+    at async node:internal/modules/esm/loader:643:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.19.0
+exit=1

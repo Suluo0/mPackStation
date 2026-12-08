@@ -1,0 +1,5 @@
+{"id":"t-1791441213770793500-14","taskId":"t-1791441213770290500-13","sequence":1,"status":"queued","message":"queued","detail":{},"createdAt":"2026-10-08T14:33:33.77+08:00"}
+{"id":"t-1791441214019785100-15","taskId":"t-1791441213770290500-13","sequence":2,"status":"leased","message":"leased","detail":{"worker":"server-worker"},"createdAt":"2026-10-08T14:33:34.019+08:00"}
+{"id":"t-1791441214020287300-16","taskId":"t-1791441213770290500-13","sequence":3,"status":"running","message":"running","detail":{},"createdAt":"2026-10-08T14:33:34.02+08:00"}
+{"id":"t-1791441214038872800-17","taskId":"t-1791441213770290500-13","sequence":4,"status":"running","message":"解析完成：新解析 0，跳过 189，失败 0","detail":{"progress":100},"createdAt":"2026-10-08T14:33:34.038+08:00"}
+{"id":"t-1791441214038872800-18","taskId":"t-1791441213770290500-13","sequence":5,"status":"succeeded","message":"succeeded","detail":{"error_code":""},"createdAt":"2026-10-08T14:33:34.038+08:00"}

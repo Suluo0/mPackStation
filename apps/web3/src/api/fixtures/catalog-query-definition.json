@@ -1,0 +1,14 @@
+{
+  "definitionId": "definition",
+  "definitionPath": "data/demo/recipes/sticks.json",
+  "generation": "generation-40b35f5e6bdd7bc9bcef609d",
+  "id": "demo:sticks",
+  "keyId": "key-63987526dfda1ea336014f76",
+  "kind": "recipe",
+  "origin": "selected_definition",
+  "rawText": "{\"type\":\"minecraft:crafting_shapeless\",\"ingredients\":[{\"item\":\"minecraft:bamboo\"}],\"result\":{\"item\":\"minecraft:stick\"},\"custom\":{\"future_field\":\"保持\"}}",
+  "registry": "recipe",
+  "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "sourceId": "source",
+  "stale": false
+}

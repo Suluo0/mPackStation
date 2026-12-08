@@ -1,0 +1,8 @@
+=== RUN   TestProjectFileJournalExternalConflictRetainsRecoveryAndBlocksDeletion
+--- PASS: TestProjectFileJournalExternalConflictRetainsRecoveryAndBlocksDeletion (0.16s)
+=== RUN   TestProjectParseCacheReuseVersionScopeAndDeletion
+--- PASS: TestProjectParseCacheReuseVersionScopeAndDeletion (0.15s)
+=== RUN   TestProjectFileRenamePendingIntentBlocksDeletionAndMutation
+--- PASS: TestProjectFileRenamePendingIntentBlocksDeletionAndMutation (0.16s)
+PASS
+ok  	mpackstation/internal/store	0.549s

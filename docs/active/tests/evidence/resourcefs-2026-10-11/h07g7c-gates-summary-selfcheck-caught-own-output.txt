@@ -1,0 +1,2 @@
+unaccounted log files: h07g7c-gates-summary-selfcheck-caught-own-output.txt, h07g7c-gates-summary.txt
+exit=1

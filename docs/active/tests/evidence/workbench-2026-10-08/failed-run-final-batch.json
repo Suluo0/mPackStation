@@ -1,0 +1,31 @@
+{
+  "recorded_at_local": "2026-10-08 11:21:13",
+  "task": {
+    "id": "t-1791429671686132200-22",
+    "type": "parse_mod_content",
+    "title": "解析包内全部模组内容",
+    "packId": "pack-44a01868d84cd1248352802b",
+    "packName": null,
+    "status": "failed",
+    "progress": 100,
+    "error": "解析结束：新解析 0，跳过 167，失败 23；请查看任务日志",
+    "startedAt": "2026-10-08T11:21:11.958+08:00",
+    "finishedAt": "2026-10-08T11:21:12.086+08:00"
+  },
+  "samples": [
+    {
+      "at": "2026-10-08 11:21:11",
+      "ok": true,
+      "ms": 0,
+      "status": "queued",
+      "progress": 0
+    },
+    {
+      "at": "2026-10-08 11:21:13",
+      "ok": true,
+      "ms": 0,
+      "status": "failed",
+      "progress": 100
+    }
+  ]
+}

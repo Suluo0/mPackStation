@@ -1,0 +1,6 @@
+=== RUN   TestIdenticalCatalogPublicationKeepsVersionWithoutWritingProjection
+    catalog_publication_reuse_test.go:19: constraint failed: unnecessary full publication (1811)
+--- FAIL: TestIdenticalCatalogPublicationKeepsVersionWithoutWritingProjection (0.13s)
+FAIL
+FAIL	mpackstation/internal/store	0.740s
+FAIL

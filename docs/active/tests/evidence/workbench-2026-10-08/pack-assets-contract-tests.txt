@@ -1,0 +1,12 @@
+✔ asset schema accepts real file roles and rejects synthetic mods or malformed hashes (1.5462ms)
+✔ reclassification adapts the real response and refreshes only the affected pack (11.1995ms)
+✔ asset listing uses the backend API path and validates its envelope (0.6784ms)
+✔ a saved classification still refreshes when queuing the catalog fails (0.666ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 177.3611

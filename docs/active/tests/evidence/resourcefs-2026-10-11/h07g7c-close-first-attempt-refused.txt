@@ -1,0 +1,2 @@
+REFUSING TO WRITE state.json — first failing assertion: backend delta vs the previous segment is exactly the five declared files :: added=5 changed=0 unexplained=5
+exit=1

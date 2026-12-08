@@ -1,0 +1,9 @@
+{
+  "description": "Mekanism is a Minecraft add-on featuring high-tech machinery that can be used to create powerful tools, armor, and weapons.",
+  "asset": "[Moonsu] Better GUI for T.B. 2.0 1.21.X.zip",
+  "headerButtonsAfterCollapse": {
+    "category": 1,
+    "parse": 1,
+    "search": 1
+  }
+}

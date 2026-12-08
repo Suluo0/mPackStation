@@ -1,0 +1,26 @@
+=== RUN   TestCatalogOrderingUpgradeFrom38PreservesDataWithoutImplicitBuild
+--- PASS: TestCatalogOrderingUpgradeFrom38PreservesDataWithoutImplicitBuild (0.18s)
+=== RUN   TestCatalogPinyinUpgradeFrom37KeepsOldDataAndRequiresRebuild
+--- PASS: TestCatalogPinyinUpgradeFrom37KeepsOldDataAndRequiresRebuild (0.17s)
+=== RUN   TestCatalogQueryUpgradeFrom36RequiresExplicitProjectionBuild
+--- PASS: TestCatalogQueryUpgradeFrom36RequiresExplicitProjectionBuild (0.17s)
+=== RUN   TestLegacyV1UpgradePreservesRows
+--- PASS: TestLegacyV1UpgradePreservesRows (0.19s)
+=== RUN   TestMigrationChecksumTamperingIsRejected
+--- PASS: TestMigrationChecksumTamperingIsRejected (0.15s)
+=== RUN   TestMigrationIsIdempotent
+--- PASS: TestMigrationIsIdempotent (0.15s)
+=== RUN   TestProjectFileDeleteUpgradeFrom40PreservesJournalAndEnablesDeletion
+--- PASS: TestProjectFileDeleteUpgradeFrom40PreservesJournalAndEnablesDeletion (0.16s)
+=== RUN   TestProjectFileJournalUpgradeFrom34PreservesExistingInputs
+--- PASS: TestProjectFileJournalUpgradeFrom34PreservesExistingInputs (0.16s)
+=== RUN   TestProjectParseUpgradeFrom35PreservesPendingEvents
+--- PASS: TestProjectParseUpgradeFrom35PreservesPendingEvents (0.17s)
+=== RUN   TestProjectFileRenameUpgradeFrom39PreservesJournalAndEnablesMoves
+--- PASS: TestProjectFileRenameUpgradeFrom39PreservesJournalAndEnablesMoves (0.16s)
+=== RUN   TestMigrationMetadataContainsImmutableIdentity
+--- PASS: TestMigrationMetadataContainsImmutableIdentity (0.15s)
+=== RUN   TestWorkbenchFolderUpgradeFrom33PreservesLegacyCategoriesAndReopens
+--- PASS: TestWorkbenchFolderUpgradeFrom33PreservesLegacyCategoriesAndReopens (0.25s)
+PASS
+ok  	mpackstation/internal/store	2.140s

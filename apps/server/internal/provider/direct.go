@@ -1,6 +1,7 @@
 package provider
 
 import (
+	"bytes"
 	"context"
 	"crypto/sha1" //nolint:gosec // 清单校验用，非安全用途，且必须与 mrpack 清单里的算法一致
 	"crypto/sha256"
@@ -40,42 +41,77 @@ func IsDirectDownloadURL(raw string) bool {
 //   - 这条路把 URL 当文件位置用，是清单里「没有平台身份、只有 CDN 直链」
 //     那一类条目的通路。校验交给调用方（清单自带 sha1）。
 func DirectDownload(ctx context.Context, client *http.Client, rawURL string) (DownloadResult, error) {
+	return NewDirectDownloadExecutor(URLPolicy{}, client).Download(ctx, rawURL)
+}
+
+// DirectDownloadExecutor is the explicit policy-bearing execution port for
+// application services. It keeps HTTP policy inside provider while allowing
+// tests to supply a deliberate local-network policy.
+type DirectDownloadExecutor struct {
+	policy URLPolicy
+	client *http.Client
+}
+
+func NewDirectDownloadExecutor(policy URLPolicy, client *http.Client) *DirectDownloadExecutor {
+	return &DirectDownloadExecutor{policy: policy, client: client}
+}
+
+func (d *DirectDownloadExecutor) Download(ctx context.Context, rawURL string) (DownloadResult, error) {
+	var content bytes.Buffer
+	receipt, err := d.DownloadTo(ctx, rawURL, &content)
+	if err != nil {
+		return DownloadResult{}, err
+	}
+	return DownloadResult{FileName: receipt.FileName, DownloadURL: receipt.URL, SHA1: receipt.SHA1, SHA256: receipt.SHA256, Size: receipt.Size, Content: content.Bytes()}, nil
+}
+
+func (d *DirectDownloadExecutor) DownloadTo(ctx context.Context, rawURL string, dst io.Writer) (DownloadReceipt, error) {
+	if d == nil {
+		return DownloadReceipt{}, fmt.Errorf("direct download executor is nil")
+	}
+	return DirectDownloadTo(ctx, d.client, d.policy, rawURL, dst)
+}
+
+// DirectDownloadTo streams an untrusted manifest URL to the caller-owned
+// staging writer and returns a receipt. The caller must discard its staging
+// object whenever this method returns an error.
+func DirectDownloadTo(ctx context.Context, client *http.Client, policy URLPolicy, rawURL string, dst io.Writer) (DownloadReceipt, error) {
 	if !IsDirectDownloadURL(rawURL) {
-		return DownloadResult{}, fmt.Errorf("not a direct download url: %q", rawURL)
+		return DownloadReceipt{}, fmt.Errorf("not a direct download url: %q", rawURL)
+	}
+	if dst == nil {
+		return DownloadReceipt{}, fmt.Errorf("download destination is nil")
+	}
+	if err := policy.Validate(rawURL); err != nil {
+		return DownloadReceipt{}, err
 	}
 	if client == nil {
-		client = &http.Client{Timeout: 10 * time.Minute}
+		client = DownloadClient()
 	}
+	client = policy.HTTPClient(10*time.Minute, client)
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, strings.TrimSpace(rawURL), nil)
 	if err != nil {
-		return DownloadResult{}, fmt.Errorf("%w: build download request: %v", ErrUnavailable, err)
+		return DownloadReceipt{}, fmt.Errorf("%w: build download request: %v", ErrUnavailable, err)
 	}
 	resp, err := client.Do(req)
 	if err != nil {
 		// 同样带上底层原因，见 HTTPAdapter.call 的说明。
-		return DownloadResult{}, fmt.Errorf("%w: %v", ErrUnavailable, err)
+		return DownloadReceipt{}, fmt.Errorf("%w: %v", ErrUnavailable, err)
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
-		return DownloadResult{}, fmt.Errorf("direct download returned HTTP %d", resp.StatusCode)
+		return DownloadReceipt{}, fmt.Errorf("direct download returned HTTP %d", resp.StatusCode)
 	}
-	content, err := io.ReadAll(io.LimitReader(resp.Body, maxDirectBytes+1))
+	sum1, sum256 := sha1.New(), sha256.New()
+	limited := io.LimitReader(resp.Body, maxDirectBytes+1)
+	written, err := io.Copy(io.MultiWriter(dst, sum1, sum256), limited)
 	if err != nil {
-		return DownloadResult{}, fmt.Errorf("%w: read body: %v", ErrUnavailable, err)
+		return DownloadReceipt{}, fmt.Errorf("%w: stream body: %v", ErrUnavailable, err)
 	}
-	if len(content) > maxDirectBytes {
-		return DownloadResult{}, fmt.Errorf("direct download exceeds %d MB limit", maxDirectBytes/(1024*1024))
+	if written > maxDirectBytes {
+		return DownloadReceipt{}, fmt.Errorf("direct download exceeds %d MB limit", maxDirectBytes/(1024*1024))
 	}
-	sum1 := sha1.Sum(content)
-	sum256 := sha256.Sum256(content)
-	return DownloadResult{
-		FileName:    directFileName(rawURL),
-		DownloadURL: strings.TrimSpace(rawURL),
-		SHA1:        hex.EncodeToString(sum1[:]),
-		SHA256:      hex.EncodeToString(sum256[:]),
-		Size:        int64(len(content)),
-		Content:     content,
-	}, nil
+	return DownloadReceipt{FileName: directFileName(rawURL), URL: strings.TrimSpace(rawURL), SHA1: hex.EncodeToString(sum1.Sum(nil)), SHA256: hex.EncodeToString(sum256.Sum(nil)), Size: written}, nil
 }
 
 // directFileName 从地址末段取文件名。清单里 Modrinth 的地址带 %2B 一类转义

@@ -1,0 +1,10 @@
+{"at":"2026-10-08 10:43:39","ms":3,"ok":true,"status":"queued","progress":0,"taskId":"t-1791427419605215200-1"}
+{"at":"2026-10-08 10:43:41","ms":1,"ok":true,"status":"queued","progress":0,"taskId":"t-1791427419605215200-1"}
+{"at":"2026-10-08 10:43:43","ms":2,"ok":true,"status":"running","progress":20,"taskId":"t-1791427419605215200-1"}
+{"at":"2026-10-08 10:43:45","ms":1,"ok":true,"status":"running","progress":20,"taskId":"t-1791427419605215200-1"}
+{"at":"2026-10-08 10:43:47","ms":1,"ok":true,"status":"running","progress":20,"taskId":"t-1791427419605215200-1"}
+{"at":"2026-10-08 10:43:49","ms":1,"ok":true,"status":"running","progress":20,"taskId":"t-1791427419605215200-1"}
+{"at":"2026-10-08 10:43:51","ms":2,"ok":true,"status":"running","progress":20,"taskId":"t-1791427419605215200-1"}
+{"at":"2026-10-08 10:43:53","ms":2,"ok":true,"status":"running","progress":20,"taskId":"t-1791427419605215200-1"}
+{"at":"2026-10-08 10:43:55","ms":1,"ok":true,"status":"running","progress":20,"taskId":"t-1791427419605215200-1"}
+{"at":"2026-10-08 10:43:57","ms":3,"ok":true,"status":"failed","progress":100,"taskId":"t-1791427419605215200-1"}

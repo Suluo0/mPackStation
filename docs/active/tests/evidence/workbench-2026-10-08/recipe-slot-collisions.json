@@ -1,0 +1,134 @@
+[
+  {
+    "path": "data/twilightforest/recipe/encased_fire_jet.json",
+    "payload": {
+      "type": "minecraft:crafting_shaped",
+      "category": "redstone",
+      "key": {
+        "#": {
+          "item": "twilightforest:encased_towerwood"
+        },
+        "^": {
+          "item": "twilightforest:fire_jet"
+        },
+        "u": {
+          "item": "minecraft:lava_bucket"
+        },
+        "∴": {
+          "tag": "c:dusts/redstone"
+        }
+      },
+      "pattern": [
+        "#∴#",
+        "∴^∴",
+        "uuu"
+      ],
+      "result": {
+        "count": 1,
+        "id": "twilightforest:encased_fire_jet"
+      }
+    }
+  },
+  {
+    "path": "data/twilightforest/recipe/magic_map.json",
+    "payload": {
+      "type": "minecraft:crafting_shaped",
+      "category": "misc",
+      "key": {
+        "#": {
+          "tag": "c:paper"
+        },
+        "•": {
+          "item": "twilightforest:magic_map_focus"
+        }
+      },
+      "pattern": [
+        "###",
+        "#•#",
+        "###"
+      ],
+      "result": {
+        "count": 1,
+        "id": "twilightforest:magic_map"
+      }
+    }
+  },
+  {
+    "path": "data/twilightforest/recipe/maze_map.json",
+    "payload": {
+      "type": "minecraft:crafting_shaped",
+      "category": "misc",
+      "key": {
+        "#": {
+          "tag": "c:paper"
+        },
+        "•": {
+          "item": "twilightforest:maze_map_focus"
+        }
+      },
+      "pattern": [
+        "###",
+        "#•#",
+        "###"
+      ],
+      "result": {
+        "count": 1,
+        "id": "twilightforest:maze_map"
+      }
+    }
+  },
+  {
+    "path": "data/twilightforest/recipe/reappearing_block.json",
+    "payload": {
+      "type": "minecraft:crafting_shaped",
+      "category": "redstone",
+      "key": {
+        "#": {
+          "item": "twilightforest:encased_towerwood"
+        },
+        "6": {
+          "tag": "c:gems/carminite"
+        },
+        "∴": {
+          "tag": "c:dusts/redstone"
+        }
+      },
+      "pattern": [
+        "#∴#",
+        "∴6∴",
+        "#∴#"
+      ],
+      "result": {
+        "count": 2,
+        "id": "twilightforest:reappearing_block"
+      }
+    }
+  },
+  {
+    "path": "data/twilightforest/recipe/encased_smoker.json",
+    "payload": {
+      "type": "minecraft:crafting_shaped",
+      "category": "redstone",
+      "key": {
+        "#": {
+          "item": "twilightforest:encased_towerwood"
+        },
+        "^": {
+          "item": "twilightforest:smoker"
+        },
+        "∴": {
+          "tag": "c:dusts/redstone"
+        }
+      },
+      "pattern": [
+        "#∴#",
+        "∴^∴",
+        "#∴#"
+      ],
+      "result": {
+        "count": 1,
+        "id": "twilightforest:encased_smoker"
+      }
+    }
+  }
+]

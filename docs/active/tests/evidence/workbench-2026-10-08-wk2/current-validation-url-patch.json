@@ -1,0 +1,40 @@
+{
+  "recorded_at_local": "2026-10-09 08:31:41",
+  "branch": "DEV_2610-WK2",
+  "head": "e683b07db64bce838964451e31f8267a0db4f3db",
+  "source_fingerprints": {
+    "backend": "sha256:2b7d39773aa71a801661061e8555494c07359f26c328605440b25a21ea71fa01",
+    "frontend": "sha256:a6f995f2f453ed2e35b738cf204476f5fbed85bb98ad4e4d206e64939e63e5b0"
+  },
+  "frontend_gates": {
+    "build": "frontend-build-url-patch.txt",
+    "tests": "frontend-test-url-patch.txt",
+    "count": 46,
+    "result": "passed",
+    "warnings": "existing bundle-size and mods mixed static/dynamic import warnings"
+  },
+  "backend_gates": {
+    "reused_from": "current-validation-folder-ui.json",
+    "source_fingerprint_matches": true,
+    "result": "passed"
+  },
+  "browser_before": "browser-url-patch-baseline.json",
+  "browser_after": "browser-url-patch-after.json",
+  "browser_real": "browser-url-patch-real.json",
+  "screenshot": "url-patch-real.png",
+  "scope": "URL patch state consistency, not whole performance acceptance",
+  "summary": "连续URL补丁状态丢失已复现并修正：清空检索与选物品、连续输入与展开运行栏分别从不同组件操作，修复前新条件被旧快照覆盖。现在每个路由共享待提交的最新检索状态，保留无关筛选及push/replace，历史或外部导航接管后清除旧补丁。三种路由浏览器夹具的连续操作、前进后退及外部导航通过；前端构建和46项回归通过。",
+  "limitations": "真实包两次从已显示竹门的检索状态清空后立即End，查询保持为空，未再回退。检索尚未渲染完成时，首个End可能按上一份已渲染列表定位；检索稳定后再次End可到zerocore:debugtool，99个挂载格子，全部38235物品保留。一次新查询尚未进入DOM就执行清空的自动化序列未满足清空前提，单独保留且不计验收。没有测量本轮进程总内存或按键延迟，P01仍部分完成。",
+  "service_restart": false,
+  "migration_loaded": false,
+  "project_data_writes": false,
+  "verification": "partial",
+  "acceptance": "pending",
+  "remaining": [
+    "keyboard navigation against the latest list while search render is pending",
+    "whole browser process memory and long-session use",
+    "intermittent initial read root cause",
+    "current explicit approval to load migration34 and real folder/Git validation",
+    "other WK2 and old unresolved requirements"
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "before": [
+    {
+      "step": "initial",
+      "root": "1",
+      "editor": "1"
+    },
+    {
+      "step": "five_hover_changes",
+      "root": "6",
+      "editor": "6"
+    }
+  ],
+  "after": [
+    {
+      "step": "initial",
+      "root": "1",
+      "editor": "1"
+    },
+    {
+      "step": "five_hover_changes",
+      "root": "1",
+      "editor": "1"
+    },
+    {
+      "step": "R_falls_back_to_focus",
+      "result": "{\"mode\":\"graph\",\"rd\":\"out\",\"focus\":{\"kind\":\"item\",\"id\":\"minecraft:bamboo_door\"},\"palette\":false}"
+    },
+    {
+      "step": "R_latest_hover_old_owner_cleanup",
+      "result": "{\"mode\":\"graph\",\"rd\":\"out\",\"focus\":{\"kind\":\"item\",\"id\":\"minecraft:iron_ingot\"},\"palette\":false}"
+    },
+    {
+      "step": "U_latest_hover",
+      "result": "{\"mode\":\"graph\",\"rd\":\"in\",\"focus\":{\"kind\":\"item\",\"id\":\"minecraft:iron_ingot\"},\"palette\":false}"
+    },
+    {
+      "step": "input_R_does_not_navigate",
+      "result": "{\"mode\":\"graph\",\"rd\":\"in\",\"focus\":{\"kind\":\"item\",\"id\":\"minecraft:iron_ingot\"},\"palette\":false}"
+    }
+  ]
+}

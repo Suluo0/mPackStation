@@ -5,7 +5,6 @@ package httpapi
 
 import (
 	"context"
-	"database/sql"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -21,9 +20,7 @@ import (
 	"time"
 
 	"mpackstation/internal/logging"
-	"mpackstation/internal/provider"
 	"mpackstation/internal/service"
-	"mpackstation/internal/task"
 )
 
 type contextKey int
@@ -69,36 +66,17 @@ func apiError(w http.ResponseWriter, r *http.Request, status int, code, message 
 	WriteJSON(w, status, map[string]any{"error": map[string]any{"code": code, "message": message, "request_id": RequestID(r.Context()), "details": d}})
 }
 
-// NewRouter assembles the local API over an explicit database handle.
-func NewRouter(db *sql.DB, version string) http.Handler {
-	return newRouter(service.New(db), service.NewTaskAPI(db), service.NewP7Service(db), service.NewImportService(db), version)
+// Services are constructed and wired by the process composition root. The
+// HTTP package receives ready-to-use application services and owns only routes.
+type Services struct {
+	API      *service.API
+	Tasks    *service.TaskAPI
+	Publish  *service.P7Service
+	Importer *service.ImportService
 }
 
-// NewRouterWithService is useful to tests and future composition roots.
-func NewRouterWithService(app *service.API, version string) http.Handler {
-	return newRouter(app, nil, nil, nil, version)
-}
-
-// NewRouterWithProviders wires real provider adapters (Modrinth/CurseForge)
-// into both the catalog service and the publish pipeline. A non-nil queue
-// additionally enables task-based tool installation.
-func NewRouterWithProviders(db *sql.DB, version string, reg *provider.Registry, q *task.Queue) http.Handler {
-	app := service.New(db)
-	app.SetProviderRegistry(reg)
-	if q != nil {
-		app.SetTaskQueue(q)
-		_ = q.RegisterHandler(task.KindToolInstall, task.HandlerFunc(app.HandleToolInstallTask))
-		_ = q.RegisterHandler(task.KindLauncherInstall, task.HandlerFunc(app.HandleLauncherInstallTask))
-		_ = q.RegisterHandler(task.KindLauncherLaunch, task.HandlerFunc(app.HandleLauncherLaunchTask))
-		_ = q.RegisterHandler(task.KindParseModContent, task.HandlerFunc(app.HandleParseModContentTask))
-		_ = q.RegisterHandler(task.KindCatalogInit, task.HandlerFunc(app.HandleCatalogInitTask))
-	}
-	p7 := service.NewP7Service(db)
-	p7.SetProviderRegistry(reg)
-	importer := service.NewImportService(db)
-	// 导入与 API 共用同一份适配器表：设置页热注册 CurseForge key 时导入同步生效。
-	importer.SetProviderRegistry(reg)
-	return newRouter(app, service.NewTaskAPI(db), p7, importer, version)
+func NewRouterWithServices(services Services, version string) http.Handler {
+	return newRouter(services.API, services.Tasks, services.Publish, services.Importer, version)
 }
 
 func newRouter(app *service.API, taskAPI *service.TaskAPI, p7 *service.P7Service, importer *service.ImportService, version string) http.Handler {
@@ -108,14 +86,17 @@ func newRouter(app *service.API, taskAPI *service.TaskAPI, p7 *service.P7Service
 	registerTaskRoutes(mux, app, taskAPI)
 	registerPackRoutes(mux, app)
 	registerModRoutes(mux, app)
+	registerWorkbenchFolderRoutes(mux, app)
 	registerContentRoutes(mux, app)
 	registerModContentRoutes(mux, app)
+	registerArchiveRoutes(mux, app)
 	registerRunSessionRoutes(mux, app)
 	registerVCSRoutes(mux, app)
 	registerCatalogRoutes(mux, app)
 	registerPublishRoutes(mux, app, taskAPI, p7, version)
 	registerImportRoutes(mux, importer)
 	registerFSRoutes(mux, app)
+	registerProjectFileRoutes(mux, app)
 	return requestIDMiddleware(accessLogMiddleware(recoverMiddleware(maxBodyMiddleware(securityMiddleware(fallbackEnvelopeMiddleware(mux))))))
 }
 
@@ -268,7 +249,7 @@ func writeHTTPError(w http.ResponseWriter, r *http.Request, err error) {
 	// idempotency: the task queue is the enforcement point for import/publish
 	// submit paths; the contract fixes 422 idempotency_conflict for key reuse
 	// with different input on every endpoint.
-	case errors.Is(err, task.ErrIdempotencyConflict), errors.Is(err, task.ErrIdempotencyConsumed):
+	case service.IsTaskIdempotencyConflict(err), service.IsTaskIdempotencyConsumed(err):
 		apiError(w, r, http.StatusUnprocessableEntity, "idempotency_conflict", "idempotency key was used with a different request")
 	// task control surface
 	case service.IsTaskNotFound(err):
@@ -389,6 +370,7 @@ func validRequestID(v string) bool {
 	}
 	return true
 }
+
 // accessLogMiddleware 记录每个请求的出入。
 //
 // 等级按结果分（B1）：5xx → error、4xx → warn、其余 → info。以前一律 INFO，

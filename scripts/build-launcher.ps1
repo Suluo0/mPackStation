@@ -4,7 +4,10 @@
 param(
     [switch]$DebugBuild,
     [string]$TargetDir,
-    [switch]$SkipCopy
+    [switch]$SkipCopy,
+    [string]$AiDebugRuntimeDir,
+    [string]$AiDebugVersion,
+    [string]$AiDebugJavaHome = $env:JAVA_HOME
 )
 
 # 编译 launcherCore（Rust）→ mpack-launcher.exe，并安装到 <repo>\.tools\launcher\，
@@ -47,6 +50,15 @@ if (-not (Test-Path -LiteralPath $built)) {
     throw "构建产物未找到：$built"
 }
 
+if ([bool]$AiDebugRuntimeDir -ne [bool]$AiDebugVersion) {
+    throw "Provide both -AiDebugRuntimeDir and -AiDebugVersion to build the NeoForge debug bridge."
+}
+$debugJar = $null
+if ($AiDebugRuntimeDir) {
+    $debugJar = Join-Path (Split-Path -Parent $built) 'mpack-ai-bridge.jar'
+    & (Join-Path $script:LauncherDir 'ai-debug/build.ps1') -RuntimeDir $AiDebugRuntimeDir -Version $AiDebugVersion -JavaHome $AiDebugJavaHome -Output $debugJar
+}
+
 if ($SkipCopy) {
     Write-Host "[launcher] built: $built  (skip copy)"
     exit 0
@@ -55,5 +67,8 @@ if ($SkipCopy) {
 $dest = Get-LauncherExePath
 New-Item -ItemType Directory -Force -Path (Split-Path -Parent $dest) | Out-Null
 Copy-Item -LiteralPath $built -Destination $dest -Force
+if ($debugJar) {
+    Copy-Item -LiteralPath $debugJar -Destination (Split-Path -Parent $dest) -Force
+}
 Write-Host "[launcher] installed: $dest"
 Write-Host "[launcher] 下一次 scripts/dev.ps1 启动时会自动通过 MPACK_LAUNCHER_BIN 使用它。"

@@ -1,0 +1,68 @@
+[
+  {
+    "action": "清空并到末项",
+    "parameters": {
+      "q": "",
+      "item": "fixture:item_199",
+      "opened": "",
+      "shown": true,
+      "total": 200,
+      "pack": "fixture-keyboard"
+    }
+  },
+  {
+    "action": "连续移动并打开",
+    "parameters": {
+      "q": "",
+      "item": "fixture:item_1",
+      "opened": "fixture:item_1",
+      "shown": true,
+      "total": 200,
+      "pack": "fixture-keyboard"
+    }
+  },
+  {
+    "action": "缩小并到末项",
+    "parameters": {
+      "q": "竹门",
+      "item": "minecraft:bamboo_door",
+      "opened": "fixture:item_1",
+      "shown": true,
+      "total": 1,
+      "pack": "fixture-keyboard"
+    }
+  },
+  {
+    "action": "无结果并到末项",
+    "parameters": {
+      "q": "empty",
+      "item": "minecraft:bamboo_door",
+      "opened": "fixture:item_1",
+      "shown": true,
+      "total": 0,
+      "pack": "fixture-keyboard"
+    }
+  },
+  {
+    "action": "重置",
+    "parameters": {
+      "q": "竹门",
+      "item": "minecraft:bamboo_door",
+      "opened": "",
+      "shown": true,
+      "total": 1,
+      "pack": "fixture-keyboard"
+    }
+  },
+  {
+    "action": "定位后关闭网格",
+    "parameters": {
+      "q": "竹门",
+      "item": "minecraft:bamboo_door",
+      "opened": "",
+      "shown": false,
+      "total": 1,
+      "pack": "fixture-keyboard"
+    }
+  }
+]

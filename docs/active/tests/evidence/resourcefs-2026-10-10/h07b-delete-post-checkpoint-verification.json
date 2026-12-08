@@ -1,0 +1,313 @@
+{
+  "timestamp": "2026-10-11 02:00:46",
+  "timezone": "Asia/Hong_Kong",
+  "head": "e683b07db64bce838964451e31f8267a0db4f3db",
+  "branch": "DEV_2610-WK2",
+  "checkpoint": "cp-2026-10-11-h07-file-delete",
+  "round": "H07 slice two (FS-02 journaled delete and index tombstone): an optional module DeleteJournal whose destructive step is exactly one atomic rename onto an internal staged name, plus a host intent table that doubles as the tombstone by retiring pending indexing work and dropping the location entry while keeping source, content and location rows",
+  "proofs": [
+    {
+      "artifact": "h07b-delete-backend-verification.json",
+      "hash_key_base": "repository root (repo-relative backslash paths)",
+      "source_count": 2377,
+      "hashes_reverified": 2377,
+      "hash_ok": 2377,
+      "hash_mismatches": 0,
+      "missing_files": 0,
+      "mismatches": [],
+      "missingFiles": [],
+      "gates": 16,
+      "gates_expected": 16,
+      "gates_exit_zero": 16,
+      "gate_logs_present": 16,
+      "gates_passed": true,
+      "source_changed": 5,
+      "source_added": 10,
+      "source_removed": 0,
+      "changed_by_this_round": 5,
+      "changed_by_others": [],
+      "this_round_files_not_actual": [],
+      "files_unchanged_since_baseline": 2362,
+      "baseline_snapshot": "h02d-icon-bytes-backend-verification.json (2367 files)",
+      "prior_round_snapshot": "h07a-rename-backend-verification.json (2372 files)",
+      "this_round_files_not_in_prior_delta": [],
+      "changed_since_prior_round_by_others": []
+    },
+    {
+      "artifact": "h07b-delete-frontend-verification.json",
+      "hash_key_base": "apps/web3 (web3-relative paths)",
+      "source_count": 233,
+      "hashes_reverified": 233,
+      "hash_ok": 233,
+      "hash_mismatches": 0,
+      "missing_files": 0,
+      "mismatches": [],
+      "missingFiles": [],
+      "gates": 3,
+      "gates_expected": 3,
+      "gates_exit_zero": 3,
+      "gate_logs_present": 3,
+      "gates_passed": true,
+      "source_changed": 0,
+      "source_added": 0,
+      "source_removed": 0,
+      "changed_by_this_round": 0,
+      "changed_by_others": [],
+      "this_round_files_not_actual": [],
+      "files_unchanged_since_baseline": 233,
+      "baseline_snapshot": "h02d-icon-bytes-frontend-verification.json (233 files)",
+      "prior_round_snapshot": "h07a-rename-frontend-verification.json (233 files)",
+      "this_round_files_not_in_prior_delta": [],
+      "changed_since_prior_round_by_others": []
+    }
+  ],
+  "source_hashes_rechecked": true,
+  "hash_mismatches_total": 0,
+  "missing_files_total": 0,
+  "gates_total": 19,
+  "gates_exit_zero": 19,
+  "gate_logs_present": 19,
+  "gates_all_zero": true,
+  "gate_ledger_agrees_with_json": true,
+  "gofmt_gate_file_count": 36,
+  "prior_round_snapshot": {
+    "artifact": "h07a-rename-backend-verification.json",
+    "files_recorded": 2372,
+    "files_that_changed_since": 12,
+    "files_now_differing_from_that_snapshot": [],
+    "h07a_round_files_still_identical": "3/9",
+    "h07a_round_files_re_edited_this_round": [
+      "modules\\resourcefs\\project.go",
+      "apps\\server\\internal\\store\\pack_repo.go",
+      "apps\\server\\internal\\store\\project_file_parse_test.go",
+      "apps\\server\\internal\\store\\project_file_rename.go",
+      "apps\\server\\internal\\store\\project_file_rename_test.go",
+      "apps\\server\\internal\\store\\store.go"
+    ],
+    "note": "H07 slice one landed 9 files. 3 of them are byte-identical now, and the 6 that differ are each named in this round's declared edit list, so the move slice was not quietly rewritten by the delete slice; every other file in that snapshot is untouched too."
+  },
+  "caller_scan": {
+    "method": "recursive scan of non-test .go files under apps/server and modules/resourcefs matched against the removal surface, because `git grep` exits non-zero exactly when the wanted answer is \"no matches\"",
+    "implementation_files": [
+      "modules/resourcefs/delete.go",
+      "modules/resourcefs/project.go",
+      "apps/server/internal/store/project_file_delete.go"
+    ],
+    "non_test_go_files_scanned": 164,
+    "delete_surface_hits_outside_implementation": [],
+    "httpapi_delete_surface_hits": [],
+    "httpapi_existing_delete_routes": [
+      "\"DELETE /api/packs/{packId}/content/{documentId}\"",
+      "\"DELETE /api/packs/{packId}/quests/{bookId}\"",
+      "\"DELETE /api/packs/{packId}/mods/{modId}\"",
+      "\"DELETE /api/packs/{packId}\"",
+      "\"DELETE /api/system/providers/curseforge/key\"",
+      "\"DELETE /api/packs/{packId}/folders/{folderId}\""
+    ],
+    "httpapi_note": "six DELETE routes exist and none addresses a project file; no file under apps/server/internal/httpapi changed this round, so no route was added or edited"
+  },
+  "progress_stage_record_stamps": [
+    "2026-10-10 01:33:11",
+    "2026-10-10 02:10:15",
+    "2026-10-10 07:24:35",
+    "2026-10-10 07:44:55",
+    "2026-10-10 08:16:21",
+    "2026-10-10 12:20:57",
+    "2026-10-10 19:37:00",
+    "2026-10-10 20:26:16",
+    "2026-10-10 21:19:12",
+    "2026-10-10 22:05:48",
+    "2026-10-10 23:01:38",
+    "2026-10-10 23:51:48",
+    "2026-10-11 00:47:10",
+    "2026-10-11 01:46:58"
+  ],
+  "gated_files_newer_than_gate_logs": 0,
+  "newest_offenders": [],
+  "migration_reference": {
+    "newest_migration_file": "0041_project_file_deletes.sql",
+    "newest_migration_mtime": "2026-10-11 01:21:54",
+    "changed_or_added_under_migrations": [
+      "apps\\server\\internal\\store\\migrations\\0040_project_file_renames.sql",
+      "apps\\server\\internal\\store\\migrations\\0041_project_file_deletes.sql"
+    ],
+    "first_gate_started_at": "2026-10-11 01:39:35",
+    "web3_fixture_mtimes": [
+      {
+        "file": "apps/web3/src/api/fixtures/catalog-resource-detail.json",
+        "mtime": "2026-10-10 22:33:38"
+      },
+      {
+        "file": "apps/web3/src/api/fixtures/catalog-tag-members.json",
+        "mtime": "2026-10-10 22:33:38"
+      }
+    ],
+    "dependency_file_mtimes": [
+      {
+        "file": "apps/server/go.mod",
+        "mtime": "2026-10-10 08:00:15"
+      },
+      {
+        "file": "apps/server/go.sum",
+        "mtime": "2026-10-10 08:00:15"
+      },
+      {
+        "file": "modules/resourcefs/go.mod",
+        "mtime": "2026-10-10 07:20:18"
+      }
+    ],
+    "shared_database": {
+      "present": true,
+      "mtime": "2026-10-08 19:08:05"
+    },
+    "note": "this round added exactly one migration (0041) and every migration file on disk is older than the first gate, so the gates ran against a tree that already shipped it; 0040 appears as added only because the long-range baseline predates it, and its bytes are identical to the H07 slice-one snapshot. go.mod/go.sum/module go.mod and both committed HTTP fixtures are older than the first gate, so no dependency was added and the fixtures were compared, not rewritten. The shared development database file was only stat-ed, never opened."
+  },
+  "state_validated": true,
+  "state_checks": {
+    "checkpoint_id_matches_round": true,
+    "head_unchanged": true,
+    "branch_unchanged": true,
+    "goal_active_and_acceptance_pending": true,
+    "schema_version_is_41_in_source": true,
+    "schema_version_claim_in_state_is_41": true,
+    "delete_journal_contract_is_optional": true,
+    "prepare_delete_touches_nothing_on_disk": true,
+    "apply_delete_is_exactly_one_rename": true,
+    "recovery_copy_collected_only_after_ack": true,
+    "staged_names_are_unaddressable_as_project_files": true,
+    "recover_replays_removals_after_moves": true,
+    "host_retires_pending_work_and_drops_entry": true,
+    "host_keeps_source_content_and_locations": true,
+    "host_bumps_config_revision_and_emits_event": true,
+    "host_refuses_unjournaled_and_mismatched_paths": true,
+    "cross_intent_guard_counts_three_tables": true,
+    "all_three_prepares_consult_the_guard": true,
+    "deletion_guard_counts_three_tables": true,
+    "write_journal_serialisation_untouched": true,
+    "migration_creates_pending_uniqueness_and_guards": true,
+    "no_http_route_for_delete": true,
+    "no_production_caller_of_delete": true,
+    "playbook_marks_h07_two_slices": true,
+    "playbook_records_platform_rule": true,
+    "handoff_has_this_round_block": true,
+    "history_report_exists_and_names_gates": true,
+    "progress_doc_latest_stage_record_is_this_round": true,
+    "progress_fs02_row_reports_delete": true,
+    "next_session_points_at_remaining_h07_slices": true,
+    "next_session_requires_shared_stack_authorization": true,
+    "note_records_new_migration_and_platform_limit": true,
+    "note_denies_full_completion": true,
+    "task_summary_names_delete_journal": true,
+    "related_files_all_exist": true,
+    "this_round_evidence_sources_all_exist": true,
+    "evidence_cites_all_h07b_artifacts": true,
+    "post_check_is_in_related_files": true,
+    "state_fingerprint_matches_recorded_list": true,
+    "recorded_porcelain_matches_live_git_status": true,
+    "staged_entries_are_zero": true,
+    "pure_path_evidence_sources_all_exist": true,
+    "only_0041_is_new_or_changed_under_migrations_this_round": true,
+    "h07a_drift_is_exactly_this_rounds_declared_edits": true,
+    "migrations_0035_to_0040_byte_identical": true,
+    "newest_migration_predates_first_gate": true,
+    "every_migration_file_predates_first_gate": true,
+    "web3_fixtures_not_rewritten_this_round": true,
+    "dependency_files_untouched_this_round": true,
+    "frontend_artifact_declares_empty_scope": true,
+    "backend_delta_is_exactly_this_round": true
+  },
+  "honesty_flags_all_negative_except_declared_migration": true,
+  "honesty_flags": {
+    "backend": {
+      "shared_runtime_restarted": true,
+      "shared_database_migrated": true,
+      "new_pack_regression": true,
+      "browser_regression": true,
+      "full_plan_complete": true,
+      "migration_added": true,
+      "query_version_changed": true,
+      "dependency_added": true,
+      "commit_or_push": true,
+      "bak_removed": true
+    },
+    "frontend": {
+      "shared_runtime_restarted": true,
+      "shared_database_migrated": true,
+      "new_pack_regression": true,
+      "browser_regression": true,
+      "full_plan_complete": true,
+      "migration_added": true,
+      "query_version_changed": true,
+      "dependency_added": true,
+      "commit_or_push": true,
+      "bak_removed": true
+    }
+  },
+  "goal_status": "in_progress",
+  "user_acceptance": "pending",
+  "full_plan_complete": false,
+  "h01_acceptance": "pending",
+  "h02_acceptance": "pending",
+  "h03_acceptance": "pending",
+  "h07_acceptance": "pending: Windows only, Linux/macOS not run, shared stack untouched",
+  "fs02_complete": false,
+  "delete_http_contract_written": false,
+  "delete_ui_caller_added": false,
+  "directory_create_and_recursion_implemented": false,
+  "save_creates_parent_directories": false,
+  "reindex_after_move_or_delete_implemented": false,
+  "outbox_consumed": false,
+  "startup_recovery_host_entry_point_added": false,
+  "staged_residue_collection_implemented": false,
+  "blob_gc_implemented": false,
+  "race_detector_available": false,
+  "race_note": "go test -race needs cgo and gcc is not installed on this machine, so no race-detector evidence exists for the journal paths; the gates ran without it and this is recorded rather than glossed",
+  "platform_evidence": {
+    "windows": "covered by the suites in this artifact",
+    "linux": "not run",
+    "macos": "not run"
+  },
+  "shared_runtime_restarted": false,
+  "shared_database_migrated": false,
+  "shared_database_observed": false,
+  "shared_schema_note": "the shared development database at %TEMP%/mpack-data was not opened this round, so it is still at schema 39 and neither 0040 nor 0041 is applied there; the running server is still an older binary. Every delete test above ran against real SQLite files in per-test temporary directories.",
+  "migration_added": true,
+  "dependency_added": false,
+  "commit_or_push": false,
+  "bak_removed": false,
+  "broken_markdown_links": [],
+  "pre_existing_broken_links": [
+    {
+      "document": "docs/active/project-state/HANDOFF.md",
+      "link": "../tests/evidence/workbench-2026-10-08/go-vet-vcs-assets.txt"
+    }
+  ],
+  "markdown_link_check": "every relative link in the four documents this round wrote or edited resolves, except the pre-existing 2026-10-08 VCS-assets evidence link in HANDOFF.md that belongs to an earlier stage and was not touched this round",
+  "evidence_locator_convention": {
+    "pure_path_sources": 47,
+    "prose_locator_sources": 2,
+    "note": "state.json evidence[].source is a locator, not a path guarantee: legacy entries use prose such as \"session 2026-09-01\" or \"commit 7d5bf91 / Luna 独立复验 2026-08-29\", so only sources with no whitespace are checked for existence. The three sources added this round are all file paths and all exist."
+  },
+  "check_history": "The first attempt at this artifact never ran: a stray closing paren in the `recover_replays_removals_after_moves` expression is a SyntaxError, caught by `node --check` before any measurement, and fixed in the check. The second pass ran and wrote this file, then reported 5 failed checks: `schema_version_claim_in_state_is_41` (state.json still carried the previous round's \"当前代码 schema 40 / 迁移34至40未加载\" wording), `evidence_cites_all_h07b_artifacts` and `post_check_is_in_related_files` (this artifact existed only as the script's output target, so the state could not yet cite it), `recorded_porcelain_matches_live_git_status` (recorded 2972 against a live 3000: the sources, gate logs, gate ledger, new history report and two gate artifacts this round added had been recorded by no one, and the entry for this very verification file cannot be in a snapshot taken before it was written), and a check of this script's own making. That fifth check demanded `h07a_files_unchanged_since_that_round`, i.e. zero byte drift across all 2372 files in the previous round's snapshot. It was wrong by construction: this round deliberately re-edited seven of those files to widen the cross-intent guard to three tables, and asserting \"nothing changed\" would have failed on a healthy tree while passing only if this round's own declared edits had been reverted. It now asserts set equality in both directions against the artifact's `changed_since_prior_round` list, so unexplained drift still fails but declared drift cannot. In the same object the prior-round note was prose written from memory and was wrong twice over (it named 9 landed files and picked the unchanged ones by hand); it is now computed from the two artifacts, as is the unexplained-drift filter, which had been comparing against `source_changed` - the delta from the H02d baseline, not from H07a - and would have reported this round's own rename files as somebody else's move. The state refresh between those runs changed exactly four things: the schema wording to 41, `status_porcelain` plus `working_tree_fingerprint` to the live list that now contains this artifact, one appended `evidence` entry and one appended `related_files` path. The earlier elements of both arrays were re-read byte-for-byte identical after the write, and the whole file round-trips through JSON.stringify/null,2/CRLF unchanged, so no other field moved. A third run then became necessary for a reason outside this script: the progress document's 验证记录 timeline had no entry for this round at all, only a 本轮阶段记录 section, so a bullet naming the two gate artifacts, the ledger, the nineteen logs and this file was inserted before the document hashes below were taken. Every run after that measures a tree containing the bullet, which is why `progress_doc_latest_stage_record_is_this_round` and the link check still hold. This pass: recorded 3001 porcelain entries against live 3001, fingerprint recomputed from the recorded list and from live git status, staged 0, failed checks none. No source file, gate log or document was edited to make a verification pass; every fix in this history lives in this check script, in the state file's own bookkeeping fields, or in the missing timeline bullet that was added because the evidence chain was incomplete, not because a check complained.",
+  "state_rendered": false,
+  "render_note": "the canonical handoff renderer is not present in this session, so only state.json/HANDOFF.md consistency was re-checked by hand",
+  "repository": {
+    "status_porcelain_entries": 3001,
+    "status_porcelain_live_entries": 3001,
+    "fingerprint_matches_recorded_value": true,
+    "fingerprint_matches_live_git_status": true,
+    "staged_entries": 0,
+    "staged_verified_by_git_diff_cached": 0,
+    "recorded_fingerprint": "sha256:8530f16cf6036d38814efdb1b614c0a974f30275cf62655d874c9f41faef0802",
+    "live_only_entries": [],
+    "recorded_only_entries": []
+  },
+  "document_hashes": {
+    "docs/active/architecture/resourcefs-agent-playbook.md": "C1CE136E6B94A5F65292FFEC1C263E6FBC27CFD5B57BC5FF3E14CCB2ECCC700E",
+    "docs/active/project-state/history/2026-10-11-h07-project-file-delete-session-summary.md": "BD915031D125BF1E326524B654A3D9B43076DA04EFD36494E70A64FD0E05D064",
+    "docs/active/issues/backend-project-filesystem-progress.md": "DC2B2E1239C6DC4CE1D8E24698F885D066B3DEB7DF8AD75B8DC2AB4BA258E05A",
+    "docs/active/project-state/HANDOFF.md": "8C24E068206C2ADD92FF1C9F1A84C0BAD716A6E1ECA62D8D34715837287E560C",
+    "docs/active/project-state/state.json": "681AD2F46FFD93030BA108D8AC1B4E7664D46B36EE86D5C504C3FFC250189C9A"
+  },
+  "state_sha256": "681AD2F46FFD93030BA108D8AC1B4E7664D46B36EE86D5C504C3FFC250189C9A"
+}

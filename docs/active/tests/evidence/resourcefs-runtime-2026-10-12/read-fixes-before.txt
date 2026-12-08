@@ -1,0 +1,36 @@
+--- FAIL: TestVerifiedIconRegistrationCompletesOldObjectMetadataWithoutReplacingIdentity (0.14s)
+    catalog_query_icon_file_test.go:46: {generation-c38d7dfa08ca02fbfba8c7fe complete false key-90e1cc04e1ec5a84abb59760 ready image/png 32 32 item-icon-v3 b1b8068d3e43c119ac616646d6f276b50a125582b3c01a0353161d295a12e4ce  file-dddd873532dbae40d5f0f1ab b1b8068d3e43c119ac616646d6f276b50a125582b3c01a0353161d295a12e4ce  20  } {generation-abd4c5439066a9bdc59bc4df complete false key-90e1cc04e1ec5a84abb59760 ready image/png 32 32 item-icon-v3 b1b8068d3e43c119ac616646d6f276b50a125582b3c01a0353161d295a12e4ce  file-dddd873532dbae40d5f0f1ab b1b8068d3e43c119ac616646d6f276b50a125582b3c01a0353161d295a12e4ce  20 blobs/6a/6a6682a77f94996567f0a3c7410bb2e39b570d30 available} <nil>
+--- FAIL: TestRecipeReversePlanStartsWithExactItemAndMatchingMembership (0.13s)
+    catalog_recipe_reverse_plan_test.go:42: input false reverse query lost point lookup catalog_query_tag_reverse (pack_id=? AND generation_id=? AND member_key_id=?) SEARCH q USING INDEX catalog_query_browse (pack_id=? AND generation_id=? AND kind=? AND registry=?)
+        LIST SUBQUERY 6
+        MERGE (UNION)
+        LEFT
+        SEARCH catalog_query_recipe_refs USING INDEX sqlite_autoindex_catalog_query_recipe_refs_1 (pack_id=? AND generation_id=?)
+        RIGHT
+        SEARCH tm USING INDEX catalog_query_tag_reverse (pack_id=? AND generation_id=?)
+        SEARCH item USING INDEX sqlite_autoindex_content_keys_1 (pack_id=? AND id=?)
+        SEARCH tag USING INDEX sqlite_autoindex_content_keys_1 (pack_id=? AND id=?)
+        SEARCH ref USING COVERING INDEX catalog_query_recipe_reverse (pack_id=? AND generation_id=? AND ref_kind=? AND target_id=?)
+        USE TEMP B-TREE FOR ORDER BY
+        CREATE BLOOM FILTER
+        CREATE BLOOM FILTER
+        SEARCH e USING INDEX sqlite_autoindex_catalog_entries_1 (pack_id=? AND generation_id=? AND key_id=?)
+        SEARCH d USING INDEX uq_content_definitions_pack_id (pack_id=? AND id=?) LEFT-JOIN
+        SEARCH pr USING INDEX sqlite_autoindex_parse_runs_1 (pack_id=? AND id=?) LEFT-JOIN
+        SEARCH ri USING INDEX sqlite_autoindex_parse_run_inputs_1 (pack_id=? AND run_id=? AND input_no=?) LEFT-JOIN
+        SEARCH f USING INDEX sqlite_autoindex_file_objects_1 (id=?) LEFT-JOIN
+        CORRELATED SCALAR SUBQUERY 1
+        SEARCH t USING INDEX sqlite_autoindex_catalog_query_terms_2 (pack_id=? AND generation_id=? AND key_id=? AND role=? AND locale=?)
+        CORRELATED SCALAR SUBQUERY 2
+        SEARCH t USING INDEX sqlite_autoindex_catalog_query_terms_2 (pack_id=? AND generation_id=? AND key_id=? AND role=? AND locale=?)
+        CORRELATED SCALAR SUBQUERY 3
+        SEARCH t USING COVERING INDEX sqlite_autoindex_catalog_query_terms_2 (pack_id=? AND generation_id=? AND key_id=? AND role=? AND locale=?)
+        CORRELATED SCALAR SUBQUERY 4
+        SEARCH t USING COVERING INDEX sqlite_autoindex_catalog_query_terms_2 (pack_id=? AND generation_id=? AND key_id=? AND role=? AND locale=?)
+FAIL
+FAIL	mpackstation/internal/store	0.955s
+--- FAIL: TestLegacyIconWithRecordedManagedLocationReadsWithoutMutatingMetadata (0.14s)
+    catalog_icon_bytes_test.go:35: {  false   0 0  []} icon_bytes_unrecorded: no auxiliary digest (resource not found)
+FAIL
+FAIL	mpackstation/internal/service	1.187s
+FAIL

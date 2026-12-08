@@ -1,0 +1,17 @@
+{
+  "recorded_at_local": "2026-10-12 23:09:16",
+  "sha256": {
+    "apps/server/internal/store/catalog_generation_repo.go": "6c77c9a8477f258f7b29a65231cd4ff177f8245d3a787034211684dd5f55c3e6",
+    "apps/server/internal/store/catalog_query_projection.go": "3e0e55a14731cb8cb64de332d8ffe505d15d93fe1cbd36046abf2f97a2328cab",
+    "apps/server/internal/store/catalog_query_order_projection.go": "e1bea91996b8e8b3c8a5ca92730013fcb338cfcd50d31537816b80cc228329ee",
+    "apps/server/internal/store/catalog_write_groups.go": "42d317d701023a7a6e16f8e0260b4924ce14425ac4f392f8e7d27eb7da6c2622",
+    "apps/server/internal/store/catalog_publication_progress.go": "feef38e43cdd83ba30cdae88d7bf34974969074094a295b7235cad191ddef725",
+    "apps/server/internal/store/catalog_publication_signature.go": "84ea6612661fd20b65f16a326ff90784b4cac1ae4b3d551ac98964378db1eec3",
+    "apps/server/internal/store/store.go": "9e17f101673c36c046e7e17519c42d2a3b3c1d8a6fea40d77d1875981806ac89",
+    "apps/server/internal/service/item_catalog.go": "67602e09fd47e18a0e96d6011903a737169e485d54f1f16ca60ca7f9ce6e7551",
+    "apps/server/internal/service/item_catalog_task.go": "1c42d3ae6294f4deda97b209406e0d5446e578c8aca283ba8d40c9e9d2c49c49",
+    "apps/server/internal/service/item_model_resources.go": "cf70f6dd683376b66752a83b1838689db3f94a3296f3c0a061747444d2190498",
+    "apps/server/internal/service/item_icon_parallel.go": "cdfe0827b329b00d7a70e2d0caa1da24faee1ab5072bc65e9a1e5cc5293d45fa",
+    "apps/server/internal/task/task.go": "cfd3645c35f23c7ced12703507d3fa4cdf500e448e50d48bf05f19de03d03669"
+  }
+}

@@ -1,0 +1,402 @@
+{
+  "round": "h07g7a",
+  "scope": "H07 slice seven (store half): entry_id minted on the write path, rename carries it, five addressing/registration ports",
+  "timestamp": "2026-10-11 08:33:20",
+  "timezone": "Asia/Hong_Kong",
+  "read_only_against_code_tree": true,
+  "writes": [
+    "docs/active/project-state/state.json",
+    "docs/active/tests/evidence/resourcefs-2026-10-11/h07g7a-post-checkpoint-verification.json",
+    "docs/active/project-state/HANDOFF.md (two anchor-checked wording corrections)"
+  ],
+  "assertions": [
+    {
+      "pass": true,
+      "name": "backend fingerprint record re-verifies file by file",
+      "detail": "paths=2389 missing=0 hash_mismatches=0"
+    },
+    {
+      "pass": true,
+      "name": "frontend fingerprint record re-verifies file by file",
+      "detail": "paths=233 missing=0 hash_mismatches=0"
+    },
+    {
+      "pass": true,
+      "name": "backend tree still selects the same number of files",
+      "detail": "live=2389 recorded=2389"
+    },
+    {
+      "pass": true,
+      "name": "frontend tree still selects the same number of files",
+      "detail": "live=233 recorded=233"
+    },
+    {
+      "pass": true,
+      "name": "backend delta vs segment six is exactly the four declared files",
+      "detail": "added=2 changed=2 unexplained=0"
+    },
+    {
+      "pass": true,
+      "name": "frontend untouched against the segment-six record",
+      "detail": "differing=0 count=233"
+    },
+    {
+      "pass": true,
+      "name": "ledger still classifies 25 rows as 22 command plus 3 assertion",
+      "detail": "rows=25 command=22 assertion=3"
+    },
+    {
+      "pass": true,
+      "name": "the 22 command rows split into 16 green gates, 2 snapshots and 4 preserved script failures",
+      "detail": "exit0=16 snapshot=2 preserved_exit=2/1/1/1"
+    },
+    {
+      "pass": true,
+      "name": "every command row names a log that is on disk",
+      "detail": "missing_logs=0"
+    },
+    {
+      "pass": true,
+      "name": "no text log on disk is unclaimed by the ledger",
+      "detail": "unclaimed=none"
+    },
+    {
+      "pass": true,
+      "name": "store identity cases re-counted from their own log",
+      "detail": "pass=12 fail=0 skip=0"
+    },
+    {
+      "pass": true,
+      "name": "backend full regression re-counted from its own log",
+      "detail": "ok_packages=13 FAIL=0"
+    },
+    {
+      "pass": true,
+      "name": "web3 contract suite re-counted from its own log",
+      "detail": "pass=130 fail=0"
+    },
+    {
+      "pass": true,
+      "name": "resourcefs module tests still report two green packages",
+      "detail": "ok=2"
+    },
+    {
+      "pass": true,
+      "name": "documentation-truth gate re-run here passes with all 43 anchors",
+      "detail": "exit=0 total=43 pass=43 fail=0"
+    },
+    {
+      "pass": true,
+      "name": "the two files this segment says do not exist still do not",
+      "detail": "routes_project_files.go and src/api/projectFiles.ts absent"
+    },
+    {
+      "pass": true,
+      "name": "no httpapi Go file mentions project-files",
+      "detail": "httpapi_go_files=41 with_literal=0"
+    },
+    {
+      "pass": true,
+      "name": "the eight applied migrations carry no hash drift against the segment-six record",
+      "detail": "files=8 drifted=0"
+    },
+    {
+      "pass": true,
+      "name": "every applied migration predates 0043 (epoch comparison, not ISO string)",
+      "detail": "newest_applied_utc=2026-10-10T18:14:40.375Z mtime_0043_utc=2026-10-10T21:34:17.607Z"
+    },
+    {
+      "pass": true,
+      "name": "the four declared code files predate the first gate capture",
+      "detail": "first_capture=2026-10-11 07:35:34 late=0"
+    },
+    {
+      "pass": true,
+      "name": "shared development database unchanged (stat only, never opened)",
+      "detail": "size=9453961216 mtime=2026-10-08T11:08:05.468Z recorded_before=9453961216/2026-10-08T11:08:05.468Z"
+    },
+    {
+      "pass": true,
+      "name": "every surviving mention of the refuted landing minute is refuted on its own line",
+      "detail": "unrefuted_files=none occurrences=5 progress_stamp=2026-10-11 07:33:50"
+    },
+    {
+      "pass": true,
+      "name": "the documentation chain names this segment",
+      "detail": "progress=true playbook=true handoff=true report=true"
+    },
+    {
+      "pass": true,
+      "name": "every relative link this segment wrote resolves",
+      "detail": "report_unresolved=none"
+    },
+    {
+      "pass": true,
+      "name": "worktree discipline holds",
+      "detail": "staged=0 head=e683b07 branch=DEV_2610-WK2"
+    },
+    {
+      "pass": true,
+      "name": "state.json round-trips byte exactly under its declared format",
+      "detail": "chars=524515"
+    },
+    {
+      "pass": true,
+      "name": "the previously registered worktree fingerprint is reproducible from the registered porcelain list",
+      "detail": "registered=sha256:197d767aff0 porcelain_lines=3121"
+    },
+    {
+      "pass": true,
+      "name": "the structure sentence this write is about to correct is still the registered one",
+      "detail": "hits=1"
+    },
+    {
+      "pass": true,
+      "name": "no path disappeared from the worktree against the previously registered list",
+      "detail": "gone=0"
+    },
+    {
+      "pass": true,
+      "name": "every porcelain line added since the last checkpoint belongs to this round",
+      "detail": "added=35 unexplained=0 list=none"
+    },
+    {
+      "pass": true,
+      "name": "the evidence inventory in the handoff adds up against the ledger",
+      "detail": "gates=16+snapshots=2+preserved=4+ledger+recorder+own_console=3 total=25"
+    },
+    {
+      "pass": true,
+      "name": "doc correction handoff evidence inventory",
+      "detail": "anchor hit once, rewritten"
+    },
+    {
+      "pass": true,
+      "name": "doc correction handoff porcelain figure",
+      "detail": "anchor hit once, rewritten"
+    },
+    {
+      "pass": true,
+      "name": "the carrier task stays partial, this write promotes no acceptance status",
+      "detail": "verification=\"partial\" evidence_before=61"
+    },
+    {
+      "pass": true,
+      "name": "state.json re-read from disk round-trips byte exactly",
+      "detail": "chars=530926"
+    },
+    {
+      "pass": true,
+      "name": "the new state carries this segment",
+      "detail": "checkpoint=cp-2026-10-11-h07-entry-identity-ports evidence=61->65 related=184->195 porcelain=3156"
+    },
+    {
+      "pass": true,
+      "name": "the newly written fingerprint is reproducible from the newly registered porcelain list",
+      "detail": "same function, same data"
+    }
+  ],
+  "assertion_count": 37,
+  "failed": 0,
+  "evidence_inventory_before_this_record": {
+    "txt": 25,
+    "mjs": 4,
+    "json": 3
+  },
+  "ledger": {
+    "rows": 25,
+    "command": 22,
+    "assertion": 3,
+    "exit_zero": 16,
+    "snapshots": 2,
+    "preserved_failures": [
+      "gofmt first attempt, kept as the failure it was=2",
+      "documentation gate own broken assertion, kept=1",
+      "documentation gate own over-broad dated-timestamp ban, kept=1",
+      "closing verifier first attempt, kept as the failure it was=1"
+    ]
+  },
+  "fingerprints": {
+    "backend": {
+      "recorded": 2389,
+      "re_verified_paths": 2389,
+      "missing": 0,
+      "hash_mismatches": 0,
+      "live_tree": 2389,
+      "added_vs_h07f": [
+        "apps\\server\\internal\\store\\project_file_identity.go",
+        "apps\\server\\internal\\store\\project_file_identity_test.go"
+      ],
+      "changed_vs_h07f": [
+        "apps\\server\\internal\\store\\project_file_journal.go",
+        "apps\\server\\internal\\store\\project_file_rename.go"
+      ],
+      "unexplained_vs_h07f": []
+    },
+    "frontend": {
+      "recorded": 233,
+      "missing": 0,
+      "hash_mismatches": 0,
+      "live_tree": 233,
+      "delta_vs_h07f": 0
+    }
+  },
+  "doc_gate_rerun": {
+    "exit": 0,
+    "tally": [
+      43,
+      43,
+      0
+    ]
+  },
+  "focused_counts": {
+    "store_pass": 12,
+    "store_fail": 0,
+    "store_skip": 0,
+    "backend_ok": 13,
+    "backend_fail": 0,
+    "module_ok": 2,
+    "web3_pass": 130,
+    "web3_fail": 0
+  },
+  "absences_measured_now": {
+    "httpapi_go_files": 41,
+    "httpapi_files_with_project_files_literal": 0,
+    "routes_project_files_exists": false,
+    "web3_projectFiles_ts_exists": false
+  },
+  "applied_migrations": {
+    "count": 8,
+    "files": [
+      "0035_project_file_journal.sql",
+      "0036_project_file_parses.sql",
+      "0037_catalog_query_projection.sql",
+      "0038_catalog_pinyin_projection.sql",
+      "0039_catalog_sort_projection.sql",
+      "0040_project_file_renames.sql",
+      "0041_project_file_deletes.sql",
+      "0042_project_file_recovery.sql"
+    ],
+    "hash_drift": 0,
+    "newest_applied_mtime_utc": "2026-10-10T18:14:40.375Z",
+    "migration_0043_mtime_utc": "2026-10-10T21:34:17.607Z"
+  },
+  "code_files_later_than_first_gate": [],
+  "first_gate_capture": "2026-10-11 07:35:34",
+  "shared_database": {
+    "path": "C:\\Users\\suluo\\AppData\\Local\\Temp\\mpack-data\\mpackstation.db",
+    "size": 9453961216,
+    "mtime": "2026-10-08T11:08:05.468Z",
+    "opened": false,
+    "migrated": false,
+    "written": false
+  },
+  "stamp_alignment": {
+    "ledger_progress_entry": "2026-10-11 07:33:50",
+    "code_landing": "2026-10-11 07:14:21 journal / 07:14:42 rename / 07:29:49 identity.go (last edit was a comment)",
+    "backend_record_timestamp": "2026-10-11 07:53:57",
+    "frontend_record_timestamp": "2026-10-11 07:53:57",
+    "gate_log_capture_window": "2026-10-11 07:35:34 -> 2026-10-11 08:26:09",
+    "refuted_stamp_occurrences": [
+      {
+        "file": "h07g7a-gates-summary.txt",
+        "occurrences": 0,
+        "refuted_in_same_line": 0
+      },
+      {
+        "file": "h07g7a-backend-verification.json",
+        "occurrences": 0,
+        "refuted_in_same_line": 0
+      },
+      {
+        "file": "project-files.md",
+        "occurrences": 0,
+        "refuted_in_same_line": 0
+      },
+      {
+        "file": "resourcefs-agent-playbook.md",
+        "occurrences": 0,
+        "refuted_in_same_line": 0
+      },
+      {
+        "file": "backend-project-filesystem-progress.md",
+        "occurrences": 2,
+        "refuted_in_same_line": 2
+      },
+      {
+        "file": "HANDOFF.md",
+        "occurrences": 1,
+        "refuted_in_same_line": 1
+      },
+      {
+        "file": "2026-10-11-h07-entry-identity-ports-session-summary.md",
+        "occurrences": 2,
+        "refuted_in_same_line": 2
+      }
+    ]
+  },
+  "documentation_chain": {
+    "progress_bullet_07_33_50": true,
+    "playbook_slice_seven": true,
+    "handoff_section": true,
+    "history_report": "docs/active/project-state/history/2026-10-11-h07-entry-identity-ports-session-summary.md",
+    "unresolved_links_in_new_report": []
+  },
+  "worktree": {
+    "staged": 0,
+    "porcelain_lines": 3156,
+    "head": "e683b07db64bce838964451e31f8267a0db4f3db",
+    "branch": "DEV_2610-WK2",
+    "added_since_registered": 35,
+    "added_list": [
+      "?? apps/server/internal/store/project_file_identity.go",
+      "?? apps/server/internal/store/project_file_identity_test.go",
+      "?? docs/active/project-state/history/2026-10-11-h07-entry-identity-ports-session-summary.md",
+      "?? docs/active/tests/evidence/resourcefs-2026-10-11/h07g7a-backend-verification.json",
+      "?? docs/active/tests/evidence/resourcefs-2026-10-11/h07g7a-backend.txt",
+      "?? docs/active/tests/evidence/resourcefs-2026-10-11/h07g7a-close-console.txt",
+      "?? docs/active/tests/evidence/resourcefs-2026-10-11/h07g7a-close-first-attempt-crashed.txt",
+      "?? docs/active/tests/evidence/resourcefs-2026-10-11/h07g7a-close.mjs",
+      "?? docs/active/tests/evidence/resourcefs-2026-10-11/h07g7a-doc-anchors-green-before-the-close-rerun.txt",
+      "?? docs/active/tests/evidence/resourcefs-2026-10-11/h07g7a-doc-anchors-red-overbroad-timestamp-ban.txt",
+      "?? docs/active/tests/evidence/resourcefs-2026-10-11/h07g7a-doc-anchors-red-timestamp-assertion.txt",
+      "?? docs/active/tests/evidence/resourcefs-2026-10-11/h07g7a-doc-anchors.mjs",
+      "?? docs/active/tests/evidence/resourcefs-2026-10-11/h07g7a-doc-anchors.txt",
+      "?? docs/active/tests/evidence/resourcefs-2026-10-11/h07g7a-fingerprint-console.txt",
+      "?? docs/active/tests/evidence/resourcefs-2026-10-11/h07g7a-frontend-verification.json",
+      "?? docs/active/tests/evidence/resourcefs-2026-10-11/h07g7a-gates-summary.json",
+      "?? docs/active/tests/evidence/resourcefs-2026-10-11/h07g7a-gates-summary.mjs",
+      "?? docs/active/tests/evidence/resourcefs-2026-10-11/h07g7a-gates-summary.txt",
+      "?? docs/active/tests/evidence/resourcefs-2026-10-11/h07g7a-gofmt-broken-first-attempt.txt",
+      "?? docs/active/tests/evidence/resourcefs-2026-10-11/h07g7a-gofmt.txt",
+      "?? docs/active/tests/evidence/resourcefs-2026-10-11/h07g7a-migration-continuity.txt",
+      "?? docs/active/tests/evidence/resourcefs-2026-10-11/h07g7a-module-modverify.txt",
+      "?? docs/active/tests/evidence/resourcefs-2026-10-11/h07g7a-module-tests.txt",
+      "?? docs/active/tests/evidence/resourcefs-2026-10-11/h07g7a-module-vet.txt",
+      "?? docs/active/tests/evidence/resourcefs-2026-10-11/h07g7a-native-vet.txt",
+      "?? docs/active/tests/evidence/resourcefs-2026-10-11/h07g7a-native.txt",
+      "?? docs/active/tests/evidence/resourcefs-2026-10-11/h07g7a-server-build.txt",
+      "?? docs/active/tests/evidence/resourcefs-2026-10-11/h07g7a-server-modverify.txt",
+      "?? docs/active/tests/evidence/resourcefs-2026-10-11/h07g7a-server-vet.txt",
+      "?? docs/active/tests/evidence/resourcefs-2026-10-11/h07g7a-source-fingerprint.mjs",
+      "?? docs/active/tests/evidence/resourcefs-2026-10-11/h07g7a-store-focus.txt",
+      "?? docs/active/tests/evidence/resourcefs-2026-10-11/h07g7a-web3-build.txt",
+      "?? docs/active/tests/evidence/resourcefs-2026-10-11/h07g7a-web3-suite.txt",
+      "?? docs/active/tests/evidence/resourcefs-2026-10-11/h07g7a-web3-tsc.txt",
+      "?? docs/active/tests/evidence/resourcefs-2026-10-11/h07g7a-worktree.txt"
+    ],
+    "gone_since_registered": [],
+    "unexplained_added": []
+  },
+  "state_written": {
+    "checkpoint_id": "cp-2026-10-11-h07-entry-identity-ports",
+    "evidence_before": 61,
+    "evidence_after": 65,
+    "related_before": 184,
+    "related_after": 195,
+    "task_verification_status": "partial",
+    "chars": 530926
+  },
+  "run_history": "this script ran twice. The first run applied the two HANDOFF wording corrections and then threw a TypeError on `task.verification.push(...)` — that field is a string status in state.json, not a list — so it died before writing state.json, before writing this record, and without touching the ledger or either fingerprint record. The push was deleted (each segment keeps its verification claim in task.evidence), the two corrected sentences were restored to their original anchors by hand, and this record is the output of the second, complete run",
+  "porcelain_scope_note": "h07g7a-close-console.txt existed when the worktree was measured (the shell created it before node started), so it is one of the counted added lines; this record is not, and the two HANDOFF wording corrections add no path"
+}

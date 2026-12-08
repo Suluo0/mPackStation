@@ -1,0 +1,7 @@
+ok  	github.com/dlclark/regexp2/v2	2.050s
+ok  	github.com/dlclark/regexp2/v2/compat	0.037s
+ok  	github.com/dlclark/regexp2/v2/helpers	0.055s
+?   	github.com/dlclark/regexp2/v2/internal/unicodegen	[no test files]
+ok  	github.com/dlclark/regexp2/v2/syntax	0.205s
+
+exit=0

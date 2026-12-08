@@ -1,6 +1,7 @@
 package provider
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"fmt"
@@ -9,6 +10,12 @@ import (
 	"testing"
 	"time"
 )
+
+func testNetworkPolicy() URLPolicy { return URLPolicy{AllowPrivateNetworks: true} }
+
+func testHTTPAdapter(name Name, baseURL, token string, client *http.Client) (*HTTPAdapter, error) {
+	return NewHTTPAdapterWithPolicy(name, baseURL, token, client, testNetworkPolicy())
+}
 
 func TestHTTPAdapterSearchAndErrorMapping(t *testing.T) {
 	cases := []struct {
@@ -25,7 +32,7 @@ func TestHTTPAdapterSearchAndErrorMapping(t *testing.T) {
 				}
 			}))
 			defer s.Close()
-			a, e := NewHTTPAdapter(Modrinth, s.URL, "", nil)
+			a, e := testHTTPAdapter(Modrinth, s.URL, "", nil)
 			if e != nil {
 				t.Fatal(e)
 			}
@@ -45,7 +52,7 @@ func TestHTTPAdapterSearchAndErrorMapping(t *testing.T) {
 func TestHTTPAdapterTimeout(t *testing.T) {
 	s := httptest.NewServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) { time.Sleep(100 * time.Millisecond) }))
 	defer s.Close()
-	a, e := NewHTTPAdapter(Modrinth, s.URL, "", &http.Client{Timeout: 10 * time.Millisecond})
+	a, e := testHTTPAdapter(Modrinth, s.URL, "", &http.Client{Timeout: 10 * time.Millisecond})
 	if e != nil {
 		t.Fatal(e)
 	}
@@ -87,7 +94,7 @@ func TestHTTPAdapterMetadataAndDownloadJSON(t *testing.T) {
 	}))
 	defer s.Close()
 	fixtureURL = s.URL
-	a, err := NewHTTPAdapter(Modrinth, s.URL, "secret", nil)
+	a, err := testHTTPAdapter(Modrinth, s.URL, "secret", nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -120,6 +127,14 @@ func TestHTTPAdapterMetadataAndDownloadJSON(t *testing.T) {
 	if string(download.Content) != "fixture-jar!" {
 		t.Fatalf("download content=%q", download.Content)
 	}
+	var streamed bytes.Buffer
+	receipt, err := a.DownloadTo(context.Background(), DownloadRequest{ProjectID: "p1", VersionID: "v1"}, &streamed)
+	if err != nil {
+		t.Fatalf("DownloadTo: %v", err)
+	}
+	if streamed.String() != "fixture-jar!" || receipt.Size != int64(streamed.Len()) || receipt.SHA1 == "" || receipt.SHA256 == "" {
+		t.Fatalf("streamed=%q receipt=%#v", streamed.String(), receipt)
+	}
 	if authCalls < 5 {
 		t.Fatalf("authenticated upstream calls=%d, want at least 5", authCalls)
 	}
@@ -144,7 +159,7 @@ func TestHTTPAdapterCurseForgeEnvelopeNormalization(t *testing.T) {
 		}
 	}))
 	defer s.Close()
-	a, err := NewHTTPAdapter(CurseForge, s.URL, "secret", nil)
+	a, err := testHTTPAdapter(CurseForge, s.URL, "secret", nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -174,7 +189,7 @@ func TestHTTPAdapterSearchParsesLoadersFromMixedCategories(t *testing.T) {
 			"pagination":{"total":1}}`))
 	}))
 	defer s.Close()
-	a, err := NewHTTPAdapter(Modrinth, s.URL, "", nil)
+	a, err := testHTTPAdapter(Modrinth, s.URL, "", nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -201,7 +216,7 @@ func TestHTTPAdapterProjectParsesLoaders(t *testing.T) {
 			"loaders":["Forge"," NeoForge "],"categories":["technology"]}`))
 	}))
 	defer s.Close()
-	a, err := NewHTTPAdapter(Modrinth, s.URL, "", nil)
+	a, err := testHTTPAdapter(Modrinth, s.URL, "", nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -218,7 +233,7 @@ func TestHTTPAdapterProjectParsesLoaders(t *testing.T) {
 		_, _ = w.Write([]byte(`{"id":"p2","slug":"x","title":"X","categories":["storage","quilt","decoration"]}`))
 	}))
 	defer s2.Close()
-	a2, err := NewHTTPAdapter(Modrinth, s2.URL, "", nil)
+	a2, err := testHTTPAdapter(Modrinth, s2.URL, "", nil)
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -1,0 +1,43 @@
+{
+  "recorded_at": "2026-10-14T13:29:58+08:00",
+  "owner": "current_primary_agent",
+  "authorization": "user explicitly requested a small demo and real-input test",
+  "report": "docs/active/tests/index-mount-demo-2026-10-14.md",
+  "status": "prototype_verified; production_not_integrated",
+  "requested_threshold_seconds": 60,
+  "prototype_threshold_met": true,
+  "production_threshold_met": false,
+  "archives": 195,
+  "resource_locator_records": 360529,
+  "input_bytes": 1201575197,
+  "index_bytes": 169321696,
+  "cold_mount_seconds": 5.3409587,
+  "independent_process_warm_mount_seconds": 1.9306071999999999,
+  "warm_index_write_ms": 0,
+  "source_fingerprints": {
+    "apps/server/tools/index-mount-demo/main.go": "69d480e287f0cfd15d85af76eb2c2c89e8ba6603322372d326ab84aee1cc519a",
+    "apps/server/tools/index-mount-demo/main_test.go": "edb6f490ba817a622d4e066cb88fd0dfe7bbd913a27ac1cb0dcee568587d6bc8",
+    "docs/active/tests/evidence/primary-repair-2026-10-14/real-parse-inputs.json": "a00eb07cb7ba476698843bbd8bd735a3d6313bb96af2a544bdb9d6ca7634b965",
+    "docs/active/tests/evidence/catalog-performance-investigation-2026-10-14/index-mount-demo.exe": "6fa650ba506c07ca8efb14ebf679ee6e54d81b620688330b9c775e037ce9f3b8"
+  },
+  "verification": {
+    "fixture_tests_pass": 3,
+    "real_full_scan_query_checks_pass": 9,
+    "real_opt_in_test_exit": 0,
+    "go_packages_ok": 17,
+    "go_all_exit": 0,
+    "go_vet_exit": 0,
+    "frontend_build_exit": 0,
+    "diff_check_exit": 0
+  },
+  "shared_environment_actions": false,
+  "production_code_modified": false,
+  "git_commit_or_push": false,
+  "limits": [
+    "OS cache and load uncontrolled; one measured pair, not mount P95",
+    "no recipe R/U relations, tag/overlay winner or runtime registry semantics",
+    "conventional en_us/zh_cn names, not all locales/custom translation keys",
+    "query percentiles are per-batch means, not individual request tail latency",
+    "HeapAlloc snapshots, not peak/live heap budget"
+  ]
+}

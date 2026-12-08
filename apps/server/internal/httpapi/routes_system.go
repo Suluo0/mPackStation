@@ -182,19 +182,24 @@ func registerSystemRoutes(mux *http.ServeMux, app *service.API, version string) 
 		}
 		WriteJSON(w, http.StatusAccepted, map[string]any{"taskId": t.ID})
 	})
-	mux.HandleFunc("POST /api/launcher/launch", func(w http.ResponseWriter, r *http.Request) {
-		var p service.LauncherLaunchPayload
-		if err := json.NewDecoder(r.Body).Decode(&p); err != nil {
-			writeError(w, r, &service.DomainError{Status: 400, Code: "bad_request", Message: err.Error()})
-			return
+	launch := func(aiDebug bool) http.HandlerFunc {
+		return func(w http.ResponseWriter, r *http.Request) {
+			var p service.LauncherLaunchPayload
+			if err := json.NewDecoder(r.Body).Decode(&p); err != nil {
+				writeError(w, r, &service.DomainError{Status: 400, Code: "bad_request", Message: err.Error()})
+				return
+			}
+			p.AIDebug = aiDebug
+			t, _, err := app.SubmitLauncherLaunch(r.Context(), p)
+			if err != nil {
+				writeError(w, r, err)
+				return
+			}
+			WriteJSON(w, http.StatusAccepted, map[string]any{"taskId": t.ID})
 		}
-		t, _, err := app.SubmitLauncherLaunch(r.Context(), p)
-		if err != nil {
-			writeError(w, r, err)
-			return
-		}
-		WriteJSON(w, http.StatusAccepted, map[string]any{"taskId": t.ID})
-	})
+	}
+	mux.HandleFunc("POST /api/launcher/launch", launch(false))
+	mux.HandleFunc("POST /api/launcher/launch-ai-debug", launch(true))
 	// 已安装版本查询：启动要用内核实际装出来的版本目录 ID，前端必须先能看到它，
 	// 否则只能拿包的 mc_version 去猜（缺陷 O2）。
 	mux.HandleFunc("GET /api/launcher/installs", func(w http.ResponseWriter, r *http.Request) {

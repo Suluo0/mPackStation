@@ -137,6 +137,17 @@ pub fn build_command(
         .main_class
         .clone()
         .unwrap_or_else(|| "net.minecraft.client.main.Main".to_string());
+    // A merged NeoForge profile can repeat a library coordinate.
+    // BootstrapLauncher cannot mount a JAR twice in the same module.
+    if let Some(classpath) = command.args.iter().position(|arg| arg == "-cp" || arg == "-classpath") {
+        if let Some(value) = command.args.get_mut(classpath + 1) {
+            let mut seen = std::collections::HashSet::new();
+            let paths = std::env::split_paths(value).filter(|path| seen.insert(path.clone()));
+            *value = std::env::join_paths(paths)
+                .map_err(|error| LauncherError::Internal(format!("Invalid classpath: {error}")))?
+                .to_string_lossy().into_owned();
+        }
+    }
     insert_jvm_args(&mut command.args, params.tuning.to_jvm_args(), &main_class);
 
     Ok(command)

@@ -1,0 +1,12 @@
+=== RUN   TestPutOpenAndDeduplicate
+--- PASS: TestPutOpenAndDeduplicate (0.01s)
+=== RUN   TestRejectBadDigest
+--- PASS: TestRejectBadDigest (0.00s)
+=== RUN   TestLocationRecordsThePathPutWrites
+--- PASS: TestLocationRecordsThePathPutWrites (0.01s)
+=== RUN   TestPublishMissingFileRejectsUnsafeNamesAndCancellation
+--- PASS: TestPublishMissingFileRejectsUnsafeNamesAndCancellation (0.00s)
+=== RUN   TestSnapshotsRejectCorruptStateUnsafePathsAndCancellation
+--- PASS: TestSnapshotsRejectCorruptStateUnsafePathsAndCancellation (0.01s)
+PASS
+ok  	mpackstation/internal/blobstore	0.067s

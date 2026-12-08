@@ -1,0 +1,100 @@
+{
+  "timestamp": "2026-10-10 20:29:14",
+  "timezone": "Asia/Hong_Kong",
+  "head": "e683b07db64bce838964451e31f8267a0db4f3db",
+  "branch": "DEV_2610-WK2",
+  "checkpoint": "cp-2026-10-10-h02-resource-detail",
+  "proofs": [
+    {
+      "artifact": "h02-detail-verification.json",
+      "source_count": 2357,
+      "hashes_reverified": 2357,
+      "hash_ok": 2357,
+      "hash_mismatches": 0,
+      "missing_files": 0,
+      "mismatches": [],
+      "missingFiles": [],
+      "gates": 12,
+      "gates_passed": true
+    },
+    {
+      "artifact": "h02-detail-frontend-verification.json",
+      "source_count": 226,
+      "hashes_reverified": 226,
+      "hash_ok": 226,
+      "hash_mismatches": 0,
+      "missing_files": 0,
+      "mismatches": [],
+      "missingFiles": [],
+      "gates": 2,
+      "gates_passed": true
+    }
+  ],
+  "source_hashes_rechecked": true,
+  "hash_mismatches_total": 0,
+  "missing_files_total": 0,
+  "gates_total": 12,
+  "gates_exit_zero": 12,
+  "gate_logs_present": 12,
+  "gates_passed": true,
+  "state_validated": true,
+  "state_checks": {
+    "checkpoint_id_matches_round": true,
+    "next_session_points_at_open_task": true,
+    "open_task_status_in_progress": true,
+    "open_task_acceptance_pending": true,
+    "open_task_verification_partial": true,
+    "contract_in_read_first": true,
+    "task_mentions_new_files": true,
+    "evidence_entries_cite_artifacts": true,
+    "head_unchanged": true,
+    "branch_unchanged": true,
+    "goal_status_in_note": true,
+    "note_denies_full_completion": true
+  },
+  "state_rendered": false,
+  "render_note": "the canonical handoff renderer is not present in this session, so only state.json/HANDOFF.md consistency was re-checked by hand",
+  "broken_markdown_links": [
+    {
+      "document": "docs/active/project-state/HANDOFF.md",
+      "link": "../tests/evidence/workbench-2026-10-08/go-vet-vcs-assets.txt"
+    }
+  ],
+  "markdown_link_check": "every relative link inside this round's new block and the five other round documents resolved; the single unresolved link below is pre-existing",
+  "goal_status": "active",
+  "user_acceptance": "pending",
+  "full_plan_complete": false,
+  "h02_slice_complete": true,
+  "h02_acceptance": "pending",
+  "shared_runtime_restarted": false,
+  "shared_database_migrated": false,
+  "migration_added": false,
+  "query_version_changed": false,
+  "dependency_added": false,
+  "new_pack_regression": false,
+  "browser_regression": false,
+  "performance_regression": false,
+  "commit_or_push": false,
+  "bak_removed": false,
+  "repository": {
+    "status_porcelain_entries": 2850,
+    "status_porcelain_live_entries": 2850,
+    "fingerprint_matches_recorded_value": true,
+    "fingerprint_matches_live_git_status": true,
+    "staged_entries": 0,
+    "staged_verified_by_git_diff_cached": 0,
+    "live_fingerprint": "sha256:c01a13df97d1879756de81fee3558d4bdfb008a487ac63d29aad31d825d10ee7",
+    "recorded_fingerprint": "sha256:c01a13df97d1879756de81fee3558d4bdfb008a487ac63d29aad31d825d10ee7",
+    "note": "the shared tree is written by other sessions too; the live count includes this round documents and evidence but excludes this artifact itself, so this artifact is the only entry added after the measurement above"
+  },
+  "state_sha256": "715b18392d6827181d7f09ec9f75fd302c4437430cfe9e846154530e1b86d756",
+  "document_hashes": {
+    "docs/active/api/catalog-resource-detail.md": "6bd891dba313bc442348785517d92bc9aa1b620b7eb5900e9aee2a2f80210040",
+    "docs/active/architecture/resourcefs-agent-playbook.md": "2f820adf63146cad90ee1b8dd4a6aed15a6ae7c3f72f0618e6fb5dbdff2c53fb",
+    "docs/active/issues/backend-project-filesystem-progress.md": "2c753c32b61c7293080eb1c5250f845ef34c3fa729a0a680698d458fd7dd1dc6",
+    "docs/active/project-state/HANDOFF.md": "d14e58435f5e2ce32d69608e4c65ea5f4c444c45ca588c5ac7c0f719674c7d70",
+    "docs/active/project-state/state.json": "715b18392d6827181d7f09ec9f75fd302c4437430cfe9e846154530e1b86d756",
+    "docs/active/project-state/history/2026-10-10-h02-resource-detail-session-summary.md": "6f3a7146684e11de8be5b39a6d137ca23ea687030d56128a7634cfd5efc364e0"
+  },
+  "broken_markdown_links_note": "HANDOFF.md line 512 links ../tests/evidence/workbench-2026-10-08/go-vet-vcs-assets.txt, which does not exist while its three sibling artifacts do. That claim belongs to the 2026-10-08 VCS-assets stage, was not written or edited this round, and is recorded rather than rewritten so the historical statement stays auditable."
+}

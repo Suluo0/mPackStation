@@ -21,6 +21,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"mpackstation/internal/blobstore"
 	"mpackstation/internal/config"
 	"mpackstation/internal/provider"
 
@@ -79,18 +80,41 @@ type ImportService struct {
 	now     func() time.Time
 	// registry 是组合根注入的 provider 适配器表，与 API 共用同一个实例：
 	// 设置页热注册 CurseForge key 时导入侧同步生效。导入不自己造适配器。
-	registry *provider.Registry
+	registry         *provider.Registry
+	directDownloader *provider.DirectDownloadExecutor
+	stager           *blobstore.Stager
+	projectRoot      func() (string, error)
 }
 
-func NewImportService(db *sql.DB) *ImportService {
-	s := &ImportService{now: time.Now}
+func NewImportService(db *sql.DB, readers ...*sql.DB) *ImportService {
+	s := &ImportService{now: time.Now, projectRoot: config.ResolveProjectRoot, directDownloader: provider.NewDirectDownloadExecutor(provider.URLPolicy{}, nil)}
 	if db == nil {
 		return s
 	}
-	s.repo = store.NewRepository(db)
+	s.repo = repositoryWithReaders(db, readers)
 	s.dataDir, _ = s.repo.DatabaseDir(context.Background())
-	s.queue, _ = task.NewQueue(db)
 	return s
+}
+
+// SetTaskQueue injects the process queue used for import submissions.
+func (s *ImportService) SetTaskQueue(q *task.Queue) {
+	if s != nil {
+		s.queue = q
+	}
+}
+
+// SetDirectDownloader injects the provider-owned URL policy executor.
+func (s *ImportService) SetDirectDownloader(d *provider.DirectDownloadExecutor) {
+	if s != nil {
+		s.directDownloader = d
+	}
+}
+
+// SetStager injects the shared bounded staging adapter used for imported files.
+func (s *ImportService) SetStager(stager *blobstore.Stager) {
+	if s != nil {
+		s.stager = stager
+	}
 }
 
 // SetProviderRegistry 注入 provider 适配器（组合根调用一次）。
@@ -279,7 +303,33 @@ func (s *ImportService) RegisterTaskHandlerOnQueue(q *task.Queue) error {
 	return q.RegisterHandler(task.KindImport, task.HandlerFunc(s.handleImportTask))
 }
 
-func (s *ImportService) handleImportTask(ctx context.Context, ex *task.Execution) error {
+// importInputVersion 指纹化「这次导入真正要处理的输入」：预览 ID 加上暂存压缩包
+// 的内容摘要。大小与修改时间只是提示，不是内容身份——同长度替换、时间戳可回写，
+// 都骗得过它；只有摘要把被真正解析和落盘的那份字节固定下来（B-14）。
+// 文件读不到就没有可验证的输入版本，此时不予授权而不是放行。
+func importInputVersion(stagedPath, previewID string) (string, error) {
+	f, err := os.Open(stagedPath)
+	if err != nil {
+		return "", &task.TaskError{Code: "import_input_unreadable", Message: "导入输入不可读：" + err.Error()}
+	}
+	defer f.Close()
+	h := sha256.New()
+	if _, err := io.Copy(h, f); err != nil {
+		return "", &task.TaskError{Code: "import_input_unreadable", Message: "导入输入不可读：" + err.Error()}
+	}
+	return digestFields([]byte(previewID), h.Sum(nil)), nil
+}
+
+// shortIDOf returns the trailing identifier fragment used in project directory
+// names: long enough to disambiguate, short enough to stay readable.
+func shortIDOf(id string) string {
+	if len(id) > 8 {
+		return id[len(id)-8:]
+	}
+	return id
+}
+
+func (s *ImportService) handleImportTask(ctx context.Context, ex *task.Execution) (returnErr error) {
 	var payload struct {
 		PreviewID string `json:"previewId"`
 	}
@@ -290,6 +340,19 @@ func (s *ImportService) handleImportTask(ctx context.Context, ex *task.Execution
 	if err != nil {
 		return err
 	}
+	// 业务副作用要的是提交授权，不是「ctx 还活着」（B-14）：下面会建包、建项目目录、
+	// 下载并落盘上百个文件，任何一步都必须先证明这一轮执行仍然拥有这个操作，
+	// 且被提交的输入与刚校验过的输入是同一个。
+	inputVersion, err := importInputVersion(p.StagedPath, payload.PreviewID)
+	if err != nil {
+		return err
+	}
+	auth, err := ex.Authorize(ctx, task.Operation{
+		Kind: task.KindImport, PackID: ex.Task.PackID, Key: payload.PreviewID,
+	}, task.StatusRunning, inputVersion)
+	if err != nil {
+		return err
+	}
 	if err := ex.Progress(ctx, 5, "parsing manifest"); err != nil {
 		return err
 	}
@@ -297,33 +360,78 @@ func (s *ImportService) handleImportTask(ctx context.Context, ex *task.Execution
 	if err != nil {
 		return &task.TaskError{Code: "import_parse_failed", Message: "pack archive could not be parsed: " + err.Error()}
 	}
-	api := &API{repo: s.repo, now: s.now}
-	// 同名包占名（包括软删行——packs.name 的 UNIQUE 不区分状态）：名字追加短后缀
-	// 重试一次。导入不许因为重名半途失败（2026-10-05 用户指令）。
-	pack, err := api.CreatePack(ctx, CreatePackInput{Name: mft.Name, MCVersion: mft.MCVersion, Loader: mft.Loader, LoaderVersion: mft.LoaderVersion}, "task:"+ex.Task.ID)
-	if err != nil && strings.Contains(err.Error(), "pack_name_duplicate") {
-		pack, err = api.CreatePack(ctx, CreatePackInput{Name: fmt.Sprintf("%s (%s)", mft.Name, s.now().Format("0102-1504")), MCVersion: mft.MCVersion, Loader: mft.Loader, LoaderVersion: mft.LoaderVersion}, "task:"+ex.Task.ID)
-	}
-	if err != nil {
-		return err
-	}
-
 	// 项目目录（2026-10-05 用户定稿）：导入的整合包按「每个项目一个目录」落盘，
 	// 模组文件直接放进 mods/，并写我们自己的 metadata.json 记录。项目根目录
-	// 在设置里可改（appsettings.json，OS 用户配置目录）。
-	root, err := config.ResolveProjectRoot()
+	// 在设置里可改（appsettings.json，OS 用户配置目录）。目录名要用包 ID，
+	// 所以 ID 在提交前先生成，目录本身在提交成功后再落盘（外部动作不进事务）。
+	resolveRoot := s.projectRoot
+	if resolveRoot == nil {
+		resolveRoot = config.ResolveProjectRoot
+	}
+	root, err := resolveRoot()
 	if err != nil {
 		return &task.TaskError{Code: "import_project_root", Message: err.Error()}
 	}
-	shortID := pack.ID
-	if len(shortID) > 8 {
-		shortID = shortID[len(shortID)-8:]
+	api := &API{repo: s.repo, now: s.now}
+	// 清单里的名字/版本/加载器仍要过与同步建包同一套校验；否则非法清单会在
+	// 提交之后才炸，留下一个半成品包。
+	if err := validateCreate(CreatePackInput{Name: mft.Name, MCVersion: mft.MCVersion, Loader: mft.Loader, LoaderVersion: mft.LoaderVersion}); err != nil {
+		return &task.TaskError{Code: "import_invalid_pack", Message: err.Error()}
 	}
-	projDir := filepath.Join(root, config.SanitizeDirName(mft.Name)+"-"+shortID)
+	ids := packIDs{pack: newID("pack"), version: newID("packver")}
+	packedAt := s.now().UnixMilli()
+
+	// 建包是第一步不可逆写入。它必须和「这一轮仍然拥有该操作」在同一事务里：
+	// 授权读取之后、写入之前的取消/暂停/失权都会让事务内的 fence 重新核对失败，
+	// 于是这里不会留下包，也不会留下审计（B-14）。
+	var pack store.PackRecord
+	var projDir string
+	commitErr := ex.CommitEffect(ctx, auth, inputVersion, func(ctx context.Context, tx *sql.Tx) error {
+		repo := s.repo.WithExecutor(tx)
+		name := mft.Name
+		input := CreatePackInput{Name: name, MCVersion: mft.MCVersion, Loader: mft.Loader, LoaderVersion: mft.LoaderVersion}
+		candidate, _, cerr := api.createPackRows(ctx, repo, ids, packedAt, input, "task:"+ex.Task.ID)
+		// 同名包占名（包括软删行——packs.name 的 UNIQUE 不区分状态）：名字追加短后缀
+		// 重试一次。导入不许因为重名半途失败（2026-10-05 用户指令）。
+		if cerr != nil && strings.Contains(cerr.Error(), "pack_name_duplicate") {
+			name = fmt.Sprintf("%s (%s)", mft.Name, s.now().Format("0102-1504"))
+			input.Name = name
+			candidate, _, cerr = api.createPackRows(ctx, repo, ids, packedAt, input, "task:"+ex.Task.ID)
+		}
+		if cerr != nil {
+			return cerr
+		}
+		projDir = filepath.Join(root, config.SanitizeDirName(name)+"-"+shortIDOf(candidate.ID))
+		if serr := repo.SetPackInstanceDir(ctx, candidate.ID, projDir); serr != nil {
+			return serr
+		}
+		pack = candidate
+		return nil
+	})
+	if commitErr != nil {
+		if IsConflict(commitErr) {
+			return &task.TaskError{Code: "import_pack_conflict", Message: "导入建包冲突：" + commitErr.Error()}
+		}
+		return commitErr
+	}
+	// 包已落库，但「装到哪个目录」是目录真正存在之后才有意义的事实。目录创建是
+	// 幂等的外部动作，失败就让任务重试；数据库侧的绑定已在上面的 fence 内完成。
 	modsDir := filepath.Join(projDir, "mods")
 	if err := os.MkdirAll(modsDir, 0o755); err != nil {
 		return &task.TaskError{Code: "import_project_dir", Message: "create project directory failed: " + err.Error()}
 	}
+	if s.stager == nil {
+		return &task.TaskError{Code: "import_staging_unavailable", Message: "导入文件暂存未装配"}
+	}
+	operation, err := s.stager.Begin(ctx, "import:"+ex.Task.ID)
+	if err != nil {
+		return &task.TaskError{Code: "import_staging_unavailable", Message: "无法取得导入暂存预算：" + err.Error()}
+	}
+	defer func() {
+		if err := operation.Close(); err != nil {
+			returnErr = errors.Join(returnErr, fmt.Errorf("close import staging operation: %w", err))
+		}
+	}()
 
 	// 模组下载一律走既有 provider 管道，导入只负责「清单 → 下载请求」的翻译：
 	//  - Modrinth 清单：files[].downloads[0] 是 CDN 直链，形如
@@ -374,7 +482,7 @@ func (s *ImportService) handleImportTask(ctx context.Context, ex *task.Execution
 		go func() {
 			defer wg.Done()
 			for i := range jobs {
-				outcomes <- fetchOutcome{index: i, err: s.fetchImportFile(dlCtx, adapter, &mft.Files[i], mft.Kind, projDir)}
+				outcomes <- fetchOutcome{index: i, err: s.fetchImportFile(dlCtx, operation, adapter, &mft.Files[i], mft.Kind, projDir)}
 			}
 		}()
 	}
@@ -465,16 +573,24 @@ func (s *ImportService) handleImportTask(ctx context.Context, ex *task.Execution
 		"pack":     map[string]any{"name": mft.Name, "mcVersion": mft.MCVersion, "loader": mft.Loader, "loaderVersion": mft.LoaderVersion},
 	}
 	mods := make([]map[string]any, 0, len(mft.Files))
+	assets := make([]map[string]any, 0)
 	for _, spec := range mft.Files {
 		e := map[string]any{"fileName": filepath.Base(spec.Path), "sha1": spec.Sha1, "size": spec.Size, "required": spec.Required}
+		e["path"] = filepath.ToSlash(spec.Path)
 		if mft.Kind == "modrinth_index" {
 			e["origin"] = map[string]any{"provider": "modrinth", "url": spec.URL}
 		} else {
 			e["origin"] = map[string]any{"provider": "curseforge", "projectID": spec.CFProject, "fileID": spec.CFFile}
 		}
-		mods = append(mods, e)
+		if importFileKind(spec.Path) == "mod" {
+			mods = append(mods, e)
+		} else {
+			e["kind"] = importFileKind(spec.Path)
+			assets = append(assets, e)
+		}
 	}
 	meta["mods"] = mods
+	meta["files"] = assets
 	rawMeta, err := json.MarshalIndent(meta, "", "  ")
 	if err != nil {
 		return err
@@ -494,6 +610,13 @@ func (s *ImportService) handleImportTask(ctx context.Context, ex *task.Execution
 		spec := &mft.Files[i]
 		if err := ex.Progress(ctx, 90+8*float64(i)/float64(max(1, len(mft.Files))), "recording "+filepath.Base(spec.Path)); err != nil {
 			return err
+		}
+		if importFileKind(spec.Path) != "mod" {
+			origin, _ := json.Marshal(map[string]any{"import_kind": mft.Kind, "path": spec.Path, "download_url": spec.URL})
+			if _, err := api.registerImportedAsset(ctx, pack.ID, *spec, origin); err != nil {
+				return &task.TaskError{Code: "import_record_failed", Message: fmt.Sprintf("项目文件记录失败：%s（%v）", filepath.Base(spec.Path), err)}
+			}
+			continue
 		}
 		display := strings.TrimSuffix(filepath.Base(spec.Path), filepath.Ext(spec.Path))
 		in := ImportedModInput{
@@ -518,9 +641,9 @@ func (s *ImportService) handleImportTask(ctx context.Context, ex *task.Execution
 	// 导入本身是一条动作 —— 用户看到的是「导入了 189 个模组」，不是 189 条记录。
 	if aerr := s.repo.AddActivity(ctx, store.ActivityRecord{
 		ID: newID("activity"), PackID: pack.ID, Kind: "pack", Action: "import",
-		Text: fmt.Sprintf("导入了 %d 个模组（%s · %s）", len(mft.Files), mft.MCVersion, mft.Loader),
+		Text: fmt.Sprintf("导入了 %d 个模组、%d 个项目文件（%s · %s）", len(mods), len(assets), mft.MCVersion, mft.Loader),
 		At:   s.now().UnixMilli(),
-	}, map[string]any{"mod_count": len(mft.Files), "source": mft.Kind}, "task:"+ex.Task.ID); aerr != nil {
+	}, map[string]any{"mod_count": len(mods), "file_count": len(assets), "source": mft.Kind}, "task:"+ex.Task.ID); aerr != nil {
 		slog.Warn("import summary activity failed", "pack_id", pack.ID, "err", aerr.Error())
 	}
 
@@ -528,7 +651,7 @@ func (s *ImportService) handleImportTask(ctx context.Context, ex *task.Execution
 	if isStagedTemp(p.StagedPath, s.dataDir) {
 		_ = os.Remove(p.StagedPath)
 	}
-	return ex.Progress(ctx, 100, fmt.Sprintf("imported %d mods → %s", len(mft.Files), projDir))
+	return ex.Progress(ctx, 100, fmt.Sprintf("imported %d mods, %d files → %s", len(mods), len(assets), projDir))
 }
 
 func validateImportInput(in ImportPreviewInput) error {
@@ -833,11 +956,6 @@ const (
 	importDownloadRetryDelay = 2 * time.Second
 )
 
-// importHTTPClient 供直链下载使用。直接用 provider 的文件传输客户端：
-// 长超时 + 关闭 HTTP/2（否则并发下载会被多路复用到一条被限速的连接上，
-// 详见 provider.fileTransferTransport 的说明）。
-var importHTTPClient = provider.DownloadClient()
-
 // fetchImportFile 取回清单里的一条文件并落盘，含三条语义：
 //
 //  1. 断点续传：目标文件已存在且 sha1 与清单一致 → 直接复用，不重复下载；
@@ -846,7 +964,7 @@ var importHTTPClient = provider.DownloadClient()
 //  3. 校验：清单自带 sha1 时强校验，不一致即失败 —— 不得把坏文件放过。
 //
 // 并发调用安全：只读写自己的参数（每个条目一块独立内存）与自己的目标路径。
-func (s *ImportService) fetchImportFile(ctx context.Context, adapter provider.Adapter, spec *importFileSpec, kind, projDir string) error {
+func (s *ImportService) fetchImportFile(ctx context.Context, operation *blobstore.Operation, adapter provider.Adapter, spec *importFileSpec, kind, projDir string) (returnErr error) {
 	rel := strings.TrimSpace(spec.Path)
 	label := filepath.Base(rel)
 	if label == "" || label == "." {
@@ -891,13 +1009,31 @@ func (s *ImportService) fetchImportFile(ctx context.Context, adapter provider.Ad
 	if platformBacked && adapter == nil {
 		return &task.TaskError{Code: "import_provider_unavailable", Message: "provider 适配器未装配"}
 	}
+	if !platformBacked && s.directDownloader == nil {
+		return &task.TaskError{Code: "import_provider_unavailable", Message: "direct provider downloader 未装配"}
+	}
+	if operation == nil {
+		return &task.TaskError{Code: "import_staging_unavailable", Message: "导入任务暂存预算未装配"}
+	}
+	fileRoot, rootErr := openImportFileRoot(ctx, operation, projDir)
+	if rootErr != nil {
+		return &task.TaskError{Code: "import_project_dir", Message: rootErr.Error()}
+	}
+	defer func() {
+		if err := fileRoot.Close(); err != nil {
+			returnErr = errors.Join(returnErr, fmt.Errorf("close import target root: %w", err))
+		}
+	}()
 
 	var (
-		res     provider.DownloadResult
-		err     error
-		violate string
+		res      provider.DownloadReceipt
+		staged   *blobstore.Stage
+		verified blobstore.VerifiedReceipt
+		err      error
+		violate  string
 	)
 	for attempt := 1; attempt <= importDownloadAttempts; attempt++ {
+		violate = ""
 		if attempt > 1 {
 			delay := time.Duration(attempt-1) * importDownloadRetryDelay
 			select {
@@ -907,22 +1043,37 @@ func (s *ImportService) fetchImportFile(ctx context.Context, adapter provider.Ad
 			case <-time.After(delay):
 			}
 		}
+		candidate, reserveErr := reserveImportStage(ctx, operation, 200<<20)
+		if reserveErr != nil {
+			return &task.TaskError{Code: "import_staging_unavailable", Message: fmt.Sprintf("无法取得模组暂存预算：%s（%v）", label, reserveErr)}
+		}
 		if platformBacked {
-			res, err = adapter.Download(ctx, provider.DownloadRequest{ProjectID: pid, VersionID: vid})
+			streamer, ok := adapter.(provider.StreamingDownloader)
+			if !ok {
+				err = errors.New("provider adapter does not support streaming downloads")
+			} else {
+				res, err = streamer.DownloadTo(ctx, provider.DownloadRequest{ProjectID: pid, VersionID: vid}, candidate)
+			}
 		} else {
 			// 清单给的地址本身就是文件位置（如 CurseForge CDN 直链）：直接取，
 			// 不需要平台元数据，也不需要凭据。
-			res, err = provider.DirectDownload(ctx, importHTTPClient, spec.URL)
+			res, err = s.directDownloader.DownloadTo(ctx, spec.URL, candidate)
+		}
+		if err == nil {
+			verified, err = candidate.Seal(ctx, blobstore.ExpectedDigests{SHA1: res.SHA1, SHA256: res.SHA256, Size: res.Size})
+		}
+		if err == nil && spec.Sha1 != "" && !strings.EqualFold(spec.Sha1, verified.SHA1) {
+			violate = fmt.Sprintf("sha1 不匹配（期望 %s，实得 %s）", spec.Sha1, verified.SHA1)
+			err = errors.New("sha1 mismatch")
 		}
 		if err != nil {
-			violate = ""
+			if cleanupErr := candidate.DiscardContext(context.Background()); cleanupErr != nil {
+				return &task.TaskError{Code: "import_staging_cleanup_failed",
+					Message: fmt.Sprintf("模组下载失败后暂存清理未完成：%s（%v）", label, errors.Join(err, cleanupErr))}
+			}
 			continue
 		}
-		if spec.Sha1 != "" && res.SHA1 != "" && !strings.EqualFold(spec.Sha1, res.SHA1) {
-			violate = fmt.Sprintf("sha1 不匹配（期望 %s，实得 %s）", spec.Sha1, res.SHA1)
-			err = fmt.Errorf("sha1 mismatch")
-			continue
-		}
+		staged = candidate
 		violate = ""
 		break
 	}
@@ -934,8 +1085,14 @@ func (s *ImportService) fetchImportFile(ctx context.Context, adapter provider.Ad
 		return &task.TaskError{Code: "import_download_failed",
 			Message: fmt.Sprintf("模组下载失败：%s（%v，已重试 %d 次）", label, err, importDownloadAttempts)}
 	}
+	defer func() {
+		if err := staged.DiscardContext(context.Background()); err != nil {
+			returnErr = errors.Join(returnErr, fmt.Errorf("discard import stage: %w", err))
+		}
+	}()
 
 	// 3) 落盘。
+	targetRelative := rel
 	if dest == "" {
 		name := res.FileName
 		if name == "" {
@@ -944,20 +1101,68 @@ func (s *ImportService) fetchImportFile(ctx context.Context, adapter provider.Ad
 		if name == "" || name == "." {
 			return &task.TaskError{Code: "import_unsafe_path", Message: "无法确定落盘文件名：" + spec.URL}
 		}
-		d, perr := safeImportPath(projDir, "mods/"+name)
+		targetRelative = "mods/" + name
+		d, perr := safeImportPath(projDir, targetRelative)
 		if perr != nil {
 			return &task.TaskError{Code: "import_unsafe_path", Message: "清单里的模组路径不合法：" + name}
 		}
 		dest = d
 	}
-	if err := os.MkdirAll(filepath.Dir(dest), 0o755); err != nil {
+	target, err := fileRoot.Target(targetRelative)
+	if err != nil {
+		return &task.TaskError{Code: "import_unsafe_path", Message: "清单里的模组路径不合法：" + rel}
+	}
+	if err := staged.CommitFile(ctx, target); err != nil {
 		return &task.TaskError{Code: "import_project_dir", Message: err.Error()}
 	}
-	if err := os.WriteFile(dest, res.Content, 0o644); err != nil {
-		return &task.TaskError{Code: "import_project_dir", Message: err.Error()}
-	}
-	spec.Sha1, spec.SHA256, spec.Size = strings.ToLower(res.SHA1), strings.ToLower(res.SHA256), int64(len(res.Content))
+	spec.Sha1, spec.SHA256, spec.Size = verified.SHA1, verified.SHA256, verified.Size
 	return nil
+}
+
+// reserveImportStage owns transient staging-budget backpressure. The stager
+// itself is fail-fast for FD permits to avoid hold-and-wait deadlocks; import
+// workers queue here, without consuming download retries, until a bounded
+// staging lease is available or the task is cancelled/has waited too long.
+func reserveImportStage(ctx context.Context, operation *blobstore.Operation, maxBytes int64) (*blobstore.Stage, error) {
+	const maxWait = 30 * time.Second
+	deadline := time.NewTimer(maxWait)
+	defer deadline.Stop()
+	ticker := time.NewTicker(50 * time.Millisecond)
+	defer ticker.Stop()
+	for {
+		stage, err := operation.Reserve(ctx, blobstore.StageRequest{MaxBytes: maxBytes})
+		if err == nil || !errors.Is(err, blobstore.ErrStageBudget) {
+			return stage, err
+		}
+		select {
+		case <-ctx.Done():
+			return nil, ctx.Err()
+		case <-deadline.C:
+			return nil, fmt.Errorf("staging budget remained unavailable for %s: %w", maxWait, err)
+		case <-ticker.C:
+		}
+	}
+}
+
+func openImportFileRoot(ctx context.Context, operation *blobstore.Operation, path string) (*blobstore.FileRoot, error) {
+	const maxWait = 30 * time.Second
+	deadline := time.NewTimer(maxWait)
+	defer deadline.Stop()
+	ticker := time.NewTicker(50 * time.Millisecond)
+	defer ticker.Stop()
+	for {
+		root, err := operation.OpenFileRoot(ctx, path)
+		if err == nil || !errors.Is(err, blobstore.ErrStageBudget) {
+			return root, err
+		}
+		select {
+		case <-ctx.Done():
+			return nil, ctx.Err()
+		case <-deadline.C:
+			return nil, fmt.Errorf("file root budget remained unavailable for %s: %w", maxWait, err)
+		case <-ticker.C:
+		}
+	}
 }
 
 // fileHashes 一次读出盘上文件的 sha1 与 sha256。sha256 是 file_objects 的主键，
@@ -995,7 +1200,8 @@ func importPlatformName(kind string) string {
 
 // importDownloadIDs 把一个清单文件翻译成既有下载管道认识的一对 ID。
 // Modrinth 从 CDN 直链里取，CurseForge 清单直接给了 projectID/fileID。
-func importDownloadIDs(spec *importFileSpec, kind string) (string, string, bool) {	if kind == "curseforge_manifest" {
+func importDownloadIDs(spec *importFileSpec, kind string) (string, string, bool) {
+	if kind == "curseforge_manifest" {
 		if spec.CFProject == 0 || spec.CFFile == 0 {
 			return "", "", false
 		}

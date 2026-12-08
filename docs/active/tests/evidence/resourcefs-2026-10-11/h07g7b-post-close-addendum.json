@@ -1,0 +1,195 @@
+{
+  "round": "h07g7b",
+  "kind": "post-close addendum",
+  "scope": "re-measurement after the disclosure pass that documented the closings own five refusals",
+  "timestamp": "2026-10-11 09:37:25",
+  "timezone": "Asia/Hong_Kong",
+  "read_only_against_code_tree": true,
+  "writes": [
+    "docs/active/project-state/state.json",
+    "docs/active/tests/evidence/resourcefs-2026-10-11/h07g7b-post-close-addendum.json",
+    "docs/active/tests/evidence/resourcefs-2026-10-11/h07g7b-post-close-addendum-console.txt"
+  ],
+  "assertion_count": 20,
+  "failed": 0,
+  "assertions": [
+    {
+      "pass": true,
+      "name": "backend fingerprint record still re-verifies file by file after the last document edit",
+      "detail": "paths=2391 missing=0 hash_mismatches=0 live=2391"
+    },
+    {
+      "pass": true,
+      "name": "frontend fingerprint record still re-verifies file by file",
+      "detail": "paths=233 missing=0 hash_mismatches=0 live=233"
+    },
+    {
+      "pass": true,
+      "name": "ledger still classifies 25 rows as 16 gates + 2 snapshots + 4 kept failures + 3 assertions",
+      "detail": "rows=25 gates=16 snapshots=2 preserved=4 assertions=3"
+    },
+    {
+      "pass": true,
+      "name": "every row exit re-read from its own log matches the ledger, the sixteen gates are zero and the four kept failures are not",
+      "detail": "drift=0 nonzero_gates=0 zero_kept=0"
+    },
+    {
+      "pass": true,
+      "name": "every logged row names a file that is on disk",
+      "detail": "missing=0"
+    },
+    {
+      "pass": true,
+      "name": "documentation-truth gate still passes with all 49 anchors after the disclosure pass",
+      "detail": "exit=0 total=49 pass=49 fail=0"
+    },
+    {
+      "pass": true,
+      "name": "the four relay documents are still newer than the declared clock reading",
+      "detail": "oldest_relay=2026-10-11 09:35:17"
+    },
+    {
+      "pass": true,
+      "name": "the API contract still sits between the code it documents and the relay stamp",
+      "detail": "contract=2026-10-11 08:51:42 last_code=2026-10-11 08:42:31 stamp=2026-10-11 08:57:56"
+    },
+    {
+      "pass": true,
+      "name": "each document still states the ledger arithmetic inside its own this-round paragraph and nowhere claims 24/21",
+      "detail": "missing=none stale=none"
+    },
+    {
+      "pass": true,
+      "name": "all four documents disclose that the close itself refused five times",
+      "detail": "undisclosed=none"
+    },
+    {
+      "pass": true,
+      "name": "every relative link in the round report still resolves",
+      "detail": "unresolved=none"
+    },
+    {
+      "pass": true,
+      "name": "no transport exists for any of this: routes file absent, web3 api module absent, zero httpapi Go files mention project-files",
+      "detail": "httpapi_go_files=41"
+    },
+    {
+      "pass": true,
+      "name": "the tombstone read port still has exactly its own definition and zero production callers",
+      "detail": "files=apps/server/internal/store/project_file_identity.go"
+    },
+    {
+      "pass": true,
+      "name": "the nine applied migrations are unchanged against every earlier record that holds them and all predate 0044",
+      "detail": "files=9 unheld=0 mismatched=0"
+    },
+    {
+      "pass": true,
+      "name": "shared development database still unchanged (stat only, never opened)",
+      "detail": "size=9453961216 mtime=2026-10-08T11:08:05.468Z recorded=9453961216/2026-10-08T11:08:05.468Z"
+    },
+    {
+      "pass": true,
+      "name": "worktree discipline holds",
+      "detail": "staged=0 head=e683b07 branch=DEV_2610-WK2"
+    },
+    {
+      "pass": true,
+      "name": "state.json round-trips byte exactly",
+      "detail": "chars=540901"
+    },
+    {
+      "pass": true,
+      "name": "the closing write is registered exactly once and the carrier task is still partial",
+      "detail": "checkpoint=cp-2026-10-11-h07-delete-entry-tombstone evidence=69 close_claims=1 verification=\"partial\""
+    },
+    {
+      "pass": true,
+      "name": "everything added since the closing registration is this rounds own evidence file and nothing disappeared",
+      "detail": "porcelain=3200 added=4 foreign=0 gone=0"
+    },
+    {
+      "pass": true,
+      "name": "the addendum is registered and nothing else about the checkpoint moved",
+      "detail": "evidence=69->70 chars=542852"
+    }
+  ],
+  "fingerprints": {
+    "backend": {
+      "paths": 2391,
+      "missing": 0,
+      "mismatches": 0,
+      "live": 2391
+    },
+    "frontend": {
+      "paths": 233,
+      "missing": 0,
+      "mismatches": 0,
+      "live": 233
+    }
+  },
+  "ledger": {
+    "total_rows": 25,
+    "gates": 16,
+    "snapshots": 2,
+    "kept_failures": 4,
+    "assertions": 3,
+    "capture_window": "2026-10-11 08:40:59 -> 2026-10-11 09:35:21"
+  },
+  "doc_gate_rerun": {
+    "exit": 0,
+    "total": 49,
+    "pass": 49,
+    "fail": 0
+  },
+  "doc_mtimes": {
+    "docs/active/api/project-files.md": "2026-10-11 08:51:42",
+    "docs/active/architecture/resourcefs-agent-playbook.md": "2026-10-11 09:35:17",
+    "docs/active/issues/backend-project-filesystem-progress.md": "2026-10-11 09:35:17",
+    "docs/active/project-state/HANDOFF.md": "2026-10-11 09:35:17",
+    "docs/active/project-state/history/2026-10-11-h07-delete-entry-tombstone-session-summary.md": "2026-10-11 09:35:17"
+  },
+  "declared_progress_stamp": "2026-10-11 08:57:56",
+  "contract_measured_after_code": "2026-10-11 08:42:31",
+  "applied_migrations": {
+    "files": 9,
+    "unheld": 0,
+    "mismatched": 0
+  },
+  "absences": {
+    "routes_project_files_go": false,
+    "web3_projectFiles_ts": false,
+    "httpapi_go_files": 41,
+    "tombstone_port_files": [
+      "apps/server/internal/store/project_file_identity.go"
+    ]
+  },
+  "shared_database": {
+    "path": "C:\\Users\\suluo\\AppData\\Local\\Temp\\mpack-data\\mpackstation.db",
+    "size": 9453961216,
+    "mtime": "2026-10-08T11:08:05.468Z",
+    "opened": false,
+    "migrated": false,
+    "written": false
+  },
+  "worktree": {
+    "staged": 0,
+    "porcelain_lines": 3200,
+    "head": "e683b07db64bce838964451e31f8267a0db4f3db",
+    "branch": "DEV_2610-WK2",
+    "added_since_close": [
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07g7b-doc-close-disclosure.mjs",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07g7b-post-checkpoint-verification.json",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07g7b-post-close-addendum-console.txt",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07g7b-post-close-addendum.mjs"
+    ],
+    "foreign": [],
+    "disappeared": []
+  },
+  "state_written": {
+    "checkpoint": "cp-2026-10-11-h07-delete-entry-tombstone",
+    "evidence": 70,
+    "read_first": 25,
+    "chars": 542852
+  }
+}

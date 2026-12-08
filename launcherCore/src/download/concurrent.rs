@@ -2,9 +2,9 @@
 
 use std::sync::Arc;
 
+use futures_util::stream::{FuturesUnordered, StreamExt};
 use tokio::sync::Semaphore;
 
-use super::cache::download_file;
 use super::item::DownloadItem;
 use super::mirror::Mirror;
 
@@ -33,6 +33,8 @@ const ASSETS_CONCURRENCY: usize = 32;
 /// libraries 组并发上限。库文件普遍几百 KB ~ 几 MB，是带宽型而非延迟型，
 /// 给太高只是白白抢 assets 的带宽。
 const LIBRARIES_CONCURRENCY: usize = 16;
+/// Bound the number of admitted futures as well as the number holding permits.
+const MAX_ADMITTED_DOWNLOADS: usize = ASSETS_CONCURRENCY + LIBRARIES_CONCURRENCY;
 
 /// 并发下载器
 pub struct ConcurrentDownloader {
@@ -42,6 +44,7 @@ pub struct ConcurrentDownloader {
     libraries_sem: Arc<Semaphore>,
     /// 镜像模式
     mirror: Mirror,
+    instance_owner: Option<Arc<dyn Send + Sync>>,
 }
 
 impl ConcurrentDownloader {
@@ -51,48 +54,50 @@ impl ConcurrentDownloader {
             assets_sem: Arc::new(Semaphore::new(ASSETS_CONCURRENCY)),
             libraries_sem: Arc::new(Semaphore::new(LIBRARIES_CONCURRENCY)),
             mirror,
+            instance_owner: None,
         }
+    }
+
+    pub(crate) fn with_instance_owner(mut self, owner: Arc<dyn Send + Sync>) -> Self {
+        self.instance_owner = Some(owner);
+        self
     }
 
     /// 并发下载一批文件
     ///
     /// 按 DownloadGroup 分配到不同的并发组。
     /// 全部完成后返回；任何一个失败则返回第一个错误。
-    pub async fn download_all(&self, items: Vec<(DownloadItem, DownloadGroup)>) -> crate::Result<()> {
-        let mut handles = Vec::new();
-
-        for (item, group) in items {
-            let sem = match group {
-                DownloadGroup::Assets => self.assets_sem.clone(),
-                DownloadGroup::Libraries | DownloadGroup::Other => self.libraries_sem.clone(),
-            };
-            let mirror = self.mirror;
-
-            handles.push(tokio::spawn(async move {
-                let _permit = sem
-                    .acquire()
-                    .await
-                    .expect("semaphore 不应被关闭");
-                download_file(&item, mirror).await
-            }));
-        }
-
-        // 等待所有任务完成，收集第一个错误
+    pub async fn download_all(
+        &self,
+        items: Vec<(DownloadItem, DownloadGroup)>,
+    ) -> crate::Result<()> {
+        let mut pending = items.into_iter();
+        let mut downloads = FuturesUnordered::new();
         let mut first_error = None;
-        for handle in handles {
-            match handle.await {
-                Ok(Ok(())) => {}
-                Ok(Err(e)) => {
-                    if first_error.is_none() {
-                        first_error = Some(e);
-                    }
-                }
+        loop {
+            while downloads.len() < MAX_ADMITTED_DOWNLOADS {
+                let Some((item, group)) = pending.next() else {
+                    break;
+                };
+                let sem = match group {
+                    DownloadGroup::Assets => self.assets_sem.clone(),
+                    DownloadGroup::Libraries | DownloadGroup::Other => self.libraries_sem.clone(),
+                };
+                let mirror = self.mirror;
+                let instance_owner = self.instance_owner.clone();
+                downloads.push(async move {
+                    let _permit = sem.acquire().await.expect("semaphore 不应被关闭");
+                    super::cache::download_file_with_owner(&item, mirror, instance_owner).await
+                });
+            }
+            let Some(result) = downloads.next().await else {
+                break;
+            };
+            match result {
+                Ok(()) => {}
                 Err(e) => {
                     if first_error.is_none() {
-                        first_error = Some(crate::error::LauncherError::Internal(format!(
-                            "下载任务 panic: {}",
-                            e
-                        )));
+                        first_error = Some(e);
                     }
                 }
             }

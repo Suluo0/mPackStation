@@ -1,0 +1,28 @@
+{
+  "recorded_at_local": "2026-10-08 15:26:19",
+  "ready": {
+    "db": true,
+    "status": "ready",
+    "time": 1791444379763,
+    "version": "dev"
+  },
+  "identity": {
+    "dataDir": "C:\\Users\\suluo\\AppData\\Local\\Temp\\mpack-data",
+    "pid": 20612
+  },
+  "assets": {
+    "items": [
+      {
+        "id": "asset-adb0dd4d6e1bb2f79f1b33db",
+        "kind": "resourcepack",
+        "name": "[Moonsu] Better GUI for T.B. 2.0 1.21.X",
+        "path": "resourcepacks/[Moonsu] Better GUI for T.B. 2.0 1.21.X.zip",
+        "sha1": "b411ffa21295c92484c80c1a5b90138846a823ac",
+        "sizeBytes": 294655
+      }
+    ],
+    "next_cursor": null,
+    "total": 1
+  },
+  "vcs": null
+}

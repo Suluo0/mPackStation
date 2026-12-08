@@ -1,0 +1,28 @@
+✔ historical completions establish a baseline without triggering refresh (0.6364ms)
+✔ success, failed batches and cancellations refresh their durable partial results once (0.1278ms)
+✔ fast tasks completed entirely between polls still refresh (0.1142ms)
+✔ another pack, unrelated tasks and nonterminal progress do not refresh content (0.1056ms)
+✔ a catalog completion is observed even when a parse finished in the same poll (0.1247ms)
+✔ trace survives a document restart, bounds count and includes actual signal details (3.1751ms)
+✔ oversized payloads, corrupt storage and quota errors cannot disrupt the app (11.8884ms)
+✔ development signals are distinguished and every listener is removed on dispose (1.0435ms)
+✔ asset schema accepts real file roles and rejects synthetic mods or malformed hashes (1.8911ms)
+✔ reclassification adapts the real response and refreshes only the affected pack (11.267ms)
+✔ asset listing uses the backend API path and validates its envelope (0.6922ms)
+✔ a saved classification still refreshes when queuing the catalog fails (0.6693ms)
+✔ tail windows widen from the same cursor and retain early output (3.295ms)
+✔ exact window boundary and incremental replay do not skip output (0.3796ms)
+✔ live output received before history stays present and duplicates merge once (0.591ms)
+✔ late response after switching sessions never publishes (0.1131ms)
+✔ read errors and non-advancing responses are rejected (0.4149ms)
+✔ all levels including unknown and RAW are on by default; search combines with exclusions (0.1505ms)
+✔ task detail accepts the actual Windows local-offset completion response (12.7202ms)
+✔ task times accept UTC, positive/negative offsets and null, but reject unzoned or malformed values (0.2927ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 260.5939

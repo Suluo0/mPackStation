@@ -1,0 +1,394 @@
+{
+  "mode": "cold",
+  "archives": 195,
+  "inputBytes": 1201575197,
+  "documents": 360529,
+  "indexBytes": 169321696,
+  "languagesRead": 289,
+  "languageErrors": [
+    "owo:assets/owo/lang/en_us.json:text.owo.config.managed_by_server: unsupported non-string translation",
+    "owo:assets/owo/lang/en_us.json:text.owo.configure_hot_reload.reload_from: unsupported non-string translation",
+    "owo:assets/owo/lang/en_us.json:text.owo.config.sections: unsupported non-string translation",
+    "owo:assets/owo/lang/en_us.json:text.owo.config.boolean_toggle.disabled: unsupported non-string translation",
+    "owo:assets/owo/lang/en_us.json:text.owo.config.boolean_toggle.enabled: unsupported non-string translation",
+    "owo:assets/owo/lang/en_us.json:text.owo.itemGroup.tab_template: unsupported non-string translation",
+    "owo:assets/owo/lang/en_us.json:text.owo.itemGroup.select_hint: unsupported non-string translation",
+    "owo:assets/owo/lang/en_us.json:text.owo.config.applies_after_restart: unsupported non-string translation",
+    "owo:assets/owo/lang/en_us.json:text.owo.configure_hot_reload.model: unsupported non-string translation"
+  ],
+  "HashMS": 1493.838500000001,
+  "ScanBuildMS": 2813.1362,
+  "IndexWriteMS": 1007.9331,
+  "IndexLoadMS": 0,
+  "TotalMS": 5340.9587,
+  "heapBytes": 532189792,
+  "queries": [
+    {
+      "Query": "minecraft:diamond",
+      "Kind": "",
+      "Source": "",
+      "Hits": 74,
+      "BatchMeanP50MS": 0.27596,
+      "BatchMeanP95MS": 0.37581000000000003,
+      "Measurement": "30 batches of 20 queries; percentiles of per-batch means, not individual-request P95",
+      "Examples": [
+        {
+          "Source": "avaritia",
+          "ID": "minecraft:diamond_lattice",
+          "Kind": "recipe",
+          "Path": "data/minecraft/recipe/diamond_lattice.json",
+          "NameEN": "",
+          "NameZH": ""
+        },
+        {
+          "Source": "avaritia",
+          "ID": "minecraft:diamond_lattice_block",
+          "Kind": "recipe",
+          "Path": "data/minecraft/recipe/diamond_lattice_block.json",
+          "NameEN": "",
+          "NameZH": ""
+        },
+        {
+          "Source": "minecraft",
+          "ID": "minecraft:diamond",
+          "Kind": "recipe",
+          "Path": "data/minecraft/recipe/diamond.json",
+          "NameEN": "",
+          "NameZH": ""
+        },
+        {
+          "Source": "minecraft",
+          "ID": "minecraft:diamond_axe",
+          "Kind": "recipe",
+          "Path": "data/minecraft/recipe/diamond_axe.json",
+          "NameEN": "",
+          "NameZH": ""
+        },
+        {
+          "Source": "minecraft",
+          "ID": "minecraft:diamond_block",
+          "Kind": "recipe",
+          "Path": "data/minecraft/recipe/diamond_block.json",
+          "NameEN": "",
+          "NameZH": ""
+        }
+      ]
+    },
+    {
+      "Query": "钻石",
+      "Kind": "",
+      "Source": "",
+      "Hits": 180,
+      "BatchMeanP50MS": 0.02492,
+      "BatchMeanP95MS": 0.02525,
+      "Measurement": "30 batches of 20 queries; percentiles of per-batch means, not individual-request P95",
+      "Examples": [
+        {
+          "Source": "modern_industrialization",
+          "ID": "modern_industrialization:diamond_crushed_dust",
+          "Kind": "models/item",
+          "Path": "assets/modern_industrialization/models/item/diamond_crushed_dust.json",
+          "NameEN": "Diamond Crushed Dust",
+          "NameZH": "钻石碎粉"
+        },
+        {
+          "Source": "modern_industrialization",
+          "ID": "modern_industrialization:diamond_dust",
+          "Kind": "models/item",
+          "Path": "assets/modern_industrialization/models/item/diamond_dust.json",
+          "NameEN": "Diamond Dust",
+          "NameZH": "钻石粉"
+        },
+        {
+          "Source": "modern_industrialization",
+          "ID": "modern_industrialization:diamond_hammer",
+          "Kind": "models/item",
+          "Path": "assets/modern_industrialization/models/item/diamond_hammer.json",
+          "NameEN": "Diamond Hammer",
+          "NameZH": "钻石锤"
+        },
+        {
+          "Source": "modern_industrialization",
+          "ID": "modern_industrialization:diamond_large_plate",
+          "Kind": "models/item",
+          "Path": "assets/modern_industrialization/models/item/diamond_large_plate.json",
+          "NameEN": "Diamond Large Plate",
+          "NameZH": "大型钻石板"
+        },
+        {
+          "Source": "modern_industrialization",
+          "ID": "modern_industrialization:diamond_plate",
+          "Kind": "models/item",
+          "Path": "assets/modern_industrialization/models/item/diamond_plate.json",
+          "NameEN": "Diamond Plate",
+          "NameZH": "钻石板"
+        }
+      ]
+    },
+    {
+      "Query": "diamond",
+      "Kind": "",
+      "Source": "",
+      "Hits": 1710,
+      "BatchMeanP50MS": 1.279025,
+      "BatchMeanP95MS": 1.6224049999999999,
+      "Measurement": "30 batches of 20 queries; percentiles of per-batch means, not individual-request P95",
+      "Examples": [
+        {
+          "Source": "computercraft",
+          "ID": "computercraft:recipes/redstone/turtle_advanced/minecraft/diamond_axe",
+          "Kind": "advancement",
+          "Path": "data/computercraft/advancement/recipes/redstone/turtle_advanced/minecraft/diamond_axe.json",
+          "NameEN": "",
+          "NameZH": ""
+        },
+        {
+          "Source": "computercraft",
+          "ID": "computercraft:recipes/redstone/turtle_advanced/minecraft/diamond_hoe",
+          "Kind": "advancement",
+          "Path": "data/computercraft/advancement/recipes/redstone/turtle_advanced/minecraft/diamond_hoe.json",
+          "NameEN": "",
+          "NameZH": ""
+        },
+        {
+          "Source": "computercraft",
+          "ID": "computercraft:recipes/redstone/turtle_advanced/minecraft/diamond_pickaxe",
+          "Kind": "advancement",
+          "Path": "data/computercraft/advancement/recipes/redstone/turtle_advanced/minecraft/diamond_pickaxe.json",
+          "NameEN": "",
+          "NameZH": ""
+        },
+        {
+          "Source": "computercraft",
+          "ID": "computercraft:recipes/redstone/turtle_advanced/minecraft/diamond_shovel",
+          "Kind": "advancement",
+          "Path": "data/computercraft/advancement/recipes/redstone/turtle_advanced/minecraft/diamond_shovel.json",
+          "NameEN": "",
+          "NameZH": ""
+        },
+        {
+          "Source": "computercraft",
+          "ID": "computercraft:recipes/redstone/turtle_advanced/minecraft/diamond_sword",
+          "Kind": "advancement",
+          "Path": "data/computercraft/advancement/recipes/redstone/turtle_advanced/minecraft/diamond_sword.json",
+          "NameEN": "",
+          "NameZH": ""
+        }
+      ]
+    },
+    {
+      "Query": "zuanshi",
+      "Kind": "",
+      "Source": "",
+      "Hits": 180,
+      "BatchMeanP50MS": 0.075175,
+      "BatchMeanP95MS": 0.10228999999999999,
+      "Measurement": "30 batches of 20 queries; percentiles of per-batch means, not individual-request P95",
+      "Examples": [
+        {
+          "Source": "modern_industrialization",
+          "ID": "modern_industrialization:diamond_crushed_dust",
+          "Kind": "models/item",
+          "Path": "assets/modern_industrialization/models/item/diamond_crushed_dust.json",
+          "NameEN": "Diamond Crushed Dust",
+          "NameZH": "钻石碎粉"
+        },
+        {
+          "Source": "modern_industrialization",
+          "ID": "modern_industrialization:diamond_dust",
+          "Kind": "models/item",
+          "Path": "assets/modern_industrialization/models/item/diamond_dust.json",
+          "NameEN": "Diamond Dust",
+          "NameZH": "钻石粉"
+        },
+        {
+          "Source": "modern_industrialization",
+          "ID": "modern_industrialization:diamond_hammer",
+          "Kind": "models/item",
+          "Path": "assets/modern_industrialization/models/item/diamond_hammer.json",
+          "NameEN": "Diamond Hammer",
+          "NameZH": "钻石锤"
+        },
+        {
+          "Source": "modern_industrialization",
+          "ID": "modern_industrialization:diamond_large_plate",
+          "Kind": "models/item",
+          "Path": "assets/modern_industrialization/models/item/diamond_large_plate.json",
+          "NameEN": "Diamond Large Plate",
+          "NameZH": "大型钻石板"
+        },
+        {
+          "Source": "modern_industrialization",
+          "ID": "modern_industrialization:diamond_plate",
+          "Kind": "models/item",
+          "Path": "assets/modern_industrialization/models/item/diamond_plate.json",
+          "NameEN": "Diamond Plate",
+          "NameZH": "钻石板"
+        }
+      ]
+    },
+    {
+      "Query": "zs",
+      "Kind": "",
+      "Source": "",
+      "Hits": 2358,
+      "BatchMeanP50MS": 0.125635,
+      "BatchMeanP95MS": 0.17557,
+      "Measurement": "30 batches of 20 queries; percentiles of per-batch means, not individual-request P95",
+      "Examples": [
+        {
+          "Source": "modern_industrialization",
+          "ID": "modern_industrialization:heavy_water",
+          "Kind": "blockstates",
+          "Path": "assets/modern_industrialization/blockstates/heavy_water.json",
+          "NameEN": "Heavy Water",
+          "NameZH": "重水"
+        },
+        {
+          "Source": "modern_industrialization",
+          "ID": "modern_industrialization:heavy_water_steam",
+          "Kind": "blockstates",
+          "Path": "assets/modern_industrialization/blockstates/heavy_water_steam.json",
+          "NameEN": "Heavy Water Steam",
+          "NameZH": "重水蒸汽"
+        },
+        {
+          "Source": "modern_industrialization",
+          "ID": "modern_industrialization:high_pressure_heavy_water",
+          "Kind": "blockstates",
+          "Path": "assets/modern_industrialization/blockstates/high_pressure_heavy_water.json",
+          "NameEN": "High Pressure Heavy Water",
+          "NameZH": "高压重水"
+        },
+        {
+          "Source": "modern_industrialization",
+          "ID": "modern_industrialization:high_pressure_heavy_water_steam",
+          "Kind": "blockstates",
+          "Path": "assets/modern_industrialization/blockstates/high_pressure_heavy_water_steam.json",
+          "NameEN": "High Pressure Heavy Water Steam",
+          "NameZH": "高压重水蒸汽"
+        },
+        {
+          "Source": "modern_industrialization",
+          "ID": "modern_industrialization:raw_biodiesel",
+          "Kind": "blockstates",
+          "Path": "assets/modern_industrialization/blockstates/raw_biodiesel.json",
+          "NameEN": "Raw Biodiesel",
+          "NameZH": "粗制生物柴油"
+        }
+      ]
+    },
+    {
+      "Query": "recipe",
+      "Kind": "recipe",
+      "Source": "",
+      "Hits": 43357,
+      "BatchMeanP50MS": 2.992015,
+      "BatchMeanP95MS": 3.437925,
+      "Measurement": "30 batches of 20 queries; percentiles of per-batch means, not individual-request P95",
+      "Examples": [
+        {
+          "Source": "computercraft",
+          "ID": "computercraft:cable",
+          "Kind": "recipe",
+          "Path": "data/computercraft/recipe/cable.json",
+          "NameEN": "",
+          "NameZH": ""
+        },
+        {
+          "Source": "computercraft",
+          "ID": "computercraft:clear_colour",
+          "Kind": "recipe",
+          "Path": "data/computercraft/recipe/clear_colour.json",
+          "NameEN": "",
+          "NameZH": ""
+        },
+        {
+          "Source": "computercraft",
+          "ID": "computercraft:colour",
+          "Kind": "recipe",
+          "Path": "data/computercraft/recipe/colour.json",
+          "NameEN": "",
+          "NameZH": ""
+        },
+        {
+          "Source": "computercraft",
+          "ID": "computercraft:computer_advanced",
+          "Kind": "recipe",
+          "Path": "data/computercraft/recipe/computer_advanced.json",
+          "NameEN": "",
+          "NameZH": ""
+        },
+        {
+          "Source": "computercraft",
+          "ID": "computercraft:computer_advanced_upgrade",
+          "Kind": "recipe",
+          "Path": "data/computercraft/recipe/computer_advanced_upgrade.json",
+          "NameEN": "",
+          "NameZH": ""
+        }
+      ]
+    },
+    {
+      "Query": "",
+      "Kind": "",
+      "Source": "mekanism",
+      "Hits": 5186,
+      "BatchMeanP50MS": 0.025174999999999996,
+      "BatchMeanP95MS": 0.050245,
+      "Measurement": "30 batches of 20 queries; percentiles of per-batch means, not individual-request P95",
+      "Examples": [
+        {
+          "Source": "mekanism",
+          "ID": "emi:aliases/mekanism",
+          "Kind": "aliases",
+          "Path": "assets/emi/aliases/mekanism.json",
+          "NameEN": "",
+          "NameZH": ""
+        },
+        {
+          "Source": "mekanism",
+          "ID": "emi:defaults/mekanism",
+          "Kind": "recipe",
+          "Path": "assets/emi/recipe/defaults/mekanism.json",
+          "NameEN": "",
+          "NameZH": ""
+        },
+        {
+          "Source": "mekanism",
+          "ID": "mekanism:convert_uv",
+          "Kind": "convert_uv.py",
+          "Path": "assets/mekanism/convert_uv.py",
+          "NameEN": "",
+          "NameZH": ""
+        },
+        {
+          "Source": "mekanism",
+          "ID": "mekanism:sounds",
+          "Kind": "sounds.json",
+          "Path": "assets/mekanism/sounds.json",
+          "NameEN": "",
+          "NameZH": ""
+        },
+        {
+          "Source": "mekanism",
+          "ID": "mekanism:atlases/entity/robit",
+          "Kind": "atlases",
+          "Path": "assets/mekanism/atlases/entity/robit.json",
+          "NameEN": "",
+          "NameZH": ""
+        }
+      ]
+    }
+  ],
+  "lazyRead": {
+    "bytes": 102,
+    "elapsedMS": 33.5626,
+    "jsonValid": true,
+    "path": "assets/minecraft/models/item/diamond.json",
+    "sha256": "4cd2c9a5a8181d7a133888b2ecafb04ea998b422ca48d2e4988af5e2c8dd31b7",
+    "source": "minecraft"
+  },
+  "within60Seconds": true,
+  "scope": "all assets/data archive entries; ID/path/type/source and conventional en_us/zh_cn names, pinyin/initials; no resource body copy, SQL, PNG rendering, recipe relations or runtime registry semantics; OS cache uncontrolled"
+}

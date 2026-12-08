@@ -1,4 +1,4 @@
-import {useSyncExternalStore, type MouseEvent} from 'react';
+import type {MouseEvent} from 'react';
 
 /* 鼠标当前悬停的物品（全局单例）。
    为什么需要它：JEI 那套手感是「鼠标指着哪个物品，R/U 就作用于哪个」，
@@ -6,26 +6,17 @@ import {useSyncExternalStore, type MouseEvent} from 'react';
    可以完全不在一处（焦点留在上一个物品上），看起来像按错了。
 
    悬停是**瞬态**，不该进 URL（进 URL 会把鼠标移动写进历史栈）。
-   所以用模块级单例 + useSyncExternalStore：任意组件都能读，任意列表都能写，
-   不引入新的 Provider 层级，也不算 React 状态。 */
+   列表只登记鼠标位置；快捷键在按键时读取。悬停不订阅 React，避免鼠标
+   每换一个物品就让持有快捷键的整个 AppFrame 重绘。 */
 
 let current: string | null = null;
-const listeners = new Set<() => void>();
 
 export function setHoverTarget(id: string | null) {
-  if (current === id) return;
   current = id;
-  for (const l of listeners) l();
 }
 
 /** 只读：当前悬停的物品 id（没有则 null）。 */
-export function useHoverTarget(): string | null {
-  return useSyncExternalStore(
-    cb => { listeners.add(cb); return () => { listeners.delete(cb); }; },
-    () => current,
-    () => null,
-  );
-}
+export const getHoverTarget = (): string | null => current;
 
 /** 卸载时清理：只有当自己还是当前悬停目标时才清，避免踩掉别人的登记。 */
 export function clearHoverTarget(id: string) {

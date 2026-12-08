@@ -10,6 +10,7 @@ pub mod cache;
 pub mod concurrent;
 pub mod item;
 pub mod mirror;
+mod owned_io;
 
 pub use mirror::Mirror;
 
@@ -31,12 +32,21 @@ use self::item::DownloadItem;
 /// 下载器：封装版本文件下载流程
 pub struct Downloader {
     mirror: Mirror,
+    instance_owner: Option<std::sync::Arc<dyn Send + Sync>>,
 }
 
 impl Downloader {
     /// 创建新的下载器
     pub fn new(mirror: Mirror) -> Self {
-        Self { mirror }
+        Self {
+            mirror,
+            instance_owner: None,
+        }
+    }
+
+    pub(crate) fn with_instance_owner(mut self, owner: std::sync::Arc<dyn Send + Sync>) -> Self {
+        self.instance_owner = Some(owner);
+        self
     }
 
     /// 下载一个版本的所有文件（client.jar + libraries + assets）
@@ -60,14 +70,16 @@ impl Downloader {
         // 2. 下载 client.jar + libraries
         if !items.is_empty() {
             tracing::info!("开始下载 {} 个库文件和 client.jar", items.len());
-            let downloader = ConcurrentDownloader::new(self.mirror);
+            let downloader = self.concurrent_downloader();
             downloader.download_all(items).await?;
         }
 
         // 3. 下载并解析 asset index，然后下载 assets
         if let Some(asset_index) = &version.asset_index {
             let assets_dir = minecraft_dir.join("assets");
-            let index_path = assets_dir.join("indexes").join(format!("{}.json", asset_index.id));
+            let index_path = assets_dir
+                .join("indexes")
+                .join(format!("{}.json", asset_index.id));
 
             // 下载 asset index
             let index_item = DownloadItem::new(
@@ -78,16 +90,14 @@ impl Downloader {
             .with_sha1(&asset_index.sha1)
             .with_size(asset_index.size as u64);
 
-            cache::download_file(&index_item, self.mirror).await?;
+            cache::download_file_with_owner(&index_item, self.mirror, self.instance_owner.clone())
+                .await?;
 
             // 解析 asset index
-            let index_content = std::fs::read_to_string(&index_path).map_err(|e| {
-                LauncherError::Internal(format!("读取 asset index 失败: {}", e))
-            })?;
-            let asset_index_data: AssetIndexData =
-                serde_json::from_str(&index_content).map_err(|e| {
-                    LauncherError::Internal(format!("解析 asset index 失败: {}", e))
-                })?;
+            let index_content = std::fs::read_to_string(&index_path)
+                .map_err(|e| LauncherError::Internal(format!("读取 asset index 失败: {}", e)))?;
+            let asset_index_data: AssetIndexData = serde_json::from_str(&index_content)
+                .map_err(|e| LauncherError::Internal(format!("解析 asset index 失败: {}", e)))?;
 
             // 生成 asset 下载计划
             let mut asset_items = Vec::new();
@@ -98,10 +108,7 @@ impl Downloader {
                     "https://resources.download.minecraft.net/{}/{}",
                     prefix, hash
                 );
-                let destination = assets_dir
-                    .join("objects")
-                    .join(prefix)
-                    .join(hash);
+                let destination = assets_dir.join("objects").join(prefix).join(hash);
 
                 asset_items.push((
                     DownloadItem::new(url, destination, format!("asset {}", &hash[..8]))
@@ -114,12 +121,20 @@ impl Downloader {
             // 4. 并发下载 assets
             if !asset_items.is_empty() {
                 tracing::info!("开始下载 {} 个资源文件", asset_items.len());
-                let downloader = ConcurrentDownloader::new(self.mirror);
+                let downloader = self.concurrent_downloader();
                 downloader.download_all(asset_items).await?;
             }
         }
 
         Ok(())
+    }
+
+    fn concurrent_downloader(&self) -> ConcurrentDownloader {
+        let downloader = ConcurrentDownloader::new(self.mirror);
+        match &self.instance_owner {
+            Some(owner) => downloader.with_instance_owner(owner.clone()),
+            None => downloader,
+        }
     }
 }
 
@@ -140,9 +155,13 @@ fn plan_libraries_and_client(
             .join(version_id)
             .join(format!("{}.jar", version_id));
         items.push((
-            DownloadItem::new(&client.url, destination, format!("client.jar {}", version_id))
-                .with_sha1(&client.sha1)
-                .with_size(client.size as u64),
+            DownloadItem::new(
+                &client.url,
+                destination,
+                format!("client.jar {}", version_id),
+            )
+            .with_sha1(&client.sha1)
+            .with_size(client.size as u64),
             DownloadGroup::Other,
         ));
     }
@@ -158,13 +177,9 @@ fn plan_libraries_and_client(
             if let Some(artifact) = &downloads.artifact {
                 let destination = minecraft_dir.join("libraries").join(&artifact.path);
                 items.push((
-                    DownloadItem::new(
-                        &artifact.url,
-                        destination,
-                        format!("lib {}", library.name),
-                    )
-                    .with_sha1(&artifact.sha1)
-                    .with_size(artifact.size as u64),
+                    DownloadItem::new(&artifact.url, destination, format!("lib {}", library.name))
+                        .with_sha1(&artifact.sha1)
+                        .with_size(artifact.size as u64),
                     DownloadGroup::Libraries,
                 ));
             }
@@ -177,9 +192,8 @@ fn plan_libraries_and_client(
                     let arch_suffix = if platform.is_32_bit() { "" } else { "64" };
                     let classifier = classifier_template.replace("${arch}", arch_suffix);
                     if let Some(native_artifact) = downloads.classifiers.get(&classifier) {
-                        let destination = minecraft_dir
-                            .join("libraries")
-                            .join(&native_artifact.path);
+                        let destination =
+                            minecraft_dir.join("libraries").join(&native_artifact.path);
                         items.push((
                             DownloadItem::new(
                                 &native_artifact.url,
@@ -202,8 +216,9 @@ fn plan_libraries_and_client(
             // 这里按 maven 坐标自己拼路径与仓库 URL，和上游
             // install/libraries.rs:52-73、core/classpath.rs:63 的算法保持一致，
             // 否则下载落点与启动 classpath 对不上。
-            let coordinate = MavenCoordinate::parse(&library.name)
-                .map_err(|e| LauncherError::InvalidArgument(format!("library 坐标非法 {}: {e}", library.name)))?;
+            let coordinate = MavenCoordinate::parse(&library.name).map_err(|e| {
+                LauncherError::InvalidArgument(format!("library 坐标非法 {}: {e}", library.name))
+            })?;
             let path = coordinate.artifact_path();
             let base = library
                 .url
@@ -217,8 +232,11 @@ fn plan_libraries_and_client(
                 path.to_string_lossy().replace('\\', "/")
             );
             items.push((
-                DownloadItem::new(url, minecraft_dir.join("libraries").join(&path),
-                    format!("lib {}", library.name)),
+                DownloadItem::new(
+                    url,
+                    minecraft_dir.join("libraries").join(&path),
+                    format!("lib {}", library.name),
+                ),
                 DownloadGroup::Libraries,
             ));
         }
@@ -278,14 +296,24 @@ mod tests {
             loader.0.url,
             "https://maven.fabricmc.net/net/fabricmc/fabric-loader/0.16.14/fabric-loader-0.16.14.jar"
         );
-        assert!(loader.0.destination.ends_with(
-            "libraries/net/fabricmc/fabric-loader/0.16.14/fabric-loader-0.16.14.jar"
-        ), "落点必须与上游 classpath 的 maven 路径一致: {:?}", loader.0.destination);
+        assert!(
+            loader.0.destination.ends_with(
+                "libraries/net/fabricmc/fabric-loader/0.16.14/fabric-loader-0.16.14.jar"
+            ),
+            "落点必须与上游 classpath 的 maven 路径一致: {:?}",
+            loader.0.destination
+        );
         assert!(loader.0.sha1.is_none(), "url 风格库没有 sha1，不能伪造");
 
         // 有 downloads 的库仍走原路径，且带 sha1
-        let mojang = items.iter().find(|(i, _)| i.label.contains("com.mojang:logging")).unwrap();
-        assert_eq!(mojang.0.url, "https://libraries.minecraft.net/com/mojang/logging/1.1.1/logging-1.1.1.jar");
+        let mojang = items
+            .iter()
+            .find(|(i, _)| i.label.contains("com.mojang:logging"))
+            .unwrap();
+        assert_eq!(
+            mojang.0.url,
+            "https://libraries.minecraft.net/com/mojang/logging/1.1.1/logging-1.1.1.jar"
+        );
         assert_eq!(mojang.0.sha1.as_deref(), Some("aa"));
         // intermediary 也要在
         assert!(items.iter().any(|(i, _)| i.label.contains("intermediary")));
@@ -303,13 +331,27 @@ mod tests {
         }"#;
         let version: VersionJson = serde_json::from_str(json).expect("应可解析");
         let items = plan_libraries_and_client(
-            &version, Path::new("/m"), Platform::current(), &FeatureSet::default())
-            .expect("计划");
-        let quilt = items.iter().find(|(i, _)| i.label.contains("quilt-loader")).expect("缺 url 时按 fabric maven 兜底");
-        assert!(quilt.0.url.starts_with("https://maven.fabricmc.net/org/quiltmc/quilt-loader/0.23.1/"));
-        assert!(!items.iter().any(|(i, _)| i.label.contains("lwjgl:3.3.1:natives-macos")
-            && !i.destination.to_string_lossy().contains("natives")),
-            "natives-only 的库不该按主 jar 下载");
+            &version,
+            Path::new("/m"),
+            Platform::current(),
+            &FeatureSet::default(),
+        )
+        .expect("计划");
+        let quilt = items
+            .iter()
+            .find(|(i, _)| i.label.contains("quilt-loader"))
+            .expect("缺 url 时按 fabric maven 兜底");
+        assert!(quilt
+            .0
+            .url
+            .starts_with("https://maven.fabricmc.net/org/quiltmc/quilt-loader/0.23.1/"));
+        assert!(
+            !items
+                .iter()
+                .any(|(i, _)| i.label.contains("lwjgl:3.3.1:natives-macos")
+                    && !i.destination.to_string_lossy().contains("natives")),
+            "natives-only 的库不该按主 jar 下载"
+        );
     }
 
     #[test]

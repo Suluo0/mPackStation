@@ -1,0 +1,606 @@
+ M apps/server/cmd/server/main.go
+ M apps/server/go.mod
+ M apps/server/go.sum
+ M apps/server/internal/blobstore/blobstore.go
+ M apps/server/internal/blobstore/blobstore_test.go
+ M apps/server/internal/httpapi/httpapi.go
+ M apps/server/internal/httpapi/mod_content_acceptance_test.go
+ M apps/server/internal/httpapi/routes_catalog.go
+ M apps/server/internal/httpapi/routes_content.go
+ M apps/server/internal/httpapi/routes_fs.go
+ M apps/server/internal/httpapi/routes_mods.go
+ M apps/server/internal/httpapi/routes_run_session.go
+ M apps/server/internal/httpapi/routes_vcs.go
+ M apps/server/internal/instlock/instlock_windows.go
+ M apps/server/internal/logging/logging_test.go
+ M apps/server/internal/provider/direct.go
+ M apps/server/internal/provider/direct_test.go
+ M apps/server/internal/provider/fixture.go
+ M apps/server/internal/provider/http_adapter.go
+ M apps/server/internal/provider/http_adapter_test.go
+ M apps/server/internal/provider/minecraft_assets.go
+ M apps/server/internal/provider/provider.go
+ M apps/server/internal/service/api.go
+ M apps/server/internal/service/build.go
+ M apps/server/internal/service/build_mrpack.go
+ M apps/server/internal/service/import_direct_test.go
+ M apps/server/internal/service/import_identity_test.go
+ M apps/server/internal/service/import_service.go
+ M apps/server/internal/service/item_catalog.go
+ M apps/server/internal/service/item_catalog_task.go
+ M apps/server/internal/service/item_model_resources.go
+ M apps/server/internal/service/launcher/launcher.go
+ M apps/server/internal/service/launcher/launcher_test.go
+ M apps/server/internal/service/launcher_task.go
+ M apps/server/internal/service/mod_content_extract.go
+ M apps/server/internal/service/mod_content_task.go
+ M apps/server/internal/service/mod_content_task_test.go
+ M apps/server/internal/service/mod_source_backfill.go
+ M apps/server/internal/service/mods.go
+ M apps/server/internal/service/modsearch_alias.go
+ M apps/server/internal/service/modsearch_alias_test.go
+ M apps/server/internal/service/publish.go
+ M apps/server/internal/service/publish_task.go
+ M apps/server/internal/service/run_session.go
+ M apps/server/internal/service/run_session_api.go
+ M apps/server/internal/service/task_api.go
+ M apps/server/internal/service/vcs.go
+ M apps/server/internal/store/catalog_generation_repo.go
+ M apps/server/internal/store/catalog_repo.go
+ M apps/server/internal/store/mod_repo.go
+ M apps/server/internal/store/pack_repo.go
+ M apps/server/internal/store/pack_scoped_repo.go
+ M apps/server/internal/store/run_session_repo.go
+ M apps/server/internal/store/store.go
+ M apps/server/internal/task/http_adapter.go
+ M apps/server/internal/task/task.go
+ M apps/server/internal/task/task_test.go
+ M apps/web3/src/api/catalog.ts
+ M apps/web3/src/api/content.ts
+ M apps/web3/src/api/http.ts
+ M apps/web3/src/api/launcher.ts
+ M apps/web3/src/api/modContent.ts
+ M apps/web3/src/api/mods.ts
+ M apps/web3/src/api/packs.ts
+ M apps/web3/src/api/tasks.ts
+ M apps/web3/src/app/AppFrame.tsx
+ M apps/web3/src/app/CatalogContext.tsx
+ M apps/web3/src/app/IconRail.tsx
+ M apps/web3/src/app/ItemIcon.tsx
+ M apps/web3/src/app/ItemIdInput.tsx
+ M apps/web3/src/app/NavTree.tsx
+ M apps/web3/src/app/OnboardingChecklist.tsx
+ M apps/web3/src/app/OnboardingContext.tsx
+ M apps/web3/src/app/PackMenu.tsx
+ M apps/web3/src/app/PackSummaryContext.tsx
+ M apps/web3/src/app/SettingsModal.tsx
+ M apps/web3/src/app/StatusBar.tsx
+ M apps/web3/src/app/StubItemSearch.tsx
+ M apps/web3/src/app/ThemeContext.tsx
+ M apps/web3/src/app/TopBar.tsx
+ M apps/web3/src/app/catalogSearch.ts
+ M apps/web3/src/app/frame.css
+ M apps/web3/src/app/hoverTarget.ts
+ M apps/web3/src/app/navRootSlot.ts
+ M apps/web3/src/app/router.tsx
+ M apps/web3/src/app/url.ts
+ M apps/web3/src/app/useHotkeys.ts
+ M apps/web3/src/chain/ChainView.tsx
+ M apps/web3/src/dock/BottomDock.tsx
+ M apps/web3/src/dock/HealthPanel.tsx
+ M apps/web3/src/dock/ProblemsPanel.tsx
+ M apps/web3/src/dock/RunBar.tsx
+ M apps/web3/src/editor/EditorHeader.tsx
+ M apps/web3/src/editor/FilterBuilder.tsx
+ M apps/web3/src/editor/ItemGrid.tsx
+ M apps/web3/src/editor/ModeChain.tsx
+ M apps/web3/src/editor/ModeEdit.tsx
+ M apps/web3/src/editor/ModeGraph.tsx
+ M apps/web3/src/editor/ModeIndex.tsx
+ M apps/web3/src/editor/ModeQuest.tsx
+ M apps/web3/src/editor/QuestCanvas.tsx
+ M apps/web3/src/editor/RecipeCard.tsx
+ M apps/web3/src/editor/Welcome.tsx
+ M apps/web3/src/editor/editor.css
+ M apps/web3/src/editor/recipeUtils.ts
+ M apps/web3/src/editor/recipeView.ts
+ M apps/web3/src/main.tsx
+ M apps/web3/src/panels/BuildPanel.tsx
+ M apps/web3/src/panels/CatalogPanels.tsx
+ M apps/web3/src/panels/ContentPanel.tsx
+ M apps/web3/src/panels/ContextMenu.tsx
+ M apps/web3/src/panels/QuestPanel.tsx
+ M apps/web3/src/panels/ReleasesPanel.tsx
+ M apps/web3/src/panels/RunPanel.tsx
+ M apps/web3/src/panels/SourcesPanel.tsx
+ M apps/web3/src/panels/StorePanel.tsx
+ M apps/web3/src/panels/ToolPanel.tsx
+ M apps/web3/src/panels/VcsPanel.tsx
+ M apps/web3/src/panels/panels.css
+ M apps/web3/src/ui/ContextMenu.tsx
+ M apps/web3/src/ui/Icon.tsx
+ M apps/web3/src/ui/MasterDetail.tsx
+ M apps/web3/src/ui/ui.css
+ M docs/active/README.md
+ M docs/active/api/contract.md
+ M docs/active/api/dto.md
+ M docs/active/architecture/backend-architecture-v7.md
+ M docs/active/project-state/HANDOFF.md
+ M docs/active/project-state/state.json
+ M docs/active/specs/pack-workbench.md
+ M docs/active/standards/development-priority.md
+ M docs/active/standards/development-standards.md
+ M docs/active/standards/test-acceptance-standards.md
+ M launcherCore/Cargo.lock
+ M launcherCore/Cargo.toml
+ M launcherCore/src/download/cache.rs
+ M launcherCore/src/download/concurrent.rs
+ M launcherCore/src/download/item.rs
+ M launcherCore/src/download/mirror.rs
+ M launcherCore/src/download/mod.rs
+ M launcherCore/src/install.rs
+ M launcherCore/src/java/install.rs
+ M launcherCore/src/lib.rs
+ M launcherCore/src/loader/fabric.rs
+ M launcherCore/src/loader/forge.rs
+ M launcherCore/src/loader/mod.rs
+ M launcherCore/src/loader/neoforge.rs
+ M launcherCore/src/loader/quilt.rs
+ M launcherCore/src/lock.rs
+ M launcherCore/src/main.rs
+ M launcherCore/src/mrpack.rs
+ M launcherCore/src/protocol.rs
+ M launcherCore/tests/cli.rs
+ M launcherCore/tests/lock.rs
+ M launcherCore/tests/platform.rs
+ M launcherCore/tests/protocol.rs
+ M scripts/dev.ps1
+?? apps/server/internal/application/
+?? apps/server/internal/blobstore/missing_file.go
+?? apps/server/internal/blobstore/missing_file_test.go
+?? apps/server/internal/blobstore/project_files.go
+?? apps/server/internal/blobstore/project_files_test.go
+?? apps/server/internal/blobstore/snapshot_conflicts.go
+?? apps/server/internal/blobstore/snapshot_conflicts_test.go
+?? apps/server/internal/blobstore/snapshot_prune_test.go
+?? apps/server/internal/blobstore/snapshots.go
+?? apps/server/internal/blobstore/snapshots_test.go
+?? apps/server/internal/blobstore/staging.go
+?? apps/server/internal/blobstore/staging_test.go
+?? apps/server/internal/catalogrecipe/
+?? apps/server/internal/catalogresolver/
+?? apps/server/internal/catalogtext/
+?? apps/server/internal/httpapi/architecture_boundary_test.go
+?? apps/server/internal/httpapi/catalog_icon_bytes_test.go
+?? apps/server/internal/httpapi/catalog_output_search_test.go
+?? apps/server/internal/httpapi/catalog_query_test.go
+?? apps/server/internal/httpapi/catalog_recipe_body_test.go
+?? apps/server/internal/httpapi/catalog_resource_annotations_test.go
+?? apps/server/internal/httpapi/catalog_resource_detail_test.go
+?? apps/server/internal/httpapi/catalog_tag_members_test.go
+?? apps/server/internal/httpapi/catalog_ui_requests_test.go
+?? apps/server/internal/httpapi/catalog_workbench_test.go
+?? apps/server/internal/httpapi/composition_test.go
+?? apps/server/internal/httpapi/content_delete_test.go
+?? apps/server/internal/httpapi/mod_description_test.go
+?? apps/server/internal/httpapi/pack_assets_test.go
+?? apps/server/internal/httpapi/pack_directory_test.go
+?? apps/server/internal/httpapi/project_file_registration_test.go
+?? apps/server/internal/httpapi/project_files_client_fixture_test.go
+?? apps/server/internal/httpapi/routes_project_files.go
+?? apps/server/internal/httpapi/routes_project_files_test.go
+?? apps/server/internal/httpapi/routes_run_session_test.go
+?? apps/server/internal/httpapi/routes_workbench_folders.go
+?? apps/server/internal/httpapi/vcs_backups_test.go
+?? apps/server/internal/httpapi/vcs_conflicts_test.go
+?? apps/server/internal/httpapi/vcs_contract_test.go
+?? apps/server/internal/httpapi/vcs_restore_test.go
+?? apps/server/internal/httpapi/wal_readers_test.go
+?? apps/server/internal/httpapi/workbench_folders_test.go
+?? apps/server/internal/instlock/instlock_windows_test.go
+?? apps/server/internal/platform/directory.go
+?? apps/server/internal/platform/directory_test.go
+?? apps/server/internal/platform/directory_unix.go
+?? apps/server/internal/platform/directory_windows.go
+?? apps/server/internal/platform/git.go
+?? apps/server/internal/platform/git_read.go
+?? apps/server/internal/platform/git_read_test.go
+?? apps/server/internal/platform/secretbox.go
+?? apps/server/internal/platform/secretbox_test.go
+?? apps/server/internal/provider/network_policy.go
+?? apps/server/internal/provider/network_policy_test.go
+?? apps/server/internal/service/build_commit_authority_test.go
+?? apps/server/internal/service/catalog_contributions.go
+?? apps/server/internal/service/catalog_filters.go
+?? apps/server/internal/service/catalog_filters_test.go
+?? apps/server/internal/service/catalog_icon_bytes.go
+?? apps/server/internal/service/catalog_icon_bytes_test.go
+?? apps/server/internal/service/catalog_input_set.go
+?? apps/server/internal/service/catalog_metadata.go
+?? apps/server/internal/service/catalog_query.go
+?? apps/server/internal/service/catalog_query_errors_test.go
+?? apps/server/internal/service/catalog_resource_annotations.go
+?? apps/server/internal/service/catalog_resource_detail.go
+?? apps/server/internal/service/catalog_tag_concepts.go
+?? apps/server/internal/service/catalog_tag_members.go
+?? apps/server/internal/service/catalog_tag_members_test.go
+?? apps/server/internal/service/catalog_wire.go
+?? apps/server/internal/service/catalog_wire_test.go
+?? apps/server/internal/service/content_delete.go
+?? apps/server/internal/service/content_delete_test.go
+?? apps/server/internal/service/input_version_identity_test.go
+?? apps/server/internal/service/item_catalog_unicode_test.go
+?? apps/server/internal/service/item_icon_parallel.go
+?? apps/server/internal/service/item_icon_parallel_test.go
+?? apps/server/internal/service/item_texture_cache_test.go
+?? apps/server/internal/service/launcher/process_unix.go
+?? apps/server/internal/service/launcher/process_windows.go
+?? apps/server/internal/service/launcher/process_windows_test.go
+?? apps/server/internal/service/launcher_task_pack_scope_test.go
+?? apps/server/internal/service/mod_archive_recovery.go
+?? apps/server/internal/service/mod_archive_recovery_test.go
+?? apps/server/internal/service/mod_content_archive.go
+?? apps/server/internal/service/mod_content_archive_test.go
+?? apps/server/internal/service/mod_content_batch_test.go
+?? apps/server/internal/service/mod_content_library.go
+?? apps/server/internal/service/mod_content_library_test.go
+?? apps/server/internal/service/mod_content_reader_test.go
+?? apps/server/internal/service/mod_description.go
+?? apps/server/internal/service/mod_description_test.go
+?? apps/server/internal/service/mod_search_noise_test.go
+?? apps/server/internal/service/pack_assets.go
+?? apps/server/internal/service/pack_assets_test.go
+?? apps/server/internal/service/pack_directory.go
+?? apps/server/internal/service/pack_directory_test.go
+?? apps/server/internal/service/project_file_registration.go
+?? apps/server/internal/service/project_file_service.go
+?? apps/server/internal/service/project_file_service_test.go
+?? apps/server/internal/service/project_files.go
+?? apps/server/internal/service/project_files_test.go
+?? apps/server/internal/service/project_index_move_test.go
+?? apps/server/internal/service/project_index_task.go
+?? apps/server/internal/service/project_index_task_test.go
+?? apps/server/internal/service/project_recovery.go
+?? apps/server/internal/service/project_recovery_test.go
+?? apps/server/internal/service/project_resource_parser.go
+?? apps/server/internal/service/publish_commit_boundary_test.go
+?? apps/server/internal/service/run_session_api_test.go
+?? apps/server/internal/service/run_session_test.go
+?? apps/server/internal/service/secret_production_chain_test.go
+?? apps/server/internal/service/vcs_assets.go
+?? apps/server/internal/service/vcs_assets_test.go
+?? apps/server/internal/service/vcs_backups.go
+?? apps/server/internal/service/vcs_backups_test.go
+?? apps/server/internal/service/vcs_conflicts.go
+?? apps/server/internal/service/vcs_conflicts_test.go
+?? apps/server/internal/service/vcs_files.go
+?? apps/server/internal/service/vcs_manifest.go
+?? apps/server/internal/service/vcs_manifest_test.go
+?? apps/server/internal/service/vcs_recreate_test.go
+?? apps/server/internal/service/vcs_restore.go
+?? apps/server/internal/service/vcs_restore_test.go
+?? apps/server/internal/service/vcs_sync_test.go
+?? apps/server/internal/service/vcs_test.go
+?? apps/server/internal/service/vcs_workbench_folders.go
+?? apps/server/internal/service/vcs_workbench_folders_test.go
+?? apps/server/internal/service/workbench_folders.go
+?? apps/server/internal/service/workbench_folders_test.go
+?? apps/server/internal/store/catalog_batch_budget_test.go
+?? apps/server/internal/store/catalog_commit_authority.go
+?? apps/server/internal/store/catalog_commit_authority_test.go
+?? apps/server/internal/store/catalog_compatibility_stage.go
+?? apps/server/internal/store/catalog_compatibility_stage_test.go
+?? apps/server/internal/store/catalog_contribution_snapshot.go
+?? apps/server/internal/store/catalog_failed_run_test.go
+?? apps/server/internal/store/catalog_generation_batch_test.go
+?? apps/server/internal/store/catalog_generation_legacy_adapter.go
+?? apps/server/internal/store/catalog_input_set.go
+?? apps/server/internal/store/catalog_item_read.go
+?? apps/server/internal/store/catalog_output_search_test.go
+?? apps/server/internal/store/catalog_project_recipes.go
+?? apps/server/internal/store/catalog_project_recipes_test.go
+?? apps/server/internal/store/catalog_publication_progress.go
+?? apps/server/internal/store/catalog_publication_reuse_test.go
+?? apps/server/internal/store/catalog_publication_signature.go
+?? apps/server/internal/store/catalog_query_detail.go
+?? apps/server/internal/store/catalog_query_detail_test.go
+?? apps/server/internal/store/catalog_query_filters.go
+?? apps/server/internal/store/catalog_query_filters_test.go
+?? apps/server/internal/store/catalog_query_icon_file.go
+?? apps/server/internal/store/catalog_query_icon_file_test.go
+?? apps/server/internal/store/catalog_query_metadata.go
+?? apps/server/internal/store/catalog_query_metadata_test.go
+?? apps/server/internal/store/catalog_query_order_projection.go
+?? apps/server/internal/store/catalog_query_order_stage_test.go
+?? apps/server/internal/store/catalog_query_order_test.go
+?? apps/server/internal/store/catalog_query_pinyin.go
+?? apps/server/internal/store/catalog_query_pinyin_test.go
+?? apps/server/internal/store/catalog_query_projection.go
+?? apps/server/internal/store/catalog_query_read.go
+?? apps/server/internal/store/catalog_query_read_test.go
+?? apps/server/internal/store/catalog_query_regex.go
+?? apps/server/internal/store/catalog_query_regex_test.go
+?? apps/server/internal/store/catalog_query_resource_ref.go
+?? apps/server/internal/store/catalog_query_sparse_order_test.go
+?? apps/server/internal/store/catalog_query_tag_members.go
+?? apps/server/internal/store/catalog_query_tag_members_test.go
+?? apps/server/internal/store/catalog_recipe_body.go
+?? apps/server/internal/store/catalog_recipe_body_test.go
+?? apps/server/internal/store/catalog_recipe_presentation.go
+?? apps/server/internal/store/catalog_recipe_presentation_test.go
+?? apps/server/internal/store/catalog_recipe_reverse_plan_test.go
+?? apps/server/internal/store/catalog_resource_annotations.go
+?? apps/server/internal/store/catalog_resource_annotations_test.go
+?? apps/server/internal/store/catalog_resource_names.go
+?? apps/server/internal/store/catalog_snapshot_bulk_test.go
+?? apps/server/internal/store/catalog_winners_test.go
+?? apps/server/internal/store/catalog_write_groups.go
+?? apps/server/internal/store/catalog_write_groups_order_test.go
+?? apps/server/internal/store/catalog_write_groups_test.go
+?? apps/server/internal/store/content_delete.go
+?? apps/server/internal/store/migration_batch_test.go
+?? apps/server/internal/store/migrations/0033_catalog_revision_ignores_failed_runs.sql
+?? apps/server/internal/store/migrations/0034_workbench_folders.sql
+?? apps/server/internal/store/migrations/0035_project_file_journal.sql
+?? apps/server/internal/store/migrations/0036_project_file_parses.sql
+?? apps/server/internal/store/migrations/0037_catalog_query_projection.sql
+?? apps/server/internal/store/migrations/0038_catalog_pinyin_projection.sql
+?? apps/server/internal/store/migrations/0039_catalog_sort_projection.sql
+?? apps/server/internal/store/migrations/0040_project_file_renames.sql
+?? apps/server/internal/store/migrations/0041_project_file_deletes.sql
+?? apps/server/internal/store/migrations/0042_project_file_recovery.sql
+?? apps/server/internal/store/migrations/0043_project_file_directory_identity.sql
+?? apps/server/internal/store/migrations/0044_project_file_delete_entry_identity.sql
+?? apps/server/internal/store/migrations/0045_catalog_recipe_presentation.sql
+?? apps/server/internal/store/migrations/0046_catalog_recipe_bodies.sql
+?? apps/server/internal/store/migrations/0047_catalog_name_sources.sql
+?? apps/server/internal/store/migrations/0048_project_file_observations.sql
+?? apps/server/internal/store/migrations/0049_task_lease_sequence.sql
+?? apps/server/internal/store/migrations/0050_catalog_source_expectations.sql
+?? apps/server/internal/store/nested_transaction_test.go
+?? apps/server/internal/store/pack_asset_repo.go
+?? apps/server/internal/store/pack_display_update_test.go
+?? apps/server/internal/store/pack_repo_secret_test.go
+?? apps/server/internal/store/project_file_changes_pending_count_test.go
+?? apps/server/internal/store/project_file_delete.go
+?? apps/server/internal/store/project_file_delete_identity_test.go
+?? apps/server/internal/store/project_file_delete_test.go
+?? apps/server/internal/store/project_file_directory_identity_test.go
+?? apps/server/internal/store/project_file_identity.go
+?? apps/server/internal/store/project_file_identity_test.go
+?? apps/server/internal/store/project_file_journal.go
+?? apps/server/internal/store/project_file_journal_test.go
+?? apps/server/internal/store/project_file_move_observation.go
+?? apps/server/internal/store/project_file_parse.go
+?? apps/server/internal/store/project_file_parse_test.go
+?? apps/server/internal/store/project_file_recovery.go
+?? apps/server/internal/store/project_file_recovery_test.go
+?? apps/server/internal/store/project_file_registration.go
+?? apps/server/internal/store/project_file_registration_test.go
+?? apps/server/internal/store/project_file_rename.go
+?? apps/server/internal/store/project_file_rename_test.go
+?? apps/server/internal/store/project_file_service_ports_test.go
+?? apps/server/internal/store/project_parse_recovery_fence_test.go
+?? apps/server/internal/store/read_pool.go
+?? apps/server/internal/store/read_pool_test.go
+?? apps/server/internal/store/scoped_parse_atomic_test.go
+?? apps/server/internal/store/secret_production_chain_test.go
+?? apps/server/internal/store/task_lease_migration_test.go
+?? apps/server/internal/store/testdata/
+?? apps/server/internal/store/vcs_backup_repo.go
+?? apps/server/internal/store/vcs_backup_test.go
+?? apps/server/internal/store/vcs_manifest_repo.go
+?? apps/server/internal/store/vcs_repo.go
+?? apps/server/internal/store/vcs_resolution_repo.go
+?? apps/server/internal/store/vcs_resolution_test.go
+?? apps/server/internal/store/workbench_folders.go
+?? apps/server/internal/store/workbench_folders_test.go
+?? apps/server/internal/store/writer_connection_policy_test.go
+?? apps/server/internal/task/active_submission_test.go
+?? apps/server/internal/task/atomic_lease_window_test.go
+?? apps/server/internal/task/commit_authority_test.go
+?? apps/server/internal/task/commit_fence_regression_test.go
+?? apps/server/internal/task/lease_generation_test.go
+?? apps/server/internal/task/ownership_regression_test.go
+?? apps/server/internal/task/runner_heartbeat_test.go
+?? apps/server/internal/task/supervision_regression_test.go
+?? apps/web3/src/__tests__/
+?? apps/web3/src/api/advancements.ts
+?? apps/web3/src/api/catalogAnnotations.ts
+?? apps/web3/src/api/catalogBackground.ts
+?? apps/web3/src/api/catalogDecode.ts
+?? apps/web3/src/api/catalogDecode.worker.ts
+?? apps/web3/src/api/catalogDefinitions.ts
+?? apps/web3/src/api/catalogDetail.ts
+?? apps/web3/src/api/catalogIndex.ts
+?? apps/web3/src/api/catalogMetadata.ts
+?? apps/web3/src/api/catalogQuery.ts
+?? apps/web3/src/api/catalogSnapshot.ts
+?? apps/web3/src/api/catalogTagMembers.ts
+?? apps/web3/src/api/catalogWire.ts
+?? apps/web3/src/api/fixtures/catalog-annotations.json
+?? apps/web3/src/api/fixtures/catalog-metadata-helpers.json
+?? apps/web3/src/api/fixtures/catalog-query-definition.json
+?? apps/web3/src/api/fixtures/catalog-query-page.json
+?? apps/web3/src/api/fixtures/catalog-resource-detail.json
+?? apps/web3/src/api/fixtures/catalog-tag-members.json
+?? apps/web3/src/api/fixtures/catalog-ui-metadata-requests.json
+?? apps/web3/src/api/fixtures/catalog-ui-requests.json
+?? apps/web3/src/api/fixtures/mod-description.json
+?? apps/web3/src/api/fixtures/pack-directory-open.json
+?? apps/web3/src/api/fixtures/project-files.json
+?? apps/web3/src/api/fixtures/task-local-offset.json
+?? apps/web3/src/api/fixtures/workbench-folder.json
+?? apps/web3/src/api/folders.ts
+?? apps/web3/src/api/itemRecipeDraft.ts
+?? apps/web3/src/api/packAssets.ts
+?? apps/web3/src/api/projectFiles.ts
+?? apps/web3/src/api/responseBytes.ts
+?? apps/web3/src/api/vcs.ts
+?? apps/web3/src/app/CatalogState.ts
+?? apps/web3/src/app/OnboardingState.ts
+?? apps/web3/src/app/PackSummaryState.ts
+?? apps/web3/src/app/PublishedItemIcon.tsx
+?? apps/web3/src/app/ThemeState.ts
+?? apps/web3/src/app/UrlPatchProvider.tsx
+?? apps/web3/src/app/WorkbenchFolders.tsx
+?? apps/web3/src/app/catalogItemWindow.ts
+?? apps/web3/src/app/catalogNamesRead.ts
+?? apps/web3/src/app/catalogRecipeEdit.ts
+?? apps/web3/src/app/catalogRecipeRead.ts
+?? apps/web3/src/app/catalogRequestStore.ts
+?? apps/web3/src/app/catalogResourceClient.ts
+?? apps/web3/src/app/catalogSummaryRead.ts
+?? apps/web3/src/app/contentContextMenu.ts
+?? apps/web3/src/app/contentEvents.ts
+?? apps/web3/src/app/contentTaskRefresh.ts
+?? apps/web3/src/app/developmentRefreshTrace.ts
+?? apps/web3/src/app/itemContextMenu.ts
+?? apps/web3/src/app/modParsing.ts
+?? apps/web3/src/app/packContextMenu.ts
+?? apps/web3/src/app/paneSize.ts
+?? apps/web3/src/app/projectFileAccess.ts
+?? apps/web3/src/app/serviceConnection.ts
+?? apps/web3/src/app/urlPatchContext.ts
+?? apps/web3/src/app/urlPatchQueue.ts
+?? apps/web3/src/app/useCatalogItemWindow.ts
+?? apps/web3/src/app/useCatalogRead.ts
+?? apps/web3/src/app/useCatalogSearch.ts
+?? apps/web3/src/app/useCatalogWindow.ts
+?? apps/web3/src/app/useRecipeWindow.ts
+?? apps/web3/src/chain/catalogChainLookup.ts
+?? apps/web3/src/chain/indexedExpand.ts
+?? apps/web3/src/dock/runLog.ts
+?? apps/web3/src/editor/AdvancementBrowser.tsx
+?? apps/web3/src/editor/CatalogReadNotice.tsx
+?? apps/web3/src/editor/ItemRecipeEditor.tsx
+?? apps/web3/src/editor/PagedItemList.tsx
+?? apps/web3/src/editor/PublishedEditorHeader.tsx
+?? apps/web3/src/editor/PublishedItemQuickView.tsx
+?? apps/web3/src/editor/PublishedItemRecipeEditor.tsx
+?? apps/web3/src/editor/PublishedModeChain.tsx
+?? apps/web3/src/editor/PublishedModeGraph.tsx
+?? apps/web3/src/editor/PublishedRecipeCard.tsx
+?? apps/web3/src/editor/advancementModel.ts
+?? apps/web3/src/editor/advancements.css
+?? apps/web3/src/editor/gridKeyboard.ts
+?? apps/web3/src/editor/itemRecipeDraft.ts
+?? apps/web3/src/editor/itemRecipeEditor.css
+?? apps/web3/src/editor/useGridKeyboard.ts
+?? apps/web3/src/editor/useItemGridWindow.ts
+?? apps/web3/src/editor/virtualRows.ts
+?? apps/web3/src/panels/CatalogSearchResults.tsx
+?? apps/web3/src/panels/ContentDeleteDialog.tsx
+?? apps/web3/src/panels/ModDescriptionRow.tsx
+?? apps/web3/src/panels/PackAssetsPanel.tsx
+?? apps/web3/src/panels/ProjectFilesPanel.tsx
+?? apps/web3/src/panels/PublishedCatalogPanels.tsx
+?? apps/web3/src/panels/VcsBackupDialog.tsx
+?? apps/web3/src/panels/VcsConflictDialog.tsx
+?? apps/web3/src/panels/VcsRestoreDialog.tsx
+?? apps/web3/src/panels/WorkbenchFolderTree.tsx
+?? apps/web3/src/panels/projectFileEditor.ts
+?? apps/web3/src/ui/ResizeHandle.tsx
+?? apps/web3/src/ui/paneSize.ts
+?? apps/web3/src/ui/useContextMenu.ts
+?? apps/web3/src/ui/useCopyText.ts
+?? apps/web3/tests/
+?? docs/active/api/catalog-metadata.md
+?? docs/active/api/catalog-resource-annotations.md
+?? docs/active/api/catalog-resource-detail.md
+?? docs/active/api/catalog-resources.md
+?? docs/active/api/catalog-tag-members.md
+?? docs/active/api/content-delete.md
+?? docs/active/api/launcher-lifecycle-contract.md
+?? docs/active/api/launcher-next-work-design.md
+?? docs/active/api/mod-description.md
+?? docs/active/api/project-file-registration.md
+?? docs/active/api/project-files.md
+?? docs/active/api/vcs-backups.md
+?? docs/active/api/vcs.md
+?? docs/active/api/workbench-folders.md
+?? docs/active/architecture/architecture-implementation-workpackages-2026-10-13.md
+?? docs/active/architecture/architecture-judgments-2026-10-13.md
+?? docs/active/architecture/architecture-review-2026-10-13.md
+?? docs/active/architecture/architecture-root-audit-2026-10-13.md
+?? docs/active/architecture/backend-composition-refactor.md
+?? docs/active/architecture/backend-project-filesystem.md
+?? docs/active/architecture/catalog-projection-design-2026-10-13.md
+?? docs/active/architecture/frontend-advancements.md
+?? docs/active/architecture/frontend-catalog-loading.md
+?? docs/active/architecture/resourcefs-agent-playbook.md
+?? docs/active/architecture/resourcefs-indexing.md
+?? docs/active/architecture/resourcefs-persistence.md
+?? docs/active/decisions/ADR-2026-10-09-resourcefs-module.md
+?? docs/active/decisions/ADR-2026-10-09-workbench-catalog-transport.md
+?? docs/active/decisions/ADR-2026-10-09-workbench-folders.md
+?? docs/active/decisions/ADR-2026-10-10-catalog-ordering.md
+?? docs/active/decisions/ADR-2026-10-10-catalog-pinyin-index.md
+?? docs/active/decisions/ADR-2026-10-10-catalog-query-filters.md
+?? docs/active/decisions/ADR-2026-10-10-catalog-regex-query.md
+?? docs/active/decisions/ADR-2026-10-11-catalog-recipe-presentation.md
+?? docs/active/decisions/ADR-2026-10-12-index-publication-performance.md
+?? docs/active/decisions/ADR-2026-10-12-publication-reuse-and-lease-generation.md
+?? docs/active/decisions/ADR-2026-10-12-published-recipe-definition.md
+?? docs/active/decisions/ADR-2026-10-12-resource-annotations.md
+?? docs/active/decisions/ADR-2026-10-12-resource-window-callers.md
+?? docs/active/decisions/ADR-2026-10-13-architecture-governance-alignment.md
+?? docs/active/decisions/ADR-2026-10-13-business-commit-boundary.md
+?? docs/active/decisions/ADR-2026-10-13-commit-authority-and-task-persistence-plan.md
+?? docs/active/decisions/ADR-2026-10-13-derived-catalog-architecture.md
+?? docs/active/decisions/ADR-2026-10-13-execution-ownership-and-secret-envelope.md
+?? docs/active/decisions/ADR-2026-10-13-supervised-execution-and-secret-ownership.md
+?? docs/active/decisions/ADR-catalog-generation-batches.md
+?? docs/active/decisions/ADR-missing-mod-archive-recovery.md
+?? docs/active/decisions/ADR-mod-archive-readers.md
+?? docs/active/decisions/ADR-pack-asset-classification.md
+?? docs/active/decisions/ADR-vcs-asset-inputs.md
+?? docs/active/decisions/ADR-wal-readers.md
+?? docs/active/issues/architecture-defects-2026-10-13.md
+?? docs/active/issues/backend-project-filesystem-progress.md
+?? docs/active/issues/history/
+?? docs/active/issues/system-crash-2026-10-07.md
+?? docs/active/issues/workbench-context-menu-2026-10-07.md
+?? docs/active/issues/workbench-iteration-2026-10-07.md
+?? docs/active/issues/workbench-iteration-2026-10-08-wk2.md
+?? docs/active/issues/workbench-refresh-diagnostics.md
+?? docs/active/project-state/capability-status.md
+?? docs/active/project-state/history/
+?? docs/active/tests/batch2-independent-review-2026-10-13.md
+?? docs/active/tests/evidence/architecture-review-2026-10-13/
+?? docs/active/tests/evidence/backend-architecture-2026-10-13/
+?? docs/active/tests/evidence/backend-catalog-pinning-2026-10-13/
+?? docs/active/tests/evidence/backend-staging-import-2026-10-13/
+?? docs/active/tests/evidence/batch1-2026-10-13/
+?? docs/active/tests/evidence/batch2-2026-10-13/
+?? docs/active/tests/evidence/batch2-independent-review-2026-10-13/
+?? docs/active/tests/evidence/batch3-2026-10-13/
+?? docs/active/tests/evidence/batch3-independent-review-2026-10-14/
+?? docs/active/tests/evidence/launcher-second-batch-2026-10-13/
+?? docs/active/tests/evidence/repair-completion-check-2026-10-13/
+?? docs/active/tests/evidence/resourcefs-2026-10-10/
+?? docs/active/tests/evidence/resourcefs-2026-10-11/
+?? docs/active/tests/evidence/resourcefs-annotations-2026-10-12/
+?? docs/active/tests/evidence/resourcefs-chain-2026-10-12/
+?? docs/active/tests/evidence/resourcefs-edit-2026-10-12/
+?? docs/active/tests/evidence/resourcefs-file-client-2026-10-12/
+?? docs/active/tests/evidence/resourcefs-index-performance-2026-10-12/
+?? docs/active/tests/evidence/resourcefs-index-performance-2026-10-13/
+?? docs/active/tests/evidence/resourcefs-move-index-2026-10-12/
+?? docs/active/tests/evidence/resourcefs-publisher-lease-2026-10-12/
+?? docs/active/tests/evidence/resourcefs-recipes-2026-10-12/
+?? docs/active/tests/evidence/resourcefs-registration-2026-10-12/
+?? docs/active/tests/evidence/resourcefs-review-2026-10-11/
+?? docs/active/tests/evidence/resourcefs-runtime-2026-10-12/
+?? docs/active/tests/evidence/resourcefs-sidebars-2026-10-12/
+?? docs/active/tests/evidence/resourcefs-takeover-2026-10-11/
+?? docs/active/tests/evidence/resourcefs-window-2026-10-11/
+?? docs/active/tests/evidence/workbench-2026-10-07/
+?? docs/active/tests/evidence/workbench-2026-10-08-wk2/
+?? docs/active/tests/evidence/workbench-2026-10-08/
+?? docs/active/tests/repair-completion-check-2026-10-13.md
+?? docs/active/tests/workbench-iteration-2026-10-07.md
+?? launcherCore/src/download/owned_io.rs
+?? modules/
+?? scripts/architecture/
+?? third_party/

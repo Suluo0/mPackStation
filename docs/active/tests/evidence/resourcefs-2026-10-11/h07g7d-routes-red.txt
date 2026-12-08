@@ -1,0 +1,9 @@
+removed from the copy: apps/server/internal/httpapi/routes_project_files.go (repository untouched)
+FAIL	mpackstation/internal/httpapi [build failed]
+FAIL
+# mpackstation/internal/httpapi [mpackstation/internal/httpapi.test]
+internal\httpapi\httpapi.go:120:2: undefined: registerProjectFileRoutes
+internal\httpapi\routes_project_files_test.go:173:15: undefined: parseIfMatchFingerprint
+temp copy removed: C:\Users\suluo\AppData\Local\Temp\h07g7d-routes-red-PupwYb
+
+exit=1

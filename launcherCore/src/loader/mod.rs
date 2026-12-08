@@ -5,6 +5,7 @@
 //! Forge/NeoForge: 下载 installer.jar 并执行，生成版本 JSON 后补全下载
 
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
 use mc_launcher_core::install::loader::{installer_command_args, InstallerInvocation};
 use mc_launcher_core::launcher::Launcher;
@@ -13,6 +14,7 @@ use mc_launcher_core::loader::LoaderKind;
 use crate::download::Downloader;
 use crate::error::{LauncherError, Result};
 use crate::java::JavaRegistry;
+use crate::lock::InstallContext;
 
 pub mod fabric;
 pub mod forge;
@@ -70,18 +72,63 @@ impl LoaderInstaller {
         loader_version: Option<&str>,
         java_registry: &JavaRegistry,
     ) -> Result<String> {
+        let context = InstallContext::acquire(&self.minecraft_dir)?;
+        self.install_unlocked(mc_version, loader, loader_version, java_registry, &context)
+            .await
+    }
+
+    /// Loader plan implementation for the coordinator or mrpack transaction
+    /// that already owns this instance's OS lock.
+    pub(crate) async fn install_unlocked(
+        &self,
+        mc_version: &str,
+        loader: LoaderType,
+        loader_version: Option<&str>,
+        java_registry: &JavaRegistry,
+        context: &InstallContext,
+    ) -> Result<String> {
         let version_id = match loader {
             LoaderType::Fabric => {
-                fabric::install_fabric(&self.minecraft_dir, mc_version, loader_version, self.mirror).await?
+                fabric::install_fabric(
+                    &self.minecraft_dir,
+                    mc_version,
+                    loader_version,
+                    self.mirror,
+                    context,
+                )
+                .await?
             }
             LoaderType::Quilt => {
-                quilt::install_quilt(&self.minecraft_dir, mc_version, loader_version, self.mirror).await?
+                quilt::install_quilt(
+                    &self.minecraft_dir,
+                    mc_version,
+                    loader_version,
+                    self.mirror,
+                    context,
+                )
+                .await?
             }
             LoaderType::Forge => {
-                forge::install_forge(&self.minecraft_dir, mc_version, loader_version, self.mirror, java_registry).await?
+                forge::install_forge(
+                    &self.minecraft_dir,
+                    mc_version,
+                    loader_version,
+                    self.mirror,
+                    java_registry,
+                    context,
+                )
+                .await?
             }
             LoaderType::NeoForge => {
-                neoforge::install_neoforge(&self.minecraft_dir, mc_version, loader_version, self.mirror, java_registry).await?
+                neoforge::install_neoforge(
+                    &self.minecraft_dir,
+                    mc_version,
+                    loader_version,
+                    self.mirror,
+                    java_registry,
+                    context,
+                )
+                .await?
             }
         };
         Ok(version_id)
@@ -104,16 +151,18 @@ pub(crate) async fn ensure_vanilla_installed(
     minecraft_dir: &Path,
     mc_version: &str,
     mirror: crate::download::Mirror,
+    context: &InstallContext,
 ) -> Result<()> {
     let json = minecraft_dir
         .join("versions")
         .join(mc_version)
         .join(format!("{mc_version}.json"));
     if json.is_file() {
-        crate::install::repair_installed_version(minecraft_dir, mc_version, mirror).await?;
+        crate::install::repair_installed_version(minecraft_dir, mc_version, mirror, context)
+            .await?;
         return Ok(());
     }
-    crate::install::install_vanilla(minecraft_dir, mc_version, mirror).await?;
+    crate::install::install_vanilla_unlocked(minecraft_dir, mc_version, mirror, context).await?;
     Ok(())
 }
 
@@ -205,8 +254,14 @@ pub(crate) fn run_installer(invocation: &InstallerInvocation) -> Result<()> {
     let tail: std::sync::Arc<std::sync::Mutex<std::collections::VecDeque<String>>> =
         Default::default();
     let pumps: Vec<std::thread::JoinHandle<()>> = [
-        child.stdout.take().map(|s| Box::new(s) as Box<dyn std::io::Read + Send>),
-        child.stderr.take().map(|s| Box::new(s) as Box<dyn std::io::Read + Send>),
+        child
+            .stdout
+            .take()
+            .map(|s| Box::new(s) as Box<dyn std::io::Read + Send>),
+        child
+            .stderr
+            .take()
+            .map(|s| Box::new(s) as Box<dyn std::io::Read + Send>),
     ]
     .into_iter()
     .flatten()
@@ -227,7 +282,10 @@ pub(crate) fn run_installer(invocation: &InstallerInvocation) -> Result<()> {
     .collect();
 
     let status = child.wait().map_err(|e| {
-        LauncherError::LoaderInstallFailed(format!("{:?}: 等待 installer 失败: {e}", invocation.loader))
+        LauncherError::LoaderInstallFailed(format!(
+            "{:?}: 等待 installer 失败: {e}",
+            invocation.loader
+        ))
     })?;
     for pump in pumps {
         let _ = pump.join();
@@ -238,11 +296,9 @@ pub(crate) fn run_installer(invocation: &InstallerInvocation) -> Result<()> {
     }
 
     let tail = tail.lock().unwrap_or_else(|e| e.into_inner());
-    Err(LauncherError::LoaderInstallFailed(format_installer_failure(
-        invocation.loader,
-        status.code(),
-        &tail,
-    )))
+    Err(LauncherError::LoaderInstallFailed(
+        format_installer_failure(invocation.loader, status.code(), &tail),
+    ))
 }
 
 /// 用自研下载层下载指定版本的所有文件（加载器安装后调用）
@@ -250,13 +306,15 @@ async fn download_version_files(
     minecraft_dir: &Path,
     version_id: &str,
     mirror: crate::download::Mirror,
+    context: &InstallContext,
 ) -> Result<()> {
     let launcher = Launcher::new(minecraft_dir);
-    let version = launcher.load_version(version_id).map_err(|e| {
-        LauncherError::LoaderInstallFailed(format!("加载版本 JSON 失败: {e}"))
-    })?;
+    let version = launcher
+        .load_version(version_id)
+        .map_err(|e| LauncherError::LoaderInstallFailed(format!("加载版本 JSON 失败: {e}")))?;
 
-    let downloader = Downloader::new(mirror);
+    let owner: Arc<dyn Send + Sync> = context.owner();
+    let downloader = Downloader::new(mirror).with_instance_owner(owner);
     downloader.download_version(&version, minecraft_dir).await?;
     Ok(())
 }
@@ -266,33 +324,9 @@ mod tests {
     use super::*;
     use std::collections::VecDeque;
 
-    /// 测试用的临时目录。
-    ///
-    /// 不用 `std::env::temp_dir()`：本机在受限沙箱下跑 `cargo test` 时，测试进程
-    /// 无论往 `%TEMP%` 还是往 `target/` 下 `create_dir_all` 都会被拒
-    /// （OS Error 5, PermissionDenied）——仓库里另外 4 个建目录的测试
-    /// （`install::tests` 1 个、`mrpack::tests` 3 个）现在都是这么红的，
-    /// 而同样路径用 shell `mkdir` 完全正常，所以是环境策略而非代码问题。
-    /// 这里拿不到可写目录就返回 `None`，由调用方跳过，免得把环境问题伪装成回归。
-    fn try_temp_dir(tag: &str) -> Option<PathBuf> {
-        let nanos = std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .map(|d| d.as_nanos())
-            .unwrap_or(0);
-        let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-            .join("target")
-            .join("test-scratch")
-            .join(format!("{tag}-{nanos}"));
-        std::fs::create_dir_all(&dir).ok()?;
-        Some(dir)
-    }
-
     #[test]
     fn test_ensure_launcher_profiles_creates_skeleton() {
-        let Some(dir) = try_temp_dir("profiles-missing") else {
-            eprintln!("跳过：当前环境不允许测试进程创建目录");
-            return;
-        };
+        let dir = crate::test_temp_dir("profiles-missing").expect("create launcher test directory");
         let path = dir.join("launcher_profiles.json");
         assert!(!path.exists());
 
@@ -311,10 +345,8 @@ mod tests {
 
     #[test]
     fn test_ensure_launcher_profiles_never_overwrites_existing() {
-        let Some(dir) = try_temp_dir("profiles-existing") else {
-            eprintln!("跳过：当前环境不允许测试进程创建目录");
-            return;
-        };
+        let dir =
+            crate::test_temp_dir("profiles-existing").expect("create launcher test directory");
         let path = dir.join("launcher_profiles.json");
         let mine = r#"{"profiles":{"keep":{"name":"keep"}}}"#;
         std::fs::write(&path, mine).unwrap();
@@ -352,7 +384,10 @@ mod tests {
         // 否则调用方只能看到一个退出码 1。
         assert!(msg.contains("NeoForge"), "{msg}");
         assert!(msg.contains("no minecraft launcher profile"), "{msg}");
-        assert!(msg.contains("There was an error during installation"), "{msg}");
+        assert!(
+            msg.contains("There was an error during installation"),
+            "{msg}"
+        );
     }
 
     #[test]

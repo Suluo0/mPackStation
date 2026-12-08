@@ -1,6 +1,6 @@
-import {CHECKLIST, useOnboarding} from './OnboardingContext';
-import {usePackSummary} from './PackSummaryContext';
-import {useUrlPatch} from './url';
+import {CHECKLIST, useOnboarding} from './OnboardingState';
+import {usePackSummary} from './PackSummaryState';
+import {useUrlPatch, useUrlState} from './url';
 
 /* 上手清单浮层。完成态只读后端迎新域（禁从包数据反推）；
    跳转目标全部改为 V3 的 URL 参数。 */
@@ -9,7 +9,9 @@ export function OnboardingChecklist() {
   const {steps, loading} = useOnboarding();
   const {anchorPackId} = usePackSummary();
   const patch = useUrlPatch();
-  if (loading || !steps) return null;
+  const {dock} = useUrlState();
+  // 底部工作区展开时留出日志空间；收起后继续显示上手入口。
+  if (dock || loading || !steps) return null;
   const done = CHECKLIST.filter(s => steps[s.key]).length;
   if (done === CHECKLIST.length) return null;
 

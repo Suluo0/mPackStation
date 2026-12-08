@@ -1,0 +1,57 @@
+{
+  "initialContinuous": {
+    "grid": "钻淡灰色手钻黄绿色手钻品红色手钻橙色手钻旗帜样板粉色手钻紫色手钻红色手钻钻头方块放置升级钻头范围采掘升级II钻头时运升级I钻头时运升级II(效果等同时运III!)钻头精准升级钻头急迫升级I钻头急迫升级II钻头急迫升级III钻头范围采掘升级I白色手钻黄色手钻精准自动投掷器绿宝石水晶绿宝石水晶块绿色晶簇绿色水晶碎片充能油菜种子充能钻石水晶充能钻石水晶块充能绿宝石水晶充能绿宝石水晶块充能铁晶充能铁晶块充充能油桶充能青金石水晶块充能青金石水晶块充能红石水晶充能红石水晶块充能煤晶充能煤晶块充充能台空杯子末影外壳末影之星充能站",
+    "last": "actuallyadditions:energizer",
+    "query": "",
+    "scroll": 0,
+    "tiles": 108
+  },
+  "afterSecondEnd": {
+    "last": "zerocore:debugtool",
+    "query": "",
+    "rows": "3187",
+    "scroll": 209990,
+    "selected": "zerocore:debugtool",
+    "tiles": 99
+  },
+  "repeatContinuous": {
+    "before": {
+      "query": "竹门",
+      "tiles": 1
+    },
+    "after": {
+      "count": "物品 38235 / 38235 · 可合成 18571 · 配方 43216",
+      "last": "actuallyadditions:energizer",
+      "query": "",
+      "scroll": 0,
+      "tiles": 108
+    }
+  },
+  "finalAfterSecondEnd": {
+    "count": "物品 38235 / 38235 · 可合成 18571 · 配方 43216",
+    "last": "zerocore:debugtool",
+    "query": "",
+    "scroll": 209990,
+    "selected": "zerocore:debugtool",
+    "tiles": 99
+  },
+  "invalidSequence": {
+    "beforeClear": {
+      "query": "",
+      "tiles": 99
+    },
+    "after": {
+      "last": "minecraft:bamboo_door",
+      "query": "竹门",
+      "scroll": 0,
+      "tiles": 1
+    },
+    "note": "Sequence attempted fill empty while previous fill 竹门 had not appeared in DOM; invalid clear-search precondition. Not used as product regression result."
+  },
+  "url": "http://127.0.0.1:5271/?dtab=log&dock=1&pack=pack-c29379abbc4a7914c61475ba&item=zerocore%3Adebugtool&mode=index&tool=sources&panel=1&rd=in",
+  "limitations": [
+    "Immediate End can operate on prior rendered item list; after settled search a second End reaches final item.",
+    "No query rollback observed in either sequence starting with visible 竹门.",
+    "No whole-process memory or input latency acceptance in this check."
+  ]
+}

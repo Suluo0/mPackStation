@@ -1,0 +1,434 @@
+{
+  "phase": "read-recovery production changes loaded, before pinyin cache lifetime changes",
+  "scope": "same existing real pack AppFrame/StrictMode, optional Chromium JS heap only, coarse/excludes images/GPU/process total, natural collection/no forced GC/no profiler; bounded finite navigation, not long-session acceptance",
+  "heapSamples": [
+    {
+      "at": "2026-10-08T19:39:03.161Z",
+      "usedJSHeapBytes": 100573977,
+      "totalJSHeapBytes": 106572829,
+      "heapLimitBytes": 4395630592,
+      "gridTiles": 99,
+      "mode": "index",
+      "itemId": "zerocore:debugtool"
+    },
+    {
+      "at": "2026-10-08T19:39:08.160Z",
+      "usedJSHeapBytes": 97675952,
+      "totalJSHeapBytes": 109187952,
+      "heapLimitBytes": 4395630592,
+      "gridTiles": 99,
+      "mode": "index",
+      "itemId": "zerocore:debugtool"
+    },
+    {
+      "at": "2026-10-08T19:39:13.161Z",
+      "usedJSHeapBytes": 102018665,
+      "totalJSHeapBytes": 118107165,
+      "heapLimitBytes": 4395630592,
+      "gridTiles": 99,
+      "mode": "index",
+      "itemId": "zerocore:debugtool"
+    },
+    {
+      "at": "2026-10-08T19:39:18.161Z",
+      "usedJSHeapBytes": 100678911,
+      "totalJSHeapBytes": 119417951,
+      "heapLimitBytes": 4395630592,
+      "gridTiles": 99,
+      "mode": "index",
+      "itemId": "zerocore:debugtool"
+    },
+    {
+      "at": "2026-10-08T19:39:23.160Z",
+      "usedJSHeapBytes": 97753948,
+      "totalJSHeapBytes": 118887280,
+      "heapLimitBytes": 4395630592,
+      "gridTiles": 99,
+      "mode": "index",
+      "itemId": "zerocore:debugtool"
+    },
+    {
+      "at": "2026-10-08T19:39:28.160Z",
+      "usedJSHeapBytes": 101258689,
+      "totalJSHeapBytes": 127544349,
+      "heapLimitBytes": 4395630592,
+      "gridTiles": 99,
+      "mode": "index",
+      "itemId": "zerocore:debugtool"
+    },
+    {
+      "at": "2026-10-08T19:39:33.160Z",
+      "usedJSHeapBytes": 110925224,
+      "totalJSHeapBytes": 147199412,
+      "heapLimitBytes": 4395630592,
+      "gridTiles": 99,
+      "mode": "index",
+      "itemId": "zerocore:debugtool"
+    },
+    {
+      "at": "2026-10-08T19:39:38.160Z",
+      "usedJSHeapBytes": 103381945,
+      "totalJSHeapBytes": 161885793,
+      "heapLimitBytes": 4395630592,
+      "gridTiles": 99,
+      "mode": "index",
+      "itemId": "zerocore:debugtool"
+    },
+    {
+      "at": "2026-10-08T19:39:43.161Z",
+      "usedJSHeapBytes": 98383222,
+      "totalJSHeapBytes": 173675946,
+      "heapLimitBytes": 4395630592,
+      "gridTiles": 1,
+      "mode": "index",
+      "itemId": "zerocore:debugtool"
+    },
+    {
+      "at": "2026-10-08T19:39:48.160Z",
+      "usedJSHeapBytes": 123095479,
+      "totalJSHeapBytes": 174488619,
+      "heapLimitBytes": 4395630592,
+      "gridTiles": 0,
+      "mode": "graph",
+      "itemId": "minecraft:bamboo_door"
+    },
+    {
+      "at": "2026-10-08T19:39:53.160Z",
+      "usedJSHeapBytes": 111019065,
+      "totalJSHeapBytes": 175799405,
+      "heapLimitBytes": 4395630592,
+      "gridTiles": 0,
+      "mode": "graph",
+      "itemId": "minecraft:bamboo_door"
+    },
+    {
+      "at": "2026-10-08T19:39:58.161Z",
+      "usedJSHeapBytes": 99050919,
+      "totalJSHeapBytes": 169501535,
+      "heapLimitBytes": 4395630592,
+      "gridTiles": 0,
+      "mode": "graph",
+      "itemId": "minecraft:bamboo_door"
+    },
+    {
+      "at": "2026-10-08T19:40:03.159Z",
+      "usedJSHeapBytes": 117203896,
+      "totalJSHeapBytes": 169507852,
+      "heapLimitBytes": 4395630592,
+      "gridTiles": 0,
+      "mode": "graph",
+      "itemId": "minecraft:bamboo_door"
+    },
+    {
+      "at": "2026-10-08T19:40:08.160Z",
+      "usedJSHeapBytes": 104632874,
+      "totalJSHeapBytes": 169507918,
+      "heapLimitBytes": 4395630592,
+      "gridTiles": 0,
+      "mode": "graph",
+      "itemId": "minecraft:bamboo_door"
+    },
+    {
+      "at": "2026-10-08T19:40:13.160Z",
+      "usedJSHeapBytes": 122819184,
+      "totalJSHeapBytes": 169507984,
+      "heapLimitBytes": 4395630592,
+      "gridTiles": 0,
+      "mode": "graph",
+      "itemId": "minecraft:bamboo_door"
+    },
+    {
+      "at": "2026-10-08T19:40:18.159Z",
+      "usedJSHeapBytes": 111297582,
+      "totalJSHeapBytes": 169770194,
+      "heapLimitBytes": 4395630592,
+      "gridTiles": 0,
+      "mode": "graph",
+      "itemId": "minecraft:bamboo_door"
+    },
+    {
+      "at": "2026-10-08T19:40:23.160Z",
+      "usedJSHeapBytes": 102592432,
+      "totalJSHeapBytes": 169770260,
+      "heapLimitBytes": 4395630592,
+      "gridTiles": 0,
+      "mode": "graph",
+      "itemId": "minecraft:bamboo_door"
+    },
+    {
+      "at": "2026-10-08T19:40:28.161Z",
+      "usedJSHeapBytes": 120717798,
+      "totalJSHeapBytes": 170032470,
+      "heapLimitBytes": 4395630592,
+      "gridTiles": 0,
+      "mode": "graph",
+      "itemId": "minecraft:bamboo_door"
+    },
+    {
+      "at": "2026-10-08T19:40:33.161Z",
+      "usedJSHeapBytes": 108609972,
+      "totalJSHeapBytes": 170032536,
+      "heapLimitBytes": 4395630592,
+      "gridTiles": 0,
+      "mode": "graph",
+      "itemId": "minecraft:bamboo_door"
+    },
+    {
+      "at": "2026-10-08T19:40:38.160Z",
+      "usedJSHeapBytes": 125457122,
+      "totalJSHeapBytes": 170032602,
+      "heapLimitBytes": 4395630592,
+      "gridTiles": 0,
+      "mode": "graph",
+      "itemId": "minecraft:bamboo_door"
+    },
+    {
+      "at": "2026-10-08T19:40:43.161Z",
+      "usedJSHeapBytes": 103530137,
+      "totalJSHeapBytes": 172628613,
+      "heapLimitBytes": 4395630592,
+      "gridTiles": 0,
+      "mode": "graph",
+      "itemId": "minecraft:bamboo_door"
+    },
+    {
+      "at": "2026-10-08T19:40:48.160Z",
+      "usedJSHeapBytes": 121670310,
+      "totalJSHeapBytes": 172634930,
+      "heapLimitBytes": 4395630592,
+      "gridTiles": 0,
+      "mode": "graph",
+      "itemId": "minecraft:bamboo_door"
+    },
+    {
+      "at": "2026-10-08T19:40:53.160Z",
+      "usedJSHeapBytes": 108779784,
+      "totalJSHeapBytes": 172634996,
+      "heapLimitBytes": 4395630592,
+      "gridTiles": 0,
+      "mode": "graph",
+      "itemId": "minecraft:bamboo_door"
+    },
+    {
+      "at": "2026-10-08T19:40:58.160Z",
+      "usedJSHeapBytes": 126953910,
+      "totalJSHeapBytes": 172635062,
+      "heapLimitBytes": 4395630592,
+      "gridTiles": 0,
+      "mode": "graph",
+      "itemId": "minecraft:bamboo_door"
+    },
+    {
+      "at": "2026-10-08T19:41:03.159Z",
+      "usedJSHeapBytes": 115487848,
+      "totalJSHeapBytes": 172897272,
+      "heapLimitBytes": 4395630592,
+      "gridTiles": 0,
+      "mode": "graph",
+      "itemId": "minecraft:bamboo_door"
+    },
+    {
+      "at": "2026-10-08T19:41:08.160Z",
+      "usedJSHeapBytes": 107673330,
+      "totalJSHeapBytes": 174470202,
+      "heapLimitBytes": 4395630592,
+      "gridTiles": 0,
+      "mode": "graph",
+      "itemId": "minecraft:bamboo_door"
+    },
+    {
+      "at": "2026-10-08T19:41:13.160Z",
+      "usedJSHeapBytes": 125851952,
+      "totalJSHeapBytes": 174470268,
+      "heapLimitBytes": 4395630592,
+      "gridTiles": 0,
+      "mode": "graph",
+      "itemId": "minecraft:bamboo_door"
+    },
+    {
+      "at": "2026-10-08T19:41:18.160Z",
+      "usedJSHeapBytes": 113692614,
+      "totalJSHeapBytes": 174994622,
+      "heapLimitBytes": 4395630592,
+      "gridTiles": 0,
+      "mode": "graph",
+      "itemId": "minecraft:bamboo_door"
+    },
+    {
+      "at": "2026-10-08T19:41:23.160Z",
+      "usedJSHeapBytes": 130912536,
+      "totalJSHeapBytes": 174994688,
+      "heapLimitBytes": 4395630592,
+      "gridTiles": 0,
+      "mode": "graph",
+      "itemId": "minecraft:bamboo_door"
+    },
+    {
+      "at": "2026-10-08T19:41:28.161Z",
+      "usedJSHeapBytes": 97566679,
+      "totalJSHeapBytes": 173677123,
+      "heapLimitBytes": 4395630592,
+      "gridTiles": 0,
+      "mode": "graph",
+      "itemId": "minecraft:bamboo_door"
+    },
+    {
+      "at": "2026-10-08T19:41:33.161Z",
+      "usedJSHeapBytes": 115578148,
+      "totalJSHeapBytes": 173683440,
+      "heapLimitBytes": 4395630592,
+      "gridTiles": 0,
+      "mode": "graph",
+      "itemId": "minecraft:bamboo_door"
+    },
+    {
+      "at": "2026-10-08T19:41:38.160Z",
+      "usedJSHeapBytes": 101925894,
+      "totalJSHeapBytes": 173683506,
+      "heapLimitBytes": 4395630592,
+      "gridTiles": 0,
+      "mode": "graph",
+      "itemId": "minecraft:bamboo_door"
+    },
+    {
+      "at": "2026-10-08T19:41:43.160Z",
+      "usedJSHeapBytes": 119877832,
+      "totalJSHeapBytes": 173683572,
+      "heapLimitBytes": 4395630592,
+      "gridTiles": 0,
+      "mode": "graph",
+      "itemId": "minecraft:bamboo_door"
+    },
+    {
+      "at": "2026-10-08T19:41:48.160Z",
+      "usedJSHeapBytes": 108244710,
+      "totalJSHeapBytes": 176042934,
+      "heapLimitBytes": 4395630592,
+      "gridTiles": 0,
+      "mode": "graph",
+      "itemId": "minecraft:bamboo_door"
+    },
+    {
+      "at": "2026-10-08T19:41:53.160Z",
+      "usedJSHeapBytes": 102032184,
+      "totalJSHeapBytes": 176043000,
+      "heapLimitBytes": 4395630592,
+      "gridTiles": 0,
+      "mode": "graph",
+      "itemId": "minecraft:bamboo_door"
+    },
+    {
+      "at": "2026-10-08T19:41:58.160Z",
+      "usedJSHeapBytes": 120031242,
+      "totalJSHeapBytes": 176043066,
+      "heapLimitBytes": 4395630592,
+      "gridTiles": 0,
+      "mode": "graph",
+      "itemId": "minecraft:bamboo_door"
+    },
+    {
+      "at": "2026-10-08T19:42:03.160Z",
+      "usedJSHeapBytes": 107825332,
+      "totalJSHeapBytes": 176043132,
+      "heapLimitBytes": 4395630592,
+      "gridTiles": 0,
+      "mode": "graph",
+      "itemId": "minecraft:bamboo_door"
+    },
+    {
+      "at": "2026-10-08T19:42:08.161Z",
+      "usedJSHeapBytes": 125055978,
+      "totalJSHeapBytes": 176043198,
+      "heapLimitBytes": 4395630592,
+      "gridTiles": 0,
+      "mode": "graph",
+      "itemId": "minecraft:bamboo_door"
+    },
+    {
+      "at": "2026-10-08T19:42:13.164Z",
+      "usedJSHeapBytes": 97278810,
+      "totalJSHeapBytes": 169220666,
+      "heapLimitBytes": 4395630592,
+      "gridTiles": 0,
+      "mode": "graph",
+      "itemId": "minecraft:bamboo_door"
+    },
+    {
+      "at": "2026-10-08T19:42:18.160Z",
+      "usedJSHeapBytes": 115287339,
+      "totalJSHeapBytes": 169226983,
+      "heapLimitBytes": 4395630592,
+      "gridTiles": 0,
+      "mode": "graph",
+      "itemId": "minecraft:bamboo_door"
+    }
+  ],
+  "keySamples": [
+    {
+      "key": "r",
+      "itemId": "minecraft:bamboo_door",
+      "direction": "out",
+      "domReadyMs": 67.1000000089407,
+      "nextFrameMs": 71.70000000298023,
+      "result": "updated"
+    },
+    {
+      "key": "u",
+      "itemId": "minecraft:bamboo_door",
+      "direction": "in",
+      "domReadyMs": 51.3999999910593,
+      "nextFrameMs": 57.69999998807907,
+      "result": "updated"
+    }
+  ],
+  "navigation": [
+    {
+      "step": "home_0",
+      "dom": {
+        "input": "",
+        "scroll": 12,
+        "tiles": 108
+      }
+    },
+    {
+      "step": "end_0",
+      "dom": {
+        "input": "",
+        "scroll": 209990,
+        "tiles": 99
+      }
+    },
+    {
+      "step": "home_1",
+      "dom": {
+        "input": "",
+        "scroll": 12,
+        "tiles": 108
+      }
+    },
+    {
+      "step": "end_1",
+      "dom": {
+        "input": "",
+        "scroll": 209990,
+        "tiles": 99
+      }
+    },
+    {
+      "step": "home_2",
+      "dom": {
+        "input": "",
+        "scroll": 12,
+        "tiles": 108
+      }
+    },
+    {
+      "step": "end_2",
+      "dom": {
+        "input": "",
+        "scroll": 209990,
+        "tiles": 99
+      }
+    }
+  ]
+}

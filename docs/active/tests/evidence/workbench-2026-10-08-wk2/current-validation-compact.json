@@ -1,0 +1,67 @@
+{
+  "recorded_at_local": "2026-10-09 00:56:53",
+  "source_fingerprints": {
+    "backend": "sha256:cdc667921b498180c214a0da806603cba8e1cb8c815a622c61d22554244adc4a",
+    "frontend": "sha256:bcc1789383a742aed8d33a6de56eddf6f20f733282a3e0d7e42aaaf57c973c40",
+    "startup_script": "sha256:a8b6ece2d870b3f65b1e3c32b78e833fff67c529a8f62ea146dbc1c946f2f906"
+  },
+  "branch": "DEV_2610-WK2",
+  "head": "e683b07db64bce838964451e31f8267a0db4f3db",
+  "pack_id": "pack-c29379abbc4a7914c61475ba",
+  "schema_version": 33,
+  "ready": {
+    "db": true,
+    "status": "ready",
+    "time": 1791478613808,
+    "version": "dev"
+  },
+  "catalog_status": {
+    "sourceRevision": 333849,
+    "builtRevision": 333849,
+    "status": "succeeded",
+    "builtAt": 1791457533665,
+    "lastError": "",
+    "warnings": [
+      "目录来自已验证的 Minecraft 与模组解析批次；运行时脚本注册需要运行时快照才能补齐。"
+    ],
+    "stale": false
+  },
+  "listeners": [
+    {
+      "LocalAddress": "127.0.0.1",
+      "LocalPort": 18872,
+      "OwningProcess": 39588
+    },
+    {
+      "LocalAddress": "127.0.0.1",
+      "LocalPort": 5271,
+      "OwningProcess": 36620
+    }
+  ],
+  "validation_files": [
+    "go-test-catalog-compact.txt",
+    "go-vet-catalog-compact.txt",
+    "frontend-build-catalog-compact.txt",
+    "frontend-tests-catalog-compact.txt"
+  ],
+  "browser_proofs": [
+    "browser-compact-fixture.json",
+    "browser-version-entry.json",
+    "browser-compact-real.json",
+    "real-bamboo-compact.png",
+    "real-version-entry.png"
+  ],
+  "parity": "catalog-compact-parity.json",
+  "response_bytes": {
+    "baseline": 150224646,
+    "first_projection": 53682440,
+    "compact": 27082214
+  },
+  "compact_http_observations_seconds": [
+    1.301716
+  ],
+  "http_observation_scope": "One local warm HTTP request; not browser loading or interaction latency",
+  "verification": "partial",
+  "acceptance": "pending",
+  "remaining": "浏览器内存、长时间滚动及R/U精确延迟未验收；仍保留全物品/配方索引，尚未实现服务端分页或按焦点取配方。"
+}

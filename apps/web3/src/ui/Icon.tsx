@@ -8,7 +8,7 @@ import {
   ArrowDownNarrowWide, ArrowUpNarrowWide, BookOpen, ChevronDown, ChevronLeft,
   ChevronRight,   ChevronUp, Copy, Folder, FolderOpen, FolderPlus, Funnel, GitBranch, Hammer,
   Handbag, Layers, LoaderPinwheel, Pause, Play, Plus, RotateCw, Search, Settings,
-  Square, Target, Trash2, TriangleAlert, Wrench, type LucideIcon,
+  Square, Target, Trash2, TriangleAlert, Wrench, X, type LucideIcon,
 } from 'lucide-react';
 
 const ICONS: Record<string, LucideIcon> = {
@@ -34,6 +34,7 @@ const ICONS: Record<string, LucideIcon> = {
   search: Search,
   plus: Plus,
   trash: Trash2,
+  close: X,
   /* 「Get Version」= 版本跟踪：分支分叉，左边两个点、右边一个点。
      这个形状 lucide 里没有等价物（git-branch 只有两个点、git-fork 是「上二下一」），
      所以走上面的 LEGACY 表，从 git 历史原样取回 —— **不重画、不旋转**。 */

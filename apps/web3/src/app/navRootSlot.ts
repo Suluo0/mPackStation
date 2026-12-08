@@ -11,8 +11,9 @@ import {createContext, useContext} from 'react';
 
    拿不到插槽（面板不在树里渲染）时 useNavRootSlot() 返回 null，
    调用方负责降级（不渲染按钮，而不是渲染到错误的位置）。 */
-export const NavRootSlot = createContext<HTMLElement | null>(null);
+type RootSlots = {actions: HTMLElement | null; overlays: HTMLElement | null};
+export const NavRootSlot = createContext<RootSlots | null>(null);
 
-export function useNavRootSlot(): HTMLElement | null {
+export function useNavRootSlot(): RootSlots | null {
   return useContext(NavRootSlot);
 }

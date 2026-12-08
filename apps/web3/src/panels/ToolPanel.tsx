@@ -1,5 +1,4 @@
-import {useCallback, useRef} from 'react';
-import {useUrlState} from '../app/url';
+import {useUrlPatch, useUrlState} from '../app/url';
 import {NavTree} from '../app/NavTree';
 import {ActivityFooter} from './ActivityFooter';
 import {QuestPanel} from './QuestPanel';
@@ -7,7 +6,8 @@ import {StorePanel} from './StorePanel';
 import {BuildPanel} from './BuildPanel';
 import {RunPanel} from './RunPanel';
 import {ContentPanel} from './ContentPanel';
-import {ReleasesPanel} from './ReleasesPanel';
+import {VcsPanel} from './VcsPanel';
+import {ResizeHandle} from '../ui/ResizeHandle';
 import './panels.css';
 
 /* 侧边栏（六区骨架里的第 3 区）：**一块区域**，内容由第 2 区（图标轨）的按钮决定。
@@ -17,41 +17,29 @@ import './panels.css';
    不再单独占一屏。其余按钮各自是自己的面板。
 
    滚动由各面板自己的 .tp-body 接管，树本身在内容超长时自己滚。
-   拖右缘调宽 260~480。无包时不渲染整列。 */
-export function ToolPanel({width, onResize}: {width: number; onResize: (w: number) => void}) {
-  const {packId, tool} = useUrlState();
-  const dragging = useRef(false);
+   拖右缘调宽，当前默认宽度为最小值，上界保留主编辑区空间。无包时不渲染整列。 */
+export function ToolPanel({width, minWidth, maxWidth, onResize}: {
+  width: number; minWidth: number; maxWidth: number; onResize: (w: number) => void;
+}) {
+  const {packId, tool, panel} = useUrlState();
+  const patch = useUrlPatch();
 
-  const onMouseDown = useCallback(() => {
-    dragging.current = true;
-    const move = (e: MouseEvent) => {
-      if (!dragging.current) return;
-      onResize(e.clientX - 44); // 减去图标轨宽度
-    };
-    const up = () => {
-      dragging.current = false;
-      document.removeEventListener('mousemove', move);
-      document.removeEventListener('mouseup', up);
-      document.body.style.cursor = '';
-    };
-    document.addEventListener('mousemove', move);
-    document.addEventListener('mouseup', up);
-    document.body.style.cursor = 'col-resize';
-  }, [onResize]);
-
-  if (!packId) return null;
+  if (!packId || panel === '0') return null;
 
   return (
-    <aside className="tool-panel" style={{width}}>
+    <aside className="tool-panel" style={{width}} data-panel={panel}>
+      <button type="button" className="panel-close" aria-label="收起侧边栏"
+        onClick={() => patch({panel: '0'})}>✕</button>
       {tool === 'sources' && <NavTree/>}
       {tool === 'quest' && <QuestPanel/>}
       {tool === 'store' && <StorePanel/>}
       {tool === 'build' && <BuildPanel/>}
       {tool === 'run' && <RunPanel/>}
       {tool === 'content' && <ContentPanel/>}
-      {tool === 'releases' && <ReleasesPanel/>}
+      {(tool === 'vcs' || tool === 'releases') && <VcsPanel key={tool} initialTab={tool === 'releases' ? 'releases' : 'commit'}/>}
       <ActivityFooter/>
-      <div className="tp-resizer" onMouseDown={onMouseDown} role="separator" aria-orientation="vertical"/>
+      <ResizeHandle className="tp-resizer" orientation="vertical" label="调整侧边栏宽度"
+        value={width} min={minWidth} max={maxWidth} onChange={onResize}/>
     </aside>
   );
 }

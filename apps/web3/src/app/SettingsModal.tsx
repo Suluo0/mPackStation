@@ -1,10 +1,10 @@
 import {useEffect, useState} from 'react';
 import {Modal} from 'antd';
 import {fetchHealth, fetchProjectRoot, saveCurseForgeKey, clearCurseForgeKey, saveProjectRoot, type SystemHealth} from '../api/system';
-import {useOnboarding} from './OnboardingContext';
+import {useOnboarding} from './OnboardingState';
 import {useUrlPatch} from './url';
 import {type ThemeName} from './theme';
-import {useTheme} from './ThemeContext';
+import {useTheme} from './ThemeState';
 
 /* 设置弹窗（⚙ / ?settings=1）。令牌只显示已配置/未配置，永不显示值。 */
 const THEME_OPTS: {value: ThemeName | null; label: string}[] = [

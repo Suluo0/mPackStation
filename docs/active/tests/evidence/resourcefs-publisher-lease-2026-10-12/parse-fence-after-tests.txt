@@ -1,0 +1,6 @@
+=== RUN   TestRecoveredProjectParseRejectsOldExecutionOfSameWorker
+2026/10/12 21:17:03 WARN expired task leases recovered count=1
+2026/10/12 21:17:03 INFO task started task_id=parse-task worker=owner epoch=2 kind=index
+--- PASS: TestRecoveredProjectParseRejectsOldExecutionOfSameWorker (0.15s)
+PASS
+ok  	mpackstation/internal/store	0.801s

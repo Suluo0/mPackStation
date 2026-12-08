@@ -5,11 +5,15 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"errors"
+	"log/slog"
 	"path/filepath"
 	"regexp"
 	"sort"
 	"strings"
+	"time"
 
+	"mpackstation/internal/catalogrecipe"
+	"mpackstation/internal/catalogresolver"
 	"mpackstation/internal/store"
 )
 
@@ -19,7 +23,7 @@ var catalogLocalePattern = regexp.MustCompile(`^[a-z]{2,3}_[a-z0-9]{2,8}$`)
 // catalogResolverVersion 标记目录是哪一版解析规则产出的。v3 把物品条目从
 // 「models/item 下有这个文件」改成「语言键/被引用/方块的物品形态」；v4 再加一道收口：
 // 光有语言键不算物品，必须同时有模型资产或被配方/标签引用。
-const catalogResolverVersion = "catalog-v4"
+const catalogResolverVersion = "catalog-v5"
 
 func catalogLocale(value string) string {
 	if value == "" {
@@ -80,6 +84,8 @@ func isCatalogResourcePath(name string) bool {
 type catalogResource struct {
 	source, path string
 	payload      json.RawMessage
+	artifact     catalogresolver.ArtifactContribution
+	bound        catalogresolver.BoundContribution
 }
 type catalogLanguage struct{ value, source string }
 type catalogBuilder struct {
@@ -229,106 +235,20 @@ func catalogEntry(raw json.RawMessage, remove bool) (catalogEdge, bool) {
 	return catalogEdge{id: id, tag: isTag, required: required, remove: remove}, catalogIDPattern.MatchString(id)
 }
 
-func catalogIngredient(raw json.RawMessage) []store.CatalogRecipeRef {
-	var alternatives []json.RawMessage
-	if json.Unmarshal(raw, &alternatives) != nil {
-		alternatives = []json.RawMessage{raw}
-	}
-	result := []store.CatalogRecipeRef{}
-	for index, alternative := range alternatives {
-		var direct string
-		if json.Unmarshal(alternative, &direct) == nil {
-			kind := "item"
-			if strings.HasPrefix(direct, "#") {
-				kind = "item_tag"
-				direct = strings.TrimPrefix(direct, "#")
-			}
-			direct = resourceID(direct)
-			if catalogIDPattern.MatchString(direct) {
-				result = append(result, store.CatalogRecipeRef{Kind: kind, ID: direct, Alternative: index, Count: 1})
-			}
-			continue
-		}
-		var object struct {
-			Item, ID, Tag string
-			Count         int
-		}
-		if json.Unmarshal(alternative, &object) != nil {
-			continue
-		}
-		kind, id := "item", object.Item
-		if id == "" {
-			id = object.ID
-		}
-		if object.Tag != "" {
-			kind, id = "item_tag", object.Tag
-		}
-		id = resourceID(strings.TrimPrefix(id, "#"))
-		if object.Count <= 0 {
-			object.Count = 1
-		}
-		if catalogIDPattern.MatchString(id) {
-			result = append(result, store.CatalogRecipeRef{Kind: kind, ID: id, Alternative: index, Count: object.Count})
-		}
-	}
-	return result
-}
-
 func (b *catalogBuilder) addRecipe(id string, resource catalogResource) {
-	recipe := &store.CatalogRecipe{ID: id, Source: resource.source, Path: resource.path, Payload: resource.payload, Status: "parsed", Diagnostics: []string{}, Refs: []store.CatalogRecipeRef{}}
-	var root map[string]json.RawMessage
-	if json.Unmarshal(resource.payload, &root) != nil {
+	parsed, err := catalogrecipe.Parse(resource.payload)
+	recipe := &store.CatalogRecipe{ID: id, Source: resource.source, Path: resource.path, Payload: resource.payload, Type: parsed.Type, Status: parsed.Status, Diagnostics: parsed.Diagnostics, Refs: []store.CatalogRecipeRef{}}
+	if err != nil {
 		recipe.Status = "invalid"
-		recipe.Diagnostics = append(recipe.Diagnostics, "配方 JSON 格式错误")
-		b.recipes[id] = recipe
-		return
+		recipe.Diagnostics = []string{"配方超过解析限制"}
 	}
-	_ = json.Unmarshal(root["type"], &recipe.Type)
-	add := func(role string, slot int, raw json.RawMessage) {
-		for _, ref := range catalogIngredient(raw) {
-			ref.Role, ref.Slot = role, slot
-			recipe.Refs = append(recipe.Refs, ref)
-			if ref.Kind == "item" {
-				b.item(ref.ID, "reference", resource.source, "")
-			} else {
-				b.tag("item", ref.ID)
-			}
+	for _, ref := range parsed.References {
+		recipe.Refs = append(recipe.Refs, store.CatalogRecipeRef{Role: ref.Role, Kind: ref.Kind, ID: ref.ID, Slot: ref.Slot, Alternative: ref.Alternative, Count: ref.Count})
+		if ref.Kind == "item" {
+			b.item(ref.ID, "reference", resource.source, "")
+		} else {
+			b.tag("item", ref.ID)
 		}
-	}
-	switch recipe.Type {
-	case "minecraft:crafting_shaped":
-		var key map[string]json.RawMessage
-		var pattern []string
-		_ = json.Unmarshal(root["key"], &key)
-		_ = json.Unmarshal(root["pattern"], &pattern)
-		for row, line := range pattern {
-			for column, symbol := range line {
-				if symbol != ' ' {
-					add("input", row*3+column, key[string(symbol)])
-				}
-			}
-		}
-	case "minecraft:crafting_shapeless", "ae2:transform":
-		var ingredients []json.RawMessage
-		_ = json.Unmarshal(root["ingredients"], &ingredients)
-		for slot, ingredient := range ingredients {
-			add("input", slot, ingredient)
-		}
-	case "minecraft:smelting", "minecraft:blasting", "minecraft:smoking", "minecraft:campfire_cooking", "minecraft:stonecutting":
-		add("input", 0, root["ingredient"])
-	case "minecraft:smithing_transform", "minecraft:smithing_trim":
-		for slot, key := range []string{"template", "base", "addition"} {
-			add("input", slot, root[key])
-		}
-	case "minecraft:crafting_transmute":
-		add("input", 0, root["input"])
-		add("input", 1, root["material"])
-	default:
-		recipe.Status = "unsupported"
-		recipe.Diagnostics = append(recipe.Diagnostics, "保留了原始定义，但尚未结构化此配方类型")
-	}
-	if raw, exists := root["result"]; exists {
-		add("output", 0, raw)
 	}
 	b.recipes[id] = recipe
 }
@@ -582,6 +502,8 @@ func (b *catalogBuilder) finish() store.Catalog {
 
 type CatalogItemView struct {
 	ID             string              `json:"id"`
+	KeyID          string              `json:"keyId,omitempty"`
+	Generation     string              `json:"generation,omitempty"`
 	DisplayName    string              `json:"displayName"`
 	ResolvedLocale string              `json:"resolvedLocale"`
 	Evidence       string              `json:"evidence"`
@@ -620,6 +542,7 @@ type CatalogRecipeView struct {
 	Refs        []store.CatalogRecipeRef `json:"refs"`
 }
 type ItemCatalog struct {
+	Generation       string              `json:"generation,omitempty"`
 	Revision         int64               `json:"revision"`
 	BuiltAt          int64               `json:"builtAt"`
 	Locale           string              `json:"locale"`
@@ -644,9 +567,12 @@ func catalogName(names []store.CatalogName, locale, fallback string) (string, st
 func catalogView(c store.Catalog, locale string) ItemCatalog {
 	view := ItemCatalog{Revision: c.Revision, BuiltAt: c.BuiltAt, Locale: locale, AvailableLocales: []string{}, Warnings: c.Warnings, Items: []CatalogItemView{}, Blocks: []CatalogBlockView{}, Tags: []CatalogTagView{}, Recipes: []CatalogRecipeView{}}
 	locales, itemViews, blockViews := map[string]bool{}, map[string]CatalogItemView{}, map[string]CatalogBlockView{}
+	for _, locale := range c.AvailableLocales {
+		locales[locale] = true
+	}
 	for _, item := range c.Items {
 		name, resolved := catalogName(item.Names, locale, item.ID)
-		v := CatalogItemView{ID: item.ID, DisplayName: name, ResolvedLocale: resolved, Evidence: item.Evidence, ModelPath: item.ModelPath, IconStatus: item.IconStatus, IconReason: item.IconReason, Names: item.Names, Tags: item.Tags}
+		v := CatalogItemView{ID: item.ID, KeyID: item.KeyID, DisplayName: name, ResolvedLocale: resolved, Evidence: item.Evidence, ModelPath: item.ModelPath, IconStatus: item.IconStatus, IconReason: item.IconReason, Names: item.Names, Tags: item.Tags}
 		view.Items = append(view.Items, v)
 		itemViews[item.ID] = v
 		for _, n := range item.Names {
@@ -695,6 +621,44 @@ func catalogView(c store.Catalog, locale string) ItemCatalog {
 
 // RebuildItemCatalog indexes vanilla resources and all current successfully parsed mods.
 func (a *API) RebuildItemCatalog(ctx context.Context, packID, locale, requestID string) (ItemCatalog, error) {
+	if a == nil || a.repo == nil {
+		return ItemCatalog{}, ErrUnavailable
+	}
+	revision, err := a.repo.GetPackConfigRevision(ctx, packID)
+	if err != nil {
+		return ItemCatalog{}, err
+	}
+	authority := store.DirectCatalogPublication(packID, revision)
+	return a.rebuildItemCatalog(ctx, packID, locale, requestID, nil, authority)
+}
+
+func (a *API) rebuildItemCatalog(ctx context.Context, packID, locale, requestID string, report func(context.Context, float64, string) error, authority store.CatalogPublicationAuthority) (ItemCatalog, error) {
+	stage, stageAt := "minecraft_input", time.Now()
+	advance := func(next string) error {
+		slog.Info("catalog stage completed", "pack_id", packID, "request_id", requestID, "stage", stage, "elapsed_ms", time.Since(stageAt).Milliseconds())
+		stage, stageAt = next, time.Now()
+		slog.Info("catalog stage started", "pack_id", packID, "request_id", requestID, "stage", stage)
+		if report != nil {
+			switch next {
+			case "source_snapshot":
+				return report(ctx, 20, "读取已解析的模组内容")
+			case "resolve_content":
+				return report(ctx, 40, "整理物品、标签和配方")
+			case "render_icons":
+				return report(ctx, 60, "生成物品图标")
+			case "compatibility_publish":
+				return report(ctx, 80, "保存内容目录")
+			case "generation_publish":
+				return report(ctx, 90, "发布完整内容目录")
+			}
+		}
+		return ctx.Err()
+
+	}
+	defer func() {
+		slog.Info("catalog stage exited", "pack_id", packID, "request_id", requestID, "stage", stage, "elapsed_ms", time.Since(stageAt).Milliseconds())
+	}()
+
 	locale = catalogLocale(locale)
 	if !catalogLocalePattern.MatchString(locale) {
 		return ItemCatalog{}, ErrInvalidArgument
@@ -706,64 +670,55 @@ func (a *API) RebuildItemCatalog(ctx context.Context, packID, locale, requestID 
 	if _, err := a.parseAndPersistModContent(ctx, packID, minecraftID, "catalog:"+requestID, nil); err != nil {
 		return ItemCatalog{}, err
 	}
-	snapshot, err := a.repo.CatalogSourceSnapshot(ctx, packID)
+	if err := advance("source_snapshot"); err != nil {
+		return ItemCatalog{}, err
+	}
+	hostSnapshot, err := a.repo.CatalogHostSnapshot(ctx, packID)
 	if err != nil {
 		return ItemCatalog{}, err
 	}
-	if !assetVersionPattern.MatchString(snapshot.Pack.MCVersion) {
+	inputSet := catalogInputSet(hostSnapshot)
+	if !assetVersionPattern.MatchString(hostSnapshot.Pack.MCVersion) {
 		return ItemCatalog{}, ErrInvalidArgument
 	}
-	generationRevision, err := a.repo.GetPackConfigRevision(ctx, packID)
+	contributions, err := a.repo.CatalogContributions(ctx, inputSet)
 	if err != nil {
+		return ItemCatalog{}, err
+	}
+	if err := advance("resolve_content"); err != nil {
 		return ItemCatalog{}, err
 	}
 	builder := newCatalogBuilder()
 	warnings := []string{"目录来自已验证的 Minecraft 与模组解析批次；运行时脚本注册需要运行时快照才能补齐。"}
 	resources := newIconResources()
-	active, seenSHA := map[string]bool{}, map[string]bool{}
-	for index, mod := range snapshot.Mods {
-		if mod.Status != "installed" {
-			continue
-		}
-		if mod.CurrentSelectionID == "" {
-			warnings = append(warnings, mod.DisplayName+" 尚无已验证的精确版本选择，未纳入目录。")
-			continue
-		}
-		run := snapshot.Runs[index]
-		if run.Status != "succeeded" || run.SHA1 != mod.SHA1 || mod.SHA1 == "" {
-			warnings = append(warnings, mod.DisplayName+" 当前版本未成功解析，未纳入目录。")
-			continue
-		}
-		if seenSHA[mod.SHA1] {
-			continue
-		}
-		seenSHA[mod.SHA1] = true
-		active[mod.ID] = true
+	selected, unresolved := selectOverlayContributions(contributions)
+	if len(unresolved) > 0 {
+		warnings = append(warnings, "部分普通资源存在无法证明的来源覆盖顺序，已保留为未决资源："+strings.Join(unresolved, ", "))
 	}
-	sort.Slice(snapshot.Content, func(i, j int) bool {
-		if snapshot.Content[i].ModID != snapshot.Content[j].ModID {
-			return snapshot.Content[i].ModID < snapshot.Content[j].ModID
-		}
-		return snapshot.Content[i].Path < snapshot.Content[j].Path
-	})
 	modResources := &ExtractedContent{}
-	for _, row := range snapshot.Content {
-		if active[row.ModID] {
-			builder.add(catalogResource{source: row.ModID, path: row.Path, payload: json.RawMessage(row.Payload)})
-			content := ContentItem{Kind: row.Kind, Path: row.Path, Key: row.Key, Payload: []byte(row.Payload)}
-			switch row.Kind {
-			case "item_model":
-				modResources.Items = append(modResources.Items, content)
-			case "texture":
-				modResources.Textures = append(modResources.Textures, content)
-			case "tag":
-				modResources.Tags = append(modResources.Tags, content)
-			}
+	for _, row := range selected {
+		resource := catalogContribution(row)
+		builder.add(resource)
+		content := ContentItem{Kind: row.Kind, Path: row.Path, Key: row.ResourceKey, Payload: []byte(row.Payload)}
+		switch row.Kind {
+		case "item_model":
+			modResources.Items = append(modResources.Items, content)
+		case "texture":
+			modResources.Textures = append(modResources.Textures, content)
+		case "tag":
+			modResources.Tags = append(modResources.Tags, content)
 		}
 	}
 	resources.addContent(modResources)
 	catalog := builder.finish()
-	rendered, missingReasons := resources.icons()
+	catalog.Unresolved = unresolvedCatalogResources(contributions, unresolved)
+	if err := advance("render_icons"); err != nil {
+		return ItemCatalog{}, err
+	}
+	rendered, missingReasons, err := resources.iconsContext(ctx)
+	if err != nil {
+		return ItemCatalog{}, err
+	}
 	itemIndex := map[string]int{}
 	for index, item := range catalog.Items {
 		itemIndex[item.ID] = index
@@ -794,16 +749,25 @@ func (a *API) RebuildItemCatalog(ctx context.Context, packID, locale, requestID 
 			catalog.Items[index].IconReason = reason
 		}
 	}
-	catalog.Revision = snapshot.Revision
-	catalog.BuiltAt = a.now().UnixMilli()
-	catalog.Warnings = warnings
-	if err = a.repo.ReplaceCatalog(ctx, packID, catalog, requestID); err != nil {
-		if errors.Is(err, store.ErrConflict) {
-			return ItemCatalog{}, &DomainError{Status: 409, Code: "catalog_stale", Message: "pack changed during catalog rebuild; retry"}
-		}
+	// 图标字节先落到内容寻址存储，再发布 generation：行指向的地址必须已经可读。
+	blobWarnings, err := a.recordIconBlobs(&catalog)
+	if err != nil {
 		return ItemCatalog{}, err
 	}
-	if err = a.repo.PublishCatalogGeneration(ctx, packID, generationRevision, catalog, catalogResolverVersion, requestID); err != nil {
+	warnings = append(warnings, blobWarnings...)
+	catalog.Revision = hostSnapshot.SourceRevision
+	catalog.BuiltAt = a.now().UnixMilli()
+	catalog.Warnings = warnings
+	if err := advance("generation_publish"); err != nil {
+		return ItemCatalog{}, err
+	}
+	publicationCtx := store.ObserveCatalogPublication(ctx, func(progress store.CatalogPublicationProgress) {
+		slog.Info("catalog publication phase completed", "pack_id", packID, "request_id", requestID,
+			"phase", progress.Phase, "elapsed_ms", progress.Elapsed.Milliseconds(),
+			"operations", progress.Operations, "statements", progress.Statements, "transactions", progress.Transactions,
+			"write_ms", progress.WriteTime.Milliseconds(), "writer_wait_and_finalize_ms", progress.CommitTime.Milliseconds())
+	})
+	if err = a.repo.PublishCatalogGenerationWithInputSet(publicationCtx, catalog, catalogResolverVersion, requestID, inputSet, authority); err != nil {
 		if errors.Is(err, store.ErrConflict) {
 			return ItemCatalog{}, &DomainError{Status: 409, Code: "catalog_stale", Message: "pack changed during catalog generation; retry"}
 		}
@@ -829,6 +793,15 @@ func catalogReadFailure(err error) error {
 }
 
 func (a *API) GetItemCatalog(ctx context.Context, packID, locale string) (ItemCatalog, error) {
+	return a.getItemCatalog(ctx, packID, locale, false)
+}
+
+// GetWorkbenchCatalog preserves all items and recipes, loading only workspace translations and tags.
+func (a *API) GetWorkbenchCatalog(ctx context.Context, packID, locale string) (ItemCatalog, error) {
+	return a.getItemCatalog(ctx, packID, locale, true)
+}
+
+func (a *API) getItemCatalog(ctx context.Context, packID, locale string, workbench bool) (ItemCatalog, error) {
 	locale = catalogLocale(locale)
 	if !catalogLocalePattern.MatchString(locale) {
 		return ItemCatalog{}, ErrInvalidArgument
@@ -836,14 +809,16 @@ func (a *API) GetItemCatalog(ctx context.Context, packID, locale string) (ItemCa
 	if err := a.ready(); err != nil {
 		return ItemCatalog{}, err
 	}
-	catalog, err := a.repo.ReadCatalog(ctx, packID)
+	catalog, generation, err := a.repo.ReadCatalogGeneration(ctx, packID, "", workbench, locale)
 	if err != nil {
 		if mapped := catalogReadFailure(err); mapped != nil {
 			return ItemCatalog{}, mapped
 		}
 		return ItemCatalog{}, err
 	}
-	return catalogView(catalog, locale), nil
+	view := catalogView(catalog, locale)
+	view.Generation = generation
+	return view, nil
 }
 
 type CatalogStatus struct {
@@ -875,48 +850,121 @@ func (a *API) GetCatalogStatus(ctx context.Context, packID string) (CatalogStatu
 }
 
 func (a *API) GetCatalogItem(ctx context.Context, packID, itemID, locale string) (CatalogItemView, error) {
-	catalog, err := a.GetItemCatalog(ctx, packID, locale)
+	locale = catalogLocale(locale)
+	if !catalogLocalePattern.MatchString(locale) || !catalogIDPattern.MatchString(itemID) {
+		return CatalogItemView{}, ErrInvalidArgument
+	}
+	if err := a.ready(); err != nil {
+		return CatalogItemView{}, err
+	}
+	ref, err := a.repo.ResolveCatalogResourceRef(ctx, packID, "", "item_model", "item", itemID)
+	if errors.Is(err, store.ErrCatalogKeyNotFound) {
+		return CatalogItemView{}, NotFoundError("catalog_item_not_found", "目录里没有这个物品/方块条目: "+itemID)
+	}
+	if err != nil {
+		if mapped := catalogReadFailure(err); mapped != nil {
+			return CatalogItemView{}, mapped
+		}
+		return CatalogItemView{}, err
+	}
+	if ref.Stale {
+		return CatalogItemView{}, catalogReadFailure(store.ErrConflict)
+	}
+	detail, err := a.repo.ReadCatalogResourceDetail(ctx, packID, ref.Generation, ref.KeyID, locale)
+	if err != nil {
+		return CatalogItemView{}, catalogQueryFailure(err)
+	}
+	names, err := a.repo.ReadCatalogResourceNames(ctx, packID, ref.Generation, ref.KeyID)
+	if err != nil {
+		return CatalogItemView{}, catalogQueryFailure(err)
+	}
+	tags, err := a.repo.ReadCatalogResourceTagIDs(ctx, packID, ref.Generation, ref.KeyID)
 	if err != nil {
 		return CatalogItemView{}, err
 	}
-	for _, item := range catalog.Items {
-		if item.ID == itemID {
-			return item, nil
-		}
+	icon, err := a.repo.ReadCatalogIconFile(ctx, packID, ref.Generation, ref.KeyID)
+	if err != nil && !errors.Is(err, store.ErrCatalogKeyNotFound) {
+		return CatalogItemView{}, catalogQueryFailure(err)
 	}
-	// 目录里没有这个物品 ≠ 包不存在：以前裸 store.ErrNotFound 会被兜底翻译成 404 pack_not_found。
-	return CatalogItemView{}, NotFoundError("catalog_item_not_found", "目录里没有这个物品/方块条目: "+itemID)
+	name, resolved := catalogName(names, locale, itemID)
+	return CatalogItemView{ID: itemID, KeyID: ref.KeyID, Generation: ref.Generation, DisplayName: name, ResolvedLocale: resolved, Evidence: ref.Completeness,
+		ModelPath: detail.Resource.DefinitionPath, IconStatus: icon.Status, IconReason: icon.Reason, Names: names, Tags: tags}, nil
 }
 
 func (a *API) GetCatalogTag(ctx context.Context, packID, registry, tagID, locale string) (CatalogTagView, error) {
 	if registry == "" {
 		registry = "item"
 	}
-	catalog, err := a.GetItemCatalog(ctx, packID, locale)
-	if err != nil {
+	if err := a.ready(); err != nil {
 		return CatalogTagView{}, err
 	}
-	for _, tag := range catalog.Tags {
-		if tag.Registry == registry && tag.ID == tagID {
-			return tag, nil
-		}
+	ref, err := a.repo.ResolveCatalogResourceRef(ctx, packID, "", "tag", registry, tagID)
+	if errors.Is(err, store.ErrCatalogKeyNotFound) {
+		return CatalogTagView{}, NotFoundError("catalog_tag_not_found", "目录里没有这个标签: "+registry+":"+tagID)
 	}
-	return CatalogTagView{}, NotFoundError("catalog_tag_not_found", "目录里没有这个标签: "+registry+":"+tagID)
+	if err != nil {
+		if mapped := catalogReadFailure(err); mapped != nil {
+			return CatalogTagView{}, mapped
+		}
+		return CatalogTagView{}, err
+	}
+	if ref.Stale {
+		return CatalogTagView{}, catalogReadFailure(store.ErrConflict)
+	}
+	detail, err := a.repo.ReadCatalogResourceDetail(ctx, packID, ref.Generation, ref.KeyID, locale)
+	if err != nil {
+		return CatalogTagView{}, catalogQueryFailure(err)
+	}
+	members := []string{}
+	cursor := ""
+	for {
+		page, e := a.repo.ReadCatalogTagMembers(ctx, packID, ref.Generation, ref.KeyID, locale, cursor, 200, false)
+		if e != nil {
+			return CatalogTagView{}, catalogQueryFailure(e)
+		}
+		for _, member := range page.Members {
+			members = append(members, member.Resource.ID)
+		}
+		if page.NextCursor == "" {
+			break
+		}
+		cursor = page.NextCursor
+	}
+	status := ref.Completeness
+	return CatalogTagView{Registry: registry, ID: tagID, DisplayName: detail.Resource.Name, ResolvedLocale: detail.Resource.NameLocale,
+		Status: status, LabelSource: detail.Resource.SourceName, Diagnostics: []string{}, Members: members}, nil
 }
 
 func (a *API) GetCatalogIcon(ctx context.Context, packID, itemID string) (store.CatalogIcon, error) {
+	return a.GetCatalogIconAt(ctx, packID, "", itemID)
+}
+
+// GetCatalogIconAt reads an icon from one pinned generation when generation is
+// supplied. An explicit old generation remains readable; an unpinned current
+// request keeps the legacy stale/not-built behavior.
+func (a *API) GetCatalogIconAt(ctx context.Context, packID, generation, itemID string) (store.CatalogIcon, error) {
 	if err := a.ready(); err != nil {
 		return store.CatalogIcon{}, err
 	}
 	if !catalogIDPattern.MatchString(itemID) {
 		return store.CatalogIcon{}, ErrInvalidArgument
 	}
-	icon, err := a.repo.ReadCatalogIcon(ctx, packID, itemID)
+	ref, err := a.repo.ResolveCatalogResourceRef(ctx, packID, generation, "item_model", "item", itemID)
+	if errors.Is(err, store.ErrCatalogKeyNotFound) {
+		return store.CatalogIcon{}, NotFoundError("catalog_item_not_found", "目录里没有这个物品: "+itemID)
+	}
 	if err != nil {
 		if mapped := catalogReadFailure(err); mapped != nil {
 			return store.CatalogIcon{}, mapped
 		}
 		return store.CatalogIcon{}, err
 	}
-	return icon, nil
+	if generation == "" && ref.Stale {
+		return store.CatalogIcon{}, catalogReadFailure(store.ErrConflict)
+	}
+	bytes, err := a.ReadCatalogIconBytes(ctx, packID, ref.Generation, ref.KeyID)
+	if err != nil {
+		return store.CatalogIcon{}, err
+	}
+	return store.CatalogIcon{ItemID: itemID, Mime: bytes.Mime, Data: bytes.Data, Width: bytes.Width, Height: bytes.Height}, nil
 }

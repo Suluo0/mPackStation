@@ -50,6 +50,17 @@ impl Protocol {
         Self::emit_to(&event, &mut io::stdout().lock());
     }
 
+    /// Emit a user action request that does not complete the command, such as
+    /// Microsoft's device-code prompt. Consumers must continue waiting for the
+    /// eventual terminal result.
+    pub fn action_required(data: Value) {
+        let event = json!({
+            "type": "action_required",
+            "data": data,
+        });
+        Self::emit_to(&event, &mut io::stdout().lock());
+    }
+
     /// 输出成功结果到 stdout
     pub fn success(data: Value) {
         let event = json!({
@@ -76,7 +87,11 @@ impl Protocol {
 
     /// 写入事件到指定 writer（用于测试捕获）
     pub fn emit_to<W: Write>(event: &Value, writer: &mut W) {
-        let _ = writeln!(writer, "{}", serde_json::to_string(event).unwrap_or_default());
+        let _ = writeln!(
+            writer,
+            "{}",
+            serde_json::to_string(event).unwrap_or_default()
+        );
     }
 
     /// 构建 log 事件（不输出，用于测试）
@@ -94,6 +109,10 @@ impl Protocol {
             "type": "exit",
             "code": code,
         })
+    }
+
+    pub fn build_action_required(data: Value) -> Value {
+        json!({ "type": "action_required", "data": data })
     }
 
     /// 构建 phase 事件（不输出，用于测试）

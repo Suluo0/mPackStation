@@ -1,0 +1,18 @@
+=== RUN   TestProjectFileRenameReKeysEntrySourceAndParseCache
+--- PASS: TestProjectFileRenameReKeysEntrySourceAndParseCache (0.19s)
+=== RUN   TestProjectFileRenameFailedCommitRollsBackAndRecoversOnce
+--- PASS: TestProjectFileRenameFailedCommitRollsBackAndRecoversOnce (0.20s)
+=== RUN   TestProjectFileRenamePreparedIntentReplaysWithoutCaller
+--- PASS: TestProjectFileRenamePreparedIntentReplaysWithoutCaller (0.19s)
+=== RUN   TestProjectFileRenameRejectsConflictsAliasesAndUnfinishedWrites
+--- PASS: TestProjectFileRenameRejectsConflictsAliasesAndUnfinishedWrites (0.20s)
+=== RUN   TestProjectFileRenameReadOnlyRootRefusesIntent
+--- PASS: TestProjectFileRenameReadOnlyRootRefusesIntent (0.19s)
+=== RUN   TestProjectFileRenameRePointsPendingIndexingWork
+--- PASS: TestProjectFileRenameRePointsPendingIndexingWork (0.19s)
+=== RUN   TestProjectFileRenamePendingIntentBlocksDeletionAndMutation
+--- PASS: TestProjectFileRenamePendingIntentBlocksDeletionAndMutation (0.19s)
+=== RUN   TestProjectFileRenameUpgradeFrom39PreservesJournalAndEnablesMoves
+--- PASS: TestProjectFileRenameUpgradeFrom39PreservesJournalAndEnablesMoves (0.20s)
+PASS
+ok  	mpackstation/internal/store	1.642s

@@ -39,6 +39,7 @@ type LauncherLaunchPayload struct {
 	Version      string `json:"version,omitempty"`
 	PackID       string `json:"pack_id,omitempty"`
 	Username     string `json:"username"`
+	AccountType  string `json:"account_type,omitempty"` // currently offline only
 	MinecraftDir string `json:"minecraft_dir"`
 	JavaPath     string `json:"java_path,omitempty"`
 	// XmxMB / XmsMB 为 0 时由内存推荐算法兜底，不再「干脆不注入」——
@@ -48,6 +49,7 @@ type LauncherLaunchPayload struct {
 	// JvmArgs 额外 JVM 参数；为空时用内置的 G1 调优集（Aikar's flags 中等档）。
 	// 显式给了就按调用方的来，便于排障时做 A/B。
 	JvmArgs []string `json:"jvm_args,omitempty"`
+	AIDebug bool     `json:"ai_debug,omitempty"`
 }
 
 // phaseToProgress maps a launcher phase to a rough progress percentage.
@@ -76,23 +78,45 @@ func (a *API) HandleLauncherInstallTask(ctx context.Context, ex *task.Execution)
 		return &task.TaskError{Code: "bad_payload", Message: "version (or artifact_id) and minecraft_dir are required"}
 	}
 
-	runner := launcher.NewRunner(a.workbenchRoot())
-	if !runner.Available {
-		return &task.TaskError{Code: "launcher_binary_missing", Message: "mpack-launcher 未安装,找不到二进制: " + runner.BinPath}
+	runner, available := a.launcherForTask()
+	if !available {
+		return &task.TaskError{Code: "launcher_binary_missing", Message: "mpack-launcher 未安装，找不到二进制"}
 	}
 	// 按包安装：制品路径在任务开始时再查一次库，避免「入队后产物被删」时空转。
 	var mrpackPath string
+	var artifactVersion string
 	if p.ArtifactID != "" {
 		art, aerr := a.artifactForInstall(ctx, p)
 		if aerr != nil {
 			return &task.TaskError{Code: "install_artifact_unavailable", Message: aerr.Error()}
 		}
 		mrpackPath = art.Path
+		if err := verifyArtifactFile(art.Path, art.SHA256, art.SizeBytes); err != nil {
+			return &task.TaskError{Code: "install_artifact_changed", Message: "安装制品校验不匹配，请重新构建"}
+		}
+		artifactVersion = fmt.Sprintf("%s:%d", art.SHA256, art.SizeBytes)
+	}
+	// 安装会写 Minecraft 目录、拉 loader 与模组：这是不可逆副作用，必须凭提交
+	// 授权执行，而不是看 ctx 还活着（B-14）。输入版本绑定制品路径/版本与目标目录，
+	// 执行中任一被替换都会在提交时被拒。
+	version := launcherEffectVersion(p, artifactVersion)
+	auth, cerr := ex.Authorize(ctx, task.Operation{
+		Kind: task.KindLauncherInstall, PackID: ex.Task.PackID, Key: p.PackID,
+	}, task.StatusRunning, version)
+	if cerr != nil {
+		return cerr
+	}
+	// 安装记录是这次安装唯一的权威落库事实：它必须在授权仍然成立的同一个
+	// fenced 事务里写入。外部进程与磁盘写入发生在事务之外（B-14）。
+	a = a.withFencedCommit(ex, auth, version)
+	if cerr := a.admitLauncherEffect(ctx, ex, version, p.PackID, p.MinecraftDir, p.Version, nil); cerr != nil {
+		return cerr
 	}
 	_ = ex.Progress(ctx, 2, "starting mpack-launcher install")
 
 	// Heartbeat: downloads can be silent for tens of seconds.
 	done := make(chan struct{})
+	defer close(done)
 	go func() {
 		ticker := time.NewTicker(10 * time.Second)
 		defer ticker.Stop()
@@ -124,19 +148,17 @@ func (a *API) HandleLauncherInstallTask(ctx context.Context, ex *task.Execution)
 	} else {
 		installed, err = runner.Install(ctx, p.Version, p.MinecraftDir, p.Loader, p.LoaderVersion, p.Mirror, p.JavaPath, onPhase)
 	}
-	close(done)
-
 	if err != nil {
+		a.observeLauncherEffect(ex.Task.ID, "unknown")
 		return &task.TaskError{Code: "install_failed", Message: err.Error()}
 	}
 	// 把内核返回的版本目录 ID 落到库里：启动要用它，而不是包的 mc_version。
 	// 之前这里是 `_, err :=`，结果整包丢弃，「装完就能启动」在真实二进制上必然失败。
 	versionID := installedVersionID(installed, p.Version)
 	if _, rerr := a.recordLauncherInstall(ctx, p, versionID, ex.Task.ID); rerr != nil {
+		a.observeLauncherEffect(ex.Task.ID, "unknown")
 		return &task.TaskError{Code: "install_record_failed", Message: rerr.Error()}
 	}
-	// B4：装到哪个目录是既定事实，直接绑定，省得下次还要推导一遍。
-	a.bindInstanceDirIfAbsent(ctx, p.PackID, p.MinecraftDir)
 	_ = ex.Progress(ctx, 100, "install complete")
 	return ex.Succeed(ctx, fmt.Sprintf("version %s installed", versionID))
 }
@@ -202,7 +224,26 @@ func (a *API) recordLauncherInstall(ctx context.Context, p LauncherInstallPayloa
 	if a.repo == nil {
 		return rec, nil
 	}
-	return a.repo.RecordLauncherInstall(ctx, rec)
+	err := a.commitRepo(ctx, func(ctx context.Context, repo *store.Repository) error {
+		var rerr error
+		rec, rerr = repo.RecordLauncherInstall(ctx, rec)
+		if rerr != nil {
+			return rerr
+		}
+		if p.PackID != "" {
+			pack, err := repo.GetPack(ctx, p.PackID)
+			if err != nil {
+				return err
+			}
+			if pack.InstanceDir == "" {
+				if err := repo.SetPackInstanceDir(ctx, p.PackID, p.MinecraftDir); err != nil {
+					return err
+				}
+			}
+		}
+		return repo.ObserveLauncherOperation(ctx, taskID, "succeeded", a.nowMillis())
+	})
+	return rec, err
 }
 
 // HandleLauncherLaunchTask launches Minecraft via mPackLauncher.
@@ -214,10 +255,13 @@ func (a *API) HandleLauncherLaunchTask(ctx context.Context, ex *task.Execution) 
 	if p.Version == "" || p.Username == "" || p.MinecraftDir == "" {
 		return &task.TaskError{Code: "bad_payload", Message: "version, username and minecraft_dir are required"}
 	}
+	if p.AccountType != "" && p.AccountType != "offline" {
+		return &task.TaskError{Code: "launcher_account_unsupported", Message: "当前启动路径只支持 offline 账号"}
+	}
 
-	runner := launcher.NewRunner(a.workbenchRoot())
-	if !runner.Available {
-		return &task.TaskError{Code: "launcher_binary_missing", Message: "mpack-launcher 未安装,找不到二进制: " + runner.BinPath}
+	runner, available := a.launcherForTask()
+	if !available {
+		return &task.TaskError{Code: "launcher_binary_missing", Message: "mpack-launcher 未安装，找不到二进制"}
 	}
 	_ = ex.Progress(ctx, 10, "starting mpack-launcher launch")
 
@@ -255,11 +299,30 @@ func (a *API) HandleLauncherLaunchTask(ctx context.Context, ex *task.Execution) 
 		_ = ex.Progress(ctx, 20, "内存建议: "+note)
 		slog.Info("launch memory note", "task_id", ex.Task.ID, "note", note)
 	}
+	// The resolved launch parameters, operation and starting session share one
+	// fenced admission. A task retry cannot create a second launch/session.
+	version := launcherEffectVersion(p, "")
+	auth, cerr := ex.Authorize(ctx, task.Operation{
+		Kind: task.KindLauncherLaunch, PackID: ex.Task.PackID, Key: p.PackID,
+	}, task.StatusRunning, version)
+	if cerr != nil {
+		return cerr
+	}
+	a = a.withFencedCommit(ex, auth, version)
+	sessionID := newID("rs")
+	session := store.RunSessionRecord{ID: sessionID, PackID: p.PackID,
+		MinecraftDir: p.MinecraftDir, VersionID: p.Version, Status: "starting", StartedAt: a.nowMillis()}
+	if err := a.admitLauncherEffect(ctx, ex, version, p.PackID, p.MinecraftDir, p.Version, &session); err != nil {
+		return err
+	}
+	a.RunSessions().StartSession(sessionID)
+	a.RunSessions().note(sessionID, fmt.Sprintf("启动 %s（%s）-Xms%dM/-Xmx%dM", p.Version, p.MinecraftDir, p.XmsMB, p.XmxMB))
 
 	// 心跳：租约只有 30s，而断租的后果不是「重试一次」而是**再启动一个游戏进程**
 	// （Recover 会把过期的 running 任务重新排队，见 task.Queue.Recover）。
 	// 这条路上任何一次停顿都不该换来第二个游戏窗口，所以和 install 一样续租。
 	done := make(chan struct{})
+	defer close(done)
 	go func() {
 		ticker := time.NewTicker(10 * time.Second)
 		defer ticker.Stop()
@@ -275,20 +338,8 @@ func (a *API) HandleLauncherLaunchTask(ctx context.Context, ex *task.Execution) 
 		}
 	}()
 
-	// 运行会话（B3）：任务只活到「游戏起来了」，整场游戏的输出挂在会话上。
-	// 会话创建必须早于启动，否则订阅者会漏掉最前面几行 phase。
-	session, serr := a.StartRunSession(ctx, p.PackID, p.MinecraftDir, p.Version)
-	sessionID := ""
-	if serr != nil {
-		slog.Warn("run session create failed", "task_id", ex.Task.ID, "err", serr.Error())
-	} else {
-		sessionID = session.ID
-		a.RunSessions().note(sessionID, fmt.Sprintf("启动 %s（%s）-Xms%dM/-Xmx%dM",
-			p.Version, p.MinecraftDir, p.XmsMB, p.XmxMB))
-	}
-
 	hub := a.RunSessions()
-	start, err := runner.LaunchManaged(launcher.LaunchSpec{
+	start, err := runner.LaunchManaged(ctx, launcher.LaunchSpec{
 		Version:      p.Version,
 		MinecraftDir: p.MinecraftDir,
 		Username:     p.Username,
@@ -296,6 +347,7 @@ func (a *API) HandleLauncherLaunchTask(ctx context.Context, ex *task.Execution) 
 		XmxMB:        p.XmxMB,
 		XmsMB:        p.XmsMB,
 		JVMArgs:      p.JvmArgs,
+		AIDebug:      p.AIDebug,
 	}, launcher.ManagedHandlers{
 		OnPhase: func(phase, message string) {
 			if pct, ok := phaseProgress[phase]; ok {
@@ -327,18 +379,33 @@ func (a *API) HandleLauncherLaunchTask(ctx context.Context, ex *task.Execution) 
 			}
 			slog.Info("game exited", "session", sessionID, "exit_code", code)
 		},
+		OnLost: func(pid int, cause error) {
+			if sessionID == "" {
+				return
+			}
+			message := "launcher observer ended without a game exit event"
+			if cause != nil {
+				message = cause.Error()
+			}
+			hub.note(sessionID, "运行状态未知："+message)
+			if lerr := a.MarkRunSessionLost(context.Background(), sessionID, pid, message); lerr != nil {
+				slog.Warn("run session mark lost failed", "session", sessionID, "pid", pid, "err", lerr.Error())
+			}
+			slog.Warn("game exit was not observed", "session", sessionID, "pid", pid, "reason", message)
+		},
 	})
-	close(done)
 	if err != nil {
+		a.observeLauncherEffect(ex.Task.ID, "unknown")
 		slog.Error("launch failed", "task_id", ex.Task.ID, "dir", p.MinecraftDir,
 			"version", p.Version, "xmx_mb", p.XmxMB, "err", err.Error())
 		if sessionID != "" {
-			_ = a.FinishRunSession(context.Background(), sessionID, -1, err.Error())
+			_ = a.MarkRunSessionLost(context.Background(), sessionID, 0, err.Error())
 		}
 		return &task.TaskError{Code: "launch_failed", Message: err.Error()}
 	}
 
 	if sessionID != "" {
+		a.observeLauncherEffect(ex.Task.ID, "started")
 		if merr := a.MarkRunSessionRunning(context.Background(), sessionID, start.PID); merr != nil {
 			slog.Warn("run session mark running failed", "session", sessionID, "err", merr.Error())
 		}
@@ -347,8 +414,15 @@ func (a *API) HandleLauncherLaunchTask(ctx context.Context, ex *task.Execution) 
 	a.bindInstanceDirIfAbsent(context.Background(), p.PackID, p.MinecraftDir)
 	slog.Info("game launched", "task_id", ex.Task.ID, "dir", p.MinecraftDir,
 		"version", p.Version, "pid", start.PID, "session", sessionID, "xmx_mb", p.XmxMB)
-	_ = ex.Progress(ctx, 100, fmt.Sprintf("game launched (pid %d)", start.PID))
-	return ex.Succeed(ctx, fmt.Sprintf("game launched (pid %d)", start.PID))
+	message := fmt.Sprintf("game launched (pid %d)", start.PID)
+	if start.DebugSessionID != "" {
+		message += " · AI debug session " + start.DebugSessionID
+		if sessionID != "" {
+			hub.note(sessionID, message)
+		}
+	}
+	_ = ex.Progress(ctx, 100, message)
+	return ex.Succeed(ctx, message)
 }
 
 // LauncherMemoryPlan 返回「这台机器 + 这个实例」的堆推荐方案。
@@ -405,6 +479,9 @@ func (a *API) SubmitLauncherInstall(ctx context.Context, p LauncherInstallPayloa
 	}
 	payload, _ := json.Marshal(p)
 	t, _, err := a.queue.Submit(ctx, task.SubmitRequest{
+		// PackID is part of the operation identity, not decoration: pack
+		// deletion and other guards only see work that names its pack (R-11).
+		PackID:      strPtr(p.PackID),
 		Kind:        task.KindLauncherInstall,
 		Title:       fmt.Sprintf("Install Minecraft %s", p.Version),
 		Payload:     json.RawMessage(payload),
@@ -430,11 +507,18 @@ func (a *API) SubmitLauncherLaunch(ctx context.Context, p LauncherLaunchPayload)
 	if strings.TrimSpace(p.Username) == "" {
 		return nil, false, &DomainError{Status: 400, Code: "invalid_argument", Message: "username is required to launch"}
 	}
+	if p.AccountType != "" && p.AccountType != "offline" {
+		return nil, false, &DomainError{Status: 422, Code: "launcher_account_unsupported",
+			Message: "当前启动路径只支持 offline 账号"}
+	}
 	if err := a.resolveLaunchVersion(ctx, &p); err != nil {
 		return nil, false, err
 	}
 	payload, _ := json.Marshal(p)
 	t, _, err := a.queue.Submit(ctx, task.SubmitRequest{
+		// PackID keeps the launch visible to pack-scoped guards such as the
+		// active-task check performed before deleting a pack (R-11).
+		PackID:      strPtr(p.PackID),
 		Kind:        task.KindLauncherLaunch,
 		Title:       fmt.Sprintf("Launch Minecraft %s", p.Version),
 		Payload:     json.RawMessage(payload),
@@ -465,4 +549,12 @@ func (a *API) resolveLaunchVersion(ctx context.Context, p *LauncherLaunchPayload
 	}
 	p.Version = rec.VersionID
 	return nil
+}
+
+// launcherInputVersion 指纹化启动器操作的输入：版本、制品、制品落盘路径与实例
+// 目录。执行中被换掉其中任一项，提交授权就不再描述即将执行的副作用（B-14）。
+// 分隔符拼接会被字段值里的 `|` 构造出同形版本号（"a|b"+"c" 与 "a"+"b|c"），
+// 所以这里同样按长度前缀摘要。
+func launcherInputVersion(version, artifactID, artifactPath, minecraftDir string) string {
+	return digestFields([]byte(version), []byte(artifactID), []byte(artifactPath), []byte(minecraftDir))
 }

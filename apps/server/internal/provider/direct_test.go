@@ -49,20 +49,21 @@ func TestDirectDownloadComputesHashesAndFileName(t *testing.T) {
 	defer srv.Close()
 
 	// 地址带 %2B（清单里 + 会被转义），落盘文件名必须还原成 '+'。
-	res, err := DirectDownload(context.Background(), srv.Client(), srv.URL+"/files/7790/469/blockui-1.0.211%2Bsnapshot.jar")
+	var content bytes.Buffer
+	receipt, err := DirectDownloadTo(context.Background(), srv.Client(), URLPolicy{AllowPrivateNetworks: true}, srv.URL+"/files/7790/469/blockui-1.0.211%2Bsnapshot.jar", &content)
 	if err != nil {
 		t.Fatalf("DirectDownload: %v", err)
 	}
-	if res.SHA1 != hex.EncodeToString(sum1[:]) {
-		t.Errorf("SHA1 = %s, want %s", res.SHA1, hex.EncodeToString(sum1[:]))
+	if receipt.SHA1 != hex.EncodeToString(sum1[:]) {
+		t.Errorf("SHA1 = %s, want %s", receipt.SHA1, hex.EncodeToString(sum1[:]))
 	}
-	if res.Size != int64(len(body)) || int64(len(res.Content)) != res.Size {
-		t.Errorf("Size = %d, len(Content) = %d, want %d", res.Size, len(res.Content), len(body))
+	if receipt.Size != int64(len(body)) || int64(content.Len()) != receipt.Size {
+		t.Errorf("Size = %d, len(Content) = %d, want %d", receipt.Size, content.Len(), len(body))
 	}
-	if res.FileName != "blockui-1.0.211+snapshot.jar" {
-		t.Errorf("FileName = %q, want %q", res.FileName, "blockui-1.0.211+snapshot.jar")
+	if receipt.FileName != "blockui-1.0.211+snapshot.jar" {
+		t.Errorf("FileName = %q, want %q", receipt.FileName, "blockui-1.0.211+snapshot.jar")
 	}
-	if res.DownloadURL == "" {
+	if receipt.URL == "" {
 		t.Error("DownloadURL should be recorded for the ledger")
 	}
 }
@@ -72,10 +73,23 @@ func TestDirectDownloadRejectsHTTPError(t *testing.T) {
 		http.Error(w, "gone", http.StatusNotFound)
 	}))
 	defer srv.Close()
-	if _, err := DirectDownload(context.Background(), srv.Client(), srv.URL+"/x.jar"); err == nil {
+	if _, err := DirectDownloadTo(context.Background(), srv.Client(), URLPolicy{AllowPrivateNetworks: true}, srv.URL+"/x.jar", io.Discard); err == nil {
 		t.Fatal("expected error on HTTP 404")
 	}
 }
+
+func TestDirectDownloadToPropagatesStagingFailure(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { _, _ = w.Write([]byte("payload")) }))
+	defer server.Close()
+	writer := failingWriter{}
+	if _, err := DirectDownloadTo(context.Background(), server.Client(), URLPolicy{AllowPrivateNetworks: true}, server.URL+"/file.jar", writer); err == nil {
+		t.Fatal("expected staging write error")
+	}
+}
+
+type failingWriter struct{}
+
+func (failingWriter) Write([]byte) (int, error) { return 0, io.ErrClosedPipe }
 
 func TestDirectDownloadRejectsNonURL(t *testing.T) {
 	if _, err := DirectDownload(context.Background(), nil, "mods/x.jar"); err == nil {
@@ -149,8 +163,16 @@ func TestDownloadClientConfig(t *testing.T) {
 		t.Errorf("MaxIdleConnsPerHost = %d; parallel downloads need a bigger idle pool", fileTransferTransport.MaxIdleConnsPerHost)
 	}
 	c := DownloadClient()
-	if c.Transport != fileTransferTransport {
-		t.Error("DownloadClient must use fileTransferTransport")
+	wrapped, ok := c.Transport.(policyRoundTripper)
+	transfer, transferOK := func() (*http.Transport, bool) {
+		if !ok {
+			return nil, false
+		}
+		tr, ok := wrapped.next.(*http.Transport)
+		return tr, ok
+	}()
+	if !transferOK || transfer.MaxIdleConnsPerHost != fileTransferTransport.MaxIdleConnsPerHost {
+		t.Error("DownloadClient must enforce URLPolicy around fileTransferTransport")
 	}
 	if c.Timeout < time.Minute {
 		t.Errorf("DownloadClient timeout = %v, too short for large mods", c.Timeout)

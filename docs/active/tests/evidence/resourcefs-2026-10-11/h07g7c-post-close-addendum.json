@@ -1,0 +1,224 @@
+{
+  "round": "h07g7c",
+  "scope": "post-close addendum: re-measured after the close wrote state.json and after the four documents were edited again to register its two refusal passes",
+  "timestamp": "2026-10-11 13:18:10",
+  "timezone": "Asia/Hong_Kong",
+  "read_only_against_code_tree": true,
+  "writes": [
+    "docs/active/project-state/state.json",
+    "docs/active/tests/evidence/resourcefs-2026-10-11/h07g7c-post-close-addendum.json"
+  ],
+  "assertion_count": 20,
+  "failed": 0,
+  "assertions": [
+    {
+      "pass": true,
+      "name": "every path in both fingerprint records still hashes to what the close measured",
+      "detail": "backend=2394 paths moved=0; frontend=233 moved=0"
+    },
+    {
+      "pass": true,
+      "name": "the tree still selects the same two file counts the close recorded",
+      "detail": "backend=2394/2394 frontend=233/233"
+    },
+    {
+      "pass": true,
+      "name": "state.json written by the close still round-trips byte exactly",
+      "detail": "chars=555852"
+    },
+    {
+      "pass": true,
+      "name": "the checkpoint the close claims is the one on disk",
+      "detail": "id=cp-2026-10-11-h07-service-project-file-methods"
+    },
+    {
+      "pass": true,
+      "name": "the carrier task holds exactly what the close wrote and stays partial",
+      "detail": "evidence=74 related=211 verification=\"partial\""
+    },
+    {
+      "pass": true,
+      "name": "the close wrote four entries and all nine worktree figures in its claim match its own record, with the registered line count read out of the claim rather than hardcoded here",
+      "detail": "entries=4 checked=9 mismatched=none registered_read_from_claim=3196"
+    },
+    {
+      "pass": true,
+      "name": "the structure sentence the close corrected is corrected on disk",
+      "detail": "new=true"
+    },
+    {
+      "pass": true,
+      "name": "the three files this round added to read_first are there",
+      "detail": "read_first=28"
+    },
+    {
+      "pass": true,
+      "name": "the registered list is still reproducible, holds exactly the porcelain the close measured, nothing disappeared, and every file added since the close is named",
+      "detail": "registered=3253 close_measured=3253 now=3257 added_since_close=4 unowned=none gone=0 added=docs/active/tests/evidence/resourcefs-2026-10-11/h07g7c-post-checkpoint-verification.json,docs/active/tests/evidence/resourcefs-2026-10-11/h07g7c-post-close-addendum-console.txt,docs/active/tests/evidence/resourcefs-2026-10-11/h07g7c-post-close-addendum-refused.json,docs/active/tests/evidence/resourcefs-2026-10-11/h07g7c-post-close-addendum.mjs"
+    },
+    {
+      "pass": true,
+      "name": "the close left one detail field unreadable, so the no-duplicate arithmetic is recomputed here instead of quoted from it",
+      "detail": "close_field=distinct_now=undefined distinct_now=3257 lines=3257 distinct_registered=3253 added=4"
+    },
+    {
+      "pass": true,
+      "name": "nothing was staged and HEAD is where the close found it",
+      "detail": "staged=0 head=e683b07"
+    },
+    {
+      "pass": true,
+      "name": "the ledger re-assembled from disk after the final document edits and still classifies 30 rows as 20/3/4/3",
+      "detail": "exit=0 rows=30 :: rows=30 commands=20 snapshots=3 preserved=4 assertions=3 nonzero=0 txt_on_disk=38 unaccounted=0 window=2026-10-11 10:39:19 -> 2026-10-11 12:55:15 battery=2026-10-11 10:39:19 -> 2026-10-11 10:43:51 (22 of the battery's 23 rows; the twenty-third is the migration snapshot, rewritten at 10:45:25 after its parser was fixed)"
+    },
+    {
+      "pass": true,
+      "name": "the documentation gate, re-run after the last document edit, is green on the tree as it now stands, and the three counts read out of its log are really three — this check first asked for a fourth and refused on it",
+      "detail": "row_exit=0 log_exit=0 counts_read=3 total=79 pass=79 fail=0"
+    },
+    {
+      "pass": true,
+      "name": "each of the 27 logged rows still agrees with the exit marker in its own log",
+      "detail": "drifted=none"
+    },
+    {
+      "pass": true,
+      "name": "no live document is newer than the gate run that just read all of them",
+      "detail": "gate=2026-10-11 12:55:15 later=0"
+    },
+    {
+      "pass": true,
+      "name": "all four relay documents still state the ledger arithmetic in their own window and name the superseded model only inside a retraction",
+      "detail": "resourcefs-agent-playbook.md(arith=true,stale=0) backend-project-filesystem-progress.md(arith=true,stale=0) HANDOFF.md(arith=true,stale=0) 2026-10-11-h07-service-project-file-methods-session-summary.md(arith=true,stale=0)"
+    },
+    {
+      "pass": true,
+      "name": "every relative link in this segment report still resolves after the edits",
+      "detail": "unresolved=none"
+    },
+    {
+      "pass": true,
+      "name": "the 12 anchors the close recorded sit on 12 lines that each carry exactly one of these patterns, in both directions",
+      "detail": "anchors=12 patterns=12 missed=none patterns_off_record=none"
+    },
+    {
+      "pass": true,
+      "name": "precondition 6 and 7 are still unwritten, so the next session starts exactly where this one stopped",
+      "detail": "routes=137 project_files_routes=0 literal_files=0"
+    },
+    {
+      "pass": true,
+      "name": "the shared development database is still the bytes the close recorded (stat only, never opened)",
+      "detail": "size=9453961216 mtime=2026-10-08T11:08:05.468Z"
+    }
+  ],
+  "tree_replay": {
+    "backend_paths": 2394,
+    "backend_moved": 0,
+    "frontend_paths": 233,
+    "frontend_moved": 0,
+    "live_backend": 2394,
+    "live_frontend": 233
+  },
+  "state_as_left_by_the_close": {
+    "checkpoint": "cp-2026-10-11-h07-service-project-file-methods",
+    "evidence": 75,
+    "related_files": 211,
+    "verification": "partial",
+    "claim_figures_matched": 9,
+    "claim_figures_checked": 9,
+    "registered_lines_read_out_of_the_close_claim": 3196,
+    "detail_field_hole": "distinct_now=undefined"
+  },
+  "worktree_since_the_close": {
+    "registered_by_the_close": 3253,
+    "close_measured_porcelain": 3253,
+    "distinct_registered": 3253,
+    "now": 3257,
+    "distinct_now": 3257,
+    "added": [
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07g7c-post-checkpoint-verification.json",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07g7c-post-close-addendum-console.txt",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07g7c-post-close-addendum-refused.json",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07g7c-post-close-addendum.mjs"
+    ],
+    "unowned": [],
+    "disappeared": [],
+    "staged": 0,
+    "head": "e683b07db64bce838964451e31f8267a0db4f3db"
+  },
+  "ledger_rerun": {
+    "exit": 0,
+    "rows": 30,
+    "kinds": {
+      "command": 20,
+      "snapshot": 3,
+      "preserved": 4,
+      "assertions": 3
+    },
+    "first_line": "rows=30 commands=20 snapshots=3 preserved=4 assertions=3 nonzero=0 txt_on_disk=38 unaccounted=0 window=2026-10-11 10:39:19 -> 2026-10-11 12:55:15 battery=2026-10-11 10:39:19 -> 2026-10-11 10:43:51 (22 of the battery's 23 rows; the twenty-third is the migration snapshot, rewritten at 10:45:25 after its parser was fixed)",
+    "exit_marker_drift": 0
+  },
+  "documentation_gate": {
+    "log": "h07g7c-doc-anchors.txt",
+    "exit": 0,
+    "total": 79,
+    "pass": 79,
+    "fail": 0,
+    "documents_newer_than_this_run": []
+  },
+  "document_chain": [
+    {
+      "file": "resourcefs-agent-playbook.md",
+      "windows": 1,
+      "arith": true,
+      "stale": 0
+    },
+    {
+      "file": "backend-project-filesystem-progress.md",
+      "windows": 2,
+      "arith": true,
+      "stale": 0
+    },
+    {
+      "file": "HANDOFF.md",
+      "windows": 18,
+      "arith": true,
+      "stale": 0
+    },
+    {
+      "file": "2026-10-11-h07-service-project-file-methods-session-summary.md",
+      "windows": 34,
+      "arith": true,
+      "stale": 0
+    }
+  ],
+  "report_unresolved_links": [],
+  "anchors": {
+    "recorded": 12,
+    "patterns": 12,
+    "missed": [],
+    "patterns_off_the_record": []
+  },
+  "refusals": {
+    "passes_before_this_one": 2,
+    "first": "the documentation-gate assertion indexed a fourth value out of a three-value slice, so gateCounts[3] was undefined and a 79/79 gate read as red",
+    "second": "the anchor assertion passed one alternation to lineOf, which returns only the first match, so eight of the twelve recorded lines were reported as missing",
+    "overwritten": "a refused pass writes state.json nothing, but its refused.json and its console capture share one name with the next pass, so only the latest original survives on disk"
+  },
+  "absences": {
+    "mux_routes": 137,
+    "project_files_routes": 0,
+    "handler_file": false,
+    "web3_client": false
+  },
+  "shared_database": {
+    "path": "C:\\Users\\suluo\\AppData\\Local\\Temp\\mpack-data\\mpackstation.db",
+    "size": 9453961216,
+    "mtime": "2026-10-08T11:08:05.468Z",
+    "opened": false,
+    "migrated": false,
+    "written": false,
+    "matches_the_close_record": true
+  }
+}

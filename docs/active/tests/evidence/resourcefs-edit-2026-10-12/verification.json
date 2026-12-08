@@ -1,0 +1,100 @@
+{
+  "recorded_at": "2026-10-12T09:44:07+08:00",
+  "branch": "DEV_2610-WK2",
+  "head": "e683b07db64bce838964451e31f8267a0db4f3db",
+  "scope": "H06 item recipe editing and pinned complete definition reads; full FS module remains in progress",
+  "gates": [
+    {
+      "command": "go test -p 1 ./...",
+      "cwd": "apps/server",
+      "exit_code": 0,
+      "tested_packages": 13,
+      "some_cached": true,
+      "log": "backend-tests.txt"
+    },
+    {
+      "command": "go vet ./...",
+      "cwd": "apps/server",
+      "exit_code": 0,
+      "log": "backend-vet.txt"
+    },
+    {
+      "command": "go test -p 1 ./...",
+      "cwd": "modules/resourcefs",
+      "exit_code": 0,
+      "tested_packages": 2,
+      "log": "module-tests.txt"
+    },
+    {
+      "command": "node --test --test-concurrency=1 tests/*.test.mjs",
+      "cwd": "apps/web3",
+      "exit_code": 0,
+      "passed": 162,
+      "failed": 0,
+      "skipped": 0,
+      "log": "frontend-tests.txt"
+    },
+    {
+      "command": "npm run build",
+      "cwd": "apps/web3",
+      "exit_code": 0,
+      "log": "frontend-build.txt"
+    }
+  ],
+  "source_sha256": {
+    "modules/resourcefs/view.go": "fa1b15fa1d9228d6e191cfe9fbbeaac792bb7925231b014e280b0d00e5b301a5",
+    "apps/server/internal/store/migrations/0046_catalog_recipe_bodies.sql": "dd4da2f3115266281e2289bcb24216aa8cd798509307faad3481236117155a64",
+    "apps/server/internal/store/store.go": "3308293b99043cc78f28c3bb6158f287391cbf5eea1aaa10ecdd9c3d6f8c57cf",
+    "apps/server/internal/store/catalog_recipe_body.go": "c8b4f20ca25af6f4e70ff920a053ba2c016e77fd2cf5f220c7b10bc3587b2750",
+    "apps/server/internal/store/catalog_recipe_body_test.go": "269c864c2d29b97e6c081a7b0fd0d92c05df6f662f08c7e288b959af6f4cd19c",
+    "apps/server/internal/store/catalog_generation_repo.go": "1cd5189661919bd265b164f03b435927762b7e414a73f7148b756527f012f169",
+    "apps/server/internal/store/catalog_query_read.go": "b5c2baf7411efc44fc217f4d05ac681923c19c92b0cd7f681ece09f5c6031f47",
+    "apps/server/internal/store/catalog_query_read_test.go": "102c76a9e081755670b1b5e4b49246c5b4c6c92079019ae29277831b13159b04",
+    "apps/server/internal/service/catalog_query.go": "a1136381a54e4fff9b28f754b17f7406ce57bfe95b0e534745d25c39d7960319",
+    "apps/server/internal/httpapi/catalog_query_test.go": "9cd2be2893a9aa602691a0264719a0739b7429313d56ec35b2a3be7d0ce8fc51",
+    "apps/server/internal/httpapi/catalog_recipe_body_test.go": "be2c447346570cbcd2c63605b818546163daaba2b95214e1b6c46c7bcb9afd1a",
+    "apps/web3/src/api/catalogQuery.ts": "8cb30d72e7d51c18a5d830dc9dd90836f34a43982f2da5f4cea874ed2828476f",
+    "apps/web3/src/api/fixtures/catalog-query-definition.json": "1efed018f4b8508849e5027d2f643d39fe2e2599040d1c2b3558de37d212ca82",
+    "apps/web3/src/api/fixtures/catalog-query-page.json": "50281fedaa5c43f1f7b2c24d4b67effce92fde20a28907ab58961e5fc07bfb0d",
+    "apps/web3/src/app/catalogResourceClient.ts": "49dd8c0808bc0a9484ee17f5273569efb4feba85af1fa2e5732d65305ca0c272",
+    "apps/web3/src/app/catalogRecipeEdit.ts": "fe1c897cc3dab19d9708942190e8ebe599b5caa043c888782389c02243c2233f",
+    "apps/web3/src/editor/itemRecipeDraft.ts": "66d630f8a2ce0b418c6bb82cdd7334b47ae67d5583400f0e36c1e1f39d1a9f69",
+    "apps/web3/src/editor/ItemRecipeEditor.tsx": "71d749014e4a429bc3247c85417773ba81065cbf052ce3adc8c817aea33083ee",
+    "apps/web3/src/editor/PublishedItemRecipeEditor.tsx": "4223feffa743bcbc8b5b802c379d3bfd60af73c5f5e96e9c25116a0e09a46780",
+    "apps/web3/tests/catalog-recipe-edit.test.mjs": "4cfcdbff1ef115c8d938105fda133e21e0bc13f688ede63e34dbc4f22bc28562"
+  },
+  "log_sha256": {
+    "backend-tests-before-body-expectation.txt": "7a767178d67c9f6ac86f73f88a26591c327d723e4171cbe032b2dbdf356e5656",
+    "backend-tests.txt": "2fdff34cad2b7915e88a07ab6bb0764d43ec0c7db9d1bdad3d2f0a936af85256",
+    "backend-vet.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "frontend-build.txt": "07c0f02a78fffe38d8132f91ee6d6bfe3c88e49193f475ddd3e31e0a93fc48d1",
+    "frontend-tests.txt": "f516905f9a028f72ffbea95d79b5bc60eec09b5d7df5bea11c164c0c5ca2ecd0",
+    "module-tests.txt": "0a062780e519124acd475c1d55a9e40c3e9d25c3f144a16f51d2db694175291e"
+  },
+  "coverage": [
+    "complete selected native fields and original draft source retained",
+    "one selected definition request, no full snapshot",
+    "old body remains fixed after later publications",
+    "identical body dedup with persistent generation binding identity",
+    "blob/binding immutability and corruption detection",
+    "real route provenance and integrity error",
+    "combined direct/tag/semantic/mention roles deduplicated before paging",
+    "cancellation and immediate mismatch peer cleanup",
+    "real definition/page fixture shapes replayed through zod"
+  ],
+  "corrected_failures": [
+    "origin field initially missing from old frontend fixtures; regenerated from real route and bound fixture comparison into normal Go test",
+    "old store assertion required missing winner to be unreadable; replaced with provenance assertion and retained missing binding/no mutable fallback check"
+  ],
+  "not_verified": [
+    "browser selection/dirty-switch interactions",
+    "game/file application of draft",
+    "orphan body garbage collection",
+    "header/advancement/chain caller migration and Provider removal",
+    "real-pack/new-pack/performance/long use",
+    "external edits to full index publication/Git/fixed build"
+  ],
+  "shared_data_modified": false,
+  "services_started_or_stopped": false,
+  "delivery": "working_tree"
+}

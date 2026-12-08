@@ -1,0 +1,65 @@
+{
+  "recorded_at_local": "2026-10-08 19:30:15",
+  "source_fingerprints": {
+    "backend": "sha256:3cf92ecc1def8e90c1861f5c17bfd67e97bfa1938b659019f39e4b8babf4088a",
+    "frontend": "sha256:ea4999cda4441f4ab4310527024447d4469f7ecc3359b880c6a7501146dce3e7"
+  },
+  "schema_version": 33,
+  "catalog_counts": {
+    "pack_catalog_items": 38235,
+    "pack_catalog_blocks": 29613,
+    "pack_catalog_tags": 6823,
+    "pack_catalog_recipes": 43216
+  },
+  "internal_tasks": [
+    {
+      "id": "t-1791441029018923600-1",
+      "status": "succeeded",
+      "recover_count": 0
+    },
+    {
+      "id": "t-1791441213770290500-13",
+      "status": "succeeded",
+      "recover_count": 0
+    }
+  ],
+  "validation_files": [
+    "go-test-fresh-import.txt",
+    "go-vet-fresh-import.txt",
+    "frontend-build-import-navigation.txt",
+    "frontend-contracts-fresh-import.txt"
+  ],
+  "services": "PID30740 18872 ready / 5271; shared schema33 retained",
+  "runtime_proof": "mod-description-live-proof.json",
+  "frontend_runtime_proof": "mod-description-live-layout.json",
+  "catalog_counts_observed_at": "2026-10-08 14:36:23",
+  "real_vcs_status": {
+    "http_status": 409,
+    "code": "vcs_external_changes",
+    "path": "pack-log.json",
+    "resolution": "awaiting_user_choice"
+  },
+  "fresh_import_regression": "FAILED: history import-origin validation and missing 377 override files; import/parse/catalog passed; bak preserved",
+  "backend_current_gate": "passed; final import-origin source fix not loaded in runtime",
+  "fresh_import_proof": "fresh-import-regression-proof.json",
+  "runtime_pending_source_changes": [
+    "apps/server/internal/service/vcs_manifest.go: accept import provenance"
+  ],
+  "fresh_catalog_counts": {
+    "pack_catalog_items": 38235,
+    "pack_catalog_blocks": 29621,
+    "pack_catalog_tags": 6812,
+    "pack_catalog_recipes": 43216
+  },
+  "fresh_catalog_status": {
+    "sourceRevision": 333849,
+    "builtRevision": 333849,
+    "status": "succeeded",
+    "builtAt": 1791457533665,
+    "lastError": "",
+    "warnings": [
+      "目录来自已验证的 Minecraft 与模组解析批次；运行时脚本注册需要运行时快照才能补齐。"
+    ],
+    "stale": false
+  }
+}

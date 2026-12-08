@@ -1,0 +1,48 @@
+{
+  "recorded_at_local": "2026-10-09 09:46:55",
+  "branch": "DEV_2610-WK2",
+  "head": "e683b07db64bce838964451e31f8267a0db4f3db",
+  "source_fingerprints": {
+    "backend": "sha256:2b7d39773aa71a801661061e8555494c07359f26c328605440b25a21ea71fa01",
+    "frontend": "sha256:85abf4d7e6c3e8b857d6693258c56ccef0d4bb46509bcb60b09a763956e88461"
+  },
+  "frontend_gates": {
+    "build": "frontend-build-catalog-definitions.txt",
+    "tests": "frontend-test-catalog-definitions.txt",
+    "count": 67,
+    "result": "passed",
+    "warnings": "existing bundle-size, mods mixed import and zod annotation warnings"
+  },
+  "backend_gates": {
+    "reused_from": "current-validation-folder-ui.json",
+    "source_fingerprint_matches": true,
+    "result": "passed"
+  },
+  "parity": "catalog-definitions-parity.json",
+  "browser_fixture": "browser-catalog-definitions.json",
+  "browser_real": "browser-catalog-definitions-real.json",
+  "screenshot": "catalog-definitions-real.png",
+  "heap": {
+    "count": 40,
+    "min_bytes": 129466294,
+    "max_bytes": 158300584,
+    "first_at": "2026-10-09T01:43:21.017Z",
+    "last_at": "2026-10-09T01:46:36.018Z",
+    "scope": "final shared-accessor version; optional coarse JS heap, excludes full process/GPU/images; not matched memory comparison"
+  },
+  "summary": "原始配方定义改为字节保存、首次读取才还原；后台完成契约校验和提及索引之后，转移完整定义及偏移缓冲区，不复制全部原始对象。每份快照共享读取/写入函数，位置弱持有配方；首次读取后在原对象上保留普通属性，深层修改、显式赋值及身份不因缓存淘汰丢失。",
+  "validation": "前端构建和67项回归通过。缓存真实响应38235物品、43216配方、4262标签、132549引用及全部定义/目录序列化摘要一致；43216条定义初始未还原，读取一条后剩43215条。实际小夹具验证1×2槽位、失败保留/重试、挂起释放及项目切换，6个线程全部退出。最终真实读取27082214字节，定义10966205字节及172868字节偏移，交付原始payload对象为0，目录/索引关联成立且线程退出；后台至交付891.4毫秒，含线程启动/交付、排除此前网络，不能作点击耗时或改进对照。本阶段确认方向点击，未获得新的R/U精确时序；前批时序保留原阶段标注。后端源码匹配复用完整Go/vet。",
+  "limitations": "最终阶段40个可选JS堆样本约123.5～151.0MiB；此前独立访问函数实验另存before-shared-accessors证据，不能混用为最终源码。短测未配对、未证明进程总内存下降或1.7GB问题已解决。此方案仍下载整份目录、保留全部定义字节；已读定义保留至配方释放，遍历/序列化及链路解释会还原大量定义，未实现服务端分页/逐条定义请求。较长使用、初次偶发超时、其它WK2及旧导出377文件遗漏/S01/bak保持未完成。schema34未获当前明确加载答复，未重启迁移。",
+  "service_restart": false,
+  "migration_loaded": false,
+  "project_data_writes": false,
+  "verification": "partial",
+  "acceptance": "pending",
+  "remaining": [
+    "whole process memory / longer usage / matched performance evidence",
+    "initial occasional timeout",
+    "on-demand server reads / chain scans",
+    "schema34 loading and real folder/Git acceptance",
+    "other WK2 and old issues"
+  ]
+}

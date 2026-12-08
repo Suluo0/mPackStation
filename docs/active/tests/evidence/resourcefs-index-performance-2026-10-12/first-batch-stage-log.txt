@@ -1,0 +1,32 @@
+2026-10-12T22:36:52.552+08:00 INFO catalog stage completed pack_id=pack-c29379abbc4a7914c61475ba request_id=task:t-1791815810836376200-1 stage=minecraft_input elapsed_ms=1
+2026-10-12T22:36:52.552+08:00 INFO catalog stage started pack_id=pack-c29379abbc4a7914c61475ba request_id=task:t-1791815810836376200-1 stage=source_snapshot
+2026-10-12T22:36:54.602+08:00 INFO catalog stage completed pack_id=pack-c29379abbc4a7914c61475ba request_id=task:t-1791815810836376200-1 stage=source_snapshot elapsed_ms=2049
+2026-10-12T22:36:54.602+08:00 INFO catalog stage started pack_id=pack-c29379abbc4a7914c61475ba request_id=task:t-1791815810836376200-1 stage=resolve_content
+2026-10-12T22:36:58.717+08:00 INFO catalog stage completed pack_id=pack-c29379abbc4a7914c61475ba request_id=task:t-1791815810836376200-1 stage=resolve_content elapsed_ms=4115
+2026-10-12T22:36:58.717+08:00 INFO catalog stage started pack_id=pack-c29379abbc4a7914c61475ba request_id=task:t-1791815810836376200-1 stage=render_icons
+2026-10-12T22:37:50.528+08:00 INFO catalog stage completed pack_id=pack-c29379abbc4a7914c61475ba request_id=task:t-1791815810836376200-1 stage=render_icons elapsed_ms=51810
+2026-10-12T22:37:50.528+08:00 INFO catalog stage started pack_id=pack-c29379abbc4a7914c61475ba request_id=task:t-1791815810836376200-1 stage=compatibility_publish
+2026-10-12T22:38:28.376+08:00 INFO catalog stage completed pack_id=pack-c29379abbc4a7914c61475ba request_id=task:t-1791815810836376200-1 stage=compatibility_publish elapsed_ms=37847
+2026-10-12T22:38:28.376+08:00 INFO catalog stage started pack_id=pack-c29379abbc4a7914c61475ba request_id=task:t-1791815810836376200-1 stage=generation_publish
+2026-10-12T22:38:28.376+08:00 INFO catalog stage exited pack_id=pack-c29379abbc4a7914c61475ba request_id=task:t-1791815810836376200-1 stage=generation_publish elapsed_ms=0
+2026-10-12T22:38:33.379+08:00 INFO catalog stage completed pack_id=pack-c29379abbc4a7914c61475ba request_id=task:t-1791815810836376200-1 stage=minecraft_input elapsed_ms=0
+2026-10-12T22:38:33.379+08:00 INFO catalog stage started pack_id=pack-c29379abbc4a7914c61475ba request_id=task:t-1791815810836376200-1 stage=source_snapshot
+2026-10-12T22:38:35.385+08:00 INFO catalog stage completed pack_id=pack-c29379abbc4a7914c61475ba request_id=task:t-1791815810836376200-1 stage=source_snapshot elapsed_ms=2006
+2026-10-12T22:38:35.385+08:00 INFO catalog stage started pack_id=pack-c29379abbc4a7914c61475ba request_id=task:t-1791815810836376200-1 stage=resolve_content
+2026-10-12T22:38:39.747+08:00 INFO catalog stage completed pack_id=pack-c29379abbc4a7914c61475ba request_id=task:t-1791815810836376200-1 stage=resolve_content elapsed_ms=4361
+2026-10-12T22:38:39.747+08:00 INFO catalog stage started pack_id=pack-c29379abbc4a7914c61475ba request_id=task:t-1791815810836376200-1 stage=render_icons
+2026-10-12T22:39:28.135+08:00 INFO catalog stage completed pack_id=pack-c29379abbc4a7914c61475ba request_id=task:t-1791815810836376200-1 stage=render_icons elapsed_ms=48388
+2026-10-12T22:39:28.135+08:00 INFO catalog stage started pack_id=pack-c29379abbc4a7914c61475ba request_id=task:t-1791815810836376200-1 stage=compatibility_publish
+2026-10-12T22:39:52.364+08:00 INFO catalog stage completed pack_id=pack-c29379abbc4a7914c61475ba request_id=task:t-1791815810836376200-1 stage=compatibility_publish elapsed_ms=24228
+2026-10-12T22:39:52.364+08:00 INFO catalog stage started pack_id=pack-c29379abbc4a7914c61475ba request_id=task:t-1791815810836376200-1 stage=generation_publish
+2026-10-12T22:39:53.590+08:00 INFO catalog publication phase completed pack_id=pack-c29379abbc4a7914c61475ba request_id=task:t-1791815810836376200-1 phase=fingerprint elapsed_ms=1226 operations=0 statements=0 transactions=0 write_ms=0 writer_wait_and_finalize_ms=0
+2026-10-12T22:40:01.325+08:00 INFO catalog publication phase completed pack_id=pack-c29379abbc4a7914c61475ba request_id=task:t-1791815810836376200-1 phase=inputs_and_winners elapsed_ms=7734 operations=0 statements=0 transactions=0 write_ms=0 writer_wait_and_finalize_ms=0
+2026-10-12T22:40:04.503+08:00 INFO catalog publication phase completed pack_id=pack-c29379abbc4a7914c61475ba request_id=task:t-1791815810836376200-1 phase=project_recipes elapsed_ms=3178 operations=0 statements=0 transactions=0 write_ms=0 writer_wait_and_finalize_ms=0
+2026-10-12T22:42:01.520+08:00 INFO catalog publication phase completed pack_id=pack-c29379abbc4a7914c61475ba request_id=task:t-1791815810836376200-1 phase=items elapsed_ms=117017 operations=911694 statements=392135 transactions=1607 write_ms=61203 writer_wait_and_finalize_ms=51915
+2026-10-12T22:43:13.328+08:00 INFO catalog publication phase completed pack_id=pack-c29379abbc4a7914c61475ba request_id=task:t-1791815810836376200-1 phase=blocks elapsed_ms=71807 operations=433413 statements=262746 transactions=971 write_ms=35959 writer_wait_and_finalize_ms=32977
+2026-10-12T22:44:37.515+08:00 INFO catalog publication phase completed pack_id=pack-c29379abbc4a7914c61475ba request_id=task:t-1791815810836376200-1 phase=recipes elapsed_ms=84186 operations=532649 statements=345890 transactions=990 write_ms=32188 writer_wait_and_finalize_ms=50611
+2026-10-12T22:46:31.474+08:00 INFO catalog publication phase completed pack_id=pack-c29379abbc4a7914c61475ba request_id=task:t-1791815810836376200-1 phase=tags elapsed_ms=113958 operations=513148 statements=117846 transactions=1002 write_ms=34554 writer_wait_and_finalize_ms=78922
+2026-10-12T22:46:46.568+08:00 INFO catalog publication phase completed pack_id=pack-c29379abbc4a7914c61475ba request_id=task:t-1791815810836376200-1 phase=icons elapsed_ms=15094 operations=97691 statements=97691 transactions=231 write_ms=8318 writer_wait_and_finalize_ms=6710
+2026-10-12T22:53:06.379+08:00 INFO catalog publication phase completed pack_id=pack-c29379abbc4a7914c61475ba request_id=task:t-1791815810836376200-1 phase=name_orders elapsed_ms=379810 operations=545548 statements=8729 transactions=2196 write_ms=92520 writer_wait_and_finalize_ms=281384
+2026-10-12T22:53:06.392+08:00 INFO catalog publication phase completed pack_id=pack-c29379abbc4a7914c61475ba request_id=task:t-1791815810836376200-1 phase=final_input_fence elapsed_ms=13 operations=0 statements=0 transactions=0 write_ms=0 writer_wait_and_finalize_ms=0
+2026-10-12T22:53:06.434+08:00 INFO catalog stage exited pack_id=pack-c29379abbc4a7914c61475ba request_id=task:t-1791815810836376200-1 stage=generation_publish elapsed_ms=794068

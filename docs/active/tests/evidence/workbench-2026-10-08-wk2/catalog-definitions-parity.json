@@ -1,0 +1,21 @@
+{
+  "recorded_at_local": "2026-10-09 09:39:22",
+  "input_bytes": 27082214,
+  "counts": {
+    "items": 38235,
+    "tags": 4262,
+    "recipes": 43216,
+    "refs": 132549
+  },
+  "definition_bytes": 10966205,
+  "offset_bytes": 172868,
+  "wire_raw_payloads": 0,
+  "lazy_before_access": 43216,
+  "lazy_after_one_access": 43215,
+  "lazy_after_full_serialization": 0,
+  "canonical_recipe_indexes": true,
+  "before_sha256": "00bc263f88e2730c2d3afae191261b31ea6ebce159c6c33a1bc74d9603cbed97",
+  "after_sha256": "00bc263f88e2730c2d3afae191261b31ea6ebce159c6c33a1bc74d9603cbed97",
+  "equal": true,
+  "scope": "cached real compact response; verifies full data parity, not new import or browser memory"
+}

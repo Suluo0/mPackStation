@@ -1,0 +1,6 @@
+{
+  "Replace": {
+    "D:\\workIn\\mPackStation\\apps\\server\\internal\\task\\independent_batch2_review_test.go": "D:\\workIn\\mPackStation\\docs\\active\\tests\\evidence\\batch2-independent-review-2026-10-13\\authority_task_test.go",
+    "D:\\workIn\\mPackStation\\apps\\server\\internal\\service\\independent_batch2_review_test.go": "D:\\workIn\\mPackStation\\docs\\active\\tests\\evidence\\batch2-independent-review-2026-10-13\\authority_service_test.go"
+  }
+}

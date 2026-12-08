@@ -1,0 +1,9 @@
+--- FAIL: TestProjectRecipePublishesNewKeyOnlyAfterSourceEnabled (0.14s)
+    catalog_project_recipes_test.go:40:  sql: no rows in result set
+--- FAIL: TestProjectRecipeOverrideReplacesLegacyEdgesAndRetainsNativeBody (0.13s)
+    catalog_project_recipes_test.go:54: minecraft:smelting <nil>
+--- FAIL: TestNameOrderStorageGrowsWithActualTranslationsNotLocaleProduct (0.14s)
+    catalog_query_sparse_order_test.go:22: name order rows=200, expected 40 shared fallbacks + 2 different translations: <nil>
+FAIL
+FAIL	mpackstation/internal/store	1.027s
+FAIL

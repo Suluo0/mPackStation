@@ -1,0 +1,33 @@
+apps/server/cmd/server/main.go
+apps/server/internal/application/composition/composition.go
+apps/server/internal/application/composition/providers.go
+apps/server/internal/application/composition/composition_test.go
+apps/server/internal/httpapi/httpapi.go
+apps/server/internal/httpapi/architecture_boundary_test.go
+apps/server/internal/httpapi/composition_test.go
+apps/server/internal/httpapi/routes_run_session.go
+apps/server/internal/httpapi/routes_run_session_test.go
+apps/server/internal/httpapi/catalog_query_test.go (environment evidence fixture only)
+apps/server/internal/provider/direct.go
+apps/server/internal/provider/direct_test.go
+apps/server/internal/provider/http_adapter.go
+apps/server/internal/provider/http_adapter_test.go
+apps/server/internal/provider/minecraft_assets.go
+apps/server/internal/provider/network_policy.go
+apps/server/internal/provider/network_policy_test.go
+apps/server/internal/provider/provider.go
+apps/server/internal/service/api.go
+apps/server/internal/service/import_service.go
+apps/server/internal/service/import_direct_test.go
+apps/server/internal/service/import_identity_test.go
+apps/server/internal/service/mod_content_task.go (authorized direct-download call only; shared file also contains resource-agent edits)
+apps/server/internal/service/mod_archive_recovery.go (authorized direct-download call only)
+apps/server/internal/service/mod_archive_recovery_test.go (authorized instance test policy fixture only)
+apps/server/internal/service/pack_assets_test.go
+apps/server/internal/service/publish.go
+apps/server/internal/service/vcs_assets.go
+apps/server/internal/service/vcs_assets_test.go
+apps/server/internal/task/task.go (Queue.HasHandler read-only diagnostic only)
+apps/server/internal/task/task_test.go
+scripts/architecture/check-httpapi-boundary.ps1
+docs/active/architecture/backend-composition-refactor.md

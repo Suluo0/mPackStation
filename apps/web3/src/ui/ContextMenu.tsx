@@ -1,4 +1,4 @@
-import {useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactNode} from 'react';
+import {useEffect, useLayoutEffect, useRef, useState} from 'react';
 import {createPortal} from 'react-dom';
 import {Icon} from './Icon';
 
@@ -39,127 +39,140 @@ export type MenuEntry = {
 
 export type MenuItem = MenuEntry | MenuSeparator;
 
-type MenuState = {x: number; y: number; items: MenuItem[]};
+export type MenuState = {x: number; y: number; items: MenuItem[]};
+
+type BackHandlers = Map<HTMLElement, () => void>;
 
 export function ContextMenu({x, y, items, onClose}: MenuState & {onClose: () => void}) {
-  const ref = useRef<HTMLDivElement>(null);
-  /* onClose 多为调用方内联箭头函数，引用每次渲染都变；存进 ref 让监听只绑一次，
-     否则每次渲染都解绑/重绑，和点击序列抢时序。 */
-  const onCloseRef = useRef(onClose);
-  onCloseRef.current = onClose;
-  const [openIdx, setOpenIdx] = useState<number | null>(null);
-  /* 定位要量过才知道会不会出视口。量完才显示，否则会先在错误位置闪一帧。 */
-  const [at, setAt] = useState<{left: number; top: number} | null>(null);
+  const host = useRef<HTMLDivElement>(null);
+  const back = useRef<BackHandlers>(new Map());
+  const close = useRef(onClose);
+  close.current = onClose;
 
   useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const r = el.getBoundingClientRect();
-    const pad = 8;
-    let left = x;
-    let top = y;
-    if (left + r.width > window.innerWidth - pad) left = Math.max(pad, x - r.width);
-    if (top + r.height > window.innerHeight - pad) top = Math.max(pad, y - r.height);
-    setAt({left, top});
-  }, [x, y, items]);
-
-  useEffect(() => {
-    const close = (e: MouseEvent) => {
-      if (ref.current?.contains(e.target as Node)) return;
-      onCloseRef.current();
-    };
-    const esc = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return;
-      e.stopPropagation();
-      e.preventDefault();
-      onCloseRef.current();
-    };
-    /* 窗口尺寸变化后原坐标可能已经出视口，直接关掉比留个飘在外面的菜单好。 */
-    const onResize = () => onCloseRef.current();
-    document.addEventListener('mousedown', close);
-    document.addEventListener('keydown', esc, {capture: true});
-    window.addEventListener('resize', onResize);
+    const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const el = host.current;
     return () => {
-      document.removeEventListener('mousedown', close);
-      document.removeEventListener('keydown', esc, {capture: true});
-      window.removeEventListener('resize', onResize);
+      if (previous?.isConnected && (document.activeElement === document.body || el?.contains(document.activeElement))) previous.focus({preventScroll: true});
     };
   }, []);
 
-  const flip = at !== null && at.left < x;
+  useEffect(() => {
+    const outside = (event: MouseEvent) => {
+      if (!host.current?.contains(event.target as Node)) close.current();
+    };
+    const keydown = (event: KeyboardEvent) => {
+      const focused = document.activeElement as HTMLElement | null;
+      const ownsFocus = !!focused && host.current?.contains(focused);
+      if (ownsFocus) event.stopPropagation();
+      if (!['Escape', 'Tab', 'ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight', 'Home', 'End', 'Enter', ' '].includes(event.key)) return;
+      event.stopPropagation(); event.preventDefault();
+      if (event.key === 'Escape' || event.key === 'Tab') { close.current(); return; }
+      const layer = focused?.closest<HTMLElement>('[role="menu"]');
+      if (!layer || !ownsFocus) return;
+      const buttons = [...layer.querySelectorAll<HTMLButtonElement>('[role="menuitem"]:not(:disabled)')]
+        .filter(button => button.closest('[role="menu"]') === layer);
+      const current = buttons.findIndex(button => button === focused);
+      if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
+        if (!buttons.length) return;
+        const index = event.key === 'Home' ? 0 : event.key === 'End' ? buttons.length - 1
+          : (current + (event.key === 'ArrowDown' ? 1 : -1) + buttons.length) % buttons.length;
+        buttons[index]?.focus(); return;
+      }
+      if (event.key === 'ArrowLeft') { back.current.get(layer)?.(); return; }
+      if (event.key === 'ArrowRight' && focused?.getAttribute('aria-haspopup') === 'menu') focused.click();
+      if (event.key === 'Enter' || event.key === ' ') focused?.click();
+    };
+    const resize = () => close.current();
+    document.addEventListener('mousedown', outside);
+    document.addEventListener('keydown', keydown, {capture: true});
+    window.addEventListener('resize', resize);
+    return () => {
+      document.removeEventListener('mousedown', outside);
+      document.removeEventListener('keydown', keydown, {capture: true});
+      window.removeEventListener('resize', resize);
+    };
+  }, []);
 
   return createPortal(
-    <div ref={ref} className="ctx-menu" role="menu"
-      style={{left: at?.left ?? x, top: at?.top ?? y, visibility: at ? 'visible' : 'hidden'}}
-      onClick={e => e.stopPropagation()}
-      onPointerDown={e => e.stopPropagation()}
-      onContextMenu={e => e.preventDefault()}>
-      {items.map((item, i) => {
-        if ('separator' in item) return <div key={i} className="ctx-menu-sep"/>;
-        if (item.submenu?.length) {
-          const open = openIdx === i;
-          return (
-            <div key={i} className="ctx-sub-wrap"
-              onMouseEnter={() => setOpenIdx(i)}
-              onMouseLeave={() => setOpenIdx(cur => (cur === i ? null : cur))}>
-              <button type="button"
-                className={`ctx-menu-item ctx-has-sub${open ? ' open' : ''}`}
-                disabled={item.disabled}
-                aria-haspopup="menu" aria-expanded={open}>
-                {item.icon && <Icon name={item.icon} size={13}/>}
-                <span className="grow">{item.label}</span>
-                <Icon name="caretRight" size={12}/>
-              </button>
-              {open && (
-                <div className={`ctx-menu ctx-menu-sub${flip ? ' flip' : ''}`} role="menu">
-                  {item.submenu.map((sub, j) =>
-                    'separator' in sub
-                      ? <div key={j} className="ctx-menu-sep"/>
-                      : (
-                        <button key={j} type="button"
-                          className={`ctx-menu-item${sub.danger ? ' danger' : ''}`}
-                          disabled={sub.disabled}
-                          onClick={() => { sub.action?.(); onCloseRef.current(); }}>
-                          {sub.icon && <Icon name={sub.icon} size={13}/>}
-                          {sub.label}
-                        </button>
-                      ))}
-                </div>
-              )}
-            </div>
-          );
-        }
-        return (
-          <button key={i} type="button"
-            className={`ctx-menu-item${item.danger ? ' danger' : ''}`}
-            disabled={item.disabled}
-            onMouseEnter={() => setOpenIdx(null)}
-            onClick={() => { item.action?.(); onCloseRef.current(); }}>
-            {item.icon && <Icon name={item.icon} size={13}/>}
-            {item.label}
-          </button>
-        );
-      })}
-    </div>,
-    document.body,
+    <div ref={host} onClick={event => event.stopPropagation()}
+      onPointerDown={event => event.stopPropagation()}
+      onContextMenu={event => { event.preventDefault(); event.stopPropagation(); }}>
+      <MenuLayer items={items} x={x} y={y} autoFocus back={back.current} onClose={() => close.current()}/>
+    </div>, document.body,
   );
 }
 
-type OpenFn = (
-  e: ReactMouseEvent,
-  items: MenuItem[] | ((e: ReactMouseEvent) => MenuItem[]),
-) => void;
+/** Every depth has its own expansion and position; scrolling a layer closes
+ * its children so a fixed submenu cannot detach from an offscreen anchor. */
+function MenuLayer({items, x = 8, y = 8, anchor, autoFocus, back, onBack, onClose}: {
+  items: MenuItem[]; x?: number; y?: number; anchor?: HTMLElement; autoFocus: boolean;
+  back: BackHandlers; onBack?: () => void; onClose: () => void;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [at, setAt] = useState<{left: number; top: number} | null>(null);
+  const [open, setOpen] = useState<{index: number; autoFocus: boolean} | null>(null);
+  const focusedOnce = useRef(false);
+  useLayoutEffect(() => { setOpen(null); focusedOnce.current = false; }, [items]);
+  useLayoutEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+    const rect = element.getBoundingClientRect();
+    const target = anchor?.getBoundingClientRect();
+    const pad = 8;
+    const left = target ? (target.right + rect.width <= window.innerWidth - pad ? target.right - 2 : target.left - rect.width + 2) : x;
+    const top = target ? target.top - 4 : y;
+    setAt({left: Math.max(pad, Math.min(left, window.innerWidth - rect.width - pad)),
+      top: Math.max(pad, Math.min(top, window.innerHeight - rect.height - pad))});
+  }, [x, y, anchor, items]);
+  useLayoutEffect(() => {
+    if (!at || !autoFocus || focusedOnce.current) return;
+    focusedOnce.current = true;
+    ref.current?.querySelector<HTMLButtonElement>('[role="menuitem"]:not(:disabled)')?.focus({preventScroll: true});
+  }, [at, autoFocus]);
+  useLayoutEffect(() => {
+    const element = ref.current;
+    if (!element || !onBack) return;
+    back.set(element, onBack);
+    return () => { back.delete(element); };
+  }, [back, onBack]);
 
-/** 调用方唯一入口。用法：`onContextMenu={e => open(e, buildItems())}` + `{menu}`。
-    条目可以传函数（需要用到事件或那一刻的最新 state 时用），也可以直接传数组。 */
-export function useContextMenu(): {open: OpenFn; close: () => void; menu: ReactNode} {
-  const [state, setState] = useState<MenuState | null>(null);
-  const close = useCallback(() => setState(null), []);
-  const open: OpenFn = useCallback((e, items) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setState({x: e.clientX, y: e.clientY, items: typeof items === 'function' ? items(e) : items});
-  }, []);
-  const menu = state ? <ContextMenu {...state} onClose={close}/> : null;
-  return {open, close, menu};
+  return <div ref={ref} className={`ctx-menu${anchor ? ' ctx-menu-sub' : ''}`} role="menu"
+    style={{position: 'fixed', left: at?.left ?? x, top: at?.top ?? y, visibility: at ? 'visible' : 'hidden'}}
+    onScroll={() => setOpen(null)}>
+    {items.map((item, index) => {
+      if ('separator' in item) return <div key={index} className="ctx-menu-sep" role="separator"/>;
+      if (item.submenu?.length) {
+        const expanded = open?.index === index;
+        return <div key={index} className="ctx-sub-wrap"
+          onMouseEnter={() => { if (!item.disabled) setOpen(previous => previous?.index === index ? previous : {index, autoFocus: false}); }}
+          onMouseLeave={() => setOpen(previous => previous?.index === index ? null : previous)}>
+          <button type="button" role="menuitem" tabIndex={-1} disabled={item.disabled}
+            className={`ctx-menu-item ctx-has-sub${expanded ? ' open' : ''}`}
+            aria-haspopup="menu" aria-expanded={expanded}
+            onFocus={() => setOpen(previous => previous?.index === index ? previous : null)}
+            onClick={event => {
+              if (expanded) {
+                event.currentTarget.parentElement?.querySelector<HTMLButtonElement>('[role="menu"] [role="menuitem"]:not(:disabled)')?.focus({preventScroll: true});
+              } else setOpen({index, autoFocus: true});
+            }}>
+            {item.icon && <Icon name={item.icon} size={13}/>}<span className="grow">{item.label}</span><Icon name="caretRight" size={12}/>
+          </button>
+          {expanded && ref.current && <MenuLayer items={item.submenu}
+            anchor={ref.current.children[index]?.querySelector<HTMLButtonElement>(':scope > button') ?? undefined}
+            autoFocus={open.autoFocus} back={back} onClose={onClose}
+            onBack={() => {
+              const button = ref.current?.children[index]?.querySelector<HTMLButtonElement>(':scope > button');
+              setOpen(null); button?.focus({preventScroll: true});
+            }}/>}
+        </div>;
+      }
+      return <button key={index} type="button" role="menuitem" tabIndex={-1} disabled={item.disabled}
+        className={`ctx-menu-item${item.danger ? ' danger' : ''}`}
+        onMouseEnter={() => setOpen(null)} onFocus={() => setOpen(null)}
+        onClick={() => { item.action?.(); onClose(); }}>
+        {item.icon && <Icon name={item.icon} size={13}/>}<span className="grow">{item.label}</span>
+      </button>;
+    })}
+  </div>;
 }

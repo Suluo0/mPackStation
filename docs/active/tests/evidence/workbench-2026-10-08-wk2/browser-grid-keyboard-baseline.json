@@ -1,0 +1,10 @@
+{
+  "action": "clear-and-end",
+  "parameters": {
+    "q": "",
+    "item": "minecraft:bamboo_door",
+    "opened": "",
+    "shown": true,
+    "total": 200
+  }
+}

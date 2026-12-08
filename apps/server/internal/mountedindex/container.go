@@ -1,0 +1,226 @@
+package mountedindex
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/binary"
+	"encoding/gob"
+	"errors"
+	"fmt"
+	"io"
+	"os"
+	"sort"
+	"strings"
+	"sync"
+)
+
+const containerMagic = "MPACK-DEMO-IDX3\n"
+const segmentCommit = "COMMIT3\n"
+const maxSegmentBytes = 128 << 20
+const maxContainerBytes = 512 << 20
+
+type segmentInfo struct {
+	Key           string
+	Offset, Bytes int64
+}
+type segmentRecord struct {
+	Key   string
+	Index *Index
+}
+type cachedPart struct {
+	Key     string
+	Index   *Index
+	Segment segmentInfo
+}
+
+func (s *indexContainer) Parts(prefix string) []cachedPart {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	var parts []cachedPart
+	for key, idx := range s.indexes {
+		if strings.HasPrefix(key, prefix) {
+			parts = append(parts, cachedPart{key, idx, s.segments[key]})
+		}
+	}
+	sort.Slice(parts, func(i, j int) bool { return parts[i].Key < parts[j].Key })
+	return parts
+}
+
+// indexContainer is the demo's one physical index file. A complete immutable
+// frame is its commit unit; readers never see a partly written segment.
+type indexContainer struct {
+	mu            sync.Mutex
+	file          *os.File
+	indexes       map[string]*Index
+	segments      map[string]segmentInfo
+	end           int64
+	recoveredTail int64
+}
+
+func openContainer(file string) (*indexContainer, error) {
+	f, err := os.OpenFile(file, os.O_RDWR|os.O_CREATE, 0600)
+	if err != nil {
+		return nil, err
+	}
+	if err := lockContainer(f); err != nil {
+		f.Close()
+		return nil, fmt.Errorf("index already owned by another writer: %w", err)
+	}
+	s := &indexContainer{file: f, indexes: map[string]*Index{}, segments: map[string]segmentInfo{}}
+	if err := s.recover(); err != nil {
+		s.Close()
+		return nil, err
+	}
+	return s, nil
+}
+
+func (s *indexContainer) recover() error {
+	info, err := s.file.Stat()
+	if err != nil {
+		return err
+	}
+	if info.Size() > maxContainerBytes {
+		return errors.New("index container exceeds resident budget")
+	}
+	if info.Size() == 0 {
+		if _, err := s.file.WriteAt([]byte(containerMagic), 0); err != nil {
+			return err
+		}
+		if err := s.file.Sync(); err != nil {
+			return err
+		}
+		s.end = int64(len(containerMagic))
+		return nil
+	}
+	magic := make([]byte, len(containerMagic))
+	if _, err := s.file.ReadAt(magic, 0); err != nil || string(magic) != containerMagic {
+		return errors.New("invalid main index header")
+	}
+	offset := int64(len(containerMagic))
+	for offset < info.Size() {
+		remaining := info.Size() - offset
+		if remaining < 40 {
+			break
+		}
+		header := make([]byte, 40)
+		if _, err := s.file.ReadAt(header, offset); err != nil {
+			return err
+		}
+		n := binary.LittleEndian.Uint64(header[:8])
+		if n == 0 || n > maxSegmentBytes {
+			return errors.New("invalid index segment length")
+		}
+		if int64(n)+48 > remaining {
+			break
+		}
+		payload := make([]byte, int(n))
+		if _, err := s.file.ReadAt(payload, offset+40); err != nil {
+			return err
+		}
+		marker := make([]byte, len(segmentCommit))
+		if _, err := s.file.ReadAt(marker, offset+40+int64(n)); err != nil {
+			return err
+		}
+		if string(marker) != segmentCommit {
+			return errors.New("invalid index segment commit marker")
+		}
+		digest := sha256.Sum256(payload)
+		if !bytes.Equal(digest[:], header[8:]) {
+			return errors.New("index segment checksum mismatch")
+		}
+		var record segmentRecord
+		if err := gob.NewDecoder(bytes.NewReader(payload)).Decode(&record); err != nil {
+			return err
+		}
+		if record.Key == "" || record.Index == nil || record.Index.Source != "" {
+			return errors.New("invalid shared index segment")
+		}
+		if _, exists := s.indexes[record.Key]; exists {
+			return errors.New("duplicate committed index segment")
+		}
+		s.indexes[record.Key] = record.Index
+		s.segments[record.Key] = segmentInfo{record.Key, offset, int64(n) + 48}
+		offset += int64(n) + 48
+	}
+	s.end = offset
+	if offset != info.Size() {
+		s.recoveredTail = info.Size() - offset
+		if err := s.file.Truncate(offset); err != nil {
+			return err
+		}
+		return s.file.Sync()
+	}
+	return nil
+}
+
+func (s *indexContainer) Lookup(key string) (*Index, segmentInfo, bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	idx, ok := s.indexes[key]
+	return idx, s.segments[key], ok
+}
+func (s *indexContainer) Append(key string, idx *Index) (segmentInfo, bool, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.file == nil {
+		return segmentInfo{}, false, os.ErrClosed
+	}
+	if prior, ok := s.segments[key]; ok {
+		return prior, false, nil
+	}
+	if idx == nil || idx.Source != "" {
+		return segmentInfo{}, false, errors.New("source bindings must not be stored in shared segments")
+	}
+	var buffer bytes.Buffer
+	if err := gob.NewEncoder(&buffer).Encode(segmentRecord{key, idx}); err != nil {
+		return segmentInfo{}, false, err
+	}
+	if buffer.Len() == 0 || buffer.Len() > maxSegmentBytes {
+		return segmentInfo{}, false, errors.New("index segment exceeds budget")
+	}
+	if s.end+int64(buffer.Len())+48 > maxContainerBytes {
+		return segmentInfo{}, false, errors.New("index container exceeds resident budget")
+	}
+	header := make([]byte, 40)
+	binary.LittleEndian.PutUint64(header[:8], uint64(buffer.Len()))
+	digest := sha256.Sum256(buffer.Bytes())
+	copy(header[8:], digest[:])
+	at := s.end
+	rollback := func(err error) (segmentInfo, bool, error) {
+		if truncateErr := s.file.Truncate(at); truncateErr != nil {
+			return segmentInfo{}, false, errors.Join(err, truncateErr)
+		}
+		return segmentInfo{}, false, err
+	}
+	if _, err := s.file.Seek(at, io.SeekStart); err != nil {
+		return segmentInfo{}, false, err
+	}
+	for _, part := range [][]byte{header, buffer.Bytes(), []byte(segmentCommit)} {
+		if _, err := s.file.Write(part); err != nil {
+			return rollback(err)
+		}
+	}
+	if err := s.file.Sync(); err != nil {
+		return rollback(err)
+	}
+	info := segmentInfo{key, at, int64(buffer.Len() + 48)}
+	s.end += info.Bytes
+	s.indexes[key] = idx
+	s.segments[key] = info
+	return info, true, nil
+}
+func (s *indexContainer) Stats() (int, int64, int64) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return len(s.segments), s.end, s.recoveredTail
+}
+func (s *indexContainer) Close() error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.file == nil {
+		return nil
+	}
+	err := s.file.Close()
+	s.file = nil
+	return err
+}

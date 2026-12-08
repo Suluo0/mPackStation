@@ -52,14 +52,14 @@ export const parseModContent = (packId: string, modId: string, force = false) =>
 export const listModContent = (
   packId: string,
   modId: string,
-  opts: {kind?: string; limit?: number; cursor?: string} = {},
+  opts: {kind?: string; limit?: number; cursor?: string; signal?:AbortSignal} = {},
 ) => {
   const qs = new URLSearchParams();
   if (opts.kind) qs.set('kind', opts.kind);
   if (opts.limit) qs.set('limit', String(opts.limit));
   if (opts.cursor) qs.set('cursor', opts.cursor);
   const q = qs.toString();
-  return get(`${base(packId, modId)}${q ? `?${q}` : ''}`, modContentListSchema);
+  return get(`${base(packId, modId)}${q ? `?${q}` : ''}`, modContentListSchema,{signal:opts.signal});
 };
 
 /** 查询最近一次解析运行状态。未解析时后端返回 404。 */

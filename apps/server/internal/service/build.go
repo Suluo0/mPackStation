@@ -397,7 +397,12 @@ func (a *API) BuildPack(ctx context.Context, in BuildInput) (BuildResult, error)
 	// Input provenance is written before disk I/O. This is safe because no
 	// artifact row exists until the rename succeeds, and it makes a failed run
 	// diagnosable after restart.
-	if err := a.repo.RecordBuildInputs(ctx, in.PackID, in.PackVersionID, inputRows, checks); err != nil {
+	// The provenance row is the durable admission of this build: it is written
+	// under the task's fenced commit transaction when a handler drives the
+	// build, so a build whose turn ended cannot admit new inputs (B-14).
+	if err := a.commitRepo(ctx, func(ctx context.Context, repo *store.Repository) error {
+		return repo.RecordBuildInputs(ctx, in.PackID, in.PackVersionID, inputRows, checks)
+	}); err != nil {
 		if errors.Is(err, store.ErrConflict) {
 			// 同一版本已经用另一份输入构建过。塌成裸 409 "resource conflict" 时，
 			// 前端只能显示"资源冲突"，用户不知道要改哪一个快照。
@@ -450,7 +455,16 @@ func (a *API) BuildPack(ctx context.Context, in BuildInput) (BuildResult, error)
 		return BuildResult{}, ErrExportDirNotAllowed
 	}
 	row := store.ArtifactRecord{ID: newID("artifact"), PackID: in.PackID, PackVersionID: in.PackVersionID, TaskID: in.TaskID, Path: finalPath, FileName: fileName, SHA256: sha, SizeBytes: size, SourceFingerprint: fingerprint, Status: "ready", Kind: artifactKind, CreatedAt: a.nowMillis()}
-	registered, err := a.repo.RegisterArtifact(ctx, row)
+	// Registering the artifact is the durable proof that the file on disk is the
+	// build's output. It shares the fence with the build's admission write: an
+	// invocation that lost its turn may leave a renamed file behind, but it may
+	// not make that file the recorded artifact (B-14).
+	var registered store.ArtifactRecord
+	err = a.commitRepo(ctx, func(ctx context.Context, repo *store.Repository) error {
+		var rerr error
+		registered, rerr = repo.RegisterArtifact(ctx, row)
+		return rerr
+	})
 	if err != nil {
 		_ = os.Remove(finalPath)
 		return BuildResult{}, err

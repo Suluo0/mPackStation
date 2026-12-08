@@ -1,0 +1,215 @@
+{
+  "timestamp": "2026-10-11 12:33:58",
+  "failed_first": {
+    "pass": false,
+    "name": "the five Go module manifests are byte-identical to the previous segment record",
+    "detail": "drifted=0 unheld=1 held=4/5"
+  },
+  "assertions": [
+    {
+      "pass": true,
+      "name": "backend fingerprint record re-verifies file by file",
+      "detail": "paths=2394 missing=0 hash_mismatches=0"
+    },
+    {
+      "pass": true,
+      "name": "frontend fingerprint record re-verifies file by file",
+      "detail": "paths=233 missing=0 hash_mismatches=0"
+    },
+    {
+      "pass": true,
+      "name": "backend tree still selects the same number of files",
+      "detail": "live=2394 recorded=2394"
+    },
+    {
+      "pass": true,
+      "name": "frontend tree still selects the same number of files",
+      "detail": "live=233 recorded=233"
+    },
+    {
+      "pass": true,
+      "name": "the five declared files are keyed in the records the way the records say they are, so the delta counts hits rather than misses",
+      "detail": "held_in_new=5 held_in_previous=2 forward_slash_hits=0 key_style=path.relative against the repository root (backslashes on this machine); identical to the baselines"
+    },
+    {
+      "pass": true,
+      "name": "backend delta vs the previous segment is exactly the five declared files",
+      "detail": "added=3 changed=2 unexplained=0"
+    },
+    {
+      "pass": true,
+      "name": "frontend untouched against the previous segment record",
+      "detail": "differing=0 count=233"
+    },
+    {
+      "pass": true,
+      "name": "long-baseline leftovers each resolve to a named earlier round that both declared the file and holds its hash",
+      "detail": "changed_leftovers=8 added_leftovers=23 total=31 candidate_records=11 unattributed=0"
+    },
+    {
+      "pass": false,
+      "name": "the five Go module manifests are byte-identical to the previous segment record",
+      "detail": "drifted=0 unheld=1 held=4/5"
+    },
+    {
+      "pass": true,
+      "name": "ledger still classifies 30 rows as 20 gates + 3 snapshots + 4 kept failures + 3 assertions",
+      "detail": "rows=30 gates=20 snapshots=3 preserved=4 assertions=3"
+    },
+    {
+      "pass": true,
+      "name": "all twenty pass/fail gates carry exit=0 in their own log",
+      "detail": "nonzero=0"
+    },
+    {
+      "pass": true,
+      "name": "the four kept failures are three non-zero exits plus the exit-0-but-wrong snapshot parser",
+      "detail": "exits=1/0/1/1"
+    },
+    {
+      "pass": true,
+      "name": "every logged row names a file that is on disk",
+      "detail": "missing=0"
+    },
+    {
+      "pass": true,
+      "name": "each row exit re-read from its log matches the ledger",
+      "detail": "drifted=0"
+    },
+    {
+      "pass": true,
+      "name": "no h07g7c text log is unclaimed by the ledger or the close",
+      "detail": "unclaimed=none"
+    },
+    {
+      "pass": true,
+      "name": "the eight contract cases plus the five store support cases passed inside their own logs",
+      "detail": "store_pass=5/0 service_pass=14/0 named_new_cases=8"
+    },
+    {
+      "pass": true,
+      "name": "full-package, module, native and web3 counts re-read from their logs",
+      "detail": "backend_ok=13/0 module=2 native=4 web3=130/0"
+    },
+    {
+      "pass": true,
+      "name": "schema 44, 44 migration files, none added this round",
+      "detail": "const=44 files=44 added=0"
+    },
+    {
+      "pass": true,
+      "name": "the eight methods, the ordered 404/410 judgement and the 410 construction still sit on the lines the documents cite",
+      "detail": "anchors=12 drifted=0"
+    },
+    {
+      "pass": true,
+      "name": "documentation-truth gate re-run inside the close",
+      "detail": "exit=0 total=79 pass=79 fail=0"
+    },
+    {
+      "pass": true,
+      "name": "precondition 6 and 7 are still unwritten: no handler file, no web3 client, no project-files route, no sentinel case in the transport layer",
+      "detail": "routes_handler=false web3_client=false literal_files=0 symbol_files=0 routes=137 project_files_routes=0 ErrProjectFile_lines=0"
+    },
+    {
+      "pass": true,
+      "name": "the DomainError branch is still the first thing writeHTTPError consults, which is why no case was added to the switch",
+      "detail": "domain_error_line=215 switch_line=259"
+    },
+    {
+      "pass": true,
+      "name": "each of the five ports has exactly one production caller (the service file), the directory table has one write site, no change row claims indexed, and 410 is built in service but emitted by no handler",
+      "detail": "ports=5 single_caller=5 insert_sites=1 indexed_sites=0 410_service=1 410_httpapi=0"
+    },
+    {
+      "pass": true,
+      "name": "the ten applied migrations (0035—0044) match every earlier record that holds them and none is unheld",
+      "detail": "files=10 drifted=0 min_records_holding_one=1"
+    },
+    {
+      "pass": true,
+      "name": "this round touched no migration file: the newest migration predates the newest code file",
+      "detail": "mtime_0044_utc=2026-10-11T00:41:55.981Z newest_migration_utc=2026-10-11T00:41:55.981Z newest_code_utc=2026-10-11T02:22:28.023Z"
+    },
+    {
+      "pass": true,
+      "name": "each code landing minute in the ledger is the file mtime measured now",
+      "detail": "mismatched=none"
+    },
+    {
+      "pass": true,
+      "name": "no code file was touched after the first green gate the ledger records",
+      "detail": "first_green_capture=2026-10-11 10:39:20 late=0"
+    },
+    {
+      "pass": true,
+      "name": "the test file predates the implementation it drove, while the preserved red is a reproduction captured after that implementation landed",
+      "detail": "test_mtime=2026-10-11 10:21:53 impl_mtime=2026-10-11 10:22:28 red_capture=2026-10-11 10:39:19 newest_code=2026-10-11 10:22:28"
+    },
+    {
+      "pass": true,
+      "name": "shared development database unchanged since the previous segment (stat only, never opened)",
+      "detail": "size=9453961216 mtime=2026-10-08T11:08:05.468Z recorded_before=9453961216/2026-10-08T11:08:05.468Z"
+    },
+    {
+      "pass": true,
+      "name": "the four relay documents are all newer than the declared clock reading",
+      "detail": "stamp=2026-10-11 11:25:05 oldest=2026-10-11 11:33:01"
+    },
+    {
+      "pass": true,
+      "name": "the API contract is newer than the code it describes",
+      "detail": "contract_mtime=2026-10-11 10:56:25 newest_code=2026-10-11 10:22:28"
+    },
+    {
+      "pass": true,
+      "name": "no live document was edited after the documentation gate last read them",
+      "detail": "gate_log_mtime=2026-10-11 12:05:26 later_docs=0"
+    },
+    {
+      "pass": true,
+      "name": "each document states the ledger arithmetic inside its own this-round window, and where the superseded execution model is still named it is named inside a retraction",
+      "detail": "progress(windows=2,arith=true,retracted=line 297,stale=0) playbook(windows=1,arith=true,retracted=none,stale=0) handoff(windows=1,arith=true,retracted=top section,stale=0) report(windows=1,arith=true,retracted=none,stale=0)"
+    },
+    {
+      "pass": true,
+      "name": "every relative link this segment wrote resolves",
+      "detail": "unresolved=none"
+    },
+    {
+      "pass": true,
+      "name": "worktree discipline holds",
+      "detail": "staged=0 head=e683b07 branch=DEV_2610-WK2"
+    },
+    {
+      "pass": true,
+      "name": "state.json round-trips byte exactly under its declared format",
+      "detail": "chars=542852"
+    },
+    {
+      "pass": true,
+      "name": "the previously registered worktree fingerprint is reproducible from the registered porcelain list",
+      "detail": "registered=sha256:9a7a988d4c9 porcelain_lines=3196"
+    },
+    {
+      "pass": true,
+      "name": "every path added since the registered snapshot belongs to this segment or is a named prior-segment write, and none disappeared",
+      "detail": "porcelain=3253 registered=3196 added=57 own_segment=52 prior_segment_writes=5 foreign=0 gone=0"
+    },
+    {
+      "pass": true,
+      "name": "the worktree delta is measured against the 3196 lines state.json registers, with no duplicate paths and nothing disappearing",
+      "detail": "registered=3196 distinct_now=undefined now=3253 added=57 own_segment=52 prior=5 foreign=0 gone=0 battery_snapshot=3226 grew_by=27"
+    },
+    {
+      "pass": true,
+      "name": "the structure sentence this write corrects is still the registered one",
+      "detail": "old=true new=false"
+    },
+    {
+      "pass": true,
+      "name": "the carrier task stays partial, this write promotes no acceptance status",
+      "detail": "verification=\"partial\" evidence_before=70"
+    }
+  ]
+}

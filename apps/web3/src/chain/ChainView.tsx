@@ -1,6 +1,6 @@
 import {useMemo} from 'react';
-import {useCatalog} from '../app/CatalogContext';
-import {ItemIcon} from '../app/ItemIcon';
+import type {CatalogNameResolution} from '../api/catalogDetail';
+import {PublishedItemIcon} from '../app/PublishedItemIcon';
 import {hoverProps} from '../app/hoverTarget';
 import type {Chain, ChainNode} from '../chain/expand';
 
@@ -24,7 +24,7 @@ function tickLabel(node: ChainNode): string {
 function leafLabel(node: ChainNode): string {
   switch (node.leaf) {
     case 'gather': return '原版采集';
-    case 'no-recipe': return '目录无配方';
+    case 'no-recipe': return '没有可确认的合成链路';
     case 'cycle': return '配方闭环';
     case 'unresolved': return '配方无法解析';
     case 'tag-unresolvable': return '标签无成员';
@@ -33,7 +33,7 @@ function leafLabel(node: ChainNode): string {
   }
 }
 
-export function ChainView({chain}: {chain: Chain}) {
+export function ChainView({chain,packId,generation,names}: {chain: Chain;packId:string;generation:string;names:Map<string,CatalogNameResolution>}) {
   // 按深度分层渲染。每个节点带一条遍历路径当 React key：同一层里同一个物品
   // 可能出现在多条子配方下（id+depth 会撞），只有路径是唯一的。
   const layers = useMemo(() => {
@@ -47,8 +47,7 @@ export function ChainView({chain}: {chain: Chain}) {
     return [...byDepth.entries()].sort((a, b) => a[0] - b[0]);
   }, [chain]);
 
-  const {itemById, packId} = useCatalog();
-  const nameOf = (id: string) => itemById.get(id)?.displayName ?? id;
+  const nameOf = (id: string) => names.get(id)?.displayName ?? id;
 
   const brokenByDepth = useMemo(() => {
     const m = new Map<number, ChainNode[]>();
@@ -72,12 +71,12 @@ export function ChainView({chain}: {chain: Chain}) {
             <div className="g-head">深度 {depth}{depth === 0 && ' · 终极物品'}</div>
             <div className="g-body" {...hoverProps()}>
               {entries.map(({node, key: nodeKey}) => {
-                const it = itemById.get(node.id);
+                const it = names.get(node.id);
                 return (
                 <div key={nodeKey}>
                   <div className="p-row" data-hover-item={node.id}
                     title={`${nameOf(node.id)} × ${node.need.toFixed(1)}${node.via ? ` · ${node.via.recipeId}` : ''}`}>
-                    {it && <ItemIcon packId={packId} item={it} size={18}/>}
+                    {it && <PublishedItemIcon pack={packId} generation={generation} item={it} className="row-icon"/>}
                     <span className="grow">{nameOf(node.id)}</span>
                     <span className="mono">×{node.need % 1 === 0 ? node.need : node.need.toFixed(1)}</span>
                   </div>
@@ -88,11 +87,11 @@ export function ChainView({chain}: {chain: Chain}) {
                 );
               })}
               {(brokenByDepth.get(depth) ?? []).map((node, i) => {
-                const it = itemById.get(node.id);
+                const it = names.get(node.id);
                 return (
                 <div key={`b-${depth}-${i}`} className="p-row" style={{color: 'var(--mc-muted)'}}
                   data-hover-item={node.id}>
-                  {it && <ItemIcon packId={packId} item={it} size={18}/>}
+                  {it && <PublishedItemIcon pack={packId} generation={generation} item={it} className="row-icon"/>}
                   <span className="grow">{nameOf(node.id)}</span>
                   <span className="sub">{leafLabel(node)}</span>
                 </div>

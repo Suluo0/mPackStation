@@ -10,6 +10,7 @@ import (
 	"sort"
 	"strings"
 
+	"mpackstation/internal/provider"
 	"mpackstation/internal/store"
 )
 
@@ -164,7 +165,36 @@ func (a *API) assembleFromPackAuthority(ctx context.Context, pack store.PackReco
 				len(unresolved), len(sample), strings.Join(sample, ", ")),
 			Details: map[string]any{"mods": sample, "count": len(unresolved), "sample_size": len(sample)}}
 	}
-	if len(files) == 0 {
+	assets, err := a.repo.ListPackAssets(ctx, pack.ID)
+	if err != nil {
+		return nil, err
+	}
+	for _, asset := range assets {
+		if !validPackAssetPath(asset.LogicalPath) || importFileKind(asset.LogicalPath) == "mod" {
+			return nil, ErrInvalidBuildInput
+		}
+		if provider.IsDirectDownloadURL(asset.DownloadURL) && len(asset.File.SHA512) == 128 {
+			requirement := "required"
+			if !asset.Required {
+				requirement = "optional"
+			}
+			env := mrpackEnv{Client: requirement, Server: requirement}
+			if asset.Kind == "resourcepack" {
+				env.Server = "unsupported"
+			}
+			files = append(files, mrpackFile{Path: asset.LogicalPath, Hashes: mrpackHashes{SHA1: asset.File.SHA1, SHA512: asset.File.SHA512}, Env: env, Downloads: []string{asset.DownloadURL}, FileSize: asset.File.SizeBytes})
+			continue
+		}
+		data, err := a.readSelectedPackAsset(ctx, pack, asset)
+		if err == nil {
+			_, _, _, err = validateMeasuredDownload(asset.File.SHA1, asset.File.SHA256, data)
+		}
+		if err != nil {
+			return nil, &DomainError{Status: 422, Code: "build_asset_unavailable", Message: "项目文件缺失或与登记内容不一致：" + asset.LogicalPath}
+		}
+		overrides = append(overrides, BuildFile{Path: "overrides/" + asset.LogicalPath, Content: data})
+	}
+	if len(files) == 0 && len(overrides) == 0 {
 		return nil, &DomainError{Status: 422, Code: "build_no_mods", Message: "整合包里没有任何模组，装配结果为空"}
 	}
 	manifest := newMrpackManifest(pack, version.Version, files)
@@ -172,9 +202,7 @@ func (a *API) assembleFromPackAuthority(ctx context.Context, pack store.PackReco
 	if err != nil {
 		return nil, ErrInvalidBuildInput
 	}
-	// overrides/ 现在只装「找不到下载地址、但有本地字节」的模组 jar。
-	// 任务书、内容文档、资源包进 overrides 是下一步。
-	// 按规范保留空的 overrides 目录声明，安装方不会因缺字段而报错。
+	// 明确登记的项目文件保留逻辑路径，不能作为mods文件名拼接。
 	out := make([]BuildFile, 0, 1+len(overrides))
 	out = append(out, BuildFile{Path: mrpackManifestPath, Content: data})
 	out = append(out, overrides...)

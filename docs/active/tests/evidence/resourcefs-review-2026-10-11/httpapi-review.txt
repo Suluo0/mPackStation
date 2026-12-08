@@ -1,0 +1,155 @@
+=== RUN   TestResourceFSReviewExternalBytesAndETag
+=== RUN   TestResourceFSReviewExternalBytesAndETag/false
+2026/10/11 22:18:37 INFO http request method=POST path=/api/packs/pack-1380b03b103fd0b61612c7da/project-files status=201 duration_ms=7 request_id=req-1791728317563000700
+2026/10/11 22:18:37 INFO http request method=GET path=/api/packs/pack-1380b03b103fd0b61612c7da/project-files/pfile-0fb8dbd5f923bc999b3f54b2/content status=200 duration_ms=0 request_id=req-1791728317585120800
+    resourcefs_independent_review_test.go:19: conditional=false status=200 etag="6db7d803e74f1ffa7d8f5adc0bf95b3e15bf4c8373fffadf546227cc6c6742cb" body="after"
+    resourcefs_independent_review_test.go:23: 200 response ETag does not identify returned bytes: want "f39592393ef0859cb196a52693d2cea00fb2df784b3c04ae54aa7cadb8e562f8"
+=== RUN   TestResourceFSReviewExternalBytesAndETag/true
+2026/10/11 22:18:37 INFO http request method=POST path=/api/packs/pack-6970fb6c9a5b60af43779a38/project-files status=201 duration_ms=7 request_id=req-1791728317782791500
+2026/10/11 22:18:37 INFO http request method=GET path=/api/packs/pack-6970fb6c9a5b60af43779a38/project-files/pfile-58681bc3445467aa16600105/content status=304 duration_ms=0 request_id=req-1791728317790983600
+    resourcefs_independent_review_test.go:19: conditional=true status=304 etag="6db7d803e74f1ffa7d8f5adc0bf95b3e15bf4c8373fffadf546227cc6c6742cb" body=""
+    resourcefs_independent_review_test.go:20: external content changed but old cached version was acknowledged with 304
+--- FAIL: TestResourceFSReviewExternalBytesAndETag (0.42s)
+    --- FAIL: TestResourceFSReviewExternalBytesAndETag/false (0.21s)
+    --- FAIL: TestResourceFSReviewExternalBytesAndETag/true (0.21s)
+=== RUN   TestProjectFileFingerprintIfMatchParser
+=== RUN   TestProjectFileFingerprintIfMatchParser/quoted_lowercase
+=== RUN   TestProjectFileFingerprintIfMatchParser/full_quoted_fingerprint
+=== RUN   TestProjectFileFingerprintIfMatchParser/unquoted_is_not_an_ETag
+=== RUN   TestProjectFileFingerprintIfMatchParser/uppercase_is_not_the_stored_form
+=== RUN   TestProjectFileFingerprintIfMatchParser/63_characters
+=== RUN   TestProjectFileFingerprintIfMatchParser/65_characters
+=== RUN   TestProjectFileFingerprintIfMatchParser/non_hex
+=== RUN   TestProjectFileFingerprintIfMatchParser/empty_header
+=== RUN   TestProjectFileFingerprintIfMatchParser/star
+=== RUN   TestProjectFileFingerprintIfMatchParser/integer_form_is_a_different_header
+--- PASS: TestProjectFileFingerprintIfMatchParser (0.00s)
+    --- PASS: TestProjectFileFingerprintIfMatchParser/quoted_lowercase (0.00s)
+    --- PASS: TestProjectFileFingerprintIfMatchParser/full_quoted_fingerprint (0.00s)
+    --- PASS: TestProjectFileFingerprintIfMatchParser/unquoted_is_not_an_ETag (0.00s)
+    --- PASS: TestProjectFileFingerprintIfMatchParser/uppercase_is_not_the_stored_form (0.00s)
+    --- PASS: TestProjectFileFingerprintIfMatchParser/63_characters (0.00s)
+    --- PASS: TestProjectFileFingerprintIfMatchParser/65_characters (0.00s)
+    --- PASS: TestProjectFileFingerprintIfMatchParser/non_hex (0.00s)
+    --- PASS: TestProjectFileFingerprintIfMatchParser/empty_header (0.00s)
+    --- PASS: TestProjectFileFingerprintIfMatchParser/star (0.00s)
+    --- PASS: TestProjectFileFingerprintIfMatchParser/integer_form_is_a_different_header (0.00s)
+=== RUN   TestProjectFileListEndpointIsOneBoundedLevelWithHeaders
+2026/10/11 22:18:37 INFO http request method=POST path=/api/packs/pack-965d938d71685f5fc693695a/project-files status=201 duration_ms=7 request_id=req-1791728317969457000
+2026/10/11 22:18:37 INFO http request method=POST path=/api/packs/pack-965d938d71685f5fc693695a/project-files status=201 duration_ms=6 request_id=req-1791728317976716400
+2026/10/11 22:18:37 INFO http request method=GET path=/api/packs/pack-965d938d71685f5fc693695a/project-files status=200 duration_ms=0 request_id=req-1791728317982924800 query="limit=1"
+2026/10/11 22:18:37 INFO http request method=GET path=/api/packs/pack-965d938d71685f5fc693695a/project-files status=200 duration_ms=0 request_id=req-1791728317983455800 query="cursor=a.json"
+2026/10/11 22:18:37 WARN request rejected method=GET path=/api/packs/pack-965d938d71685f5fc693695a/project-files status=400 request_id=req-1791728317983455800 err="invalid_argument: limit 必须是 1 到 100 之间的整数，省略则为 20" code=invalid_argument
+2026/10/11 22:18:37 WARN http request rejected method=GET path=/api/packs/pack-965d938d71685f5fc693695a/project-files status=400 duration_ms=0 request_id=req-1791728317983455800 query="limit=0"
+2026/10/11 22:18:37 WARN request rejected method=GET path=/api/packs/pack-965d938d71685f5fc693695a/project-files status=400 request_id=req-1791728317983455800 err="invalid_argument: limit 必须是 1 到 100 之间的整数，省略则为 20" code=invalid_argument
+2026/10/11 22:18:37 WARN http request rejected method=GET path=/api/packs/pack-965d938d71685f5fc693695a/project-files status=400 duration_ms=0 request_id=req-1791728317983455800 query="limit=101"
+2026/10/11 22:18:37 WARN request rejected method=GET path=/api/packs/pack-965d938d71685f5fc693695a/project-files status=400 request_id=req-1791728317983455800 err="invalid_argument: limit 必须是 1 到 100 之间的整数，省略则为 20" code=invalid_argument
+2026/10/11 22:18:37 WARN http request rejected method=GET path=/api/packs/pack-965d938d71685f5fc693695a/project-files status=400 duration_ms=0 request_id=req-1791728317983455800 query="limit=abc"
+2026/10/11 22:18:37 WARN request rejected method=GET path=/api/packs/pack-965d938d71685f5fc693695a/project-files status=400 request_id=req-1791728317983991600 err="invalid_argument: cursor 只能是这一层里的一个条目名" code=invalid_argument
+2026/10/11 22:18:37 WARN http request rejected method=GET path=/api/packs/pack-965d938d71685f5fc693695a/project-files status=400 duration_ms=0 request_id=req-1791728317983991600 query="cursor=a%2Fb.json"
+2026/10/11 22:18:37 WARN request rejected method=GET path=/api/packs/pack-965d938d71685f5fc693695a/project-files status=404 request_id=req-1791728317983991600 err="project_file_directory_not_found: 这个包里没有用这个 ID 登记过的目录 (resource not found: project file directory not found)" code=project_file_directory_not_found cause="resource not found: project file directory not found"
+2026/10/11 22:18:37 WARN http request rejected method=GET path=/api/packs/pack-965d938d71685f5fc693695a/project-files status=404 duration_ms=0 request_id=req-1791728317983991600 query="directoryId=pdir-nope"
+2026/10/11 22:18:37 INFO http request method=POST path=/api/packs/pack-965d938d71685f5fc693695a/project-files status=201 duration_ms=0 request_id=req-1791728317983991600
+2026/10/11 22:18:37 INFO http request method=GET path=/api/packs/pack-965d938d71685f5fc693695a/project-files status=200 duration_ms=0 request_id=req-1791728317984506200 query="directoryId=pdir-216b2b9ad6a1d3badbe9e384"
+--- PASS: TestProjectFileListEndpointIsOneBoundedLevelWithHeaders (0.19s)
+=== RUN   TestProjectFileMetadataEndpointCarriesETagAndNoStore
+2026/10/11 22:18:38 INFO http request method=POST path=/api/packs/pack-789d6fb7c49bc32a53442a07/project-files status=201 duration_ms=6 request_id=req-1791728318159378600
+2026/10/11 22:18:38 INFO http request method=GET path=/api/packs/pack-789d6fb7c49bc32a53442a07/project-files/pfile-6c6ce3bec41a9ec9f43a1c86 status=200 duration_ms=0 request_id=req-1791728318165766900
+2026/10/11 22:18:38 WARN request rejected method=GET path=/api/packs/pack-789d6fb7c49bc32a53442a07/project-files/pfile-neverminted status=404 request_id=req-1791728318165766900 err="project_file_entry_not_found: 这个包里没有用这个 ID 登记过的文件条目 (resource not found: project file entry not found)" code=project_file_entry_not_found cause="resource not found: project file entry not found"
+2026/10/11 22:18:38 WARN http request rejected method=GET path=/api/packs/pack-789d6fb7c49bc32a53442a07/project-files/pfile-neverminted status=404 duration_ms=0 request_id=req-1791728318165766900
+--- PASS: TestProjectFileMetadataEndpointCarriesETagAndNoStore (0.18s)
+=== RUN   TestProjectFileContentEndpointServesBytesAndHonorsConditionals
+2026/10/11 22:18:38 INFO http request method=POST path=/api/packs/pack-bdb1fd9025f2039bd0032247/project-files status=201 duration_ms=6 request_id=req-1791728318344628800
+2026/10/11 22:18:38 INFO http request method=GET path=/api/packs/pack-bdb1fd9025f2039bd0032247/project-files/pfile-cd07a542bc4b83a04562bfae/content status=200 duration_ms=0 request_id=req-1791728318351536100
+2026/10/11 22:18:38 INFO http request method=GET path=/api/packs/pack-bdb1fd9025f2039bd0032247/project-files/pfile-cd07a542bc4b83a04562bfae/content status=304 duration_ms=0 request_id=req-1791728318351536100
+2026/10/11 22:18:38 WARN request rejected method=GET path=/api/packs/pack-bdb1fd9025f2039bd0032247/project-files/pfile-cd07a542bc4b83a04562bfae/content status=412 request_id=req-1791728318352260000 err="revision_conflict: If-Match 与这个条目登记的修订不符" code=revision_conflict details=map[expected:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb]
+2026/10/11 22:18:38 WARN http request rejected method=GET path=/api/packs/pack-bdb1fd9025f2039bd0032247/project-files/pfile-cd07a542bc4b83a04562bfae/content status=412 duration_ms=0 request_id=req-1791728318352260000
+2026/10/11 22:18:38 WARN request rejected method=GET path=/api/packs/pack-bdb1fd9025f2039bd0032247/project-files/pfile-cd07a542bc4b83a04562bfae/content status=400 request_id=req-1791728318352786700 err="invalid argument"
+2026/10/11 22:18:38 WARN http request rejected method=GET path=/api/packs/pack-bdb1fd9025f2039bd0032247/project-files/pfile-cd07a542bc4b83a04562bfae/content status=400 duration_ms=0 request_id=req-1791728318352786700
+2026/10/11 22:18:38 WARN request rejected method=GET path=/api/packs/pack-bdb1fd9025f2039bd0032247/project-files/pfile-neverminted/content status=404 request_id=req-1791728318352786700 err="project_file_entry_not_found: 这个包里没有用这个 ID 登记过的文件条目 (resource not found: project file entry not found)" code=project_file_entry_not_found cause="resource not found: project file entry not found"
+2026/10/11 22:18:38 WARN http request rejected method=GET path=/api/packs/pack-bdb1fd9025f2039bd0032247/project-files/pfile-neverminted/content status=404 duration_ms=0 request_id=req-1791728318352786700
+--- PASS: TestProjectFileContentEndpointServesBytesAndHonorsConditionals (0.19s)
+=== RUN   TestProjectFileCreateEndpointReplayAndConflict
+2026/10/11 22:18:38 INFO http request method=POST path=/api/packs/pack-6b759e9a454460e17ddf6171/project-files status=201 duration_ms=5 request_id=req-1791728318518263200
+2026/10/11 22:18:38 INFO http request method=POST path=/api/packs/pack-6b759e9a454460e17ddf6171/project-files status=201 duration_ms=0 request_id=req-1791728318524125200
+2026/10/11 22:18:38 WARN request rejected method=POST path=/api/packs/pack-6b759e9a454460e17ddf6171/project-files status=422 request_id=req-1791728318524125200 err="idempotency_conflict: 这把幂等键已经被另一个请求用过，重放必须带着一模一样的参数 (resource conflict)" code=idempotency_conflict details=map[idempotencyKey:k-new] cause="resource conflict"
+2026/10/11 22:18:38 WARN http request rejected method=POST path=/api/packs/pack-6b759e9a454460e17ddf6171/project-files status=422 duration_ms=0 request_id=req-1791728318524125200
+2026/10/11 22:18:38 WARN request rejected method=POST path=/api/packs/pack-6b759e9a454460e17ddf6171/project-files status=400 request_id=req-1791728318524827300 err="invalid_argument: Idempotency-Key 长度必须在 1 到 128 之间" code=invalid_argument
+2026/10/11 22:18:38 WARN http request rejected method=POST path=/api/packs/pack-6b759e9a454460e17ddf6171/project-files status=400 duration_ms=0 request_id=req-1791728318524827300
+2026/10/11 22:18:38 WARN request rejected method=POST path=/api/packs/pack-6b759e9a454460e17ddf6171/project-files status=400 request_id=req-1791728318524827300 err="invalid_argument: name 必须是这一层里的一个条目名，不能是路径" code=invalid_argument
+2026/10/11 22:18:38 WARN http request rejected method=POST path=/api/packs/pack-6b759e9a454460e17ddf6171/project-files status=400 duration_ms=0 request_id=req-1791728318524827300
+2026/10/11 22:18:38 WARN request rejected method=POST path=/api/packs/pack-6b759e9a454460e17ddf6171/project-files status=400 request_id=req-1791728318524827300 err="invalid_argument: kind 只能是 file 或 directory" code=invalid_argument
+2026/10/11 22:18:38 WARN http request rejected method=POST path=/api/packs/pack-6b759e9a454460e17ddf6171/project-files status=400 duration_ms=0 request_id=req-1791728318524827300
+2026/10/11 22:18:38 WARN http request rejected method=POST path=/api/packs/pack-6b759e9a454460e17ddf6171/project-files status=400 duration_ms=0 request_id=req-1791728318524827300
+2026/10/11 22:18:38 WARN request rejected method=POST path=/api/packs/pack-6b759e9a454460e17ddf6171/project-files status=403 request_id=req-1791728318524827300 err="project_file_read_only: 这个位置不在本宿主可写的目录里 (read-only source)" code=project_file_read_only details=map[path:mods] cause="read-only source"
+2026/10/11 22:18:38 WARN http request rejected method=POST path=/api/packs/pack-6b759e9a454460e17ddf6171/project-files status=403 duration_ms=0 request_id=req-1791728318524827300
+--- PASS: TestProjectFileCreateEndpointReplayAndConflict (0.18s)
+=== RUN   TestProjectFileSaveEndpointReplacesBytesAndMovesTheRevision
+2026/10/11 22:18:38 INFO http request method=POST path=/api/packs/pack-1649b6f498b6453e12e12920/project-files status=201 duration_ms=5 request_id=req-1791728318709346500
+2026/10/11 22:18:38 INFO http request method=PUT path=/api/packs/pack-1649b6f498b6453e12e12920/project-files/pfile-47d0c16f11c15d7ae61c9ec5 status=200 duration_ms=8 request_id=req-1791728318714859900
+2026/10/11 22:18:38 INFO http request method=PUT path=/api/packs/pack-1649b6f498b6453e12e12920/project-files/pfile-47d0c16f11c15d7ae61c9ec5 status=200 duration_ms=0 request_id=req-1791728318723755100
+2026/10/11 22:18:38 WARN request rejected method=PUT path=/api/packs/pack-1649b6f498b6453e12e12920/project-files/pfile-47d0c16f11c15d7ae61c9ec5 status=412 request_id=req-1791728318724269600 err="revision_conflict: If-Match 与这个条目登记的修订不符" code=revision_conflict details=map[expected:3bfc269594ef649228e9a74bab00f042efc91d5acc6fbee31a382e80d42388fe]
+2026/10/11 22:18:38 WARN http request rejected method=PUT path=/api/packs/pack-1649b6f498b6453e12e12920/project-files/pfile-47d0c16f11c15d7ae61c9ec5 status=412 duration_ms=0 request_id=req-1791728318724269600
+2026/10/11 22:18:38 WARN request rejected method=PUT path=/api/packs/pack-1649b6f498b6453e12e12920/project-files/pfile-47d0c16f11c15d7ae61c9ec5 status=400 request_id=req-1791728318724785100 err="invalid argument"
+2026/10/11 22:18:38 WARN http request rejected method=PUT path=/api/packs/pack-1649b6f498b6453e12e12920/project-files/pfile-47d0c16f11c15d7ae61c9ec5 status=400 duration_ms=0 request_id=req-1791728318724785100
+2026/10/11 22:18:38 WARN request rejected method=PUT path=/api/packs/pack-1649b6f498b6453e12e12920/project-files/pfile-47d0c16f11c15d7ae61c9ec5 status=400 request_id=req-1791728318724785100 err="invalid_argument: Idempotency-Key 长度必须在 1 到 128 之间" code=invalid_argument
+2026/10/11 22:18:38 WARN http request rejected method=PUT path=/api/packs/pack-1649b6f498b6453e12e12920/project-files/pfile-47d0c16f11c15d7ae61c9ec5 status=400 duration_ms=0 request_id=req-1791728318724785100
+2026/10/11 22:18:38 WARN request rejected method=PUT path=/api/packs/pack-1649b6f498b6453e12e12920/project-files/pfile-neverminted status=404 request_id=req-1791728318724785100 err="project_file_entry_not_found: 这个包里没有用这个 ID 登记过的文件条目 (resource not found: project file entry not found)" code=project_file_entry_not_found cause="resource not found: project file entry not found"
+2026/10/11 22:18:38 WARN http request rejected method=PUT path=/api/packs/pack-1649b6f498b6453e12e12920/project-files/pfile-neverminted status=404 duration_ms=0 request_id=req-1791728318724785100
+--- PASS: TestProjectFileSaveEndpointReplacesBytesAndMovesTheRevision (0.20s)
+=== RUN   TestProjectFileMoveEndpointCarriesIdentity
+2026/10/11 22:18:38 INFO http request method=POST path=/api/packs/pack-06d3399f4af7482fdcc4308a/project-files status=201 duration_ms=6 request_id=req-1791728318899444400
+2026/10/11 22:18:38 INFO http request method=POST path=/api/packs/pack-06d3399f4af7482fdcc4308a/project-files status=201 duration_ms=5 request_id=req-1791728318906320800
+2026/10/11 22:18:38 INFO http request method=POST path=/api/packs/pack-06d3399f4af7482fdcc4308a/project-files/pfile-b06fdbbd87dc56805feb5095/move status=200 duration_ms=3 request_id=req-1791728318911487200
+2026/10/11 22:18:38 INFO http request method=POST path=/api/packs/pack-06d3399f4af7482fdcc4308a/project-files/pfile-b06fdbbd87dc56805feb5095/move status=200 duration_ms=0 request_id=req-1791728318914696200
+2026/10/11 22:18:38 WARN request rejected method=POST path=/api/packs/pack-06d3399f4af7482fdcc4308a/project-files/pfile-b06fdbbd87dc56805feb5095/move status=400 request_id=req-1791728318915211500 err="invalid_argument: 目标位置就是这个条目现在所在的位置，这次请求不产生任何变化" code=invalid_argument
+2026/10/11 22:18:38 WARN http request rejected method=POST path=/api/packs/pack-06d3399f4af7482fdcc4308a/project-files/pfile-b06fdbbd87dc56805feb5095/move status=400 duration_ms=0 request_id=req-1791728318915211500
+2026/10/11 22:18:38 WARN request rejected method=POST path=/api/packs/pack-06d3399f4af7482fdcc4308a/project-files/pfile-b06fdbbd87dc56805feb5095/move status=409 request_id=req-1791728318915733300 err="project_file_conflict: 目标位置已经无法容纳这个条目 (file revision conflict)" code=project_file_conflict details=map[reason:target_exists] cause="file revision conflict"
+2026/10/11 22:18:38 WARN http request rejected method=POST path=/api/packs/pack-06d3399f4af7482fdcc4308a/project-files/pfile-b06fdbbd87dc56805feb5095/move status=409 duration_ms=0 request_id=req-1791728318915733300
+2026/10/11 22:18:38 WARN request rejected method=POST path=/api/packs/pack-06d3399f4af7482fdcc4308a/project-files/pfile-b06fdbbd87dc56805feb5095/move status=400 request_id=req-1791728318916246100 err="invalid_argument: 目标位置就是这个条目现在所在的位置，这次请求不产生任何变化" code=invalid_argument
+2026/10/11 22:18:38 WARN http request rejected method=POST path=/api/packs/pack-06d3399f4af7482fdcc4308a/project-files/pfile-b06fdbbd87dc56805feb5095/move status=400 duration_ms=0 request_id=req-1791728318916246100
+2026/10/11 22:18:38 WARN request rejected method=POST path=/api/packs/pack-06d3399f4af7482fdcc4308a/project-files/pfile-b06fdbbd87dc56805feb5095/move status=400 request_id=req-1791728318916246100 err="invalid argument"
+2026/10/11 22:18:38 WARN http request rejected method=POST path=/api/packs/pack-06d3399f4af7482fdcc4308a/project-files/pfile-b06fdbbd87dc56805feb5095/move status=400 duration_ms=0 request_id=req-1791728318916246100
+2026/10/11 22:18:38 INFO http request method=GET path=/api/packs/pack-06d3399f4af7482fdcc4308a/project-files/pfile-c4c190c304022bf8bd63fa4d status=200 duration_ms=0 request_id=req-1791728318916246100
+--- PASS: TestProjectFileMoveEndpointCarriesIdentity (0.20s)
+=== RUN   TestProjectFileDeleteEndpointIsNoContentThenGone
+2026/10/11 22:18:39 INFO http request method=POST path=/api/packs/pack-4cec5d28445b390e74a4f420/project-files status=201 duration_ms=6 request_id=req-1791728319102418700
+2026/10/11 22:18:39 INFO http request method=DELETE path=/api/packs/pack-4cec5d28445b390e74a4f420/project-files/pfile-96b243f00c50a600eff177cc status=204 duration_ms=3 request_id=req-1791728319108549000
+2026/10/11 22:18:39 INFO http request method=DELETE path=/api/packs/pack-4cec5d28445b390e74a4f420/project-files/pfile-96b243f00c50a600eff177cc status=204 duration_ms=0 request_id=req-1791728319111644800
+2026/10/11 22:18:39 WARN request rejected method=GET path=/api/packs/pack-4cec5d28445b390e74a4f420/project-files/pfile-96b243f00c50a600eff177cc status=410 request_id=req-1791728319112162100 err="project_file_gone: 这个条目已经被删除，ID 不再复用 (resource not found)" code=project_file_gone details=map[path:gone.json] cause="resource not found"
+2026/10/11 22:18:39 WARN http request rejected method=GET path=/api/packs/pack-4cec5d28445b390e74a4f420/project-files/pfile-96b243f00c50a600eff177cc status=410 duration_ms=0 request_id=req-1791728319112162100
+2026/10/11 22:18:39 WARN request rejected method=GET path=/api/packs/pack-4cec5d28445b390e74a4f420/project-files/pfile-96b243f00c50a600eff177cc/content status=410 request_id=req-1791728319112162100 err="project_file_gone: 这个条目已经被删除，ID 不再复用 (resource not found)" code=project_file_gone details=map[path:gone.json] cause="resource not found"
+2026/10/11 22:18:39 WARN http request rejected method=GET path=/api/packs/pack-4cec5d28445b390e74a4f420/project-files/pfile-96b243f00c50a600eff177cc/content status=410 duration_ms=0 request_id=req-1791728319112162100
+--- PASS: TestProjectFileDeleteEndpointIsNoContentThenGone (0.19s)
+=== RUN   TestProjectFileChangesEndpointPollsTheSequence
+2026/10/11 22:18:39 INFO http request method=POST path=/api/packs/pack-5d9fbcc411dbe18790c7d22c/project-files status=201 duration_ms=5 request_id=req-1791728319298303900
+2026/10/11 22:18:39 INFO http request method=POST path=/api/packs/pack-5d9fbcc411dbe18790c7d22c/project-files status=201 duration_ms=6 request_id=req-1791728319303880400
+2026/10/11 22:18:39 INFO http request method=GET path=/api/packs/pack-5d9fbcc411dbe18790c7d22c/project-files/changes status=200 duration_ms=0 request_id=req-1791728319310054900
+2026/10/11 22:18:39 INFO http request method=GET path=/api/packs/pack-5d9fbcc411dbe18790c7d22c/project-files/changes status=200 duration_ms=0 request_id=req-1791728319310054900 query="limit=1"
+2026/10/11 22:18:39 INFO http request method=GET path=/api/packs/pack-5d9fbcc411dbe18790c7d22c/project-files/changes status=200 duration_ms=0 request_id=req-1791728319310582200 query="cursor=1"
+2026/10/11 22:18:39 WARN request rejected method=GET path=/api/packs/pack-5d9fbcc411dbe18790c7d22c/project-files/changes status=400 request_id=req-1791728319310582200 err="invalid_argument: cursor 必须是变更序列里的一个整数" code=invalid_argument
+2026/10/11 22:18:39 WARN http request rejected method=GET path=/api/packs/pack-5d9fbcc411dbe18790c7d22c/project-files/changes status=400 duration_ms=0 request_id=req-1791728319310582200 query="cursor=abc"
+2026/10/11 22:18:39 WARN request rejected method=GET path=/api/packs/pack-5d9fbcc411dbe18790c7d22c/project-files/changes status=400 request_id=req-1791728319310582200 err="invalid_argument: cursor 必须是变更序列里的一个整数" code=invalid_argument
+2026/10/11 22:18:39 WARN http request rejected method=GET path=/api/packs/pack-5d9fbcc411dbe18790c7d22c/project-files/changes status=400 duration_ms=0 request_id=req-1791728319310582200 query="cursor=-1"
+2026/10/11 22:18:39 WARN request rejected method=GET path=/api/packs/pack-5d9fbcc411dbe18790c7d22c/project-files/changes status=400 request_id=req-1791728319310582200 err="invalid_argument: limit 必须是 1 到 100 之间的整数，省略则为 20" code=invalid_argument
+2026/10/11 22:18:39 WARN http request rejected method=GET path=/api/packs/pack-5d9fbcc411dbe18790c7d22c/project-files/changes status=400 duration_ms=0 request_id=req-1791728319310582200 query="limit=0"
+2026/10/11 22:18:39 WARN request rejected method=GET path=/api/packs/pack-5d9fbcc411dbe18790c7d22c/project-files/changes status=400 request_id=req-1791728319310582200 err="invalid_argument: limit 必须是 1 到 100 之间的整数，省略则为 20" code=invalid_argument
+2026/10/11 22:18:39 WARN http request rejected method=GET path=/api/packs/pack-5d9fbcc411dbe18790c7d22c/project-files/changes status=400 duration_ms=0 request_id=req-1791728319310582200 query="limit=101"
+--- PASS: TestProjectFileChangesEndpointPollsTheSequence (0.20s)
+=== RUN   TestProjectFileRoutesCoverTheEightEndpoints
+2026/10/11 22:18:39 INFO http request method=POST path=/api/packs/pack-1462b737b1f3228464e841b3/project-files status=201 duration_ms=5 request_id=req-1791728319490602700
+2026/10/11 22:18:39 INFO http request method=GET path=/api/packs/pack-1462b737b1f3228464e841b3/project-files status=200 duration_ms=0 request_id=req-1791728319496463400
+2026/10/11 22:18:39 INFO http request method=GET path=/api/packs/pack-1462b737b1f3228464e841b3/project-files/changes status=200 duration_ms=0 request_id=req-1791728319497466300
+2026/10/11 22:18:39 INFO http request method=GET path=/api/packs/pack-1462b737b1f3228464e841b3/project-files/pfile-fb0b8a10029051d268cfb659 status=200 duration_ms=0 request_id=req-1791728319497466300
+2026/10/11 22:18:39 WARN request rejected method=GET path=/api/packs/pack-1462b737b1f3228464e841b3/project-files/pfile-fb0b8a10029051d268cfb659/content status=412 request_id=req-1791728319497466300 err="revision_conflict: If-Match 与这个条目登记的修订不符" code=revision_conflict details=map[expected:0000000000000000000000000000000000000000000000000000000000000000]
+2026/10/11 22:18:39 WARN http request rejected method=GET path=/api/packs/pack-1462b737b1f3228464e841b3/project-files/pfile-fb0b8a10029051d268cfb659/content status=412 duration_ms=0 request_id=req-1791728319497466300
+2026/10/11 22:18:39 WARN http request rejected method=POST path=/api/packs/pack-1462b737b1f3228464e841b3/project-files status=415 duration_ms=0 request_id=req-1791728319497986100
+2026/10/11 22:18:39 WARN http request rejected method=PUT path=/api/packs/pack-1462b737b1f3228464e841b3/project-files/pfile-fb0b8a10029051d268cfb659 status=415 duration_ms=0 request_id=req-1791728319497986100
+2026/10/11 22:18:39 WARN http request rejected method=POST path=/api/packs/pack-1462b737b1f3228464e841b3/project-files/pfile-fb0b8a10029051d268cfb659/move status=415 duration_ms=0 request_id=req-1791728319497986100
+2026/10/11 22:18:39 WARN request rejected method=DELETE path=/api/packs/pack-1462b737b1f3228464e841b3/project-files/pfile-fb0b8a10029051d268cfb659 status=412 request_id=req-1791728319497986100 err="revision_conflict: If-Match 与这个条目登记的修订不符" code=revision_conflict details=map[expected:0000000000000000000000000000000000000000000000000000000000000000]
+2026/10/11 22:18:39 WARN http request rejected method=DELETE path=/api/packs/pack-1462b737b1f3228464e841b3/project-files/pfile-fb0b8a10029051d268cfb659 status=412 duration_ms=0 request_id=req-1791728319497986100
+2026/10/11 22:18:39 WARN http request rejected method=GET path=/api/packs/pack-1462b737b1f3228464e841b3/project-files/pfile-fb0b8a10029051d268cfb659/unknown status=404 duration_ms=0 request_id=req-1791728319497986100
+--- PASS: TestProjectFileRoutesCoverTheEightEndpoints (0.18s)
+FAIL
+FAIL	mpackstation/internal/httpapi	2.208s
+FAIL

@@ -8,6 +8,10 @@ import (
 	"fmt"
 	"path/filepath"
 	"strings"
+	"sync"
+	"sync/atomic"
+
+	"mpackstation/internal/platform"
 )
 
 // ErrNotFound indicates that a requested resource does not exist.
@@ -30,6 +34,9 @@ var ErrInvalidArgument = errors.New("invalid argument")
 // It wraps ErrConflict so every existing IsConflict caller keeps working.
 var ErrPackHasActiveTasks = fmt.Errorf("%w: pack has active tasks", ErrConflict)
 
+// ErrPackHasPendingFileOperations protects durable recovery intents on deletion.
+var ErrPackHasPendingFileOperations = fmt.Errorf("%w: pack has pending file operations", ErrConflict)
+
 // ErrBuiltinMemberProtected protects the implicit minecraft member of a live
 // pack. Wrapping ErrConflict keeps the generic conflict mapping as a fallback.
 var ErrBuiltinMemberProtected = fmt.Errorf("%w: minecraft is a required builtin pack member", ErrConflict)
@@ -37,6 +44,14 @@ var ErrBuiltinMemberProtected = fmt.Errorf("%w: minecraft is a required builtin 
 // Repository is the only application-facing owner of business SQL.
 type Repository struct {
 	db dbExecutor
+	// A transaction-local cache for immutable parse/projection batches. It is
+	// never attached to the shared repository or reused across transactions.
+	preparedWrites *catalogPreparedWrites
+	// secrets seals provider credentials before they reach SQL (B-13). A nil
+	// box is only valid for repositories that never touch the secrets table;
+	// PutSecret fails closed instead of writing plain text.
+	secrets    *platform.SecretBox
+	secretsErr error
 }
 
 type dbExecutor interface {
@@ -45,8 +60,130 @@ type dbExecutor interface {
 	QueryRowContext(context.Context, string, ...any) *sql.Row
 }
 
-// NewRepository builds a repository over a migrated database.
-func NewRepository(db *sql.DB) *Repository { return &Repository{db: db} }
+// NewRepository builds a repository over a migrated database. Credentials are
+// sealed with the process secret box; if no box is available the repository
+// still reads and writes ordinary business rows, but PutSecret fails instead of
+// downgrading to plain text.
+func NewRepository(db *sql.DB) *Repository { return newRepository(db, nil) }
+
+// NewRepositoryWithSecrets builds a repository with an explicit sealing box.
+// A nil box resolves the process default installed by composition.
+func NewRepositoryWithSecrets(db *sql.DB, box *platform.SecretBox) *Repository {
+	return newRepository(db, box)
+}
+
+// newRepository is the single construction point. Every view of the data —
+// writer, read-only reader, transaction, nested transaction — is built here, so
+// a view can never lose the sealing box while another keeps it (B-13).
+func newRepository(exec dbExecutor, box *platform.SecretBox) *Repository {
+	repo := &Repository{db: exec}
+	if box != nil {
+		repo.secrets = box
+		return repo
+	}
+	loaded, err := defaultSecretBox()
+	if err != nil {
+		repo.secretsErr = err
+		return repo
+	}
+	repo.secrets = loaded
+	return repo
+}
+
+// withExecutor returns another view of the same repository (a transaction or a
+// savepoint) carrying this repository's sealing box. Constructing a bare
+// &Repository{db: tx} is what made credentials unusable inside transactions.
+func (r *Repository) withExecutor(exec dbExecutor) *Repository {
+	view := &Repository{db: exec, secrets: r.secrets, secretsErr: r.secretsErr}
+	if tx, ok := exec.(*sql.Tx); ok && r.preparedWrites != nil && r.preparedWrites.tx == tx {
+		view.preparedWrites = r.preparedWrites
+	}
+	return view
+}
+
+func (r *Repository) withPreparedWrites(fn func(*Repository) error) error {
+	if r.preparedWrites != nil {
+		return fn(r)
+	}
+	if _, ok := r.db.(*sql.Tx); !ok {
+		return ErrInvalidArgument
+	}
+	view := r.withExecutor(r.db)
+	view.preparedWrites = newCatalogPreparedWrites(view)
+	defer view.preparedWrites.close()
+	return fn(view)
+}
+
+func (r *Repository) execPrepared(ctx context.Context, query string, args ...any) (sql.Result, error) {
+	if r.preparedWrites != nil {
+		return r.preparedWrites.exec(ctx, query, args...)
+	}
+	return r.db.ExecContext(ctx, query, args...)
+}
+
+// TxExecutor is the statement surface a repository view needs. *sql.Tx
+// satisfies it, which lets a caller that already owns a transaction — the task
+// queue's fenced business commit — run ordinary store writes inside it.
+type TxExecutor interface {
+	ExecContext(context.Context, string, ...any) (sql.Result, error)
+	QueryContext(context.Context, string, ...any) (*sql.Rows, error)
+	QueryRowContext(context.Context, string, ...any) *sql.Row
+}
+
+// WithExecutor returns a view of this repository bound to an existing
+// transaction. SQL stays in store; the caller only supplies the transaction it
+// owns, so a business mutation can share the fence check that authorized it
+// (B-14) instead of opening a second, unguarded transaction.
+func (r *Repository) WithExecutor(exec TxExecutor) *Repository {
+	return r.withExecutor(exec)
+}
+
+// secretBoxOwner holds the process-wide sealing box. Composition installs it
+// once at startup; the store never mints a key of its own, so all repository
+// views agree on one box even when they are constructed in different packages.
+var secretBoxOwner struct {
+	mu  sync.RWMutex
+	box *platform.SecretBox
+	err error
+	set bool
+}
+
+// SetDefaultSecretBox installs the process-wide sealing box used by every
+// repository that is not given one explicitly. A non-nil err is retained so
+// credential writes fail closed instead of silently degrading to plain text.
+func SetDefaultSecretBox(box *platform.SecretBox, err error) {
+	secretBoxOwner.mu.Lock()
+	defer secretBoxOwner.mu.Unlock()
+	secretBoxOwner.box, secretBoxOwner.err, secretBoxOwner.set = box, err, true
+}
+
+// ResetDefaultSecretBox clears the installed box so the next repository falls
+// back to the platform key path again. Fixtures use it to restore isolation
+// between tests that install their own key.
+func ResetDefaultSecretBox() {
+	secretBoxOwner.mu.Lock()
+	defer secretBoxOwner.mu.Unlock()
+	secretBoxOwner.box, secretBoxOwner.err, secretBoxOwner.set = nil, nil, false
+}
+
+// InstalledSecretBox reports the sealing box installed by composition without
+// creating one. Diagnostics and fixtures use it to assert or restore the
+// process-wide installation.
+func InstalledSecretBox() (*platform.SecretBox, error, bool) {
+	secretBoxOwner.mu.RLock()
+	defer secretBoxOwner.mu.RUnlock()
+	return secretBoxOwner.box, secretBoxOwner.err, secretBoxOwner.set
+}
+
+func defaultSecretBox() (*platform.SecretBox, error) {
+	secretBoxOwner.mu.RLock()
+	installed, box, err := secretBoxOwner.set, secretBoxOwner.box, secretBoxOwner.err
+	secretBoxOwner.mu.RUnlock()
+	if installed {
+		return box, err
+	}
+	return platform.NewSecretBox(platform.DefaultSecretKeyPath())
+}
 
 // DatabaseDir returns the directory containing the main SQLite database. It is
 // used only for environment probes; callers must not use it to bypass the
@@ -62,14 +199,29 @@ func (r *Repository) DatabaseDir(ctx context.Context) (string, error) {
 	return filepath.Dir(path), nil
 }
 
-// WithTx runs fn in a short database transaction.
+var nestedTransactionSequence atomic.Uint64
+
+// WithTx runs fn in a short database transaction. Nested calls use savepoints.
 func (r *Repository) WithTx(ctx context.Context, fn func(*Repository) error) error {
-	tx, err := r.db.(*sql.DB).BeginTx(ctx, nil)
+	if _, ok := r.db.(*sql.Tx); ok {
+		name := fmt.Sprintf("mpack_nested_%d", nestedTransactionSequence.Add(1))
+		if _, err := r.db.ExecContext(ctx, "SAVEPOINT "+name); err != nil {
+			return err
+		}
+		if err := fn(r); err != nil {
+			_, rollbackErr := r.db.ExecContext(ctx, "ROLLBACK TO "+name)
+			_, releaseErr := r.db.ExecContext(ctx, "RELEASE "+name)
+			return errors.Join(err, rollbackErr, releaseErr)
+		}
+		_, err := r.db.ExecContext(ctx, "RELEASE "+name)
+		return err
+	}
+	tx, err := r.writerDatabase().BeginTx(ctx, nil)
 	if err != nil {
 		return fmt.Errorf("begin transaction: %w", err)
 	}
 	defer func() { _ = tx.Rollback() }()
-	if err := fn(&Repository{db: tx}); err != nil {
+	if err := fn(r.withExecutor(tx)); err != nil {
 		return err
 	}
 	if err := tx.Commit(); err != nil {
@@ -83,8 +235,8 @@ type PackRecord struct {
 	Status                                                            string
 	// InstanceDir 是包 ↔ 实例目录的绑定（B4，migrations/0032）。为空表示还没绑定过，
 	// run-target 退回推导链；一旦写入就以它为准。
-	InstanceDir                                    string
-	CreatedAt, UpdatedAt, LastEditedAt             int64
+	InstanceDir                        string
+	CreatedAt, UpdatedAt, LastEditedAt int64
 }
 
 type PackVersionRecord struct {
@@ -218,8 +370,28 @@ func (r *Repository) SetPackInstanceDir(ctx context.Context, packID, dir string)
 	if packID == "" {
 		return nil
 	}
-	_, err := r.db.ExecContext(ctx, `UPDATE packs SET instance_dir=? WHERE id=?`, strings.TrimSpace(dir), packID)
-	return err
+	dir = strings.TrimSpace(dir)
+	return r.WithTx(ctx, func(tx *Repository) error {
+		var current string
+		err := tx.db.QueryRowContext(ctx, `SELECT instance_dir FROM packs WHERE id=?`, packID).Scan(&current)
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil
+		}
+		if err != nil {
+			return err
+		}
+		if current != dir {
+			var pending int
+			if err = tx.db.QueryRowContext(ctx, `SELECT (SELECT count(*) FROM project_file_operations WHERE pack_id=? AND status='prepared') + (SELECT count(*) FROM project_file_renames WHERE pack_id=? AND status='prepared') + (SELECT count(*) FROM project_file_deletes WHERE pack_id=? AND status='prepared')`, packID, packID, packID).Scan(&pending); err != nil {
+				return err
+			}
+			if pending > 0 {
+				return ErrPackHasPendingFileOperations
+			}
+		}
+		_, err = tx.db.ExecContext(ctx, `UPDATE packs SET instance_dir=? WHERE id=?`, dir, packID)
+		return err
+	})
 }
 
 func (r *Repository) ListPacks(ctx context.Context, includeArchived bool) ([]PackRecord, error) {
@@ -298,18 +470,26 @@ func (r *Repository) DashboardPacks(ctx context.Context) ([]PackSummaryRecord, e
 }
 
 func (r *Repository) UpdatePack(ctx context.Context, p PackRecord) error {
-	result, err := r.db.ExecContext(ctx, `UPDATE packs SET name=?,mc_version=?,loader=?,loader_version=?,description=?,icon_path=?,updated_at=?,last_edited_at=? WHERE id=? AND status='active'`, p.Name, p.MCVersion, p.Loader, p.LoaderVersion, p.Description, p.IconPath, p.UpdatedAt, p.LastEditedAt, p.ID)
-	if err != nil {
-		if strings.Contains(strings.ToLower(err.Error()), "unique") {
-			return fmt.Errorf("%w: pack name already exists", ErrConflict)
+	return r.WithTx(ctx, func(tx *Repository) error {
+		// SQLite UPDATE OF triggers also fire for assignments of unchanged values.
+		// Display edits must not invalidate a catalog or interrupt its publication.
+		result, err := tx.db.ExecContext(ctx, `UPDATE packs SET name=?,description=?,icon_path=?,updated_at=?,last_edited_at=? WHERE id=? AND status='active'`, p.Name, p.Description, p.IconPath, p.UpdatedAt, p.LastEditedAt, p.ID)
+		if err != nil {
+			if strings.Contains(strings.ToLower(err.Error()), "unique") {
+				return fmt.Errorf("%w: pack name already exists", ErrConflict)
+			}
+			return fmt.Errorf("update pack: %w", err)
 		}
-		return fmt.Errorf("update pack: %w", err)
-	}
-	n, _ := result.RowsAffected()
-	if n == 0 {
-		return ErrNotFound
-	}
-	return nil
+		n, _ := result.RowsAffected()
+		if n == 0 {
+			return ErrNotFound
+		}
+		_, err = tx.db.ExecContext(ctx, `UPDATE packs SET mc_version=?,loader=?,loader_version=? WHERE id=? AND status='active' AND (mc_version<>? OR loader<>? OR loader_version<>?)`, p.MCVersion, p.Loader, p.LoaderVersion, p.ID, p.MCVersion, p.Loader, p.LoaderVersion)
+		if err != nil {
+			return fmt.Errorf("update pack game version: %w", err)
+		}
+		return nil
+	})
 }
 
 func (r *Repository) SetPackStatus(ctx context.Context, id, status string, at int64) error {
@@ -348,6 +528,13 @@ var packScopedCleanup = []string{
 }
 
 func (r *Repository) DeletePack(ctx context.Context, id string) error {
+	var pendingFiles int
+	if err := r.db.QueryRowContext(ctx, `SELECT (SELECT count(*) FROM project_file_operations WHERE pack_id=? AND status='prepared') + (SELECT count(*) FROM project_file_renames WHERE pack_id=? AND status='prepared') + (SELECT count(*) FROM project_file_deletes WHERE pack_id=? AND status='prepared')`, id, id, id).Scan(&pendingFiles); err != nil {
+		return err
+	}
+	if pendingFiles > 0 {
+		return ErrPackHasPendingFileOperations
+	}
 	var active int
 	if err := r.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM tasks WHERE pack_id=? AND status IN ('queued','leased','running','paused')`, id).Scan(&active); err != nil {
 		return fmt.Errorf("check active tasks: %w", err)
@@ -551,25 +738,37 @@ func probeStatus(v string) string {
 	}
 }
 
-// PutSecret stores a credential. The column is named ciphertext with a
-// key_version to leave room for real at-rest encryption; today the local
-// single-user database holds the value as-is (the process token guards the
-// HTTP surface, and the db file sits next to the equally-sensitive runtime
-// token file).
+// PutSecret stores a credential sealed with the platform secret box (B-13).
+// The value never reaches the database in the clear, so a copied database file
+// does not hand out provider keys. Without a usable sealing key the write is
+// refused instead of silently downgrading to plain text.
 func (r *Repository) PutSecret(ctx context.Context, key, value string, at int64) error {
-	_, err := r.db.ExecContext(ctx, `INSERT INTO secrets(key,ciphertext,key_version,updated_at) VALUES(?,?,1,?)
-		ON CONFLICT(key) DO UPDATE SET ciphertext=excluded.ciphertext,key_version=1,updated_at=excluded.updated_at`, key, value, at)
+	if r.secretsErr != nil {
+		return r.secretsErr
+	}
+	stored, err := r.secrets.Seal(value)
+	if err != nil {
+		return err
+	}
+	_, err = r.db.ExecContext(ctx, `INSERT INTO secrets(key,ciphertext,key_version,updated_at) VALUES(?,?,?,?)
+		ON CONFLICT(key) DO UPDATE SET ciphertext=excluded.ciphertext,key_version=excluded.key_version,updated_at=excluded.updated_at`,
+		key, stored, platform.SecretVersionCurrent, at)
 	return err
 }
 
-// GetSecret returns the stored credential, or ("", nil) when absent.
+// GetSecret returns the stored credential, or ("", nil) when absent. Rows
+// written before at-rest encryption existed are returned verbatim.
 func (r *Repository) GetSecret(ctx context.Context, key string) (string, error) {
-	var v string
-	err := r.db.QueryRowContext(ctx, `SELECT ciphertext FROM secrets WHERE key=?`, key).Scan(&v)
+	var stored string
+	var version int
+	err := r.db.QueryRowContext(ctx, `SELECT ciphertext, key_version FROM secrets WHERE key=?`, key).Scan(&stored, &version)
 	if errors.Is(err, sql.ErrNoRows) {
 		return "", nil
 	}
-	return v, err
+	if err != nil {
+		return "", err
+	}
+	return r.secrets.Open(stored, version)
 }
 
 func (r *Repository) DeleteSecret(ctx context.Context, key string) error {

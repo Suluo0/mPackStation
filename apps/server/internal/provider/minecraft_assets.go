@@ -25,12 +25,16 @@ type minecraftVersionMetadata struct {
 var minecraftLocale = regexp.MustCompile(`^[a-z]{2,3}_[a-z0-9]{2,8}$`)
 
 func minecraftHTTPClient() *http.Client {
-	return &http.Client{Timeout: 90 * time.Second, CheckRedirect: func(req *http.Request, via []*http.Request) error {
+	policy := URLPolicy{AllowedHosts: []string{"piston-meta.mojang.com", "piston-data.mojang.com", "launchermeta.mojang.com", "launcher.mojang.com", "resources.download.minecraft.net"}}
+	client := policy.HTTPClient(90*time.Second, nil)
+	previous := client.CheckRedirect
+	client.CheckRedirect = func(req *http.Request, via []*http.Request) error {
 		if len(via) >= 5 || !minecraftAssetURL(req.URL) {
 			return fmt.Errorf("invalid asset redirect")
 		}
-		return nil
-	}}
+		return previous(req, via)
+	}
+	return client
 }
 
 func minecraftRead(ctx context.Context, client *http.Client, rawURL string, limit int64) ([]byte, error) {

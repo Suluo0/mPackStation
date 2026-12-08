@@ -1,0 +1,37 @@
+{
+  "scope": "real existing pack after new search cache loaded; semantic search checks, not a heap retention measurement",
+  "checks": [
+    {
+      "query": "zhumen",
+      "dom": {
+        "input": "zhumen",
+        "items": [
+          "minecraft:bamboo_door"
+        ],
+        "summary": "物品 1 / 38235 · 可合成 18571 · 配方 43216"
+      }
+    },
+    {
+      "query": "zmen",
+      "dom": {
+        "input": "zmen",
+        "items": [
+          "cataclysm:door_of_seal",
+          "evilcraft:spirit_portal",
+          "minecraft:bamboo_door"
+        ],
+        "summary": "物品 3 / 38235 · 可合成 18571 · 配方 43216"
+      }
+    },
+    {
+      "query": "竹门",
+      "dom": {
+        "input": "竹门",
+        "items": [
+          "minecraft:bamboo_door"
+        ],
+        "summary": "物品 1 / 38235 · 可合成 18571 · 配方 43216"
+      }
+    }
+  ]
+}

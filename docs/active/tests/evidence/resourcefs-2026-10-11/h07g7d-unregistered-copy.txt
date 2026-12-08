@@ -1,0 +1,65 @@
+removed from the copy: the single line registerProjectFileRoutes(mux, app) in httpapi.go (repository untouched)
+=== RUN   TestProjectFileFingerprintIfMatchParser
+=== RUN   TestProjectFileFingerprintIfMatchParser/quoted_lowercase
+=== RUN   TestProjectFileFingerprintIfMatchParser/full_quoted_fingerprint
+=== RUN   TestProjectFileFingerprintIfMatchParser/unquoted_is_not_an_ETag
+=== RUN   TestProjectFileFingerprintIfMatchParser/uppercase_is_not_the_stored_form
+=== RUN   TestProjectFileFingerprintIfMatchParser/63_characters
+=== RUN   TestProjectFileFingerprintIfMatchParser/65_characters
+=== RUN   TestProjectFileFingerprintIfMatchParser/non_hex
+=== RUN   TestProjectFileFingerprintIfMatchParser/empty_header
+=== RUN   TestProjectFileFingerprintIfMatchParser/star
+=== RUN   TestProjectFileFingerprintIfMatchParser/integer_form_is_a_different_header
+--- PASS: TestProjectFileFingerprintIfMatchParser (0.00s)
+    --- PASS: TestProjectFileFingerprintIfMatchParser/quoted_lowercase (0.00s)
+    --- PASS: TestProjectFileFingerprintIfMatchParser/full_quoted_fingerprint (0.00s)
+    --- PASS: TestProjectFileFingerprintIfMatchParser/unquoted_is_not_an_ETag (0.00s)
+    --- PASS: TestProjectFileFingerprintIfMatchParser/uppercase_is_not_the_stored_form (0.00s)
+    --- PASS: TestProjectFileFingerprintIfMatchParser/63_characters (0.00s)
+    --- PASS: TestProjectFileFingerprintIfMatchParser/65_characters (0.00s)
+    --- PASS: TestProjectFileFingerprintIfMatchParser/non_hex (0.00s)
+    --- PASS: TestProjectFileFingerprintIfMatchParser/empty_header (0.00s)
+    --- PASS: TestProjectFileFingerprintIfMatchParser/star (0.00s)
+    --- PASS: TestProjectFileFingerprintIfMatchParser/integer_form_is_a_different_header (0.00s)
+=== RUN   TestProjectFileListEndpointIsOneBoundedLevelWithHeaders
+2026/10/11 14:30:03 WARN http request rejected method=POST path=/api/packs/pack-a32d14036047b40557b1196c/project-files status=404 duration_ms=0 request_id=req-1791700203735493700
+    routes_project_files_test.go:192: create a.json: 404 {"error":{"code":"not_found","details":{},"message":"resource not found","request_id":"req-1791700203735493700"}}
+--- FAIL: TestProjectFileListEndpointIsOneBoundedLevelWithHeaders (0.21s)
+=== RUN   TestProjectFileMetadataEndpointCarriesETagAndNoStore
+2026/10/11 14:30:03 WARN http request rejected method=POST path=/api/packs/pack-2644c3468664a79c60e086f8/project-files status=404 duration_ms=0 request_id=req-1791700203938794200
+    routes_project_files_test.go:256: create meta.json: 404 {"error":{"code":"not_found","details":{},"message":"resource not found","request_id":"req-1791700203938794200"}}
+--- FAIL: TestProjectFileMetadataEndpointCarriesETagAndNoStore (0.19s)
+=== RUN   TestProjectFileContentEndpointServesBytesAndHonorsConditionals
+2026/10/11 14:30:04 WARN http request rejected method=POST path=/api/packs/pack-0501bac42496aa662a184777/project-files status=404 duration_ms=0 request_id=req-1791700204129764100
+    routes_project_files_test.go:285: create content.json: 404 {"error":{"code":"not_found","details":{},"message":"resource not found","request_id":"req-1791700204129764100"}}
+--- FAIL: TestProjectFileContentEndpointServesBytesAndHonorsConditionals (0.19s)
+=== RUN   TestProjectFileCreateEndpointReplayAndConflict
+2026/10/11 14:30:04 WARN http request rejected method=POST path=/api/packs/pack-f7b3b91c752ee53a07e9d232/project-files status=404 duration_ms=0 request_id=req-1791700204316224200
+    routes_project_files_test.go:330: create: 404 {"error":{"code":"not_found","details":{},"message":"resource not found","request_id":"req-1791700204316224200"}}
+--- FAIL: TestProjectFileCreateEndpointReplayAndConflict (0.18s)
+=== RUN   TestProjectFileSaveEndpointReplacesBytesAndMovesTheRevision
+2026/10/11 14:30:04 WARN http request rejected method=POST path=/api/packs/pack-07b08313b1f5fa8dcc41be40/project-files status=404 duration_ms=0 request_id=req-1791700204505099100
+    routes_project_files_test.go:383: create save.json: 404 {"error":{"code":"not_found","details":{},"message":"resource not found","request_id":"req-1791700204505099100"}}
+--- FAIL: TestProjectFileSaveEndpointReplacesBytesAndMovesTheRevision (0.19s)
+=== RUN   TestProjectFileMoveEndpointCarriesIdentity
+2026/10/11 14:30:04 WARN http request rejected method=POST path=/api/packs/pack-d5d0503bcfe85ddbaef7367c/project-files status=404 duration_ms=1 request_id=req-1791700204704499800
+    routes_project_files_test.go:433: create move-src.json: 404 {"error":{"code":"not_found","details":{},"message":"resource not found","request_id":"req-1791700204704499800"}}
+--- FAIL: TestProjectFileMoveEndpointCarriesIdentity (0.20s)
+=== RUN   TestProjectFileDeleteEndpointIsNoContentThenGone
+2026/10/11 14:30:04 WARN http request rejected method=POST path=/api/packs/pack-b289fc573b8e1ca6d34f76cf/project-files status=404 duration_ms=0 request_id=req-1791700204903892200
+    routes_project_files_test.go:484: create gone.json: 404 {"error":{"code":"not_found","details":{},"message":"resource not found","request_id":"req-1791700204903892200"}}
+--- FAIL: TestProjectFileDeleteEndpointIsNoContentThenGone (0.20s)
+=== RUN   TestProjectFileChangesEndpointPollsTheSequence
+2026/10/11 14:30:05 WARN http request rejected method=POST path=/api/packs/pack-55e8d922509d9dea11be90f8/project-files status=404 duration_ms=0 request_id=req-1791700205091960800
+    routes_project_files_test.go:511: create one.json: 404 {"error":{"code":"not_found","details":{},"message":"resource not found","request_id":"req-1791700205091960800"}}
+--- FAIL: TestProjectFileChangesEndpointPollsTheSequence (0.19s)
+=== RUN   TestProjectFileRoutesCoverTheEightEndpoints
+2026/10/11 14:30:05 WARN http request rejected method=POST path=/api/packs/pack-c0747bb84d2e4614a42928c3/project-files status=404 duration_ms=0 request_id=req-1791700205282722600
+    routes_project_files_test.go:553: create routes.json: 404 {"error":{"code":"not_found","details":{},"message":"resource not found","request_id":"req-1791700205282722600"}}
+--- FAIL: TestProjectFileRoutesCoverTheEightEndpoints (0.19s)
+FAIL
+FAIL	mpackstation/internal/httpapi	2.584s
+FAIL
+temp copy removed: C:\Users\suluo\AppData\Local\Temp\h07g7d-unregistered-b18Y01
+
+exit=1

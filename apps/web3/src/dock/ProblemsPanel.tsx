@@ -1,6 +1,6 @@
 import {useState} from 'react';
 import {addMod, ignoreConflict, listModVersions, resolveConflict, resolvePack, type Conflict} from '../api/mods';
-import {usePackSummary} from '../app/PackSummaryContext';
+import {usePackSummary} from '../app/PackSummaryState';
 
 /* 问题面板（VSCode Problems 的对齐物）：原来是顶栏徽标的弹出层，
    2026-10-05 起并入底部 dock 的「问题」页签 —— 弹窗取消，数据和处置动作不变。

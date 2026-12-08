@@ -1,0 +1,262 @@
+{
+  "timestamp": "2026-10-11 01:02:40",
+  "timezone": "Asia/Hong_Kong",
+  "head": "e683b07db64bce838964451e31f8267a0db4f3db",
+  "branch": "DEV_2610-WK2",
+  "checkpoint": "cp-2026-10-11-h07-file-rename",
+  "round": "H07 slice one (FS-02 move/rename): a journaled move implemented as an optional module contract and a host intent table that re-keys the entry, the source input and pending indexing work in one transaction",
+  "proofs": [
+    {
+      "artifact": "h07a-rename-backend-verification.json",
+      "hash_key_base": "repository root (repo-relative backslash paths)",
+      "source_count": 2372,
+      "hashes_reverified": 2372,
+      "hash_ok": 2372,
+      "hash_mismatches": 0,
+      "missing_files": 0,
+      "mismatches": [],
+      "missingFiles": [],
+      "gates": 13,
+      "gates_expected": 13,
+      "gates_exit_zero": 13,
+      "gate_logs_present": 13,
+      "gates_passed": true,
+      "source_changed": 4,
+      "source_added": 5,
+      "source_removed": 0,
+      "changed_by_this_round": 4,
+      "changed_by_others": [],
+      "this_round_files_not_actual": [],
+      "files_unchanged_since_baseline": 2363,
+      "baseline_snapshot": "h02d-icon-bytes-backend-verification.json (2367 files)"
+    },
+    {
+      "artifact": "h07a-rename-frontend-verification.json",
+      "hash_key_base": "apps/web3 (web3-relative paths)",
+      "source_count": 233,
+      "hashes_reverified": 233,
+      "hash_ok": 233,
+      "hash_mismatches": 0,
+      "missing_files": 0,
+      "mismatches": [],
+      "missingFiles": [],
+      "gates": 3,
+      "gates_expected": 3,
+      "gates_exit_zero": 3,
+      "gate_logs_present": 3,
+      "gates_passed": true,
+      "source_changed": 0,
+      "source_added": 0,
+      "source_removed": 0,
+      "changed_by_this_round": 0,
+      "changed_by_others": [],
+      "this_round_files_not_actual": [],
+      "files_unchanged_since_baseline": 233,
+      "baseline_snapshot": "h02d-icon-bytes-frontend-verification.json (233 files)"
+    }
+  ],
+  "source_hashes_rechecked": true,
+  "hash_mismatches_total": 0,
+  "missing_files_total": 0,
+  "gates_total": 16,
+  "gates_exit_zero": 16,
+  "gate_logs_present": 16,
+  "gates_all_zero": true,
+  "gate_ledger_agrees_with_json": true,
+  "gofmt_gate_file_count": 31,
+  "caller_scan": {
+    "method": "recursive scan of non-test .go files under apps/server and modules/resourcefs matched against the rename surface, because `git grep` exits non-zero exactly when the wanted answer is \"no matches\"",
+    "implementation_files": [
+      "modules/resourcefs/rename.go",
+      "modules/resourcefs/project.go",
+      "apps/server/internal/store/project_file_rename.go"
+    ],
+    "non_test_go_files_scanned": 162,
+    "rename_surface_hits_outside_implementation": [],
+    "httpapi_rename_or_move_lines": [
+      {
+        "file": "apps/server/internal/httpapi/routes_workbench_folders.go",
+        "line": 37,
+        "text": "value, err := app.RenameWorkbenchFolder(r.Context(), r.PathValue(\"packId\"), r.PathValue(\"folderId\"), body.Name, RequestID(r.Context()))"
+      }
+    ],
+    "httpapi_note": "the only pre-existing match is routes_workbench_folders.go, which renames a workbench folder database row; it is not a filesystem move and was not added this round."
+  },
+  "progress_stage_record_stamps": [
+    "2026-10-10 01:33:11",
+    "2026-10-10 02:10:15",
+    "2026-10-10 07:24:35",
+    "2026-10-10 07:44:55",
+    "2026-10-10 08:16:21",
+    "2026-10-10 12:20:57",
+    "2026-10-10 19:37:00",
+    "2026-10-10 20:26:16",
+    "2026-10-10 21:19:12",
+    "2026-10-10 22:05:48",
+    "2026-10-10 23:01:38",
+    "2026-10-10 23:51:48",
+    "2026-10-11 00:47:10"
+  ],
+  "gated_files_newer_than_gate_logs": 0,
+  "newest_offenders": [],
+  "migration_reference": {
+    "newest_migration_file": "0040_project_file_renames.sql",
+    "newest_migration_mtime": "2026-10-11 00:24:35",
+    "changed_or_added_under_migrations": [
+      "apps\\server\\internal\\store\\migrations\\0040_project_file_renames.sql"
+    ],
+    "first_gate_started_at": "2026-10-11 00:39:06",
+    "web3_fixture_mtimes": [
+      {
+        "file": "apps/web3/src/api/fixtures/catalog-resource-detail.json",
+        "mtime": "2026-10-10 22:33:38"
+      },
+      {
+        "file": "apps/web3/src/api/fixtures/catalog-tag-members.json",
+        "mtime": "2026-10-10 22:33:38"
+      }
+    ],
+    "dependency_file_mtimes": [
+      {
+        "file": "apps/server/go.mod",
+        "mtime": "2026-10-10 08:00:15"
+      },
+      {
+        "file": "apps/server/go.sum",
+        "mtime": "2026-10-10 08:00:15"
+      },
+      {
+        "file": "modules/resourcefs/go.mod",
+        "mtime": "2026-10-10 07:20:18"
+      }
+    ],
+    "note": "this round added exactly one migration (0040) and its file mtime precedes the first gate, so the gates ran against a tree that already shipped it; every other migration file is byte-identical to the H02 slice-four baseline hashes, which is what \"no applied migration was edited\" means here. go.mod/go.sum/module go.mod and both committed HTTP fixtures are older than the first gate, so no dependency was added and the fixtures were compared, not rewritten."
+  },
+  "state_validated": true,
+  "state_checks": {
+    "checkpoint_id_matches_round": true,
+    "head_unchanged": true,
+    "branch_unchanged": true,
+    "goal_active_and_acceptance_pending": true,
+    "schema_version_is_40_in_source": true,
+    "schema_version_claim_in_state_is_40": true,
+    "rename_journal_contract_is_optional": true,
+    "recover_replays_moves_after_writes": true,
+    "host_rekeys_entry_and_source_input": true,
+    "host_follows_pending_indexing": true,
+    "host_bumps_config_revision_and_emits_event": true,
+    "host_refuses_unfinished_paths": true,
+    "deletion_guard_counts_both_tables": true,
+    "migration_creates_pending_uniqueness_and_guards": true,
+    "write_journal_serialisation_untouched": true,
+    "no_http_route_for_move": true,
+    "no_production_caller_of_move": true,
+    "playbook_marks_h07_first_slice": true,
+    "playbook_records_platform_rule": true,
+    "handoff_has_this_round_block": true,
+    "history_report_exists_and_names_gates": true,
+    "progress_doc_latest_stage_record_is_this_round": true,
+    "progress_fs02_row_reports_move": true,
+    "next_session_points_at_h07_slices": true,
+    "next_session_requires_shared_stack_authorization": true,
+    "note_records_new_migration_and_platform_limit": true,
+    "note_denies_full_completion": true,
+    "task_summary_names_rename_journal": true,
+    "related_files_all_exist": true,
+    "this_round_evidence_sources_all_exist": true,
+    "evidence_cites_all_h07a_artifacts": true,
+    "post_check_is_in_related_files": true,
+    "state_fingerprint_matches_recorded_list": true,
+    "staged_entries_are_zero": true,
+    "pure_path_evidence_sources_all_exist": true,
+    "only_0040_is_new_or_changed_under_migrations": true,
+    "newest_migration_predates_first_gate": true,
+    "applied_migrations_byte_identical_to_baseline": true,
+    "web3_fixtures_not_rewritten_this_round": true,
+    "dependency_files_untouched_this_round": true
+  },
+  "honesty_flags_all_negative_except_declared_migration": true,
+  "honesty_flags": {
+    "backend": {
+      "shared_runtime_restarted": true,
+      "shared_database_migrated": true,
+      "new_pack_regression": true,
+      "browser_regression": true,
+      "full_plan_complete": true,
+      "migration_added": true,
+      "query_version_changed": true,
+      "dependency_added": true,
+      "commit_or_push": true,
+      "bak_removed": true
+    },
+    "frontend": {
+      "shared_runtime_restarted": true,
+      "shared_database_migrated": true,
+      "new_pack_regression": true,
+      "browser_regression": true,
+      "full_plan_complete": true,
+      "migration_added": true,
+      "query_version_changed": true,
+      "dependency_added": true,
+      "commit_or_push": true,
+      "bak_removed": true
+    }
+  },
+  "goal_status": "in_progress",
+  "user_acceptance": "pending",
+  "full_plan_complete": false,
+  "h01_acceptance": "pending",
+  "h02_acceptance": "pending",
+  "h03_acceptance": "pending",
+  "h07_acceptance": "pending: Windows only, Linux/macOS not run, shared stack untouched",
+  "fs02_complete": false,
+  "move_http_contract_written": false,
+  "move_ui_caller_added": false,
+  "reindex_after_indexed_move_implemented": false,
+  "outbox_consumed": false,
+  "startup_recovery_host_entry_point_added": false,
+  "delete_and_directory_implemented": false,
+  "shared_runtime_restarted": false,
+  "shared_database_migrated": false,
+  "shared_database_observed": false,
+  "shared_schema_note": "the shared development database at %TEMP%/mpack-data was not opened this round, so it is still at schema 39 and 0040 is not applied there; the running server is still an older binary. Every move test above ran against real SQLite files in per-test temporary directories.",
+  "migration_added": true,
+  "dependency_added": false,
+  "commit_or_push": false,
+  "bak_removed": false,
+  "broken_markdown_links": [],
+  "pre_existing_broken_links": [
+    {
+      "document": "docs/active/project-state/HANDOFF.md",
+      "link": "../tests/evidence/workbench-2026-10-08/go-vet-vcs-assets.txt"
+    }
+  ],
+  "markdown_link_check": "every relative link in the four documents this round wrote or edited resolves, except the pre-existing 2026-10-08 VCS-assets evidence link in HANDOFF.md that belongs to an earlier stage and was not touched this round",
+  "evidence_locator_convention": {
+    "pure_path_sources": 44,
+    "prose_locator_sources": 2,
+    "note": "state.json evidence[].source is a locator, not a path guarantee: legacy entries use prose such as \"session 2026-09-01\" or \"commit 7d5bf91 / Luna 独立复验 2026-08-29\", so only sources with no whitespace are checked for existence. The three sources added this round are all file paths and all exist."
+  },
+  "check_history": "Two runs of this artifact were written. The first ran before this file existed, so it measured 2971 porcelain entries while state.json recorded the same 2971: the entry for this verification file could not be in a snapshot taken before it was written. The state refresh that added this file as the round's third evidence source therefore recorded the live 2972-entry list and its fingerprint, and this second run re-verifies both against a tree that already contains the artifact. The state refresh script had also first reported porcelain 2971 while state.json still carried the previous round's 2945-entry list and its fingerprint; a targeted rewrite of just those two fields then persisted and was re-read as 2971 with a matching fingerprint. Earlier still, the first draft of this check called `git grep` through a helper that throws on a non-zero exit, and \"no production callers of the move\" is exactly a no-match answer, so the caller scan now walks the files from disk instead; two assertions in that draft also named a route file that does not exist (`routes_project_files.go`) and looked for a `PendingWrites` method the module never had (`Journal.Pending` is the write half). All three were defects in the check, fixed in the check. No source file, gate log or document was edited to make a verification pass.",
+  "state_rendered": false,
+  "render_note": "the canonical handoff renderer is not present in this session, so only state.json/HANDOFF.md consistency was re-checked by hand",
+  "repository": {
+    "status_porcelain_entries": 2972,
+    "status_porcelain_live_entries": 2972,
+    "fingerprint_matches_recorded_value": true,
+    "fingerprint_matches_live_git_status": true,
+    "staged_entries": 0,
+    "staged_verified_by_git_diff_cached": 0,
+    "recorded_fingerprint": "sha256:568219cc4a874d7c6104eac85de3730c25d42f7e2bbae22807168d51f537be59",
+    "live_only_entries": [],
+    "recorded_only_entries": []
+  },
+  "document_hashes": {
+    "docs/active/architecture/resourcefs-agent-playbook.md": "A11EDA9DC04AEFC77D0BB7F53DECB67400AEBDEDDE4BDE1FE93FE2FF52103826",
+    "docs/active/project-state/history/2026-10-11-h07-project-file-rename-session-summary.md": "5D4FA419F1461264BF3083BE7C986057B50F2C0E71DACA11DC9E5BCC124B89AC",
+    "docs/active/issues/backend-project-filesystem-progress.md": "28C879ED9F46EAE127AFF5102AA439D83032996CD039FB6CD611E8177589D7CF",
+    "docs/active/project-state/HANDOFF.md": "F671967F8C4E05D0A0F9933F709B5DE4CD612853A94615FAD04CB53033DDF789",
+    "docs/active/project-state/state.json": "D2E8D393611BF2204210F340DBE001CF37E52C8800A9F0E1B18F971646A13ED8"
+  },
+  "state_sha256": "D2E8D393611BF2204210F340DBE001CF37E52C8800A9F0E1B18F971646A13ED8"
+}

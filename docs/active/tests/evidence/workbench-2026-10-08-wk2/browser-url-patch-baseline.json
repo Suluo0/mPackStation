@@ -1,0 +1,28 @@
+[
+  {
+    "phase": "before",
+    "action": "clear-and-select",
+    "parameters": {
+      "pack": "fixture",
+      "view": "table",
+      "f": "tag:minecraft:planks:on",
+      "q": "竹门",
+      "item": "minecraft:iron_ingot",
+      "mode": "graph"
+    }
+  },
+  {
+    "phase": "before",
+    "action": "type-and-dock",
+    "parameters": {
+      "pack": "fixture",
+      "view": "table",
+      "f": "tag:minecraft:planks:on",
+      "q": "竹门",
+      "item": "minecraft:iron_ingot",
+      "mode": "graph",
+      "dock": "1",
+      "dtab": "run"
+    }
+  }
+]

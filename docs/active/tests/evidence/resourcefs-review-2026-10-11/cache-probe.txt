@@ -1,0 +1,1 @@
+{"value":"汉汉","utf8Bytes":6,"utf16CodeUnits":2,"budgetBytes":3,"initial":{"entries":1,"bytes":2,"inFlight":0},"afterTTLWithoutAnotherRead":{"entries":1,"bytes":2,"inFlight":0},"acceptedOversizeValueIntoCache":true}

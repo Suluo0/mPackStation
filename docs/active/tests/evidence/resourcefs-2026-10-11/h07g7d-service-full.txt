@@ -1,0 +1,3 @@
+ok  	mpackstation/internal/service	67.228s
+
+exit=0

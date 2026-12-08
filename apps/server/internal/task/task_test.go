@@ -123,8 +123,8 @@ func TestTaskRetryBackoffAndRecovery(t *testing.T) {
 	if err != nil {
 		t.Fatalf("lease after backoff: %v", err)
 	}
-	if lease.LeaseEpoch != 1 {
-		t.Fatalf("second epoch = %d, want 1 after the previous lease was cleared", lease.LeaseEpoch)
+	if lease.LeaseEpoch != 2 {
+		t.Fatalf("second epoch = %d, want 2 after the previous active lease was cleared", lease.LeaseEpoch)
 	}
 	if err := queue.Begin(context.Background(), item.ID, "worker-b", lease.LeaseEpoch); err != nil {
 		t.Fatal(err)
@@ -186,6 +186,27 @@ func TestTaskRegistryRunner(t *testing.T) {
 	}
 }
 
+func TestQueueHasHandlerIsReadOnlyDiagnostic(t *testing.T) {
+	if (*Queue)(nil).HasHandler(KindBuild) {
+		t.Fatal("nil queue reported a handler")
+	}
+	db := openTaskTestDB(t)
+	registry := NewRegistry()
+	queue, err := NewQueue(db, WithRegistry(registry))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if queue.HasHandler(KindBuild) {
+		t.Fatal("unregistered kind reported a handler")
+	}
+	if err := queue.RegisterHandler(KindBuild, HandlerFunc(func(context.Context, *Execution) error { return nil })); err != nil {
+		t.Fatal(err)
+	}
+	if !queue.HasHandler(KindBuild) {
+		t.Fatal("registered kind missing from diagnostic")
+	}
+}
+
 type fakeClock struct{ now time.Time }
 
 func (c *fakeClock) Now() time.Time                 { return c.now }
@@ -202,7 +223,9 @@ func sequenceIDs() IDGenerator {
 
 func openTaskTestDB(t *testing.T) *sql.DB {
 	t.Helper()
-	db, err := sql.Open("sqlite", filepath.Join(t.TempDir(), "task.db"))
+	// Apply the same lock-wait policy to every pooled connection. Some tests
+	// deliberately open a second writer and must reach the post-wait fence.
+	db, err := sql.Open("sqlite", filepath.Join(t.TempDir(), "task.db")+"?_pragma=busy_timeout(5000)")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -218,6 +241,7 @@ CREATE TABLE tasks (
  error_message TEXT NOT NULL DEFAULT '', attempt INTEGER NOT NULL DEFAULT 0,
  max_attempts INTEGER NOT NULL DEFAULT 3, recover_count INTEGER NOT NULL DEFAULT 0,
  lease_owner TEXT, lease_epoch INTEGER, lease_expires_at INTEGER,
+ lease_sequence INTEGER NOT NULL DEFAULT 0 CHECK(lease_sequence>=0),
  idempotency_key TEXT, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL,
  started_at INTEGER, finished_at INTEGER,
  CHECK ((status IN ('leased','running') AND lease_owner IS NOT NULL AND lease_epoch IS NOT NULL AND lease_expires_at IS NOT NULL)

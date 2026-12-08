@@ -1,15 +1,18 @@
 //! 单文件下载：断点续传 + SHA1 校验 + 原子 rename + 多源竞速
 
-use std::path::{Path, PathBuf};
+use futures_util::stream::{FuturesUnordered, StreamExt};
+#[cfg(test)]
+use std::path::PathBuf;
 use std::time::Duration;
 
+#[cfg(test)]
 use tokio::fs;
-use tokio::io::AsyncWriteExt;
 
+use super::owned_io::{self, DiskWriter, DownloadCommit, StagedFile};
 use crate::error::LauncherError;
 use crate::Result;
 
-use super::item::{sha1_file, DownloadItem, FileChecker};
+use super::item::{DownloadItem, FileChecker};
 use super::mirror::{get_download_urls, Mirror};
 
 /// 下载超时
@@ -24,6 +27,16 @@ const CONNECT_TIMEOUT: Duration = Duration::from_secs(30);
 /// 2. 多源竞速或依次尝试
 /// 3. 失败时最多重试 3 次
 pub async fn download_file(item: &DownloadItem, mirror: Mirror) -> Result<()> {
+    download_file_with_owner(item, mirror, None).await
+}
+
+pub(crate) async fn download_file_with_owner(
+    item: &DownloadItem,
+    mirror: Mirror,
+    instance_owner: Option<std::sync::Arc<dyn Send + Sync>>,
+) -> Result<()> {
+    let target_permit = owned_io::target_permit(&item.destination).await?;
+    let commit = DownloadCommit::new(target_permit.clone(), instance_owner.clone());
     // 1. 预校验
     if FileChecker::should_skip(item) {
         tracing::debug!("文件已存在且校验通过，跳过: {}", item.label);
@@ -45,36 +58,32 @@ pub async fn download_file(item: &DownloadItem, mirror: Mirror) -> Result<()> {
     for attempt in 0..max_retries {
         if attempt > 0 {
             let backoff = 2u64.pow(attempt as u32); // 1, 2, 4, 8, 16 秒
-            tracing::debug!("重试下载 ({}/{}，等待{}s): {}", attempt + 1, max_retries, backoff, item.label);
+            tracing::debug!(
+                "重试下载 ({}/{}，等待{}s): {}",
+                attempt + 1,
+                max_retries,
+                backoff,
+                item.label
+            );
             tokio::time::sleep(Duration::from_secs(backoff)).await;
         }
 
         let result = if urls.len() == 1 {
-            download_from_single_source(&urls[0], item).await
+            download_source_stage(
+                &urls[0],
+                item,
+                target_permit.clone(),
+                instance_owner.clone(),
+                false,
+            )
+            .await
         } else {
-            download_with_race(&urls, item).await
+            download_with_race_owned(&urls, item, target_permit.clone(), instance_owner.clone())
+                .await
         };
 
         match result {
-            Ok(()) => {
-                // 3. 校验 SHA1
-                if let Some(expected) = &item.sha1 {
-                    let actual = sha1_file(&item.destination).map_err(|e| {
-                        LauncherError::Internal(format!("SHA1 计算失败: {}", e))
-                    })?;
-                    if actual != *expected {
-                        // 校验失败，删除文件
-                        let _ = fs::remove_file(&item.destination).await;
-                        last_error = Some(LauncherError::ChecksumMismatch {
-                            file: item.destination.to_string_lossy().to_string(),
-                            expected: expected.clone(),
-                            actual,
-                        });
-                        continue;
-                    }
-                }
-                return Ok(());
-            }
+            Ok(stage) => return commit.publish(stage, &item.destination),
             Err(e) => {
                 last_error = Some(e);
             }
@@ -87,192 +96,198 @@ pub async fn download_file(item: &DownloadItem, mirror: Mirror) -> Result<()> {
     }))
 }
 
-/// 从单个源下载
-async fn download_from_single_source(url: &str, item: &DownloadItem) -> Result<()> {
+async fn download_with_race_owned(
+    urls: &[String],
+    item: &DownloadItem,
+    target_permit: std::sync::Arc<tokio::sync::OwnedSemaphorePermit>,
+    instance_owner: Option<std::sync::Arc<dyn Send + Sync>>,
+) -> Result<StagedFile> {
     let client = shared_client()?;
-    do_download(&client, url, item).await
-}
-
-/// 多源竞速：同时发起多个下载，第一个成功且校验通过的胜出
-async fn download_with_race(urls: &[String], item: &DownloadItem) -> Result<()> {
-    let client = shared_client()?;
-    let mut handles = Vec::new();
-
-    let mut partials = Vec::new();
+    let mut downloads = FuturesUnordered::new();
     for url in urls {
         let client = client.clone();
         let url = url.clone();
         let item = item.clone();
-        // 每个源用不同的 .partial 文件名避免冲突
-        let partial_path = item
-            .destination
-            .with_extension(format!("partial.{}", short_hash(&url)));
-        partials.push(partial_path.clone());
-        handles.push(tokio::spawn(async move {
-            do_download_to(&client, &url, &partial_path, &item.label).await
-        }));
+        let target_permit = target_permit.clone();
+        let instance_owner = instance_owner.clone();
+        downloads.push(async move {
+            download_source_stage_with_client(
+                &url,
+                &item,
+                target_permit,
+                instance_owner,
+                true,
+                &client,
+                #[cfg(test)]
+                None,
+            )
+            .await
+        });
     }
-
-    // 竞速语义：第一个成功且校验通过的源胜出后，落后的那些必须被取消，
-    // 它们写到一半的 .partial.<hash> 也必须删掉。之前只是 return，落败的
-    // 任务还在后台继续写，谁也不清理——实测一次 `java install --version 21`
-    // （145 个文件）在 runtime 目录里留下 141 个 .partial.*，等于白存半份 JRE。
-    let aborts: Vec<tokio::task::AbortHandle> =
-        handles.iter().map(|h| h.abort_handle()).collect();
-
-    // 等待第一个成功的
     let mut last_error = None;
-    for handle in handles {
-        match handle.await {
-            Ok(Ok(partial_path)) => {
-                // 校验通过后 rename
-                if let Some(expected) = &item.sha1 {
-                    match sha1_file(&partial_path) {
-                        Ok(actual) if actual == *expected => {
-                            fs::rename(&partial_path, &item.destination)
-                                .await
-                                .map_err(|e| LauncherError::Internal(format!("rename 失败: {}", e)))?;
-                            for a in &aborts {
-                                a.abort();
-                            }
-                            // 赢家的临时文件已经被 rename 掉了，清掉其余源的
-                            for p in &partials {
-                                if p.as_path() != partial_path.as_path() {
-                                    let _ = fs::remove_file(p).await;
-                                }
-                            }
-                            return Ok(());
-                        }
-                        _ => {
-                            let _ = fs::remove_file(&partial_path).await;
-                            last_error = Some(LauncherError::ChecksumMismatch {
-                                file: partial_path.to_string_lossy().to_string(),
-                                expected: expected.clone(),
-                                actual: "校验失败".into(),
-                            });
-                            continue;
-                        }
-                    }
-                } else {
-                    fs::rename(&partial_path, &item.destination)
-                        .await
-                        .map_err(|e| LauncherError::Internal(format!("rename 失败: {}", e)))?;
-                    for a in &aborts {
-                        a.abort();
-                    }
-                    for p in &partials {
-                        if p.as_path() != partial_path.as_path() {
-                            let _ = fs::remove_file(p).await;
-                        }
-                    }
-                    return Ok(());
-                }
+    while let Some(result) = downloads.next().await {
+        match result {
+            Ok(stage) => {
+                // Other sources own unique partial/stage paths. Dropping their
+                // futures cancels writers; the supervisor retains target,
+                // instance and disk permits until each write thread drains.
+                drop(downloads);
+                return Ok(stage);
             }
-            Ok(Err(e)) => {
-                last_error = Some(e);
-            }
-            Err(e) => {
-                last_error = Some(LauncherError::Internal(format!("任务 panic: {}", e)));
-            }
+            Err(err) => last_error = Some(err),
         }
     }
-
     Err(last_error.unwrap_or(LauncherError::DownloadFailed {
         url: item.url.clone(),
         message: "所有源均失败".into(),
     }))
 }
 
-/// 执行实际下载（支持断点续传）
-async fn do_download(
-    client: &reqwest::Client,
-    url: &str,
-    item: &DownloadItem,
-) -> Result<()> {
-    let partial_path = item.destination.with_extension("partial");
-    do_download_to(client, url, &partial_path, &item.label).await?;
-    fs::rename(&partial_path, &item.destination)
-        .await
-        .map_err(|e| LauncherError::Internal(format!("rename 失败: {}", e)))?;
-    Ok(())
+/// Compatibility wrapper used by race contract tests. The product entry point
+/// uses the same coordinator while holding its target/instance owner.
+#[cfg(test)]
+async fn download_with_race(urls: &[String], item: &DownloadItem) -> Result<()> {
+    let target = owned_io::target_permit(&item.destination).await?;
+    let commit = DownloadCommit::new(target.clone(), None);
+    let stage = download_with_race_owned(urls, item, target, None).await?;
+    commit.publish(stage, &item.destination)
 }
 
-/// 下载到指定路径（支持断点续传）
-async fn do_download_to(
-    client: &reqwest::Client,
+async fn download_source_stage(
     url: &str,
-    partial_path: &Path,
-    label: &str,
-) -> Result<PathBuf> {
-    // 检查已下载的字节数（断点续传）
-    let existing_bytes = if partial_path.is_file() {
-        fs::metadata(partial_path)
-            .await
-            .map(|m| m.len())
-            .unwrap_or(0)
-    } else {
-        0
-    };
+    item: &DownloadItem,
+    target_permit: std::sync::Arc<tokio::sync::OwnedSemaphorePermit>,
+    instance_owner: Option<std::sync::Arc<dyn Send + Sync>>,
+    multi_source: bool,
+) -> Result<StagedFile> {
+    let client = shared_client()?;
+    download_source_stage_with_client(
+        url,
+        item,
+        target_permit,
+        instance_owner,
+        multi_source,
+        &client,
+        #[cfg(test)]
+        None,
+    )
+    .await
+}
 
-    // 构建请求
+async fn download_source_stage_with_client(
+    url: &str,
+    item: &DownloadItem,
+    target_permit: std::sync::Arc<tokio::sync::OwnedSemaphorePermit>,
+    instance_owner: Option<std::sync::Arc<dyn Send + Sync>>,
+    multi_source: bool,
+    client: &reqwest::Client,
+    #[cfg(test)] hook: Option<std::sync::Arc<dyn Fn() + Send + Sync>>,
+) -> Result<StagedFile> {
+    let disk_permit = owned_io::disk_permits()
+        .acquire_owned()
+        .await
+        .map_err(|_| LauncherError::Internal("download disk supervisor is closed".into()))?;
+    let resume_path = if multi_source {
+        item.destination
+            .with_extension(format!("partial.{}", short_hash(url)))
+    } else {
+        item.destination.with_extension("partial")
+    };
+    let existing_bytes = std::fs::metadata(&resume_path)
+        .map(|m| m.len())
+        .unwrap_or(0);
     let mut request = client.get(url);
     if existing_bytes > 0 {
-        request = request.header("Range", format!("bytes={}-", existing_bytes));
+        request = request.header("Range", format!("bytes={existing_bytes}-"));
     }
-
     let response = request
         .send()
         .await
         .map_err(|e| LauncherError::DownloadFailed {
             url: url.to_string(),
-            message: format!("请求失败: {}", e),
+            message: format!("请求失败: {e}"),
         })?;
-
-    if !response.status().is_success() && response.status() != reqwest::StatusCode::PARTIAL_CONTENT {
+    let status = response.status();
+    if status != reqwest::StatusCode::RANGE_NOT_SATISFIABLE && !status.is_success() {
         return Err(LauncherError::DownloadFailed {
             url: url.to_string(),
-            message: format!("HTTP {}", response.status()),
+            message: format!("HTTP {status}"),
         });
     }
-
-    // 打开文件（追加模式用于断点续传）
-    if let Some(parent) = partial_path.parent() {
-        fs::create_dir_all(parent).await.map_err(|e| {
-            LauncherError::Internal(format!("创建目录失败: {}", e))
-        })?;
-    }
-
-    let mut file = if existing_bytes > 0 {
-        tokio::fs::OpenOptions::new()
-            .append(true)
-            .open(partial_path)
-            .await
-            .map_err(|e| LauncherError::Internal(format!("打开文件失败: {}", e)))?
-    } else {
-        tokio::fs::File::create(partial_path)
-            .await
-            .map_err(|e| LauncherError::Internal(format!("创建文件失败: {}", e)))?
-    };
-
-    // 流式写入
-    let mut stream = response.bytes_stream();
-    use futures_util::StreamExt;
-    while let Some(chunk) = stream.next().await {
-        let chunk = chunk.map_err(|e| LauncherError::DownloadFailed {
+    if status == reqwest::StatusCode::PARTIAL_CONTENT {
+        let range = response
+            .headers()
+            .get(reqwest::header::CONTENT_RANGE)
+            .and_then(|v| v.to_str().ok())
+            .unwrap_or("");
+        let offset = if existing_bytes > 0 {
+            existing_bytes
+        } else {
+            0
+        };
+        if !range.starts_with(&format!("bytes {offset}-")) {
+            return Err(LauncherError::DownloadFailed {
+                url: url.to_string(),
+                message: format!("Content-Range 与请求偏移不符: {range}"),
+            });
+        }
+    } else if status != reqwest::StatusCode::RANGE_NOT_SATISFIABLE
+        && status != reqwest::StatusCode::OK
+    {
+        return Err(LauncherError::DownloadFailed {
             url: url.to_string(),
-            message: format!("读取数据失败: {}", e),
-        })?;
-        file.write_all(&chunk)
-            .await
-            .map_err(|e| LauncherError::Internal(format!("写入文件失败: {}", e)))?;
+            message: format!("不支持的下载状态码: {status}"),
+        });
     }
-
-    file.flush()
-        .await
-        .map_err(|e| LauncherError::Internal(format!("flush 失败: {}", e)))?;
-
-    tracing::debug!("下载完成: {}", label);
-    Ok(partial_path.to_path_buf())
+    let append = existing_bytes > 0
+        && (status == reqwest::StatusCode::PARTIAL_CONTENT
+            || status == reqwest::StatusCode::RANGE_NOT_SATISFIABLE);
+    let stage = item
+        .destination
+        .with_extension(format!("verified.{}", uuid::Uuid::new_v4().simple()));
+    let writer = DiskWriter::start(
+        stage,
+        resume_path.clone(),
+        append,
+        item.size,
+        item.sha1.clone(),
+        target_permit,
+        disk_permit,
+        instance_owner,
+        #[cfg(test)]
+        hook,
+    );
+    if status != reqwest::StatusCode::RANGE_NOT_SATISFIABLE {
+        let mut stream = response.bytes_stream();
+        while let Some(chunk) = stream.next().await {
+            let chunk = match chunk {
+                Ok(chunk) => chunk,
+                Err(e) => {
+                    writer.preserve().await?;
+                    return Err(LauncherError::DownloadFailed {
+                        url: url.to_string(),
+                        message: format!("读取数据失败: {e}"),
+                    });
+                }
+            };
+            for bounded_chunk in chunk.chunks(64 * 1024) {
+                writer.write(bounded_chunk.to_vec()).await?;
+            }
+        }
+    }
+    let staged = match writer.complete().await {
+        Ok(stage) => stage,
+        Err(err) => {
+            if matches!(&err, LauncherError::ChecksumMismatch { .. })
+                || err.to_string().contains("文件长度不匹配")
+            {
+                let _ = std::fs::remove_file(&resume_path);
+            }
+            return Err(err);
+        }
+    };
+    tracing::debug!("下载完成并校验: {}", item.label);
+    Ok(staged)
 }
 
 /// 构建 reqwest 客户端（自动检测系统代理，不可用则直连）
@@ -304,8 +319,7 @@ pub(crate) fn build_client() -> Result<reqwest::Client> {
 /// 全进程共享的 HTTP 客户端。
 ///
 /// 【为什么要共享】这里曾经是「每个文件 build 一次 client」：
-/// `download_from_single_source` 和 `download_with_race` 各自 `build_client()`，
-/// 而 `download_file` 每次重试又是一轮，等于每个文件都配一个全新的连接池 ——
+/// `download_file` 及每个源都共享一个客户端，避免重试与竞速源各自创建连接池 ——
 /// keep-alive 彻底失效。一个 1.21.1 实例有 ~2900 个 asset 对象，
 /// 也就是几千次「TCP + TLS 握手」；走代理时每次还要多一轮 CONNECT 隧道协商。
 ///
@@ -422,7 +436,11 @@ fn normalize_proxy(raw: &str) -> Option<(String, String)> {
     if authority.is_empty() {
         return None;
     }
-    let probe_addr = authority.rsplit('@').next().unwrap_or(authority).to_string();
+    let probe_addr = authority
+        .rsplit('@')
+        .next()
+        .unwrap_or(authority)
+        .to_string();
     if probe_addr.is_empty() {
         return None;
     }
@@ -485,9 +503,7 @@ fn is_proxy_alive(addr: &str) -> bool {
     use std::net::TcpStream;
     use std::time::Duration;
     match addr.parse() {
-        Ok(socket_addr) => {
-            TcpStream::connect_timeout(&socket_addr, Duration::from_secs(2)).is_ok()
-        }
+        Ok(socket_addr) => TcpStream::connect_timeout(&socket_addr, Duration::from_secs(2)).is_ok(),
         // 连地址都解析不出来（比如注册表里写的是域名），当作不可用，别去猜默认端口。
         Err(_) => false,
     }
@@ -512,6 +528,66 @@ fn short_hash(s: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::io::{Read, Write};
+    use std::net::TcpListener;
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    use std::sync::mpsc;
+
+    fn respond(
+        status: &'static str,
+        headers: &'static str,
+        body: &'static [u8],
+        delay: Duration,
+    ) -> String {
+        let listener = TcpListener::bind("127.0.0.1:0").expect("bind fixture server");
+        let addr = listener.local_addr().unwrap();
+        std::thread::spawn(move || {
+            let (mut stream, _) = listener.accept().unwrap();
+            let mut request = [0u8; 1024];
+            let _ = stream.read(&mut request);
+            std::thread::sleep(delay);
+            let response = format!(
+                "HTTP/1.1 {status}\r\nContent-Length: {}\r\nConnection: close\r\n{headers}\r\n",
+                body.len()
+            );
+            stream.write_all(response.as_bytes()).unwrap();
+            stream.write_all(body).unwrap();
+        });
+        format!("http://{addr}/file")
+    }
+
+    fn slow_stream(started: std::sync::Arc<AtomicUsize>) -> (String, mpsc::Receiver<()>) {
+        let listener = TcpListener::bind("127.0.0.1:0").expect("bind streaming fixture");
+        let addr = listener.local_addr().unwrap();
+        let (done_tx, done_rx) = mpsc::channel();
+        std::thread::spawn(move || {
+            let Ok((mut stream, _)) = listener.accept() else {
+                let _ = done_tx.send(());
+                return;
+            };
+            let mut request = [0u8; 1024];
+            let _ = stream.read(&mut request);
+            started.fetch_add(1, Ordering::SeqCst);
+            let header =
+                b"HTTP/1.1 200 OK\r\nContent-Length: 67108864\r\nConnection: close\r\n\r\n";
+            if stream.write_all(header).is_ok() {
+                let chunk = [b'x'; 16 * 1024];
+                for _ in 0..4096 {
+                    if stream.write_all(&chunk).is_err() {
+                        break;
+                    }
+                    std::thread::sleep(Duration::from_millis(1));
+                }
+            }
+            let _ = done_tx.send(());
+        });
+        (format!("http://{addr}/slow"), done_rx)
+    }
+
+    fn test_path(tag: &str) -> PathBuf {
+        let dir = crate::test_temp_dir(tag).expect("create download test directory");
+        dir.join("asset.bin")
+    }
 
     #[test]
     fn test_short_hash() {
@@ -519,6 +595,250 @@ mod tests {
         let h2 = short_hash("https://example.com/b.jar");
         assert_ne!(h1, h2);
         assert_eq!(h1.len(), 8);
+    }
+
+    #[tokio::test]
+    async fn range_ignored_200_replaces_partial_instead_of_appending() {
+        let destination = test_path("range-ignored");
+        let partial = destination.with_extension("partial");
+        fs::write(&partial, b"stale-prefix").await.unwrap();
+        let url = respond("200 OK", "", b"abc", Duration::ZERO);
+        let item = DownloadItem::new(&url, &destination, "test")
+            .with_size(3)
+            .with_sha1("a9993e364706816aba3e25717850c26c9cd0d89d");
+        download_file(&item, Mirror::Mojang).await.unwrap();
+        assert_eq!(fs::read(&destination).await.unwrap(), b"abc");
+        let _ = fs::remove_dir_all(destination.parent().unwrap()).await;
+    }
+
+    #[tokio::test]
+    async fn verified_range_resume_appends_only_the_requested_suffix() {
+        let destination = test_path("range-resume-owned");
+        let partial = destination.with_extension("partial");
+        fs::write(&partial, b"ab").await.unwrap();
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let addr = listener.local_addr().unwrap();
+        let server = std::thread::spawn(move || {
+            let (mut stream, _) = listener.accept().unwrap();
+            let mut request = [0u8; 2048];
+            let size = stream.read(&mut request).unwrap();
+            let request = String::from_utf8_lossy(&request[..size]);
+            assert!(request.to_ascii_lowercase().contains("range: bytes=2-"), "{request}");
+            stream.write_all(
+                b"HTTP/1.1 206 Partial Content\r\nContent-Length: 3\r\nContent-Range: bytes 2-4/5\r\nConnection: close\r\n\r\ncde",
+            ).unwrap();
+        });
+        let url = format!("http://{addr}/file");
+        let item = DownloadItem::new(&url, &destination, "range fixture")
+            .with_size(5)
+            .with_sha1("03de6c570bfe24bfc328ccd7ca46b76eadaf4334");
+        download_file(&item, Mirror::Mojang).await.unwrap();
+        server.join().unwrap();
+        assert_eq!(fs::read(&destination).await.unwrap(), b"abcde");
+        assert!(!partial.exists(), "published file should retire resume partial");
+        let _ = fs::remove_dir_all(destination.parent().unwrap()).await;
+    }
+
+    #[tokio::test]
+    async fn invalid_fast_source_does_not_block_verified_slow_source() {
+        let destination = test_path("race-invalid-first");
+        let bad = respond("200 OK", "", b"bad", Duration::ZERO);
+        let good = respond("200 OK", "", b"abc", Duration::from_millis(40));
+        let item = DownloadItem::new("fixture", &destination, "test")
+            .with_size(3)
+            .with_sha1("a9993e364706816aba3e25717850c26c9cd0d89d");
+        download_with_race(&[bad, good], &item).await.unwrap();
+        assert_eq!(fs::read(&destination).await.unwrap(), b"abc");
+        let leftovers: Vec<_> = std::fs::read_dir(destination.parent().unwrap())
+            .unwrap()
+            .filter_map(std::result::Result::ok)
+            .map(|entry| entry.file_name())
+            .filter(|name| name.to_string_lossy().contains("partial"))
+            .collect();
+        assert!(leftovers.is_empty(), "race left partials: {leftovers:?}");
+        let _ = fs::remove_dir_all(destination.parent().unwrap()).await;
+    }
+
+    #[tokio::test]
+    async fn canceling_race_drops_active_mirrors_and_removes_their_partials() {
+        let destination = test_path("cancel-race");
+        let started = std::sync::Arc::new(AtomicUsize::new(0));
+        let (first, first_done) = slow_stream(started.clone());
+        let (second, second_done) = slow_stream(started.clone());
+        let urls = vec![first.clone(), second.clone()];
+        let item = DownloadItem::new("fixture", &destination, "test");
+        let task = tokio::spawn(async move { download_with_race(&urls, &item).await });
+        tokio::time::timeout(Duration::from_secs(3), async {
+            while started.load(Ordering::SeqCst) < 2 {
+                tokio::time::sleep(Duration::from_millis(5)).await;
+            }
+            loop {
+                let partials: Vec<_> = std::fs::read_dir(destination.parent().unwrap())
+                    .unwrap()
+                    .filter_map(std::result::Result::ok)
+                    .map(|entry| entry.path())
+                    .filter(|path| {
+                        path.file_name()
+                            .unwrap_or_default()
+                            .to_string_lossy()
+                            .contains("partial.")
+                    })
+                    .filter(|path| {
+                        std::fs::metadata(path)
+                            .map(|m| m.len() > 0)
+                            .unwrap_or(false)
+                    })
+                    .collect();
+                if partials.len() >= 2 {
+                    break;
+                }
+                tokio::time::sleep(Duration::from_millis(5)).await;
+            }
+        })
+        .await
+        .expect("both mirrors should be writing their source-specific partials");
+
+        task.abort();
+        let join_result = task.await;
+        assert!(matches!(join_result, Err(error) if error.is_cancelled()));
+        tokio::time::timeout(Duration::from_secs(3), async {
+            while owned_io::active_reapers() != 0 {
+                tokio::time::sleep(Duration::from_millis(5)).await;
+            }
+        })
+        .await
+        .expect("cancelled mirror writers drain through supervisor");
+        let partials: Vec<_> = std::fs::read_dir(destination.parent().unwrap())
+            .unwrap()
+            .filter_map(std::result::Result::ok)
+            .map(|entry| entry.file_name())
+            .filter(|name| name.to_string_lossy().contains("partial."))
+            .collect();
+        assert!(
+            partials.is_empty(),
+            "canceled mirrors left partials: {partials:?}"
+        );
+        assert!(
+            !destination.exists(),
+            "canceling a race must not publish a target"
+        );
+        first_done
+            .recv_timeout(Duration::from_secs(3))
+            .expect("first server observes disconnect");
+        second_done
+            .recv_timeout(Duration::from_secs(3))
+            .expect("second server observes disconnect");
+        let _ = fs::remove_dir_all(destination.parent().unwrap()).await;
+    }
+
+    #[tokio::test]
+    async fn canceling_production_source_waits_for_blocked_disk_writer_before_reuse() {
+        let destination = test_path("cancel-owned-source");
+        let started = std::sync::Arc::new(AtomicUsize::new(0));
+        let (url, server_done) = slow_stream(started.clone());
+        let (entered_tx, entered_rx) = std::sync::mpsc::channel();
+        let (release_tx, release_rx) = std::sync::mpsc::channel();
+        let release_rx = std::sync::Mutex::new(release_rx);
+        let hook = std::sync::Arc::new(move || {
+            let _ = entered_tx.send(());
+            let _ = release_rx.lock().unwrap().recv();
+        });
+        let task_destination = destination.clone();
+        let task_url = url.clone();
+        let task = tokio::spawn(async move {
+            let target = owned_io::target_permit(&task_destination).await?;
+            let client = shared_client()?;
+            download_source_stage_with_client(
+                &task_url,
+                &DownloadItem::new(&task_url, &task_destination, "cancel fixture"),
+                target,
+                None,
+                false,
+                &client,
+                Some(hook),
+            )
+            .await
+        });
+        tokio::time::timeout(Duration::from_secs(3), async {
+            while started.load(Ordering::SeqCst) == 0 {
+                tokio::time::sleep(Duration::from_millis(5)).await;
+            }
+        })
+        .await
+        .expect("production download connected");
+        tokio::task::spawn_blocking(move || entered_rx.recv_timeout(Duration::from_secs(3)))
+            .await
+            .unwrap()
+            .expect("disk writer reached injected barrier");
+
+        task.abort();
+        let join_result = task.await;
+        assert!(matches!(join_result, Err(error) if error.is_cancelled()));
+        assert!(
+            tokio::time::timeout(Duration::from_millis(50), owned_io::target_permit(&destination))
+                .await
+                .is_err(),
+            "new download entered while canceled writer was still blocked"
+        );
+        release_tx.send(()).unwrap();
+        tokio::time::timeout(Duration::from_secs(3), async {
+            while owned_io::active_reapers() != 0 {
+                tokio::time::sleep(Duration::from_millis(5)).await;
+            }
+        })
+        .await
+        .expect("supervisor joined canceled production writer");
+        server_done
+            .recv_timeout(Duration::from_secs(3))
+            .expect("server observes canceled response");
+
+        let new_url = respond("200 OK", "", b"new", Duration::ZERO);
+        let item = DownloadItem::new(new_url, &destination, "new operation")
+            .with_size(3)
+            .with_sha1("c2a6b03f190dfb2b4aa91f8af8d477a9bc3401dc");
+        download_file(&item, Mirror::Mojang).await.unwrap();
+        assert_eq!(fs::read(&destination).await.unwrap(), b"new");
+        let leftovers: Vec<_> = std::fs::read_dir(destination.parent().unwrap())
+            .unwrap()
+            .filter_map(std::result::Result::ok)
+            .map(|entry| entry.file_name())
+            .filter(|name| name.to_string_lossy().contains("partial."))
+            .collect();
+        assert!(leftovers.is_empty(), "old operation left scratch: {leftovers:?}");
+        let _ = fs::remove_dir_all(destination.parent().unwrap()).await;
+    }
+
+    #[tokio::test]
+    async fn mismatched_content_range_is_rejected_without_publishing() {
+        let destination = test_path("bad-content-range");
+        let partial = destination.with_extension("partial");
+        fs::write(&partial, b"old").await.unwrap();
+        let url = respond(
+            "206 Partial Content",
+            "Content-Range: bytes 1-3/4\r\n",
+            b"new",
+            Duration::ZERO,
+        );
+        let item = DownloadItem::new(&url, &destination, "bad range");
+        let target_lock = owned_io::target_permit(&destination).await.unwrap();
+        let result = download_source_stage(
+            &url,
+            &item,
+            target_lock,
+            None,
+            false,
+        )
+        .await;
+        let err = match result {
+            Ok(_) => panic!("mismatched Content-Range must be rejected"),
+            Err(error) => error,
+        };
+        assert!(err.to_string().contains("Content-Range"), "{err}");
+        assert!(
+            !destination.exists(),
+            "unverified data must not be published"
+        );
+        let _ = fs::remove_dir_all(destination.parent().unwrap()).await;
     }
 
     #[cfg(windows)]

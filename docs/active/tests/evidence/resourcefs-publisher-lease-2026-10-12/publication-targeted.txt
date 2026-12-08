@@ -1,0 +1,32 @@
+=== RUN   TestIdenticalCatalogPublicationKeepsVersionWithoutWritingProjection
+--- PASS: TestIdenticalCatalogPublicationKeepsVersionWithoutWritingProjection (0.13s)
+=== RUN   TestCatalogPublicationRebuildsChangedOutputAndPolicy
+=== RUN   TestCatalogPublicationRebuildsChangedOutputAndPolicy/name
+=== RUN   TestCatalogPublicationRebuildsChangedOutputAndPolicy/icon_bytes
+=== RUN   TestCatalogPublicationRebuildsChangedOutputAndPolicy/recipe_body
+=== RUN   TestCatalogPublicationRebuildsChangedOutputAndPolicy/raw_whitespace
+=== RUN   TestCatalogPublicationRebuildsChangedOutputAndPolicy/warning
+=== RUN   TestCatalogPublicationRebuildsChangedOutputAndPolicy/resolver
+=== RUN   TestCatalogPublicationRebuildsChangedOutputAndPolicy/query_version
+=== RUN   TestCatalogPublicationRebuildsChangedOutputAndPolicy/input_fingerprint
+=== RUN   TestCatalogPublicationRebuildsChangedOutputAndPolicy/config
+=== RUN   TestCatalogPublicationRebuildsChangedOutputAndPolicy/missing_fingerprint
+--- PASS: TestCatalogPublicationRebuildsChangedOutputAndPolicy (1.31s)
+    --- PASS: TestCatalogPublicationRebuildsChangedOutputAndPolicy/name (0.13s)
+    --- PASS: TestCatalogPublicationRebuildsChangedOutputAndPolicy/icon_bytes (0.13s)
+    --- PASS: TestCatalogPublicationRebuildsChangedOutputAndPolicy/recipe_body (0.13s)
+    --- PASS: TestCatalogPublicationRebuildsChangedOutputAndPolicy/raw_whitespace (0.13s)
+    --- PASS: TestCatalogPublicationRebuildsChangedOutputAndPolicy/warning (0.14s)
+    --- PASS: TestCatalogPublicationRebuildsChangedOutputAndPolicy/resolver (0.13s)
+    --- PASS: TestCatalogPublicationRebuildsChangedOutputAndPolicy/query_version (0.13s)
+    --- PASS: TestCatalogPublicationRebuildsChangedOutputAndPolicy/input_fingerprint (0.13s)
+    --- PASS: TestCatalogPublicationRebuildsChangedOutputAndPolicy/config (0.14s)
+    --- PASS: TestCatalogPublicationRebuildsChangedOutputAndPolicy/missing_fingerprint (0.13s)
+=== RUN   TestCatalogReuseCannotNormalizeInvalidTextIntoAnAcceptedName
+--- PASS: TestCatalogReuseCannotNormalizeInvalidTextIntoAnAcceptedName (0.13s)
+=== RUN   TestPublishedRecipeBodyIsPinnedDeduplicatedAndHasRealBinding
+--- PASS: TestPublishedRecipeBodyIsPinnedDeduplicatedAndHasRealBinding (0.14s)
+=== RUN   TestPublishedRecipeBodyDetectsCorruptionAndDoesNotUseMutableCatalog
+--- PASS: TestPublishedRecipeBodyDetectsCorruptionAndDoesNotUseMutableCatalog (0.13s)
+PASS
+ok  	mpackstation/internal/store	2.420s

@@ -25,7 +25,14 @@ func testLogger(t *testing.T) *Logger {
 // 日志要落到当天的文件里，且行格式是 `time LEVEL msg key=value`。
 func TestWritesToDailyFile(t *testing.T) {
 	l := testLogger(t)
-	slog.New(l).Info("hello", "k", "v")
+	// File rotation and the record timestamp have independent clocks. Use an
+	// explicit record time on a different date, so this test never depends on today.
+	recordedAt := time.Date(2026, 10, 5, 12, 34, 56, 0, time.UTC)
+	record := slog.NewRecord(recordedAt, slog.LevelInfo, "hello", 0)
+	record.AddAttrs(slog.String("k", "v"))
+	if err := l.Handle(context.Background(), record); err != nil {
+		t.Fatal(err)
+	}
 	if err := l.Close(); err != nil {
 		t.Fatalf("close: %v", err)
 	}
@@ -35,9 +42,15 @@ func TestWritesToDailyFile(t *testing.T) {
 		t.Fatalf("read log: %v", err)
 	}
 	line := string(b)
-	// 行首是 RFC3339 风格时间戳（record 的时间来自 slog 自己的时钟，
-	// 注入的 Now 只驱动轮转的文件名，所以这里只校验形状与其余字段）。
-	for _, want := range []string{"2026-10-06T", "INFO", "hello", "k=v"} {
+	fields := strings.Fields(line)
+	if len(fields) == 0 {
+		t.Fatal("empty log record")
+	}
+	stamp, err := time.Parse(time.RFC3339Nano, fields[0])
+	if err != nil || !stamp.Equal(recordedAt) {
+		t.Fatalf("record timestamp=%q, want %s: %v", line, recordedAt, err)
+	}
+	for _, want := range []string{"INFO", "hello", "k=v"} {
 		if !strings.Contains(line, want) {
 			t.Fatalf("log line %q missing %q", line, want)
 		}

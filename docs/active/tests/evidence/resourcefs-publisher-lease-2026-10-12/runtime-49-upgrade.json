@@ -1,0 +1,213 @@
+{
+  "recorded_at_local": "2026-10-12 21:43:54",
+  "timezone": "Asia/Hong_Kong",
+  "schema": 49,
+  "checksums": [
+    {
+      "version": 1,
+      "matches": true
+    },
+    {
+      "version": 2,
+      "matches": true
+    },
+    {
+      "version": 3,
+      "matches": true
+    },
+    {
+      "version": 4,
+      "matches": true
+    },
+    {
+      "version": 5,
+      "matches": true
+    },
+    {
+      "version": 6,
+      "matches": true
+    },
+    {
+      "version": 7,
+      "matches": true
+    },
+    {
+      "version": 8,
+      "matches": true
+    },
+    {
+      "version": 9,
+      "matches": true
+    },
+    {
+      "version": 10,
+      "matches": true
+    },
+    {
+      "version": 11,
+      "matches": true
+    },
+    {
+      "version": 12,
+      "matches": true
+    },
+    {
+      "version": 13,
+      "matches": true
+    },
+    {
+      "version": 14,
+      "matches": true
+    },
+    {
+      "version": 15,
+      "matches": true
+    },
+    {
+      "version": 16,
+      "matches": true
+    },
+    {
+      "version": 17,
+      "matches": true
+    },
+    {
+      "version": 18,
+      "matches": true
+    },
+    {
+      "version": 19,
+      "matches": true
+    },
+    {
+      "version": 20,
+      "matches": true
+    },
+    {
+      "version": 21,
+      "matches": true
+    },
+    {
+      "version": 22,
+      "matches": true
+    },
+    {
+      "version": 23,
+      "matches": true
+    },
+    {
+      "version": 24,
+      "matches": true
+    },
+    {
+      "version": 25,
+      "matches": true
+    },
+    {
+      "version": 26,
+      "matches": true
+    },
+    {
+      "version": 27,
+      "matches": true
+    },
+    {
+      "version": 28,
+      "matches": true
+    },
+    {
+      "version": 29,
+      "matches": true
+    },
+    {
+      "version": 30,
+      "matches": true
+    },
+    {
+      "version": 31,
+      "matches": true
+    },
+    {
+      "version": 32,
+      "matches": true
+    },
+    {
+      "version": 33,
+      "matches": true
+    },
+    {
+      "version": 34,
+      "matches": true
+    },
+    {
+      "version": 35,
+      "matches": true
+    },
+    {
+      "version": 36,
+      "matches": true
+    },
+    {
+      "version": 37,
+      "matches": true
+    },
+    {
+      "version": 38,
+      "matches": true
+    },
+    {
+      "version": 39,
+      "matches": true
+    },
+    {
+      "version": 40,
+      "matches": true
+    },
+    {
+      "version": 41,
+      "matches": true
+    },
+    {
+      "version": 42,
+      "matches": true
+    },
+    {
+      "version": 43,
+      "matches": true
+    },
+    {
+      "version": 44,
+      "matches": true
+    },
+    {
+      "version": 45,
+      "matches": true
+    },
+    {
+      "version": 46,
+      "matches": true
+    },
+    {
+      "version": 47,
+      "matches": true
+    },
+    {
+      "version": 48,
+      "matches": true
+    },
+    {
+      "version": 49,
+      "matches": true
+    }
+  ],
+  "pack_ids": [
+    "pack-0f586ca37fcb82671aad39a2",
+    "pack-44a01868d84cd1248352802b",
+    "pack-c29379abbc4a7914c61475ba"
+  ],
+  "startup_completed_at": "2026-10-12 21:36:41.959",
+  "startup_elapsed": "14m7.336s",
+  "backend_pid": 28940,
+  "frontend_port": 5271,
+  "backend_port": 18872
+}

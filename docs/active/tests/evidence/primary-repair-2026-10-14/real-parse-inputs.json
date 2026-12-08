@@ -1,0 +1,984 @@
+{
+  "packId": "pack-c29379abbc4a7914c61475ba",
+  "scope": "selected installed mod JARs, excludes Minecraft client, persistence and catalog publication",
+  "inputs": [
+    {
+      "modId": "computercraft",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\cc-tweaked-1.21.1-forge-1.120.2.jar",
+      "sha1": "f35d4f636c2eb1b30c5d3f5c08e110c6acb8e02f"
+    },
+    {
+      "modId": "modern_industrialization",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\Modern-Industrialization-2.5.6.jar",
+      "sha1": "7ef8099ac087509df69408f15807a34d2b82768e"
+    },
+    {
+      "modId": "quark",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\Quark-4.1-482.jar",
+      "sha1": "f73c3008321a9fb2da1151be9b49f0dfd006b6b5"
+    },
+    {
+      "modId": "mysticalagriculture",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\MysticalAgriculture-1.21.1-8.0.27.jar",
+      "sha1": "e051735be23652a3371dc791ceda97f46bc95936"
+    },
+    {
+      "modId": "bigreactors",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\ExtremeReactors2-1.21.1-2.4.9.jar",
+      "sha1": "9a079dfcbb4fa350dfbe76b2674d20f1028cad62"
+    },
+    {
+      "modId": "mekanism",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\Mekanism-1.21.1-10.7.19.85.jar",
+      "sha1": "b78945c40cfe7640408f3fd1e44da385a8c8b805"
+    },
+    {
+      "modId": "malum",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\malum-1.21.1-1.8.2.jar",
+      "sha1": "7bea3f874f186a17ad3e271df145c179e81c2a1d"
+    },
+    {
+      "modId": "jdttimeaccelerators",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\jdttimeaccelerators-neoforge-1.21.1-2.2.0.jar",
+      "sha1": "d878ee20055eaa57ea05739aa038dc552001b6c8"
+    },
+    {
+      "modId": "curios",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\curios-neoforge-9.5.1+1.21.1.jar",
+      "sha1": "418fcd42e3a7844c9bdc71c9b6401fdb3894e0c4"
+    },
+    {
+      "modId": "born_in_chaos_v1",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar",
+      "sha1": "73704f38ac368c03716f9cc8f537470d3b352fa2"
+    },
+    {
+      "modId": "octolib",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\OctoLib-NEOFORGE-0.6.2+1.21.jar",
+      "sha1": "f4f66d677b104c6af7f5c0f7e3c08d8e4370ecad"
+    },
+    {
+      "modId": "entityculling",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\entityculling-neoforge-1.10.5-mc1.21.1.jar",
+      "sha1": "420d0006dbc0a20b1c2dd0b3c7c20ddb5cc51fcf"
+    },
+    {
+      "modId": "corgilib",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\Corgilib-NeoForge-1.21.1-5.0.0.9.jar",
+      "sha1": "6699f876f9e10f936910055f7fe1a283d8bb9e0f"
+    },
+    {
+      "modId": "noisium",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\noisium-neoforge-2.3.0+mc1.21-1.21.1.jar",
+      "sha1": "1bea6b61378ba80f038256c4345d9ff3b67928c4"
+    },
+    {
+      "modId": "entangled",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\entangled-1.3.21-neoforge-mc1.21.jar",
+      "sha1": "72d63d64ee774b89302e0d6b220757ba11b6ec4f"
+    },
+    {
+      "modId": "logistics",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\logistics-0.8.6+mc1.21.1.neoforge.jar",
+      "sha1": "a156daf4d0ea45d1276dcc2b1884cd394befa9f8"
+    },
+    {
+      "modId": "sophisticatedbackpacks",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\sophisticatedbackpacks-1.21.1-3.25.77.2086.jar",
+      "sha1": "b370eb918c0d3f8bc152d8018d29e253ac79d0bb"
+    },
+    {
+      "modId": "animal_feeding_trough",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\animal_feeding_trough-1.1.2+1.21-neoforge.jar",
+      "sha1": "6c29bbeab4b2c174d9f66d6a3e9ef4e136705c5b"
+    },
+    {
+      "modId": "ohthetreesyoullgrow",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\Oh-The-Trees-Youll-Grow-neoforge-1.21.1-5.3.2.jar",
+      "sha1": "1867792e4e3d9fc6bb7acabb31cbec7a3d49ecad"
+    },
+    {
+      "modId": "explorerscompass",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\ExplorersCompass-1.21.1-3.4.0-neoforge.jar",
+      "sha1": "9f62af344988a6e2d855b113e61cf0e1611c7e0f"
+    },
+    {
+      "modId": "moonlight",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\moonlight-1.21.1-3.3.3-neoforge.jar",
+      "sha1": "3b149a020b5d8c398712adfa5fe7d8f10bc9c9c9"
+    },
+    {
+      "modId": "yungsapi",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\YungsApi-1.21.1-NeoForge-5.1.6.jar",
+      "sha1": "e1c394779fb9e038e4f7a1b4558d0432607d263b"
+    },
+    {
+      "modId": "smartbrainlib",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\SmartBrainLib-neoforge-1.21.1-1.16.11.jar",
+      "sha1": "0310135a01eeceefbc7f1ab017498a65f3ad6836"
+    },
+    {
+      "modId": "ftbbackups3",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\ftb-backups-3-21.1.5.jar",
+      "sha1": "c375dd0e4c673b39297c09211f4bf225bf1141ba"
+    },
+    {
+      "modId": "waystones",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\waystones-neoforge-1.21.1-21.1.41.jar",
+      "sha1": "ce8f17600506c2a201c6eb5ff50e16d39f775ad6"
+    },
+    {
+      "modId": "patchouli",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\Patchouli-1.21.1-93-NEOFORGE.jar",
+      "sha1": "5413bb9b8fc35ebe46b06b48bf9afafbd8471140"
+    },
+    {
+      "modId": "cyclopscore",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\cyclopscore-1.21.1-neoforge-1.29.2.jar",
+      "sha1": "d5c82b440c700b6937a0ab02823807b3dfc9c159"
+    },
+    {
+      "modId": "ars_nouveau",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\ars_nouveau-1.21.1-5.13.0.jar",
+      "sha1": "b8d71856fd76d89573e6976f2461ea7385a3fff7"
+    },
+    {
+      "modId": "betteradvancedtooltips",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\better-advanced-tooltips-2101.1.0-build.5.jar",
+      "sha1": "5b73537b908764f2d3fd593a0f56a8b1b034bc50"
+    },
+    {
+      "modId": "fluxnetworks",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\FluxNetworks-1.21.1-8.0.0.jar",
+      "sha1": "183342f454428084748f2784c8efd748664a9f9c"
+    },
+    {
+      "modId": "corpse",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\corpse-neoforge-1.21.1-1.1.13.jar",
+      "sha1": "a735362c4e5ef705956f1fcbac01fb9f1aae5b8e"
+    },
+    {
+      "modId": "cataclysm",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\L_Ender's Cataclysm 1.21.1-3.32.jar",
+      "sha1": "f16c6bf69232ebdf85cc861450a8dd5def310e5b"
+    },
+    {
+      "modId": "lionfishapi",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\lionfishapi-3.1.jar",
+      "sha1": "353ca00ed118eb67cf11085abbbd699884722326"
+    },
+    {
+      "modId": "lodestone",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\lodestone-1.21.1-1.8.2.jar",
+      "sha1": "d1f7c638fac5192e01b1873f27e694a3c262ad11"
+    },
+    {
+      "modId": "handcrafted",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\handcrafted-neoforge-1.21.1-4.0.3.jar",
+      "sha1": "8ecd27f1d66f9b742cfae3c8ffa773765f574b52"
+    },
+    {
+      "modId": "blockui",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\blockui-1.0.211-1.21.1-snapshot.jar",
+      "sha1": "0ab4e0342b9f1e595d9a891f84747e4e5389c552"
+    },
+    {
+      "modId": "xnet",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\xnet-1.21-7.0.7.jar",
+      "sha1": "3ee807801ee484ee06d53d0bdb9ed85a6f10abf5"
+    },
+    {
+      "modId": "immediatelyfast",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\ImmediatelyFast-NeoForge-1.6.11+1.21.1.jar",
+      "sha1": "6594ea2759455f4e135b9479f807bacf4b4b0b43"
+    },
+    {
+      "modId": "appleskin",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\appleskin-neoforge-mc1.21-3.0.9.jar",
+      "sha1": "81cf0e668f991f83ac8820c386fbd6c9c3602246"
+    },
+    {
+      "modId": "mca",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\mca-neoforge-7.7.35-beta.3+1.21.1.jar",
+      "sha1": "d119be5d1939a9de7f5bb776fcb84bb8ad8dfc29"
+    },
+    {
+      "modId": "modernfix",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\modernfix-neoforge-5.27.20+mc1.21.1.jar",
+      "sha1": "bc1a70e72e7dba8a3ff41404765fdd03a7ac6575"
+    },
+    {
+      "modId": "modularrouters",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\modular-routers-13.2.7+mc1.21.1.jar",
+      "sha1": "386fcae227b6d7963ba11e9808be4bc0910079da"
+    },
+    {
+      "modId": "enderio",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\enderio-8.2.11-beta.jar",
+      "sha1": "87b7218eed2e2f325ddcb8d3ce94a67aabaa17ca"
+    },
+    {
+      "modId": "actuallyadditions",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\actuallyadditions-1.3.26+mc1.21.1.jar",
+      "sha1": "bd1826f117065dc3d73f0a7197091a4c37829a06"
+    },
+    {
+      "modId": "rhino",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\rhino-2101.2.8-build.91.jar",
+      "sha1": "56eab1d464ed0811c64040c64bd047df5cbc3aad"
+    },
+    {
+      "modId": "lithium",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\lithium-neoforge-0.15.4+mc1.21.1.jar",
+      "sha1": "97212e45c963730bbfc7c44780df99317814c21b"
+    },
+    {
+      "modId": "create",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\create-1.21.1-6.0.10.jar",
+      "sha1": "0e97e49837bed766e6f28a4c95b04885d6acc353"
+    },
+    {
+      "modId": "naturescompass",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\NaturesCompass-1.21.1-3.4.0-neoforge.jar",
+      "sha1": "e19721873bebc4dbc1674bb101af39d0ea406b95"
+    },
+    {
+      "modId": "evilcraft",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\evilcraft-1.21.1-neoforge-1.2.93.jar",
+      "sha1": "4c20f045c42aa197924cb54649195068c888e342"
+    },
+    {
+      "modId": "sfm",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\Super Factory Manager (SFM)-MC1.21.1-4.34.0.jar",
+      "sha1": "1c170062c486bd25a1161571b6c3cf9e6371611b"
+    },
+    {
+      "modId": "terrablender",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\TerraBlender-neoforge-1.21.1-4.1.0.8.jar",
+      "sha1": "744394d979b422be560babf9df7a6800ede9ac5b"
+    },
+    {
+      "modId": "twilightforest",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\twilightforest-1.21.1-4.8.3345-universal.jar",
+      "sha1": "9cfd4154928433e2f1f6cfc3deb48c284debb580"
+    },
+    {
+      "modId": "owo",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\owo-lib-neoforge-0.12.15.5-beta.1+1.21.jar",
+      "sha1": "48dda11a6710591cf162bdbedf982ea21dd1f2ed"
+    },
+    {
+      "modId": "brewinandchewin",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\BrewinAndChewin-neoforge-4.5.0+1.21.1.jar",
+      "sha1": "bc86c776779b16dec386f4b667ff46d9e2ecb88d"
+    },
+    {
+      "modId": "invtweaks",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\invtweaks-1.21.1-1.2.0.jar",
+      "sha1": "f81426b87be821aba41da4483895760cf6248710"
+    },
+    {
+      "modId": "alternate_current",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\alternate_current-mc1.21-1.9.0.jar",
+      "sha1": "1201c14362f2bad7062d315f8a9b26afbabd2c9c"
+    },
+    {
+      "modId": "the_bumblezone",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\the_bumblezone-7.15.3+1.21.1-neoforge.jar",
+      "sha1": "d15559a5a29b2976d8f7f29aecf1a6b75ebe7c7d"
+    },
+    {
+      "modId": "powah",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\Powah-6.2.10.jar",
+      "sha1": "f134ab3e0ace3793abf93129e318eb817898a4e1"
+    },
+    {
+      "modId": "sophisticatedstorage",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\sophisticatedstorage-1.21.1-1.5.85.2077.jar",
+      "sha1": "16ffc1ab34bb6a6648937a9dac8bfc7fe894aaf3"
+    },
+    {
+      "modId": "jamlib",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\jamlib-neoforge-1.3.6+1.21.1.jar",
+      "sha1": "0e422dd29b3f82eaf2a450a0370ace82b8d00f82"
+    },
+    {
+      "modId": "mahoutsukai",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\mahoutsukai-1.21.1-v1.36.8.jar",
+      "sha1": "bd5846a9b5321d904bf21a0b1ed19c11a31e8bdd"
+    },
+    {
+      "modId": "polymorph",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\polymorph-neoforge-1.1.0+1.21.1.jar",
+      "sha1": "84f8c539fa326dc723ae62b7a6916d6b01982d07"
+    },
+    {
+      "modId": "terralith",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\Terralith_1.21.x_v2.5.8.jar",
+      "sha1": "bee0cfb1a8cd4bf3d96bccea224fb45d74de9085"
+    },
+    {
+      "modId": "industrialforegoing",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\industrialforegoing-1.21-3.6.39.jar",
+      "sha1": "a653f5c2b56f51c82d008b473f2b89aeff5747fd"
+    },
+    {
+      "modId": "relics",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\relics-1.21.1-0.12.8.jar",
+      "sha1": "1fe7d57ebfa56ebd0aeecfed01075f8b55b94ef7"
+    },
+    {
+      "modId": "zerocore",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\ZeroCore2-1.21.1-2.4.9.jar",
+      "sha1": "c7e7f135039df964a704245d05ca41ff2df2f496"
+    },
+    {
+      "modId": "biomeswevegone",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\Oh-The-Biomes-Weve-Gone-NeoForge-2.6.0.jar",
+      "sha1": "4611dc5bb4240333178e14e81f76168f78167448"
+    },
+    {
+      "modId": "titanium",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\titanium-1.21-4.0.45.jar",
+      "sha1": "c718d4d8713b83964f9b8feea4443a25feb84fc9"
+    },
+    {
+      "modId": "refinedstorage",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\refinedstorage-neoforge-2.0.9.jar",
+      "sha1": "59d8e734ccb6eaab4cdf04093c55872af7a3e23a"
+    },
+    {
+      "modId": "mcjtylib",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\mcjtylib-1.21-9.0.21.jar",
+      "sha1": "ae0cadbb2c3f4fabc955e627f8bbefa281aa5d3f"
+    },
+    {
+      "modId": "farmersdelight",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\FarmersDelight-1.21.1-1.3.2.jar",
+      "sha1": "bf7e7dede99e832de20e191b1f6c11f7a9b9a622"
+    },
+    {
+      "modId": "supermartijn642corelib",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\supermartijn642corelib-1.1.24-neoforge-mc1.21.jar",
+      "sha1": "e77709df2499085d6576584b883a33285b2996b9"
+    },
+    {
+      "modId": "c2me",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\c2me-neoforge-mc1.21.1-0.4.0-alpha.0.120.jar",
+      "sha1": "f06c116c1b447a2cdb3162d6c9ec54c9a422b48d"
+    },
+    {
+      "modId": "laserio",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\laserio-1.9.11.jar",
+      "sha1": "0545bff65926346c9663fe3c397029561a87400f"
+    },
+    {
+      "modId": "ae2",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\appliedenergistics2-19.2.17.jar",
+      "sha1": "49c18d6a4af487957d7e5a6ad5dcbf71090b8e14"
+    },
+    {
+      "modId": "deeperdarker",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\deeperdarker-neoforge-1.21.1-1.4.1.jar",
+      "sha1": "b6094adde68bd4b909bc75c64901e1f3fb99ad8f"
+    },
+    {
+      "modId": "xaeroworldmap",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\xaeroworldmap-neoforge-1.21.1-1.44.2.jar",
+      "sha1": "beea95c1a2ca78e1a6ca0a0ddc7770672101fb60"
+    },
+    {
+      "modId": "fusion",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\fusion-1.3.12-neoforge-mc1.21.1.jar",
+      "sha1": "79c0c6b6a2d9c9a04298df9a88bb71a93e885235"
+    },
+    {
+      "modId": "cucumber",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\Cucumber-1.21.1-8.0.16.jar",
+      "sha1": "0e97553af44d39d1976fe6feb4baf1c30c6b2f06"
+    },
+    {
+      "modId": "villager_trading_plus",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\villager-trading-plus-1.1+1.21.jar",
+      "sha1": "299d8f7f251c3f6e2bda2f68edd9d6fc5e108444"
+    },
+    {
+      "modId": "storagedelight",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\storagedelight-26.07.01a-1.21-neoforge.jar",
+      "sha1": "47695bde566353ecb092bfe8401db6d666aeb141"
+    },
+    {
+      "modId": "energizedpower",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\energizedpower-3.0.0+1.21.1-neoforge.jar",
+      "sha1": "b5c1dc7e5b78e9fdd35cdded27de3cc25e8fc46f"
+    },
+    {
+      "modId": "epicfight",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\epic-fight-21.17.3.1-mc1.21.1-neoforge.jar",
+      "sha1": "fb199b7bbea2fc402da28ab586e73f47e32f8fc0"
+    },
+    {
+      "modId": "tramplenomore",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\tramplenomore-neoforge-1.21.1-21.1.2.jar",
+      "sha1": "dad922bb6597aa32cb99534f6ca321d552217b90"
+    },
+    {
+      "modId": "kubejs",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\kubejs-neoforge-2101.7.2-build.377.jar",
+      "sha1": "7313fcd99318834c642ee9f3a05ed7fd7bcb6ef4"
+    },
+    {
+      "modId": "oritech",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\oritech-neoforge-1.21.1-1.2.10.jar",
+      "sha1": "659da039dea86aab119039e0e724cfc354b4ede2"
+    },
+    {
+      "modId": "goety",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\goety-3.1.2.jar",
+      "sha1": "94f43d0d9093b006c8570924cb95b7509ada5ecf"
+    },
+    {
+      "modId": "touhou_little_maid",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\touhoulittlemaid-1.5.3-neoforge+mc1.21.1.jar",
+      "sha1": "f96507810deaa2ffd8c3bd86a79d6ccbd56ca32e"
+    },
+    {
+      "modId": "towntalk",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\towntalk-1.2.0.jar",
+      "sha1": "6866d898938bdde1a17fadee16983c0c6071eac6"
+    },
+    {
+      "modId": "chunky",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\Chunky-NeoForge-1.4.23.jar",
+      "sha1": "ab0c74743a653020fe2dfc4986b43e893947f3e9"
+    },
+    {
+      "modId": "xaerominimap",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\xaerominimap-neoforge-1.21.1-26.4.2.jar",
+      "sha1": "21b3232e62dabcbb5bf28866481e8de2c0ccb780"
+    },
+    {
+      "modId": "comforts",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\comforts-neoforge-9.0.5+1.21.1.jar",
+      "sha1": "21d6bee3821d62fe3356c51fb1d697871a3087ff"
+    },
+    {
+      "modId": "nuclear_radiation",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\NuclearRadiation-1.21.1-1.0.9.jar",
+      "sha1": "43122e7863017cfe088790596aafec30b92efd40"
+    },
+    {
+      "modId": "glitchcore",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\GlitchCore-neoforge-1.21.1-2.1.0.2.jar",
+      "sha1": "e3d4bb80a06f619be989ab529d0cd4e33e076943"
+    },
+    {
+      "modId": "immersiveengineering",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\ImmersiveEngineering-1.21.1-12.4.2-194.jar",
+      "sha1": "a4e90c2df8009040f6d022433c5d76635944dd59"
+    },
+    {
+      "modId": "jei",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\jei-1.21.1-neoforge-19.44.0.401.jar",
+      "sha1": "09415a5bc04e818b9ac5c910694ec7769fa53301"
+    },
+    {
+      "modId": "guideme",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\guideme-21.1.17.jar",
+      "sha1": "060e374f578db694a0b8f3ad409bd424cae86359"
+    },
+    {
+      "modId": "anvilcraft",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\anvilcraft-neoforge-1.21.1-1.6.0+snapshot.2151.jar",
+      "sha1": "4ac6a9cfd076df0edbb0b0d3e61d31d083226b09"
+    },
+    {
+      "modId": "supplementaries",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\supplementaries-1.21.1-3.8.9-neoforge.jar",
+      "sha1": "94d3b64c2e50734ba8dfd0039704634757db00ba"
+    },
+    {
+      "modId": "pneumaticcraft",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\pneumaticcraft-repressurized-8.2.23+mc1.21.1.jar",
+      "sha1": "44ea59cb9ac3abfc343518e50cc19fe7200a592e"
+    },
+    {
+      "modId": "playeranimator",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\player-animation-lib-forge-2.0.4+1.21.1.jar",
+      "sha1": "05be8ddcc78532b9a5520c718edc6c971cd0057c"
+    },
+    {
+      "modId": "cookingforblockheads",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\cookingforblockheads-neoforge-1.21.1-21.1.24.jar",
+      "sha1": "7494e5650d13f178c6b0f21b30345ee70d1f2b13"
+    },
+    {
+      "modId": "productivemetalworks",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\productivemetalworks-1.21.1-1.15.1.jar",
+      "sha1": "56fb61c28d5a1d053ae26abb3042bbfd75110c79"
+    },
+    {
+      "modId": "naturesaura",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\NaturesAura-41.9.jar",
+      "sha1": "466fba5d58430792f8564d4466ed486e28795c83"
+    },
+    {
+      "modId": "visible_energy",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\visible_energy-v0.0.2-1.21.1.jar",
+      "sha1": "3fc041ff84a66a3d895548a93afec485cc084648"
+    },
+    {
+      "modId": "another_furniture",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\another_furniture-neoforge-4.0.2.jar",
+      "sha1": "9036bc4754f74287f94fbf0102ea0d47d394877d"
+    },
+    {
+      "modId": "jade",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\Jade-1.21.1-NeoForge-15.10.6.jar",
+      "sha1": "88ee316e68900080b017f60c12162e2731924cf8"
+    },
+    {
+      "modId": "supermartijn642configlib",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\supermartijn642configlib-1.1.8-neoforge-mc1.21.jar",
+      "sha1": "07452242e389975e8a88b97066f4bae6a4ebe574"
+    },
+    {
+      "modId": "nexuslib",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\nexuslib-neoforge-1.21.1-1.1.5.jar",
+      "sha1": "2ed0a61174c541cc51cb087783d5f19d4cbb1a0e"
+    },
+    {
+      "modId": "beachparty",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\letsdo-beachparty-neoforge-2.1.4.jar",
+      "sha1": "c5f5eb74017f2e3cc22120419efcd27a898ed4f3"
+    },
+    {
+      "modId": "vinery",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\letsdo-vinery-neoforge-1.5.3.jar",
+      "sha1": "e920dbb720c2c010c45b137d195a5cc72a9afdd2"
+    },
+    {
+      "modId": "yungscavebiomes",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\YungsCaveBiomes-1.21.1-NeoForge-3.1.1.jar",
+      "sha1": "bcab81f578b3cb31e599ae327c6634b9fa8d0f04"
+    },
+    {
+      "modId": "irons_spellbooks",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\irons_spellbooks-1.21.1-3.16.2.jar",
+      "sha1": "09907e3b4bfdabd7f1f44bfd25aa6432183f39bb"
+    },
+    {
+      "modId": "lootjs",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\lootjs-neoforge-1.21.1-3.7.0.jar",
+      "sha1": "54ffddd1763ae4af84e9bbcb22e4081a1e7f3556"
+    },
+    {
+      "modId": "guardvillagers",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\guardvillagers-2.4.10-1.21.1.jar",
+      "sha1": "3367fcfe8b72a2358cb4be83ac0b7f0470831a92"
+    },
+    {
+      "modId": "modonomicon",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\modonomicon-1.21.1-neoforge-1.120.4.jar",
+      "sha1": "1377fec77ba0cb3e4adda0da9ce2f14847e21e40"
+    },
+    {
+      "modId": "chipped",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\chipped-neoforge-1.21.1-4.0.2.jar",
+      "sha1": "6f5395f58139802edfde7cb9170279f92f291971"
+    },
+    {
+      "modId": "occultism",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\occultism-1.21.1-neoforge-1.224.2.jar",
+      "sha1": "e67f886ed1268f1ba60c428c11d0c74be279c3bd"
+    },
+    {
+      "modId": "rftoolsbase",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\rftoolsbase-1.21-6.0.11.jar",
+      "sha1": "9614bdc12d6c633801b254a983d30dd4cbeb5aee"
+    },
+    {
+      "modId": "rechiseled",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\rechiseled-1.2.5-neoforge-mc1.21.jar",
+      "sha1": "ed2973c6952caa3173259314276b5b9d72880494"
+    },
+    {
+      "modId": "avaritia",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\Re-Avaritia-neoforge-1.21.1-1.4.1-release.jar",
+      "sha1": "6cc663fa2afe356ab3be8c9616df5f1d7e0e259c"
+    },
+    {
+      "modId": "naturalist",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\naturalist-2.0.2-neoforge-1.21.1.jar",
+      "sha1": "6ef58b3e4dc38867f2f69efc8b8a76098dbdd58c"
+    },
+    {
+      "modId": "artifacts",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\artifacts-neoforge-13.2.1.jar",
+      "sha1": "3fe4d52cc0b11d91c75005030e83e3f675e62383"
+    },
+    {
+      "modId": "jadeaddons",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\JadeAddons-1.21.1-NeoForge-6.1.0.jar",
+      "sha1": "d0aef07e67f9e2dd7ae68f9f27d845511d8eaff3"
+    },
+    {
+      "modId": "productivebees",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\productivebees-1.21.1-13.13.0.jar",
+      "sha1": "7b93a461512a970c735eefe204cd8b8003a652d5"
+    },
+    {
+      "modId": "almostunified",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\almostunified-neoforge-1.21.1-1.4.2.jar",
+      "sha1": "f9a58fa95780f4b045d30559c1fdaedaa7f0fba3"
+    },
+    {
+      "modId": "lithostitched",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\lithostitched-1.7.13-neoforge-21.1.jar",
+      "sha1": "771a104dde071e16e67c7cd3149f7c3015375483"
+    },
+    {
+      "modId": "moderndynamics",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\Modern-Dynamics-0.9.6.jar",
+      "sha1": "3f206d55dc002f217a2a4e5b1cce9327fd67bfa6"
+    },
+    {
+      "modId": "leavesbegone",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\LeavesBeGone-v21.1.1-1.21.1-NeoForge.jar",
+      "sha1": "1d8eec39ed44414af14d14c0dfb5abd097e77491"
+    },
+    {
+      "modId": "hostilenetworks",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\HostileNeuralNetworks-1.21.1-6.5.1.jar",
+      "sha1": "5e5db7d37f1b0244183613cf7e594bd69a1b31b4"
+    },
+    {
+      "modId": "legendary_monsters",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\legendary_monsters-2.1.21 MC 1.21.1.jar",
+      "sha1": "048e8de72c99a7d22d7fbbabaddf55d1fd37e1b7"
+    },
+    {
+      "modId": "mowziesmobs",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\mowziesmobs-1.21.1-1.8.2.jar",
+      "sha1": "d64475cd77444b056ece6472c79d40293dc63c6c"
+    },
+    {
+      "modId": "justdirethings",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\justdirethings-1.5.7.jar",
+      "sha1": "f0327d7d2f389020063849200a4128ac9dcb52da"
+    },
+    {
+      "modId": "structurize",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\structurize-1.0.832-1.21.1.jar",
+      "sha1": "be15d6924bcca76bf5ac107e2ce5ac4d948d82e2"
+    },
+    {
+      "modId": "potentials",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\potentials-neoforge-1.21-0.7.1.jar",
+      "sha1": "c2525c00049e1773a813ed240ac96914c01e0b3f"
+    },
+    {
+      "modId": "rightclickharvest",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\rightclickharvest-neoforge-4.6.1+1.21.1.jar",
+      "sha1": "473b960c0cae751b7752a43df4756010e30988fa"
+    },
+    {
+      "modId": "embeddium",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\embeddium-1.0.15+mc1.21.1.jar",
+      "sha1": "56063839172a000d079272794bad366f2ad4cbbd"
+    },
+    {
+      "modId": "undergarden",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\The_Undergarden-1.21.1-0.9.6.jar",
+      "sha1": "75f1753eefa0b7b8e3afd7377deaf9fe71392476"
+    },
+    {
+      "modId": "cloth_config",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\cloth-config-15.0.140-neoforge.jar",
+      "sha1": "c3e5733ba4503b102589a026000fd5ce0212f6f2"
+    },
+    {
+      "modId": "biomesoplenty",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\BiomesOPlenty-neoforge-1.21.1-21.1.0.14.jar",
+      "sha1": "294ae397c011980623bf155f9dfce82bb81865a0"
+    },
+    {
+      "modId": "zeta",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\Zeta-1.1-40.jar",
+      "sha1": "72f6efe421cfc0547c774ae8241d727b7d996754"
+    },
+    {
+      "modId": "stellaris",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\stellaris-1.21-neoforge-1.4.25.jar",
+      "sha1": "d1d5801d054b7ba0b22ce2b35d8d4ec5a5e43401"
+    },
+    {
+      "modId": "nuclearcraft",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\NuclearCraft-1.21.1-1.3.0-beta1.jar",
+      "sha1": "b93254e1ee241991ebc8b33a96e91f34dcf7b5a8"
+    },
+    {
+      "modId": "compactmachinespor",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\compactmachinespor-0.9.1.jar",
+      "sha1": "8eac81747e4ceb4fc38452f4eaf87c0bc33037d4"
+    },
+    {
+      "modId": "placebo",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\Placebo-1.21.1-9.9.2.jar",
+      "sha1": "d44335094cf2db64998cb3ee31e58d8c01e80b4a"
+    },
+    {
+      "modId": "domum_ornamentum",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\domum-ornamentum-1.0.234-snapshot-main.jar",
+      "sha1": "e9564ce1269840b4e70791b79c83716a972618df"
+    },
+    {
+      "modId": "ftblibrary",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\ftb-library-neoforge-2101.1.35.jar",
+      "sha1": "9922fa358983120edeed22194bf02bcf9c859fbb"
+    },
+    {
+      "modId": "almostunified_ie",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\almostunified_ie-neoforge-1.21.1-1.0.1.jar",
+      "sha1": "0940f4ac40f87ba12e6978ad80eb8eb756822aba"
+    },
+    {
+      "modId": "atmospheric",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\atmospheric-1.21.1-7.0.1.jar",
+      "sha1": "522bbf4f8e0dcb1754c464e66ab301d8235ea315"
+    },
+    {
+      "modId": "createdeco",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\createdeco-2.1.3.jar",
+      "sha1": "93d9eff58b46c6953e907d071e6be4e3ce07be38"
+    },
+    {
+      "modId": "prickle",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\prickle-neoforge-1.21.1-21.1.11.jar",
+      "sha1": "5174059ecf97340a0de5ef211b938de26c4eaa36"
+    },
+    {
+      "modId": "architectury",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\architectury-13.0.11-neoforge.jar",
+      "sha1": "008656a0702801174b8ec245ed7aad1921d6e9f1"
+    },
+    {
+      "modId": "rftoolsutility",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\rftoolsutility-1.21-7.0.12.jar",
+      "sha1": "d82b4c55d7754176a59003098a0fe90667f0e52a"
+    },
+    {
+      "modId": "functionalstorage",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\functionalstorage-1.21.1-1.5.7.jar",
+      "sha1": "19ed7ed8edfddf26c5fc29fe66084b2c3b313981"
+    },
+    {
+      "modId": "bettercombat",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\bettercombat-neoforge-2.4.0+1.21.1.jar",
+      "sha1": "bacbc8c86671663e9998b141c5732250c1f4d4fb"
+    },
+    {
+      "modId": "meadow",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\letsdo-meadow-neoforge-1.4.8.jar",
+      "sha1": "a203a4b5180a55a3c97d32acf6299579ea45ad9f"
+    },
+    {
+      "modId": "clumps",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\Clumps-neoforge-1.21.1-19.0.0.1.jar",
+      "sha1": "fa2576297c7bd12b28aa7070e8141792bd66da4c"
+    },
+    {
+      "modId": "multipiston",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\multipiston-1.2.58-1.21.1.jar",
+      "sha1": "2b63be739da24247328e4052ec91c928230d0390"
+    },
+    {
+      "modId": "forbidden_arcanus",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\forbidden_arcanus-2.6.1.jar",
+      "sha1": "1de105be68b88de87a5e6749f320c790d550c120"
+    },
+    {
+      "modId": "compactmachines",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\compactmachines-neoforge-7.0.81.jar",
+      "sha1": "dcffc21e62a82c5d870ab13dc5c92687430d65b5"
+    },
+    {
+      "modId": "cobblemon",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\Cobblemon-neoforge-1.7.3+1.21.1.jar",
+      "sha1": "580ea363bbc391c98e548962a47c683155522f38"
+    },
+    {
+      "modId": "ftbteams",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\ftb-teams-neoforge-2101.1.10.jar",
+      "sha1": "363376ae0fb22cb0527170fdf6a066d1da9b0225"
+    },
+    {
+      "modId": "resourcefullib",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\resourcefullib-neoforge-1.21-3.0.12.jar",
+      "sha1": "24389c8e48ff0e8594e4686b750c494c66a5f8df"
+    },
+    {
+      "modId": "immersive_aircraft",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\immersive_aircraft-1.4.6+1.21.1-neoforge.jar",
+      "sha1": "f9bc465d0b64735ad3c3f1a5beadd796405825f1"
+    },
+    {
+      "modId": "ftbchunks",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\ftb-chunks-neoforge-2101.1.21.jar",
+      "sha1": "37e1c12393d44d5f3e612cf9a5958dd8f1d77675"
+    },
+    {
+      "modId": "torchmaster",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\torchmaster-neoforge-1.21.1-21.1.9.jar",
+      "sha1": "3f565ecc8560eba3ae3e15ff6542a3025d7377a2"
+    },
+    {
+      "modId": "cerbons_api",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\CerbonsAPI-NeoForge-1.21-1.3.0.jar",
+      "sha1": "3f0d3eed4633d9ef3a713de4b39ee4e683aa9389"
+    },
+    {
+      "modId": "sophisticatedcore",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\sophisticatedcore-1.21.1-1.4.86.2259.jar",
+      "sha1": "96e2c591322d3e327231f9aa6235dbeb4e12c6ed"
+    },
+    {
+      "modId": "athena",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\athena-neoforge-1.21.1-4.0.6.jar",
+      "sha1": "4bcbdf388bd5e387beca7c627224aac33584b55b"
+    },
+    {
+      "modId": "ferritecore",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\ferritecore-7.0.3-neoforge.jar",
+      "sha1": "9563692efb708b6b568df27a01ec52f6311928ef"
+    },
+    {
+      "modId": "ftbquests",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\ftb-quests-neoforge-2101.1.31.jar",
+      "sha1": "4e2691cbbc3f79d188b0a96809f1cd140310fc78"
+    },
+    {
+      "modId": "bosses_of_mass_destruction",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\BOMD-NeoForge-1.21-1.3.3.jar",
+      "sha1": "446ff63afb858ad49149d24b72541739de83d38d"
+    },
+    {
+      "modId": "puzzleslib",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\PuzzlesLib-v21.1.52-1.21.1-NeoForge.jar",
+      "sha1": "66182c3affb9f99624d1d770ca168d2a63af83f6"
+    },
+    {
+      "modId": "valhelsia_core",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\valhelsia_core-neoforge-1.21.1-1.1.4.jar",
+      "sha1": "018cfbf150953b9f23923e6d6c760f102583b28f"
+    },
+    {
+      "modId": "tectonic",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\tectonic-3.0.26-neoforge-21.1.jar",
+      "sha1": "3114da043f1b54fe32b2801266a27a8f477d7325"
+    },
+    {
+      "modId": "tflostblocks",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\TF_Lost_Blocks-1.21.1-1.5.0.jar",
+      "sha1": "e5ab39c81514f16ecfd234cc0636b1c37cea2a4b"
+    },
+    {
+      "modId": "framedblocks",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\FramedBlocks-10.6.1.jar",
+      "sha1": "3007be0007d09c0225ca33b647461f342eac0503"
+    },
+    {
+      "modId": "balm",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\balm-neoforge-1.21.1-21.0.65.jar",
+      "sha1": "69e0b3b69dd23c132e85b7e82310f45ae96b263d"
+    },
+    {
+      "modId": "ironfurnaces",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\ironfurnaces-neoforge-1.21.1-4.3.2.jar",
+      "sha1": "9a40f949ec9794cdef79bdabb61a12a918613194"
+    },
+    {
+      "modId": "pipez",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\pipez-neoforge-1.21.1-1.2.31.jar",
+      "sha1": "a5671f7e8d38dfc092ace4091250e8f9e1245e1e"
+    },
+    {
+      "modId": "geckolib",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\geckolib-neoforge-1.21.1-4.9.2.jar",
+      "sha1": "14c64013cadee7d28f3685f94350f9a4d2ec6d86"
+    },
+    {
+      "modId": "securitycraft",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\[1.21.1] SecurityCraft v1.10.2.1.jar",
+      "sha1": "8760079e80039f982f1a92d3ee9d60a2bcab3251"
+    },
+    {
+      "modId": "badoptimizations",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\BadOptimizations-2.4.1-1.21.1.jar",
+      "sha1": "1461d8e46391efd32a3085150e86094c9f6f5c9d"
+    },
+    {
+      "modId": "irons_lib",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\irons_lib-1.21.1-2.1.0.jar",
+      "sha1": "70fba64d12b6ff9553580e52101d989c89297797"
+    },
+    {
+      "modId": "blueprint",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\blueprint-1.21.1-8.1.1.jar",
+      "sha1": "afe7842dbb10435917e5fb576be21883aaeba6f2"
+    },
+    {
+      "modId": "autumnity",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\autumnity-1.21.1-6.0.1.jar",
+      "sha1": "3863fa0d77f89955b04ecaad9a3a9c91f76937d8"
+    },
+    {
+      "modId": "upgrade_aquatic",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\upgrade_aquatic-1.21.1-7.0.1.jar",
+      "sha1": "439a90a9eb660822af3ec0fc7af8d3770bbc40af"
+    },
+    {
+      "modId": "saturn",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\saturn-mc1.21.1-0.1.5.jar",
+      "sha1": "e5b9c7e6a7856302c6b078255e6b90b5cc1ec0b0"
+    },
+    {
+      "modId": "spark",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\spark-1.10.124-neoforge.jar",
+      "sha1": "9430cc2ab64ff89d698be593769fb9f9ee4efae6"
+    },
+    {
+      "modId": "epicfightcompat",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\epicfightcompat-1.1.0-mc1.21.1-neoforge.jar",
+      "sha1": "73322bae5887cad40835bee6f7cbf425ffbb8ffb"
+    },
+    {
+      "modId": "kotlinforforge",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\kotlinforforge-5.12.0-all.jar",
+      "sha1": "d10d062caf1aad9aec82d7852f2fee1781735c1f"
+    },
+    {
+      "modId": "mousetweaks",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\MouseTweaks-neoforge-mc1.21-2.26.1.jar",
+      "sha1": "6dae57f4f50f7808d2ed9a18f6cd1c0d4640c6bc"
+    },
+    {
+      "modId": "jaopca",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\JAOPCA-1.21.1-5.0.14.23.jar",
+      "sha1": "912b36e4ca9efa7ed542e9dffb0b4bb188d5b83e"
+    },
+    {
+      "modId": "commoncapabilities",
+      "file": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba\\mods\\commoncapabilities-1.21.1-neoforge-2.11.5-363.jar",
+      "sha1": "34c238095feeee874b0f6485da331c304b59e12b"
+    }
+  ],
+  "missing": [],
+  "bytes": 1174738291,
+  "mcVersion": "1.21.1",
+  "loader": "neoforge",
+  "loaderVersion": "21.1.247",
+  "instanceDir": "C:\\Users\\suluo\\Documents\\mPackStation Projects\\Project Kindling NeoForge All Candidates Test-c61475ba",
+  "minecraftJar": "C:\\Users\\suluo\\AppData\\Local\\Temp\\mpack-data\\cache\\minecraft-assets\\1.21.1.jar",
+  "minecraftLanguage": "C:\\Users\\suluo\\AppData\\Local\\Temp\\mpack-data\\cache\\minecraft-assets\\1.21.1\\lang\\zh_cn.json"
+}

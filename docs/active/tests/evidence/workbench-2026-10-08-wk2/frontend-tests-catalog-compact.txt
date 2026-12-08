@@ -1,0 +1,37 @@
+✔ workspace reads request the bounded translation projection and still validate the response (32.309ms)
+✔ compact transport preserves names, tags, raw definitions and all reference roles and quantities (10.8427ms)
+✔ only an unsupported view falls back during a frontend/backend update (4.6036ms)
+✔ switching catalog scope aborts an in-flight read, including an already aborted scope (0.6282ms)
+✔ 38,235 items mount only visible rows and a small overscan buffer (1.39ms)
+✔ the last partial row is reachable, resizing changes columns, and empty lists have zero height (0.258ms)
+✔ historical completions establish a baseline without triggering refresh (0.7489ms)
+✔ success, failed batches and cancellations refresh their durable partial results once (0.3387ms)
+✔ fast tasks completed entirely between polls still refresh (0.1697ms)
+✔ another pack, unrelated tasks and nonterminal progress do not refresh content (0.1899ms)
+✔ a catalog completion is observed even when a parse finished in the same poll (0.1499ms)
+✔ trace survives a document restart, bounds count and includes actual signal details (3.7133ms)
+✔ oversized payloads, corrupt storage and quota errors cannot disrupt the app (21.4133ms)
+✔ development signals are distinguished and every listener is removed on dispose (1.4191ms)
+✔ description accepts a declared summary or explicit absence and rejects an unknown source (2.0076ms)
+✔ expanded member read is scoped and preserves unreadable-file errors (21.2735ms)
+✔ asset schema accepts real file roles and rejects synthetic mods or malformed hashes (2.9935ms)
+✔ reclassification adapts the real response and refreshes only the affected pack (19.8077ms)
+✔ asset listing uses the backend API path and validates its envelope (1.3972ms)
+✔ a saved classification still refreshes when queuing the catalog fails (2.0161ms)
+✔ browsing thousands of recipes releases old views while retaining recently used views (4.8775ms)
+✔ tail windows widen from the same cursor and retain early output (6.4494ms)
+✔ exact window boundary and incremental replay do not skip output (0.6752ms)
+✔ live output received before history stays present and duplicates merge once (1.6118ms)
+✔ late response after switching sessions never publishes (0.5324ms)
+✔ read errors and non-advancing responses are rejected (1.0014ms)
+✔ all levels including unknown and RAW are on by default; search combines with exclusions (0.3215ms)
+✔ task detail accepts the actual Windows local-offset completion response (17.4073ms)
+✔ task times accept UTC, positive/negative offsets and null, but reject unzoned or malformed values (0.5252ms)
+ℹ tests 29
+ℹ suites 0
+ℹ pass 29
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 668.0198

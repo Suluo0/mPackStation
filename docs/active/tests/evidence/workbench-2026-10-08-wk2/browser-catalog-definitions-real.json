@@ -1,0 +1,639 @@
+{
+  "alerts": [
+    "暂时无法读取目录。 重试"
+  ],
+  "decodeSamples": [
+    {
+      "bytes": 27082214,
+      "canonicalItem": true,
+      "canonicalRecipe": true,
+      "clonedPayloads": 0,
+      "definitionBytes": 10966205,
+      "definitionCount": 43216,
+      "detachedBytes": 0,
+      "id": 1,
+      "items": 38235,
+      "processingMs": 891.4000000059605,
+      "recipes": 43216,
+      "tags": 4262,
+      "terminated": true
+    }
+  ],
+  "focus": "minecraft:bamboo_door",
+  "heapSamples": [
+    {
+      "at": "2026-10-09T01:43:21.017Z",
+      "gridTiles": 0,
+      "heapLimitBytes": 4395630592,
+      "itemId": "minecraft:bamboo_door",
+      "mode": "graph",
+      "totalJSHeapBytes": 151427266,
+      "usedJSHeapBytes": 131190446
+    },
+    {
+      "at": "2026-10-09T01:43:26.018Z",
+      "gridTiles": 0,
+      "heapLimitBytes": 4395630592,
+      "itemId": "minecraft:bamboo_door",
+      "mode": "graph",
+      "totalJSHeapBytes": 153006447,
+      "usedJSHeapBytes": 136073839
+    },
+    {
+      "at": "2026-10-09T01:43:31.017Z",
+      "gridTiles": 0,
+      "heapLimitBytes": 4395630592,
+      "itemId": "minecraft:bamboo_door",
+      "mode": "graph",
+      "totalJSHeapBytes": 152737893,
+      "usedJSHeapBytes": 132567293
+    },
+    {
+      "at": "2026-10-09T01:43:36.018Z",
+      "gridTiles": 0,
+      "heapLimitBytes": 4395630592,
+      "itemId": "minecraft:bamboo_door",
+      "mode": "graph",
+      "totalJSHeapBytes": 161132818,
+      "usedJSHeapBytes": 134503454
+    },
+    {
+      "at": "2026-10-09T01:43:41.017Z",
+      "gridTiles": 0,
+      "heapLimitBytes": 4395630592,
+      "itemId": "minecraft:bamboo_door",
+      "mode": "graph",
+      "totalJSHeapBytes": 170307924,
+      "usedJSHeapBytes": 138863488
+    },
+    {
+      "at": "2026-10-09T01:43:46.017Z",
+      "gridTiles": 0,
+      "heapLimitBytes": 4395630592,
+      "itemId": "minecraft:bamboo_door",
+      "mode": "graph",
+      "totalJSHeapBytes": 170307990,
+      "usedJSHeapBytes": 143084694
+    },
+    {
+      "at": "2026-10-09T01:43:51.017Z",
+      "gridTiles": 0,
+      "heapLimitBytes": 4395630592,
+      "itemId": "minecraft:bamboo_door",
+      "mode": "graph",
+      "totalJSHeapBytes": 170308056,
+      "usedJSHeapBytes": 145858804
+    },
+    {
+      "at": "2026-10-09T01:43:56.018Z",
+      "gridTiles": 0,
+      "heapLimitBytes": 4395630592,
+      "itemId": "minecraft:bamboo_door",
+      "mode": "graph",
+      "totalJSHeapBytes": 172667418,
+      "usedJSHeapBytes": 139296110
+    },
+    {
+      "at": "2026-10-09T01:44:01.018Z",
+      "gridTiles": 0,
+      "heapLimitBytes": 4395630592,
+      "itemId": "minecraft:bamboo_door",
+      "mode": "graph",
+      "totalJSHeapBytes": 171874405,
+      "usedJSHeapBytes": 132584681
+    },
+    {
+      "at": "2026-10-09T01:44:06.017Z",
+      "gridTiles": 0,
+      "heapLimitBytes": 4395630592,
+      "itemId": "minecraft:bamboo_door",
+      "mode": "graph",
+      "totalJSHeapBytes": 175026450,
+      "usedJSHeapBytes": 149899498
+    },
+    {
+      "at": "2026-10-09T01:44:11.017Z",
+      "gridTiles": 0,
+      "heapLimitBytes": 4395630592,
+      "itemId": "minecraft:bamboo_door",
+      "mode": "graph",
+      "totalJSHeapBytes": 188658004,
+      "usedJSHeapBytes": 138241616
+    },
+    {
+      "at": "2026-10-09T01:44:16.018Z",
+      "gridTiles": 0,
+      "heapLimitBytes": 4395630592,
+      "itemId": "minecraft:bamboo_door",
+      "mode": "graph",
+      "totalJSHeapBytes": 200192406,
+      "usedJSHeapBytes": 156821222
+    },
+    {
+      "at": "2026-10-09T01:44:21.017Z",
+      "gridTiles": 0,
+      "heapLimitBytes": 4395630592,
+      "itemId": "minecraft:bamboo_door",
+      "mode": "graph",
+      "totalJSHeapBytes": 207008216,
+      "usedJSHeapBytes": 143491532
+    },
+    {
+      "at": "2026-10-09T01:44:26.017Z",
+      "gridTiles": 0,
+      "heapLimitBytes": 4395630592,
+      "itemId": "minecraft:bamboo_door",
+      "mode": "graph",
+      "totalJSHeapBytes": 207008282,
+      "usedJSHeapBytes": 137101594
+    },
+    {
+      "at": "2026-10-09T01:44:31.018Z",
+      "gridTiles": 0,
+      "heapLimitBytes": 4395630592,
+      "itemId": "minecraft:bamboo_door",
+      "mode": "graph",
+      "totalJSHeapBytes": 207008348,
+      "usedJSHeapBytes": 155682636
+    },
+    {
+      "at": "2026-10-09T01:44:36.018Z",
+      "gridTiles": 0,
+      "heapLimitBytes": 4395630592,
+      "itemId": "minecraft:bamboo_door",
+      "mode": "graph",
+      "totalJSHeapBytes": 207008414,
+      "usedJSHeapBytes": 142369678
+    },
+    {
+      "at": "2026-10-09T01:44:41.017Z",
+      "gridTiles": 0,
+      "heapLimitBytes": 4395630592,
+      "itemId": "minecraft:bamboo_door",
+      "mode": "graph",
+      "totalJSHeapBytes": 207008480,
+      "usedJSHeapBytes": 137455892
+    },
+    {
+      "at": "2026-10-09T01:44:46.018Z",
+      "gridTiles": 0,
+      "heapLimitBytes": 4395630592,
+      "itemId": "minecraft:bamboo_door",
+      "mode": "graph",
+      "totalJSHeapBytes": 207008546,
+      "usedJSHeapBytes": 156032294
+    },
+    {
+      "at": "2026-10-09T01:44:51.018Z",
+      "gridTiles": 0,
+      "heapLimitBytes": 4395630592,
+      "itemId": "minecraft:bamboo_door",
+      "mode": "graph",
+      "totalJSHeapBytes": 207008612,
+      "usedJSHeapBytes": 142682504
+    },
+    {
+      "at": "2026-10-09T01:44:56.018Z",
+      "gridTiles": 0,
+      "heapLimitBytes": 4395630592,
+      "itemId": "minecraft:bamboo_door",
+      "mode": "graph",
+      "totalJSHeapBytes": 202545253,
+      "usedJSHeapBytes": 132579893
+    },
+    {
+      "at": "2026-10-09T01:45:01.018Z",
+      "gridTiles": 0,
+      "heapLimitBytes": 4395630592,
+      "itemId": "minecraft:bamboo_door",
+      "mode": "graph",
+      "totalJSHeapBytes": 202551570,
+      "usedJSHeapBytes": 150706210
+    },
+    {
+      "at": "2026-10-09T01:45:06.017Z",
+      "gridTiles": 0,
+      "heapLimitBytes": 4395630592,
+      "itemId": "minecraft:bamboo_door",
+      "mode": "graph",
+      "totalJSHeapBytes": 202551636,
+      "usedJSHeapBytes": 137175360
+    },
+    {
+      "at": "2026-10-09T01:45:11.017Z",
+      "gridTiles": 0,
+      "heapLimitBytes": 4395630592,
+      "itemId": "minecraft:bamboo_door",
+      "mode": "graph",
+      "totalJSHeapBytes": 202551702,
+      "usedJSHeapBytes": 155293234
+    },
+    {
+      "at": "2026-10-09T01:45:16.018Z",
+      "gridTiles": 0,
+      "heapLimitBytes": 4395630592,
+      "itemId": "minecraft:bamboo_door",
+      "mode": "graph",
+      "totalJSHeapBytes": 202551768,
+      "usedJSHeapBytes": 143229036
+    },
+    {
+      "at": "2026-10-09T01:45:21.017Z",
+      "gridTiles": 0,
+      "heapLimitBytes": 4395630592,
+      "itemId": "minecraft:bamboo_door",
+      "mode": "graph",
+      "totalJSHeapBytes": 202551834,
+      "usedJSHeapBytes": 135602694
+    },
+    {
+      "at": "2026-10-09T01:45:26.017Z",
+      "gridTiles": 0,
+      "heapLimitBytes": 4395630592,
+      "itemId": "minecraft:bamboo_door",
+      "mode": "graph",
+      "totalJSHeapBytes": 202551900,
+      "usedJSHeapBytes": 153664104
+    },
+    {
+      "at": "2026-10-09T01:45:31.018Z",
+      "gridTiles": 0,
+      "heapLimitBytes": 4395630592,
+      "itemId": "minecraft:bamboo_door",
+      "mode": "graph",
+      "totalJSHeapBytes": 202551966,
+      "usedJSHeapBytes": 141514502
+    },
+    {
+      "at": "2026-10-09T01:45:36.018Z",
+      "gridTiles": 0,
+      "heapLimitBytes": 4395630592,
+      "itemId": "minecraft:bamboo_door",
+      "mode": "graph",
+      "totalJSHeapBytes": 202814176,
+      "usedJSHeapBytes": 158300584
+    },
+    {
+      "at": "2026-10-09T01:45:41.017Z",
+      "gridTiles": 0,
+      "heapLimitBytes": 4395630592,
+      "itemId": "minecraft:bamboo_door",
+      "mode": "graph",
+      "totalJSHeapBytes": 202814242,
+      "usedJSHeapBytes": 146266786
+    },
+    {
+      "at": "2026-10-09T01:45:46.017Z",
+      "gridTiles": 0,
+      "heapLimitBytes": 4395630592,
+      "itemId": "minecraft:bamboo_door",
+      "mode": "graph",
+      "totalJSHeapBytes": 203064990,
+      "usedJSHeapBytes": 129466294
+    },
+    {
+      "at": "2026-10-09T01:45:51.018Z",
+      "gridTiles": 0,
+      "heapLimitBytes": 4395630592,
+      "itemId": "minecraft:bamboo_door",
+      "mode": "graph",
+      "totalJSHeapBytes": 203075329,
+      "usedJSHeapBytes": 146349041
+    },
+    {
+      "at": "2026-10-09T01:45:56.018Z",
+      "gridTiles": 0,
+      "heapLimitBytes": 4395630592,
+      "itemId": "minecraft:bamboo_door",
+      "mode": "graph",
+      "totalJSHeapBytes": 203075395,
+      "usedJSHeapBytes": 135402615
+    },
+    {
+      "at": "2026-10-09T01:46:01.018Z",
+      "gridTiles": 0,
+      "heapLimitBytes": 4395630592,
+      "itemId": "minecraft:bamboo_door",
+      "mode": "graph",
+      "totalJSHeapBytes": 203075461,
+      "usedJSHeapBytes": 153529109
+    },
+    {
+      "at": "2026-10-09T01:46:06.017Z",
+      "gridTiles": 0,
+      "heapLimitBytes": 4395630592,
+      "itemId": "minecraft:bamboo_door",
+      "mode": "graph",
+      "totalJSHeapBytes": 204386247,
+      "usedJSHeapBytes": 140243615
+    },
+    {
+      "at": "2026-10-09T01:46:11.018Z",
+      "gridTiles": 0,
+      "heapLimitBytes": 4395630592,
+      "itemId": "minecraft:bamboo_door",
+      "mode": "graph",
+      "totalJSHeapBytes": 204386313,
+      "usedJSHeapBytes": 133645093
+    },
+    {
+      "at": "2026-10-09T01:46:16.018Z",
+      "gridTiles": 0,
+      "heapLimitBytes": 4395630592,
+      "itemId": "minecraft:bamboo_door",
+      "mode": "graph",
+      "totalJSHeapBytes": 204386379,
+      "usedJSHeapBytes": 151748863
+    },
+    {
+      "at": "2026-10-09T01:46:21.018Z",
+      "gridTiles": 0,
+      "heapLimitBytes": 4395630592,
+      "itemId": "minecraft:bamboo_door",
+      "mode": "graph",
+      "totalJSHeapBytes": 204012578,
+      "usedJSHeapBytes": 131925678
+    },
+    {
+      "at": "2026-10-09T01:46:26.017Z",
+      "gridTiles": 0,
+      "heapLimitBytes": 4395630592,
+      "itemId": "minecraft:bamboo_door",
+      "mode": "graph",
+      "totalJSHeapBytes": 204310124,
+      "usedJSHeapBytes": 146328704
+    },
+    {
+      "at": "2026-10-09T01:46:31.017Z",
+      "gridTiles": 0,
+      "heapLimitBytes": 4395630592,
+      "itemId": "minecraft:bamboo_door",
+      "mode": "graph",
+      "totalJSHeapBytes": 204572334,
+      "usedJSHeapBytes": 138207550
+    },
+    {
+      "at": "2026-10-09T01:46:36.018Z",
+      "gridTiles": 0,
+      "heapLimitBytes": 4395630592,
+      "itemId": "minecraft:bamboo_door",
+      "mode": "graph",
+      "totalJSHeapBytes": 204572400,
+      "usedJSHeapBytes": 154962060
+    }
+  ],
+  "keySamples": [],
+  "position": "作为原料 5 条 · 位置 1/5 · ← → 换配方 · [ ] 或滚轮轮换候选 · 点材料槽下钻",
+  "readSamples": [
+    {
+      "error": null,
+      "headersMs": 6.200000002980232,
+      "path": "/api/tasks",
+      "status": 200
+    },
+    {
+      "error": null,
+      "headersMs": 7.899999991059303,
+      "path": "/api/readyz",
+      "status": 200
+    },
+    {
+      "error": null,
+      "headersMs": 78.70000000298023,
+      "path": "/api/tasks/t-1791457345267671800-600/log",
+      "status": 200
+    },
+    {
+      "error": null,
+      "headersMs": 16.600000008940697,
+      "path": "/api/readyz",
+      "status": 200
+    },
+    {
+      "error": null,
+      "headersMs": 15.5,
+      "path": "/api/tasks",
+      "status": 200
+    },
+    {
+      "error": null,
+      "headersMs": 13.799999997019768,
+      "path": "/api/tasks/t-1791457345267671800-600/log",
+      "status": 200
+    },
+    {
+      "error": null,
+      "headersMs": 4.899999991059303,
+      "path": "/api/tasks/t-1791457345267671800-600/log",
+      "status": 200
+    },
+    {
+      "error": null,
+      "headersMs": 5.799999997019768,
+      "path": "/api/readyz",
+      "status": 200
+    },
+    {
+      "error": null,
+      "headersMs": 4.700000002980232,
+      "path": "/api/tasks",
+      "status": 200
+    },
+    {
+      "error": null,
+      "headersMs": 30.399999991059303,
+      "path": "/api/tasks/t-1791457345267671800-600/log",
+      "status": 200
+    },
+    {
+      "error": null,
+      "headersMs": 31.5,
+      "path": "/api/tasks/t-1791457345267671800-600/log",
+      "status": 200
+    },
+    {
+      "error": null,
+      "headersMs": 51.400000005960464,
+      "path": "/api/tasks",
+      "status": 200
+    },
+    {
+      "error": null,
+      "headersMs": 125.09999999403954,
+      "path": "/api/readyz",
+      "status": 200
+    },
+    {
+      "error": null,
+      "headersMs": 25.299999997019768,
+      "path": "/api/tasks/t-1791457345267671800-600/log",
+      "status": 200
+    },
+    {
+      "error": null,
+      "headersMs": 59.6000000089407,
+      "path": "/api/tasks",
+      "status": 200
+    },
+    {
+      "error": null,
+      "headersMs": 60.5,
+      "path": "/api/readyz",
+      "status": 200
+    },
+    {
+      "error": null,
+      "headersMs": 65,
+      "path": "/api/tasks/t-1791457345267671800-600/log",
+      "status": 200
+    },
+    {
+      "error": null,
+      "headersMs": 31.299999997019768,
+      "path": "/api/tasks/t-1791457345267671800-600/log",
+      "status": 200
+    },
+    {
+      "error": null,
+      "headersMs": 15.899999991059303,
+      "path": "/api/tasks",
+      "status": 200
+    },
+    {
+      "error": null,
+      "headersMs": 67.6000000089407,
+      "path": "/api/readyz",
+      "status": 200
+    },
+    {
+      "error": null,
+      "headersMs": 46.8999999910593,
+      "path": "/api/tasks/t-1791457345267671800-600/log",
+      "status": 200
+    },
+    {
+      "error": null,
+      "headersMs": 3.900000005960465,
+      "path": "/api/tasks/t-1791457345267671800-600/log",
+      "status": 200
+    },
+    {
+      "error": null,
+      "headersMs": 4.200000002980232,
+      "path": "/api/tasks",
+      "status": 200
+    },
+    {
+      "error": null,
+      "headersMs": 6.100000008940697,
+      "path": "/api/readyz",
+      "status": 200
+    },
+    {
+      "error": null,
+      "headersMs": 3.5999999940395355,
+      "path": "/api/tasks/t-1791457345267671800-600/log",
+      "status": 200
+    },
+    {
+      "error": null,
+      "headersMs": 4.800000011920929,
+      "path": "/api/tasks",
+      "status": 200
+    },
+    {
+      "error": null,
+      "headersMs": 6.800000011920929,
+      "path": "/api/readyz",
+      "status": 200
+    },
+    {
+      "error": null,
+      "headersMs": 3.3999999910593033,
+      "path": "/api/tasks/t-1791457345267671800-600/log",
+      "status": 200
+    },
+    {
+      "error": null,
+      "headersMs": 3.8999999910593033,
+      "path": "/api/tasks/t-1791457345267671800-600/log",
+      "status": 200
+    },
+    {
+      "error": null,
+      "headersMs": 4.200000002980232,
+      "path": "/api/tasks",
+      "status": 200
+    },
+    {
+      "error": null,
+      "headersMs": 6.899999991059303,
+      "path": "/api/readyz",
+      "status": 200
+    },
+    {
+      "error": null,
+      "headersMs": 3.5,
+      "path": "/api/tasks/t-1791457345267671800-600/log",
+      "status": 200
+    },
+    {
+      "error": null,
+      "headersMs": 3.5,
+      "path": "/api/tasks/t-1791457345267671800-600/log",
+      "status": 200
+    },
+    {
+      "error": null,
+      "headersMs": 4.100000008940697,
+      "path": "/api/tasks",
+      "status": 200
+    },
+    {
+      "error": null,
+      "headersMs": 5,
+      "path": "/api/readyz",
+      "status": 200
+    },
+    {
+      "error": null,
+      "headersMs": 3.5999999940395355,
+      "path": "/api/tasks/t-1791457345267671800-600/log",
+      "status": 200
+    },
+    {
+      "error": null,
+      "headersMs": 4.9000000059604645,
+      "path": "/api/readyz",
+      "status": 200
+    },
+    {
+      "error": null,
+      "headersMs": 3.5,
+      "path": "/api/tasks",
+      "status": 200
+    },
+    {
+      "error": null,
+      "headersMs": 3.700000002980232,
+      "path": "/api/tasks/t-1791457345267671800-600/log",
+      "status": 200
+    },
+    {
+      "error": null,
+      "headersMs": 3.900000005960465,
+      "path": "/api/tasks/t-1791457345267671800-600/log",
+      "status": 200
+    }
+  ],
+  "recordedAt": "2026-10-09T01:46:39.892Z",
+  "validation": {
+    "version": "shared accessors",
+    "directionClicks": [
+      "作为产物 1 条 · 位置 1/1",
+      "作为原料 5 条 · 位置 1/5"
+    ],
+    "hotkeyTiming": "not measured in this stage",
+    "memory": "optional coarse heap only; not paired process total"
+  }
+}

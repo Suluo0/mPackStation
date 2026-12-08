@@ -1,0 +1,14 @@
+{
+  "items": [
+    {
+      "id": "asset-adb0dd4d6e1bb2f79f1b33db",
+      "kind": "resourcepack",
+      "name": "[Moonsu] Better GUI for T.B. 2.0 1.21.X",
+      "path": "resourcepacks/[Moonsu] Better GUI for T.B. 2.0 1.21.X.zip",
+      "sha1": "b411ffa21295c92484c80c1a5b90138846a823ac",
+      "sizeBytes": 294655
+    }
+  ],
+  "next_cursor": null,
+  "total": 1
+}
