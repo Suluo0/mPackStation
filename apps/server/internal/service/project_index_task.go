@@ -110,6 +110,9 @@ func (a *API) RunProjectFileDispatcher(ctx context.Context) {
 		if err == nil && count == 0 {
 			recoveryAfter = 0
 		}
+		if _, err := a.DispatchModCatalogRefreshes(ctx); err != nil && ctx.Err() == nil {
+			slog.Warn("mod catalog dispatch failed", "component", "project_index", "error", err)
+		}
 		if _, err := a.DispatchProjectCatalogPublications(ctx); err != nil && ctx.Err() == nil {
 			slog.Warn("project catalog dispatch failed", "component", "project_index", "error", err)
 		}
@@ -242,7 +245,7 @@ func (a *API) DispatchProjectCatalogPublications(ctx context.Context) (int, erro
 		payload, _ := json.Marshal(catalogInitPayload{PackID: target.PackID, Locale: catalogLocale("")})
 		_, _, err := a.queue.Submit(ctx, task.SubmitRequest{PackID: &target.PackID,
 			Kind: task.KindCatalogInit, Title: "刷新项目资源目录", Payload: payload,
-			IdempotencyKey: fmt.Sprintf("%s%d", projectCatalogKeyPrefix, target.ConfigRevision), MaxAttempts: 3})
+			IdempotencyKey: fmt.Sprintf("%s%s:%d", projectCatalogKeyPrefix, target.PackID, target.ConfigRevision), MaxAttempts: 3})
 		if err != nil {
 			return index, err
 		}
