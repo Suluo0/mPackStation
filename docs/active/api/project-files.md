@@ -170,13 +170,13 @@
 
 ## 事件投递
 
-浏览器使用 `GET …/changes` 的 `sequence` 游标查询项目文件变化。服务端每次读取至多 32 条到期的 `project.file.changed`、`project.file.moved`、`project.file.observed` 事件，按已存的项目根、路径、修订和变更序号核对后提交本地解析。队列提交和投递确认在同一事务内。失败保留原事件，使用 1 分钟至 1 小时的递增延迟重试。已解析、已被取代或包已删除的变更可直接确认。已投递但未解析的变更可随解析器版本变化重试。项目删除和解析完成事件提供事务证据，目录重新发布仍由已记录的项目变更驱动。
+浏览器使用 `GET …/changes` 的 `sequence` 游标查询项目文件变化。服务端每次读取至多 32 条到期的 `project.file.changed`、`project.file.moved`、`project.file.observed` 事件，按已存的项目根、路径、修订和变更序号核对后提交本地解析。队列提交和投递确认在同一事务内。暂时失败保留原事件，使用 1 分钟至 1 小时的递增延迟重试。重复处理同一失败快照只更新一次尝试次数。无效载荷保留未投递证据，实际变更可从自己的日志补排。已解析、已被取代或已移除的变更可直接确认。已投递但未解析的变更可随解析器版本变化重试。项目删除和解析完成事件提供事务证据，目录重新发布仍由已记录的项目变更驱动。
 
 以下为引入本地消费前的历史核对。
 
 事实核对到行：`outbox_events` 由 `0002_v7_core.sql:298-312` 创建，索引 `idx_outbox_pending(delivered_at,next_attempt_at)`；本领域有四个写入点——`store/project_file_journal.go:268`（`project.file.changed`）、`store/project_file_rename.go:221`（`project.file.moved`）、`store/project_file_delete.go:155`（`project.file.deleted`），以及解析发布那处的 `store/project_file_parse.go:129`（kind `project_file`、事件 `project_file_parsed`），四者都经 `Repository.AddOutbox`（`pack_repo.go:444-451`）落表。这四处里有两种命名风格并存：前三家的 aggregate 写作 `project-file`、事件写作 `project.file.*`，第四家写作 `project_file` 与 `project_file_parsed`——FS-07 真要把这张表清理干净时，先要决定哪一种是要留下的那个。「本领域四处」按文件名数出（`project_file_*.go` 里的 `AddOutbox(` 调用），不是整包计数：`store` 的生产 Go 里 `AddOutbox` 共出现 6 行，除去这四处还有 `mod_repo.go:355`（`pack_lock`）与方法自己的定义行。**生产代码里没有任何一处 SELECT、UPDATE 或 DELETE 这张表**：`FROM outbox_events` 在 Go 里出现 7 次，全部在 5 份测试文件中；`delivered_at` 在整个 Go 代码树出现 **0** 次，只存在于 `0002:309` 的列定义与 `:312` 的那条索引里，因此它从未被写过、也从未被读过。结论与[接力手册](../architecture/resourcefs-agent-playbook.md)第 335 行一致。
 
-因此本契约规定：
+当时的契约记录：
 
 1. 项目文件领域的「谁需要知道」由 `GET …/changes` 的 `sequence` 游标承载；`project_file_changes` 与 `outbox_events` 的 `project.file.*` 行记录的是同一个事实（同一个 `operation_id`），前者有读端设计（`0035:50` 的 pending 索引、`ListProjectFileChanges` 已实现），后者没有读者。
 2. 本契约**不**承诺任何推送、订阅或 WebSocket（完整方案第 338 行也禁止重新引入），不承诺投递次数，也不承诺 `outbox_events` 会被消费。
@@ -257,13 +257,11 @@
 
 ### 创建目录后的恢复
 
-创建目录先持久化请求的幂等键、路径和所有权证明。目录创建后若登记失败，重试同一个请求或服务启动时会完成登记并复用目录身份。若目标已存在且没有该请求的所有权证明，返回目标占用。若进程在建目录与落盘证明之间终止，系统将按无证明的目录处理，使用现有的文件登记入口可以显式确认该目录。
+目录创建先持久化意图，再在同一父目录的内部暂存目录写入收据。Windows、Linux 和 macOS 使用原子且拒绝覆盖的同目录改名将其移至请求路径。已有目录（包括空目录）返回冲突。重启会按原意图完成暂存或登记，并在登记后清理收据。文件系统不支持这种改名时，创建请求返回错误。
 
 ### 外部文件核对
 
 后台分批轮询已登记的可写文件。修改时间和长度相同的文件仍核对 SHA-256。内容变化沿用文件 ID，进入普通索引队列。路径确认消失后，原 ID 登记为已删除；改名得到的新路径在目录列表中可见，可按普通未登记文件登记。目录替代、链接及访问错误保留既有登记，等待下次核对。单批最多 12 项，单文件核对上限 200 MiB，与项目根的单文件读取上限一致。
-
-目录创建先持久化意图，再在同一父目录的内部暂存目录写入收据。Windows、Linux 和 macOS 使用原子且拒绝覆盖的同目录改名将其移至请求路径。已有目录（包括空目录）返回冲突。重启会按原意图完成暂存或登记，并在登记后清理收据。文件系统不支持这种改名时，创建请求返回错误。
 
 ### 项目资源发布与导出
 
