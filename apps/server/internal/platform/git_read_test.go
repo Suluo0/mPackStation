@@ -5,6 +5,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 )
@@ -37,5 +38,30 @@ func TestReadGitLimitsAndCancellation(t *testing.T) {
 	cancel()
 	if _, err := ReadGit(ctx, dir, 128, "status"); !errors.Is(err, context.Canceled) {
 		t.Fatalf("cancellation ignored: %v", err)
+	}
+}
+
+func TestGitExecutionErrorDistinguishesWindowsPathRejection(t *testing.T) {
+	if runtime.GOOS != "windows" {
+		t.Skip("Git for Windows diagnostics")
+	}
+	failed := errors.New("git failed")
+	shortDir := `C:\repository`
+	longDir := filepath.Join(shortDir, strings.Repeat("x", 230))
+	for _, test := range []struct {
+		dir, diagnostic string
+		pathRejected    bool
+	}{
+		{shortDir, "fatal: cannot stat a file: Filename too long", true},
+		{longDir, "error: unable to write file .git/objects/46/example: Invalid argument", true},
+		{longDir, "error: invalid object 100644 xyz\nerror: Error building trees", false},
+		{shortDir, "error: unable to write file .git/objects/46/example: Invalid argument", false},
+		{longDir, "error: unable to write file .git/objects/46/example: Permission denied", false},
+		{longDir, "error: failed to read index: Input/output error", false},
+	} {
+		err := gitExecutionError(test.dir, failed, test.diagnostic)
+		if errors.Is(err, ErrGitPathUnavailable) != test.pathRejected || !errors.Is(err, failed) {
+			t.Fatalf("unexpected classification for %q: %v", test.diagnostic, err)
+		}
 	}
 }

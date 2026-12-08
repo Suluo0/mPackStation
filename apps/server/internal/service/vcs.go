@@ -252,7 +252,7 @@ func (a *API) VCSInit(ctx context.Context, packID string) (VCSStatus, error) {
 		return nil
 	}()
 	if err != nil {
-		return VCSStatus{}, &DomainError{Status: 409, Code: "vcs_init_failed", Message: "初始化 Git 仓库失败", Wrapped: err}
+		return VCSStatus{}, vcsRestoreError("vcs_init_failed", "初始化 Git 仓库失败", err)
 	}
 	return a.VCSStatus(ctx, packID)
 }
@@ -298,12 +298,12 @@ func (a *API) VCSCommitAll(ctx context.Context, packID, message string, paths []
 		}
 		if len(stagePaths) > 0 {
 			if _, err := runGit(dir, append([]string{"--literal-pathspecs", "add", "-A", "--"}, stagePaths...)...); err != nil {
-				return &DomainError{Status: 409, Code: "vcs_stage_failed", Message: "暂存所选文件失败", Wrapped: err}
+				return vcsRestoreError("vcs_stage_failed", "暂存所选文件失败", err)
 			}
 		}
 		// 没有暂存内容时 commit 会失败，这不是错误 —— 前端提示「没有可提交的改动」。
 		if out, err := runGit(dir, append([]string{"--literal-pathspecs", "commit", "--only", "-m", message, "--"}, paths...)...); err != nil {
-			return &DomainError{Status: 409, Code: "vcs_commit_failed", Message: "提交失败：" + strings.TrimSpace(out), Wrapped: err}
+			return vcsRestoreError("vcs_commit_failed", "提交失败："+strings.TrimSpace(out), err)
 		}
 		return nil
 	}()
