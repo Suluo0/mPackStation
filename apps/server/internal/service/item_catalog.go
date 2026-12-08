@@ -86,13 +86,17 @@ type catalogResource struct {
 	artifact     catalogresolver.ArtifactContribution
 	bound        catalogresolver.BoundContribution
 }
-type catalogLanguage struct{ value, source string }
+type catalogLanguage struct {
+	value, source string
+	order         catalogresolver.SourceOrder
+}
 type catalogBuilder struct {
-	items   map[string]*store.CatalogItem
-	blocks  map[string]*store.CatalogBlock
-	tags    map[string]*store.CatalogTag
-	recipes map[string]*store.CatalogRecipe
-	langs   map[string]map[string]catalogLanguage
+	items     map[string]*store.CatalogItem
+	blocks    map[string]*store.CatalogBlock
+	tags      map[string]*store.CatalogTag
+	recipes   map[string]*store.CatalogRecipe
+	langs     map[string]map[string][]catalogLanguage
+	tagOrders map[string][]catalogresolver.SourceOrder
 	// models 只是图标/材质的来源，不再凭空产生物品条目；收集起来在 finish 阶段
 	// 给已确立资格的物品回填 model_path。
 	models map[string]string
@@ -102,7 +106,7 @@ type catalogBuilder struct {
 }
 
 func newCatalogBuilder() *catalogBuilder {
-	return &catalogBuilder{items: map[string]*store.CatalogItem{}, blocks: map[string]*store.CatalogBlock{}, tags: map[string]*store.CatalogTag{}, recipes: map[string]*store.CatalogRecipe{}, langs: map[string]map[string]catalogLanguage{}, models: map[string]string{}, referenced: map[string]bool{}}
+	return &catalogBuilder{items: map[string]*store.CatalogItem{}, blocks: map[string]*store.CatalogBlock{}, tags: map[string]*store.CatalogTag{}, recipes: map[string]*store.CatalogRecipe{}, langs: map[string]map[string][]catalogLanguage{}, tagOrders: map[string][]catalogresolver.SourceOrder{}, models: map[string]string{}, referenced: map[string]bool{}}
 }
 
 func (b *catalogBuilder) item(id, evidence, source, modelPath string) {
@@ -177,11 +181,11 @@ func (b *catalogBuilder) add(resource catalogResource) {
 			return
 		}
 		if b.langs[locale] == nil {
-			b.langs[locale] = map[string]catalogLanguage{}
+			b.langs[locale] = map[string][]catalogLanguage{}
 		}
 		for key, value := range values {
 			if value != "" {
-				b.langs[locale][key] = catalogLanguage{value: value, source: resource.source}
+				b.langs[locale][key] = append(b.langs[locale][key], catalogLanguage{value: value, source: resource.source, order: resource.bound.Order})
 			}
 			// 语言键只有 item. 这一支产物品行（物品的权威来源）。
 			// block. 键在这里只当名字用：方块行由 blockstates/*.json 产生，
@@ -197,6 +201,8 @@ func (b *catalogBuilder) add(resource catalogResource) {
 	if registry, id, ok := catalogTagPath(resource.path); ok {
 		if tag := b.tag(registry, id); tag != nil {
 			tag.Status = "resolved"
+			key := tagMapKey(registry, id)
+			b.tagOrders[key] = append(b.tagOrders[key], resource.bound.Order)
 			tag.Definitions = append(tag.Definitions, store.CatalogDefinition{Source: resource.source, Path: resource.path, Payload: resource.payload})
 		}
 		return
@@ -283,7 +289,7 @@ func (b *catalogBuilder) names(keys ...string) []store.CatalogName {
 	result := []store.CatalogName{}
 	for locale, values := range b.langs {
 		for _, key := range keys {
-			if value, ok := values[key]; ok {
+			if value, ok := resolveCatalogLanguage(values[key]); ok {
 				result = append(result, store.CatalogName{Locale: locale, Name: value.value, Key: key, Source: value.source})
 				break
 			}
@@ -296,6 +302,7 @@ func (b *catalogBuilder) names(keys ...string) []store.CatalogName {
 func (b *catalogBuilder) finish() store.Catalog {
 	edges := map[string][]catalogEdge{}
 	for key, tag := range b.tags {
+		ordered := orderCatalogTagDefinitions(tag, b.tagOrders[key])
 		for definitionIndex := range tag.Definitions {
 			definition := &tag.Definitions[definitionIndex]
 			var raw struct {
@@ -324,10 +331,8 @@ func (b *catalogBuilder) finish() store.Catalog {
 				catalogDiagnostic(tag, "包含运行时加载条件，当前定义未展开")
 				continue
 			}
-			if len(tag.Definitions) > 1 && (raw.Replace || len(raw.Remove) > 0) {
-				catalogDiagnostic(tag, "多来源覆盖或移除依赖实际加载顺序；当前按稳定来源顺序展开")
-			}
-			if raw.Replace {
+
+			if raw.Replace && ordered {
 				edges[key] = nil
 			}
 			position := 0
@@ -344,7 +349,9 @@ func (b *catalogBuilder) finish() store.Catalog {
 					}
 					edge.definition, edge.position = definitionIndex, position
 					position++
-					edges[key] = append(edges[key], edge)
+					if ordered {
+						edges[key] = append(edges[key], edge)
+					}
 					operation, targetKind := "add", "member"
 					if edge.remove {
 						operation = "remove"
