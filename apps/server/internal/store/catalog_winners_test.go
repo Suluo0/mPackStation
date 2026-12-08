@@ -56,4 +56,21 @@ func TestCatalogWinnersPreserveCurrentRunsScopeStatusAndTieOrder(t *testing.T) {
 	if decisions["b"].Reason != "only proven active definition" {
 		t.Fatalf("single proven candidate should not need source rank: %#v", decisions["b"])
 	}
+	plan, err := db.Query(`EXPLAIN QUERY PLAN `+catalogSelectedDefinitionsSQL, `["r-old","r-z","r-a","r-partial"]`, "pack")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer plan.Close()
+	var indexed bool
+	for plan.Next() {
+		var id, parent, unused int
+		var detail string
+		if err := plan.Scan(&id, &parent, &unused, &detail); err != nil {
+			t.Fatal(err)
+		}
+		indexed = indexed || strings.Contains(detail, "SEARCH d USING INDEX") && strings.Contains(detail, "(pack_id=? AND run_id=?)")
+	}
+	if err := plan.Err(); err != nil || !indexed {
+		t.Fatalf("definition lookup did not use both pack and selected run: %v", err)
+	}
 }
