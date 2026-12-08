@@ -75,7 +75,7 @@ export function listLauncherInstalls(packId?: string, minecraftDir?: string): Pr
    launcherReady 表示服务端能否找到 mpack-launcher 内核，false 时安装/启动必失败。 */
 export const runTargetSchema = z.object({
   minecraftDir: z.string(),
-  source: z.enum(['bound', 'install', 'project', 'default']),
+  source: z.enum(['bound', 'install', 'project', 'default', 'selected']),
   install: launcherInstallSchema.nullish(),
   artifactId: z.string().optional(),
   mcVersion: z.string().optional(),
@@ -85,11 +85,14 @@ export const runTargetSchema = z.object({
   launcherPath: z.string().optional(),
   // 实例 versions/ 里实际存在的版本目录名（项目实例没有库记录，但有它）。
   installedVersionId: z.string().optional(),
+  installPending: z.boolean().optional(),
+  recoverInstallTaskId: z.string().optional(),
 });
 export type PackRunTarget = z.infer<typeof runTargetSchema>;
 
-export function fetchRunTarget(packId: string): Promise<PackRunTarget> {
-  return get(`/api/packs/${encodeURIComponent(packId)}/run-target`, runTargetSchema);
+export function fetchRunTarget(packId: string, minecraftDir?: string): Promise<PackRunTarget> {
+  const query = minecraftDir ? `?${new URLSearchParams({minecraftDir})}` : '';
+  return get(`/api/packs/${encodeURIComponent(packId)}/run-target${query}`, runTargetSchema);
 }
 
 /* 内存推荐：按物理内存 + mods/ 里的模组数算出的堆区间，以及要注入的 JVM 调优参数。
@@ -110,9 +113,14 @@ export const memoryPlanSchema = z.object({
 });
 export type MemoryPlan = z.infer<typeof memoryPlanSchema>;
 
-export function fetchMemoryPlan(minecraftDir: string): Promise<MemoryPlan> {
+export function fetchMemoryPlan(minecraftDir: string, version?: string): Promise<MemoryPlan> {
   const params = new URLSearchParams({minecraftDir});
+  if (version) params.set('version', version);
   return get(`/api/launcher/memory?${params.toString()}`, memoryPlanSchema);
+}
+
+export function recoverLauncherInstall(taskId: string): Promise<{taskId: string}> {
+  return post(`/api/launcher/install/${encodeURIComponent(taskId)}/recover`, {}, taskRefSchema);
 }
 
 export function launchLauncher(input: LauncherLaunchInput): Promise<{taskId: string}> {

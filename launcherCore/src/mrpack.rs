@@ -25,6 +25,7 @@ use crate::loader::{LoaderInstaller, LoaderType};
 use crate::protocol::{self, Protocol};
 use crate::Result;
 
+pub(crate) const ISOLATED_INSTANCE_MARKER: &str = ".mpack-isolated-profile";
 pub const MANIFEST_NAME: &str = "modrinth.index.json";
 pub const OVERRIDES_DIR: &str = "overrides";
 pub const CLIENT_OVERRIDES_DIR: &str = "client-overrides";
@@ -288,16 +289,29 @@ fn write_override_group<R: Read + std::io::Seek>(
                 .map_err(|e| LauncherError::Internal(format!("创建目录失败: {e}")))?;
             continue;
         }
+        if entry.is_symlink() {
+            return Err(LauncherError::UnsafePath(name));
+        }
         if let Some(parent) = dest.parent() {
             std::fs::create_dir_all(parent)
                 .map_err(|e| LauncherError::Internal(format!("创建目录失败: {e}")))?;
         }
-        let mut buf = Vec::new();
-        entry
-            .read_to_end(&mut buf)
-            .map_err(|e| LauncherError::Internal(format!("解压失败: {e}")))?;
-        std::fs::write(&dest, &buf)
-            .map_err(|e| LauncherError::Internal(format!("写入覆盖文件失败: {e}")))?;
+        let stage = dest.with_file_name(format!(".mpack-override-{}.stage", uuid::Uuid::new_v4()));
+        let mut output = std::fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&stage)?;
+        let result = (|| -> Result<()> {
+            std::io::copy(&mut entry, &mut output)?;
+            output.sync_all()?;
+            drop(output);
+            std::fs::rename(&stage, &dest)?;
+            Ok(())
+        })();
+        if result.is_err() {
+            let _ = std::fs::remove_file(&stage);
+        }
+        result?;
         written += 1;
     }
     Ok(written)
@@ -387,13 +401,12 @@ pub(crate) async fn install_from_mrpack_unlocked(
     let zip_for_overrides = zip_path.to_path_buf();
     let target = instance_dir.clone();
     let _instance_owner = context.owner();
-    let override_count =
-        tokio::task::spawn_blocking(move || {
-            let _owner = _instance_owner;
-            extract_overrides(&zip_for_overrides, &target)
-        })
-            .await
-            .map_err(|e| LauncherError::Internal(format!("overrides 任务失败: {e}")))??;
+    let override_count = tokio::task::spawn_blocking(move || {
+        let _owner = _instance_owner;
+        extract_overrides(&zip_for_overrides, &target)
+    })
+    .await
+    .map_err(|e| LauncherError::Internal(format!("overrides 任务失败: {e}")))??;
 
     // 3. files[]
     if !plan.mods.is_empty() {
@@ -421,6 +434,9 @@ pub(crate) async fn install_from_mrpack_unlocked(
             .await?;
     }
 
+    // Installation completion selects the same game directory that received
+    // the pack files, even when the root already contains another profile.
+    std::fs::write(instance_dir.join(ISOLATED_INSTANCE_MARKER), b"1")?;
     Ok(ImportReport {
         version_id,
         pack_name: manifest.name,

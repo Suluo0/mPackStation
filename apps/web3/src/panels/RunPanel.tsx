@@ -1,8 +1,10 @@
 import {useCallback, useEffect, useRef, useState} from 'react';
 import {
-  fetchMemoryPlan, fetchRunTarget, installLauncher, launchLauncher, listLauncherInstalls,
-  type LauncherInstall, type MemoryPlan, type PackRunTarget,
+  fetchMemoryPlan, fetchRunTarget, installLauncher, launchLauncher, listLauncherInstalls, recoverLauncherInstall,
+  type MemoryPlan, type PackRunTarget,
 } from '../api/launcher';
+import {ApiError} from '../api/http';
+import {useOnboardingOptional} from '../app/OnboardingState';
 import {usePackSummary} from '../app/PackSummaryState';
 import {useUrlPatch, useUrlState} from '../app/url';
 
@@ -27,6 +29,7 @@ export function RunPanel() {
 function PackRunPanel({packId}: {packId: string}) {
   const patch = useUrlPatch();
   const {refresh, tasks} = usePackSummary();
+  const onboarding = useOnboardingOptional();
   // 目录的初始值一律等 run-target：空串表示「正在解析」，而不是「请你来填」。
   const [dir, setDir] = useState('');
   // 只在目录失焦后探测：模组数和物理内存都不需要在每次按键时重算。
@@ -40,8 +43,6 @@ function PackRunPanel({packId}: {packId: string}) {
     return Number.isFinite(v) && v > 0 ? v : 0;
   });
   const [plan, setPlan] = useState<MemoryPlan | null>(null);
-  const [installs, setInstalls] = useState<{dir: string; rows: LauncherInstall[]} | null>(null);
-  const [artifactId, setArtifactId] = useState('');
   const [runTarget, setRunTarget] = useState<PackRunTarget | null>(null);
   // 解析失败必须可见、可重试 —— 永远停在「正在解析」是最糟的状态：用户既不知道
   // 出了什么事，也没有任何按钮能动（2026-10-06 实测就是这个问题）。
@@ -49,39 +50,46 @@ function PackRunPanel({packId}: {packId: string}) {
   const [resolveError, setResolveError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [sessionConflict, setSessionConflict] = useState(false);
+  const [confirming, setConfirming] = useState(false);
   const submitLock = useRef(false);
   const targetRequest = useRef(0);
-  const installsRequest = useRef(0);
-  const activeInstall = tasks.some(t => t.packId === packId && t.type === 'launcher_install' && (t.status === 'queued' || t.status === 'running'));
+  const memoryRequest = useRef(0);
+  const changedDirectory = useRef(false);
+  const latestInstall = tasks.find(t => t.packId === packId && t.type === 'launcher_install');
+  const installRevision = latestInstall ? `${latestInstall.id}:${latestInstall.status}` : '';
+  const activeInstall = latestInstall?.status === 'queued' || latestInstall?.status === 'running';
 
   // 打开面板/切包时解析一次运行目标：目录、安装记录、可装产物、内核状态一次拿齐。
-  const resolve = useCallback(() => {
-    if (!packId) return;
+  const resolve = useCallback((selectedDir?: string) => {
     const request = ++targetRequest.current;
     setResolving(true); setResolveError(null);
-    fetchRunTarget(packId).then(t => {
+    fetchRunTarget(packId, selectedDir).then(async t => {
+      let target = t;
+      // Older bound-target responses omitted the install record for this directory.
+      if (t.source === 'bound' && !t.install && !t.installedVersionId && !t.installPending) {
+        const [install] = await listLauncherInstalls(packId, t.minecraftDir);
+        if (install) target = {...t, install};
+      }
       if (request !== targetRequest.current) return;
-      setRunTarget(t);
-      setDir(prev => (prev.trim() && prev.trim() !== t.minecraftDir ? prev : t.minecraftDir));
-      setProbeDir(prev => (prev && prev !== t.minecraftDir ? prev : t.minecraftDir));
-      setArtifactId(t.artifactId ?? '');
+      setRunTarget(target);
+      if (!changedDirectory.current) setDir(t.minecraftDir);
     }).catch((e: unknown) => {
       if (request === targetRequest.current) setResolveError(e instanceof Error ? e.message : String(e));
     }).finally(() => { if (request === targetRequest.current) setResolving(false); });
   }, [packId]);
-  useEffect(() => { if (!activeInstall) resolve(); }, [resolve, activeInstall]);
+  useEffect(() => { if (!activeInstall) resolve(probeDir || undefined); }, [resolve, probeDir, activeInstall, installRevision]);
 
-  const load = useCallback((target: string) => {
-    const t = target.trim();
-    const request = ++installsRequest.current;
-    if (!t) { setInstalls(null); setPlan(null); return; }
-    listLauncherInstalls(packId, t).then(rows => {
-      if (request === installsRequest.current) setInstalls({dir: t, rows});
-    }).catch(() => { if (request === installsRequest.current) setInstalls(null); });
-    fetchMemoryPlan(t).then(p => { if (request === installsRequest.current) setPlan(p); })
-      .catch(() => { if (request === installsRequest.current) setPlan(null); });
-  }, [packId]);
-  useEffect(() => { if (!activeInstall) load(probeDir); }, [load, probeDir, activeInstall]);
+  const memoryDir = runTarget?.minecraftDir === dir.trim() ? dir.trim() : '';
+  const memoryVersion = runTarget?.install?.versionId ?? runTarget?.installedVersionId;
+  const loadMemory = useCallback((target: string, version?: string) => {
+    const request = ++memoryRequest.current;
+    setPlan(null);
+    if (!target) return;
+    fetchMemoryPlan(target, version).then(p => { if (request === memoryRequest.current) setPlan(p); })
+      .catch(() => {});
+  }, []);
+  useEffect(() => { loadMemory(memoryDir, memoryVersion); }, [loadMemory, memoryDir, memoryVersion, activeInstall]);
 
   // 探测出新方案时，把用户的选择夹回有效区间；越界（换目录、换机器）就回到「自动」。
   // 0 是自动，不是一个越界值，所以原样保留。
@@ -90,7 +98,9 @@ function PackRunPanel({packId}: {packId: string}) {
     setMemMb(prev => (prev === 0 || (prev >= plan.min_mb && prev <= plan.ceiling_mb) ? prev : 0));
   }, [plan]);
 
-  const installed = installs?.dir === dir.trim() ? installs.rows[0] : undefined;
+  const knownTarget = runTarget?.minecraftDir === dir.trim() ? runTarget : null;
+  const artifactId = runTarget?.artifactId;
+  const installedVersion = knownTarget?.install?.versionId ?? knownTarget?.installedVersionId ?? '';
   // 滑块的上下界：下界是推荐区间的最小值，上界用硬件上限（越过推荐的 max 只是浪费，
   // 但不禁止 —— 有人宁可多给）。拿不到推荐时退回一个保守默认，滑块仍然可用。
   const lo = plan?.min_mb ?? 2048;
@@ -99,14 +109,11 @@ function PackRunPanel({packId}: {packId: string}) {
   const autoMem = memMb === 0;
   const xmx = memMb || plan?.recommended_mb || 8192;
   const launchTasks = tasks.filter(t => t.packId === packId && (t.type.includes('launch') || t.type.includes('install'))).slice(0, 5);
-  // 已装版本：库里的安装记录优先，退回实例目录里实际装出来的版本目录
-  // （项目实例是用户在外面装好的，库里没有记录，但 versions/ 里就是有）。
-  const installedVersion = installed?.versionId || (runTarget?.minecraftDir === dir.trim() ? runTarget.install?.versionId || runTarget.installedVersionId : '') || '';
-  // 可装的三条路：已有版本目录 → 修复/补齐；否则该包的 mrpack 产物；否则按包自身
-  // mc/loader 从零装（最后手段 —— 会真下载，目录已有实例时不该走到这里）。
   const canInstallByVersion = !!runTarget?.mcVersion && runTarget.launcherReady !== false;
-  const canInstall = !activeInstall && !resolving && !!dir.trim() && runTarget?.launcherReady === true && (!!artifactId || canInstallByVersion);
-  const canLaunch = !activeInstall && !resolving && !!installedVersion && !!username.trim() && runTarget?.launcherReady === true;
+  const pendingInstall = knownTarget?.installPending === true;
+  const recoverTask = knownTarget?.recoverInstallTaskId;
+  const canInstall = !activeInstall && !resolving && !!dir.trim() && runTarget?.launcherReady === true && (pendingInstall ? !!recoverTask : !!artifactId || canInstallByVersion);
+  const canLaunch = !activeInstall && !pendingInstall && !resolving && !!installedVersion && !!username.trim() && runTarget?.launcherReady === true;
   const sourceLabel = installedVersion ? `按已装版本 ${installedVersion} 修复/补齐`
     : artifactId ? '用本包构建的 mrpack 安装'
       : canInstallByVersion ? `按包版本安装（${runTarget?.mcVersion} · ${runTarget?.loader ?? ''}）` : '';
@@ -114,9 +121,9 @@ function PackRunPanel({packId}: {packId: string}) {
   const doInstall = async () => {
     if (!canInstall || submitLock.current) return;
     submitLock.current = true;
-    setBusy(true); setError(null);
+    setBusy(true); setError(null); setSessionConflict(false);
     try {
-      const task = await installLauncher(artifactId && !installedVersion
+      const task = recoverTask ? await recoverLauncherInstall(recoverTask) : await installLauncher(artifactId && !installedVersion
           ? {artifactId, minecraftDir: dir.trim(), packId}
           : {
             version: runTarget?.mcVersion ?? '',
@@ -128,13 +135,17 @@ function PackRunPanel({packId}: {packId: string}) {
       refresh();
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
+      if (e instanceof ApiError) {
+        if (e.code === 'launcher_install_recovery_required') resolve(dir.trim());
+        if (e.code === 'run_session_recovery_required' || e.code === 'launcher_instance_running') setSessionConflict(true);
+      }
     } finally { submitLock.current = false; setBusy(false); }
   };
 
   const doLaunch = async (aiDebug = false) => {
     if (!canLaunch || submitLock.current) return;
     submitLock.current = true;
-    setBusy(true); setError(null);
+    setBusy(true); setError(null); setSessionConflict(false);
     try {
       localStorage.setItem('web3.username', username.trim());
       localStorage.setItem('web3.memMb', String(memMb));
@@ -150,14 +161,30 @@ function PackRunPanel({packId}: {packId: string}) {
       refresh();
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
+      if (e instanceof ApiError) {
+        if (e.code === 'launcher_install_recovery_required') resolve(dir.trim());
+        if (e.code === 'run_session_recovery_required' || e.code === 'launcher_instance_running') setSessionConflict(true);
+      }
     } finally { submitLock.current = false; setBusy(false); }
+  };
+
+  const confirmLaunchSetup = async () => {
+    if (!onboarding || !canLaunch || confirming) return;
+    setConfirming(true); setError(null);
+    try {
+      await onboarding.ack('launcherReady');
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally { setConfirming(false); }
   };
 
   const dirHint = resolving
     ? '正在解析游戏目录…'
     : resolveError
       ? `解析失败：${resolveError}`
-      : installedVersion
+      : pendingInstall
+        ? '上次安装尚未完成'
+        : installedVersion
         ? (runTarget?.source === 'project'
           ? `本项目实例已装 ${installedVersion}，可直接启动`
           : `已装 ${installedVersion}`)
@@ -172,17 +199,18 @@ function PackRunPanel({packId}: {packId: string}) {
       <div className="p-section">
         <div className="p-title">游戏目录</div>
         <input className="p-input" style={{width: '100%'}} value={dir} placeholder="正在解析游戏目录…"
-          onChange={e => setDir(e.target.value)}
+          onChange={e => { changedDirectory.current = true; setDir(e.target.value); }}
           onBlur={() => {
             const t = dir.trim();
-            // 目录没变时 state 不会触发 effect，这里补一次探测（装完新模组想重算就是这条）。
-            if (t === probeDir) load(t); else setProbeDir(t);
+            if (changedDirectory.current) {
+              if (t === probeDir) resolve(t); else setProbeDir(t);
+            }
           }}/>
         <div className="p-row">
           <span className="dot" style={{background: installedVersion ? 'var(--mc-success)' : resolveError ? 'var(--mc-fail)' : 'var(--mc-muted)'}}/>
-          <span className="grow sub">{dirHint}</span>
+          <span className="grow sub" style={{overflowWrap: 'anywhere'}}>{dirHint}</span>
           {resolveError && (
-            <button type="button" className="p-btn" onClick={() => resolve()}>重试</button>
+            <button type="button" className="p-btn" onClick={() => resolve(changedDirectory.current ? dir.trim() : undefined)}>重试</button>
           )}
         </div>
         {runTarget && runTarget.launcherReady === false && (
@@ -190,14 +218,16 @@ function PackRunPanel({packId}: {packId: string}) {
             启动器不可用，请安装或更新 mPackLauncher。
           </div>
         )}
-        {error && <div className="p-empty">{error}</div>}
+        {error && <div className="p-empty" role="alert" style={{overflowWrap: 'anywhere'}}>{error}</div>}
+        {sessionConflict && <button type="button" className="p-btn"
+          onClick={() => patch({dock: '1', dtab: 'run'})}>查看运行会话</button>}
       </div>
 
       <div className="p-section">
         <div className="p-title">启动配置</div>
         <div className="p-row">
-          <span className="sub" style={{width: 44}}>用户名</span>
-          <input className="p-input" style={{flex: 1, minWidth: 0}} value={username} onChange={e => setUsername(e.target.value)}/>
+          <label className="sub" htmlFor="run-player-name" style={{width: 76}}>本机玩家名</label>
+          <input id="run-player-name" className="p-input" style={{flex: 1, minWidth: 0}} value={username} onChange={e => setUsername(e.target.value)}/>
         </div>
         <div className="p-row">
           <span className="sub" style={{width: 44}}>内存</span>
@@ -220,16 +250,21 @@ function PackRunPanel({packId}: {packId: string}) {
               : '解析出游戏目录后，按该实例的模组数与本机内存自动给出区间'}
           </span>
         </div>
-        <div style={{display: 'flex', gap: 4}}>
+        <div style={{display: 'flex', flexWrap: 'wrap', gap: 4}}>
           <button type="button" className="p-btn" disabled={!canInstall || busy} onClick={() => void doInstall()}
-            title={sourceLabel}>{installedVersion ? '安装/修复游戏文件' : '安装游戏文件'}</button>
+            title={sourceLabel}>{recoverTask ? '恢复安装' : installedVersion ? '安装/修复游戏文件' : '安装游戏文件'}</button>
           <button type="button" className="p-btn primary" disabled={!canLaunch || busy}
             onClick={() => void doLaunch()}>▶ 启动 Minecraft</button>
           {runTarget?.loader === 'neoforge' && runTarget.mcVersion === '1.21.1' && (
-            <button type="button" className="p-btn" disabled={!canLaunch || busy}
+            <button type="button" className="p-btn" disabled={!canLaunch || !installedVersion.startsWith('neoforge-21.1.') || busy}
               onClick={() => void doLaunch(true)}>AI 调试启动</button>
           )}
         </div>
+        {onboarding?.steps?.launcherReady === false && canLaunch && (
+          <button type="button" className="p-btn" disabled={confirming} onClick={() => void confirmLaunchSetup()}>
+            确认启动配置
+          </button>
+        )}
       </div>
 
       <div className="p-section">
