@@ -1,0 +1,6 @@
+=== RUN   TestLaunchManaged_ReportsLostAtStreamEndBeforeCLIExit
+    launcher_test.go:436: stream EOF did not report lost while the launcher process remained alive
+--- FAIL: TestLaunchManaged_ReportsLostAtStreamEndBeforeCLIExit (0.37s)
+FAIL
+FAIL	mpackstation/internal/service/launcher	1.586s
+FAIL

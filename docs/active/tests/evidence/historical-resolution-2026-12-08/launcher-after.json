@@ -1,0 +1,145 @@
+{
+  "cases": [
+    {
+      "name": "returning-user-home",
+      "homeRecentEntry": true,
+      "packSelected": "qa"
+    },
+    {
+      "name": "recorded-bound-response",
+      "dirResolved": true,
+      "showsContractError": false,
+      "canLaunch": true,
+      "canAi": true
+    },
+    {
+      "name": "collapsed-desktop",
+      "visible": true,
+      "url": "?pack=qa&panel=1&tool=run"
+    },
+    {
+      "name": "narrow-screen",
+      "visible": true,
+      "primaryInsideViewport": true,
+      "debugButtonFits": true
+    },
+    {
+      "name": "fresh",
+      "ordinaryEnabled": false,
+      "aiEnabled": false,
+      "installEnabled": true,
+      "context": [
+        "该目录还没装过 —— 点「安装游戏文件」按包版本安装（1.21.1 · neoforge）",
+        "安装游戏文件",
+        "还没有安装/启动任务。"
+      ]
+    },
+    {
+      "name": "missing",
+      "ordinaryEnabled": false,
+      "aiEnabled": false,
+      "installEnabled": false,
+      "context": [
+        "启动器不可用，请安装或更新 mPackLauncher。",
+        "还没有安装/启动任务。"
+      ]
+    },
+    {
+      "name": "changed-directory",
+      "oldVersionAdvertised": false,
+      "aiEnabled": false
+    },
+    {
+      "name": "launch-log-close-reopen",
+      "ordinary": {
+        "path": "/api/launcher/launch",
+        "payload": {
+          "version": "",
+          "username": "Player",
+          "minecraft_dir": "C:/QA/Test",
+          "java_path": "",
+          "xmx_mb": 0,
+          "pack_id": "qa"
+        }
+      },
+      "debug": {
+        "path": "/api/launcher/launch-ai-debug",
+        "payload": {
+          "version": "",
+          "username": "Player",
+          "minecraft_dir": "C:/QA/Test",
+          "java_path": "",
+          "xmx_mb": 0,
+          "pack_id": "qa"
+        }
+      },
+      "closeAndReopen": true,
+      "autoFollowedNew": true,
+      "followDelayMs": 3288,
+      "showsEarlier": false
+    },
+    {
+      "name": "interrupted-install",
+      "resumeVisible": true,
+      "ordinaryBlocked": true,
+      "posts": 1,
+      "task": "recovered-install",
+      "tab": "log"
+    },
+    {
+      "name": "running-confirmation",
+      "stopOffered": true,
+      "warning": "强制结束 Minecraft 可能丢失未保存的进度。确定结束此会话？",
+      "dismissedPosts": 0,
+      "acceptedPosts": 1,
+      "ended": true
+    },
+    {
+      "name": "unverified-session",
+      "confirmationOffered": true,
+      "stopOffered": false,
+      "posts": 1
+    }
+  ],
+  "assertions": {
+    "boundResolves": true,
+    "reopensPanel": true,
+    "smallScreen": true,
+    "debugButtonFits": true,
+    "freshBlocksLaunch": true,
+    "missingBlocksLaunch": true,
+    "directoryClearsOldVersion": true,
+    "logFlow": true
+  },
+  "requests": [
+    {
+      "path": "/api/launcher/launch",
+      "payload": {
+        "version": "",
+        "username": "Player",
+        "minecraft_dir": "C:/QA/Test",
+        "java_path": "",
+        "xmx_mb": 0,
+        "pack_id": "qa"
+      }
+    },
+    {
+      "path": "/api/launcher/launch-ai-debug",
+      "payload": {
+        "version": "",
+        "username": "Player",
+        "minecraft_dir": "C:/QA/Test",
+        "java_path": "",
+        "xmx_mb": 0,
+        "pack_id": "qa"
+      }
+    }
+  ],
+  "pageErrors": [],
+  "actions": [
+    "/api/launcher/install/install-original/recover",
+    "/api/run-sessions/fixture-owned/stop",
+    "/api/run-sessions/fixture-owned/confirm-closed"
+  ],
+  "auxiliaryUnmocked": []
+}

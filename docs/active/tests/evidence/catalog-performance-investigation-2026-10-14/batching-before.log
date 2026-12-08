@@ -1,0 +1,9 @@
+=== RUN   TestProductionItemWritesRemainBatchable
+    catalog_publisher_batch_regression_test.go:38: 100 production item writes need 400 SQL statements; per-item barriers broke bounded batching
+--- FAIL: TestProductionItemWritesRemainBatchable (0.00s)
+=== RUN   TestPublisherBatchesActualItemProjection
+    catalog_publisher_batch_regression_test.go:67: 100 items used 400 SQL statements, batching is not reaching the production publisher
+--- FAIL: TestPublisherBatchesActualItemProjection (0.16s)
+FAIL
+FAIL	mpackstation/internal/store	0.861s
+FAIL

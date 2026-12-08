@@ -6274,10 +6274,10 @@
       "id": "task-bdd3360f",
       "kind": "task",
       "title": "新包导入回归与本批新功能验收",
-      "status": "verification_failed",
-      "summary": "真实新包导入与首次解析通过：195个下载文件、377个随包文件均与原始输入逐字节/哈希一致；194新解析/0跳过/0失败，目录38235物品/29621方块/6812标签/43216配方、source=built333849且stale=false，3任务recover_count均0。原版铁锭中文名/ID/32px图标、Mekanism简介与资源分类现场通过。完整新功能验收未通过：真实初始Git清单因origin=import被拒绝；构建产物保留195输入但遗漏全部377配置/项目文件。列表跨盘定位/导入后刷新和纯改名作废目录已修复并现场验证；import来源恢复已修复且完整Go门禁通过，运行服务尚未加载这一处修复。bak含独有数据继续保留。",
+      "status": "implemented",
+      "summary": "十月原始验收有两项失败。十二月通过原输入复验构建时的随包文件及导入清单的 Git 恢复。真实开发服务、世界重开及其他工作台专题按各自证据继续验收。",
       "priority": "当前验收收口",
-      "verification": "failed",
+      "verification": "partial",
       "acceptance": "pending",
       "documentation": "complete",
       "delivery": "working_tree",
@@ -6343,9 +6343,23 @@
           "claim": "真实新包导入与首次解析通过：195个下载文件、377个随包文件均与原始输入逐字节/哈希一致；194新解析/0跳过/0失败，目录38235物品/29621方块/6812标签/43216配方、source=built333849且stale=false，3任务recover_count均0。原版铁锭中文名/ID/32px图标、Mekanism简介与资源分类现场通过。完整新功能验收未通过：真实初始Git清单因origin=import被拒绝；构建产物保留195输入但遗漏全部377配置/项目文件。列表跨盘定位/导入后刷新和纯改名作废目录已修复并现场验证；import来源恢复已修复且完整Go门禁通过，运行服务尚未加载这一处修复。bak含独有数据继续保留。",
           "source": "docs/active/tests/evidence/workbench-2026-10-08/fresh-import-workbench-final.png",
           "source_fingerprint": "sha256:ea4999cda4441f4ab4310527024447d4469f7ecc3359b880c6a7501146dce3e7"
+        },
+        {
+          "type": "validation",
+          "level": "observed",
+          "claim": "使用十月原始提交 eaeaba3 和原始 JAR、资源包，生产历史入口恢复 194 个 import 成员及 1 个资源包。HEAD、暂存区和额外暂存文件相同。",
+          "source": "docs/active/tests/evidence/historical-resolution-2026-12-08/git-import-restore.json",
+          "source_fingerprint": "sha256:53a8e30864d343d4a90e5ffc418a1abefe253e29356c6d9e056f73a5e9d5583f"
+        },
+        {
+          "type": "validation",
+          "level": "observed",
+          "claim": "十月原始 mrpack 经预览、确认、任务执行和构建后，195 个依赖输入全部保留，377 个 common override 和 1 个 server-only 文件逐字节相等。",
+          "source": "docs/active/tests/evidence/historical-resolution-2026-12-08/import-roundtrip.json",
+          "source_fingerprint": "sha256:5259ccdc87bbd7df5d2dbac80c2e9f16df3996ea9c685c6f9e4978e49137d2b3"
         }
       ],
-      "updated_at": "2026-10-08T19:30:15+08:00"
+      "updated_at": "2026-12-08T04:09:04-08:00"
     },
     {
       "id": "task-93e819c1",
@@ -8416,9 +8430,16 @@
           "level": "observed",
           "claim": "13:2x 两库三表 COUNT=0；18880 clean 实例（幸存 264MB / 2 包）完好",
           "source": "zcode sess_0c49f511 (2026-10-02 11:16 → 2026-10-03 16:08)"
+        },
+        {
+          "type": "validation",
+          "level": "observed",
+          "claim": "本轮保留缺主库现场的四份副本，随后脚本负向测试误起服务并生成新库，前后文件和时间独立保存。最初旧库缺失原因仍无证据。",
+          "source": "docs/active/tests/evidence/historical-resolution-2026-12-08/shared-directory-incident.json",
+          "source_fingerprint": "sha256:8d40468b5d2fdad46a92e35b13bc2bd1ef32ab5c902817e8c9af181280f63ed7"
         }
       ],
-      "updated_at": "2026-10-03T16:30:00+08:00",
+      "updated_at": "2026-12-08T04:09:04-08:00",
       "severity": "high",
       "resolution": "链路库部分结案（脚本设计内重置）；日常库保留 suspected，除非有新的日志/时间线证据",
       "verification": {
@@ -8458,7 +8479,7 @@
       "id": "issue-evidence-logs-untracked",
       "kind": "issue",
       "title": "docs/active/tests/evidence/*.log 被 .gitignore 的 *.log 规则排除，报告引用的证据不在版本控制里",
-      "status": "confirmed",
+      "status": "verification_pending",
       "summary": "HANDOFF 与 README 多处把绿灯结论指向 docs/active/tests/evidence/chain-run15-2026-09-30.log、terminal-run-2026-09-30.log，但仓库根 .gitignore:6 有 `*.log`，这些文件从未入库（git check-ignore 实测命中）。后果：别人从 GitHub 拉下来只看得到「173 例 PASS 172」这类断言，拿不到原始日志，无法复核。修法二选一：给 .gitignore 加 `!docs/active/tests/evidence/*.log` 例外并把日志入库，或改为在报告里贴关键片段而不引用文件。",
       "evidence": [
         {
@@ -8467,13 +8488,21 @@
           "claim": "git check-ignore -v docs/active/tests/evidence/chain-run15-2026-09-30.log → .gitignore:6:*.log；ls 该目录有 chain-run8/10/12/13/15 等多个日志",
           "source": "checkpoint 2026-10-03 16:4x",
           "locator": ".gitignore"
+        },
+        {
+          "type": "validation",
+          "level": "observed",
+          "claim": "修正测试证据日志的跟踪范围，补回 50 份既有报告引用的原始日志或去除机器路径的副本。九月两份原始逐条日志仍缺失。",
+          "source": "docs/active/tests/evidence/historical-resolution-2026-12-08/historical-test-logs.json",
+          "source_fingerprint": "sha256:9fd8e750805e94c58de027d6eef4abc8b57c9351f38048b8876407a03564af9a"
         }
       ],
       "severity": "medium",
       "verification": {
         "status": "not_applicable"
       },
-      "updated_at": "2026-10-03T16:45:00+08:00"
+      "updated_at": "2026-12-08T04:09:04-08:00",
+      "resolution": "修正测试证据日志的跟踪范围，补回 50 份既有报告引用的原始日志或去除机器路径的副本。九月两份原始逐条日志仍缺失。"
     },
     {
       "id": "issue-chain-test-port-collision",
@@ -8523,45 +8552,61 @@
       "id": "issue-3775d5ce",
       "kind": "issue",
       "title": "导入包的Git历史清单被合法import来源拒绝",
-      "status": "verification_pending",
+      "status": "resolved",
       "severity": "high",
       "summary": "原194成员均origin=import，当前服务预览判格式无效。精确枚举修复与完整Go门禁已通过，现场复验待加载。",
       "related_files": [
         "apps/server/internal/service/vcs_manifest.go",
         "apps/server/internal/service/vcs_manifest_test.go"
       ],
-      "verification": "pending",
+      "verification": "passed",
       "evidence": [
         {
           "type": "validation",
           "level": "observed",
           "claim": "原194成员均origin=import，当前服务预览判格式无效。精确枚举修复与完整Go门禁已通过，现场复验待加载。",
           "source": "docs/active/tests/evidence/workbench-2026-10-08/fresh-import-vcs-origin-proof.json"
+        },
+        {
+          "type": "validation",
+          "level": "observed",
+          "claim": "使用十月原始提交 eaeaba3 和原始 JAR、资源包，生产历史入口恢复 194 个 import 成员及 1 个资源包。HEAD、暂存区和额外暂存文件相同。",
+          "source": "docs/active/tests/evidence/historical-resolution-2026-12-08/git-import-restore.json",
+          "source_fingerprint": "sha256:53a8e30864d343d4a90e5ffc418a1abefe253e29356c6d9e056f73a5e9d5583f"
         }
       ],
-      "updated_at": "2026-10-08T19:30:15+08:00"
+      "updated_at": "2026-12-08T04:09:04-08:00",
+      "resolution": "使用十月原始提交 eaeaba3 和原始 JAR、资源包，生产历史入口恢复 194 个 import 成员及 1 个资源包。HEAD、暂存区和额外暂存文件相同。"
     },
     {
       "id": "issue-231b1780",
       "kind": "issue",
       "title": "导入再构建遗漏原包全部配置与项目文件",
-      "status": "confirmed",
+      "status": "resolved",
       "severity": "high",
       "summary": "377个随包文件导入字节一致，但真实构建一个都未保留；未纳入权威装配来源，阻断完整交付。",
       "related_files": [
         "apps/server/internal/service/import_service.go",
         "apps/server/internal/service/build_mrpack.go"
       ],
-      "verification": "pending",
+      "verification": "passed",
       "evidence": [
         {
           "type": "validation",
           "level": "observed",
           "claim": "377个随包文件导入字节一致，但真实构建一个都未保留；未纳入权威装配来源，阻断完整交付。",
           "source": "docs/active/tests/evidence/workbench-2026-10-08/fresh-import-build-roundtrip.json"
+        },
+        {
+          "type": "validation",
+          "level": "observed",
+          "claim": "十月原始 mrpack 经预览、确认、任务执行和构建后，195 个依赖输入全部保留，377 个 common override 和 1 个 server-only 文件逐字节相等。",
+          "source": "docs/active/tests/evidence/historical-resolution-2026-12-08/import-roundtrip.json",
+          "source_fingerprint": "sha256:5259ccdc87bbd7df5d2dbac80c2e9f16df3996ea9c685c6f9e4978e49137d2b3"
         }
       ],
-      "updated_at": "2026-10-08T19:30:15+08:00"
+      "updated_at": "2026-12-08T04:09:04-08:00",
+      "resolution": "十月原始 mrpack 经预览、确认、任务执行和构建后，195 个依赖输入全部保留，377 个 common override 和 1 个 server-only 文件逐字节相等。"
     },
     {
       "id": "issue-4c62b2ef",
