@@ -4,30 +4,37 @@ import (
 	"context"
 	"errors"
 	"testing"
-	"time"
-
-	"mpackstation/internal/task"
 )
-
-type projectRecoveryQueueClock struct{ now time.Time }
-
-func (c projectRecoveryQueueClock) Now() time.Time { return c.now }
 
 func TestRecoveredProjectParseRejectsOldExecutionOfSameWorker(t *testing.T) {
 	f, oldSink, file, resources := newProjectParseFixture(t)
 	ctx := context.Background()
-	q, err := task.NewQueue(f.db, task.WithClock(projectRecoveryQueueClock{time.UnixMilli(10_000)}))
+	persistence := NewTaskStore(f.db)
+	const now int64 = 10_000
+	write, err := persistence.Begin(ctx)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if count, err := q.Recover(ctx); err != nil || count != 1 {
-		t.Fatal(count, err)
+	defer write.Rollback()
+	expired, err := write.Expired(ctx, now)
+	if err != nil || len(expired) != 1 {
+		t.Fatalf("expired task = %+v, %v", expired, err)
 	}
-	lease, err := q.Lease(ctx, "owner")
+	id := expired[0].ID
+	if changed, err := write.RequeueExpired(ctx, id, expired[0].RecoverCount+1, now); err != nil || !changed {
+		t.Fatalf("requeue: %v, %v", changed, err)
+	}
+	if changed, err := write.Claim(ctx, id, "owner", now+30_000, now); err != nil || !changed {
+		t.Fatalf("claim: %v, %v", changed, err)
+	}
+	lease, err := write.Read(ctx, id)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err = q.Begin(ctx, lease.ID, "owner", lease.LeaseEpoch); err != nil {
+	if changed, err := write.Start(ctx, TaskFence{ID: id, Owner: "owner", Epoch: lease.LeaseEpoch, At: now}); err != nil || !changed {
+		t.Fatalf("start: %v, %v", changed, err)
+	}
+	if err := write.Commit(); err != nil {
 		t.Fatal(err)
 	}
 	if err = oldSink.PublishFile(ctx, "instance", file, "recovery-v1", resources); !errors.Is(err, ErrParseLeaseLost) {

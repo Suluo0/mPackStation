@@ -3,6 +3,7 @@ package task
 import (
 	"context"
 	"errors"
+	"mpackstation/internal/store"
 	"runtime"
 	"testing"
 	"time"
@@ -11,7 +12,7 @@ import (
 func TestAtomicLeaseWindowLifecycleAndBounds(t *testing.T) {
 	ctx := context.Background()
 	clock := &fakeClock{now: time.UnixMilli(100_000)}
-	q, err := NewQueue(openTaskTestDB(t), WithClock(clock), WithIDGenerator(sequenceIDs()))
+	q, err := NewQueue(store.NewTaskStore(openTaskTestDB(t)), WithClock(clock), WithIDGenerator(sequenceIDs()))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -70,7 +71,7 @@ func TestAtomicLeaseWindowChecksClockAfterWriterLockWait(t *testing.T) {
 	clock := &fakeClock{now: time.UnixMilli(300_000)}
 	db := openTaskTestDB(t)
 	db.SetMaxOpenConns(2)
-	q, err := NewQueue(db, WithClock(clock), WithIDGenerator(sequenceIDs()))
+	q, err := NewQueue(store.NewTaskStore(db), WithClock(clock), WithIDGenerator(sequenceIDs()))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -130,7 +131,7 @@ func TestAtomicLeaseWindowChecksClockAfterWriterLockWait(t *testing.T) {
 func TestAtomicLeaseWindowDoesNotReviveExpiredOrCanceledLease(t *testing.T) {
 	ctx := context.Background()
 	clock := &fakeClock{now: time.UnixMilli(200_000)}
-	q, err := NewQueue(openTaskTestDB(t), WithClock(clock), WithIDGenerator(sequenceIDs()))
+	q, err := NewQueue(store.NewTaskStore(openTaskTestDB(t)), WithClock(clock), WithIDGenerator(sequenceIDs()))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -172,7 +173,7 @@ func TestAtomicLeaseWindowEndRejectsLostExecution(t *testing.T) {
 		t.Run(scenario, func(t *testing.T) {
 			ctx := context.Background()
 			clock := &fakeClock{now: time.UnixMilli(400_000)}
-			q, err := NewQueue(openTaskTestDB(t), WithClock(clock), WithIDGenerator(sequenceIDs()))
+			q, err := NewQueue(store.NewTaskStore(openTaskTestDB(t)), WithClock(clock), WithIDGenerator(sequenceIDs()))
 			if err != nil {
 				t.Fatal(err)
 			}

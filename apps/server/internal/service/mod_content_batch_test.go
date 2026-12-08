@@ -35,7 +35,7 @@ func batchParseFixture(t *testing.T) (*API, *task.Queue, string, string) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	q, err := task.NewQueue(db)
+	q, err := task.NewQueue(store.NewTaskStore(db))
 	if err != nil {
 		t.Fatal(err)
 	}

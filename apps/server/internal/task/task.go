@@ -1,6 +1,6 @@
 // Package task implements the durable task queue and its worker protocol.
 //
-// The package owns all writes to tasks, task_events and task_idem_keys. Domain
+// Store owns durable task persistence. Domain
 // handlers are registered by service packages; this package knows only about
 // task lifecycle, leases and fencing.
 package task
@@ -8,7 +8,6 @@ package task
 import (
 	"context"
 	"crypto/sha256"
-	"database/sql"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -17,6 +16,8 @@ import (
 	"sync"
 	"sync/atomic"
 	"time"
+
+	"mpackstation/internal/store"
 )
 
 // Kind is the stable internal task kind.
@@ -242,12 +243,11 @@ func (q *Queue) HasHandler(kind Kind) bool {
 
 // Queue is the durable task state machine.
 type Queue struct {
-	db       *sql.DB
-	reader   *sql.DB
-	clock    Clock
-	id       IDGenerator
-	leaseTTL time.Duration
-	deadline time.Duration
+	persistence *store.TaskStore
+	clock       Clock
+	id          IDGenerator
+	leaseTTL    time.Duration
+	deadline    time.Duration
 	// executionTimeout bounds one handler invocation. A handler that ignores
 	// context cancellation still loses its lease when the runner gives up, and
 	// the durable state becomes failed instead of running forever (B-12).
@@ -266,16 +266,6 @@ type Queue struct {
 
 // Option customizes a Queue. Options are primarily useful for deterministic tests.
 type Option func(*Queue)
-
-// WithReadDatabase supplies read-only WAL connections for task inspection.
-// State transitions, lease renewal and fenced writes remain on the writer.
-func WithReadDatabase(reader *sql.DB) Option {
-	return func(q *Queue) {
-		if reader != nil {
-			q.reader = reader
-		}
-	}
-}
 
 // WithClock sets the queue clock.
 func WithClock(clock Clock) Option {
@@ -339,12 +329,12 @@ func WithDrainGrace(grace time.Duration) Option {
 func WithRegistry(registry *Registry) Option { return func(q *Queue) { q.registry = registry } }
 
 // NewQueue creates a queue over the canonical SQLite schema.
-func NewQueue(db *sql.DB, options ...Option) (*Queue, error) {
-	if db == nil {
+func NewQueue(persistence *store.TaskStore, options ...Option) (*Queue, error) {
+	if persistence == nil {
 		return nil, errors.New("task queue database is nil")
 	}
 	q := &Queue{
-		db: db, reader: db, clock: systemClock{}, id: randomID,
+		persistence: persistence, clock: systemClock{}, id: randomID,
 		leaseTTL: defaultLeaseTTL, deadline: defaultTaskDeadline,
 		registry: NewRegistry(), running: make(map[string]runningCancel),
 		drainGrace: defaultDrainGrace, orphans: make(map[string][]*supervisedExecution),
@@ -366,19 +356,10 @@ func (q *Queue) Submit(ctx context.Context, request SubmitRequest) (*Task, bool,
 	return q.submit(ctx, request, false, nil)
 }
 
-// SubmitTransaction is the transaction executor used by repository adapters
-// that atomically bind a task to a domain operation. The caller never owns its
-// commit or rollback.
-type SubmitTransaction interface {
-	ExecContext(context.Context, string, ...any) (sql.Result, error)
-	QueryContext(context.Context, string, ...any) (*sql.Rows, error)
-	QueryRowContext(context.Context, string, ...any) *sql.Row
-}
-
 // SubmitWithEffect runs effect after the task and initial event are durable
 // within the submission transaction. It runs for a new task and an
 // idempotency replay. It must return promptly and perform no external I/O.
-func (q *Queue) SubmitWithEffect(ctx context.Context, request SubmitRequest, effect func(context.Context, SubmitTransaction, *Task, bool) error) (*Task, bool, error) {
+func (q *Queue) SubmitWithEffect(ctx context.Context, request SubmitRequest, effect func(context.Context, *store.Repository, *Task, bool) error) (*Task, bool, error) {
 	return q.submit(ctx, request, false, effect)
 }
 
@@ -393,7 +374,7 @@ func (q *Queue) SubmitActive(ctx context.Context, request SubmitRequest) (*Task,
 	return q.submit(ctx, request, true, nil)
 }
 
-func (q *Queue) submit(ctx context.Context, request SubmitRequest, reuseActive bool, effect func(context.Context, SubmitTransaction, *Task, bool) error) (*Task, bool, error) {
+func (q *Queue) submit(ctx context.Context, request SubmitRequest, reuseActive bool, effect func(context.Context, *store.Repository, *Task, bool) error) (*Task, bool, error) {
 	if err := validateSubmit(request); err != nil {
 		return nil, false, err
 	}
@@ -406,27 +387,25 @@ func (q *Queue) submit(ctx context.Context, request SubmitRequest, reuseActive b
 	if maxAttempts == 0 {
 		maxAttempts = 3
 	}
-	tx, err := q.db.BeginTx(ctx, nil)
+	tx, err := q.persistence.Begin(ctx)
 	if err != nil {
 		return nil, false, fmt.Errorf("begin submit: %w", err)
 	}
 	defer func() { _ = tx.Rollback() }()
 	if request.IdempotencyKey != "" {
-		var existingID sql.NullString
-		var existingHash, existingKind string
-		err = tx.QueryRowContext(ctx, `SELECT task_id, payload_hash, kind FROM task_idem_keys WHERE idempotency_key = ?`, request.IdempotencyKey).Scan(&existingID, &existingHash, &existingKind)
+		existing, err := tx.Idempotency(ctx, request.IdempotencyKey)
 		if err == nil {
 			// The operation identity is the key plus the business operation it
 			// names: endpoint, kind, pack scope and canonical payload. A key
 			// reused for a different kind or pack is a request conflict, not a
 			// replay of the same operation (B-17).
-			if existingHash != hash || existingKind != string(request.Kind) {
+			if existing.PayloadSHA256 != hash || existing.Kind != string(request.Kind) {
 				return nil, false, ErrIdempotencyConflict
 			}
-			if !existingID.Valid {
+			if !existing.HasTask {
 				return nil, false, ErrIdempotencyConsumed
 			}
-			existing, loadErr := q.loadTask(ctx, tx, existingID.String)
+			existing, loadErr := readTask(tx.Read(ctx, existing.TaskID))
 			if loadErr != nil {
 				return nil, false, loadErr
 			}
@@ -435,40 +414,39 @@ func (q *Queue) submit(ctx context.Context, request SubmitRequest, reuseActive b
 			}
 			return commitSubmission(ctx, tx, existing, true, effect)
 		}
-		if !errors.Is(err, sql.ErrNoRows) {
+		if !errors.Is(err, store.ErrTaskRowMissing) {
 			return nil, false, fmt.Errorf("read idempotency key: %w", err)
 		}
 	}
 	if reuseActive {
-		var activeID string
-		err = tx.QueryRowContext(ctx, `SELECT id FROM tasks WHERE COALESCE(pack_id,'')=COALESCE(?,'') AND kind=? AND payload=? AND status IN ('queued','leased','running','paused') ORDER BY created_at DESC, id DESC LIMIT 1`, request.PackID, request.Kind, string(payload)).Scan(&activeID)
+		activeID, err := tx.ActiveID(ctx, request.PackID, string(request.Kind), string(payload))
 		if err == nil {
-			existing, loadErr := q.loadTask(ctx, tx, activeID)
+			existing, loadErr := readTask(tx.Read(ctx, activeID))
 			if loadErr != nil {
 				return nil, false, loadErr
 			}
 			return commitSubmission(ctx, tx, existing, true, effect)
 		}
-		if !errors.Is(err, sql.ErrNoRows) {
+		if !errors.Is(err, store.ErrTaskRowMissing) {
 			return nil, false, fmt.Errorf("read active task: %w", err)
 		}
 	}
 	id := q.id()
-	if _, err := tx.ExecContext(ctx, `INSERT INTO tasks
-        (id, pack_id, kind, title, status, progress, message, payload, attempt, max_attempts, created_at, updated_at, idempotency_key)
-        VALUES (?, ?, ?, ?, 'queued', 0, '', ?, 0, ?, ?, ?, ?)`,
-		id, request.PackID, string(request.Kind), request.Title, string(payload), maxAttempts, now, now, nullString(request.IdempotencyKey)); err != nil {
+	if err := tx.InsertQueued(ctx, store.TaskRow{
+		ID: id, PackID: request.PackID, Kind: string(request.Kind), Title: request.Title, Payload: payload,
+		MaxAttempts: maxAttempts, CreatedAt: time.UnixMilli(now), UpdatedAt: time.UnixMilli(now), IdempotencyKey: request.IdempotencyKey,
+	}); err != nil {
 		return nil, false, fmt.Errorf("insert task: %w", err)
 	}
 	if request.IdempotencyKey != "" {
-		if _, err := tx.ExecContext(ctx, `INSERT INTO task_idem_keys(idempotency_key, endpoint, kind, payload_hash, task_id, created_at) VALUES (?, 'task.submit', ?, ?, ?, ?)`, request.IdempotencyKey, request.Kind, hash, id, now); err != nil {
+		if err := tx.InsertIdempotency(ctx, request.IdempotencyKey, string(request.Kind), hash, id, now); err != nil {
 			return nil, false, fmt.Errorf("insert idempotency key: %w", err)
 		}
 	}
 	if err := q.appendEvent(ctx, tx, id, StatusQueued, "queued", []byte(`{}`), now); err != nil {
 		return nil, false, err
 	}
-	persisted, err := q.loadTask(ctx, tx, id)
+	persisted, err := readTask(tx.Read(ctx, id))
 	if err != nil {
 		return nil, false, err
 	}
@@ -483,9 +461,9 @@ func (q *Queue) submit(ctx context.Context, request SubmitRequest, reuseActive b
 	return result, false, err
 }
 
-func commitSubmission(ctx context.Context, tx *sql.Tx, persisted *Task, reused bool, effect func(context.Context, SubmitTransaction, *Task, bool) error) (*Task, bool, error) {
+func commitSubmission(ctx context.Context, tx *store.TaskWrite, persisted *Task, reused bool, effect func(context.Context, *store.Repository, *Task, bool) error) (*Task, bool, error) {
 	if effect != nil {
-		if err := effect(ctx, tx, persisted, reused); err != nil {
+		if err := effect(ctx, tx.Repository(), persisted, reused); err != nil {
 			return nil, false, err
 		}
 	}
@@ -513,7 +491,7 @@ func samePackScope(a, b *string) bool {
 
 // Get returns one task by ID.
 func (q *Queue) Get(ctx context.Context, id string) (*Task, error) {
-	return q.loadTask(ctx, q.reader, id)
+	return readTask(q.persistence.Read(ctx, id))
 }
 
 // List returns recent tasks in stable creation order. A non-positive limit uses
@@ -525,24 +503,10 @@ func (q *Queue) List(ctx context.Context, limit int) ([]*Task, error) {
 	if limit > 500 {
 		limit = 500
 	}
-	rows, err := q.reader.QueryContext(ctx, `SELECT id FROM tasks ORDER BY created_at DESC, id DESC LIMIT ?`, limit)
+	ids, err := q.persistence.ListIDs(ctx, limit)
 	if err != nil {
 		return nil, fmt.Errorf("list tasks: %w", err)
 	}
-	var ids []string
-	for rows.Next() {
-		var id string
-		if err := rows.Scan(&id); err != nil {
-			_ = rows.Close()
-			return nil, fmt.Errorf("scan task id: %w", err)
-		}
-		ids = append(ids, id)
-	}
-	if err := rows.Err(); err != nil {
-		_ = rows.Close()
-		return nil, fmt.Errorf("list task rows: %w", err)
-	}
-	_ = rows.Close()
 	var result []*Task
 	for _, id := range ids {
 		item, err := q.Get(ctx, id)
@@ -559,27 +523,13 @@ func (q *Queue) Events(ctx context.Context, id string) ([]Event, error) {
 	if _, err := q.Get(ctx, id); err != nil {
 		return nil, err
 	}
-	rows, err := q.reader.QueryContext(ctx, `SELECT id, task_id, sequence, status, message, detail, created_at FROM task_events WHERE task_id=? ORDER BY sequence`, id)
+	rows, err := q.persistence.Events(ctx, id)
 	if err != nil {
 		return nil, fmt.Errorf("list task events: %w", err)
 	}
-	defer rows.Close()
 	var result []Event
-	for rows.Next() {
-		var event Event
-		var status string
-		var detail string
-		var created int64
-		if err := rows.Scan(&event.ID, &event.TaskID, &event.Sequence, &status, &event.Message, &detail, &created); err != nil {
-			return nil, fmt.Errorf("scan task event: %w", err)
-		}
-		event.Status = Status(status)
-		event.Detail = json.RawMessage(detail)
-		event.CreatedAt = time.UnixMilli(created)
-		result = append(result, event)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, fmt.Errorf("read task events: %w", err)
+	for _, row := range rows {
+		result = append(result, Event{ID: row.ID, TaskID: row.TaskID, Sequence: row.Sequence, Status: Status(row.Status), Message: row.Message, Detail: row.Detail, CreatedAt: row.CreatedAt})
 	}
 	return result, nil
 }
@@ -592,15 +542,14 @@ func (q *Queue) Lease(ctx context.Context, workerID string) (*Task, error) {
 	if _, err := q.Recover(ctx); err != nil {
 		return nil, err
 	}
-	tx, err := q.db.BeginTx(ctx, nil)
+	tx, err := q.persistence.Begin(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("begin lease: %w", err)
 	}
 	defer func() { _ = tx.Rollback() }()
 	now := q.clock.Now().UnixMilli()
-	var id string
-	err = tx.QueryRowContext(ctx, `SELECT id FROM tasks WHERE status = 'queued' AND updated_at <= ? ORDER BY created_at, id LIMIT 1`, now).Scan(&id)
-	if errors.Is(err, sql.ErrNoRows) {
+	id, err := tx.NextQueued(ctx, now)
+	if errors.Is(err, store.ErrTaskRowMissing) {
 		return nil, ErrNoTaskAvailable
 	}
 	if err != nil {
@@ -609,11 +558,11 @@ func (q *Queue) Lease(ctx context.Context, workerID string) (*Task, error) {
 	// Active lease_epoch is cleared by the state CHECK when work stops. The
 	// persistent sequence must survive recovery, pause and manual retry so an
 	// old invocation of this same worker can never own its replacement's token.
-	result, err := tx.ExecContext(ctx, `UPDATE tasks SET status='leased', lease_owner=?, lease_epoch=lease_sequence+1, lease_sequence=lease_sequence+1, lease_expires_at=?, attempt=attempt+1, updated_at=? WHERE id=? AND status='queued'`, workerID, now+q.leaseTTL.Milliseconds(), now, id)
+	changed, err := tx.Claim(ctx, id, workerID, now+q.leaseTTL.Milliseconds(), now)
 	if err != nil {
 		return nil, fmt.Errorf("claim task: %w", err)
 	}
-	if n, _ := result.RowsAffected(); n != 1 {
+	if !changed {
 		return nil, ErrLeaseLost
 	}
 	if err := q.appendEvent(ctx, tx, id, StatusLeased, "leased", jsonDetail("worker", workerID), now); err != nil {
@@ -630,18 +579,21 @@ func (q *Queue) Begin(ctx context.Context, id, workerID string, epoch int64) err
 	if err := q.preflightLease(ctx, id, workerID, epoch); err != nil {
 		return err
 	}
-	now := q.clock.Now().UnixMilli()
-	tx, err := q.db.BeginTx(ctx, nil)
+	tx, err := q.persistence.Begin(ctx)
 	if err != nil {
 		return fmt.Errorf("begin task: %w", err)
 	}
 	defer func() { _ = tx.Rollback() }()
-	result, err := tx.ExecContext(ctx, `UPDATE tasks SET status='running', started_at=COALESCE(started_at,?), updated_at=? WHERE id=? AND status='leased' AND lease_owner=? AND lease_epoch=? AND lease_expires_at>?`, now, now, id, workerID, epoch, now)
+	if err := q.lockLeaseTx(ctx, tx, id, workerID, epoch); err != nil {
+		return err
+	}
+	now := q.clock.Now().UnixMilli()
+	changed, err := tx.Start(ctx, taskFence(id, workerID, epoch, now))
 	if err != nil {
 		return fmt.Errorf("start task: %w", err)
 	}
-	if n, _ := result.RowsAffected(); n != 1 {
-		return q.fencedResult(ctx, id, workerID, epoch)
+	if !changed {
+		return q.fencedResultTx(ctx, tx, id, workerID, epoch)
 	}
 	if err := q.appendEvent(ctx, tx, id, StatusRunning, "running", []byte(`{}`), now); err != nil {
 		return err
@@ -664,7 +616,7 @@ func (q *Queue) kindOf(ctx context.Context, id string) string {
 
 // Heartbeat extends a live lease. It accepts leased and running states.
 func (q *Queue) Heartbeat(ctx context.Context, id, workerID string, epoch int64) error {
-	tx, err := q.db.BeginTx(ctx, nil)
+	tx, err := q.persistence.Begin(ctx)
 	if err != nil {
 		return fmt.Errorf("begin heartbeat: %w", err)
 	}
@@ -673,11 +625,11 @@ func (q *Queue) Heartbeat(ctx context.Context, id, workerID string, epoch int64)
 		return err
 	}
 	now := q.clock.Now().UnixMilli()
-	result, err := tx.ExecContext(ctx, `UPDATE tasks SET lease_expires_at=MAX(lease_expires_at, ?), updated_at=? WHERE id=? AND status IN ('leased','running') AND lease_owner=? AND lease_epoch=? AND lease_expires_at>?`, now+q.leaseTTL.Milliseconds(), now, id, workerID, epoch, now)
+	changed, err := tx.Extend(ctx, taskFence(id, workerID, epoch, now), now+q.leaseTTL.Milliseconds())
 	if err != nil {
 		return fmt.Errorf("heartbeat: %w", err)
 	}
-	if n, _ := result.RowsAffected(); n != 1 {
+	if !changed {
 		return q.fencedResultTx(ctx, tx, id, workerID, epoch)
 	}
 	return tx.Commit()
@@ -691,7 +643,7 @@ func (q *Queue) Progress(ctx context.Context, id, workerID string, epoch int64, 
 	if err := q.preflightLease(ctx, id, workerID, epoch); err != nil {
 		return err
 	}
-	tx, err := q.db.BeginTx(ctx, nil)
+	tx, err := q.persistence.Begin(ctx)
 	if err != nil {
 		return fmt.Errorf("begin progress: %w", err)
 	}
@@ -703,11 +655,11 @@ func (q *Queue) Progress(ctx context.Context, id, workerID string, epoch int64, 
 	// 进度上报同时续租（心跳）：长任务（导入大包要逐个下载模组，几分钟起步）
 	// 若不续租，超过 leaseTTL 后下一次 Progress 就会被租约护栏击杀，任务永远
 	// 跑不完（2026-10-05 导入 37 模组实测踩中：三轮重试每轮死在 30 秒处）。
-	result, err := tx.ExecContext(ctx, `UPDATE tasks SET progress=?, message=?, updated_at=?, lease_expires_at=MAX(lease_expires_at, ?) WHERE id=? AND status='running' AND lease_owner=? AND lease_epoch=? AND lease_expires_at>?`, progress, message, now, now+q.leaseTTL.Milliseconds(), id, workerID, epoch, now)
+	changed, err := tx.RecordProgress(ctx, taskFence(id, workerID, epoch, now), progress, message, now+q.leaseTTL.Milliseconds())
 	if err != nil {
 		return fmt.Errorf("update progress: %w", err)
 	}
-	if n, _ := result.RowsAffected(); n != 1 {
+	if !changed {
 		return q.fencedResultTx(ctx, tx, id, workerID, epoch)
 	}
 	if err := q.appendEvent(ctx, tx, id, StatusRunning, message, jsonDetail("progress", progress), now); err != nil {
@@ -744,16 +696,16 @@ func (q *Queue) Fail(ctx context.Context, id, workerID string, epoch int64, task
 // requires all lease columns to be NULL outside leased/running states.
 func (q *Queue) Cancel(ctx context.Context, id string) error {
 	now := q.clock.Now().UnixMilli()
-	tx, err := q.db.BeginTx(ctx, nil)
+	tx, err := q.persistence.Begin(ctx)
 	if err != nil {
 		return fmt.Errorf("begin cancel: %w", err)
 	}
 	defer func() { _ = tx.Rollback() }()
-	result, err := tx.ExecContext(ctx, `UPDATE tasks SET status='canceled', lease_owner=NULL, lease_epoch=NULL, lease_expires_at=NULL, finished_at=?, updated_at=? WHERE id=? AND status IN ('queued','leased','running','paused')`, now, now, id)
+	changed, err := tx.Cancel(ctx, id, now)
 	if err != nil {
 		return fmt.Errorf("cancel task: %w", err)
 	}
-	if n, _ := result.RowsAffected(); n != 1 {
+	if !changed {
 		return q.taskTransitionStatusTx(ctx, tx, id)
 	}
 	if err := q.appendEvent(ctx, tx, id, StatusCanceled, "canceled", []byte(`{}`), now); err != nil {
@@ -771,17 +723,20 @@ func (q *Queue) Cancel(ctx context.Context, id string) error {
 // execution or a user transition, so a stale handler cannot cancel work it no
 // longer owns.
 func (q *Queue) cancelOwned(ctx context.Context, id, workerID string, epoch int64) error {
-	now := q.clock.Now().UnixMilli()
-	tx, err := q.db.BeginTx(ctx, nil)
+	tx, err := q.persistence.Begin(ctx)
 	if err != nil {
 		return fmt.Errorf("begin owned cancel: %w", err)
 	}
 	defer func() { _ = tx.Rollback() }()
-	result, err := tx.ExecContext(ctx, `UPDATE tasks SET status='canceled', lease_owner=NULL, lease_epoch=NULL, lease_expires_at=NULL, finished_at=?, updated_at=? WHERE id=? AND status IN ('leased','running') AND lease_owner=? AND lease_epoch=?`, now, now, id, workerID, epoch)
+	if _, err := tx.PinLease(ctx, id, workerID, epoch); err != nil {
+		return fmt.Errorf("lock owned cancellation: %w", err)
+	}
+	now := q.clock.Now().UnixMilli()
+	changed, err := tx.CancelOwned(ctx, taskFence(id, workerID, epoch, now))
 	if err != nil {
 		return fmt.Errorf("cancel owned task: %w", err)
 	}
-	if n, _ := result.RowsAffected(); n != 1 {
+	if !changed {
 		// Someone else already decided: a newer execution, a user control or a
 		// recovery transition. Leaving it untouched is the correct outcome.
 		slog.Info("skip stale cancellation", "task_id", id, "worker", workerID, "epoch", epoch)
@@ -809,17 +764,20 @@ func (q *Queue) Pause(ctx context.Context, id, workerID string, epoch int64) err
 	if err := q.preflightLease(ctx, id, workerID, epoch); err != nil {
 		return err
 	}
-	now := q.clock.Now().UnixMilli()
-	tx, err := q.db.BeginTx(ctx, nil)
+	tx, err := q.persistence.Begin(ctx)
 	if err != nil {
 		return fmt.Errorf("begin pause: %w", err)
 	}
 	defer func() { _ = tx.Rollback() }()
-	result, err := tx.ExecContext(ctx, `UPDATE tasks SET status='paused', lease_owner=NULL, lease_epoch=NULL, lease_expires_at=NULL, updated_at=? WHERE id=? AND status='running' AND lease_owner=? AND lease_epoch=? AND lease_expires_at>?`, now, id, workerID, epoch, now)
+	if err := q.lockLeaseTx(ctx, tx, id, workerID, epoch); err != nil {
+		return err
+	}
+	now := q.clock.Now().UnixMilli()
+	changed, err := tx.Pause(ctx, taskFence(id, workerID, epoch, now))
 	if err != nil {
 		return fmt.Errorf("pause task: %w", err)
 	}
-	if n, _ := result.RowsAffected(); n != 1 {
+	if !changed {
 		return q.fencedResultTx(ctx, tx, id, workerID, epoch)
 	}
 	if err := q.appendEvent(ctx, tx, id, StatusPaused, "paused", []byte(`{}`), now); err != nil {
@@ -835,16 +793,16 @@ func (q *Queue) Pause(ctx context.Context, id, workerID string, epoch int64) err
 // Resume moves a paused task back to the ready queue.
 func (q *Queue) Resume(ctx context.Context, id string) error {
 	now := q.clock.Now().UnixMilli()
-	tx, err := q.db.BeginTx(ctx, nil)
+	tx, err := q.persistence.Begin(ctx)
 	if err != nil {
 		return fmt.Errorf("begin resume: %w", err)
 	}
 	defer func() { _ = tx.Rollback() }()
-	result, err := tx.ExecContext(ctx, `UPDATE tasks SET status='queued', message='queued', error_code='', error_message='', updated_at=? WHERE id=? AND status='paused'`, now, id)
+	changed, err := tx.Resume(ctx, id, now)
 	if err != nil {
 		return fmt.Errorf("resume task: %w", err)
 	}
-	if n, _ := result.RowsAffected(); n != 1 {
+	if !changed {
 		return q.taskTransitionStatusTx(ctx, tx, id)
 	}
 	if err := q.appendEvent(ctx, tx, id, StatusQueued, "queued", jsonDetail("resumed", true), now); err != nil {
@@ -859,16 +817,16 @@ func (q *Queue) Resume(ctx context.Context, id string) error {
 // Retry requeues a failed or canceled task as a fresh logical attempt while retaining its history.
 func (q *Queue) Retry(ctx context.Context, id string) error {
 	now := q.clock.Now().UnixMilli()
-	tx, err := q.db.BeginTx(ctx, nil)
+	tx, err := q.persistence.Begin(ctx)
 	if err != nil {
 		return fmt.Errorf("begin retry: %w", err)
 	}
 	defer func() { _ = tx.Rollback() }()
-	result, err := tx.ExecContext(ctx, `UPDATE tasks SET status='queued', progress=0, message='queued', error_code='', error_message='', attempt=0, recover_count=0, lease_owner=NULL, lease_epoch=NULL, lease_expires_at=NULL, started_at=NULL, finished_at=NULL, updated_at=? WHERE id=? AND status IN ('failed','canceled')`, now, id)
+	changed, err := tx.Retry(ctx, id, now)
 	if err != nil {
 		return fmt.Errorf("retry task: %w", err)
 	}
-	if n, _ := result.RowsAffected(); n != 1 {
+	if !changed {
 		return q.taskTransitionStatusTx(ctx, tx, id)
 	}
 	if err := q.appendEvent(ctx, tx, id, StatusQueued, "queued", jsonDetail("retried", true), now); err != nil {
@@ -884,57 +842,43 @@ func (q *Queue) Retry(ctx context.Context, id string) error {
 // A running task older than the configured deadline is failed rather than requeued.
 func (q *Queue) Recover(ctx context.Context) (int, error) {
 	now := q.clock.Now().UnixMilli()
-	tx, err := q.db.BeginTx(ctx, nil)
+	tx, err := q.persistence.Begin(ctx)
 	if err != nil {
 		return 0, fmt.Errorf("begin recovery: %w", err)
 	}
 	defer func() { _ = tx.Rollback() }()
-	rows, err := tx.QueryContext(ctx, `SELECT id, status, recover_count, started_at FROM tasks WHERE status IN ('leased','running') AND lease_expires_at <= ? ORDER BY updated_at, id`, now)
+	expiredTasks, err := tx.Expired(ctx, now)
 	if err != nil {
-		return 0, fmt.Errorf("scan expired tasks: %w", err)
-	}
-	defer rows.Close()
-	type expired struct {
-		id           string
-		status       Status
-		recoverCount int
-		startedAt    sql.NullInt64
-	}
-	var expiredTasks []expired
-	for rows.Next() {
-		var item expired
-		if err := rows.Scan(&item.id, &item.status, &item.recoverCount, &item.startedAt); err != nil {
-			return 0, fmt.Errorf("read expired task: %w", err)
-		}
-		expiredTasks = append(expiredTasks, item)
-	}
-	if err := rows.Err(); err != nil {
 		return 0, fmt.Errorf("read expired tasks: %w", err)
 	}
 	count := 0
 	for _, item := range expiredTasks {
-		newCount := item.recoverCount + 1
-		deadlineExceeded := item.startedAt.Valid && now-item.startedAt.Int64 >= q.deadline.Milliseconds()
+		newCount := item.RecoverCount + 1
+		deadlineExceeded := item.StartedAt != nil && now-item.StartedAt.UnixMilli() >= q.deadline.Milliseconds()
 		if newCount >= maxRecoveryCount || deadlineExceeded {
 			code, message := "recovery_budget_exhausted", "task recovery budget exhausted"
 			if deadlineExceeded {
 				code, message = "task_deadline_exceeded", "task deadline exceeded"
 			}
-			if _, err := tx.ExecContext(ctx, `UPDATE tasks SET status='failed', recover_count=?, lease_owner=NULL, lease_epoch=NULL, lease_expires_at=NULL, error_code=?, error_message=?, finished_at=?, updated_at=? WHERE id=? AND status IN ('leased','running') AND lease_expires_at<=?`, newCount, code, message, now, now, item.id, now); err != nil {
-				return 0, fmt.Errorf("fail recovered task %s: %w", item.id, err)
+			if changed, err := tx.FailExpired(ctx, item.ID, newCount, code, message, now); err != nil {
+				return 0, fmt.Errorf("fail recovered task %s: %w", item.ID, err)
+			} else if !changed {
+				continue
 			}
-			if err := q.appendEvent(ctx, tx, item.id, StatusFailed, message, jsonDetail("recover_count", newCount), now); err != nil {
+			if err := q.appendEvent(ctx, tx, item.ID, StatusFailed, message, jsonDetail("recover_count", newCount), now); err != nil {
 				return 0, err
 			}
 		} else {
-			if _, err := tx.ExecContext(ctx, `UPDATE tasks SET status='queued', recover_count=?, lease_owner=NULL, lease_epoch=NULL, lease_expires_at=NULL, message='recovered', updated_at=? WHERE id=? AND status IN ('leased','running') AND lease_expires_at<=?`, newCount, now, item.id, now); err != nil {
-				return 0, fmt.Errorf("requeue recovered task %s: %w", item.id, err)
+			if changed, err := tx.RequeueExpired(ctx, item.ID, newCount, now); err != nil {
+				return 0, fmt.Errorf("requeue recovered task %s: %w", item.ID, err)
+			} else if !changed {
+				continue
 			}
-			if err := q.appendEvent(ctx, tx, item.id, StatusQueued, "recovered", jsonDetail("recover_count", newCount), now); err != nil {
+			if err := q.appendEvent(ctx, tx, item.ID, StatusQueued, "recovered", jsonDetail("recover_count", newCount), now); err != nil {
 				return 0, err
 			}
 		}
-		q.stopRunning(item.id)
+		q.stopRunning(item.ID)
 		count++
 	}
 	if err := tx.Commit(); err != nil {
@@ -1102,7 +1046,7 @@ func (e *Execution) Commit(ctx context.Context, auth *CommitAuthority, inputVers
 // — the row that makes the operation recoverable — and performs the external
 // steps after the transaction commits. Unknown external outcomes are the
 // subject of B-20, not of this boundary.
-func (e *Execution) CommitEffect(ctx context.Context, auth *CommitAuthority, inputVersion string, fn func(context.Context, *sql.Tx) error) error {
+func (e *Execution) CommitEffect(ctx context.Context, auth *CommitAuthority, inputVersion string, fn func(context.Context, *store.Repository) error) error {
 	if e == nil || e.queue == nil {
 		return fmt.Errorf("%w: execution is not bound to a task queue", ErrCommitNotAuthorized)
 	}
@@ -1156,13 +1100,18 @@ func leaseExpiryString(at *time.Time) string {
 // authorization event, run the caller's business mutation, append the applied
 // event, and commit. Everything above shares one outcome — either the fence held
 // and the mutation is durable, or nothing was written.
-func (q *Queue) fencedBusinessCommit(ctx context.Context, id string, auth *CommitAuthority, fn func(context.Context, *sql.Tx) error) error {
-	tx, err := q.db.BeginTx(ctx, nil)
+func (q *Queue) fencedBusinessCommit(ctx context.Context, id string, auth *CommitAuthority, fn func(context.Context, *store.Repository) error) error {
+	tx, err := q.persistence.Begin(ctx)
 	if err != nil {
 		return fmt.Errorf("begin business commit: %w", err)
 	}
 	defer func() { _ = tx.Rollback() }()
-	current, err := q.loadTask(ctx, tx, id)
+	// Acquire SQLite's writer before rechecking a live lease. When
+	// authorization changed, the typed read below retains its exact outcome.
+	if _, err := tx.PinLease(ctx, id, auth.Owner, auth.Epoch); err != nil {
+		return fmt.Errorf("lock business transaction: %w", err)
+	}
+	current, err := readTask(tx.Read(ctx, id))
 	if err != nil {
 		return err
 	}
@@ -1174,7 +1123,7 @@ func (q *Queue) fencedBusinessCommit(ctx context.Context, id string, auth *Commi
 		return err
 	}
 	if fn != nil {
-		if err := fn(ctx, tx); err != nil {
+		if err := fn(ctx, tx.Repository()); err != nil {
 			return err
 		}
 	}
@@ -1722,17 +1671,20 @@ func (q *Queue) finish(ctx context.Context, id, workerID string, epoch int64, st
 	if err := q.preflightLease(ctx, id, workerID, epoch); err != nil {
 		return err
 	}
-	now := q.clock.Now().UnixMilli()
-	tx, err := q.db.BeginTx(ctx, nil)
+	tx, err := q.persistence.Begin(ctx)
 	if err != nil {
 		return fmt.Errorf("begin finish: %w", err)
 	}
 	defer func() { _ = tx.Rollback() }()
-	result, err := tx.ExecContext(ctx, `UPDATE tasks SET status=?, progress=?, message=?, error_code=?, error_message=?, lease_owner=NULL, lease_epoch=NULL, lease_expires_at=NULL, finished_at=?, updated_at=? WHERE id=? AND status='running' AND lease_owner=? AND lease_epoch=? AND lease_expires_at>?`, status, map[bool]float64{true: 100, false: 0}[status == StatusSucceeded], message, code, errMessage, now, now, id, workerID, epoch, now)
+	if err := q.lockLeaseTx(ctx, tx, id, workerID, epoch); err != nil {
+		return err
+	}
+	now := q.clock.Now().UnixMilli()
+	changed, err := tx.Finish(ctx, taskFence(id, workerID, epoch, now), string(status), map[bool]float64{true: 100, false: 0}[status == StatusSucceeded], code, errMessage, message)
 	if err != nil {
 		return fmt.Errorf("finish task: %w", err)
 	}
-	if n, _ := result.RowsAffected(); n != 1 {
+	if !changed {
 		return q.fencedResultTx(ctx, tx, id, workerID, epoch)
 	}
 	if err := q.appendEvent(ctx, tx, id, status, message, jsonDetail("error_code", code), now); err != nil {
@@ -1754,17 +1706,20 @@ func (q *Queue) failWithRetry(ctx context.Context, id, workerID string, epoch in
 	if err := q.preflightLease(ctx, id, workerID, epoch); err != nil {
 		return err
 	}
-	now := q.clock.Now().UnixMilli()
-	tx, err := q.db.BeginTx(ctx, nil)
+	tx, err := q.persistence.Begin(ctx)
 	if err != nil {
 		return fmt.Errorf("begin failure: %w", err)
 	}
 	defer func() { _ = tx.Rollback() }()
-	var attempt, maxAttempts int
-	if err := tx.QueryRowContext(ctx, `SELECT attempt, max_attempts FROM tasks WHERE id=? AND status='running' AND lease_owner=? AND lease_epoch=? AND lease_expires_at>?`, id, workerID, epoch, now).Scan(&attempt, &maxAttempts); err != nil {
-		if errors.Is(err, sql.ErrNoRows) {
-			return q.fencedResultTx(ctx, tx, id, workerID, epoch)
-		}
+	if err := q.lockLeaseTx(ctx, tx, id, workerID, epoch); err != nil {
+		return err
+	}
+	now := q.clock.Now().UnixMilli()
+	attempt, maxAttempts, err := tx.Attempt(ctx, taskFence(id, workerID, epoch, now))
+	if errors.Is(err, store.ErrTaskRowMissing) {
+		return q.fencedResultTx(ctx, tx, id, workerID, epoch)
+	}
+	if err != nil {
 		return fmt.Errorf("read failure attempt: %w", err)
 	}
 	retry := taskErr.Retryable && attempt < maxAttempts
@@ -1780,22 +1735,11 @@ func (q *Queue) failWithRetry(ctx context.Context, id, workerID string, epoch in
 		nextTime += delay.Milliseconds()
 		message = fmt.Sprintf("retry scheduled in %s: %s", delay, taskErr.Message)
 	}
-	var query string
-	if retry {
-		query = `UPDATE tasks SET status='queued', message=?, error_code=?, error_message=?, lease_owner=NULL, lease_epoch=NULL, lease_expires_at=NULL, updated_at=? WHERE id=? AND status='running' AND lease_owner=? AND lease_epoch=? AND lease_expires_at>?`
-	} else {
-		query = `UPDATE tasks SET status='failed', message=?, error_code=?, error_message=?, lease_owner=NULL, lease_epoch=NULL, lease_expires_at=NULL, finished_at=?, updated_at=? WHERE id=? AND status='running' AND lease_owner=? AND lease_epoch=? AND lease_expires_at>?`
-	}
-	var result sql.Result
-	if retry {
-		result, err = tx.ExecContext(ctx, query, message, taskErr.Code, taskErr.Message, nextTime, id, workerID, epoch, now)
-	} else {
-		result, err = tx.ExecContext(ctx, query, message, taskErr.Code, taskErr.Message, now, now, id, workerID, epoch, now)
-	}
+	changed, err := tx.RecordFailure(ctx, taskFence(id, workerID, epoch, now), string(status), message, taskErr.Code, taskErr.Message, nextTime)
 	if err != nil {
 		return fmt.Errorf("write task failure: %w", err)
 	}
-	if n, _ := result.RowsAffected(); n != 1 {
+	if !changed {
 		return q.fencedResultTx(ctx, tx, id, workerID, epoch)
 	}
 	detail := taskErr.Detail
@@ -1821,103 +1765,41 @@ func (q *Queue) failWithRetry(ctx context.Context, id, workerID string, epoch in
 	return nil
 }
 
-func (q *Queue) appendEvent(ctx context.Context, tx *sql.Tx, taskID string, status Status, message string, detail []byte, now int64) error {
+func (q *Queue) appendEvent(ctx context.Context, tx *store.TaskWrite, taskID string, status Status, message string, detail []byte, now int64) error {
 	if !json.Valid(detail) {
 		detail = []byte(`{"raw_detail":true}`)
 	}
-	var sequence int
-	if err := tx.QueryRowContext(ctx, `SELECT COALESCE(MAX(sequence),0)+1 FROM task_events WHERE task_id=?`, taskID).Scan(&sequence); err != nil {
-		return fmt.Errorf("next task event sequence: %w", err)
-	}
-	if _, err := tx.ExecContext(ctx, `INSERT INTO task_events(id, task_id, sequence, status, message, detail, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)`, q.id(), taskID, sequence, status, message, string(detail), now); err != nil {
-		return fmt.Errorf("insert task event: %w", err)
-	}
-	return nil
+	return tx.AppendEvent(ctx, store.TaskEventRow{
+		ID: q.id(), TaskID: taskID, Status: string(status), Message: message, Detail: detail, CreatedAt: time.UnixMilli(now),
+	})
 }
 
-func (q *Queue) loadTask(ctx context.Context, queryer interface {
-	QueryRowContext(context.Context, string, ...any) *sql.Row
-}, id string) (*Task, error) {
-	var task Task
-	var packID, payloadPath, errorCode, errorMessage, idem sql.NullString
-	var leaseOwner sql.NullString
-	var leaseEpoch sql.NullInt64
-	var leaseExpires, started, finished sql.NullInt64
-	var payload string
-	var created, updated int64
-	err := queryer.QueryRowContext(ctx, `SELECT id, pack_id, kind, title, status, progress, message, payload, payload_path, error_code, error_message, attempt, max_attempts, recover_count, lease_owner, lease_epoch, lease_expires_at, idempotency_key, created_at, updated_at, started_at, finished_at FROM tasks WHERE id=?`, id).Scan(&task.ID, &packID, &task.Kind, &task.Title, &task.Status, &task.Progress, &task.Message, &payload, &payloadPath, &errorCode, &errorMessage, &task.Attempt, &task.MaxAttempts, &task.RecoverCount, &leaseOwner, &leaseEpoch, &leaseExpires, &idem, &created, &updated, &started, &finished)
-	if errors.Is(err, sql.ErrNoRows) {
+func readTask(row *store.TaskRow, err error) (*Task, error) {
+	if errors.Is(err, store.ErrTaskRowMissing) {
 		return nil, ErrNotFound
 	}
 	if err != nil {
 		return nil, fmt.Errorf("read task: %w", err)
 	}
-	if packID.Valid {
-		value := packID.String
-		task.PackID = &value
-	}
-	task.Payload = json.RawMessage(payload)
-	if payloadPath.Valid {
-		task.PayloadPath = payloadPath.String
-	}
-	if errorCode.Valid {
-		task.ErrorCode = errorCode.String
-	}
-	if errorMessage.Valid {
-		task.ErrorMessage = errorMessage.String
-	}
-	if idem.Valid {
-		task.IdempotencyKey = idem.String
-	}
-	if leaseOwner.Valid {
-		task.LeaseOwner = leaseOwner.String
-	}
-	if leaseEpoch.Valid {
-		task.LeaseEpoch = leaseEpoch.Int64
-	}
-	if leaseExpires.Valid {
-		t := time.UnixMilli(leaseExpires.Int64)
-		task.LeaseExpiresAt = &t
-	}
-	task.CreatedAt, task.UpdatedAt = time.UnixMilli(created), time.UnixMilli(updated)
-	if started.Valid {
-		t := time.UnixMilli(started.Int64)
-		task.StartedAt = &t
-	}
-	if finished.Valid {
-		t := time.UnixMilli(finished.Int64)
-		task.FinishedAt = &t
-	}
-	return &task, nil
+	return &Task{
+		ID: row.ID, PackID: row.PackID, Kind: Kind(row.Kind), Title: row.Title, Status: Status(row.Status),
+		Progress: row.Progress, Message: row.Message, Payload: row.Payload, PayloadPath: row.PayloadPath,
+		ErrorCode: row.ErrorCode, ErrorMessage: row.ErrorMessage, Attempt: row.Attempt, MaxAttempts: row.MaxAttempts,
+		RecoverCount: row.RecoverCount, LeaseOwner: row.LeaseOwner, LeaseEpoch: row.LeaseEpoch, LeaseExpiresAt: row.LeaseExpiresAt,
+		IdempotencyKey: row.IdempotencyKey, CreatedAt: row.CreatedAt, UpdatedAt: row.UpdatedAt, StartedAt: row.StartedAt, FinishedAt: row.FinishedAt,
+	}, nil
 }
 
-func (q *Queue) fencedResult(ctx context.Context, id, workerID string, epoch int64) error {
-	task, err := q.Get(ctx, id)
-	if errors.Is(err, ErrNotFound) {
-		return ErrNotFound
-	}
-	if errors.Is(err, context.DeadlineExceeded) {
-		return ErrLeaseLost
-	}
-	if err != nil {
-		return err
-	}
-	if task.LeaseOwner != workerID || task.LeaseEpoch != epoch {
-		return ErrLeaseLost
-	}
-	return ErrInvalidTransition
+func taskFence(id, owner string, epoch, at int64) store.TaskFence {
+	return store.TaskFence{ID: id, Owner: owner, Epoch: epoch, At: at}
 }
 
 // preflightLease rejects stale or foreign workers before they enter a state
 // transaction. This makes a fencing failure deterministic and prevents a
 // caller with an old epoch from waiting behind unrelated database work.
 func (q *Queue) preflightLease(ctx context.Context, id, workerID string, epoch int64) error {
-	var status Status
-	var owner sql.NullString
-	var currentEpoch sql.NullInt64
-	var expires sql.NullInt64
-	err := q.db.QueryRowContext(ctx, `SELECT status, lease_owner, lease_epoch, lease_expires_at FROM tasks WHERE id=?`, id).Scan(&status, &owner, &currentEpoch, &expires)
-	if errors.Is(err, sql.ErrNoRows) {
+	row, err := q.persistence.LeaseInfo(ctx, id)
+	if errors.Is(err, store.ErrTaskRowMissing) {
 		return ErrNotFound
 	}
 	if errors.Is(err, context.DeadlineExceeded) {
@@ -1926,31 +1808,34 @@ func (q *Queue) preflightLease(ctx context.Context, id, workerID string, epoch i
 	if err != nil {
 		return fmt.Errorf("check task lease: %w", err)
 	}
-	if status != StatusLeased && status != StatusRunning {
-		return ErrLeaseLost
-	}
-	if !owner.Valid || owner.String != workerID || !currentEpoch.Valid || currentEpoch.Int64 != epoch || !expires.Valid || expires.Int64 <= q.clock.Now().UnixMilli() {
+	if !ownsTaskLease(row, workerID, epoch, q.clock.Now().UnixMilli()) {
 		return ErrLeaseLost
 	}
 	return nil
 }
 
+func ownsTaskLease(row store.TaskLeaseRow, owner string, epoch, now int64) bool {
+	status := Status(row.Status)
+	return (status == StatusLeased || status == StatusRunning) && row.HasLease &&
+		row.Owner == owner && row.Epoch == epoch && row.ExpiresAt > now
+}
+
 // lockLeaseTx obtains SQLite's writer lock before consulting the injected
 // clock. A caller waiting behind another writer must validate against the
 // current time after it acquires the lock, never a timestamp sampled earlier.
-func (q *Queue) lockLeaseTx(ctx context.Context, tx *sql.Tx, id, workerID string, epoch int64) error {
-	result, err := tx.ExecContext(ctx, `UPDATE tasks SET lease_expires_at=lease_expires_at WHERE id=? AND status IN ('leased','running') AND lease_owner=? AND lease_epoch=?`, id, workerID, epoch)
+func (q *Queue) lockLeaseTx(ctx context.Context, tx *store.TaskWrite, id, workerID string, epoch int64) error {
+	changed, err := tx.PinLease(ctx, id, workerID, epoch)
 	if err != nil {
 		return fmt.Errorf("lock task lease: %w", err)
 	}
-	if n, _ := result.RowsAffected(); n != 1 {
+	if !changed {
 		return q.fencedResultTx(ctx, tx, id, workerID, epoch)
 	}
 	return nil
 }
 
 func (q *Queue) setLeaseWindow(ctx context.Context, id, workerID string, epoch int64, window time.Duration, restore bool) error {
-	tx, err := q.db.BeginTx(ctx, nil)
+	tx, err := q.persistence.Begin(ctx)
 	if err != nil {
 		return fmt.Errorf("begin atomic lease phase: %w", err)
 	}
@@ -1959,16 +1844,15 @@ func (q *Queue) setLeaseWindow(ctx context.Context, id, workerID string, epoch i
 		return err
 	}
 	now := q.clock.Now().UnixMilli()
-	var result sql.Result
+	expires := now + window.Milliseconds()
 	if restore {
-		result, err = tx.ExecContext(ctx, `UPDATE tasks SET lease_expires_at=? WHERE id=? AND status='running' AND lease_owner=? AND lease_epoch=? AND lease_expires_at>?`, now+q.leaseTTL.Milliseconds(), id, workerID, epoch, now)
-	} else {
-		result, err = tx.ExecContext(ctx, `UPDATE tasks SET lease_expires_at=MAX(lease_expires_at, ?) WHERE id=? AND status='running' AND lease_owner=? AND lease_epoch=? AND lease_expires_at>?`, now+window.Milliseconds(), id, workerID, epoch, now)
+		expires = now + q.leaseTTL.Milliseconds()
 	}
+	changed, err := tx.SetRunningLeaseExpiry(ctx, taskFence(id, workerID, epoch, now), expires, !restore)
 	if err != nil {
 		return fmt.Errorf("update atomic lease phase: %w", err)
 	}
-	if n, _ := result.RowsAffected(); n != 1 {
+	if !changed {
 		return q.fencedResultTx(ctx, tx, id, workerID, epoch)
 	}
 	if err := tx.Commit(); err != nil {
@@ -1977,44 +1861,27 @@ func (q *Queue) setLeaseWindow(ctx context.Context, id, workerID string, epoch i
 	return nil
 }
 
-func (q *Queue) fencedResultTx(ctx context.Context, tx *sql.Tx, id, workerID string, epoch int64) error {
-	var status Status
-	var owner sql.NullString
-	var currentEpoch sql.NullInt64
-	var expires sql.NullInt64
-	if err := tx.QueryRowContext(ctx, `SELECT status, lease_owner, lease_epoch, lease_expires_at FROM tasks WHERE id=?`, id).Scan(&status, &owner, &currentEpoch, &expires); errors.Is(err, sql.ErrNoRows) {
+func (q *Queue) fencedResultTx(ctx context.Context, tx *store.TaskWrite, id, workerID string, epoch int64) error {
+	row, err := tx.LeaseInfo(ctx, id)
+	if errors.Is(err, store.ErrTaskRowMissing) {
 		return ErrNotFound
-	} else if err != nil {
+	}
+	if err != nil {
 		return err
 	}
-	if status != StatusLeased && status != StatusRunning {
-		return ErrLeaseLost
-	}
-	if !owner.Valid || owner.String != workerID || !currentEpoch.Valid || currentEpoch.Int64 != epoch || !expires.Valid || expires.Int64 <= q.clock.Now().UnixMilli() {
+	if !ownsTaskLease(row, workerID, epoch, q.clock.Now().UnixMilli()) {
 		return ErrLeaseLost
 	}
 	return ErrInvalidTransition
 }
 
-func (q *Queue) taskTransitionStatus(ctx context.Context, id string) error {
-	return q.taskTransitionStatusQuery(ctx, q.db, id)
-}
-
-func (q *Queue) taskTransitionStatusTx(ctx context.Context, tx *sql.Tx, id string) error {
-	return q.taskTransitionStatusQuery(ctx, tx, id)
-}
-
-func (q *Queue) taskTransitionStatusQuery(ctx context.Context, queryer interface {
-	QueryRowContext(context.Context, string, ...any) *sql.Row
-}, id string) error {
-	var status Status
-	if err := queryer.QueryRowContext(ctx, `SELECT status FROM tasks WHERE id=?`, id).Scan(&status); errors.Is(err, sql.ErrNoRows) {
+func (q *Queue) taskTransitionStatusTx(ctx context.Context, tx *store.TaskWrite, id string) error {
+	_, err := tx.LeaseInfo(ctx, id)
+	if errors.Is(err, store.ErrTaskRowMissing) {
 		return ErrNotFound
-	} else if err != nil {
-		return err
 	}
-	if status == StatusSucceeded || status == StatusFailed || status == StatusCanceled {
-		return ErrInvalidTransition
+	if err != nil {
+		return err
 	}
 	return ErrInvalidTransition
 }

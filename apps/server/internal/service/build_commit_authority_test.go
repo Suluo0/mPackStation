@@ -27,7 +27,7 @@ func TestBuildHandlerRefusesCommitAfterItsTurnEnded(t *testing.T) {
 	}
 	t.Cleanup(func() { _ = db.Close() })
 	registry := task.NewRegistry()
-	queue, err := task.NewQueue(db, task.WithRegistry(registry))
+	queue, err := task.NewQueue(store.NewTaskStore(db), task.WithRegistry(registry))
 	if err != nil {
 		t.Fatal(err)
 	}

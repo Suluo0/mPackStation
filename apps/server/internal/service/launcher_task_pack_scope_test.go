@@ -27,7 +27,7 @@ func TestLauncherSubmitCarriesPackScope(t *testing.T) {
 	}
 	t.Cleanup(func() { _ = db.Close() })
 	api := New(db, db)
-	queue, err := task.NewQueue(db)
+	queue, err := task.NewQueue(store.NewTaskStore(db))
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -85,7 +85,7 @@ func independentStartActualPublish(t *testing.T, db *sql.DB, s *P7Service, in Pu
 	})); err != nil {
 		t.Fatal(err)
 	}
-	queue, err := task.NewQueue(db, task.WithRegistry(registry))
+	queue, err := task.NewQueue(store.NewTaskStore(db), task.WithRegistry(registry))
 	if err != nil {
 		t.Fatal(err)
 	}

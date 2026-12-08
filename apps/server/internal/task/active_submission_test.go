@@ -2,11 +2,12 @@ package task
 
 import (
 	"context"
+	"mpackstation/internal/store"
 	"testing"
 )
 
 func TestActiveSubmissionLifecycleAndCanonicalPayload(t *testing.T) {
-	q, err := NewQueue(openTaskTestDB(t))
+	q, err := NewQueue(store.NewTaskStore(openTaskTestDB(t)))
 	if err != nil {
 		t.Fatal(err)
 	}
