@@ -1,0 +1,72 @@
+{
+  "sourceComparison": ".tmp/acceptance-2026-12-08/archived-ae2-recipe-audit/comparison.json",
+  "sourceSha256": "52d02e1e46ab08a2f45651d0dc28a2656385d64bb1054189447d165432c18782",
+  "historicalRecipeManagerLogs": {
+    "calls-37b97008-a0b8-4d97-af31-df053208ae45.jsonl": "749fa5c8044e9c857de2c6b1023fda62c79a802ac54ca364ccd77f36ad46c24b",
+    "calls-b5dd5b54-fcd1-470e-b830-c840470cc929.jsonl": "be17aeb86b169cdf31788b3e1d0ec6ff12e97ec6e479700865c1e2b8b7eac79a"
+  },
+  "queries": 76,
+  "distinctRecipes": 102,
+  "matchingTypes": 102,
+  "sourceJarCounts": {
+    "Mekanism-1.21.1-10.7.19.85.jar": 82,
+    "1.21.1.jar": 20
+  },
+  "parseErrors": 0,
+  "identicalObjects": 81,
+  "defaultCountOneExpanded": 16,
+  "neoforgeModLoadedObservedForAe2": [
+    {
+      "id": "mekanism:compat/ae2/certus_quartz_dust_to_silicon",
+      "conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "ae2"
+        }
+      ]
+    },
+    {
+      "id": "mekanism:compat/ae2/decorative/certus_quartz/enriching/block_to_pillar",
+      "conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "ae2"
+        }
+      ]
+    },
+    {
+      "id": "mekanism:compat/ae2/decorative/certus_quartz/enriching/chiseled_block_to_block",
+      "conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "ae2"
+        }
+      ]
+    }
+  ],
+  "neoforgeExactRecipeSources": [
+    {
+      "id": "minecraft:gold_ingot_from_nuggets",
+      "jar": "neoforge-21.1.247-universal.jar",
+      "path": "data/minecraft/recipe/gold_ingot_from_nuggets.json",
+      "matchesObservedKey": true,
+      "observedKey": {
+        "#": {
+          "tag": "c:nuggets/gold"
+        }
+      }
+    },
+    {
+      "id": "minecraft:iron_ingot_from_nuggets",
+      "jar": "neoforge-21.1.247-universal.jar",
+      "path": "data/minecraft/recipe/iron_ingot_from_nuggets.json",
+      "matchesObservedKey": true,
+      "observedKey": {
+        "#": {
+          "tag": "c:nuggets/iron"
+        }
+      }
+    }
+  ],
+  "scope": "两次历史运行的 RecipeManager 响应与当前 Go 提取器读取的原归档比对。样本没有 AE2 动态伪装配方，未启动新游戏。"
+}

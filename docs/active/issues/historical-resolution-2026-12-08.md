@@ -26,6 +26,8 @@
 
 十月原包使用 1.21.1、NeoForge 21.1.247 和 195 个下载文件。复验在常规 Go 测试库内调用生产 import、build 与 Git 接口，依赖数据来自原归档，联网请求为零。原始 Git 对象通过只读 fetch 取入临时测试仓库；恢复前另暂存一份独立文件。大包归档索引统计了 496,021 个 ZIP 文件，基础索引写入 66,204,918 字节，复开追加 0 字节；196 次原始内容抽查通过。完整语义发布单独计时。
 
+两次十一月 bridge 原始日志中有 76 次实际 RecipeManager 查询。将其中 102 个不重复配方与当前 Go 提取器读取的原 JAR 对照，82 个来自 Mekanism，20 个来自原版，配方类型全部一致，解析错误为零。81 个 JSON 对象完全一致，16 个仅展开默认结果数量 1，3 个由 `neoforge:mod_loaded` 检查 AE2 的配方确实在历史会话加载。两条粒合锭的游戏标签 `c:nuggets/gold` 与 `c:nuggets/iron` 均在 `neoforge-21.1.247-universal.jar` 的对应配方中找到。样本没有 AE2 动态伪装配方，本版游戏仍待启动复验。 [查询摘要、两份日志摘要与精确归档路径](../tests/evidence/historical-resolution-2026-12-08/archived-ae2-recipe-manager.json)
+
 [原始导入构建](../tests/evidence/historical-resolution-2026-12-08/import-roundtrip.json) · [原始 Git 恢复](../tests/evidence/historical-resolution-2026-12-08/git-import-restore.json) · [基础索引](../tests/evidence/historical-resolution-2026-12-08/archive-index.json) · [启动台逐项审查](../tests/launcher-workbench-audit-2026-12-08.md)
 
 ## 中文整包语义发布计时
@@ -68,7 +70,7 @@
 | F-06 | 热查询、拼音及分页用时 | 固定版本查询、中文与拼音已有测试，实际热路径按查询形状分开计时。 |
 | F-07 | 旧索引、blob、journal 回收 | 验证压缩、暖启动新增字节以及删除来源后空间回收。旧语义 generation、blob、journal 须各自留证。 |
 | F-08 | 大库启动与完整性检查 | v7 要求 ready 前完成完整性检查，不能跳过检查消除耗时。共享库暂缓重建。 |
-| F-09 | 运行时注册与静态推断 | 十一月游戏报告含运行时配方读数；工作台对动态配方和图标的证据范围仍需复核。 |
+| F-09 | 运行时注册与静态推断 | 两次十一月 RecipeManager 查询已与静态提取逐项对照，已知条件和加载器覆盖仅在上述原档样本成立。AE2 动态伪装配方、运行时图标和本版启动仍待验。 |
 | F-10 | 数据包顺序、条件、标签合并 | 语言冲突和标签 replace/remove 只在有可比较的顺序证据时解析，显式加载条件未求值时保留未决。反转输入顺序的回归通过。只读核对十一月 AE2 归档，`level.dat` 与 `level.dat_old` 都是 1.21.1（数据版本 3955），启用顺序均为 `vanilla`、`mod_data`，禁用项均为 `bundle`、`trade_rebalance`，世界专属数据包目录为空。两次 11 月 16 日游戏日志均加载 3,419 个配方。世界数据包发生冲突时的优先级、NeoForge 条件求值和本版重启仍待验证。 [原存档证据](../tests/evidence/historical-resolution-2026-12-08/archived-ae2-world.json) |
 | F-11 | 统一投影与模型、名称解释 | 校验翻译、标签、图标与 recipe 的来源选择，并区分运行时行为。 |
 | F-12 | 文件修改传播到目录、查询和构建 | KubeJS 与普通原生配方分别复验。持久事件驱动发布，旧执行跳过，重开后可补排；查询显示新定义和实际摘要，移动淘汰旧 key，删除清理新 key。原生构建 ZIP、未登记文件排除、替换拒绝、缓存防复活及输入失效均已测试。 |
