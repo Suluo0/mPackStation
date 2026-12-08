@@ -214,6 +214,34 @@
       }
     }
   },
+  "historical_resolution_2026_12_08": {
+    "date": "2026-12-08",
+    "branch": "DEV_2612-WK2",
+    "verified_head": "b0f6edc",
+    "report": "docs/active/issues/historical-resolution-2026-12-08.md",
+    "launcher_audit": "docs/active/tests/launcher-workbench-audit-2026-12-08.md",
+    "evidence": "docs/active/tests/evidence/historical-resolution-2026-12-08/integrated-b0f6edc.json",
+    "scope": "独立数据目录与离屏浏览器。Go、resourcefs、前端及锁定 Rust 通过，验证了分发 ZIP 与生产静态资源路由。原生资源管理器和真实游戏未在独立 Windows 子会话验收。共享库暂缓重建。",
+    "verified_defect_slices": [
+      "F-12",
+      "F-13",
+      "F-14",
+      "F-17",
+      "F-18",
+      "B-10"
+    ],
+    "real_chinese_catalog": {
+      "baseline_seconds": 1018.523,
+      "candidate_seconds": 743.176,
+      "baseline_icon_write_seconds": 160.384,
+      "candidate_icon_write_seconds": 1.206,
+      "target_seconds": 60,
+      "target_met": false,
+      "drawable_icon_difference": 7,
+      "drawable_icon_difference_explained": true,
+      "model_source_rows_before_and_after": [105468, 105468]
+    }
+  },
   "checkpoint": {
     "id": "cp-2026-10-13-primary-audit-delivered",
     "context_completeness": "partial",
@@ -8360,16 +8388,22 @@
           "claim": "隔离环境 chain run13:166 例 PASS 165 / FAIL 0 / SKIP 1",
           "source": "session 2026-09-30",
           "locator": "docs/active/tests/evidence/chain-run13-2026-09-30.log"
+        },
+        {
+          "type": "verification",
+          "level": "observed",
+          "claim": "迁移 53 在隔离数据库夹具中减少全表扫描，15 次删除的中位从 10.82 ms 降至 2.49 ms。原 9.6 秒现场的旧库仍缺失。",
+          "source": "docs/active/tests/evidence/historical-resolution-2026-12-08/delete-pack.json"
         }
       ],
-      "updated_at": "2026-09-30T12:00:00Z"
+      "updated_at": "2026-12-08T05:22:03-08:00"
     },
     {
       "id": "issue-local-jar-not-in-mrpack",
       "kind": "issue",
       "title": "[O1 残余] 只有本机 jar 的本地模组进不了 .mrpack",
-      "status": "open",
-      "summary": ".mrpack 规范要求 files[] 带 downloads URL；本地 jar 无 URL，只能进 overrides/。当前 LEFT JOIN 保证它不被静默丢弃，但未真正落 overrides。",
+      "status": "resolved",
+      "summary": "本地模组从当前包选中项、相对路径和摘要装配到 overrides。相同文件名对应不同字节时构建失败。",
       "evidence": [
         {
           "type": "command",
@@ -8377,9 +8411,15 @@
           "claim": "隔离环境 chain run13:166 例 PASS 165 / FAIL 0 / SKIP 1",
           "source": "session 2026-09-30",
           "locator": "docs/active/tests/evidence/chain-run13-2026-09-30.log"
+        },
+        {
+          "type": "verification",
+          "level": "observed",
+          "claim": "集成树 F18 定向与全量 Go 通过；同一原包的 195 项依赖及覆盖文件按实际字节回读。",
+          "source": "docs/active/tests/evidence/historical-resolution-2026-12-08/integrated-b0f6edc.json"
         }
       ],
-      "updated_at": "2026-09-30T12:00:00Z"
+      "updated_at": "2026-12-08T05:22:03-08:00"
     },
     {
       "id": "issue-category-testfixture-check",
@@ -8508,11 +8548,11 @@
       "id": "issue-chain-test-port-collision",
       "kind": "issue",
       "title": "chain-test-run.sh 默认端口 18872 = 唯一开发后端端口：不停开发实例就跑链路测试会把用例打在 /tmp/mpack-data 上",
-      "status": "confirmed",
+      "status": "resolved",
       "severity": "high",
       "summary": "10-03 铁律把开发后端从 18871 迁到 18872，而 scripts/chain-test-run.sh 的默认端口一直是 18872（CHAIN_PORT 可改）。撞口时链路测试自己的后端 bind 失败，但脚本的 wait_up 只看 http://127.0.0.1:18872/api/health 是否 200 —— 开发后端会答这个 200，于是脚本继续对着开发实例跑 173 个用例（含建包、删包、清目录），数据目录是 /tmp/mpack-data。这与 10-03 日常库被洗空的现象同型，是当前最容易复发的自伤路径。",
-      "resolution": null,
-      "acceptance_criteria": "跑 chain-test-run.sh 时若 18872 已被非 chain 实例占用，脚本必须硬失败退出（不是继续跑）；建议做法：起服务前探测 /api/health 的响应体（带上数据目录或实例标记）而不是只看 200，或把默认端口改成不与开发实例重合的值。",
+      "resolution": "21d1806 将链路旧入口委托进程内契约测试。当前脚本不监听端口、不启动服务、不清理数据目录。",
+      "acceptance_criteria": "历史风险是将测试请求发到占用 18872 的开发服务。当前验收口径要求此入口只运行进程内夹具，不监听端口且不会触碰开发库。",
       "related_files": [
         "scripts/chain-test-run.sh",
         "scripts/dev.sh",
@@ -8520,8 +8560,8 @@
         "README.md"
       ],
       "verification": {
-        "status": "not_run",
-        "note": "未实跑：跑一次就会污染唯一开发库"
+        "status": "passed",
+        "note": "检查启动入口的调用图，并在 b0f6edc 以独立目录运行下游 Go 和前端夹具。"
       },
       "evidence": [
         {
@@ -8544,9 +8584,15 @@
           "claim": "撞口后果（用例写到开发库）由上述代码路径推出，本轮未实跑验证；未实跑是因为实跑一次就会重置/污染唯一开发库，而 AGENTS.md 规定动它须用户当轮明示",
           "source": "代码路径推理",
           "locator": "scripts/chain-test-run.sh:32-34,159-181"
+        },
+        {
+          "type": "verification",
+          "level": "observed",
+          "claim": "旧入口调用 verify-contract.sh，后者只运行 Go、类型检查和 Node 测试。",
+          "source": "docs/active/tests/evidence/historical-resolution-2026-12-08/integrated-b0f6edc.json"
         }
       ],
-      "updated_at": "2026-10-03T16:58:00+08:00"
+      "updated_at": "2026-12-08T05:22:03-08:00"
     },
     {
       "id": "issue-3775d5ce",
@@ -8573,9 +8619,15 @@
           "claim": "使用十月原始提交 eaeaba3 和原始 JAR、资源包，生产历史入口恢复 194 个 import 成员及 1 个资源包。HEAD、暂存区和额外暂存文件相同。",
           "source": "docs/active/tests/evidence/historical-resolution-2026-12-08/git-import-restore.json",
           "source_fingerprint": "sha256:53a8e30864d343d4a90e5ffc418a1abefe253e29356c6d9e056f73a5e9d5583f"
+        },
+        {
+          "type": "verification",
+          "level": "observed",
+          "claim": "集成版本复验恢复 194 个导入模组及资源包，Git HEAD、index 和测试额外暂存条目均保留。",
+          "source": "docs/active/tests/evidence/historical-resolution-2026-12-08/integrated-b0f6edc.json"
         }
       ],
-      "updated_at": "2026-12-08T04:09:04-08:00",
+      "updated_at": "2026-12-08T05:22:03-08:00",
       "resolution": "使用十月原始提交 eaeaba3 和原始 JAR、资源包，生产历史入口恢复 194 个 import 成员及 1 个资源包。HEAD、暂存区和额外暂存文件相同。"
     },
     {
@@ -8603,9 +8655,15 @@
           "claim": "十月原始 mrpack 经预览、确认、任务执行和构建后，195 个依赖输入全部保留，377 个 common override 和 1 个 server-only 文件逐字节相等。",
           "source": "docs/active/tests/evidence/historical-resolution-2026-12-08/import-roundtrip.json",
           "source_fingerprint": "sha256:5259ccdc87bbd7df5d2dbac80c2e9f16df3996ea9c685c6f9e4978e49137d2b3"
+        },
+        {
+          "type": "verification",
+          "level": "observed",
+          "claim": "集成版本用原始归档复跑，195 个下载项，377 个通用覆盖文件与 1 个服务端专用文件逐项核对，网络调用为零。",
+          "source": "docs/active/tests/evidence/historical-resolution-2026-12-08/integrated-b0f6edc.json"
         }
       ],
-      "updated_at": "2026-12-08T04:09:04-08:00",
+      "updated_at": "2026-12-08T05:22:03-08:00",
       "resolution": "十月原始 mrpack 经预览、确认、任务执行和构建后，195 个依赖输入全部保留，377 个 common override 和 1 个 server-only 文件逐字节相等。"
     },
     {
@@ -8633,9 +8691,15 @@
           "claim": "9.45GB开发库本次启动约22分钟；脚本90秒ready=false后实际后端39588保持存活并于2026-10-09 00:39:57开始监听，随后ready200。严格模式探测超时异常属性已修复；启动耗时与等待呈现仍待解决，未跳过完整性检查。",
           "source": "docs/active/tests/evidence/workbench-2026-10-08-wk2/current-validation-compact.json",
           "locator": "2026-10-09 00:56:53"
+        },
+        {
+          "type": "verification",
+          "level": "observed",
+          "claim": "启动状态与目录前置保护通过隔离夹具。原约 22 分钟的完整校验缺少原共享库样本，耗时未复测。",
+          "source": "docs/active/issues/historical-resolution-2026-12-08.md"
         }
       ],
-      "updated_at": "2026-10-09T00:56:53+08:00"
+      "updated_at": "2026-12-08T05:22:03-08:00"
     },
     {
       "id": "issue-1b770b9d",
@@ -8711,18 +8775,24 @@
       "id": "issue-489cd2e1",
       "kind": "issue",
       "title": "R/U分页迁移后远处旧序号链接缺少稳定配方定位",
-      "status": "confirmed",
-      "summary": "仅r数字且位于首尾/相邻页之外的旧链接目前显示尚未加载；需稳定配方身份与直接定位，避免遍历所有前页。H05未完整验收。",
-      "updated_at": "2026-10-12T08:52:12+08:00",
-      "verification": "pending",
+      "status": "resolved",
+      "summary": "旧序号可直接跳转，稳定 recipe key 在重排后可继续定位。目标删失时提示缺失，产物和原料双向链接均通过。",
+      "updated_at": "2026-12-08T05:22:03-08:00",
+      "verification": "passed",
       "acceptance": "pending",
-      "delivery": "working_tree",
+      "delivery": "integrated",
       "evidence": [
         {
           "type": "code",
           "level": "observed",
           "claim": "PublishedModeGraph只自动定位首尾/相邻页，远处数字位置显示提示；未有浏览器证据。",
           "source": "apps/web3/src/editor/PublishedModeGraph.tsx"
+        },
+        {
+          "type": "verification",
+          "level": "observed",
+          "claim": "50,017 条配方的生产前端离屏浏览器夹具通过五个场景，覆盖第 42,001 条、相邻导航、重排后复开、已删除目标和原料方向。",
+          "source": "docs/active/tests/evidence/historical-resolution-2026-12-08/recipe-deep-links-b0f6edc.json"
         }
       ]
     },
@@ -8731,11 +8801,11 @@
       "kind": "issue",
       "title": "已接受的原生项目资源未进入发布查询投影",
       "status": "fix_in_progress",
-      "summary": "原生项目配方新增/覆盖/未知类型投影已修复并验证；其他资源类别、实际MC来源启用/优先级和自动发布仍未闭环。",
-      "updated_at": "2026-10-12T18:13:37+08:00",
+      "summary": "已接受的普通原生资源支持持久自动发布、查询、移动、删除与 .mrpack 输入校验。实际世界数据包启用、加载顺序及动态条件仍待验。",
+      "updated_at": "2026-12-08T05:22:03-08:00",
       "verification": "partial",
       "acceptance": "pending",
-      "delivery": "working_tree",
+      "delivery": "integrated",
       "severity": "P1",
       "evidence": [
         {
@@ -8749,6 +8819,12 @@
           "level": "observed",
           "claim": "共享开发库已从45升级48并通过完整检查；真实包目录/预览/13次文件读写接口通过。配方新增/覆盖投影与语言排序冗余已修复并通过自动检查；改后整包重建与页面性能验收仍进行中，完整FS-00至FS-07未完成。",
           "source": "docs/active/tests/evidence/resourcefs-runtime-2026-10-12/verification.json"
+        },
+        {
+          "type": "verification",
+          "level": "observed",
+          "claim": "F12 正常文件和构建入口夹具已复验，包含重开补派、旧执行、移动、删除、替换拒绝及导入缓存防复活。",
+          "source": "docs/active/tests/evidence/historical-resolution-2026-12-08/integrated-b0f6edc.json"
         }
       ]
     },
@@ -8757,12 +8833,12 @@
       "kind": "issue",
       "title": "同一worker重跑复用epoch使旧执行污染新任务和文件解析",
       "status": "fix_implemented",
-      "summary": "四种重跑及ProjectParseStore实际回归修复前接受旧写/修复后拒绝；持久lease_sequence与48→49测试通过，真实新服务加载待确认。",
-      "updated_at": "2026-10-12T21:21:51+08:00",
+      "summary": "修复后同 worker 的旧执行无法提交。集成树重跑持久 lease、旧 epoch 和项目解析回归；共享服务加载未实测。",
+      "updated_at": "2026-12-08T05:22:03-08:00",
       "verification": "partial",
       "acceptance": "pending",
       "documentation": "complete",
-      "delivery": "working_tree",
+      "delivery": "integrated",
       "severity": "P1",
       "evidence": [
         {
@@ -8770,6 +8846,12 @@
           "level": "observed",
           "claim": "发布预算/复用及同worker旧执行隔离修复，schema49迁移测试通过；整体与真实新加载未验收",
           "source": "docs/active/tests/evidence/resourcefs-publisher-lease-2026-10-12/verification.json"
+        },
+        {
+          "type": "verification",
+          "level": "observed",
+          "claim": "b0f6edc Go 全量通过，旧执行者拒绝继续提交。",
+          "source": "docs/active/tests/evidence/historical-resolution-2026-12-08/integrated-b0f6edc.json"
         }
       ]
     }

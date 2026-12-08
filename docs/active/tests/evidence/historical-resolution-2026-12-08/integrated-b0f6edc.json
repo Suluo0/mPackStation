@@ -1,0 +1,308 @@
+{
+  "head": "b0f6edc1744e26b0f2f31c63133885683eb722a8",
+  "verification": {
+    "serverGoTest": "passed",
+    "serverGoVet": "passed",
+    "resourcefsTestAndVet": "passed",
+    "webBuildAndTypeCheck": "passed",
+    "nodeTestsPassed": 200,
+    "offscreenBrowserSuitesPassed": 3,
+    "lockedRustTestsPassed": 158,
+    "lockedRustIgnoredCredentialTest": 1,
+    "localGateRoot": ".tmp/acceptance-2026-12-08/gate-b0f6edc",
+    "nativeExplorerIndependentWindowsSession": "pending"
+  },
+  "windowsDistribution": {
+    "bytes": 17827197,
+    "sha256": "c7aac57c09de9fe847a0f738a1033dcfc4f831d6069504f516ecf8f68e42c801",
+    "build": {
+      "version": "0.1.0-qa",
+      "commit": "b0f6edc1744e26b0f2f31c63133885683eb722a8",
+      "build_time": "2026-12-08T13:13:51.4645503Z"
+    },
+    "members": [
+      {
+        "name": "BUILD.txt",
+        "bytes": 105
+      },
+      {
+        "name": "LICENSE",
+        "bytes": 1084
+      },
+      {
+        "name": "mpack-launcher.exe",
+        "bytes": 3660288
+      },
+      {
+        "name": "mpackstation.exe",
+        "bytes": 29161984
+      },
+      {
+        "name": "README.txt",
+        "bytes": 430
+      },
+      {
+        "name": "VERSION",
+        "bytes": 8
+      },
+      {
+        "name": "web/index.html",
+        "bytes": 400
+      },
+      {
+        "name": "web/paper-noise.svg",
+        "bytes": 393
+      },
+      {
+        "name": "web/assets/index-BdoSSmAQ.css",
+        "bytes": 63858
+      },
+      {
+        "name": "web/assets/index-CXILJ4Hd.js",
+        "bytes": 1198519
+      }
+    ],
+    "webAssets": [
+      "/assets/index-CXILJ4Hd.js",
+      "/assets/index-BdoSSmAQ.css"
+    ],
+    "launcherVersionResponse": {
+      "data": {
+        "name": "mpack-launcher",
+        "version": "0.1.0"
+      },
+      "success": true,
+      "type": "result"
+    },
+    "extractedLauncherDiscoveryAndStaticRoute": "passed_in_process",
+    "localEvidence": [
+      "D:/workIn/.mpack-weekly/2612-wk2/launcher-tmp/integrated-b0f6edc-audit/package/manifest-b0f6edc.json",
+      "D:/workIn/.mpack-weekly/2612-wk2/launcher-tmp/integrated-b0f6edc-audit/package/extracted-validation-b0f6edc.json",
+      "D:/workIn/.mpack-weekly/2612-wk2/launcher-tmp/integrated-b0f6edc-audit/package/extracted-route-b0f6edc.log"
+    ]
+  },
+  "originalImport": {
+    "embedded_downloads": 194,
+    "export_bytes": 1079945529,
+    "export_sha256": "1a974103664edc4e3b9cd4cab03b275b67adeb85252f851624321e770c597fbf",
+    "input_downloads": 195,
+    "input_sha256": "c9a0d0f55049dd7705cc04187f064ae96393865888500f1dfb3f301518236f61",
+    "network_calls": 0,
+    "out_entries": 573,
+    "target_overrides": 1,
+    "verified_common_overrides": 377,
+    "verified_downloads": 195,
+    "verified_target_overrides": 1
+  },
+  "originalGitRestore": {
+    "asset_digest_verified": true,
+    "commit": "eaeaba328352e115e2ac08708fd547e8848d8c7f",
+    "foreign_staged_file_preserved": true,
+    "head_and_index_preserved": true,
+    "network_calls": 0,
+    "original_local_inputs": 17,
+    "original_member_count": 194,
+    "original_modrinth_inputs": 177,
+    "restored_import_members": 194,
+    "source_archive_modified": false
+  },
+  "localOriginalEvidence": [
+    "D:/workIn/.mpack-weekly/2612-wk2/launcher-tmp/integrated-b0f6edc-audit/original/original-roundtrip-b0f6edc.json",
+    "D:/workIn/.mpack-weekly/2612-wk2/launcher-tmp/integrated-b0f6edc-audit/git/historic-vcs-b0f6edc.json"
+  ],
+  "realChineseCatalog": {
+    "targetSeconds": 60,
+    "targetMet": false,
+    "drawableIconDifference": 7,
+    "drawableIconComparison": "explained_by_conditional_static_projection",
+    "measurements": [
+      {
+        "commit": "8985eb5",
+        "mods": 194,
+        "totalMs": 1018523,
+        "parseAndPersistMs": 191356,
+        "catalogIncludingVanillaMs": 827167,
+        "iconBlobWriteMs": 160384,
+        "drawableIcons": 31226,
+        "scope": "real selected mod+vanilla inputs in fresh disposable DB; no network; excludes shared DB history and server queue wait; OS file cache uncontrolled",
+        "localLog": ".tmp/acceptance-2026-12-08/semantic-cold-zh-8985eb5.txt",
+        "sha256": "05ae76b891d66316ec38a87b23bea8bccc19ad5a5a6be6d995b21ba58b7aac29"
+      },
+      {
+        "commit": "20cb780",
+        "mods": 194,
+        "totalMs": 743176,
+        "parseAndPersistMs": 244767,
+        "catalogIncludingVanillaMs": 498408,
+        "iconBlobWriteMs": 1206,
+        "drawableIcons": 31219,
+        "scope": "real selected mod+vanilla inputs in fresh disposable DB; no network; excludes shared DB history and server queue wait; OS file cache uncontrolled",
+        "localLog": "D:/workIn/.mpack-weekly/2612-wk2/core/.tmp/semantic-20cb780-zh/semantic-cold-zh.log",
+        "sha256": "eed277d438746ebc3cfaeaa0343276592d2eb82732b2cf4dbca0acd615a10918"
+      }
+    ],
+    "iconCandidateAudit": {
+      "modelSourceRowsBeforeAndAfter": [
+        105468,
+        105468
+      ],
+      "selectedCandidatesBeforeAndAfter": [
+        35038,
+        35020
+      ],
+      "readyBeforeAndAfter": [
+        31226,
+        31219
+      ],
+      "records": [
+        {
+          "id": "industrialforegoing:conveyor_blinking_upgrade",
+          "oldReady": true,
+          "oldRenderer": "generated",
+          "modelSource": "industrialforegoing@industrialforegoing-1.21-3.6.39.jar",
+          "recipe": "data/industrialforegoing/recipe/conveyor_blinking_upgrade.json",
+          "condition": "neoforge:item_exists"
+        },
+        {
+          "id": "industrialforegoing:conveyor_bouncing_upgrade",
+          "oldReady": true,
+          "oldRenderer": "generated",
+          "modelSource": "industrialforegoing@industrialforegoing-1.21-3.6.39.jar",
+          "recipe": "data/industrialforegoing/recipe/conveyor_bouncing_upgrade.json",
+          "condition": "neoforge:item_exists"
+        },
+        {
+          "id": "industrialforegoing:conveyor_detection_upgrade",
+          "oldReady": true,
+          "oldRenderer": "generated",
+          "modelSource": "industrialforegoing@industrialforegoing-1.21-3.6.39.jar",
+          "recipe": "data/industrialforegoing/recipe/conveyor_detection_upgrade.json",
+          "condition": "neoforge:item_exists"
+        },
+        {
+          "id": "industrialforegoing:conveyor_dropping_upgrade",
+          "oldReady": true,
+          "oldRenderer": "generated",
+          "modelSource": "industrialforegoing@industrialforegoing-1.21-3.6.39.jar",
+          "recipe": "data/industrialforegoing/recipe/conveyor_dropping_upgrade.json",
+          "condition": "neoforge:item_exists"
+        },
+        {
+          "id": "industrialforegoing:conveyor_extraction_upgrade",
+          "oldReady": true,
+          "oldRenderer": "generated",
+          "modelSource": "industrialforegoing@industrialforegoing-1.21-3.6.39.jar",
+          "recipe": "data/industrialforegoing/recipe/conveyor_extraction_upgrade.json",
+          "condition": "neoforge:item_exists"
+        },
+        {
+          "id": "industrialforegoing:conveyor_insertion_upgrade",
+          "oldReady": true,
+          "oldRenderer": "generated",
+          "modelSource": "industrialforegoing@industrialforegoing-1.21-3.6.39.jar",
+          "recipe": "data/industrialforegoing/recipe/conveyor_insertion_upgrade.json",
+          "condition": "neoforge:item_exists"
+        },
+        {
+          "id": "industrialforegoing:conveyor_splitting_upgrade",
+          "oldReady": true,
+          "oldRenderer": "generated",
+          "modelSource": "industrialforegoing@industrialforegoing-1.21-3.6.39.jar",
+          "recipe": "data/industrialforegoing/recipe/conveyor_splitting_upgrade.json",
+          "condition": "neoforge:item_exists"
+        },
+        {
+          "id": "sophisticatedstorage:acacia_storage_connector",
+          "oldReady": false,
+          "oldRenderer": "unsupported_model",
+          "modelSource": "sophisticatedstorage@sophisticatedstorage-1.21.1-1.5.85.2077.jar",
+          "recipe": "data/sophisticatedstorage/recipe/acacia_storage_connector.json",
+          "condition": "sophisticatedcore:item_enabled"
+        },
+        {
+          "id": "sophisticatedstorage:bamboo_storage_connector",
+          "oldReady": false,
+          "oldRenderer": "unsupported_model",
+          "modelSource": "sophisticatedstorage@sophisticatedstorage-1.21.1-1.5.85.2077.jar",
+          "recipe": "data/sophisticatedstorage/recipe/bamboo_storage_connector.json",
+          "condition": "sophisticatedcore:item_enabled"
+        },
+        {
+          "id": "sophisticatedstorage:birch_storage_connector",
+          "oldReady": false,
+          "oldRenderer": "unsupported_model",
+          "modelSource": "sophisticatedstorage@sophisticatedstorage-1.21.1-1.5.85.2077.jar",
+          "recipe": "data/sophisticatedstorage/recipe/birch_storage_connector.json",
+          "condition": "sophisticatedcore:item_enabled"
+        },
+        {
+          "id": "sophisticatedstorage:cherry_storage_connector",
+          "oldReady": false,
+          "oldRenderer": "unsupported_model",
+          "modelSource": "sophisticatedstorage@sophisticatedstorage-1.21.1-1.5.85.2077.jar",
+          "recipe": "data/sophisticatedstorage/recipe/cherry_storage_connector.json",
+          "condition": "sophisticatedcore:item_enabled"
+        },
+        {
+          "id": "sophisticatedstorage:crimson_storage_connector",
+          "oldReady": false,
+          "oldRenderer": "unsupported_model",
+          "modelSource": "sophisticatedstorage@sophisticatedstorage-1.21.1-1.5.85.2077.jar",
+          "recipe": "data/sophisticatedstorage/recipe/crimson_storage_connector.json",
+          "condition": "sophisticatedcore:item_enabled"
+        },
+        {
+          "id": "sophisticatedstorage:dark_oak_storage_connector",
+          "oldReady": false,
+          "oldRenderer": "unsupported_model",
+          "modelSource": "sophisticatedstorage@sophisticatedstorage-1.21.1-1.5.85.2077.jar",
+          "recipe": "data/sophisticatedstorage/recipe/dark_oak_storage_connector.json",
+          "condition": "sophisticatedcore:item_enabled"
+        },
+        {
+          "id": "sophisticatedstorage:jungle_storage_connector",
+          "oldReady": false,
+          "oldRenderer": "unsupported_model",
+          "modelSource": "sophisticatedstorage@sophisticatedstorage-1.21.1-1.5.85.2077.jar",
+          "recipe": "data/sophisticatedstorage/recipe/jungle_storage_connector.json",
+          "condition": "sophisticatedcore:item_enabled"
+        },
+        {
+          "id": "sophisticatedstorage:mangrove_storage_connector",
+          "oldReady": false,
+          "oldRenderer": "unsupported_model",
+          "modelSource": "sophisticatedstorage@sophisticatedstorage-1.21.1-1.5.85.2077.jar",
+          "recipe": "data/sophisticatedstorage/recipe/mangrove_storage_connector.json",
+          "condition": "sophisticatedcore:item_enabled"
+        },
+        {
+          "id": "sophisticatedstorage:oak_storage_connector",
+          "oldReady": false,
+          "oldRenderer": "unsupported_model",
+          "modelSource": "sophisticatedstorage@sophisticatedstorage-1.21.1-1.5.85.2077.jar",
+          "recipe": "data/sophisticatedstorage/recipe/oak_storage_connector.json",
+          "condition": "sophisticatedcore:item_enabled"
+        },
+        {
+          "id": "sophisticatedstorage:spruce_storage_connector",
+          "oldReady": false,
+          "oldRenderer": "unsupported_model",
+          "modelSource": "sophisticatedstorage@sophisticatedstorage-1.21.1-1.5.85.2077.jar",
+          "recipe": "data/sophisticatedstorage/recipe/spruce_storage_connector.json",
+          "condition": "sophisticatedcore:item_enabled"
+        },
+        {
+          "id": "sophisticatedstorage:warped_storage_connector",
+          "oldReady": false,
+          "oldRenderer": "unsupported_model",
+          "modelSource": "sophisticatedstorage@sophisticatedstorage-1.21.1-1.5.85.2077.jar",
+          "recipe": "data/sophisticatedstorage/recipe/warped_storage_connector.json",
+          "condition": "sophisticatedcore:item_enabled"
+        }
+      ],
+      "localAuditPath": "D:/workIn/.mpack-weekly/2612-wk2/core/.tmp/semantic-20cb780-zh/icon-selection-audit.log",
+      "auditSha256": "4555271b2bfab2954478fad13898dd5cf72d1f8926dead55c2e2cef557497eae",
+      "localComparisonPath": "D:/workIn/.mpack-weekly/2612-wk2/core/.tmp/semantic-20cb780-zh/comparison.json"
+    }
+  }
+}
