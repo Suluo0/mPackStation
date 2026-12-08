@@ -3,6 +3,7 @@ import {commitVcs, getVcsHistory, getVcsStatus, initVcs, vcsCommitSchema, type V
 import {z} from 'zod';
 import {useUrlState} from '../app/url';
 import {Button} from '../ui/Button';
+import {VcsDiffDialog} from './VcsDiffDialog';
 import {useContextMenu} from '../ui/useContextMenu';
 import {useCopyText} from '../ui/useCopyText';
 import {VcsRestoreDialog} from './VcsRestoreDialog';
@@ -43,6 +44,7 @@ export function VcsPanel({initialTab='commit'}:{initialTab?:VersionTab}={}) {
   const [loading, setLoading] = useState(false);
   const [logLoading, setLogLoading] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [diffPath, setDiffPath] = useState<string | null>(null);
   const [restoreCommit, setRestoreCommit] = useState<{packId: string; hash: string} | null>(null);
   const [conflictPack, setConflictPack] = useState<string | null>(null);
   const [backupPack, setBackupPack] = useState<string | null>(null);
@@ -83,7 +85,7 @@ export function VcsPanel({initialTab='commit'}:{initialTab?:VersionTab}={}) {
 
   useEffect(() => {
     setStatus(null); setCommits([]); setSelected(new Set()); setMessage('');
-    setRestoreCommit(null); setConflictPack(null); setBackupPack(null); setNotice(null);
+    setDiffPath(null); setRestoreCommit(null); setConflictPack(null); setBackupPack(null); setNotice(null);
     setError(null); setStatusError(null); setLogError(null); setLogLoading(false); setBusy(false); busyRef.current = false;
     if (initialTab !== 'releases') loadStatus();
     return () => { ++statusSeq.current; ++logSeq.current; ++scope.current.generation; };
@@ -185,6 +187,7 @@ export function VcsPanel({initialTab='commit'}:{initialTab?:VersionTab}={}) {
               onContextMenu={e => context.open(e, [
                 {label: selected.has(c.path) ? '取消选择文件' : '选择文件', disabled: busy, action: () => toggle(c.path)},
                 {separator: true},
+                {label: '查看差异', action: () => setDiffPath(c.path)},
                 {label: '复制文件路径', icon: 'copy', action: () => { void clipboard.copy(c.path); }},
                 {label: '复制变更状态', icon: 'copy', action: () => { void clipboard.copy(statusLabel(c.status)); }},
               ])}
@@ -194,6 +197,7 @@ export function VcsPanel({initialTab='commit'}:{initialTab?:VersionTab}={}) {
                 onChange={() => toggle(c.path)} onClick={e => e.stopPropagation()}/>
               <span className="grow">{c.path}</span>
               <span className="sub">{statusLabel(c.status)}</span>
+              <button type="button" className="p-btn" aria-label={'查看差异 '+c.path} onClick={event => {event.stopPropagation();setDiffPath(c.path);}}>查看差异</button>
             </div>
           ))}
           {changes.length > 0 && (
@@ -241,6 +245,7 @@ export function VcsPanel({initialTab='commit'}:{initialTab?:VersionTab}={}) {
         </div>
       )}
       {context.menu}
+      {diffPath&&<VcsDiffDialog key={packId+'\x00'+diffPath} packId={packId} path={diffPath} onClose={()=>setDiffPath(null)}/>}
       {backupPack === packId && <VcsBackupDialog key={packId} packId={packId} onClose={() => setBackupPack(null)} onRestored={path => {
         setBackupPack(null); setNotice(path === 'pack-log.json' ? '依赖选择已恢复，请检查模组并重新构建与部署。' : '备份已恢复为草稿，请在编辑器检查并应用。'); setError(null); loadStatus();
       }}/>}

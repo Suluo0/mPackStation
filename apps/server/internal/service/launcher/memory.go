@@ -73,6 +73,27 @@ func PlanFor(minecraftDir string) MemoryPlan {
 	return RecommendMemory(total, avail, CountMods(minecraftDir))
 }
 
+// PlanForVersion follows the kernel's instance layout for mrpack installs.
+func PlanForVersion(minecraftDir, version string) MemoryPlan {
+	if version == "" || version == "." || version == ".." || strings.ContainsAny(version, `/\:`) {
+		return PlanFor(minecraftDir)
+	}
+	isolated := filepath.Join(minecraftDir, "versions", version)
+	hasContent := func(dir string) bool {
+		for _, name := range []string{"mods", "config", "defaultconfigs", "saves"} {
+			if info, err := os.Stat(filepath.Join(dir, name)); err == nil && info.IsDir() {
+				return true
+			}
+		}
+		return false
+	}
+	marker, err := os.Stat(filepath.Join(isolated, ".mpack-isolated-profile"))
+	if (err == nil && marker.Mode().IsRegular()) || (hasContent(isolated) && !hasContent(minecraftDir)) {
+		return PlanFor(isolated)
+	}
+	return PlanFor(minecraftDir)
+}
+
 // RecommendMemory 按「物理内存 + 模组数」给出一个堆区间。
 //
 // 四个值的关系恒定是 floor ≤ min ≤ recommended ≤ max ≤ ceiling，且都对齐到 512 MB。

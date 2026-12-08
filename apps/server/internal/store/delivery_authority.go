@@ -16,9 +16,9 @@ func (r *Repository) DeliveryAuthority(ctx context.Context, packID, versionID st
 			'pack', json_array(p.id,p.name,p.mc_version,p.loader,p.loader_version),
 			'version', json_array(v.id,v.version,v.channel,v.lock_id),
 			'lock', (SELECT l.snapshot_sha256 FROM pack_locks l WHERE l.pack_id=p.id
-				AND (v.lock_id IS NULL OR v.lock_id=l.id) ORDER BY l.created_at DESC,l.id DESC LIMIT 1),
+				AND v.lock_id=l.id),
 			'mods', (SELECT json_group_array(json(item)) FROM (
-				SELECT json_array(m.id,m.current_selection_id,m.status,m.file_name,m.sha1,m.required) item
+				SELECT json_array(m.id,m.current_selection_id,m.status,m.file_name,m.sha1,m.required,m.project_id,m.version_id,m.imported_logical_path) item
 				FROM pack_mods m WHERE m.pack_id=p.id AND m.status NOT IN ('removed','disabled') ORDER BY m.id)),
 			'dependencies', (SELECT json_group_array(json(item)) FROM (
 				SELECT DISTINCT json_array(d.from_pack_mod_id,d.to_project_id,d.to_version_id,d.type,d.constraint_text) item
@@ -30,10 +30,27 @@ func (r *Repository) DeliveryAuthority(ctx context.Context, packID, versionID st
 				SELECT json_array(c.kind,c.fingerprint,c.severity,c.status,c.summary) item FROM conflicts c
 				WHERE c.pack_id=p.id AND c.status='pending' ORDER BY item)),
 			'content', (SELECT json_group_array(json(item)) FROM (
-				SELECT json_array(d.id,d.kind,d.slug,d.active_revision_id) item FROM content_documents d
-				WHERE d.pack_id=p.id AND d.active_revision_id IS NOT NULL ORDER BY d.id)),
-			'quest', (SELECT COALESCE(q.active_revision_id, (SELECT qr.id FROM quest_revisions qr
-				WHERE qr.quest_book_id=q.id AND qr.state='applied')) FROM quest_books q WHERE q.pack_id=p.id),
+				SELECT json_object('id',d.id,'revisionId',c.id,'kind',d.kind,'name',d.slug,'state',c.state,'payload',json(c.payload)) item
+				FROM content_documents d LEFT JOIN content_revisions c ON c.document_id=d.id AND c.id=COALESCE(d.active_revision_id,
+					(SELECT id FROM content_revisions WHERE document_id=d.id AND state='applied'))
+				WHERE d.pack_id=p.id AND (d.active_revision_id IS NOT NULL OR c.id IS NOT NULL) ORDER BY d.id)),
+			'quest', (SELECT json_object(
+				'id',COALESCE(q.active_revision_id,qr.id),'state',qr.state,'meta',json(qr.meta),
+				'chapters',(SELECT json_group_array(json(item)) FROM (
+					SELECT json_array(id,title,description,cover_color,position,json(meta)) item FROM quest_chapters WHERE revision_id=qr.id ORDER BY id)),
+				'nodes',(SELECT json_group_array(json(item)) FROM (
+					SELECT json_array(id,chapter_id,title,description,icon,x,y,json(prerequisites),json(rewards),json(mod_refs),position,json(meta)) item
+					FROM quest_nodes WHERE revision_id=qr.id ORDER BY id)),
+				'edges',(SELECT json_group_array(json(item)) FROM (
+					SELECT json_array(id,from_node_id,to_node_id) item FROM quest_edges WHERE revision_id=qr.id ORDER BY id))
+			) FROM quest_books q LEFT JOIN quest_revisions qr ON qr.quest_book_id=q.id
+				AND qr.id=COALESCE(q.active_revision_id,(SELECT id FROM quest_revisions WHERE quest_book_id=q.id AND state='applied'))
+				WHERE q.pack_id=p.id AND (q.active_revision_id IS NOT NULL OR qr.id IS NOT NULL)),
+			'assemblySources', (SELECT json_group_array(json(item)) FROM (
+				SELECT json_array(s.id,i.logical_path,i.file_id,s.descriptor) item
+				FROM pack_content_sources s JOIN source_inputs i ON i.pack_id=s.pack_id AND i.source_id=s.id
+				WHERE s.pack_id=p.id AND (i.role='archive_override' OR json_extract(s.descriptor,'$.assembly_asset')=1)
+				ORDER BY s.id,i.input_no)),
 			'projectFiles', (SELECT json_group_array(json(item)) FROM (
 				SELECT json_array(e.root_id,e.path,e.file_id,e.source_id) item FROM project_file_entries e
 				WHERE e.pack_id=p.id ORDER BY e.root_id,e.path))
