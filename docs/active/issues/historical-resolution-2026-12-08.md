@@ -8,7 +8,7 @@
 
 | 原编号 | 记录的问题 | 本轮核对及关闭条件 |
 | --- | --- | --- |
-| issue-item-icon-coverage-gap | 剩余自定义渲染/染色图标覆盖缺口（AE2 29 个 item 模型，含辅助模型） | AE2 复杂模型需逐条比对。复杂渲染与原包名录、静态纹理能否定位分开核对，关联 F-09、F-11。 |
+| issue-item-icon-coverage-gap | 剩余自定义渲染/染色图标覆盖缺口（AE2 29 个 item 模型，含辅助模型） | 29 项原清单逐条复跑。两个投影面已有静态图标，Cable Anchor 修复后可绘。辅助模型、遗留模型、技术方块、客户端染色和运行时模型分别记录，关联 F-09、F-11。 [逐项复验](../tests/ae2-item-model-audit-2026-12-08.md) |
 | issue-dynamic-recipe-parse | 动态代码配方无法解析: 如AE2线缆伪装合成(运行时Java代码生成) | 十一月有使用游戏 RecipeManager 查询的证据。工作台来源、条件和与游戏实际结果的对应仍须复验，关联 F-09、F-10。 |
 | issue-pack-delete-slow | [O5] 删除空包同步耗时 ≈9.6-9.8s | 迁移 53 消除两项全表扫描。分别有三万条其他包记录的夹具上，15 次删除的中位数从 10.82 ms 降至 2.49 ms，其他包完整。原始 9.6 秒现场对应的旧库已缺失。 [测量](../tests/evidence/historical-resolution-2026-12-08/delete-pack.json) |
 | issue-local-jar-not-in-mrpack | [O1 残余] 只有本机 jar 的本地模组进不了 .mrpack | 改为按包内相对路径和选定文件摘要装配。相同文件名、不同字节被拒绝；原包导出也逐项核对。 [原包验收](../tests/evidence/historical-resolution-2026-12-08/import-roundtrip.json) |
