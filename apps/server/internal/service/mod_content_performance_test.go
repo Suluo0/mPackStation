@@ -3,10 +3,13 @@ package service
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
+	"database/sql"
 	"encoding/json"
 	"fmt"
 	"os"
 	"path/filepath"
+	"sort"
 	"strconv"
 	"testing"
 	"time"
@@ -74,6 +77,114 @@ func TestRealSelectedArchiveExtractionPerformance(t *testing.T) {
 		"scope": "selected mod extraction only; excludes vanilla, persistence, overlay and catalog publication; OS file cache uncontrolled"}
 	encoded, _ := json.Marshal(result)
 	t.Log(string(encoded))
+}
+
+func logRealCatalogEvidence(t *testing.T, ctx context.Context, db *sql.DB, pack string, catalog ItemCatalog) {
+	t.Helper()
+	// Publication timestamps are execution metadata. Persisted ordering keys
+	// and the semantic response are compared without the run-specific ID.
+	catalog.BuiltAt = 0
+	sources := make(map[string]string)
+	sourceRows, err := db.QueryContext(ctx, `SELECT s.id,COALESCE(NULLIF(m.mod_id,''),s.display_name)
+FROM pack_content_sources s LEFT JOIN pack_mods m ON m.pack_id=s.pack_id AND m.current_selection_id=s.selection_id
+WHERE s.pack_id=?`, pack)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for sourceRows.Next() {
+		var id, label string
+		if err := sourceRows.Scan(&id, &label); err != nil {
+			sourceRows.Close()
+			t.Fatal(err)
+		}
+		sources[id] = label
+	}
+	if err := sourceRows.Err(); err != nil {
+		sourceRows.Close()
+		t.Fatal(err)
+	}
+	sourceRows.Close()
+	normalizeNames := func(names []store.CatalogName) {
+		for i := range names {
+			if label, found := sources[names[i].Source]; found {
+				names[i].Source = label
+			}
+		}
+	}
+	for i := range catalog.Items {
+		normalizeNames(catalog.Items[i].Names)
+	}
+	for i := range catalog.Blocks {
+		normalizeNames(catalog.Blocks[i].Names)
+	}
+	sort.Strings(catalog.Warnings)
+	digest := sha256.New()
+	if err := json.NewEncoder(digest).Encode(catalog); err != nil {
+		t.Fatal(err)
+	}
+	evidence := map[string]any{"catalogSha256": fmt.Sprintf("%x", digest.Sum(nil)), "items": len(catalog.Items), "blocks": len(catalog.Blocks),
+		"tags": len(catalog.Tags), "recipes": len(catalog.Recipes), "locales": len(catalog.AvailableLocales)}
+	var generation, completeness string
+	if err := db.QueryRowContext(ctx, `SELECT g.id,g.completeness FROM packs p JOIN catalog_generations g
+ON g.pack_id=p.id AND g.id=p.current_generation_id WHERE p.id=? AND g.status='ready'`, pack).Scan(&generation, &completeness); err != nil {
+		t.Fatal(err)
+	}
+	evidence["completeness"] = completeness
+	rows, err := db.QueryContext(ctx, `SELECT n.locale,n.kind,n.registry,n.name_order,n.base_order,q.resource_id
+FROM catalog_query_name_orders n JOIN catalog_query_entries q USING(pack_id,generation_id,key_id)
+WHERE n.pack_id=? AND n.generation_id=?
+ORDER BY n.locale,n.kind,n.registry,n.name_order,n.base_order,q.resource_id`, pack, generation)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer rows.Close()
+	digest.Reset()
+	count := 0
+	encoder := json.NewEncoder(digest)
+	for rows.Next() {
+		var name [6]string
+		if err := rows.Scan(&name[0], &name[1], &name[2], &name[3], &name[4], &name[5]); err != nil {
+			t.Fatal(err)
+		}
+		if err := encoder.Encode(name); err != nil {
+			t.Fatal(err)
+		}
+		count++
+	}
+	if err := rows.Err(); err != nil {
+		t.Fatal(err)
+	}
+	evidence["nameOrderRows"] = count
+	evidence["nameOrderSha256"] = fmt.Sprintf("%x", digest.Sum(nil))
+	coverage, err := db.QueryContext(ctx, `SELECT kind,resource_status,completeness,count(*),sum(scanned_count),sum(parsed_count),sum(dynamic_count),sum(invalid_count)
+FROM parse_coverage WHERE pack_id=? GROUP BY kind,resource_status,completeness ORDER BY kind,resource_status,completeness`, pack)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer coverage.Close()
+	digest.Reset()
+	count = 0
+	for coverage.Next() {
+		var kind, status, completeness string
+		var runs, scanned, parsed, dynamic, invalid int64
+		if err := coverage.Scan(&kind, &status, &completeness, &runs, &scanned, &parsed, &dynamic, &invalid); err != nil {
+			t.Fatal(err)
+		}
+		if err := encoder.Encode([]any{kind, status, completeness, runs, scanned, parsed, dynamic, invalid}); err != nil {
+			t.Fatal(err)
+		}
+		count++
+	}
+	if err := coverage.Err(); err != nil {
+		t.Fatal(err)
+	}
+	evidence["coverageGroups"] = count
+	evidence["coverageSha256"] = fmt.Sprintf("%x", digest.Sum(nil))
+	encoded, err := json.Marshal(evidence)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Logf("catalog_evidence %s", encoded)
 }
 
 // An opt-in cold semantic rebuild on real selected bytes in a disposable test
@@ -209,4 +320,7 @@ func TestRealPackParseAndCatalogPerformance(t *testing.T) {
 	delete(result, "catalog")
 	encoded, _ := json.Marshal(result)
 	t.Log(string(encoded))
+	if os.Getenv("MPACK_REAL_PARSE_EVIDENCE") == "1" {
+		logRealCatalogEvidence(t, ctx, db, pack.ID, catalog)
+	}
 }
