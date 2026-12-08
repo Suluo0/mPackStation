@@ -6,6 +6,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"os"
 	"path/filepath"
@@ -207,6 +208,22 @@ func TestImportClassifiesFilesAndBuildsOriginalPaths(t *testing.T) {
 		fileSpecs = append(fileSpecs, map[string]any{"path": p, "hashes": map[string]string{"sha1": sha1}, "fileSize": len(b), "downloads": []string{}})
 		entries["overrides/"+p] = string(b)
 	}
+	// Model the previously omitted set: 372 configs and five other files
+	// were present in overrides but not mentioned by the platform manifest.
+	for i := 0; i < 372; i++ {
+		path := fmt.Sprintf("config/category/setting-%03d.toml", i)
+		inputs[path] = []byte(fmt.Sprintf("value = %d", i))
+		entries["overrides/"+path] = string(inputs[path])
+	}
+	for _, path := range []string{"defaultconfigs/server.toml", "kubejs/server_scripts/project.js", "options.txt", "PCL/Setup.ini", "PCL/empty.txt"} {
+		inputs[path] = []byte(path)
+		if path == "PCL/empty.txt" {
+			inputs[path] = nil
+		}
+		entries["overrides/"+path] = string(inputs[path])
+	}
+	entries["client-overrides/options.txt"] = "client option"
+	inputs["options.txt"] = []byte("client option")
 	index, _ := json.Marshal(map[string]any{"formatVersion": 1, "game": "minecraft", "name": "classified-import", "versionId": "1", "dependencies": map[string]string{"minecraft": "1.21.1", "neoforge": "21.1.247"}, "files": fileSpecs})
 	entries["modrinth.index.json"] = string(index)
 	archive := filepath.Join(t.TempDir(), "pack.mrpack")
@@ -241,7 +258,7 @@ func TestImportClassifiesFilesAndBuildsOriginalPaths(t *testing.T) {
 	a := New(db)
 	mods, _ := a.repo.ListPackMods(ctx, packID)
 	assets, _ := a.repo.ListPackAssets(ctx, packID)
-	if len(mods) != 1 || mods[0].FileName != "real.jar" || len(assets) != 3 {
+	if len(mods) != 1 || mods[0].FileName != "real.jar" || len(assets) != 380 {
 		t.Fatalf("classification: mods=%+v assets=%+v", mods, assets)
 	}
 	pack, _ := a.repo.GetPack(ctx, packID)
@@ -259,17 +276,36 @@ func TestImportClassifiesFilesAndBuildsOriginalPaths(t *testing.T) {
 	if err := json.Unmarshal(metadataRaw, &metadata); err != nil {
 		t.Fatal(err)
 	}
-	if len(metadata.Mods) != 1 || len(metadata.Files) != 3 {
+	if len(metadata.Mods) != 1 || len(metadata.Files) != 380 {
 		t.Fatal("project metadata still labels all files mods")
 	}
-	version, _ := a.repo.GetPackVersion(ctx, packID, versionID)
-	files, err := a.assembleFromPackAuthority(ctx, pack, version)
+	if err := a.RegisterExportDirectory(ctx, "roundtrip", t.TempDir()); err != nil {
+		t.Fatal(err)
+	}
+	result, err := a.BuildPack(ctx, BuildInput{PackID: packID, PackVersionID: versionID, ExportDirName: "roundtrip"})
 	if err != nil {
 		t.Fatal(err)
 	}
+	z, err := zip.OpenReader(result.Artifact.Path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer z.Close()
 	actual := map[string][]byte{}
-	for _, f := range files {
-		actual[f.Path] = f.Content
+	for _, file := range z.File {
+		body, err := file.Open()
+		if err != nil {
+			t.Fatal(err)
+		}
+		data, err := io.ReadAll(body)
+		_ = body.Close()
+		if err != nil {
+			t.Fatal(err)
+		}
+		actual[file.Name] = data
+	}
+	if len(actual) != len(inputs)+1 {
+		t.Fatalf("build returned %d entries for %d inputs", len(actual), len(inputs))
 	}
 	for p, b := range inputs {
 		got, ok := actual["overrides/"+p]
