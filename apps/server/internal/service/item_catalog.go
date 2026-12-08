@@ -321,14 +321,12 @@ func (b *catalogBuilder) finish() store.Catalog {
 			definition.Replace = raw.Replace
 			definition.Conditions, _ = json.Marshal(conditions)
 			if len(conditions) > 0 {
-				catalogDiagnostic(tag, "包含运行时加载条件，当前定义未展开")
-				continue
+				catalogDiagnostic(tag, "包含未求值的加载条件，成员仅列为可能")
+				tag.MemberCertainty = "possible"
 			}
 			if len(tag.Definitions) > 1 && (raw.Replace || len(raw.Remove) > 0) {
-				catalogDiagnostic(tag, "多来源覆盖或移除依赖实际加载顺序；当前按稳定来源顺序展开")
-			}
-			if raw.Replace {
-				edges[key] = nil
+				catalogDiagnostic(tag, "多来源覆盖或移除依赖实际加载顺序，成员仅列为可能")
+				tag.MemberCertainty = "possible"
 			}
 			position := 0
 			for _, part := range []struct {
@@ -395,6 +393,9 @@ func (b *catalogBuilder) finish() store.Catalog {
 				childKey := tagMapKey(tag.Registry, edge.id)
 				child := b.tags[childKey]
 				members = visit(childKey, depth+1)
+				if child.MemberCertainty == "possible" {
+					tag.MemberCertainty = "possible"
+				}
 				if child.Status != "resolved" && edge.required {
 					catalogDiagnostic(tag, "引用未完整解析的标签 #"+edge.id)
 					if child.Status == "invalid" {
@@ -409,10 +410,25 @@ func (b *catalogBuilder) finish() store.Catalog {
 				members[edge.id] = true
 			}
 			for member := range members {
-				if edge.remove {
-					delete(result, member)
-				} else {
+				if !edge.remove {
 					result[member] = true
+				}
+			}
+		}
+		// When removals or replacement are order-dependent, keeping the
+		// union of positive references gives a conservative candidate set.
+		// An unambiguous removal in a single definition still applies.
+		if tag.MemberCertainty != "possible" {
+			for _, edge := range edges[key] {
+				if !edge.remove {
+					continue
+				}
+				if !edge.tag {
+					delete(result, edge.id)
+					continue
+				}
+				for _, member := range b.tags[tagMapKey(tag.Registry, edge.id)].Members {
+					delete(result, member)
 				}
 			}
 		}
@@ -440,6 +456,9 @@ func (b *catalogBuilder) finish() store.Catalog {
 		dotted := strings.NewReplacer(":", ".", "/", ".").Replace(tag.ID)
 		tag.Names = b.names("tag." + tag.Registry + "." + dotted)
 		for _, member := range tag.Members {
+			if tag.MemberCertainty == "possible" {
+				break
+			}
 			if tag.Registry == "item" && b.items[member] != nil {
 				b.items[member].Tags = append(b.items[member].Tags, tag.ID)
 			}
