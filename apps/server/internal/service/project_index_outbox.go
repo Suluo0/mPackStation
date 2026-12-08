@@ -11,6 +11,8 @@ import (
 	"mpackstation/internal/store"
 )
 
+var errInvalidProjectIndexEvent = errors.New("invalid project index event")
+
 // DispatchProjectIndexOutbox delivers project file changes to the local parser
 // queue. Durable enqueue and the delivery acknowledgement share one commit.
 func (a *API) DispatchProjectIndexOutbox(ctx context.Context) (int, error) {
@@ -29,8 +31,13 @@ func (a *API) DispatchProjectIndexOutbox(ctx context.Context) (int, error) {
 		}
 		if err := a.deliverProjectIndexEvent(ctx, event); err != nil {
 			now := a.now()
-			delay := min(time.Hour, time.Minute<<(min(event.Attempts, 6)))
-			next := a.repo.DelayProjectIndexOutbox(ctx, event.ID, now.UnixMilli(), now.Add(delay).UnixMilli(), "project_index_enqueue_failed")
+			var next error
+			if errors.Is(err, errInvalidProjectIndexEvent) {
+				next = a.repo.QuarantineProjectIndexOutbox(ctx, event.ID, event.Attempts, now.UnixMilli())
+			} else {
+				delay := min(time.Hour, time.Minute<<(min(event.Attempts, 6)))
+				next = a.repo.DelayProjectIndexOutbox(ctx, event.ID, event.Attempts, now.UnixMilli(), now.Add(delay).UnixMilli(), "project_index_enqueue_failed")
+			}
 			failures = append(failures, fmt.Errorf("deliver project index outbox %s: %w", event.ID, errors.Join(err, next)))
 			continue
 		}
@@ -45,17 +52,20 @@ func (a *API) deliverProjectIndexEvent(ctx context.Context, event store.ProjectI
 	}
 	var input projectIndexPayload
 	if err := json.Unmarshal(event.Payload, &input); err != nil {
-		return err
+		return errors.Join(errInvalidProjectIndexEvent, err)
 	}
 	if input.RootID == "" || input.Sequence < 1 || resourcefs.ValidatePath(input.Path) != nil {
-		return ErrInvalidArgument
+		return errInvalidProjectIndexEvent
 	}
-	change, pending, err := a.repo.ProjectIndexOutboxChange(ctx, event.PackID, input.RootID, input.Sequence)
+	change, pending, err := a.repo.ProjectIndexOutboxChange(ctx, event.PackID, input.Sequence)
+	if errors.Is(err, store.ErrNotFound) {
+		return a.repo.AcknowledgeProjectIndexOutbox(ctx, event.ID, a.now().UnixMilli())
+	}
 	if err != nil {
 		return err
 	}
-	if change.Path != input.Path || change.Revision != input.Revision {
-		return ErrInvalidArgument
+	if change.RootID != input.RootID || change.Path != input.Path || change.Revision != input.Revision {
+		return errInvalidProjectIndexEvent
 	}
 	if !pending {
 		return a.repo.AcknowledgeProjectIndexOutbox(ctx, event.ID, a.now().UnixMilli())

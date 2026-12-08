@@ -182,7 +182,7 @@ func (r *Repository) listUnparsedProjectChanges(ctx context.Context, after int64
 	if deliveredOnly {
 		query += ` AND NOT EXISTS(SELECT 1 FROM outbox_events o
 WHERE o.pack_id=c.pack_id AND CAST(json_extract(o.payload,'$.sequence') AS INTEGER)=c.sequence
-  AND o.delivered_at IS NULL AND o.aggregate_type='project-file'
+  AND o.delivered_at IS NULL AND o.last_error_code<>'` + projectIndexInvalidOutbox + `' AND o.aggregate_type='project-file'
   AND o.event_type IN ('project.file.changed','project.file.moved','project.file.observed'))`
 	}
 	rows, err := r.db.QueryContext(ctx, query+` ORDER BY c.sequence LIMIT ?`, after, limit)
