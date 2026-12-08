@@ -67,11 +67,10 @@ type ProjectFileEntry struct {
 	OperationID string  `json:"operationId,omitempty"`
 }
 
-// ProjectFilePage is one bounded level: the page the caller asked for, the cursor that continues it, and
-// the count of the whole level. The scan already covered the level to sort it, so the count is not a
-// second pass — what is bounded is the response, not the work.
+// ProjectFilePage is one page of a fixed directory observation.
 type ProjectFilePage struct {
 	Items      []ProjectFileEntry `json:"items"`
+	Cursor     *string            `json:"cursor,omitempty"`
 	NextCursor *string            `json:"next_cursor"`
 	Total      int                `json:"total"`
 }
@@ -202,9 +201,6 @@ func (a *API) ListProjectFiles(ctx context.Context, packID, directoryID, cursor 
 	if limit < 1 || limit > projectFileMaxPageLimit {
 		return out, projectFileInvalidArgument("limit 必须是 1 到 100 之间的整数，省略则为 20")
 	}
-	if cursor != "" && (strings.ContainsRune(cursor, '/') || resourcefs.ValidatePath(cursor) != nil) {
-		return out, projectFileInvalidArgument("cursor 只能是这一层里的一个条目名")
-	}
 	b, err := a.boundProjectFiles(ctx, packID)
 	if err != nil {
 		return out, err
@@ -215,7 +211,7 @@ func (a *API) ListProjectFiles(ctx context.Context, packID, directoryID, cursor 
 	if err != nil {
 		return out, err
 	}
-	page, err := b.project.ListDirectory(ctx, parent, cursor, limit)
+	page, current, err := observeProjectDirectoryPage(ctx, b, parent, cursor, limit)
 	if err != nil {
 		return out, projectFileFailure(err)
 	}
@@ -229,6 +225,9 @@ func (a *API) ListProjectFiles(ctx context.Context, packID, directoryID, cursor 
 	}
 	out.Items = make([]ProjectFileEntry, 0, len(page.Entries))
 	out.Total = page.Total
+	if current != "" {
+		out.Cursor = &current
+	}
 	for _, e := range page.Entries {
 		modified := iso(e.ModifiedAt.UnixMilli())
 		if e.Directory {

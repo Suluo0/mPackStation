@@ -29,7 +29,10 @@ function FileScope({packId}:{packId:string}) {
   const accessing=useRef(false);
   const submitting=useRef(false);
   const menu=useContextMenu(),clipboard=useCopyText();
-  const refresh=()=>setRevision(v=>v+1);
+  const refresh=()=>{
+    setTrail(old=>old.map((entry,i)=>i===old.length-1?{...entry,cursor:undefined,previous:[]}:entry));
+    setRevision(v=>v+1);
+  };
   useEffect(()=>{alive.current=true;return()=>{alive.current=false;++seq.current;pending.current?.abort();};},[]);
   useEffect(()=>{
     const controller=new AbortController();setPage(null);setLoading(true);setError(null);
@@ -39,7 +42,10 @@ function FileScope({packId}:{packId:string}) {
     return()=>controller.abort();
   },[packId,location.id,location.cursor,revision]);
   useEffect(()=>{
-    const reconnect=()=>setRevision(v=>v+1);
+    const reconnect=()=>{
+      setTrail(old=>old.map(entry=>({...entry,cursor:undefined,previous:[]})));
+      setRevision(v=>v+1);
+    };
     const content=(event:Event)=>{if((event as CustomEvent<{packId:string}>).detail.packId===packId)reconnect();};
     window.addEventListener(SERVICE_RECONNECTED,reconnect);window.addEventListener(contentChangedEvent,content);
     return()=>{window.removeEventListener(SERVICE_RECONNECTED,reconnect);window.removeEventListener(contentChangedEvent,content);};
@@ -128,7 +134,7 @@ function FileScope({packId}:{packId:string}) {
     {page&&<div className="pf-actions">
       <button className="p-btn" disabled={busy||!location.previous.length} onClick={()=>replaceLocation({...location,cursor:location.previous.at(-1),previous:location.previous.slice(0,-1)})}>上一页</button>
       <span className="sub">共 {page.total} 个条目</span>
-      <button className="p-btn" disabled={busy||page.next_cursor===null} onClick={()=>replaceLocation({...location,cursor:page.next_cursor??undefined,previous:[...location.previous,location.cursor]})}>下一页</button>
+      <button className="p-btn" disabled={busy||page.next_cursor===null} onClick={()=>replaceLocation({...location,cursor:page.next_cursor??undefined,previous:[...location.previous,page.cursor??location.cursor]})}>下一页</button>
     </div>}
     {preview&&<Modal width={720} onClose={requestClosePreview}>
       <h3>{preview.name}</h3><p className="sub">{preview.path}</p>
