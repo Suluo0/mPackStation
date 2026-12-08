@@ -65,3 +65,13 @@ SET last_attempt_at=?,next_attempt_at=?,attempts=attempts+1,last_error_code=?
 WHERE id=? AND delivered_at IS NULL`, now, retryAt, code, id)
 	return err
 }
+
+func (r *Repository) PruneDeliveredOutbox(ctx context.Context, cutoff int64) (int64, error) {
+	result, err := r.db.ExecContext(ctx, `DELETE FROM outbox_events WHERE id IN (
+SELECT id FROM outbox_events WHERE delivered_at IS NOT NULL AND delivered_at <= ?
+ORDER BY delivered_at,id LIMIT 256)`, cutoff)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected()
+}

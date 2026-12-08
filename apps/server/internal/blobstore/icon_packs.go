@@ -14,6 +14,7 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"time"
 )
 
 const (
@@ -23,6 +24,7 @@ const (
 )
 
 var iconPackHash = regexp.MustCompile(`^[0-9a-f]{64}$`)
+var iconPackStageName = regexp.MustCompile(`^icon-pack-[A-Z2-7]{26}$`)
 var ErrInvalidIconPack = errors.New("invalid icon pack extent")
 
 // PutIconPack syncs all bytes before making a new immutable, content-addressed
@@ -135,4 +137,57 @@ func (s *Store) ReadIconPackExtent(location string, size int64) ([]byte, error) 
 		return nil, fmt.Errorf("%w: %v", ErrInvalidIconPack, err)
 	}
 	return data, nil
+}
+
+// PruneIconPackStages removes only abandoned, private staging files left by
+// interrupted writes. A published pack lives outside this directory.
+func (s *Store) PruneIconPackStages(ctx context.Context, cutoff time.Time, limit int) (int, error) {
+	if limit <= 0 {
+		return 0, ErrInvalidIconPack
+	}
+	root, err := os.OpenRoot(s.root)
+	if err != nil {
+		return 0, err
+	}
+	defer root.Close()
+	dir, err := root.Open("tmp")
+	if err != nil {
+		return 0, err
+	}
+	defer dir.Close()
+	count := 0
+	for count < limit {
+		if err := ctx.Err(); err != nil {
+			return count, err
+		}
+		entries, err := dir.ReadDir(256)
+		if err != nil && !errors.Is(err, io.EOF) {
+			return count, err
+		}
+		for _, entry := range entries {
+			if !iconPackStageName.MatchString(entry.Name()) {
+				continue
+			}
+			info, infoErr := entry.Info()
+			if errors.Is(infoErr, os.ErrNotExist) {
+				continue
+			}
+			if infoErr != nil {
+				return count, infoErr
+			}
+			if info.Mode().IsRegular() && !info.ModTime().After(cutoff) {
+				if err := root.Remove(filepath.Join("tmp", entry.Name())); err != nil && !errors.Is(err, os.ErrNotExist) {
+					return count, err
+				}
+				count++
+				if count == limit {
+					break
+				}
+			}
+		}
+		if errors.Is(err, io.EOF) {
+			break
+		}
+	}
+	return count, nil
 }

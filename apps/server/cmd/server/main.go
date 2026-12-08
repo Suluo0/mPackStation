@@ -161,6 +161,7 @@ func main() {
 		defer close(recoverDone)
 		ticker := time.NewTicker(cfg.TaskRecoverInterval)
 		defer ticker.Stop()
+		var nextCacheGC time.Time
 		for {
 			select {
 			case <-ctx.Done():
@@ -171,6 +172,13 @@ func main() {
 				}
 				if _, err := projectFiles.CleanupProjectWrites(ctx); err != nil && ctx.Err() == nil {
 					log.Printf("cleanup completed project writes: %v", err)
+				}
+				if now := time.Now(); !now.Before(nextCacheGC) && ctx.Err() == nil {
+					if err := projectFiles.ScheduleCacheGC(ctx); err != nil {
+						log.Printf("schedule cache cleanup: %v", err)
+					} else {
+						nextCacheGC = now.Add(time.Hour)
+					}
 				}
 			}
 		}

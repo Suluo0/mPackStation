@@ -62,6 +62,7 @@ func HTTP(db, reader *sql.DB, providers *provider.Registry, queue *task.Queue, s
 					{task.KindLauncherLaunch, task.HandlerFunc(api.HandleLauncherLaunchTask)},
 					{task.KindParseModContent, task.HandlerFunc(api.HandleParseModContentTask)},
 					{task.KindCatalogInit, task.HandlerFunc(api.HandleCatalogInitTask)},
+					{task.KindCacheGC, task.HandlerFunc(api.HandleCacheGCTask)},
 				} {
 					if err := q.RegisterHandler(item.kind, item.handler); err != nil {
 						return err
