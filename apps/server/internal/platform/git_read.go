@@ -4,10 +4,6 @@ import (
 	"bytes"
 	"context"
 	"errors"
-	"fmt"
-	"os"
-	"os/exec"
-	"strings"
 	"time"
 )
 
@@ -40,9 +36,7 @@ func ReadGit(ctx context.Context, dir string, limit int, args ...string) ([]byte
 	defer cancel()
 	out := &gitReadBuffer{limit: limit, cancel: cancel}
 	diagnostic := &gitReadBuffer{limit: 64 << 10, cancel: cancel}
-	cmd := exec.CommandContext(ctx, "git", args...)
-	cmd.Dir = dir
-	cmd.Env = append(os.Environ(), "GIT_TERMINAL_PROMPT=0", "GIT_PAGER=cat")
+	cmd := gitCommand(ctx, dir, args...)
 	cmd.Stdout, cmd.Stderr = out, diagnostic
 	err := cmd.Run()
 	if out.overflow || diagnostic.overflow {
@@ -52,7 +46,7 @@ func ReadGit(ctx context.Context, dir string, limit int, args ...string) ([]byte
 		return nil, ctx.Err()
 	}
 	if err != nil {
-		return nil, fmt.Errorf("%w: %s", err, strings.TrimSpace(diagnostic.buffer.String()))
+		return nil, gitExecutionError(dir, err, diagnostic.buffer.String())
 	}
 	return out.buffer.Bytes(), nil
 }
