@@ -61,6 +61,7 @@ export function useUrlState() {
          patch({dock:'1', dtab:...}) 直接落到对应页签，不再弹窗。 */
       dtab: (params.get('dtab') === 'problems' ? 'problems'
         : params.get('dtab') === 'run' ? 'run' : 'log') as 'log' | 'problems' | 'run',
+      taskLogId: params.get('task'),
       item: params.get('item'),
       focusKind: params.get('focus') ?? (params.has('fid') && !params.get('f')?.includes(':') ? params.get('f') : null),
       focusId: params.get('fid'),

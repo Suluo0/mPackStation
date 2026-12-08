@@ -46,7 +46,7 @@ function elapsed(t: Task): string {
 export function BottomDock({height, minHeight, maxHeight, onResize}: {
   height: number; minHeight: number; maxHeight: number; onResize: (h: number) => void;
 }) {
-  const {dock, dtab, packId} = useUrlState();
+  const {dock, dtab, packId, taskLogId} = useUrlState();
   const patch = useUrlPatch();
   const {tasks, pendingConflicts, refresh} = usePackSummary();
 
@@ -94,6 +94,11 @@ export function BottomDock({height, minHeight, maxHeight, onResize}: {
     const live = tasks.find(t => t.status === 'running' || t.status === 'queued') ?? tasks[0];
     setSelected(live?.id ?? null);
   }, [tasks, selected]);
+
+  const requestedTask = tasks.find(t => t.id === taskLogId && (!packId || t.packId === packId));
+  useEffect(() => {
+    if (requestedTask?.id) setSelected(requestedTask.id);
+  }, [requestedTask?.id, dtab]);
 
   useEffect(() => {
     setLines([]); setError(null); followLog.current = true;
@@ -153,6 +158,12 @@ export function BottomDock({height, minHeight, maxHeight, onResize}: {
       </header>
       {dtab === 'run' && (
         <div className="dock-body dock-run">
+          {requestedTask && requestedTask.status !== 'success' && (
+            <div className="p-row">
+              {requestedTask.error && <span className="grow sub" role="alert">{requestedTask.error}</span>}
+              <button type="button" className="p-btn" onClick={() => patch({dtab: 'log'})}>查看启动任务</button>
+            </div>
+          )}
           <RunBar packId={packId}/>
         </div>
       )}
