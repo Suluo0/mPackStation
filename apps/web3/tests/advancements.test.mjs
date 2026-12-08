@@ -75,3 +75,21 @@ test('language resources use English fallback, selected locale and source overri
   globalThis.fetch=async url=>url.includes('includeBuiltin')?new Response(JSON.stringify({items:[mod('vanilla','builtin')],next_cursor:null,total:1})):new Response(JSON.stringify({error:{code:'unavailable',message:'offline'}}),{status:503});
   const failed=await api.readAdvancementLanguages('p','mod','zh_cn',new AbortController().signal);assert.equal(failed.language.size,0);assert.ok(failed.warnings.length);
 }));
+
+test('cross-source parents use an exact scoped fetch and reject unrelated rows',async()=>transport(async()=>{
+  const signal=new AbortController().signal;
+  globalThis.fetch=async(url,options)=>{
+    const params=new URL(url,'http://fixture').searchParams;
+    assert.equal(params.get('key'),'outside:root');
+    assert.equal(params.get('from'),'current source');
+    assert.match(url,/包|%E5%8C%85/);
+    assert.ok(options.signal);
+    return new Response(JSON.stringify({sources:[{sourceId:'other',sourceName:'External source',item:row('outside:root',definition)}],hasMore:false}));
+  };
+  const external=await api.locateAdvancementSources('包','outside:root','current source',signal);
+  assert.equal(external.sources[0].sourceId,'other');
+  assert.equal(api.advancement(external.sources[0].item,language).criteria.get('other').custom,true);
+  assert.equal(api.CONDITION_FIELDS.target_entity,'目标生物');
+  globalThis.fetch=async()=>new Response(JSON.stringify({sources:[{sourceId:'other',sourceName:'External source',item:row('outside:unrelated',definition)}],hasMore:false}));
+  await assert.rejects(api.locateAdvancementSources('包','outside:root','current source',signal),/查询条件不一致/);
+}));

@@ -48,7 +48,7 @@ func (r *Repository) ListPackAssemblySources(ctx context.Context, packID string)
 		       COALESCE(json_extract(rf.expected_hashes,'$.sha256'),''),
 		       COALESCE(json_extract(rf.expected_hashes,'$.sha512'),''),
 		       COALESCE(rf.expected_size,0), COALESCE(s.acquisition,''), pm.status,
-		       COALESCE(NULLIF(pm.imported_logical_path,''),si.logical_path,CASE WHEN vf.file_id IS NOT NULL THEN pm.file_name END,''),
+		       COALESCE(NULLIF(pm.imported_logical_path,''),si.logical_path,vf.logical_path,''),
 		       COALESCE(f.sha1,CASE WHEN s.id IS NULL THEN pm.sha1 END,''),
 		       COALESCE(f.sha256,CASE WHEN s.id IS NULL THEN ji.sha256 END,''),
 		       COALESCE(f.size_bytes,CASE WHEN s.id IS NULL THEN ji.size_bytes END,0),
@@ -60,8 +60,19 @@ func (r *Repository) ListPackAssemblySources(ctx context.Context, packID string)
 		LEFT JOIN platform_release_files rf ON rf.id = p.release_file_id
 		LEFT JOIN pack_content_sources cs ON cs.pack_id=pm.pack_id AND cs.selection_id=s.id
 		LEFT JOIN source_inputs si ON si.pack_id=cs.pack_id AND si.source_id=cs.id AND si.input_no=0
-		LEFT JOIN version_files vf ON vf.version_id=s.version_id AND vf.role='primary'
-			AND vf.logical_path=pm.file_name AND si.file_id IS NULL
+		LEFT JOIN version_files vf ON vf.version_id=s.version_id AND vf.role='primary' AND si.file_id IS NULL
+			AND vf.logical_path=(
+				SELECT CASE WHEN COUNT(DISTINCT json_array(
+					CASE WHEN instr(c.logical_path,'/')=0 THEN 'mods/'||c.logical_path ELSE c.logical_path END,
+					c.file_id))=1 THEN MIN(c.logical_path) END
+				FROM version_files c WHERE c.version_id=s.version_id AND c.role='primary' AND (
+					c.logical_path=pm.file_name OR c.logical_path=NULLIF(pm.imported_logical_path,'')
+					OR (instr(pm.file_name,'/')=0 AND substr(c.logical_path,1,5)='mods/'
+						AND substr(c.logical_path,-length(pm.file_name)-1)='/'||pm.file_name)
+					OR (substr(pm.file_name,1,5)='mods/' AND instr(substr(pm.file_name,6),'/')=0
+						AND c.logical_path=substr(pm.file_name,6))
+				)
+			)
 		LEFT JOIN file_objects f ON f.id=COALESCE(si.file_id,vf.file_id)
 		LEFT JOIN jar_index ji ON ji.sha1=pm.sha1
 		WHERE pm.pack_id = ? AND pm.status <> 'removed' AND pm.origin <> 'builtin'
