@@ -1253,18 +1253,19 @@ CHECK 枚举；在此之前它被 `conflict()` 的白名单悄悄改写成 `depe
   以上全部**不入队**（`[22] R6–R9` 断言 `tasks` 行数不变）。给了 `artifact_id` 且给了 `pack_id` 时，
   服务端会把 `version` 回填成包的 `mcVersion`，仅用于任务标题可读性。
   内核侧命令形如 `mpack-launcher install --mrpack <绝对路径> --dir <minecraft_dir>`。
-- `POST /api/launcher/launch`：`{version, username, minecraft_dir, java_path?, xmx_mb?, pack_id?}`。
-  `username` 必填（离线模式账号名），`xmx_mb` 为**纯数字 MB**（Go 侧不做 `2G` 这类单位换算，Rust `parse_memory_mb` 也接受裸数字）。
-  `version` 可留空：服务端在**入队前**用 `pack_id`/`minecraft_dir` 查该目录最近一次安装记录，把
-  内核实际装出来的版本目录 ID 填进任务载荷（任务因此仍可复现）。查不到 → **409
-  `launcher_not_installed`**，不入队（缺陷 O2，2026-09-30）。
+- `POST /api/launcher/launch` 与 `POST /api/launcher/launch-ai-debug` 接受同一请求
+  `{version?, username, minecraft_dir, java_path?, xmx_mb?, pack_id?}`。路由确定是否启用 AI 调试。
+  `username` 必填（离线模式），`xmx_mb` 为数字 MB。
+  省略 `version` 时，服务端在入队前查该目录的安装记录。导入或绑定的实例没有安装记录时，
+  使用该包运行目标中的实例版本配置。手填其他目录时，服务端不会套用绑定实例的版本。
+  缺少可用版本时返回 **409 `launcher_not_installed`**，不入队。
 - `GET /api/launcher/installs?packId=&minecraftDir=`：返回 `{"installs":[{id,versionId,loader,mcVersion,packId,taskId,installedAt}]}`，
   按 `installedAt` 倒序。`versionId` 是启动要用的版本目录 ID：**带加载器时是
   `fabric-loader-<加载器版本>-<MC 版本>`**（`launcherCore/src/loader/fabric.rs:43-45`），
   不是包的 `mcVersion`——前端拿 `mcVersion` 去猜必然 `version_not_found`，这就是 O2。
 - `pack_id` 只作发起上下文：`launcher_installs` 的唯一键是 `(minecraft_dir, version_id)`，
   随包删除置空（`0022_launcher_installs.sql`）。
-- 两者都需要写令牌与 Host/Origin 校验，与全站一致。
+- 写入遵循全站回环策略及 Host/Origin 校验。
 
 ### 8.2 响应
 

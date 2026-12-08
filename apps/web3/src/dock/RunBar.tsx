@@ -51,6 +51,7 @@ export function RunBar({packId, sessionId}: {packId?: string | null; sessionId?:
   scope.current = packId;
   const generation = useRef(0);
   const request = useRef(0);
+  const manualSelection = useRef(false);
   const preferred = useRef(sessionId);
   preferred.current = sessionId;
 
@@ -64,7 +65,7 @@ export function RunBar({packId, sessionId}: {packId?: string | null; sessionId?:
         setError(null);
         setSelected(prev => {
           if (preferred.current && list.some(s => s.id === preferred.current)) return preferred.current;
-          if (prev && list.some(s => s.id === prev)) return prev;
+          if (manualSelection.current && prev && list.some(s => s.id === prev)) return prev;
           // 默认跟最近一场：运行中的优先，否则取最新一条。
           const live = list.find(s => s.status === 'running' || s.status === 'starting');
           return (live ?? list[0])?.id ?? null;
@@ -75,10 +76,12 @@ export function RunBar({packId, sessionId}: {packId?: string | null; sessionId?:
 
   useEffect(() => {
     generation.current += 1;
+    manualSelection.current = false;
     setSessions([]); setSelected(null); setLines([]);
     setError(null); setLogError(null); setStreamError(null);
     void refresh();
-    return () => { generation.current += 1; };
+    const timer = window.setInterval(() => void refresh(), 3000);
+    return () => { generation.current += 1; window.clearInterval(timer); };
   }, [refresh]);
   useEffect(() => {
     if (sessionId && sessions.some(s => s.id === sessionId)) setSelected(sessionId);
@@ -92,7 +95,7 @@ export function RunBar({packId, sessionId}: {packId?: string | null; sessionId?:
   useEffect(() => {
     setLines([]); setLogError(null); setStreamError(null); setReplayGap(false);
     stickRef.current = true;
-    if (!selected || !sessionScope || (packId && sessionScope !== packId)) { setLoading(false); return; }
+    if (!selected || sessionScope == null || (packId && sessionScope !== packId)) { setLoading(false); return; }
     let alive = true;
     let pending = false;
     let replayCursor = 0;
@@ -178,7 +181,7 @@ export function RunBar({packId, sessionId}: {packId?: string | null; sessionId?:
         {sessions.length > 1 && (
           <div className="p-row">
             <select className="p-input" value={selected ?? ''}
-              onChange={e => setSelected(e.target.value)}>
+              onChange={e => { manualSelection.current = true; setSelected(e.target.value); }}>
               {sessions.map(s => (
                 <option key={s.id} value={s.id}>
                   {clock(s.startedAt)} · {runSessionStatusText(s.status)} · {s.lineCount ?? 0} 行
