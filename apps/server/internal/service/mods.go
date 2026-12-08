@@ -1078,7 +1078,7 @@ func (a *API) addPackMod(ctx context.Context, packID string, in AddModInput, req
 				return err
 			}
 		}
-		if err := tx.InvalidatePackGeneration(ctx, packID); err != nil {
+		if err := invalidateModCatalog(ctx, tx, packID, m.ID, now); err != nil {
 			return err
 		}
 		if err := tx.AddActivity(ctx, store.ActivityRecord{ID: newID("activity"), PackID: packID, Kind: "mod", Action: "add-mod", Text: activityText, At: now}, map[string]any{"mod_id": m.ID}, requestID); err != nil {
@@ -1160,7 +1160,7 @@ func (a *API) AddLocalPackMod(ctx context.Context, packID string, in LocalModInp
 		if err := tx.AddPackMod(ctx, &m); err != nil {
 			return err
 		}
-		if err := tx.InvalidatePackGeneration(ctx, packID); err != nil {
+		if err := invalidateModCatalog(ctx, tx, packID, m.ID, now); err != nil {
 			return err
 		}
 		if err := tx.AddActivity(ctx, store.ActivityRecord{ID: newID("activity"), PackID: packID, Kind: "mod", Action: "add-mod", Text: "Added local " + m.DisplayName, At: now}, map[string]any{"mod_id": m.ID}, requestID); err != nil {
@@ -1285,7 +1285,7 @@ func (a *API) AddImportedPackMod(ctx context.Context, packID string, in Imported
 				}
 			}
 		}
-		if err := tx.InvalidatePackGeneration(ctx, packID); err != nil {
+		if err := invalidateModCatalog(ctx, tx, packID, m.ID, now); err != nil {
 			return err
 		}
 		return tx.AddOutbox(ctx, newID("outbox"), packID, "pack_mod", m.ID, "mod.added", map[string]any{"mod_id": m.ID}, now)
@@ -1384,7 +1384,7 @@ func (a *API) UpdatePackMod(ctx context.Context, packID, modID string, in Update
 				if err := tx.UpsertJarIndex(ctx, store.JarIndexRecord{SHA1: found.SHA1, SHA256: dl.SHA256, FilePath: "jar://" + found.SHA1, SizeBytes: dl.Size, ParsedAt: now}); err != nil {
 					return err
 				}
-				if err := tx.InvalidatePackGeneration(ctx, packID); err != nil {
+				if err := invalidateModCatalog(ctx, tx, packID, found.ID, now); err != nil {
 					return err
 				}
 				if err := tx.UpdatePackMod(ctx, found); err != nil {
@@ -1421,7 +1421,7 @@ func (a *API) UpdatePackMod(ctx context.Context, packID, modID string, in Update
 		// 字段，改它不该让 1330 项目录全部变成 pending —— 这条链路上曾经
 		// 「挪一次分类 => 索引页变 409 占位」，根因就在这里。
 		if catalogRelevantModChange(before, found) {
-			if err := tx.InvalidatePackGeneration(ctx, packID); err != nil {
+			if err := invalidateModCatalog(ctx, tx, packID, found.ID, found.UpdatedAt); err != nil {
 				return err
 			}
 		}
@@ -1451,6 +1451,13 @@ func catalogRelevantModChange(before, after store.PackModRecord) bool {
 		before.ModID != after.ModID ||
 		before.Origin != after.Origin
 }
+func invalidateModCatalog(ctx context.Context, tx *store.Repository, packID, modID string, at int64) error {
+	if err := tx.InvalidatePackGeneration(ctx, packID); err != nil {
+		return err
+	}
+	return tx.RecordModCatalogRefresh(ctx, packID, modID, newID("outbox"), at)
+}
+
 func (a *API) RemovePackMod(ctx context.Context, packID, modID, requestID string) error {
 	if err := a.ready(); err != nil {
 		return err
@@ -1460,7 +1467,7 @@ func (a *API) RemovePackMod(ctx context.Context, packID, modID, requestID string
 		if err := tx.RemovePackMod(ctx, packID, modID, at); err != nil {
 			return err
 		}
-		if err := tx.InvalidatePackGeneration(ctx, packID); err != nil {
+		if err := invalidateModCatalog(ctx, tx, packID, modID, at); err != nil {
 			return err
 		}
 		if err := tx.AddActivity(ctx, store.ActivityRecord{ID: newID("activity"), PackID: packID, Kind: "mod", Action: "remove-mod", Text: "Removed mod", At: at}, map[string]any{"mod_id": modID}, requestID); err != nil {

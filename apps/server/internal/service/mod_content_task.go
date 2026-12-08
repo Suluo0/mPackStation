@@ -137,6 +137,14 @@ type ParseResult struct {
 	TotalFiles, ParsedCount, DynamicCount, ErrorCount int
 }
 
+type packParsePayload struct {
+	PackID           string   `json:"pack_id"`
+	Batch            bool     `json:"batch"`
+	Force            bool     `json:"force"`
+	ModIDs           []string `json:"mod_ids,omitempty"`
+	SelectionRefresh bool     `json:"selection_refresh,omitempty"`
+}
+
 // PackParseRequest 是批量解析（B6）的入参。
 type PackParseRequest struct {
 	// Force=true 时忽略「该 sha1 已解析成功」的跳过判定，全量重跑。
@@ -174,12 +182,7 @@ func (a *API) SubmitParsePackContent(ctx context.Context, packID string, req Pac
 	// 复用 parse_mod_content 这个 kind：tasks 表对 kind 有 CHECK 约束，新增一个
 	// 枚举值要重建整张表（数据迁移成本远大于收益）。批量与否写在 payload 里，
 	// handler 按 batch 标记分派。
-	payload, _ := json.Marshal(struct {
-		PackID string   `json:"pack_id"`
-		Batch  bool     `json:"batch"`
-		Force  bool     `json:"force"`
-		ModIDs []string `json:"mod_ids,omitempty"`
-	}{packID, true, req.Force, req.OnlyModIDs})
+	payload, _ := json.Marshal(packParsePayload{PackID: packID, Batch: true, Force: req.Force, ModIDs: req.OnlyModIDs})
 	t, _, err := a.queue.SubmitActive(ctx, task.SubmitRequest{
 		PackID:      strPtr(packID),
 		Kind:        task.KindParseModContent,
@@ -204,12 +207,7 @@ func (a *API) SubmitParsePackContent(ctx context.Context, packID string, req Pac
 //
 // 单模组失败不中断整批：189 个里挂两三个不该让其余的都白等，失败清单进任务日志。
 func (a *API) HandleParsePackContentTask(ctx context.Context, ex *task.Execution) error {
-	var p struct {
-		PackID string   `json:"pack_id"`
-		Batch  bool     `json:"batch"`
-		Force  bool     `json:"force"`
-		ModIDs []string `json:"mod_ids,omitempty"`
-	}
+	var p packParsePayload
 	if err := json.Unmarshal(ex.Task.Payload, &p); err != nil {
 		return &task.TaskError{Code: "invalid_payload", Message: "task payload is not valid JSON"}
 	}
@@ -263,10 +261,21 @@ func (a *API) HandleParsePackContentTask(ctx context.Context, ex *task.Execution
 		}
 		summary.Parsed++
 	}
-	// 整批结束后重建一次目录，而不是每个模组重建一次（单模组路径仍保留逐条触发）。
-	if a.queue != nil && summary.Parsed > 0 {
-		if _, err := a.SubmitCatalogInit(ctx, p.PackID, "zh_cn"); err != nil {
-			slog.Warn("pack parse: catalog rebuild not queued", "pack_id", p.PackID, "err", err.Error())
+	// Publish once after the batch. Cached source runs can still be the
+	// ingredients of a stale or missing catalog.
+	if p.SelectionRefresh {
+		if err := a.queueSelectionCatalogPublication(ctx, p.PackID, ex); err != nil {
+			return &task.TaskError{Code: "catalog_enqueue_failed", Message: "无法排入物品目录更新任务", Retryable: true}
+		}
+	} else if a.queue != nil && (summary.Parsed > 0 || summary.Failed == 0) {
+		current, err := a.repo.CatalogIsCurrent(ctx, p.PackID)
+		if err != nil {
+			return err
+		}
+		if !current {
+			if _, err := a.SubmitCatalogInit(ctx, p.PackID, "zh_cn"); err != nil {
+				return &task.TaskError{Code: "catalog_enqueue_failed", Message: "无法排入物品目录更新任务", Retryable: true}
+			}
 		}
 	}
 	slog.Info("pack parse finished", "task_id", ex.Task.ID, "pack_id", p.PackID,
@@ -467,11 +476,11 @@ func (a *API) parseAndPersistModContentOpts(ctx context.Context, packID, modID, 
 		if err != nil {
 			return err
 		}
-		if current.Status == "removed" || current.SHA1 != selectedBeforeRecovery.SHA1 || current.FileName != selectedBeforeRecovery.FileName || current.Source != selectedBeforeRecovery.Source || current.ProjectID != selectedBeforeRecovery.ProjectID || current.VersionID != selectedBeforeRecovery.VersionID {
+		if current.Source != selectedBeforeRecovery.Source || catalogRelevantModChange(selectedBeforeRecovery, current) {
 			return fmt.Errorf("selected mod changed while its archive was being read")
 		}
 		// These are user fields; parsing must not erase edits made during a download.
-		mod.Category, mod.Description = current.Category, current.Description
+		mod.Category, mod.Description, mod.Required = current.Category, current.Description, current.Required
 		if adoptHashSource {
 			if err := tx.SetPackModPlatform(ctx, mod.PackID, mod.ID, mod.Source, mod.ProjectID, mod.VersionID, mod.UpdatedAt); err != nil {
 				return err
