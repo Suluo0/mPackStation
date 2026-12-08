@@ -7,6 +7,7 @@ export const deliveryCheckSchema = z.object({
   kind: z.string(),
   status: z.string(),
   detail: z.string(),
+  inputFingerprint: z.string().optional(),
 });
 export type DeliveryCheck = z.infer<typeof deliveryCheckSchema>;
 
@@ -60,8 +61,8 @@ const page = <T extends z.ZodTypeAny>(item: T) => z.object({
   total: z.number().int(),
 });
 
-export const listDeliveryChecks = (packId: string) =>
-  get(`/api/packs/${encodeURIComponent(packId)}/delivery-checks`, page(deliveryCheckSchema));
+export const listDeliveryChecks = (packId: string, versionId: string) =>
+  get(`/api/packs/${encodeURIComponent(packId)}/delivery-checks?packVersionId=${encodeURIComponent(versionId)}`, page(deliveryCheckSchema));
 export const runDeliveryChecks = (packId: string, body: unknown) =>
   post(`/api/packs/${encodeURIComponent(packId)}/delivery-checks/run`, body, z.object({items: z.array(deliveryCheckSchema)}));
 export const listVersions = (packId: string) =>

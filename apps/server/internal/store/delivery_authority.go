@@ -1,0 +1,59 @@
+package store
+
+import (
+	"context"
+	"database/sql"
+	"encoding/json"
+)
+
+// DeliveryAuthority captures a version's current database inputs in one read
+// snapshot. Sorted semantic inputs avoid invalidating checks on timestamps or
+// solver rewrites that produce the same result.
+func (r *Repository) DeliveryAuthority(ctx context.Context, packID, versionID string) (json.RawMessage, error) {
+	var state string
+	err := r.db.QueryRowContext(ctx, `
+		SELECT json_object(
+			'pack', json_array(p.id,p.name,p.mc_version,p.loader,p.loader_version),
+			'version', json_array(v.id,v.version,v.channel,v.lock_id),
+			'lock', (SELECT l.snapshot_sha256 FROM pack_locks l WHERE l.pack_id=p.id
+				AND (v.lock_id IS NULL OR v.lock_id=l.id) ORDER BY l.created_at DESC,l.id DESC LIMIT 1),
+			'mods', (SELECT json_group_array(json(item)) FROM (
+				SELECT json_array(m.id,m.current_selection_id,m.status,m.file_name,m.sha1,m.required) item
+				FROM pack_mods m WHERE m.pack_id=p.id AND m.status NOT IN ('removed','disabled') ORDER BY m.id)),
+			'dependencies', (SELECT json_group_array(json(item)) FROM (
+				SELECT DISTINCT json_array(d.from_pack_mod_id,d.to_project_id,d.to_version_id,d.type,d.constraint_text) item
+				FROM mod_dependencies d WHERE d.pack_id=p.id
+				AND (d.lock_id IS NULL OR d.lock_id=COALESCE(v.lock_id,(
+					SELECT l.id FROM pack_locks l WHERE l.pack_id=p.id ORDER BY l.created_at DESC,l.id DESC LIMIT 1)))
+				ORDER BY item)),
+			'conflicts', (SELECT json_group_array(json(item)) FROM (
+				SELECT json_array(c.kind,c.fingerprint,c.severity,c.status,c.summary) item FROM conflicts c
+				WHERE c.pack_id=p.id AND c.status='pending' ORDER BY item)),
+			'content', (SELECT json_group_array(json(item)) FROM (
+				SELECT json_array(d.id,d.kind,d.slug,d.active_revision_id) item FROM content_documents d
+				WHERE d.pack_id=p.id AND d.active_revision_id IS NOT NULL ORDER BY d.id)),
+			'quest', (SELECT COALESCE(q.active_revision_id, (SELECT qr.id FROM quest_revisions qr
+				WHERE qr.quest_book_id=q.id AND qr.state='applied')) FROM quest_books q WHERE q.pack_id=p.id),
+			'projectFiles', (SELECT json_group_array(json(item)) FROM (
+				SELECT json_array(e.root_id,e.path,e.file_id,e.source_id) item FROM project_file_entries e
+				WHERE e.pack_id=p.id ORDER BY e.root_id,e.path))
+		)
+		FROM pack_versions v JOIN packs p ON p.id=v.pack_id WHERE p.id=? AND v.id=?`, packID, versionID).Scan(&state)
+	if err == sql.ErrNoRows {
+		return nil, ErrNotFound
+	}
+	return json.RawMessage(state), err
+}
+
+// BuiltSourceManifest ties the artifact fingerprint to the retained file list
+// and exact build input metadata.
+func (r *Repository) BuiltSourceManifest(ctx context.Context, artifact ArtifactRecord) (json.RawMessage, error) {
+	var manifest string
+	err := r.db.QueryRowContext(ctx, `SELECT payload FROM pack_version_inputs
+		WHERE pack_version_id=? AND kind='build_config' AND input_hash=? AND source_id LIKE 'manifest:%'`,
+		artifact.PackVersionID, artifact.SourceFingerprint).Scan(&manifest)
+	if err == sql.ErrNoRows {
+		return nil, ErrNotFound
+	}
+	return json.RawMessage(manifest), err
+}
