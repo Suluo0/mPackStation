@@ -207,6 +207,9 @@ type DownloadResult struct {
 type PublishRequest struct {
 	ProjectID, VersionID, FilePath, SHA512      string
 	Changelog, ReleaseType, GameVersion, Loader string
+	FileName                                    string
+	FileSize                                    int64
+	FileBody                                    io.Reader
 }
 
 // PublicationLookup recovers an upload receipt without repeating a remote write.

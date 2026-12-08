@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"os"
 	"strings"
 	"time"
 
@@ -191,6 +192,19 @@ func (s *P7Service) PublishPack(ctx context.Context, in PublishInput) (Release, 
 	if artifact.PackID != in.PackID || artifact.PackVersionID != in.PackVersionID || artifact.Status != "ready" {
 		return Release{}, &DomainError{Status: 422, Code: "release_artifact_not_ready", Message: "artifact is not ready for publication"}
 	}
+	if existing, err := s.repo.GetReleaseByKey(admitCtx, in.Provider, in.IdempotencyKey); err == nil {
+		prior := publicationRequest(existing)
+		if existing.PackID != in.PackID || existing.PackVersionID != in.PackVersionID || existing.ArtifactID != in.ArtifactID ||
+			(prior.ProjectID != "" && prior.ProjectID != in.ProjectID && prior.SubmittedProjectID != in.ProjectID) ||
+			(prior.VersionID != "" && prior.VersionID != in.VersionID) {
+			return Release{}, ErrPublishIdempotencyConflict
+		}
+		if existing.Status != "pending" {
+			return releaseDTO(existing), nil
+		}
+	} else if !IsNotFound(err) {
+		return Release{}, err
+	}
 	now := s.nowMillis()
 	target, realUpload, err := s.prepareHTTPRelease(ctx, artifact, in)
 	if err != nil {
@@ -247,7 +261,7 @@ func (s *P7Service) RetryPublish(ctx context.Context, releaseID, projectID, vers
 		return Release{}, err
 	}
 	target := publicationRequest(rel)
-	if (projectID != "" && projectID != target.ProjectID) || (versionID != "" && versionID != target.VersionID) {
+	if (projectID != "" && projectID != target.ProjectID && projectID != target.SubmittedProjectID) || (versionID != "" && versionID != target.VersionID) {
 		return Release{}, ErrPublishIdempotencyConflict
 	}
 	return s.publishOnce(ctx, rel, artifact, target.ProjectID, target.VersionID)
@@ -291,8 +305,26 @@ func (s *P7Service) publishOnce(ctx context.Context, rel store.ReleaseRecord, ar
 			return s.finishPublishFailure(finishCtx, rel.ID, "publish_failed")
 		}
 		request.Changelog = version.Changelog
-		request.SHA512 = target.SHA512
-		request, err = modrinthArtifactRequest(artifact, request)
+		staged, err := os.CreateTemp("", ".mpack-publish-*")
+		if err != nil {
+			return s.finishPublishFailure(finishCtx, rel.ID, "artifact_missing")
+		}
+		defer func() {
+			_ = staged.Close()
+			_ = os.Remove(staged.Name())
+		}()
+		sha512, err := readPublicationArtifact(artifact, staged)
+		if err != nil || sha512 != target.SHA512 {
+			return s.finishPublishFailure(finishCtx, rel.ID, "artifact_missing")
+		}
+		if _, err := staged.Seek(0, 0); err != nil {
+			return s.finishPublishFailure(finishCtx, rel.ID, "artifact_missing")
+		}
+		request.SHA512 = sha512
+		request.FileBody = staged
+		request.FileSize = artifact.SizeBytes
+		request.FileName = artifact.FileName
+		request, err = modrinthArtifactRequest(artifact, staged, request)
 		if err != nil {
 			return s.finishPublishFailure(finishCtx, rel.ID, "publish_unsupported")
 		}

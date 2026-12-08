@@ -3,6 +3,7 @@ package service
 import (
 	"archive/zip"
 	"context"
+	"crypto/sha256"
 	"crypto/sha512"
 	"encoding/hex"
 	"encoding/json"
@@ -16,9 +17,10 @@ import (
 )
 
 type releaseRequest struct {
-	ProjectID string `json:"projectId"`
-	VersionID string `json:"versionId"`
-	SHA512    string `json:"sha512,omitempty"`
+	ProjectID          string `json:"projectId"`
+	SubmittedProjectID string `json:"submittedProjectId,omitempty"`
+	VersionID          string `json:"versionId"`
+	SHA512             string `json:"sha512,omitempty"`
 }
 
 func publicationRequest(rel store.ReleaseRecord) releaseRequest {
@@ -33,15 +35,14 @@ func (r releaseRequest) providerRequest() provider.PublishRequest {
 	return provider.PublishRequest{ProjectID: r.ProjectID, VersionID: r.VersionID, SHA512: r.SHA512}
 }
 
-func modrinthArtifactRequest(artifact store.ArtifactRecord, in provider.PublishRequest) (provider.PublishRequest, error) {
+func modrinthArtifactRequest(artifact store.ArtifactRecord, staged *os.File, in provider.PublishRequest) (provider.PublishRequest, error) {
 	if artifact.Kind != "mrpack" {
 		return in, provider.ErrPublishUnsupported
 	}
-	archive, err := zip.OpenReader(artifact.Path)
+	archive, err := zip.NewReader(staged, artifact.SizeBytes)
 	if err != nil {
 		return in, ErrArtifactMissing
 	}
-	defer archive.Close()
 	for _, entry := range archive.File {
 		if entry.Name != mrpackManifestPath {
 			continue
@@ -73,17 +74,22 @@ func modrinthArtifactRequest(artifact store.ArtifactRecord, in provider.PublishR
 	return in, provider.ErrPublishUnsupported
 }
 
-func publicationSHA512(path string) (string, error) {
-	file, err := os.Open(path)
+func readPublicationArtifact(artifact store.ArtifactRecord, dst io.Writer) (string, error) {
+	file, err := os.Open(artifact.Path)
 	if err != nil {
 		return "", ErrArtifactMissing
 	}
 	defer file.Close()
-	h := sha512.New()
-	if _, err := io.Copy(h, file); err != nil {
+	info, err := file.Stat()
+	if err != nil || !info.Mode().IsRegular() || info.Size() != artifact.SizeBytes {
 		return "", ErrArtifactMissing
 	}
-	return hex.EncodeToString(h.Sum(nil)), nil
+	sha256Hash, sha512Hash := sha256.New(), sha512.New()
+	n, err := io.Copy(io.MultiWriter(dst, sha256Hash, sha512Hash), io.LimitReader(file, artifact.SizeBytes+1))
+	if err != nil || n != artifact.SizeBytes || !strings.EqualFold(artifact.SHA256, hex.EncodeToString(sha256Hash.Sum(nil))) {
+		return "", ErrArtifactMissing
+	}
+	return hex.EncodeToString(sha512Hash.Sum(nil)), nil
 }
 
 func (s *P7Service) prepareHTTPRelease(ctx context.Context, artifact store.ArtifactRecord, in PublishInput) (releaseRequest, bool, error) {
@@ -102,7 +108,8 @@ func (s *P7Service) prepareHTTPRelease(ctx context.Context, artifact store.Artif
 	if strings.TrimSpace(in.ProjectID) == "" || strings.TrimSpace(in.VersionID) == "" {
 		return target, false, ErrInvalidBuildInput
 	}
-	if err := verifyArtifactFile(artifact.Path, artifact.SHA256, artifact.SizeBytes); err != nil {
+	target.SHA512, err = readPublicationArtifact(artifact, io.Discard)
+	if err != nil {
 		return target, false, err
 	}
 	// Resolve slugs to one immutable project ID before comparing local targets.
@@ -110,9 +117,9 @@ func (s *P7Service) prepareHTTPRelease(ctx context.Context, artifact store.Artif
 	if err != nil {
 		return target, false, &DomainError{Status: 502, Code: "provider_unavailable", Message: "the target project could not be verified"}
 	}
+	target.SubmittedProjectID = in.ProjectID
 	target.ProjectID = projectID
-	target.SHA512, err = publicationSHA512(artifact.Path)
-	return target, true, err
+	return target, true, nil
 }
 
 func (s *P7Service) finishRemotePublication(ctx context.Context, rel store.ReleaseRecord, remote provider.RemoteStatus) (Release, error) {
