@@ -53,4 +53,3 @@ func TestObserveExternalProjectFilesUsesDigestAndDistinguishesMissing(t *testing
 		t.Fatalf("external rename destination: %q err=%v", body, err)
 	}
 }
-
