@@ -55,3 +55,29 @@ func TestCatalogSpecializedResourcesRequireEvidenceForDestructiveOrder(t *testin
 		}
 	}
 }
+
+func TestCatalogConditionalRecipeCannotWinFromSourceActivation(t *testing.T) {
+	record := store.CatalogContributionRecord{
+		DefinitionID: "conditional", Kind: "recipe", Registry: "recipe", ResourceKey: "demo:a",
+		Path: "data/demo/recipe/a.json", SourceID: "installed-mod", Enabled: "true", Condition: "true",
+		Payload: []byte(`{"neoforge:conditions":[{"type":"neoforge:mod_loaded","modid":"other"}],"type":"minecraft:crafting_shapeless"}`),
+	}
+	unconditional := record
+	unconditional.DefinitionID = "unconditional"
+	unconditional.SourceID = "other-source"
+	unconditional.Payload = []byte(`{"type":"minecraft:crafting_shapeless"}`)
+	selected, unresolved := selectOverlayContributions([]store.CatalogContributionRecord{record, unconditional})
+	if len(selected) != 0 || len(unresolved) != 1 {
+		t.Fatalf("condition yielded a winner: %+v %+v", selected, unresolved)
+	}
+	conditional := catalogContribution(record)
+	if conditional.bound.Condition != catalogresolver.Unknown {
+		t.Fatalf("loader condition: %+v", conditional.bound)
+	}
+	ordinary := unconditional
+	ordinary.Payload = []byte(`{"type":"minecraft:crafting_shapeless","conditions":[{"predicate":"example:author_metadata"}]}`)
+	selected, unresolved = selectOverlayContributions([]store.CatalogContributionRecord{ordinary})
+	if len(selected) != 1 || len(unresolved) != 0 {
+		t.Fatalf("unqualified data was treated as activation: %+v %+v", selected, unresolved)
+	}
+}
