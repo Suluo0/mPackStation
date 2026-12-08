@@ -1284,7 +1284,8 @@ CHECK 枚举；在此之前它被 `conflict()` 的白名单悄悄改写成 `depe
 - 同一 task 已有准入时，通用任务重试返回任务错误码 `launcher_operation_recovery_required`。
   同一实例存在运行会话或待恢复安装时，新动作也受实例准入约束。
   入参包与任务作用域不一致为 `launcher_pack_scope_mismatch`，安装制品 SHA256 或大小不匹配为
-  `install_artifact_changed`。运行会话恢复与控制详见[启动器生命周期契约](launcher-lifecycle-contract.md)。
+  `install_artifact_changed`。已通过登记校验但读写暂存失败为 `install_artifact_stage_failed`。
+  运行会话恢复与控制详见[启动器生命周期契约](launcher-lifecycle-contract.md)。
 - `400 invalid_argument`：必填项缺失或版本名非法。
 - `409 duplicate_inflight`：同一 `(version, minecraft_dir)` 已有活跃安装任务，`{taskId, status, reused:true}` 带回在跑的那条。
 - `409 launcher_not_installed`：`launch` 省略 `version` 且该目录没有安装记录，`message` 指向「先执行安装」；同步拒绝、不入队。
