@@ -18,6 +18,9 @@ window.fetch=async(input,options)=>{
   const path=new URL(String(input),location.origin).pathname,method=options?.method??'GET',body=options?.body?JSON.parse(String(options.body)):null;calls.push({method,path,body});
   if(hold&&method!=='GET')await new Promise<void>(resolve=>{resolveHold=resolve;});
   if(fail&&method!=='GET'){fail=false;return Response.json({error:{code:'unavailable',message:'测试保存失败'}},{status:503});}
+  if(method==='GET'&&path.endsWith('/catalog/recipe-override')) {
+    return Response.json({path:'kubejs/server_scripts/fixture.js',canSave:false,entry:null,definition:''});
+  }
   if(path.endsWith('/content')) {
     if(method==='GET')return Response.json({items:documents,next_cursor:null,total:documents.length});
     const id=`doc-${documents.length+1}`,doc={id,packId:'fixture',kind:body.kind,slug:body.slug,title:body.title,activeRevisionId:null,createdAt:stamp,updatedAt:stamp};
