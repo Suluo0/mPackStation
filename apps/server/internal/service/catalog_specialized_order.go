@@ -1,0 +1,89 @@
+package service
+
+import (
+	"encoding/json"
+	"sort"
+
+	"mpackstation/internal/catalogresolver"
+	"mpackstation/internal/store"
+)
+
+// Language files overlay individual keys. Equal strings need no precedence
+// evidence, while a conflict requires all competing sources to be comparable.
+func resolveCatalogLanguage(values []catalogLanguage) (catalogLanguage, bool) {
+	if len(values) == 0 {
+		return catalogLanguage{}, false
+	}
+	winner := values[0]
+	identical := true
+	for _, value := range values[1:] {
+		identical = identical && value.value == winner.value
+		if value.source < winner.source {
+			winner = value
+		}
+	}
+	if identical {
+		return winner, true
+	}
+	for _, value := range values {
+		if !value.order.Known || value.order.Scheme == "" || value.order.Scheme != winner.order.Scheme {
+			return catalogLanguage{}, false
+		}
+		if value.order.Rank > winner.order.Rank {
+			winner = value
+		}
+	}
+	for _, value := range values {
+		if value.order.Rank != winner.order.Rank {
+			continue
+		}
+		if value.value != winner.value {
+			return catalogLanguage{}, false
+		}
+		if value.source < winner.source {
+			winner = value
+		}
+	}
+	return winner, true
+}
+
+// Non-destructive tag additions commute. Replace/remove can only be applied
+// when every contributor has a strictly ordered, comparable source position.
+func orderCatalogTagDefinitions(tag *store.CatalogTag, orders []catalogresolver.SourceOrder) bool {
+	if len(tag.Definitions) < 2 {
+		return true
+	}
+	destructive := false
+	for _, definition := range tag.Definitions {
+		var body struct {
+			Replace bool
+			Remove  []json.RawMessage
+		}
+		if json.Unmarshal(definition.Payload, &body) == nil && (body.Replace || len(body.Remove) > 0) {
+			destructive = true
+			break
+		}
+	}
+	if !destructive {
+		return true
+	}
+	indices := make([]int, len(orders))
+	ranks := make(map[int64]bool, len(orders))
+	comparable := len(orders) == len(tag.Definitions)
+	for i, order := range orders {
+		comparable = comparable && order.Known && order.Scheme != "" && order.Scheme == orders[0].Scheme && !ranks[order.Rank]
+		indices[i] = i
+		ranks[order.Rank] = true
+	}
+	if !comparable {
+		catalogDiagnostic(tag, "多来源标签的覆盖或移除需要已确认的加载顺序")
+		return false
+	}
+	sort.Slice(indices, func(i, j int) bool { return orders[indices[i]].Rank < orders[indices[j]].Rank })
+	sorted := make([]store.CatalogDefinition, len(indices))
+	for i, index := range indices {
+		sorted[i] = tag.Definitions[index]
+	}
+	tag.Definitions = sorted
+	return true
+}
