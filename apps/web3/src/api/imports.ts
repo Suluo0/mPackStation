@@ -62,3 +62,12 @@ export function confirmImport(preview: ImportPreview, idempotencyKey: string): P
     idempotencyKey,
   }, importConfirmSchema);
 }
+
+export function registerExistingImportOverrides(packId: string, path: string) {
+  return post(`/api/packs/${encodeURIComponent(packId)}/import-overrides/register`, {path}, z.object({
+    registered: z.number().int(),
+    unchanged: z.number().int(),
+    unmatched: z.number().int(),
+    variants: z.number().int(),
+  }));
+}

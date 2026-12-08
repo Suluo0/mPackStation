@@ -12,26 +12,10 @@ import (
 
 func (a *API) persistImportOverrideVariants(ctx context.Context, packID string, variants []importOverride) error {
 	for _, v := range variants {
-		archiveOnly := v.group != "client-overrides"
-		body, err := readImportOverrideBytes(v)
+		record, err := a.importVariantRecord(ctx, packID, v)
 		if err != nil {
 			return err
 		}
-		sha1, sha256, sha512 := measuredArchive(body)
-		asset := store.PackAssetRecord{
-			ID: store.NewScopedID("import-override", packID, v.group+"\x00"+v.path), PackID: packID,
-			Name: path.Base(v.path), LogicalPath: v.path, CreatedAt: a.nowMillis(),
-			File: store.PackScopedFile{
-				ID: store.NewGlobalID("file", sha256), SHA1: sha1, SHA256: sha256, SHA512: sha512,
-				SizeBytes: int64(len(body)), MediaType: "application/octet-stream", Verified: true,
-			},
-		}
-		if archiveOnly {
-			if err := a.cacheAssetBytes(ctx, asset, body); err != nil {
-				return err
-			}
-		}
-		record := store.PackImportOverride{Group: v.group, ArchiveOnly: archiveOnly, Asset: asset}
 		if err := a.commitRepo(ctx, func(ctx context.Context, repo *store.Repository) error {
 			return repo.RegisterPackImportOverride(ctx, record)
 		}); err != nil {
@@ -39,6 +23,35 @@ func (a *API) persistImportOverrideVariants(ctx context.Context, packID string, 
 		}
 	}
 	return nil
+}
+
+func (a *API) importVariantRecord(ctx context.Context, packID string, v importOverride) (store.PackImportOverride, error) {
+	archiveOnly := v.group != "client-overrides"
+	body, err := readImportOverrideBytes(v)
+	if err != nil {
+		return store.PackImportOverride{}, err
+	}
+	asset := measuredImportAsset(packID, v.path, body, a.nowMillis())
+	asset.ID = store.NewScopedID("import-override", packID, v.group+"\x00"+v.path)
+	if archiveOnly {
+		asset.File.Location = ""
+		if err := a.cacheAssetBytes(ctx, asset, body); err != nil {
+			return store.PackImportOverride{}, err
+		}
+	}
+	return store.PackImportOverride{Group: v.group, ArchiveOnly: archiveOnly, Asset: asset}, nil
+}
+
+func measuredImportAsset(packID, relative string, body []byte, at int64) store.PackAssetRecord {
+	sha1, sha256, sha512 := measuredArchive(body)
+	return store.PackAssetRecord{
+		ID: store.NewScopedID("asset", packID, relative), PackID: packID,
+		Name: path.Base(relative), Kind: importFileKind(relative), LogicalPath: relative, CreatedAt: at, Required: true,
+		File: store.PackScopedFile{
+			ID: store.NewGlobalID("file", sha256), SHA1: sha1, SHA256: sha256, SHA512: sha512,
+			SizeBytes: int64(len(body)), Location: relative, MediaType: "application/octet-stream", Verified: true,
+		},
+	}
 }
 
 func readImportOverrideBytes(v importOverride) ([]byte, error) {
