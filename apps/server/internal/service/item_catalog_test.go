@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/Suluo0/mPackStation/modules/resourcefs"
 	"mpackstation/internal/store"
 	"mpackstation/internal/task"
 )
@@ -115,6 +116,15 @@ func TestCatalogIndexesVanillaItemsBlocksRecipesTagsAndNames(t *testing.T) {
 	// iron_block 只在配方里被引用（reference 证据），没有语言键/模型——仍应存在
 	if !itemKnown("minecraft:iron_block") {
 		t.Fatalf("recipe-referenced item missing: %#v", items)
+	}
+	page, err := api.QueryCatalogResources(t.Context(), pack.ID, resourcefs.Query{Kind: "recipe", Registry: "recipe", Limit: 10})
+	if err != nil || len(page.Resources) != 1 {
+		t.Fatalf("recipe page: %+v, %v", page, err)
+	}
+	detail, err := api.GetCatalogResourceDetail(t.Context(), pack.ID, page.Generation, page.Resources[0].KeyID, "zh_cn")
+	if err != nil || detail.DefinitionState == nil ||
+		detail.DefinitionState.SourceFile != "minecraft-1.21.1.jar" || detail.DefinitionState.RuntimeStatus != "static" {
+		t.Fatalf("recipe definition state: %+v, %v", detail.DefinitionState, err)
 	}
 	status, err := api.GetCatalogStatus(context.Background(), pack.ID)
 	if err != nil || status.Stale || status.Status != "succeeded" {
