@@ -183,6 +183,9 @@ func (h *HTTPAdapter) FindPublication(ctx context.Context, in PublishRequest) (R
 	}
 	var versions []modrinthPublication
 	if err := h.call(ctx, http.MethodGet, "/v2/project/"+url.PathEscape(in.ProjectID)+"/version", nil, &versions); err != nil {
+		if errors.Is(err, ErrNotFound) {
+			return RemoteStatus{}, ErrUnavailable
+		}
 		return RemoteStatus{}, err
 	}
 	for _, version := range versions {
@@ -197,4 +200,28 @@ func (h *HTTPAdapter) FindPublication(ctx context.Context, in PublishRequest) (R
 		return RemoteStatus{}, ErrPublishTargetConflict
 	}
 	return RemoteStatus{}, ErrNotFound
+}
+
+// ResolvePublicationProject returns the immutable ID of an existing modpack.
+func (h *HTTPAdapter) ResolvePublicationProject(ctx context.Context, id string) (string, error) {
+	if h.name != Modrinth {
+		return "", ErrPublishUnsupported
+	}
+	if h.token == "" {
+		return "", ErrUnauthorized
+	}
+	if !modrinthPublishID.MatchString(id) {
+		return "", ErrPublishRejected
+	}
+	var project struct {
+		ID   string `json:"id"`
+		Type string `json:"project_type"`
+	}
+	if err := h.call(ctx, http.MethodGet, "/v2/project/"+url.PathEscape(id), nil, &project); err != nil {
+		return "", err
+	}
+	if !modrinthPublishID.MatchString(project.ID) || project.Type != "modpack" {
+		return "", ErrPublishUnsupported
+	}
+	return project.ID, nil
 }

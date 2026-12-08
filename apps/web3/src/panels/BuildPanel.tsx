@@ -1,6 +1,6 @@
 import {useCallback, useEffect, useState} from 'react';
 import {
-  buildPack, createVersion, listArtifacts, listDeliveryChecks, listReleases, listVersions, runDeliveryChecks,
+  buildPack, createVersion, listArtifacts, listDeliveryChecks, listReleases, listVersions, pollRelease, publishPack, retryRelease, runDeliveryChecks,
   type Artifact, type DeliveryCheck, type PackVersion, type Release,
 } from '../api/releases';
 import {listExportDirs, browseDirectories, registerExportDir, type ExportDir, type FsBrowse} from '../api/fs';
@@ -13,8 +13,7 @@ import {Modal} from '../ui/Modal';
 /* 构建面板（版本/构建语义 + 四个构建动作）：
    注意口径：这里没有 Git —— 后端不存在任何 git 集成，「分支图标」是早期
    设计稿的说法（2026-10-04 用户反馈「有 Git 跟踪但不能提交」源于此）。
-   真实能力 = 版本登记 → 锁定 → .mrpack 构建 → 交付检查 → 发布记录（本地），
-   平台发布（CurseForge/Modrinth）尚未实现，见下方发布记录空态文案。
+   流程涵盖版本登记、.mrpack 构建、交付检查及 Modrinth 发布。
    顶部四个动作 = 这个工具真正要产出的东西 ——
      1 构建发布包      走包内权威清单装配 .mrpack（正式产物）
      2 检查包是否存在异常 把真实信号（冲突 / 健康 / 目录 / 版本 / 任务书）落成交付检查
@@ -45,6 +44,8 @@ export function BuildPanel() {
   const [checks, setChecks] = useState<DeliveryCheck[] | null>(null);
   const [version, setVersion] = useState('');
   const [selectedVersion, setSelectedVersion] = useState<PackVersion | null>(null);
+  const [publishArtifactId, setPublishArtifactId] = useState('');
+  const [modrinthProject, setModrinthProject] = useState('');
   const [dirs, setDirs] = useState<ExportDir[]>([]);
   const [dirName, setDirName] = useState<string>(() => localStorage.getItem(DIR_KEY) ?? '');
   const [picking, setPicking] = useState(false);
@@ -71,6 +72,8 @@ export function BuildPanel() {
   const gated = errorConflicts > 0;
   /* 构建的版本：优先选中的，否则第一个正式版，再否则任意一个。 */
   const target = selectedVersion ?? versions.find(v => v.channel === 'release') ?? versions[0] ?? null;
+  const uploadable = artifacts.filter(a => a.status === 'ready' && a.kind === 'mrpack' && a.packVersionId === target?.id && target?.channel === 'release');
+  const upload = uploadable.find(a => a.id === publishArtifactId) ?? uploadable[0];
 
   /* 四个动作各自需要的前置条件不同：只有产物落盘才需要目录，只有产物才需要版本；
      检查与重建不写文件，不该被目录卡住。 */
@@ -141,6 +144,31 @@ export function BuildPanel() {
       setChecks(r.items);
       setMsg(bad > 0 ? `检查完成：${bad} 项阻断，先处理再构建。` : '检查完成：没有阻断项。');
     } catch (e) { setError(e instanceof Error ? e.message : String(e)); } finally { setBusy(null); }
+  };
+
+  const updateRelease = async (action: () => Promise<Release>) => {
+    setBusy('publish'); setError(null); setMsg(null);
+    try {
+      const result = await action();
+      setMsg(result.status === 'succeeded' ? 'Modrinth 已确认发布。'
+        : result.status === 'failed' ? '发布失败，请查看发布记录。' : '等待 Modrinth 确认，稍后可核对结果。');
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      load();
+      setBusy(null);
+    }
+  };
+
+  const publishToModrinth = () => {
+    if (!target || !upload || !modrinthProject.trim()) return;
+    void updateRelease(() => publishPack(packId, 'modrinth', {
+      artifactId: upload.id,
+      packVersionId: target.id,
+      projectId: modrinthProject.trim(),
+      versionId: target.version,
+      idempotencyKey: crypto.randomUUID(),
+    }));
   };
 
   const doRebuildCatalog = async () => {
@@ -267,15 +295,44 @@ export function BuildPanel() {
         </div>
 
         <div className="p-section">
+          <div className="p-title">Modrinth 发布</div>
+          {upload ? (
+            <>
+              <div className="p-row">
+                <select className="p-input grow" aria-label="发布产物" value={upload.id}
+                  onChange={e => setPublishArtifactId(e.target.value)} disabled={!!busy}>
+                  {uploadable.map(a => <option key={a.id} value={a.id}>{a.fileName}</option>)}
+                </select>
+              </div>
+              <div className="p-row">
+                <input className="p-input grow" aria-label="Modrinth 项目" placeholder="Modrinth 项目 ID 或 slug"
+                  value={modrinthProject} onChange={e => setModrinthProject(e.target.value)} disabled={!!busy}/>
+                <button type="button" className="p-btn primary" disabled={!!busy || !modrinthProject.trim()}
+                  onClick={publishToModrinth}>发布 {target?.version}</button>
+              </div>
+            </>
+          ) : <div className="p-empty">选择正式版本并构建发布包后，即可发布到 Modrinth。</div>}
+        </div>
+
+        <div className="p-section">
           <div className="p-title">发布记录 <span className="count">{releases.length}</span></div>
           {releases.map(r => (
             <div key={r.id} className="p-row">
               <span className="grow">{r.provider}</span>
-              <span className="sub">{r.status}{r.errorCode ? ` · ${r.errorCode}` : ''}</span>
+              <span className="sub">{r.status === 'publishing' ? '待核对' : r.status === 'succeeded' ? '已发布'
+                : r.status === 'failed' ? '失败' : '待提交'}{r.remoteId ? ` · ${r.remoteId}` : ''}</span>
+              {r.provider === 'modrinth' && r.status === 'publishing' && (
+                <button type="button" className="p-btn" disabled={!!busy}
+                  onClick={() => void updateRelease(() => pollRelease(r.id))}>核对结果</button>
+              )}
+              {r.provider === 'modrinth' && r.status === 'failed' && (
+                <button type="button" className="p-btn" disabled={!!busy}
+                  onClick={() => void updateRelease(() => retryRelease(r.id, {}))}>重试</button>
+              )}
             </div>
           ))}
           {releases.length === 0 && (
-            <div className="p-empty">平台发布（CurseForge / Modrinth）尚未实现：当前产物是 .mrpack 文件，可直接导入启动器。接入平台发布需要 API 凭证与上传链路，届时这里会出现发布入口。</div>
+            <div className="p-empty">还没有发布记录。</div>
           )}
         </div>
 
