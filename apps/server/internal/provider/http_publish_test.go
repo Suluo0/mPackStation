@@ -8,8 +8,6 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
-	"os"
-	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -66,7 +64,8 @@ func TestModrinthPublishHTTP(t *testing.T) {
 						_, _ = io.WriteString(w, "[]")
 						return
 					}
-					_, _ = io.WriteString(w, "["+version+"]")
+					first := strings.Replace(version, hash, strings.Repeat("c", 128), 1)
+					_, _ = io.WriteString(w, "["+first+","+version+"]")
 				case "GET /v2/version/remote1":
 					_, _ = io.WriteString(w, version)
 				default:
@@ -78,11 +77,10 @@ func TestModrinthPublishHTTP(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			path := filepath.Join(t.TempDir(), "pack.mrpack")
-			if err := os.WriteFile(path, []byte("archive bytes"), 0600); err != nil {
-				t.Fatal(err)
-			}
-			in := PublishRequest{ProjectID: "project", VersionID: "1.2.0", FilePath: path, SHA512: hash, GameVersion: "1.21.1", Loader: "fabric"}
+			archive := "archive bytes"
+			in := PublishRequest{ProjectID: "project", VersionID: "1.2.0", FileName: "pack.mrpack",
+				FileSize: int64(len(archive)), FileBody: strings.NewReader(archive),
+				SHA512: hash, GameVersion: "1.21.1", Loader: "fabric"}
 			ctx := context.Background()
 			result, err := adapter.Publish(ctx, in)
 			if outcome == "rejected" {
