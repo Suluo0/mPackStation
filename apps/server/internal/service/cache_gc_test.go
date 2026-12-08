@@ -202,7 +202,7 @@ func TestCacheGCInvalidBatchDoesNotStarveNextPass(t *testing.T) {
 }
 
 func TestCacheGCRevalidatesReferencesAndFenceBeforeFileEffects(t *testing.T) {
-	for _, scenario := range []string{"reference before move", "reference before unlink", "expired lease", "replacement during claim", "restart after move"} {
+	for _, scenario := range []string{"reference before move", "reference before unlink", "expired lease", "expired lease before unlink", "replacement during claim", "restart after move"} {
 		t.Run(scenario, func(t *testing.T) {
 			f := newProjectIndexFixture(t)
 			ctx := t.Context()
@@ -251,7 +251,7 @@ func TestCacheGCRevalidatesReferencesAndFenceBeforeFileEffects(t *testing.T) {
 						switch {
 						case (scenario == "reference before move" && calls == 1) || (scenario == "reference before unlink" && calls == 2):
 							newGCPreview(t, f, "new-reference", path, f.app.now().Add(time.Hour).UnixMilli())
-						case scenario == "expired lease" && calls == 1:
+						case (scenario == "expired lease" && calls == 1) || (scenario == "expired lease before unlink" && calls == 2):
 							mustExec(t, f.db, `UPDATE tasks SET lease_expires_at=0 WHERE id=?`, execution.Task.ID)
 						case scenario == "replacement during claim" && calls == 1:
 							info, err := os.Stat(path)
@@ -276,7 +276,7 @@ func TestCacheGCRevalidatesReferencesAndFenceBeforeFileEffects(t *testing.T) {
 				t.Fatal(err)
 			}
 			_, runErr := f.queue.RunOnce(ctx, "gc-fence-test")
-			if scenario == "expired lease" {
+			if scenario == "expired lease" || scenario == "expired lease before unlink" {
 				if !errors.Is(handlerErr, task.ErrCommitNotAuthorized) {
 					t.Fatalf("stale authority must be rejected: handler=%v queue=%v", handlerErr, runErr)
 				}
@@ -290,6 +290,12 @@ func TestCacheGCRevalidatesReferencesAndFenceBeforeFileEffects(t *testing.T) {
 					t.Fatalf("external replacement lost: %q %v", body, err)
 				}
 				projectIndexCount(t, f.db, `SELECT count(*) FROM audit_events WHERE action='import.stage_retained'`, 1)
+			case "expired lease before unlink":
+				vault := filepath.Join(dir, "."+store.NewScopedID("import-stage-gc", preview.ID, preview.InputHash), "archive")
+				body, err := os.ReadFile(vault)
+				if err != nil || string(body) != preview.ID {
+					t.Fatalf("expired execution removed isolated archive: %q %v", body, err)
+				}
 			case "restart after move":
 				if !errors.Is(err, os.ErrNotExist) {
 					t.Fatalf("interrupted move not reclaimed: %q %v", body, err)
