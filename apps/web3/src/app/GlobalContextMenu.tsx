@@ -1,3 +1,4 @@
+import {commandShortcutLabel} from './shortcutLabels';
 import {useEffect, useState} from 'react';
 import {useUrlPatch, useUrlState} from './url';
 import {ContextMenu, type MenuItem} from '../ui/ContextMenu';
@@ -53,7 +54,7 @@ export function GlobalContextMenu({onOpenPalette}: {onOpenPalette: () => void}) 
     });
     items.push({separator: true});
   }
-  items.push({label: '命令面板（⌘K）', action: onOpenPalette});
+  items.push({label: `命令面板（${commandShortcutLabel}）`, action: onOpenPalette});
   items.push({separator: true});
   items.push({
     label: '复制当前地址',
