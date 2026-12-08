@@ -27,6 +27,7 @@ type HTTPAdapter struct {
 	apiPolicy      URLPolicy
 	downloadPolicy URLPolicy
 	metadataPacer  *metadataPacer
+	metadata       *metadataPolicy
 }
 
 func NewHTTPAdapter(name Name, baseURL, token string, client *http.Client) (*HTTPAdapter, error) {
@@ -62,18 +63,15 @@ func NewHTTPAdapterWithPolicies(name Name, baseURL, token string, client *http.C
 		client = &http.Client{Transport: http.DefaultTransport.(*http.Transport).Clone()}
 	}
 	downloadBase := &http.Client{Transport: fileTransferTransport}
-	return &HTTPAdapter{name: name, base: u, client: apiPolicy.HTTPClient(timeout, client), downloadBase: downloadBase, token: token, apiPolicy: apiPolicy, downloadPolicy: downloadPolicy}, nil
+	return &HTTPAdapter{name: name, base: u, client: apiPolicy.HTTPClient(timeout, client), downloadBase: downloadBase, token: token, apiPolicy: apiPolicy, downloadPolicy: downloadPolicy, metadata: newMetadataPolicy()}, nil
 }
 func (h *HTTPAdapter) Name() Name { return h.name }
 func (h *HTTPAdapter) call(ctx context.Context, method, path string, q url.Values, out any) error {
-	if method == http.MethodGet && h.metadataPacer != nil {
-		if err := h.metadataPacer.wait(ctx); err != nil {
-			return err
-		}
-	}
 	u := *h.base
 	u.Path = strings.TrimRight(h.base.Path, "/") + "/" + strings.TrimLeft(path, "/")
 	u.RawQuery = q.Encode()
+	ctx, cancel := context.WithTimeout(ctx, h.client.Timeout)
+	defer cancel()
 	req, e := http.NewRequestWithContext(ctx, method, u.String(), nil)
 	if e != nil {
 		return e
@@ -85,47 +83,116 @@ func (h *HTTPAdapter) call(ctx context.Context, method, path string, q url.Value
 			req.Header.Set("Authorization", h.token)
 		}
 	}
+	readOnly := method == http.MethodGet
+	var cache bool
+	if readOnly {
+		freshOnly, _ := ctx.Value(metadataFreshOnlyKey{}).(bool)
+		cache = !freshOnly && out != nil && len(req.URL.String()) <= 4096
+		if cache {
+			if err := ctx.Err(); err != nil {
+				return err
+			}
+			if body := h.metadata.get(req.URL.String(), time.Now()); body != nil {
+				return decodeMetadata(body, out)
+			}
+		}
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case h.metadata.slots <- struct{}{}:
+		}
+		defer func() { <-h.metadata.slots }()
+	}
+	for attempt := 0; ; attempt++ {
+		if readOnly {
+			if err := h.metadata.wait(ctx); err != nil {
+				return err
+			}
+			if h.metadataPacer != nil {
+				if err := h.metadataPacer.wait(ctx); err != nil {
+					return err
+				}
+			}
+			if err := h.metadata.blocked(time.Now()); err != nil {
+				return err
+			}
+		}
+		response, ttl, err := h.callOnce(req, path, out != nil)
+		if errors.Is(err, ErrRateLimited) && readOnly && attempt == 0 {
+			continue
+		}
+		if err != nil || out == nil {
+			return err
+		}
+		if err := decodeMetadata(response, out); err != nil {
+			return err
+		}
+		if cache && ttl > 0 {
+			h.metadata.put(req.URL.String(), response, time.Now().Add(ttl))
+		}
+		return nil
+	}
+}
+
+func decodeMetadata(data []byte, out any) error {
+	if err := json.Unmarshal(data, out); err != nil {
+		return fmt.Errorf("decode provider response: %w", err)
+	}
+	return nil
+}
+
+func (h *HTTPAdapter) callOnce(req *http.Request, path string, readBody bool) ([]byte, time.Duration, error) {
 	start := time.Now()
-	resp, e := h.client.Do(req)
-	if e != nil {
+	resp, err := h.client.Do(req)
+	if err != nil {
 		// 把底层原因带上：只回 ErrUnavailable 会让「代理挂了」「DNS 失败」
 		// 「证书错误」在调用侧看起来一模一样，排障只能靠猜。
 		slog.Warn("provider call failed",
-			"provider", string(h.name), "method", method, "path", path,
-			"duration_ms", time.Since(start).Milliseconds(), "err", e.Error())
-		return fmt.Errorf("%w: %v", ErrUnavailable, e)
+			"provider", string(h.name), "method", req.Method, "path", path,
+			"duration_ms", time.Since(start).Milliseconds(), "err", err.Error())
+		if req.Method == http.MethodGet {
+			h.metadata.noteResponse(req.Context(), 0, err)
+		}
+		return nil, 0, fmt.Errorf("%w: %w", ErrUnavailable, err)
 	}
 	defer resp.Body.Close()
 	// 每次外部调用都留痕（B1）：接口名、状态码、耗时。debug 级，
 	// 默认 info 档不刷屏，但排障时把 MPACK_LOG_LEVEL=debug 打开就能看见全貌。
 	slog.Debug("provider call",
-		"provider", string(h.name), "method", method, "path", path,
+		"provider", string(h.name), "method", req.Method, "path", path,
 		"status", resp.StatusCode, "duration_ms", time.Since(start).Milliseconds())
+	if req.Method == http.MethodGet {
+		h.metadata.noteResponse(req.Context(), resp.StatusCode, nil)
+	}
 	if resp.StatusCode == 404 {
-		return ErrNotFound
+		return nil, 0, ErrNotFound
 	}
 	if resp.StatusCode == 401 || resp.StatusCode == 403 {
-		return ErrUnauthorized
+		return nil, 0, ErrUnauthorized
 	}
 	if resp.StatusCode == 429 {
-		return ErrRateLimited
+		if req.Method == http.MethodGet {
+			h.metadata.setCooldown(retryAfter(resp.Header.Get("Retry-After"), time.Now()))
+		}
+		return nil, 0, ErrRateLimited
 	}
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
 		slog.Warn("provider returned non-2xx",
 			"provider", string(h.name), "path", path, "status", resp.StatusCode)
-		return fmt.Errorf("%w: HTTP %d", ErrUnavailable, resp.StatusCode)
+		return nil, 0, fmt.Errorf("%w: HTTP %d", ErrUnavailable, resp.StatusCode)
 	}
-	if out == nil {
-		return nil
+	if !readBody {
+		return nil, 0, nil
 	}
-	b, e := io.ReadAll(io.LimitReader(resp.Body, 8<<20))
-	if e != nil {
-		return fmt.Errorf("%w: read body: %v", ErrUnavailable, e)
+	const maxMetadataResponse = 8 << 20
+	body, err := io.ReadAll(io.LimitReader(resp.Body, maxMetadataResponse+1))
+	if err != nil {
+		return nil, 0, fmt.Errorf("%w: read body: %w", ErrUnavailable, err)
 	}
-	if e = json.Unmarshal(b, out); e != nil {
-		return fmt.Errorf("decode provider response: %w", e)
+	if len(body) > maxMetadataResponse {
+		return nil, 0, fmt.Errorf("%w: provider metadata response exceeds %d bytes", ErrUnavailable, maxMetadataResponse)
 	}
-	return nil
+	return body, metadataFreshness(resp.Header), nil
 }
 
 // cfLoaderType maps a loader name to CurseForge's ModLoaderType enum
