@@ -20,7 +20,7 @@ func (r *Repository) ReplaceVCSAssetReferences(ctx context.Context, packID strin
 	if active > 0 {
 		return ErrPackHasActiveTasks
 	}
-	if _, err := r.db.ExecContext(ctx, `UPDATE pack_content_sources SET descriptor=json_set(descriptor,'$.assembly_asset',0) WHERE pack_id=? AND selection_id IS NULL AND json_extract(descriptor,'$.assembly_asset')=1`, packID); err != nil {
+	if _, err := r.db.ExecContext(ctx, `UPDATE pack_content_sources SET descriptor=json_set(descriptor,'$.assembly_asset',0) WHERE pack_id=? AND selection_id IS NULL AND json_extract(descriptor,'$.assembly_asset')=1 AND NOT (COALESCE(json_extract(descriptor,'$.project_root_id'),'')<>'' AND EXISTS(SELECT 1 FROM source_inputs i WHERE i.pack_id=pack_content_sources.pack_id AND i.source_id=pack_content_sources.id AND i.input_no=0 AND i.logical_path GLOB 'kubejs/data/*/recipe/*.json'))`, packID); err != nil {
 		return err
 	}
 	for _, asset := range assets {

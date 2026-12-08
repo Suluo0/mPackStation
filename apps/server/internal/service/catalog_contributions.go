@@ -17,8 +17,18 @@ func catalogContributionKey(record store.CatalogContributionRecord) string {
 
 // Raw path keeps model/blockstate or resource subtype components distinct.
 // The catalog view may later combine several such components deliberately.
+func catalogProjectionPath(record store.CatalogContributionRecord) string {
+	if record.Kind == "recipe" && record.Qualifier == "" {
+		target, err := recipeOverridePath(record.ResourceKey)
+		if err == nil && record.Path == target {
+			return strings.TrimPrefix(record.Path, "kubejs/")
+		}
+	}
+	return record.Path
+}
+
 func catalogRawComponentKey(record store.CatalogContributionRecord) string {
-	return (catalogresolver.RawResourceIdentity{Kind: record.Kind, Registry: record.Registry, Path: record.Path, Qualifier: record.Qualifier}).Key()
+	return (catalogresolver.RawResourceIdentity{Kind: record.Kind, Registry: record.Registry, Path: catalogProjectionPath(record), Qualifier: record.Qualifier}).Key()
 }
 
 func catalogEvidenceTruth(value string) catalogresolver.Truth {
@@ -111,7 +121,7 @@ func selectOverlayContributions(records []store.CatalogContributionRecord) ([]st
 				InputNo: record.InputNo, LogicalPath: record.Path, FileRevision: record.ContentSHA256,
 				Activation: catalogEvidenceTruth(record.Enabled), Condition: catalogContributionCondition(record),
 				Order: catalogSourceOrder(record.OrderEvidence), SourceRules: record.SourceRulesVersion, ConditionRules: record.ConditionRulesVersion},
-			Raw:        catalogresolver.RawResourceIdentity{Kind: record.Kind, Registry: record.Registry, Path: record.Path, Qualifier: record.Qualifier},
+			Raw:        catalogresolver.RawResourceIdentity{Kind: record.Kind, Registry: record.Registry, Path: catalogProjectionPath(record), Qualifier: record.Qualifier},
 			View:       catalogresolver.ProjectedViewIdentity{Kind: record.Kind, Registry: record.Registry, ResourceID: record.ResourceKey},
 			Body:       catalogresolver.BodyReference{DefinitionID: record.DefinitionID, ParseRunID: record.RunID, InputNo: record.InputNo, Path: record.Path, SHA256: record.ContentSHA256},
 			Definition: record.DefinitionID})

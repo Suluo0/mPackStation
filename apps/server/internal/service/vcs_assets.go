@@ -121,6 +121,9 @@ func (a *API) cacheVCSAssetInputs(ctx context.Context, pack store.PackRecord) er
 		return err
 	}
 	for _, asset := range assets {
+		if isTrackedRecipeAsset(asset) {
+			continue
+		}
 		if err := ctx.Err(); err != nil {
 			return err
 		}
