@@ -96,6 +96,16 @@ func registerVCSRoutes(mux *http.ServeMux, app *service.API) {
 		WriteJSON(w, http.StatusOK, st)
 	})
 
+	mux.HandleFunc("GET /api/packs/{packId}/vcs/diff", func(w http.ResponseWriter, r *http.Request) {
+		diff, err := app.PreviewVCSFileDiff(r.Context(), r.PathValue("packId"), r.URL.Query().Get("path"))
+		if err != nil {
+			writeError(w, r, err)
+			return
+		}
+		w.Header().Set("Cache-Control", "private, no-store")
+		WriteJSON(w, http.StatusOK, diff)
+	})
+
 	// 初始化仓库 + 首次提交。
 	mux.HandleFunc("POST /api/packs/{packId}/vcs/init", func(w http.ResponseWriter, r *http.Request) {
 		st, err := app.VCSInit(r.Context(), r.PathValue("packId"))
