@@ -20,6 +20,6 @@
 
 错误：非法路径/limit/无 revision 的后续页 400；来源或条目不存在 404；revision 不匹配、观察到输入替换为 `409 archive_changed`；重复路径精确读取为 `409 archive_ambiguous_path`；资源预算或归档无效为 `422 archive_unavailable`；所有驻留包均被使用时为 `503 archive_busy`。响应不泄漏磁盘绝对路径。
 
-约束：两份驻留包、每包最多八个归档会话；索引单段 128MiB、容器 512MiB，达到预算明确失败；未实现生产压缩/GC或严格总堆预算。单文件读取受 32MiB 预算约束。来源变化后拒绝旧定位；不能自动把未知新字节当成原选择。
+最多同时驻留两个包，每包最多八个归档会话。索引单段上限为 128 MiB，容器和累计解压数据上限均为 512 MiB，单文件读取上限为 32 MiB。写入新段时会压缩可节省空间的内容，已有段继续复用。过期段回收和进程总堆预算仍待完成。来源变化后，旧定位失效，读取新文件需要与已选来源的摘要一致。[压缩与重开实测](../tests/archive-index-and-recipe-overrides-2026-12-08.md)
 
 验证：[正式接入报告](../tests/archive-index-production-2026-10-27.md)、[真实 Go 响应 fixture](../../../apps/web3/src/api/fixtures/archive.json)。

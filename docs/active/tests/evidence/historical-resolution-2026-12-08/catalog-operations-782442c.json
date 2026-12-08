@@ -1,0 +1,90 @@
+{
+  "sourceCommit": "782442c318e9ec847af33093db04b8de8091f7a7",
+  "inputScope": "Two small local mod JARs and a vanilla fixture. Actual Go store, service and task queue, and in-process HTTP requests. No development server, desktop interaction or shared database.",
+  "priorRealPackMeasurements": {
+    "rawArchiveReceipt": "archive-index.json",
+    "rawArchiveFiles": 496021,
+    "rawColdSearchIndexMS": 9430.072,
+    "rawReopenIndexMS": 3608.248,
+    "rawReopenBytesAppended": 0,
+    "coldSemanticReceipt": "integrated-460e4eb.json",
+    "coldSemanticInputMods": 194,
+    "coldSemanticMS": 767268,
+    "publicationMS": 520317,
+    "nameOrderMS": 154321,
+    "budgetSeconds": 60,
+    "budgetMetOnPreviousRun": false,
+    "realPackSingleFileUpdateMS": null,
+    "measurementNote": "These full real-pack measurements precede the scheduling fixes. This follow-up measured the operations and verified their outputs without repeating the full cold benchmark."
+  },
+  "reproducedBeforeFix": {
+    "duplicateHTTP": {
+      "source": "ce40fd8",
+      "initialQueued": 1,
+      "identicalRequests": 8,
+      "newDistinctTaskIDs": 8,
+      "logSHA256": "57edac22bb28b27ba2e41439547f5ec9106248207a0ba34cf214b910f4a8d016"
+    },
+    "disableModMakesUntouchedModUnavailable": {
+      "source": "38349f6",
+      "error": "catalog_stale",
+      "expectedItem": "Bravo Stable",
+      "logSHA256": "64e820e0258904791dc9e5be9c1b65366aa1be7380847c4f1163fa721f225c1f"
+    }
+  },
+  "acceptedOperations": {
+    "fixtureMods": 2,
+    "archivePhysicalSegmentsBefore": 2,
+    "segmentsAfterOneChangedJar": 3,
+    "unchangedJarBytesAppended": [
+      0,
+      0
+    ],
+    "sameDatabaseReopen": "Read previous catalog generation with three existing source parses (two mods plus vanilla).",
+    "unchangedNormalBatch": "Both mods skipped. No catalog publisher queued.",
+    "explicitRebuildUnchangedInput": "Resolver and icon stages ran; the published generation and its projection were reused.",
+    "oneRepinnedJar": {
+      "sourceParsesAdded": 1,
+      "unchangedSourceRunReused": true,
+      "rowsBefore": 14,
+      "rowsPublishedInNewGeneration": 14
+    },
+    "disableOnePreviouslyAnalyzedMod": "After background dispatch the surviving item is queryable, the disabled item is absent, and the unchanged source was not parsed again.",
+    "probeRuns": 2,
+    "probeLogSHA256": "ea269a350a1cc2b4f416f907fd1b525a55c4a6cb33c69c8d758d2514b7155184"
+  },
+  "gates": {
+    "serverGoTest": {
+      "result": "pass",
+      "packagesWithTests": 18,
+      "logSHA256": "9a8e125a09fa8c7d79baa0eeb95f342339b551e018e453b22a3657ed040f14b9"
+    },
+    "launcherFixture": {
+      "firstRun": "Windows returned access denied for the temporary fake Java command in the default TEMP directory.",
+      "withWorkspaceTemp": "pass, with the same real Rust binary and fake Java fixture",
+      "targetedLogSHA256": "114d9fbca8cd91d35a0fa55183c0aa5e5d7d7ed0bca809bf1f426d097bc09fd8"
+    },
+    "serverGoVet": "pass",
+    "webProductionBuild": "pass",
+    "webNodePassed": 201,
+    "repeatedGoCases": {
+      "TestUnclaimedCatalogTaskPublishesConfigChangedAfterSubmission": 2,
+      "TestCachedPackParseRestoresInvalidatedCatalog": 2,
+      "TestModCatalogSelectionRecoversAfterReopen": 2,
+      "TestModCatalogSelectionCoalescesPendingChanges": 2,
+      "TestRawArchivePackDoesNotRequestSemanticRefresh": 2,
+      "TestModParseCannotReenableSelectionDisabledDuringExtraction": 2,
+      "TestModCatalogSelectionRefreshUsesCurrentlySelectedRelease": 2,
+      "TestProjectCatalogPublicationKeysArePackScoped": 2,
+      "TestVanillaCatalogDoesNotOptPackIntoNewModParsing": 2,
+      "TestModCatalogRefreshPollUsesDedicatedOutboxIndex": 2,
+      "TestCatalogRebuildCoalescesOnlyUnclaimedWork": 2
+    },
+    "selectivePendingOutboxIndex": "idx_mod_catalog_refresh_pending",
+    "upgradeFromSchema": 56,
+    "upgradeToSchema": 57,
+    "unrelatedOutboxRowsPreserved": 2000,
+    "repeatedGoLogSHA256": "cc2f492ed89283ef318d4a3b2e3cae66e707c36532533ae76e63e0311010c92c"
+  },
+  "localLogs": ".tmp/acceptance-2026-12-08/catalog-operations"
+}

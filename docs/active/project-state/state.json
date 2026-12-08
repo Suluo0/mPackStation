@@ -222,6 +222,8 @@
     "launcher_audit": "docs/active/tests/launcher-workbench-audit-2026-12-08.md",
     "evidence": "docs/active/tests/evidence/historical-resolution-2026-12-08/integrated-460e4eb.json",
     "prior_integrated_evidence": "docs/active/tests/evidence/historical-resolution-2026-12-08/integrated-b0f6edc.json",
+    "original_archive_index": "docs/active/tests/evidence/historical-resolution-2026-12-08/archive-index.json",
+    "catalog_operation_followup": "docs/active/tests/evidence/historical-resolution-2026-12-08/catalog-operations-782442c.json",
     "scope": "一次性测试夹具与离屏浏览器。Go、resourcefs、前端及锁定 Rust 通过，验证了分发 ZIP 与生产静态资源路由。Windows 子会话连接超时，原生资源管理器与真实游戏待验。共享开发库暂缓重建。",
     "verified_defect_slices": [
       "F-12",
@@ -232,6 +234,10 @@
       "B-10"
     ],
     "real_chinese_catalog": {
+      "measurement_scope": "从空测试数据库解析并发布 194 个模组、原版与中文名称",
+      "most_recent_cold_seconds": 767.268,
+      "most_recent_generation_publication_seconds": 520.317,
+      "most_recent_name_sort_seconds": 154.321,
       "baseline_seconds": 1018.523,
       "candidate_seconds": 743.176,
       "baseline_icon_write_seconds": 160.384,
