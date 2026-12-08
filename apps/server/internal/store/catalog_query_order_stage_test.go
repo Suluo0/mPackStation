@@ -16,20 +16,16 @@ import (
 
 var catalogStageCancelSequence atomic.Uint64
 
-func TestNameOrderStageTransferUsesCoveringIndex(t *testing.T) {
+func TestNameOrderStageTransferSeeksRowIDRange(t *testing.T) {
 	f := newProjectJournalFixture(t, true)
-	if _, err := f.db.Exec(`CREATE TEMP TABLE name_order_plan(key_id,locale,kind,registry,name_order,base_order);
-CREATE INDEX temp.name_order_plan_order ON name_order_plan(locale,kind,registry,name_order,base_order,key_id)`); err != nil {
+	if _, err := f.db.Exec(`CREATE TEMP TABLE name_order_plan(key_id,locale,kind,registry,name_order,base_order)`); err != nil {
 		t.Fatal(err)
 	}
 	var id, parent, unused int
 	var detail string
-	seek := ` FROM name_order_plan WHERE (locale,kind,registry,name_order,base_order,key_id)>(?,?,?,?,?,?)
-ORDER BY locale,kind,registry,name_order,base_order,key_id LIMIT ?`
-	if err := f.db.QueryRow(`EXPLAIN QUERY PLAN SELECT ?,?,key_id,locale,kind,registry,name_order,base_order`+seek,
-		"pack", "gen", "", "kind", "registry", "name", "base", "id", catalogNameOrderCopyBatch).
-		Scan(&id, &parent, &unused, &detail); err != nil || !strings.Contains(detail, "USING COVERING INDEX name_order_plan_order") {
-		t.Fatalf("name order copy needs a table lookup: %s, %v", detail, err)
+	if err := f.db.QueryRow(`EXPLAIN QUERY PLAN `+catalogNameOrderWindowSQL("name_order_plan"), "pack", "gen", 1, catalogNameOrderCopyBatch).
+		Scan(&id, &parent, &unused, &detail); err != nil || !strings.Contains(detail, "USING INTEGER PRIMARY KEY (rowid>? AND rowid<?)") {
+		t.Fatalf("name order copy does not seek a fixed rowid range: %s, %v", detail, err)
 	}
 }
 

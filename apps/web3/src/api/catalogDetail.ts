@@ -15,7 +15,7 @@ export const catalogResourceDetailSchema=z.object({
   ...catalogResourceSummarySchema.shape,...catalogGenerationView,locale:z.string().min(1),
   recipe:z.object({parseStatus:z.string(),diagnostics:z.array(z.string()),pattern:z.array(z.string().max(3)).max(3),
     cookingTime:z.number().nullable(),experience:z.number().nullable()}).nullable(),
-  definitionState:z.object({parseStatus:z.enum(['parsed','partial','unsupported','invalid']),runtimeStatus:z.enum(['static','dynamic','unknown']),diagnostics:z.unknown()}).nullable(),
+  definitionState:z.object({parseStatus:z.enum(['parsed','partial','unsupported','invalid']),runtimeStatus:z.enum(['static','dynamic','unknown']),diagnostics:z.unknown(),sourceFile:z.string().optional()}).nullable(),
 });
 
 const iconVersionToken=/^[a-z0-9][a-z0-9._-]*$/;

@@ -2,6 +2,8 @@
 
 新增配方展示契约（2026-10-11 23:46:16）：详情在既有摘要和 generation 字段之外，增加 `recipe` 和 `definitionState`，两者均为显式 null 或对象。`recipe` 为 `{parseStatus:string, diagnostics:string[], pattern:string[], cookingTime:number|null, experience:number|null}`：来自该 generation 发布时记录的小型展示投影，pattern 最多三行、每行最多三个 UTF-16 单元。原始配方正文仍通过 definition 端点单独读取。`definitionState` 为选中不可变定义的 `{parseStatus, runtimeStatus, diagnostics}`；parseStatus 为 parsed/partial/unsupported/invalid，runtimeStatus 为 static/dynamic/unknown，diagnostics 原样转发存储的 JSON。无赢家时 null，不从可用性或有无边推测解析/运行状态。历史版本没有展示记录时 recipe=null，需显式重建，不能从可变目录补齐。详见[展示投影决定](../decisions/ADR-2026-10-11-catalog-recipe-presentation.md)。下面的历史 DTO 描述仅对应新增字段前。
 
+`definitionState.sourceFile` 可选，取同一个不可变解析输入的文件名。它说明这条目录配方使用了哪个文件。目录里的静态定义并不携带游戏实际加载顺序或生效证明。
+
 记录时间：2026-10-10 19:52:31。本机时区：Asia/Hong_Kong。分支：`DEV_2610-WK2`。核对 HEAD：`e683b07db64bce838964451e31f8267a0db4f3db`。
 修订：2026-10-10 20:17:50（批量读取的行上限改为由 schema 论证，见「一致性与预算」）。
 修订：2026-10-10 22:44:00（图标状态扩为三态：发布器把渲染失败与原因写成非 `ready` 行，两个读取端口转发 `reason`，见「图标状态的真实含义」）。

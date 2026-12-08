@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
+	"path"
 	"sort"
 	"strings"
 	"unicode/utf8"
@@ -32,6 +33,7 @@ type CatalogDefinitionState struct {
 	ParseStatus   string          `json:"parseStatus"`
 	RuntimeStatus string          `json:"runtimeStatus"`
 	Diagnostics   json.RawMessage `json:"diagnostics"`
+	SourceFile    string          `json:"sourceFile,omitempty"`
 }
 
 // CatalogNameItem is one requested resource ID resolved inside one generation.
@@ -125,11 +127,17 @@ func (r *Repository) ReadCatalogResourceDetail(ctx context.Context, packID, requ
 		}
 		if res.DefinitionID != "" {
 			var state CatalogDefinitionState
-			var diagnostics string
-			if err = tx.db.QueryRowContext(ctx, `SELECT parse_status,runtime_status,diagnostics FROM content_definitions WHERE pack_id=? AND id=?`, packID, res.DefinitionID).Scan(&state.ParseStatus, &state.RuntimeStatus, &diagnostics); err != nil {
+			var diagnostics, logicalPath string
+			if err = tx.db.QueryRowContext(ctx, `SELECT d.parse_status,d.runtime_status,d.diagnostics,i.logical_path
+ FROM content_definitions d JOIN parse_run_inputs i
+ ON i.pack_id=d.pack_id AND i.run_id=d.run_id AND i.input_no=d.input_no
+ WHERE d.pack_id=? AND d.id=?`, packID, res.DefinitionID).Scan(&state.ParseStatus, &state.RuntimeStatus, &diagnostics, &logicalPath); err != nil {
 				return err
 			}
 			state.Diagnostics = json.RawMessage(diagnostics)
+			if name := path.Base(strings.ReplaceAll(logicalPath, "\\", "/")); name != "." && name != "/" {
+				state.SourceFile = name
+			}
 			result.DefinitionState = &state
 		}
 		return nil

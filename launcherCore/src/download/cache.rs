@@ -772,6 +772,55 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn metadata_stream_rejects_excess_even_without_content_length() {
+        let fixture = TcpListener::bind("127.0.0.1:0").unwrap();
+        let address = fixture.local_addr().unwrap();
+        let response = std::thread::spawn(move || {
+            let (mut client, _) = fixture.accept().unwrap();
+            client
+                .set_read_timeout(Some(Duration::from_secs(2)))
+                .unwrap();
+            let mut request = [0; 1024];
+            client.read(&mut request).unwrap();
+            client
+                .write_all(
+                    concat!(
+                "HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\nConnection: close\r\n\r\n",
+                "4\r\n1234\r\n4\r\n5678\r\n0\r\n\r\n"
+            )
+                    .as_bytes(),
+                )
+                .unwrap();
+        });
+        let metadata = reqwest::Client::builder()
+            .no_proxy()
+            .build()
+            .unwrap()
+            .get(format!("http://{address}/metadata"))
+            .timeout(Duration::from_secs(2))
+            .send()
+            .await
+            .unwrap();
+        assert!(metadata.content_length().is_none());
+        let result = read_bounded_response(metadata, 7).await;
+        assert!(matches!(result, Err(LauncherError::InvalidArgument(_))));
+        response.join().unwrap();
+    }
+
+    #[tokio::test]
+    async fn metadata_rejects_insecure_or_credential_bearing_sources_before_io() {
+        for source in [
+            "file:///fixture.json",
+            "http://127.0.0.1:1/fixture.json",
+            "https://fixture-user:fixture-secret@127.0.0.1:1/fixture.json",
+        ] {
+            let error = fetch_metadata(source).await.unwrap_err();
+            assert!(matches!(error, LauncherError::InvalidArgument(_)));
+            assert!(!error.to_string().contains("fixture-secret"));
+        }
+    }
+
+    #[tokio::test]
     async fn range_ignored_200_replaces_partial_instead_of_appending() {
         let destination = test_path("range-ignored");
         let url = respond("200 OK", "", b"abc", Duration::ZERO);
