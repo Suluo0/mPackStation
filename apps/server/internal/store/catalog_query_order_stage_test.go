@@ -8,6 +8,7 @@ import (
 	"strings"
 	"sync/atomic"
 	"testing"
+	"time"
 
 	"github.com/Suluo0/mPackStation/modules/resourcefs"
 	"modernc.org/sqlite"
@@ -26,6 +27,49 @@ func TestNameOrderStageTransferSeeksRowIDRange(t *testing.T) {
 	if err := f.db.QueryRow(`EXPLAIN QUERY PLAN `+catalogNameOrderWindowSQL("name_order_plan"), "pack", "gen", 1, catalogNameOrderCopyBatch).
 		Scan(&id, &parent, &unused, &detail); err != nil || !strings.Contains(detail, "USING INTEGER PRIMARY KEY (rowid>? AND rowid<?)") {
 		t.Fatalf("name order copy does not seek a fixed rowid range: %s, %v", detail, err)
+	}
+}
+
+func TestNameOrderStagePinsConnectionWhenWriterPoolDiscardsIdleConnections(t *testing.T) {
+	f := newProjectJournalFixture(t, true)
+	generation := publishQueryFixture(t, f, Catalog{BuiltAt: 1, Items: []CatalogItem{{
+		ID: "demo:item", Names: []CatalogName{{Locale: "en_us", Name: "Item"}, {Locale: "zh_cn", Name: "物品"}},
+	}}}, "seed")
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	if _, err := f.db.ExecContext(ctx, "DELETE FROM catalog_query_name_orders WHERE pack_id='journal-pack' AND generation_id=?", generation); err != nil {
+		t.Fatal(err)
+	}
+	f.db.SetMaxOpenConns(3)
+	// A non-pinned CREATE TEMP followed by a pool Query can no longer pass
+	// accidentally: the pool closes every connection returned to idle.
+	f.db.SetMaxIdleConns(0)
+	held, err := f.db.Conn(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer held.Close()
+
+	var authoringErr error
+	var wrote bool
+	w := catalogBatchWriter{repo: f.repo, ctx: ctx, sorter: catalogtext.NewSorter(), now: func() time.Time {
+		if !wrote {
+			wrote = true
+			// TEMP staging has an active transaction at this point. A
+			// separate writer must be able to update main meanwhile.
+			_, authoringErr = f.db.ExecContext(ctx, "UPDATE packs SET last_edited_at=1234 WHERE id='journal-pack'")
+		}
+		return time.Now()
+	}}
+	if err := w.queryNameOrders("journal-pack", generation); err != nil {
+		t.Fatal(err)
+	}
+	if !wrote || authoringErr != nil {
+		t.Fatalf("publication blocked independent main writer: wrote=%v err=%v", wrote, authoringErr)
+	}
+	var orders, change int
+	if err := f.db.QueryRowContext(ctx, `SELECT (SELECT count(*) FROM catalog_query_name_orders WHERE generation_id=?), last_edited_at FROM packs WHERE id='journal-pack'`, generation).Scan(&orders, &change); err != nil || orders != 2 || change != 1234 {
+		t.Fatalf("ordering rows=%d writer change=%d err=%v", orders, change, err)
 	}
 }
 

@@ -18,6 +18,31 @@ var catalogNameOrderStageSequence atomic.Uint64
 // summary. Preparing it in bounded publisher batches enables an indexed seek.
 // The empty locale is the fallback for languages absent from the generation.
 func (w *catalogBatchWriter) queryNameOrders(pack, generation string) error {
+	if err := w.flush(); err != nil {
+		return err
+	}
+	pool := w.repo.writerDatabase()
+	repo := w.repo
+	defer func() { w.repo = repo }()
+	if pool.Stats().MaxOpenConnections == 1 {
+		// The configured writer owns one long-lived connection. Bypass read
+		// routing for TEMP work, but return the writer to the pool between the
+		// same bounded transactions so interactive writes can still proceed.
+		w.repo = repo.withExecutor(pool)
+	} else {
+		// With multiple possible writers, TEMP must stay on a leased physical
+		// connection. Other work can use the remaining pool connections.
+		conn, err := pool.Conn(w.ctx)
+		if err != nil {
+			return err
+		}
+		defer conn.Close()
+		w.repo = repo.withExecutor(conn)
+	}
+	return w.stageNameOrders(pack, generation)
+}
+
+func (w *catalogBatchWriter) stageNameOrders(pack, generation string) error {
 	stage := fmt.Sprintf("catalog_name_orders_%x", catalogNameOrderStageSequence.Add(1))
 	if _, err := w.repo.db.ExecContext(w.ctx, "CREATE TEMP TABLE "+stage+` AS SELECT key_id,locale,kind,registry,name_order,base_order FROM main.catalog_query_name_orders WHERE 0`); err != nil {
 		return err
