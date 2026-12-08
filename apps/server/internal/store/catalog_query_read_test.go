@@ -413,6 +413,31 @@ func TestCatalogQueryRecipesDirectTagsDedupMentionAndDetails(t *testing.T) {
 	if err != nil || len(out.Resources) != 1 || out.Resources[0].ID != "demo:output" {
 		t.Fatal(out, err)
 	}
+	locate := q
+	locate.Generation, locate.Role, locate.Limit = generation, "all", 1
+	locate.AtKey = out.Resources[0].KeyID
+	located, err := f.repo.QueryCatalogResources(ctx, "journal-pack", locate)
+	if err != nil || located.Start == nil || *located.Start != 2 || located.SelectionIndex == nil ||
+		*located.SelectionIndex != 2 || located.PreviousCursor == "" || located.NextCursor != "" ||
+		len(located.Resources) != 1 || located.Resources[0].KeyID != locate.AtKey {
+		t.Fatalf("exact recipe location = %+v, %v", located, err)
+	}
+	locate.AtKey = ""
+	locate.Cursor = located.PreviousCursor
+	previous, err := f.repo.QueryCatalogResources(ctx, "journal-pack", locate)
+	if err != nil || len(previous.Resources) != 1 || previous.Resources[0].ID != "demo:mention" {
+		t.Fatalf("page before exact location = %+v, %v", previous, err)
+	}
+	position := 1
+	locate.Cursor, locate.Position = "", &position
+	ordinal, err := f.repo.QueryCatalogResources(ctx, "journal-pack", locate)
+	if err != nil || ordinal.Start == nil || *ordinal.Start != 1 || len(ordinal.Resources) != 1 || ordinal.Resources[0].KeyID != previous.Resources[0].KeyID {
+		t.Fatalf("ordinal recipe location = %+v, %v", ordinal, err)
+	}
+	locate.Position, locate.AtKey = nil, "deleted"
+	if _, err := f.repo.QueryCatalogResources(ctx, "journal-pack", locate); !errors.Is(err, ErrCatalogKeyNotFound) {
+		t.Fatalf("missing recipe key = %v", err)
+	}
 	view, err := resourcefs.NewView("journal-pack", NewCatalogIndexReader(f.repo))
 	if err != nil {
 		t.Fatal(err)

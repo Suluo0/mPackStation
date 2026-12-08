@@ -46,7 +46,7 @@ export function PackMenu() {
   const selectPack = (id: string | null) => {
     patch({pack: id, mode: null, tool: null, panel: null, type: null, doc: null, node: null, ns: null,
       src: null, item: null, focus: null, fid: null, f: null, fmode: null, fs: null, q: null,
-      chap: null, qscope: null, ck: null, r: null, rpath: null, rd: null, rv: null});
+      chap: null, qscope: null, ck: null, r: null, rkey: null, rpath: null, rd: null, rv: null});
     setOpen(false);
   };
 
