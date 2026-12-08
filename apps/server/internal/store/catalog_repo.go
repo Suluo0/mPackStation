@@ -152,7 +152,7 @@ func (r *Repository) CatalogSourceSnapshot(ctx context.Context, packID string) (
 		// A catalog needs all supported input rows, not paginated API counts.
 		// Read them once at this revision instead of recounting and sorting each
 		// mod's content on every page while retaining the sole DB connection.
-		rows, e := tx.db.QueryContext(ctx, `SELECT c.id,c.pack_id,c.mod_id,c.modid,c.version,c.kind,c.path,c.key,c.payload,c.is_dynamic,c.parse_error,c.parsed_at FROM mod_content c WHERE c.pack_id=? AND c.kind IN('item_model','texture','lang','tag','recipe') AND EXISTS(SELECT 1 FROM pack_mods m WHERE m.pack_id=c.pack_id AND m.id=c.mod_id AND m.status<>'removed')`, packID)
+		rows, e := tx.db.QueryContext(ctx, `SELECT `+modContentColumns+modContentFrom+` WHERE c.pack_id=? AND c.kind IN('item_model','texture','lang','tag','recipe') AND EXISTS(SELECT 1 FROM pack_mods m WHERE m.pack_id=c.pack_id AND m.id=c.mod_id AND m.status<>'removed')`, packID)
 		if e != nil {
 			return e
 		}
