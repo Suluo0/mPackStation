@@ -63,6 +63,19 @@ test('card reads keep published shape/status and only the first tag page; mentio
   });
 });
 
+test('recipe card retains its recorded source file and static parse status', async () => {
+  await fixture(async client => {
+    const result = await readRecipeCards(client, 'g1', [row()], new AbortController().signal);
+    assert.equal(result.details[0].definitionState.sourceFile, 'minecraft-1.21.1.jar');
+    assert.equal(result.details[0].definitionState.runtimeStatus, 'static');
+  }, (url, signal, answer) => {
+    const body = answer(url);
+    return url.pathname.includes('/resources/key-')
+      ? {...body, definitionState: {parseStatus: 'parsed', runtimeStatus: 'static', diagnostics: {}, sourceFile: 'minecraft-1.21.1.jar'}}
+      : body;
+  });
+});
+
 test('historical missing display and wrong generation fail visibly without mutable fallback', async () => {
   for (const transform of [body => ({...body, recipe: null}), body => ({...body, generation: 'g2'})]) {
     await fixture(async (client, requests) => {

@@ -75,6 +75,19 @@ the known PID, and leaves `exit_code` empty. The same observer may later refine
 overwrites an observed terminal result. A managed `result` is accepted only
 when it contains a positive PID and `managed: true`.
 
+Go retains up to 16 KiB of stderr as diagnostics for one-shot commands. It
+drains the terminal JSON independently from process reaping so fast exit cannot
+hide a buffered result. Oversized stdout is a protocol failure and pre-result
+cancellation or premature EOF ends the owned invocation. An error reading
+managed process status after handoff ends the observer stream without an exit
+proof or a second result.
+
+To exercise the real Go/Rust boundary, build the Rust launcher and pass its
+absolute path in `MPACK_TEST_LAUNCHER_BIN`. Run
+`go test ./internal/service/launcher -run TestRealRustLauncherFixture` from
+`apps/server`. The fixture uses a synthetic profile and a local script that
+reports a Java version and exits with a controlled status.
+
 ## Instance ownership and session controls
 
 Admission refuses installation or another launch while a session for the same

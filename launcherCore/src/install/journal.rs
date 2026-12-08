@@ -738,6 +738,7 @@ mod tests {
         assert!(root.join("fixture-authorized").is_file());
         let txn = InstallTransaction::begin(&root, source_identity(&["child-crash"])).unwrap();
         write(&txn.stage(), "libraries/existing.jar", b"incoming");
+        write(&txn.stage(), "versions/fixture/fixture.json", b"{}");
         let _ = txn.commit_with(&"fixture", |phase| {
             if phase == "before-completion" {
                 std::process::exit(91);
@@ -763,7 +764,8 @@ mod tests {
             fs::read(path.join("libraries/existing.jar")).unwrap(),
             b"incoming"
         );
-        let _guard = lock_ready_instance(path).unwrap();
+        let versions = crate::install::list_installed_versions(path).unwrap();
+        assert!(versions.is_empty());
         assert_eq!(
             fs::read(path.join("libraries/existing.jar")).unwrap(),
             b"original"

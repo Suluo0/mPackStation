@@ -74,7 +74,7 @@ export function RecipesPanel() {
   if (!packId) return null;
   const current = selected?.scope===value.scope ? selected.row : null;
   return <div className="tp-body"><div className="p-section">
-    <div className="p-title">配方 <span className="count">{state?.generation ? state.total : '…'}</span></div>
+    <div className="p-title">目录配方 <span className="count">{state?.generation ? state.total : '…'}</span></div>
     <SearchInput value={q} onChange={setQ} onSubmit={() => undefined} placeholder="产物 ID / 名称…" busy={!!state?.loading}/>
     {(clipboard.error || names.error) && <div className="p-empty" role="alert">{clipboard.error ?? names.error}</div>}
     {state?.stale && <div className="p-empty">内容已更新。<button className="p-btn" onClick={() => void reload()}>刷新</button></div>}
