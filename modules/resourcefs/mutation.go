@@ -270,6 +270,16 @@ func (r *Root) FinishWrite(op WriteOperation) error {
 		if name == "" {
 			continue
 		}
+		info, err := r.dir.Lstat(name)
+		if os.IsNotExist(err) {
+			continue
+		}
+		if err != nil {
+			return err
+		}
+		if !info.Mode().IsRegular() {
+			return ErrConflict
+		}
 		if err := r.dir.Remove(name); err != nil && !os.IsNotExist(err) {
 			return err
 		}
