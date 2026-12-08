@@ -116,7 +116,7 @@ function PackRunPanel({packId}: {packId: string}) {
     submitLock.current = true;
     setBusy(true); setError(null);
     try {
-      await installLauncher(artifactId && !installedVersion
+      const task = await installLauncher(artifactId && !installedVersion
           ? {artifactId, minecraftDir: dir.trim(), packId}
           : {
             version: runTarget?.mcVersion ?? '',
@@ -124,7 +124,7 @@ function PackRunPanel({packId}: {packId: string}) {
             loaderVersion: runTarget?.loaderVersion ?? '',
             minecraftDir: dir.trim(), packId,
           });
-      patch({dock: '1'});
+      patch({dock: '1', dtab: 'log', task: task.taskId});
       refresh();
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
@@ -140,13 +140,13 @@ function PackRunPanel({packId}: {packId: string}) {
       localStorage.setItem('web3.memMb', String(memMb));
       // 自动（memMb === 0）时不带 xmx_mb：初始堆、最大堆、G1 调优全部由后端一次算齐，
       // 前端只负责展示。用户在滑块上改了值才以显式参数覆盖。
-      await launchLauncher({
+      const task = await launchLauncher({
         username: username.trim(), minecraftDir: dir.trim(), packId,
         xmxMb: memMb > 0 ? memMb : undefined, aiDebug,
       });
       // B5：点运行后焦点直接落到「运行栏」，那是整场游戏输出的地方；
       // 停在「任务日志」页签只会看到一条几百毫秒就结束的启动任务。
-      patch({dock: '1', dtab: 'run'});
+      patch({dock: '1', dtab: 'run', task: task.taskId});
       refresh();
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
@@ -187,7 +187,7 @@ function PackRunPanel({packId}: {packId: string}) {
         </div>
         {runTarget && runTarget.launcherReady === false && (
           <div className="p-empty">
-            {`启动器内核不可用（找不到 mpack-launcher），安装与启动都会失败。当前查找路径：${runTarget.launcherPath ?? '（空）'}`}
+            启动器不可用，请安装或更新 mPackLauncher。
           </div>
         )}
         {error && <div className="p-empty">{error}</div>}
@@ -246,7 +246,7 @@ function PackRunPanel({packId}: {packId: string}) {
           <div key={t.id} className="p-row">
             <span className="dot" style={{background: t.status === 'success' ? 'var(--mc-success)' : t.status === 'failed' ? 'var(--mc-fail)' : 'var(--mc-orange)'}}/>
             <span className="grow sub">{t.title || t.type}</span>
-            <span className="sub">{t.progress}%</span>
+            <button type="button" className="p-btn" onClick={() => patch({dock: '1', dtab: 'log', task: t.id})}>查看日志</button>
           </div>
         ))}
         {launchTasks.length === 0 && <div className="p-empty">还没有安装/启动任务。</div>}

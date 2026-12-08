@@ -44,3 +44,13 @@ test('SSE subscription carries the cursor and ignores duplicate replay after rec
     globalThis.EventSource = oldEventSource;
   }
 });
+
+test('run target accepts the bound source and the startup profile returned by Go', () => {
+  const target = api.runTargetSchema.parse({
+    minecraftDir: 'D:/fixture/instance', source: 'bound',
+    mcVersion: '1.21.1', loader: 'neoforge', loaderVersion: '21.1.247',
+    launcherReady: true, installedVersionId: 'neoforge-21.1.247',
+  });
+  assert.equal(target.source, 'bound');
+  assert.equal(target.installedVersionId, 'neoforge-21.1.247');
+});

@@ -75,7 +75,7 @@ export function listLauncherInstalls(packId?: string, minecraftDir?: string): Pr
    launcherReady 表示服务端能否找到 mpack-launcher 内核，false 时安装/启动必失败。 */
 export const runTargetSchema = z.object({
   minecraftDir: z.string(),
-  source: z.enum(['install', 'project', 'default']),
+  source: z.enum(['bound', 'install', 'project', 'default']),
   install: launcherInstallSchema.nullish(),
   artifactId: z.string().optional(),
   mcVersion: z.string().optional(),

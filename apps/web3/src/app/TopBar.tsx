@@ -90,7 +90,7 @@ export function TopBar({onOpenPalette}: {onOpenPalette: () => void}) {
         {packId && ACTIONS.map(a => (
           <button key={a.tool} type="button"
             className={`tb-btn tb-act${tool === a.tool ? ' on' : ''}`}
-            onClick={() => patch({tool: a.tool})}>
+            onClick={() => patch({tool: a.tool, panel: '1'})}>
             <Icon name={a.icon} size={12}/> {a.label}
           </button>
         ))}
