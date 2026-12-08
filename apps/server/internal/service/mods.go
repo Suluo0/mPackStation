@@ -1182,12 +1182,13 @@ func (a *API) AddLocalPackMod(ctx context.Context, packID string, in LocalModInp
 // 的唯一依据。曾经不落库，189 个模组全被记成 source=local + project_id=NULL，
 // 于是批量解析、构建发布包、物品目录三件事同时失效。
 type ImportedModInput struct {
-	DisplayName string
-	FileName    string
-	SHA1        string
-	SHA256      string
-	Size        int64
-	Required    bool
+	ImportOperationID string
+	DisplayName       string
+	FileName          string
+	SHA1              string
+	SHA256            string
+	Size              int64
+	Required          bool
 	// PlanSource/PlanProjectID/PlanVersionID：能从清单反解出平台身份时填。
 	// 三者必须同时有值 —— schema 的 CHECK 规定 source 非 local 时 project_id 必须非空。
 	PlanSource    string
@@ -1233,6 +1234,9 @@ func (a *API) AddImportedPackMod(ctx context.Context, packID string, in Imported
 	}
 	now := time.Now().UnixMilli()
 	id := newID("mod")
+	if in.ImportOperationID != "" && localPath != "" {
+		id = store.NewScopedID("imported-member", packID, in.ImportOperationID+"\x00"+localPath)
+	}
 	m := store.PackModRecord{
 		ID: id, PackID: packID, Source: source, ProjectID: projectID, VersionID: versionID,
 		DisplayName: strings.TrimSpace(in.DisplayName), FileName: strings.TrimSpace(in.FileName),
@@ -1240,7 +1244,20 @@ func (a *API) AddImportedPackMod(ctx context.Context, packID string, in Imported
 		AddedAt: now, UpdatedAt: now, Origin: "import",
 	}
 	sha256Hex := strings.ToLower(strings.TrimSpace(in.SHA256))
-	err := a.repo.WithTx(ctx, func(tx *store.Repository) error {
+	err := a.commitRepo(ctx, func(ctx context.Context, tx *store.Repository) error {
+		if in.ImportOperationID != "" && localPath != "" {
+			previous, err := tx.GetPackModInPack(ctx, packID, id)
+			if err == nil {
+				if previous.Status == "removed" || previous.SHA1 != m.SHA1 || previous.ProjectID != m.ProjectID || previous.VersionID != m.VersionID {
+					return store.ErrConflict
+				}
+				m = previous
+				return nil
+			}
+			if !IsNotFound(err) {
+				return err
+			}
+		}
 		if err := tx.UpsertJarIndex(ctx, store.JarIndexRecord{SHA1: m.SHA1, SHA256: sha256Hex, FilePath: "jar://" + m.SHA1, SizeBytes: in.Size, ModIDs: []string{id}, ParsedAt: now}); err != nil {
 			return err
 		}

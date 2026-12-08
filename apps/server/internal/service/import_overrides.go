@@ -14,20 +14,27 @@ import (
 
 type importOverride struct {
 	path  string
+	group string
 	entry *zip.File
+}
+
+type importOverridePlan struct {
+	client   []importOverride
+	variants []importOverride
 }
 
 // Plan the effective client instance before writing any files. The client
 // override group replaces the common group at an identical path.
-func planImportOverrides(archive *zip.Reader, manifest *importManifest) ([]importOverride, error) {
-	groups := []string{"overrides/", "client-overrides/"}
+func planImportOverrides(archive *zip.Reader, manifest *importManifest) (importOverridePlan, error) {
+	groups := []string{"overrides/", "client-overrides/", "server-overrides/"}
 	if manifest.Kind == "curseforge_manifest" {
 		groups = []string{manifest.Overrides + "/"}
 	}
 	if len(archive.File) > 50000 {
-		return nil, ErrImportUnsafeArchive
+		return importOverridePlan{}, ErrImportUnsafeArchive
 	}
 	effective := make(map[string]importOverride)
+	all := make([]importOverride, 0)
 	var total uint64
 	for _, group := range groups {
 		seen := make(map[string]bool)
@@ -40,16 +47,24 @@ func planImportOverrides(archive *zip.Reader, manifest *importManifest) ([]impor
 			if !validPackAssetPath(relative) || !entry.Mode().IsRegular() || seen[key] ||
 				key == "metadata.json" || strings.HasPrefix(key, "metadata.json/") ||
 				key == ".git" || strings.HasPrefix(key, ".git/") {
-				return nil, ErrImportUnsafeArchive
+				return importOverridePlan{}, ErrImportUnsafeArchive
 			}
-			if previous, exists := effective[key]; exists && previous.path != relative {
-				return nil, ErrImportUnsafeArchive
+			if previous, exists := effective[key]; exists && previous.path != relative && group != "server-overrides/" {
+				return importOverridePlan{}, ErrImportUnsafeArchive
 			}
 			if entry.UncompressedSize64 > 512<<20 || total+entry.UncompressedSize64 > 2<<30 {
-				return nil, ErrImportUnsafeArchive
+				return importOverridePlan{}, ErrImportUnsafeArchive
 			}
 			total += entry.UncompressedSize64
-			effective[key] = importOverride{path: relative, entry: entry}
+			end := strings.TrimSuffix(group, "/")
+			if manifest.Kind == "curseforge_manifest" {
+				end = "overrides"
+			}
+			entry := importOverride{path: relative, group: end, entry: entry}
+			all = append(all, entry)
+			if entry.group != "server-overrides" {
+				effective[key] = entry
+			}
 			seen[key] = true
 		}
 	}
@@ -63,7 +78,7 @@ func planImportOverrides(archive *zip.Reader, manifest *importManifest) ([]impor
 	for i, spec := range manifest.Files {
 		key := strings.ToLower(spec.Path)
 		if _, exists := byPath[key]; exists {
-			return nil, ErrImportUnsafeArchive
+			return importOverridePlan{}, ErrImportUnsafeArchive
 		}
 		byPath[key] = i
 	}
@@ -76,13 +91,13 @@ func planImportOverrides(archive *zip.Reader, manifest *importManifest) ([]impor
 			}
 			parent = parent[:i]
 			if _, exists := effective[parent]; exists {
-				return nil, ErrImportUnsafeArchive
+				return importOverridePlan{}, ErrImportUnsafeArchive
 			}
 		}
 		if i, exists := byPath[key]; exists {
 			spec := &manifest.Files[i]
 			if spec.Path != override.path {
-				return nil, ErrImportUnsafeArchive
+				return importOverridePlan{}, ErrImportUnsafeArchive
 			}
 			if !spec.CarriedInPack {
 				// The final on-disk file is the packaged override, so its
@@ -97,7 +112,13 @@ func planImportOverrides(archive *zip.Reader, manifest *importManifest) ([]impor
 			Path: override.path, Required: true, CarriedInPack: true,
 		})
 	}
-	return out, nil
+	var variants []importOverride
+	for _, entry := range all {
+		if entry.group != "overrides" || effective[strings.ToLower(entry.path)].group != entry.group {
+			variants = append(variants, entry)
+		}
+	}
+	return importOverridePlan{client: out, variants: variants}, nil
 }
 
 func commitImportOverrides(ctx context.Context, operation *blobstore.Operation, dir string, overrides []importOverride) (returnErr error) {
@@ -137,6 +158,30 @@ func commitImportOverride(ctx context.Context, operation *blobstore.Operation, r
 		return errors.Join(ErrImportUnsafeArchive, err)
 	}
 	if _, err := stage.Seal(ctx, blobstore.ExpectedDigests{Size: expected}); err != nil {
+		return err
+	}
+	return stage.CommitFile(ctx, target)
+}
+
+func commitImportMetadata(ctx context.Context, operation *blobstore.Operation, dir string, body []byte) (returnErr error) {
+	root, err := openImportFileRoot(ctx, operation, dir)
+	if err != nil {
+		return err
+	}
+	defer func() { returnErr = errors.Join(returnErr, root.Close()) }()
+	target, err := root.Target("metadata.json")
+	if err != nil {
+		return err
+	}
+	stage, err := reserveImportStage(ctx, operation, int64(len(body)))
+	if err != nil {
+		return err
+	}
+	defer func() { returnErr = errors.Join(returnErr, stage.DiscardContext(context.Background())) }()
+	if _, err := stage.Write(body); err != nil {
+		return err
+	}
+	if _, err := stage.Seal(ctx, blobstore.ExpectedDigests{Size: int64(len(body))}); err != nil {
 		return err
 	}
 	return stage.CommitFile(ctx, target)
