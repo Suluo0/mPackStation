@@ -70,3 +70,29 @@ BEGIN SELECT RAISE(ABORT,'test final publication failure'); END`); err != nil {
 		t.Fatal(err)
 	}
 }
+
+func TestStartupMarksUnpublishedCatalogInterrupted(t *testing.T) {
+	f := newProjectJournalFixture(t, true)
+	ctx := context.Background()
+	current := publishQueryFixture(t, f, Catalog{BuiltAt: 1, Items: []CatalogItem{{ID: "demo:current"}}}, "current")
+	if _, err := f.db.Exec(`INSERT INTO catalog_generations(pack_id,id,config_revision,input_sha256,resolver_version,status,completeness,started_at,diagnostics)
+SELECT pack_id,'abandoned',config_revision,input_sha256,resolver_version,'building',completeness,2,'{"evidence":"kept"}'
+FROM catalog_generations WHERE pack_id='journal-pack' AND id=?`, current); err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []int64{1, 0} {
+		if count, err := f.repo.FailInterruptedCatalogPublications(ctx, 3); err != nil || count != want {
+			t.Fatalf("recover abandoned publication: %d %v, want %d", count, err, want)
+		}
+	}
+	var failure, evidence string
+	if err := f.db.QueryRow(`SELECT json_extract(diagnostics,'$.failure'),json_extract(diagnostics,'$.evidence')
+FROM catalog_generations WHERE id='abandoned' AND status='failed' AND finished_at=3`).Scan(&failure, &evidence); err != nil ||
+		failure != "interrupted_before_publish" || evidence != "kept" {
+		t.Fatalf("interrupted publication evidence: %q %q %v", failure, evidence, err)
+	}
+	page, err := f.repo.QueryCatalogResources(ctx, "journal-pack", resourcefs.Query{Kind: "item_model"})
+	if err != nil || page.Generation != current || len(page.Resources) != 1 || page.Resources[0].ID != "demo:current" {
+		t.Fatalf("published generation changed: %+v %v", page, err)
+	}
+}

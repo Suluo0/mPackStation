@@ -100,6 +100,13 @@ func RecoverStaging(ctx context.Context, db *sql.DB) error {
 	return nil
 }
 
+// RecoverCatalogPublications records abandoned builds while the isolated host
+// still owns the startup lock and has not started its workers.
+func RecoverCatalogPublications(ctx context.Context, db *sql.DB, now int64) error {
+	_, err := store.NewRepository(db).FailInterruptedCatalogPublications(ctx, now)
+	return err
+}
+
 func stagingOwner(ctx context.Context, db *sql.DB) (*blobstore.Stager, error) {
 	dataDir, err := store.NewRepository(db).DatabaseDir(ctx)
 	if err != nil {

@@ -7,6 +7,20 @@ import (
 	"fmt"
 )
 
+// FailInterruptedCatalogPublications runs during exclusive host startup,
+// before the worker can open a new generation. A process crash cannot run the
+// publisher's normal deferred failure handler.
+func (r *Repository) FailInterruptedCatalogPublications(ctx context.Context, now int64) (int64, error) {
+	result, err := r.db.ExecContext(ctx, `UPDATE catalog_generations
+SET status='failed',finished_at=?,diagnostics=json_set(diagnostics,'$.failure','interrupted_before_publish')
+WHERE status='building' AND NOT EXISTS(
+ SELECT 1 FROM packs WHERE packs.id=catalog_generations.pack_id AND packs.current_generation_id=catalog_generations.id)`, now)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected()
+}
+
 // PruneFailedCatalogProjection releases one bounded batch of derived rows
 // from a failed, unpublished generation. The generation's source inputs and
 // diagnostics remain available for incident diagnosis.
