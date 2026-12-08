@@ -40,7 +40,7 @@
 | 参数 | 语义与限制 |
 |---|---|
 | `directoryId` | 可省略；省略表示已绑定的项目根。给了就必须能在目录表里查到，查不到是 404，不静默当作根 |
-| `cursor` | 可省略；不透明字符串，值就是上一页最后一条的游标。游标只能是**本层的一个条目名**：含 `/` 或不是合法条目名一律 400（模块侧规则见 `directory.go:147-151`） |
+| `cursor` | 可省略。正常请求直接使用前次响应中的 `cursor` 或 `next_cursor`，继续同一次目录观察。旧版条目名游标仍兼容，会从一次新的观察继续。游标过期或绑定的目录改变时返回 409 `project_directory_snapshot_expired`，省略游标即可刷新。 |
 | `limit` | 可省略；默认 20、上限 100，越界 400 `invalid_argument`（standards §3.3 与 D-15）。注意模块内部的默认与上限是 200／500（`directory.go:17-18`），那是宿主自己的预算，不对外暴露；service 在调用前把关，绝不把越界值传给模块去换 `ErrPath` |
 
 响应（§3.3 的信封，`total` 必须是整数）：
@@ -51,7 +51,7 @@
  "indexed":true,"modifiedAt":"2026-10-11T03:26:17.123Z"},
 {"kind":"directory","entryId":null,"path":"assets","name":"assets",
  "directoryId":"pdir-…","size":0,"mode":null,"revision":null,"indexed":null,"modifiedAt":"…"}],
- "next_cursor":"a.json","total":2}
+ "cursor":"pfv1.directory-….0","next_cursor":"pfv1.directory-….1","total":2}
 ```
 
 - `items` 的顺序是模块给定的稳定名称序（`files.go:104` 的 `List` 与 `:113` 的 `listLevel`），不是磁盘返回序；分页游标依赖它。

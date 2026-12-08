@@ -162,7 +162,7 @@ func TestListProjectFilesIsOneBoundedLevelWithStoredIdentities(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(bounded.Items) != 2 || bounded.Total != 4 || bounded.NextCursor == nil || *bounded.NextCursor != "assets" {
+	if len(bounded.Items) != 2 || bounded.Total != 4 || bounded.NextCursor == nil || !strings.HasPrefix(*bounded.NextCursor, projectObservationCursorPrefix) || bounded.Cursor == nil {
 		t.Fatalf("first page=%+v", bounded)
 	}
 	rest, err := f.app.ListProjectFiles(ctx, f.packID, "", *bounded.NextCursor, 2)
