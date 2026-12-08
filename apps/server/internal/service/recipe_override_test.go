@@ -128,7 +128,9 @@ func TestRecipeOverrideCatalogGitAndMrpackUseSameBytes(t *testing.T) {
 	if count, err := app.DispatchRecipeCatalogPublications(ctx); err != nil || count != 0 {
 		t.Fatalf("published before parsing: %d %v", count, err)
 	}
-	f.dispatch(t)
+	if count, err := app.DispatchProjectIndexOutbox(ctx); err != nil || count != 1 {
+		t.Fatalf("dispatch saved recipe through the runtime outbox: %d %v", count, err)
+	}
 	f.run(t, task.StatusSucceeded)
 	publish := func() {
 		t.Helper()
