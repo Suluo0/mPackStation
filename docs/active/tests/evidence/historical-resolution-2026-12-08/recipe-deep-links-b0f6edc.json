@@ -1,0 +1,157 @@
+{
+  "cases": [
+    {
+      "name": "old ordinal",
+      "visible": "第 42001 / 50017 条 · ← → 换配方 · 点材料继续查看"
+    },
+    {
+      "name": "navigate across link",
+      "visible": "第 42002 / 50017 条 · ← → 换配方 · 点材料继续查看",
+      "key": "output-key-42001"
+    },
+    {
+      "name": "reopen after order change",
+      "visible": "第 42009 / 50017 条 · ← → 换配方 · 点材料继续查看",
+      "lookups": 1
+    },
+    {
+      "name": "deleted linked recipe",
+      "visible": "这个目录版本没有发布这个 key 重试",
+      "fallbackRecipes": 0
+    },
+    {
+      "name": "ingredient link",
+      "visible": "第 42001 / 50017 条 · ← → 换配方 · 点材料继续查看"
+    }
+  ],
+  "errors": [],
+  "requests": [
+    {
+      "gen": "one",
+      "role": "output",
+      "position": null,
+      "key": null,
+      "limit": 20,
+      "rows": 20
+    },
+    {
+      "gen": "one",
+      "role": "input",
+      "position": null,
+      "key": null,
+      "limit": 20,
+      "rows": 20
+    },
+    {
+      "gen": "one",
+      "role": "mention",
+      "position": null,
+      "key": null,
+      "limit": 20,
+      "rows": 0
+    },
+    {
+      "gen": "one",
+      "role": "output",
+      "position": "42000",
+      "key": null,
+      "limit": 20,
+      "rows": 20
+    },
+    {
+      "gen": "two",
+      "role": "output",
+      "position": null,
+      "key": null,
+      "limit": 20,
+      "rows": 20
+    },
+    {
+      "gen": "two",
+      "role": "input",
+      "position": null,
+      "key": null,
+      "limit": 20,
+      "rows": 20
+    },
+    {
+      "gen": "two",
+      "role": "mention",
+      "position": null,
+      "key": null,
+      "limit": 20,
+      "rows": 0
+    },
+    {
+      "gen": "two",
+      "role": "output",
+      "position": null,
+      "key": "output-key-42001",
+      "limit": 20,
+      "rows": 20
+    },
+    {
+      "gen": "three",
+      "role": "output",
+      "position": null,
+      "key": null,
+      "limit": 20,
+      "rows": 20
+    },
+    {
+      "gen": "three",
+      "role": "input",
+      "position": null,
+      "key": null,
+      "limit": 20,
+      "rows": 20
+    },
+    {
+      "gen": "three",
+      "role": "mention",
+      "position": null,
+      "key": null,
+      "limit": 20,
+      "rows": 0
+    },
+    {
+      "gen": "three",
+      "role": "output",
+      "position": null,
+      "key": "output-key-42001",
+      "limit": 20
+    },
+    {
+      "gen": "four",
+      "role": "output",
+      "position": null,
+      "key": null,
+      "limit": 20,
+      "rows": 20
+    },
+    {
+      "gen": "four",
+      "role": "input",
+      "position": null,
+      "key": null,
+      "limit": 20,
+      "rows": 20
+    },
+    {
+      "gen": "four",
+      "role": "mention",
+      "position": null,
+      "key": null,
+      "limit": 20,
+      "rows": 0
+    },
+    {
+      "gen": "four",
+      "role": "input",
+      "position": "42000",
+      "key": null,
+      "limit": 20,
+      "rows": 20
+    }
+  ]
+}
