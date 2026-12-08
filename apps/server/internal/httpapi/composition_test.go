@@ -2,6 +2,7 @@ package httpapi
 
 import (
 	"database/sql"
+	"mpackstation/internal/store"
 	"net/http"
 	"testing"
 
@@ -24,7 +25,7 @@ func NewRouterWithProviders(db *sql.DB, version string, reg *provider.Registry, 
 	importQueue := q
 	if importQueue == nil && db != nil {
 		var err error
-		importQueue, err = task.NewQueue(db)
+		importQueue, err = task.NewQueue(store.NewTaskStore(db))
 		if err != nil {
 			panic(err)
 		}
@@ -70,11 +71,7 @@ func newTaskAPIForTest(db *sql.DB, readers ...*sql.DB) *service.TaskAPI {
 	if db == nil {
 		return service.NewTaskAPI(nil)
 	}
-	options := make([]task.Option, 0, 1)
-	if len(readers) > 0 && readers[0] != nil {
-		options = append(options, task.WithReadDatabase(readers[0]))
-	}
-	queue, err := task.NewQueue(db, options...)
+	queue, err := task.NewQueue(store.NewTaskStore(db, readers...))
 	if err != nil {
 		panic(err)
 	}

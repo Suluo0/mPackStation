@@ -2,12 +2,13 @@ package task
 
 import (
 	"context"
+	"mpackstation/internal/store"
 	"testing"
 	"time"
 )
 
 func TestRunnerRenewsSilentHandlerAndPreservesUserPause(t *testing.T) {
-	q, err := NewQueue(openTaskTestDB(t), WithLeaseTTL(2*time.Second))
+	q, err := NewQueue(store.NewTaskStore(openTaskTestDB(t)), WithLeaseTTL(2*time.Second))
 	if err != nil {
 		t.Fatal(err)
 	}

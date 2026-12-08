@@ -8,6 +8,7 @@ package task
 import (
 	"context"
 	"errors"
+	"mpackstation/internal/store"
 	"strings"
 	"testing"
 	"time"
@@ -43,7 +44,7 @@ func TestCommitAuthorityGrantedWhileRunning(t *testing.T) {
 		committed = e.Commit(ctx, auth, testInputVersion)
 		return committed
 	}))
-	queue, err := NewQueue(db, WithRegistry(registry), WithIDGenerator(sequenceIDs()), WithLeaseTTL(time.Hour))
+	queue, err := NewQueue(store.NewTaskStore(db), WithRegistry(registry), WithIDGenerator(sequenceIDs()), WithLeaseTTL(time.Hour))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -92,7 +93,7 @@ func TestCommitRejectedAfterCancellation(t *testing.T) {
 		result <- err
 		return err
 	}))
-	queue, err := NewQueue(db, WithRegistry(registry), WithIDGenerator(sequenceIDs()), WithLeaseTTL(time.Hour))
+	queue, err := NewQueue(store.NewTaskStore(db), WithRegistry(registry), WithIDGenerator(sequenceIDs()), WithLeaseTTL(time.Hour))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -135,7 +136,7 @@ func TestCommitRejectedForStaleEpoch(t *testing.T) {
 		result <- err
 		return err
 	}))
-	queue, err := NewQueue(db, WithRegistry(registry), WithIDGenerator(sequenceIDs()), WithLeaseTTL(time.Hour))
+	queue, err := NewQueue(store.NewTaskStore(db), WithRegistry(registry), WithIDGenerator(sequenceIDs()), WithLeaseTTL(time.Hour))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -179,7 +180,7 @@ func TestCommitRejectedWhenInputVersionChanged(t *testing.T) {
 		committed = e.Commit(ctx, auth, "preview-1:2048:1700000000001")
 		return committed
 	}))
-	queue, err := NewQueue(db, WithRegistry(registry), WithIDGenerator(sequenceIDs()), WithLeaseTTL(time.Hour))
+	queue, err := NewQueue(store.NewTaskStore(db), WithRegistry(registry), WithIDGenerator(sequenceIDs()), WithLeaseTTL(time.Hour))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -206,7 +207,7 @@ func TestCommitRejectsForeignOperationAndEmptyInputVersion(t *testing.T) {
 		_, empty = e.Authorize(ctx, Operation{Kind: KindBuild}, StatusRunning, "")
 		return nil
 	}))
-	queue, err := NewQueue(db, WithRegistry(registry), WithIDGenerator(sequenceIDs()), WithLeaseTTL(time.Hour))
+	queue, err := NewQueue(store.NewTaskStore(db), WithRegistry(registry), WithIDGenerator(sequenceIDs()), WithLeaseTTL(time.Hour))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -228,7 +229,7 @@ func TestCommitRejectsForeignOperationAndEmptyInputVersion(t *testing.T) {
 // An authority granted to one execution cannot be used by another.
 func TestCommitRejectsAuthorityFromAnotherExecution(t *testing.T) {
 	db := openTaskTestDB(t)
-	queue, err := NewQueue(db, WithIDGenerator(sequenceIDs()))
+	queue, err := NewQueue(store.NewTaskStore(db), WithIDGenerator(sequenceIDs()))
 	if err != nil {
 		t.Fatal(err)
 	}
