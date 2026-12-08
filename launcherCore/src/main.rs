@@ -62,7 +62,7 @@ async fn execute(command: Command) -> Result<(), LauncherError> {
         Command::Launch(args) => {
             // The workbench launch and installer must not mutate the same instance
             // concurrently. The guard lives through bridge cleanup and game exit.
-            let instance_lock = mpack_launcher::lock::DirectoryLock::acquire(&args.dir)?;
+            let instance_lock = mpack_launcher::install::lock_ready_instance(&args.dir)?;
             let username = args.username.unwrap_or_else(|| "Player".to_string());
             let detach = !args.wait;
             let identity = std::env::var_os("MPACK_LAUNCH_IDENTITY").map(std::path::PathBuf::from);

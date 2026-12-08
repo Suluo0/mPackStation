@@ -13,6 +13,22 @@ use crate::download::{cache, item::DownloadItem, Mirror};
 use crate::error::{LauncherError, Result};
 use crate::java::JavaRegistry;
 
+pub(super) async fn resolve_latest(mc_version: &str) -> Result<String> {
+    let source = super::metadata_text(
+        "https://maven.minecraftforge.net/net/minecraftforge/forge/maven-metadata.xml",
+    )
+    .await?;
+    let versions = forge::parse_maven_metadata(&source)
+        .map_err(|error| {
+            LauncherError::LoaderInstallFailed(format!("Invalid loader metadata: {error}"))
+        })?
+        .versions;
+    let mc = mc_version.to_string();
+    let latest = forge::latest_for_minecraft(&versions, &mc)
+        .map_err(|e| LauncherError::LoaderInstallFailed(format!("forge: 获取最新版失败: {e}")))?;
+    Ok(latest.to_string())
+}
+
 /// 安装 Forge，返回版本 ID
 pub async fn install_forge(
     minecraft_dir: &Path,
@@ -31,22 +47,7 @@ pub async fn install_forge(
 
     let forge_ver = match loader_version {
         Some(version) => version.to_owned(),
-        None => {
-            let source = super::metadata_text(
-                "https://maven.minecraftforge.net/net/minecraftforge/forge/maven-metadata.xml",
-            )
-            .await?;
-            let versions = forge::parse_maven_metadata(&source)
-                .map_err(|error| {
-                    LauncherError::LoaderInstallFailed(format!("Invalid loader metadata: {error}"))
-                })?
-                .versions;
-            let mc = mc_version.to_string();
-            let latest = forge::latest_for_minecraft(&versions, &mc).map_err(|e| {
-                LauncherError::LoaderInstallFailed(format!("forge: 获取最新版失败: {e}"))
-            })?;
-            latest.to_string()
-        }
+        None => resolve_latest(mc_version).await?,
     };
 
     let forge_ver = if forge_ver.starts_with(&format!("{mc_version}-")) {
