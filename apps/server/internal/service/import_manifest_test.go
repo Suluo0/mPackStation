@@ -120,10 +120,13 @@ func TestParseImportManifestCurseForgeManifest(t *testing.T) {
 	}
 }
 
-/* mrpack 规范里 downloads 为空数组表示「这个文件由包自己携带」——字节放在
+/*
+	mrpack 规范里 downloads 为空数组表示「这个文件由包自己携带」——字节放在
+
 overrides/ 随包分发。以前 importManifest 要求 URL 非空才收，这类文件被整条
 丢掉：不进 pack_mods、不进构建产物，用户看到的是「导入完凭空少几个模组」。
-这条用例锁住「空 downloads 也要收，且标记成 CarriedInPack」。*/
+这条用例锁住「空 downloads 也要收，且标记成 CarriedInPack」。
+*/
 func TestParseImportManifestKeepsPackCarriedFiles(t *testing.T) {
 	index := `{
 		"formatVersion": 1,
