@@ -79,3 +79,7 @@ pack-log.json format=3 的 assets 必须为数组，空数组表示不选择资�
 恢复不覆盖实例文件，也不执行Git checkout/reset。仅显式恢复过的资源选择允许本地装配回退到校验后的历史缓存；普通已修改文件仍阻止构建。游戏运行内容须重新构建/部署。前端发布清单恢复事件，资源文件分组随当前选择重新加载。
 
 新增409错误：vcs_asset_input_unavailable（原输入不可取回、校验或保存）；vcs_asset_cache_failed（普通物化保存验证输入失败，未同步清单）。
+
+## 读取工作树差异
+
+`GET /api/packs/{packId}/vcs/diff?path={path}` 返回 `{path, patch}`。路径须为当前实例 Git 改动列表中的项目文件。已跟踪文件以 HEAD 为基线，预览包含暂存和工作树的合计文本差异。未跟踪的 UTF-8 文本以空文件为基线。差异限制为 256 KiB。改动已消失返回 `vcs_change_not_found`，内容超过上限或无法预览时返回 `vcs_diff_unavailable`。请求不物化文件，不暂存，也不改写 Git index。
