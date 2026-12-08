@@ -64,13 +64,21 @@ func (a *API) DispatchProjectChanges(ctx context.Context, after int64) (int64, i
 	return after, len(events), nil
 }
 
-// RunProjectFileDispatcher polls only registered changes; it performs no scan,
-// opens no pack directory, and shares the existing worker's concurrency budget.
+// RunProjectFileDispatcher admits bounded observations of already registered
+// files, then queues outstanding work through the same durable change journal.
 func (a *API) RunProjectFileDispatcher(ctx context.Context) {
 	ticker := time.NewTicker(5 * time.Second)
 	defer ticker.Stop()
 	var after int64
+	var observationCursor store.ProjectObservationCursor
 	for {
+		observationCtx, cancel := context.WithTimeout(ctx, 2*time.Second)
+		observation, observeErr := a.observeExternalProjectFiles(observationCtx, observationCursor)
+		cancel()
+		observationCursor = observation.After
+		if observeErr != nil && !errors.Is(observeErr, context.DeadlineExceeded) && ctx.Err() == nil {
+			slog.Warn("registered project file observation failed", "component", "project_index", "error", observeErr)
+		}
 		next, count, err := a.DispatchProjectChanges(ctx, after)
 		if err != nil && ctx.Err() == nil {
 			slog.Warn("project index dispatch failed", "component", "project_index", "error", err)

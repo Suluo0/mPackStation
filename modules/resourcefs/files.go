@@ -357,6 +357,10 @@ func (r *Root) inspectLimit(ctx context.Context, name string, limit int64) (File
 	if !os.SameFile(before, after) || before.Size() != after.Size() || !before.ModTime().Equal(after.ModTime()) || n != before.Size() {
 		return File{}, ErrConflict
 	}
+	named, err := r.dir.Lstat(name)
+	if err != nil || isLink(named) || !os.SameFile(after, named) {
+		return File{}, ErrConflict
+	}
 	if err := ctx.Err(); err != nil {
 		return File{}, err
 	}
