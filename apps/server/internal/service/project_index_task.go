@@ -84,13 +84,21 @@ func (a *API) submitProjectIndex(ctx context.Context, change store.UnparsedProje
 	return err
 }
 
-// RunProjectFileDispatcher polls only registered changes; it performs no scan,
-// opens no pack directory, and shares the existing worker's concurrency budget.
+// RunProjectFileDispatcher admits bounded observations of registered project
+// files and delivers their durable events to the existing worker queue.
 func (a *API) RunProjectFileDispatcher(ctx context.Context) {
 	ticker := time.NewTicker(5 * time.Second)
 	defer ticker.Stop()
 	var recoveryAfter int64
+	var observationCursor store.ProjectObservationCursor
 	for {
+		observationCtx, cancel := context.WithTimeout(ctx, 2*time.Second)
+		observation, observeErr := a.observeExternalProjectFiles(observationCtx, observationCursor)
+		cancel()
+		observationCursor = observation.After
+		if observeErr != nil && !errors.Is(observeErr, context.DeadlineExceeded) && ctx.Err() == nil {
+			slog.Warn("registered project file observation failed", "component", "project_index", "error", observeErr)
+		}
 		if _, err := a.DispatchProjectIndexOutbox(ctx); err != nil && ctx.Err() == nil {
 			slog.Warn("project index outbox dispatch failed", "component", "project_index", "error", err)
 		}
@@ -102,8 +110,8 @@ func (a *API) RunProjectFileDispatcher(ctx context.Context) {
 		if err == nil && count == 0 {
 			recoveryAfter = 0
 		}
-		if _, err := a.DispatchRecipeCatalogPublications(ctx); err != nil && ctx.Err() == nil {
-			slog.Warn("project recipe catalog dispatch failed", "component", "project_index", "error", err)
+		if _, err := a.DispatchProjectCatalogPublications(ctx); err != nil && ctx.Err() == nil {
+			slog.Warn("project catalog dispatch failed", "component", "project_index", "error", err)
 		}
 		select {
 		case <-ctx.Done():
@@ -218,23 +226,23 @@ func projectIndexError(err error) error {
 	}
 }
 
-const recipeCatalogKeyPrefix = "project-recipes:"
+const projectCatalogKeyPrefix = "project-recipes:"
 
-// DispatchRecipeCatalogPublications runs after the parse dispatcher. Durable
+// DispatchProjectCatalogPublications runs after the parse dispatcher. Durable
 // project changes and tombstones remain the scheduling facts across restarts.
-func (a *API) DispatchRecipeCatalogPublications(ctx context.Context) (int, error) {
+func (a *API) DispatchProjectCatalogPublications(ctx context.Context) (int, error) {
 	if a == nil || a.repo == nil || a.queue == nil {
 		return 0, ErrUnavailable
 	}
-	targets, err := a.repo.ListRecipeCatalogPublications(ctx, recipeCatalogKeyPrefix, 40)
+	targets, err := a.repo.ListProjectCatalogPublications(ctx, projectCatalogKeyPrefix, 40)
 	if err != nil {
 		return 0, err
 	}
 	for index, target := range targets {
 		payload, _ := json.Marshal(catalogInitPayload{PackID: target.PackID, Locale: catalogLocale("")})
 		_, _, err := a.queue.Submit(ctx, task.SubmitRequest{PackID: &target.PackID,
-			Kind: task.KindCatalogInit, Title: "刷新项目配方目录", Payload: payload,
-			IdempotencyKey: fmt.Sprintf("%s%d", recipeCatalogKeyPrefix, target.ConfigRevision), MaxAttempts: 3})
+			Kind: task.KindCatalogInit, Title: "刷新项目资源目录", Payload: payload,
+			IdempotencyKey: fmt.Sprintf("%s%d", projectCatalogKeyPrefix, target.ConfigRevision), MaxAttempts: 3})
 		if err != nil {
 			return index, err
 		}

@@ -782,23 +782,22 @@ func (r *Repository) catalogDefinitionWinners(ctx context.Context, packID string
 		}
 	}
 	var candidates []catalogresolver.Contribution
-	rows, err := r.db.QueryContext(ctx, `SELECT d.key_id,d.id,d.run_id,r.source_id,d.parse_status,d.runtime_status FROM content_definitions d JOIN parse_runs r ON r.pack_id=d.pack_id AND r.id=d.run_id WHERE d.pack_id=? AND d.parse_status IN('parsed','partial')`, packID)
+	rows, err := r.db.QueryContext(ctx, `SELECT d.key_id,d.id,d.run_id,r.source_id,d.conditions,COALESCE(d.raw_text,'') FROM content_definitions d JOIN parse_runs r ON r.pack_id=d.pack_id AND r.id=d.run_id WHERE d.pack_id=? AND d.parse_status IN('parsed','partial')`, packID)
 	if err != nil {
 		return nil, nil, err
 	}
 	defer rows.Close()
 	for rows.Next() {
-		var keyID, id, runID, sourceID, parseStatus, runtimeStatus string
-		if err := rows.Scan(&keyID, &id, &runID, &sourceID, &parseStatus, &runtimeStatus); err != nil {
+		var keyID, id, runID, sourceID, conditionExpression string
+		var raw []byte
+		if err := rows.Scan(&keyID, &id, &runID, &sourceID, &conditionExpression, &raw); err != nil {
 			return nil, nil, err
 		}
 		input, ok := byRun[runID]
 		if !ok {
 			continue
 		}
-		_ = parseStatus // parse/runtime completeness is not a load-condition evaluation.
-		_ = runtimeStatus
-		candidates = append(candidates, catalogresolver.Contribution{Key: keyID, Definition: id, SourceID: sourceID, Enabled: catalogTruth(input.enabled), Condition: catalogTruth(input.condition), Order: input.order})
+		candidates = append(candidates, catalogresolver.Contribution{Key: keyID, Definition: id, SourceID: sourceID, Enabled: catalogTruth(input.enabled), Condition: catalogresolver.DefinitionCondition(catalogTruth(input.condition), []byte(conditionExpression), raw), Order: input.order})
 	}
 	if err := rows.Err(); err != nil {
 		return nil, nil, err
