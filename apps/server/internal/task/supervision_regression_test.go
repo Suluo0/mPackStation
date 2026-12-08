@@ -12,6 +12,7 @@ package task
 import (
 	"context"
 	"errors"
+	"mpackstation/internal/store"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -46,7 +47,7 @@ func TestTimedOutHandlerWorkCannotOverlapRetry(t *testing.T) {
 		overlap.Store(active.Load())
 		return nil
 	}))
-	queue, err := NewQueue(db, WithRegistry(registry), WithIDGenerator(sequenceIDs()),
+	queue, err := NewQueue(store.NewTaskStore(db), WithRegistry(registry), WithIDGenerator(sequenceIDs()),
 		WithLeaseTTL(time.Hour), WithExecutionTimeout(50*time.Millisecond), WithDrainGrace(80*time.Millisecond))
 	if err != nil {
 		t.Fatal(err)
@@ -101,7 +102,7 @@ func TestAbandonedHandlerCannotCommitAfterItsTurn(t *testing.T) {
 		}
 		return nil
 	}))
-	queue, err := NewQueue(db, WithRegistry(registry), WithIDGenerator(sequenceIDs()),
+	queue, err := NewQueue(store.NewTaskStore(db), WithRegistry(registry), WithIDGenerator(sequenceIDs()),
 		WithLeaseTTL(time.Hour), WithExecutionTimeout(40*time.Millisecond), WithDrainGrace(100*time.Millisecond))
 	if err != nil {
 		t.Fatal(err)
@@ -143,7 +144,7 @@ func TestSupervisedWorkHasOwnerUntilItExits(t *testing.T) {
 		close(released)
 		return nil
 	}))
-	queue, err := NewQueue(db, WithRegistry(registry), WithIDGenerator(sequenceIDs()),
+	queue, err := NewQueue(store.NewTaskStore(db), WithRegistry(registry), WithIDGenerator(sequenceIDs()),
 		WithLeaseTTL(time.Hour), WithExecutionTimeout(40*time.Millisecond), WithDrainGrace(time.Hour))
 	if err != nil {
 		t.Fatal(err)
@@ -192,7 +193,7 @@ func TestQuarantinedWorkRefusesWithoutAnotherGraceWait(t *testing.T) {
 		}
 		return nil
 	}))
-	queue, err := NewQueue(db, WithRegistry(registry), WithIDGenerator(sequenceIDs()),
+	queue, err := NewQueue(store.NewTaskStore(db), WithRegistry(registry), WithIDGenerator(sequenceIDs()),
 		WithLeaseTTL(time.Hour), WithExecutionTimeout(40*time.Millisecond), WithDrainGrace(300*time.Millisecond))
 	if err != nil {
 		t.Fatal(err)
@@ -247,7 +248,7 @@ func TestCooperativeUnwindDoesNotBlockNextAttempt(t *testing.T) {
 		}
 		return nil
 	}))
-	queue, err := NewQueue(db, WithRegistry(registry), WithIDGenerator(sequenceIDs()),
+	queue, err := NewQueue(store.NewTaskStore(db), WithRegistry(registry), WithIDGenerator(sequenceIDs()),
 		WithLeaseTTL(time.Hour), WithDrainGrace(time.Second))
 	if err != nil {
 		t.Fatal(err)
@@ -298,7 +299,7 @@ func TestDrainWaitsAndReportsLeftoverWork(t *testing.T) {
 		close(released)
 		return nil
 	}))
-	queue, err := NewQueue(db, WithRegistry(registry), WithIDGenerator(sequenceIDs()),
+	queue, err := NewQueue(store.NewTaskStore(db), WithRegistry(registry), WithIDGenerator(sequenceIDs()),
 		WithLeaseTTL(time.Hour), WithExecutionTimeout(40*time.Millisecond), WithDrainGrace(150*time.Millisecond))
 	if err != nil {
 		t.Fatal(err)
@@ -343,7 +344,7 @@ func TestTerminalCommitSurvivesLateHeartbeat(t *testing.T) {
 		}
 		return nil
 	}))
-	queue, err := NewQueue(db, WithRegistry(registry), WithIDGenerator(sequenceIDs()),
+	queue, err := NewQueue(store.NewTaskStore(db), WithRegistry(registry), WithIDGenerator(sequenceIDs()),
 		WithLeaseTTL(150*time.Millisecond), WithExecutionTimeout(time.Second))
 	if err != nil {
 		t.Fatal(err)
@@ -377,7 +378,7 @@ func TestGenuineLeaseLossStillSurfaces(t *testing.T) {
 		return nil
 	}))
 	clock := &fakeClock{now: time.UnixMilli(1_000_000)}
-	queue, err := NewQueue(db, WithRegistry(registry), WithIDGenerator(sequenceIDs()), WithClock(clock),
+	queue, err := NewQueue(store.NewTaskStore(db), WithRegistry(registry), WithIDGenerator(sequenceIDs()), WithClock(clock),
 		WithLeaseTTL(time.Second), WithExecutionTimeout(time.Hour), WithDrainGrace(100*time.Millisecond))
 	if err != nil {
 		t.Fatal(err)

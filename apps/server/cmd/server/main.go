@@ -106,7 +106,7 @@ func main() {
 		log.Fatalf("open database readers: %v", err)
 	}
 	defer reader.Close()
-	queue, err := task.NewQueue(db, task.WithReadDatabase(reader))
+	queue, err := task.NewQueue(store.NewTaskStore(db, reader))
 	if err != nil {
 		log.Fatalf("open task queue: %v", err)
 	}

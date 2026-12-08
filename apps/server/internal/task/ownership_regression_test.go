@@ -9,6 +9,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"mpackstation/internal/store"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -19,7 +20,7 @@ import (
 // task that happens to carry the same payload.
 func TestSubmitRejectsIdempotencyKeyReusedAcrossKind(t *testing.T) {
 	db := openTaskTestDB(t)
-	queue, err := NewQueue(db, WithIDGenerator(sequenceIDs()))
+	queue, err := NewQueue(store.NewTaskStore(db), WithIDGenerator(sequenceIDs()))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -48,7 +49,7 @@ func TestSubmitRejectsIdempotencyKeyReusedAcrossKind(t *testing.T) {
 // B-17: the same key inside another pack is another operation, not a replay.
 func TestSubmitRejectsIdempotencyKeyReusedAcrossPack(t *testing.T) {
 	db := openTaskTestDB(t)
-	queue, err := NewQueue(db, WithIDGenerator(sequenceIDs()))
+	queue, err := NewQueue(store.NewTaskStore(db), WithIDGenerator(sequenceIDs()))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -83,7 +84,7 @@ func TestRunOnceAcceptsHandlerOwnedTerminalState(t *testing.T) {
 	registry.Register(KindBuild, HandlerFunc(func(ctx context.Context, execution *Execution) error {
 		return execution.Succeed(ctx, "handler owned the outcome")
 	}))
-	queue, err := NewQueue(db, WithRegistry(registry), WithIDGenerator(sequenceIDs()), WithLeaseTTL(time.Hour))
+	queue, err := NewQueue(store.NewTaskStore(db), WithRegistry(registry), WithIDGenerator(sequenceIDs()), WithLeaseTTL(time.Hour))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -110,7 +111,7 @@ func TestRunOnceAcceptsHandlerOwnedFailure(t *testing.T) {
 	registry.Register(KindBuild, HandlerFunc(func(ctx context.Context, execution *Execution) error {
 		return execution.Fail(ctx, &TaskError{Code: "domain_rejected", Message: "领域校验失败"})
 	}))
-	queue, err := NewQueue(db, WithRegistry(registry), WithIDGenerator(sequenceIDs()), WithLeaseTTL(time.Hour))
+	queue, err := NewQueue(store.NewTaskStore(db), WithRegistry(registry), WithIDGenerator(sequenceIDs()), WithLeaseTTL(time.Hour))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -142,7 +143,7 @@ func TestStaleHandlerCancellationDoesNotCancelResumedTask(t *testing.T) {
 		<-release    // the task is resumed before the handler unwinds
 		return ctx.Err()
 	}))
-	queue, err := NewQueue(db, WithRegistry(registry), WithIDGenerator(sequenceIDs()), WithLeaseTTL(time.Hour))
+	queue, err := NewQueue(store.NewTaskStore(db), WithRegistry(registry), WithIDGenerator(sequenceIDs()), WithLeaseTTL(time.Hour))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -184,7 +185,7 @@ func TestHandlerPanicBecomesDurableFailure(t *testing.T) {
 	registry.Register(KindBuild, HandlerFunc(func(context.Context, *Execution) error {
 		panic("handler bug")
 	}))
-	queue, err := NewQueue(db, WithRegistry(registry), WithIDGenerator(sequenceIDs()), WithLeaseTTL(time.Hour))
+	queue, err := NewQueue(store.NewTaskStore(db), WithRegistry(registry), WithIDGenerator(sequenceIDs()), WithLeaseTTL(time.Hour))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -216,7 +217,7 @@ func TestExecutionDeadlineFailsHungHandler(t *testing.T) {
 		<-blocked // deliberately ignores ctx
 		return nil
 	}))
-	queue, err := NewQueue(db, WithRegistry(registry), WithIDGenerator(sequenceIDs()),
+	queue, err := NewQueue(store.NewTaskStore(db), WithRegistry(registry), WithIDGenerator(sequenceIDs()),
 		WithLeaseTTL(time.Hour), WithExecutionTimeout(30*time.Millisecond))
 	if err != nil {
 		t.Fatal(err)
@@ -252,7 +253,7 @@ func TestHTTPAdapterPauseCancelsRunningHandlerOnSameQueue(t *testing.T) {
 		cancelled.Store(true)
 		return ctx.Err()
 	}))
-	queue, err := NewQueue(db, WithRegistry(registry), WithIDGenerator(sequenceIDs()), WithLeaseTTL(time.Hour))
+	queue, err := NewQueue(store.NewTaskStore(db), WithRegistry(registry), WithIDGenerator(sequenceIDs()), WithLeaseTTL(time.Hour))
 	if err != nil {
 		t.Fatal(err)
 	}

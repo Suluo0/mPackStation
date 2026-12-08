@@ -26,7 +26,7 @@ func TestP4RunnerHappyPathIsDurableAndAuditable(t *testing.T) {
 	defer db.Close()
 	clock := &p4TestClock{now: time.UnixMilli(1_000)}
 	var sequence atomic.Int64
-	q, err := NewQueue(db, WithClock(clock), WithIDGenerator(func() string {
+	q, err := NewQueue(store.NewTaskStore(db), WithClock(clock), WithIDGenerator(func() string {
 		return "p4-id-" + string(rune('a'+sequence.Add(1)))
 	}))
 	if err != nil {
@@ -78,7 +78,7 @@ func TestP4FencingRejectsStaleWorkerAndWrongOwner(t *testing.T) {
 	db := p4OpenQueueDB(t)
 	defer db.Close()
 	clock := &p4TestClock{now: time.UnixMilli(1_000)}
-	q, err := NewQueue(db, WithClock(clock), WithIDGenerator(p4IDs()))
+	q, err := NewQueue(store.NewTaskStore(db), WithClock(clock), WithIDGenerator(p4IDs()))
 	if err != nil {
 		t.Fatalf("new queue: %v", err)
 	}
@@ -114,7 +114,7 @@ func TestP4FencingRejectsStaleWorkerAndWrongOwner(t *testing.T) {
 func TestP4IdempotencyCanonicalizesPayloadAndRejectsDifferentPayload(t *testing.T) {
 	db := p4OpenQueueDB(t)
 	defer db.Close()
-	q, err := NewQueue(db, WithClock(&p4TestClock{now: time.UnixMilli(1_000)}), WithIDGenerator(p4IDs()))
+	q, err := NewQueue(store.NewTaskStore(db), WithClock(&p4TestClock{now: time.UnixMilli(1_000)}), WithIDGenerator(p4IDs()))
 	if err != nil {
 		t.Fatalf("new queue: %v", err)
 	}
@@ -136,7 +136,7 @@ func TestP4ConcurrentSameKeyCreatesOneLogicalTask(t *testing.T) {
 	db := p4OpenQueueDB(t)
 	defer db.Close()
 	var ids atomic.Int64
-	q, err := NewQueue(db, WithClock(&p4TestClock{now: time.UnixMilli(1_000)}), WithIDGenerator(func() string { return "concurrent-" + string(rune('a'+ids.Add(1))) }))
+	q, err := NewQueue(store.NewTaskStore(db), WithClock(&p4TestClock{now: time.UnixMilli(1_000)}), WithIDGenerator(func() string { return "concurrent-" + string(rune('a'+ids.Add(1))) }))
 	if err != nil {
 		t.Fatalf("new queue: %v", err)
 	}
@@ -192,7 +192,7 @@ func TestP4CancelPauseResumeRetryAndRecoveryAreExplicitTransitions(t *testing.T)
 	db := p4OpenQueueDB(t)
 	defer db.Close()
 	clock := &p4TestClock{now: time.UnixMilli(1_000)}
-	q, err := NewQueue(db, WithClock(clock), WithIDGenerator(p4IDs()), WithLeaseTTL(time.Second), WithTaskDeadline(time.Hour))
+	q, err := NewQueue(store.NewTaskStore(db), WithClock(clock), WithIDGenerator(p4IDs()), WithLeaseTTL(time.Second), WithTaskDeadline(time.Hour))
 	if err != nil {
 		t.Fatalf("new queue: %v", err)
 	}
@@ -276,7 +276,7 @@ func TestP4RunOnceUsesRegisteredHandlerAndLeavesTerminalState(t *testing.T) {
 	})); err != nil {
 		t.Fatalf("register handler: %v", err)
 	}
-	q, err := NewQueue(db, WithClock(clock), WithRegistry(registry), WithIDGenerator(p4IDs()))
+	q, err := NewQueue(store.NewTaskStore(db), WithClock(clock), WithRegistry(registry), WithIDGenerator(p4IDs()))
 	if err != nil {
 		t.Fatalf("new queue: %v", err)
 	}

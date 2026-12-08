@@ -392,8 +392,8 @@ func (s *ImportService) handleImportTask(ctx context.Context, ex *task.Execution
 	// 于是这里不会留下包，也不会留下审计（B-14）。
 	var pack store.PackRecord
 	var projDir string
-	commitErr := ex.CommitEffect(ctx, auth, inputVersion, func(ctx context.Context, tx *sql.Tx) error {
-		repo := s.repo.WithExecutor(tx)
+	commitErr := ex.CommitEffect(ctx, auth, inputVersion, func(ctx context.Context, tx *store.Repository) error {
+		repo := s.repo.OnTaskTransaction(tx)
 		name := mft.Name
 		input := CreatePackInput{Name: name, MCVersion: mft.MCVersion, Loader: mft.Loader, LoaderVersion: mft.LoaderVersion}
 		candidate, _, cerr := api.createPackRows(ctx, repo, ids, packedAt, input, "task:"+ex.Task.ID)

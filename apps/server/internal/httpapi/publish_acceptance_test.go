@@ -385,7 +385,7 @@ func TestP7PollingFailurePreservesPublishingState(t *testing.T) {
 func TestP7TaskDuplicateCancelAndRecovery(t *testing.T) {
 	db, _, _, _ := newP7ServiceFixture(t)
 	defer db.Close()
-	q, err := task.NewQueue(db, task.WithLeaseTTL(time.Millisecond))
+	q, err := task.NewQueue(store.NewTaskStore(db), task.WithLeaseTTL(time.Millisecond))
 	if err != nil {
 		t.Fatal(err)
 	}

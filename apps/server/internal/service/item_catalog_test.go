@@ -129,7 +129,7 @@ func TestCreatePackQueuesCatalogInitialization(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer db.Close()
-	queue, err := task.NewQueue(db)
+	queue, err := task.NewQueue(store.NewTaskStore(db))
 	if err != nil {
 		t.Fatal(err)
 	}

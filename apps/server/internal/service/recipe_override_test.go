@@ -71,7 +71,7 @@ func TestRecipeOverrideCatalogGitAndMrpackUseSameBytes(t *testing.T) {
 		t.Fatal(err)
 	}
 	original := lookup(app)
-	q, err := task.NewQueue(db)
+	q, err := task.NewQueue(store.NewTaskStore(db))
 	if err != nil {
 		t.Fatal(err)
 	}

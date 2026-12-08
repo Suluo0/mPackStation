@@ -185,7 +185,7 @@ func TestImportClassifiesFilesAndBuildsOriginalPaths(t *testing.T) {
 		t.Fatal(err)
 	}
 	s.SetStager(stager)
-	queue, err := task.NewQueue(db)
+	queue, err := task.NewQueue(store.NewTaskStore(db))
 	if err != nil {
 		t.Fatal(err)
 	}

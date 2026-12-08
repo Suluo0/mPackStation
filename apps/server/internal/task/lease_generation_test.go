@@ -3,6 +3,7 @@ package task
 import (
 	"context"
 	"errors"
+	"mpackstation/internal/store"
 	"testing"
 	"time"
 )
@@ -12,7 +13,7 @@ func TestSameWorkerOldExecutionCannotWriteAfterRecoveryOrRetry(t *testing.T) {
 		t.Run(transition, func(t *testing.T) {
 			db := openTaskTestDB(t)
 			clock := &fakeClock{now: time.UnixMilli(1000)}
-			q, err := NewQueue(db, WithClock(clock.NowClock()), WithIDGenerator(sequenceIDs()), WithLeaseTTL(30*time.Second))
+			q, err := NewQueue(store.NewTaskStore(db), WithClock(clock.NowClock()), WithIDGenerator(sequenceIDs()), WithLeaseTTL(30*time.Second))
 			if err != nil {
 				t.Fatal(err)
 			}
