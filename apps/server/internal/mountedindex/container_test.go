@@ -2,6 +2,7 @@ package mountedindex
 
 import (
 	"bytes"
+	"compress/zlib"
 	"crypto/sha256"
 	"encoding/binary"
 	"encoding/gob"
@@ -55,7 +56,8 @@ func TestContainerReadsMixedLegacyAndCompressedFrames(t *testing.T) {
 
 func TestInflateSegmentEnforcesDecodedBudgetAndChecksum(t *testing.T) {
 	original := bytes.Repeat([]byte("abcdefghijk"), 400)
-	payload, flag, err := compressSegment(original)
+	var writer *zlib.Writer
+	payload, flag, err := compressSegment(original, &writer)
 	if err != nil || flag == 0 {
 		t.Fatalf("compression flag=%v err=%v", flag, err)
 	}

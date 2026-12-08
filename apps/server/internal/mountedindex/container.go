@@ -57,6 +57,7 @@ type indexContainer struct {
 	segments      map[string]segmentInfo
 	end           int64
 	decodedBytes  int64
+	compressor    *zlib.Writer
 	recoveredTail int64
 }
 
@@ -196,7 +197,7 @@ func (s *indexContainer) Append(key string, idx *Index) (segmentInfo, bool, erro
 	if s.decodedBytes+decodedSize > maxContainerBytes {
 		return segmentInfo{}, false, errors.New("decoded index exceeds resident budget")
 	}
-	payload, flag, err := compressSegment(buffer.Bytes())
+	payload, flag, err := compressSegment(buffer.Bytes(), &s.compressor)
 	if err != nil {
 		return segmentInfo{}, false, err
 	}
@@ -250,16 +251,25 @@ func (s *indexContainer) Close() error {
 
 // Compression is signalled per frame. A warm v3 index remains readable and
 // new segments can append without rewriting or revalidating the legacy frames.
-func compressSegment(payload []byte) ([]byte, uint64, error) {
+func compressSegment(payload []byte, cached **zlib.Writer) ([]byte, uint64, error) {
 	var out bytes.Buffer
-	writer, err := zlib.NewWriterLevel(&out, zlib.BestSpeed)
-	if err != nil {
-		return nil, 0, err
+	writer := *cached
+	if writer == nil {
+		var err error
+		writer, err = zlib.NewWriterLevel(&out, zlib.BestSpeed)
+		if err != nil {
+			return nil, 0, err
+		}
+		*cached = writer
+	} else {
+		writer.Reset(&out)
 	}
+	// The writer otherwise retains the last frame's output buffer.
+	defer writer.Reset(io.Discard)
 	if _, writeErr := writer.Write(payload); writeErr != nil {
 		return nil, 0, errors.Join(writeErr, writer.Close())
 	}
-	if err = writer.Close(); err != nil {
+	if err := writer.Close(); err != nil {
 		return nil, 0, err
 	}
 	if out.Len() >= len(payload) {
