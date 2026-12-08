@@ -1204,7 +1204,7 @@ CHECK 枚举；在此之前它被 `conflict()` 的白名单悄悄改写成 `depe
 创建整合包或修改 Minecraft／加载器版本后，服务自动提交 `catalog_init` 任务。任务先把 Minecraft 当作内置模组写入精确版本、文件、来源和解析批次，再由相同的包内解析来源生成目录。模组内容成功解析后也会提交目录重建。目录同时使用 source/built revision 与 pack config generation；过期目录读取返回 `409 catalog_stale`，构建失败不会发布为当前代次。
 
 - `GET /api/packs/{packId}/catalog/status`：返回 `sourceRevision`、`builtRevision`、`status`、`builtAt`、`lastError`、`warnings` 和 `stale`。
-- `POST /api/packs/{packId}/catalog/rebuild?locale=zh_cn`：提交持久化重建任务，返回 `202 {taskId,status}`；要求写令牌和 Host/Origin 校验。
+- `POST /api/packs/{packId}/catalog/rebuild?locale=zh_cn`：提交持久化重建任务，返回 `202 {taskId,status}`。同包同语言的初始化或重建任务仍在排队且从未被领取时，重复请求返回同一 `taskId`，任务领取后读取最新输入。已被领取的任务可以有一个尚未领取的后继，供处理期间发生的变更继续发布。任务进入终态后可以再次提交。写入遵循 [Host/Origin 校验](auth.md)。
 - `GET /api/packs/{packId}/catalog?locale=zh_cn`：返回物品、方块、两类标签、配方、可用语言和构建警告。
 - `GET /api/packs/{packId}/catalog?view=workbench&locale=zh_cn`：物品工作台投影，保留全部物品、全部配方原始定义及引用、全部物品标签和完整可用语言列表；名称只取请求语言与 `en_us`，`blocks=[]`，不加载方块标签或标签原始定义。响应字段沿用目录结构，未截断物品或配方；默认不带 `view` 的完整目录语义不变。工作台的跨语言名称搜索限当前语言与英文；切换语言会重新加载投影。
 - `GET /api/packs/{packId}/catalog?view=workbench-compact&locale=zh_cn`：上述投影的无损传输格式。`version=1`；revision/builtAt/locale/availableLocales/warnings保持原语义；`strings`为共享字符串表，行内字符串字段使用非负整数索引；`blocks`不传，客户端还原为`[]`。其他`view`值仍返回`400 invalid_argument`，旧目录端点与单物品详情不变。前端严格验证版本、行长度、数字枚举与字符串索引范围，错误响应不能当作空目录。具体行顺序如下：
