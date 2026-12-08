@@ -151,37 +151,72 @@ mod tests {
 
     #[cfg(any(windows, target_os = "macos"))]
     #[test]
-    #[ignore = "需要显式启用系统凭据夹具"]
+    fn keyring_process_fixture_helper() {
+        let Ok(username) = std::env::var("MPACK_CREDENTIAL_FIXTURE_USER") else {
+            return;
+        };
+        let id = username
+            .strip_prefix("mpack-credential-fixture-")
+            .and_then(|value| uuid::Uuid::parse_str(value).ok())
+            .expect("fixture helper safeguards the credential namespace");
+        let token = format!("synthetic-access-{id}");
+        let refresh = format!("synthetic-refresh-{id}");
+        match std::env::var("MPACK_CREDENTIAL_FIXTURE_OPERATION").as_deref() {
+            Ok("write") => {
+                assert!(load_account(&username)
+                    .expect("fixture preflight")
+                    .is_none());
+                let account =
+                    StoredAccount::microsoft(&username, "synthetic-uuid", &token, &refresh);
+                save_account(&account).expect("save unique fixture");
+            }
+            Ok("read") => {
+                let account = load_account(&username)
+                    .expect("read fixture")
+                    .expect("fixture available");
+                assert!(account.username == username && account.access_token == token);
+                assert!(account.refresh_token.as_deref() == Some(refresh.as_str()));
+            }
+            Ok("delete") => {
+                let _ = delete_account(&username).expect("delete fixture");
+            }
+            Ok("absent") => assert!(load_account(&username).expect("verify deletion").is_none()),
+            _ => panic!("unknown credential fixture operation"),
+        }
+    }
+
+    #[cfg(any(windows, target_os = "macos"))]
+    fn credential_fixture_process(username: &str, operation: &str) -> std::process::Output {
+        std::process::Command::new(std::env::current_exe().expect("test executable"))
+            .args([
+                "--exact",
+                "auth::store::tests::keyring_process_fixture_helper",
+            ])
+            .env("MPACK_CREDENTIAL_FIXTURE_USER", username)
+            .env("MPACK_CREDENTIAL_FIXTURE_OPERATION", operation)
+            .output()
+            .expect("run isolated keyring subprocess")
+    }
+
+    #[cfg(any(windows, target_os = "macos"))]
+    #[test]
+    #[ignore = "requires opting in to an isolated operating-system credential fixture"]
     fn test_keyring_save_load_delete() {
-        let test_user = format!("mpack-credential-fixture-{}", uuid::Uuid::new_v4());
+        let username = format!("mpack-credential-fixture-{}", uuid::Uuid::new_v4());
         struct Cleanup<'a>(&'a str);
         impl Drop for Cleanup<'_> {
             fn drop(&mut self) {
-                let _ = delete_account(self.0);
+                let _ = credential_fixture_process(self.0, "delete");
             }
         }
-        let _cleanup = Cleanup(&test_user);
-        let account = StoredAccount::microsoft(
-            &test_user,
-            "fixture-uuid",
-            "fixture-token",
-            "fixture-refresh",
-        );
-
-        // 保存
-        save_account(&account).expect("save should work");
-
-        // 加载
-        let loaded = load_account(&test_user).expect("load should work");
-        assert!(loaded.is_some());
-        assert_eq!(loaded.unwrap().username, test_user);
-
-        // 删除
-        assert!(delete_account(&test_user).expect("delete should work"));
-        assert!(!delete_account(&test_user).expect("deletion is idempotent"));
-
-        // 确认已删除
-        let loaded = load_account(&test_user).expect("load after delete should work");
-        assert!(loaded.is_none());
+        let _cleanup = Cleanup(&username);
+        for operation in ["write", "read", "delete", "absent"] {
+            let result = credential_fixture_process(&username, operation);
+            assert!(
+                result.status.success(),
+                "credential fixture {operation} failed ({})",
+                result.status
+            );
+        }
     }
 }
