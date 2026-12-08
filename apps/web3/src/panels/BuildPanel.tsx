@@ -58,7 +58,6 @@ export function BuildPanel() {
     listVersions(packId).then(setVersions).catch(e => setError(String(e)));
     listArtifacts(packId).then(setArtifacts).catch(e => setError(String(e)));
     listReleases(packId).then(setReleases).catch(() => setReleases([]));
-    listDeliveryChecks(packId).then(r => setChecks(r.items)).catch(() => setChecks([]));
     listExportDirs().then(list => {
       setDirs(list);
       setDirName(cur => list.some(d => d.name === cur) ? cur : (list[0]?.name ?? ''));
@@ -67,11 +66,30 @@ export function BuildPanel() {
   useEffect(load, [load]);
   useEffect(() => { if (dirName) localStorage.setItem(DIR_KEY, dirName); }, [dirName]);
 
+  const target = versions.find(v => v.id === selectedVersion?.id) ?? versions.find(v => v.channel === 'release') ?? versions[0];
+  const targetId = target?.id;
+  const [checkRefresh, setCheckRefresh] = useState(0);
+  const conflictCount = pendingConflicts.length;
+  const catalogRevision = catalogStatus?.sourceRevision;
+  useEffect(() => {
+    if (!packId || !targetId) {
+      setChecks(null);
+      return;
+    }
+    let current = true;
+    setChecks(null);
+    listDeliveryChecks(packId, targetId).then(result => {
+      if (current) setChecks(result.items);
+    }).catch(() => {
+      if (current) setChecks([]);
+    });
+    return () => { current = false; };
+  }, [packId, targetId, checkRefresh, conflictCount, catalogRevision]);
+
   if (!packId) return null;
   const errorConflicts = pendingConflicts.filter(c => c.severity === 'error').length;
   const gated = errorConflicts > 0;
   /* 构建的版本：优先选中的，否则第一个正式版，再否则任意一个。 */
-  const target = selectedVersion ?? versions.find(v => v.channel === 'release') ?? versions[0] ?? null;
   const uploadable = artifacts.filter(a => a.status === 'ready' && a.kind === 'mrpack' && a.packVersionId === target?.id && target?.channel === 'release');
   const upload = uploadable.find(a => a.id === publishArtifactId) ?? uploadable[0];
 
@@ -99,7 +117,7 @@ export function BuildPanel() {
     try {
       const r = await buildPack(packId, {packVersionId: target!.id, exportDirName: dirName});
       setMsg(`发布包已生成：${r.artifact.fileName}（${Math.max(1, Math.round(r.artifact.sizeBytes / 1024))} KB，${r.artifact.kind}）`);
-      load(); refresh();
+      load(); refresh(); setCheckRefresh(value => value + 1);
     } catch (e) { setError(e instanceof Error ? e.message : String(e)); } finally { setBusy(null); }
   };
 
@@ -115,7 +133,7 @@ export function BuildPanel() {
       }
       const r = await buildPack(packId, {packVersionId: v.id, exportDirName: dirName});
       setMsg(`一键导入文件已生成：${r.artifact.fileName}（${Math.max(1, Math.round(r.artifact.sizeBytes / 1024))} KB）—— 直接拖进启动器即可导入。`);
-      load(); refresh();
+      load(); refresh(); setCheckRefresh(value => value + 1);
     } catch (e) { setError(e instanceof Error ? e.message : String(e)); } finally { setBusy(null); }
   };
 
@@ -126,20 +144,7 @@ export function BuildPanel() {
     if (!target) { setError('先登记一个版本 —— 检查结论要挂在一个版本上。'); return; }
     setBusy('check'); setError(null); setMsg(null);
     try {
-      const warns = pendingConflicts.length - errorConflicts;
-      const items: DeliveryCheck[] = [
-        {kind: 'conflict', status: errorConflicts > 0 ? 'blocked' : warns > 0 ? 'warning' : 'passed',
-          detail: JSON.stringify({message: `未解决冲突 ${pendingConflicts.length} 条（error ${errorConflicts} · warning ${warns}）`, total: pendingConflicts.length})},
-        {kind: 'dependency', status: (health?.pendingErrors ?? 0) > 0 ? 'warning' : 'passed',
-          detail: JSON.stringify({message: health?.healthy ? '依赖与健康检查通过' : `待处理错误 ${health?.pendingErrors ?? 0} · 警告 ${health?.pendingWarnings ?? 0}`})},
-        {kind: 'content', status: catalogStatus?.stale ? 'warning' : 'passed',
-          detail: JSON.stringify({message: catalogStatus?.stale ? '物品目录已过期，需重建后再交付' : `物品目录 r${catalogStatus?.builtRevision ?? 0} 是最新的`})},
-        {kind: 'version', status: 'passed',
-          detail: JSON.stringify({message: `构建目标版本 ${target!.version}（${target!.channel}）`})},
-        {kind: 'quest', status: 'passed',
-          detail: JSON.stringify({message: '任务书由编排态「校验」单独把关'})},
-      ];
-      const r = await runDeliveryChecks(packId, {packVersionId: target!.id, checks: items});
+      const r = await runDeliveryChecks(packId, {packVersionId: target.id});
       const bad = r.items.filter(c => c.status === 'blocked').length;
       setChecks(r.items);
       setMsg(bad > 0 ? `检查完成：${bad} 项阻断，先处理再构建。` : '检查完成：没有阻断项。');
@@ -207,7 +212,7 @@ export function BuildPanel() {
             </button>
             <button type="button" className="p-btn" disabled={!!busy}
               onClick={() => void doCheck()}
-              title="检查冲突、依赖健康、目录新鲜度、版本与任务书，结论落库可回读">
+              title="核对当前版本的冲突、依赖、内容及打包文件">
               {busy === 'check' ? '检查中…' : '检查包是否存在异常'}
             </button>
             <button type="button" className="p-btn" disabled={!!busy}
@@ -286,7 +291,7 @@ export function BuildPanel() {
             <div key={`${c.kind}-${i}`} className="p-row">
               <span className="dot" style={{background: c.status === 'passed' ? 'var(--mc-success)' : c.status === 'blocked' ? 'var(--mc-fail)' : 'var(--mc-orange)'}}/>
               <span className="grow">{detailText(c.detail) || c.kind}</span>
-              <span className="sub">{c.kind} · {c.status}</span>
+              <span className="sub">{c.kind} · {c.status === 'stale' ? '需要复查' : c.status}</span>
             </div>
           ))}
           {checks?.length === 0 && (
