@@ -756,7 +756,7 @@ func (a *API) rebuildItemCatalog(ctx context.Context, packID, locale, requestID 
 		"selected_models", len(rendered), "ready", len(catalog.Icons), "elapsed_ms", time.Since(renderStarted).Milliseconds())
 	// 图标字节先落到内容寻址存储，再发布 generation：行指向的地址必须已经可读。
 	blobStarted := time.Now()
-	blobWarnings, err := a.recordIconBlobs(&catalog)
+	blobWarnings, err := a.recordCatalogIconBlobs(ctx, &catalog)
 	if err != nil {
 		return ItemCatalog{}, err
 	}
