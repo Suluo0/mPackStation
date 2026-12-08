@@ -159,6 +159,22 @@ compatible local Java, explicit too-old Java, and matching Forge/NeoForge
 installer requirements. The selected executable's detected major is recorded
 in diagnostics without exposing credentials.
 
+Implementation note (2026-12-08). Game launch and installer selection share a
+typed requirement from the installed version profile, and the same resolver
+validates an explicit executable or chooses the lowest compatible runtime.
+Version catalogs and Java runtime manifests use bounded HTTPS responses.
+Minecraft profiles are checked against their catalog digest and expected ID,
+and Java manifests against size and digest. Loader API responses use the same
+bounded metadata client. Forge and NeoForge installers require a checksum
+from their original Maven repository.
+
+Java probes and installers use owned child trees with deadlines and bounded
+output. Windows creates each child suspended, confirms Job assignment, then
+resumes its initial thread. Installer and managed game log readers cap
+individual line allocations. The long-lived game stream can still be delayed by
+descendants retaining inherited pipes, and whole-platform lifecycle acceptance
+remains pending.
+
 ## Windows process-tree ownership proposal
 
 The first implementation now uses a suspended `exec.Cmd` process, Job assignment,

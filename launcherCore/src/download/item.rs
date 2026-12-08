@@ -147,6 +147,27 @@ pub(crate) fn verify_digests(
     Ok(())
 }
 
+pub(crate) fn verify_sha1_bytes(content: &[u8], expected: &str, label: &str) -> crate::Result<()> {
+    if expected.len() != 40 || !expected.bytes().all(|byte| byte.is_ascii_hexdigit()) {
+        return Err(crate::error::LauncherError::InvalidArgument(format!(
+            "Missing SHA-1 for {label}"
+        )));
+    }
+    let mut sha1 = Sha1Hasher::new();
+    for block in content.chunks(8192) {
+        sha1.update(block);
+    }
+    let actual = sha1.finalize();
+    if !actual.eq_ignore_ascii_case(expected) {
+        return Err(crate::error::LauncherError::ChecksumMismatch {
+            file: label.into(),
+            expected: expected.into(),
+            actual,
+        });
+    }
+    Ok(())
+}
+
 /// 计算文件的 SHA1 哈希（十六进制字符串）
 pub fn sha1_file(path: &Path) -> std::io::Result<String> {
     use std::fs::File;
@@ -254,6 +275,14 @@ impl Sha1Hasher {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn metadata_digest_rejects_source_changes_and_missing_proof() {
+        let expected = "a9993e364706816aba3e25717850c26c9cd0d89d";
+        assert!(verify_sha1_bytes(b"abc", expected, "test").is_ok());
+        assert!(verify_sha1_bytes(b"bad", expected, "test").is_err());
+        assert!(verify_sha1_bytes(b"abc", "", "test").is_err());
+    }
+
     use super::*;
 
     #[test]

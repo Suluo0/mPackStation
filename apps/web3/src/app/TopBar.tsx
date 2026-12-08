@@ -1,3 +1,4 @@
+import {commandShortcutLabel} from './shortcutLabels';
 import {useState} from 'react';
 import {useUrlPatch, useUrlState} from './url';
 import {usePackSummary} from './PackSummaryState';
@@ -95,7 +96,7 @@ export function TopBar({onOpenPalette}: {onOpenPalette: () => void}) {
           </button>
         ))}
         <button type="button" className="tb-btn" onClick={onOpenPalette}>
-          <Icon name="search" size={12}/> <span style={{marginLeft: 4}}>⌘K</span>
+          <Icon name="search" size={12}/> <span style={{marginLeft: 4}}>{commandShortcutLabel}</span>
         </button>
       </div>
     </header>
