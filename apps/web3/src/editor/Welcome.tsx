@@ -7,6 +7,7 @@ import {confirmImport, inspectImport, type ImportPreview, type ImportSource} fro
 import {fetchMcVersions} from '../api/system';
 import {CHECKLIST, useOnboarding} from '../app/OnboardingState';
 import {useUrlPatch} from '../app/url';
+import {usePackSummaryOptional} from '../app/PackSummaryState';
 
 /* 迎新（无包态，V3 §2）：占据整个编辑区。四步与侧栏清单同源（useOnboarding），
    建包/导包成功后打勾并自动切进新包。表单迁自 web2 PacksPage（零改动逻辑）。 */
@@ -19,13 +20,17 @@ const SOURCES: {value: ImportSource; label: string}[] = [
 
 export function Welcome() {
   const {steps} = useOnboarding();
+  const recent = usePackSummaryOptional()?.recentPack;
   const patch = useUrlPatch();
 
   return (
     <div className="welcome">
       <div className="wl-hero">
         <h1>◆ mPackStation</h1>
-        <p>从搜索到打包，不启动游戏，完成你的整合包。先建一个新包，或从 CurseForge / Modrinth 导入现成的包。</p>
+        <p>创建、导入、调整和运行 Minecraft 整合包。</p>
+        {recent && <Button type="primary" onClick={() => patch({
+          pack: recent.id, mode: null, tool: null, panel: null, task: null,
+        }, {push: true})}>继续 {recent.name}</Button>}
       </div>
 
       <div className="wl-card">

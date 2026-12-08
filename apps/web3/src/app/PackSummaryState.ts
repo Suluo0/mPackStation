@@ -6,6 +6,7 @@ import type {DashboardPack} from '../api/dashboard';
 export type PackSummary = {
   packId: string | null;
   anchorPackId: string | null;
+  recentPack?: DashboardPack | null;
   pack: DashboardPack | null;
   health: PackHealth | null;
   locks: Lock[];
