@@ -34,6 +34,11 @@ func (r *Repository) DeliveryAuthority(ctx context.Context, packID, versionID st
 				WHERE d.pack_id=p.id AND d.active_revision_id IS NOT NULL ORDER BY d.id)),
 			'quest', (SELECT COALESCE(q.active_revision_id, (SELECT qr.id FROM quest_revisions qr
 				WHERE qr.quest_book_id=q.id AND qr.state='applied')) FROM quest_books q WHERE q.pack_id=p.id),
+			'assemblySources', (SELECT json_group_array(json(item)) FROM (
+				SELECT json_array(s.id,i.logical_path,i.file_id,s.descriptor) item
+				FROM pack_content_sources s JOIN source_inputs i ON i.pack_id=s.pack_id AND i.source_id=s.id
+				WHERE s.pack_id=p.id AND (i.role='archive_override' OR json_extract(s.descriptor,'$.assembly_asset')=1)
+				ORDER BY s.id,i.input_no)),
 			'projectFiles', (SELECT json_group_array(json(item)) FROM (
 				SELECT json_array(e.root_id,e.path,e.file_id,e.source_id) item FROM project_file_entries e
 				WHERE e.pack_id=p.id ORDER BY e.root_id,e.path))

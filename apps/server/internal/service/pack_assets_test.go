@@ -223,6 +223,7 @@ func TestImportClassifiesFilesAndBuildsOriginalPaths(t *testing.T) {
 		entries["overrides/"+path] = string(inputs[path])
 	}
 	entries["client-overrides/options.txt"] = "client option"
+	entries["server-overrides/mods/serverside.jar"] = string(modBytes)
 	inputs["options.txt"] = []byte("client option")
 	index, _ := json.Marshal(map[string]any{"formatVersion": 1, "game": "minecraft", "name": "classified-import", "versionId": "1", "dependencies": map[string]string{"minecraft": "1.21.1", "neoforge": "21.1.247"}, "files": fileSpecs})
 	entries["modrinth.index.json"] = string(index)
@@ -304,11 +305,26 @@ func TestImportClassifiesFilesAndBuildsOriginalPaths(t *testing.T) {
 		}
 		actual[file.Name] = data
 	}
-	if len(actual) != len(inputs)+1 {
+	if len(actual) != len(inputs)+3 {
 		t.Fatalf("build returned %d entries for %d inputs", len(actual), len(inputs))
 	}
+	if string(actual["overrides/options.txt"]) != "options.txt" ||
+		!bytes.Equal(actual["server-overrides/mods/serverside.jar"], modBytes) {
+		t.Fatal("did not preserve the shared and server-only inputs")
+	}
+	if _, err := os.Stat(filepath.Join(pack.InstanceDir, "mods", "serverside.jar")); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("server-only file was applied to client instance: %v", err)
+	}
+	options, err := os.ReadFile(filepath.Join(pack.InstanceDir, "options.txt"))
+	if err != nil || string(options) != "client option" {
+		t.Fatalf("client override did not replace common bytes: %q, %v", options, err)
+	}
 	for p, b := range inputs {
-		got, ok := actual["overrides/"+p]
+		prefix := "overrides/"
+		if p == "options.txt" {
+			prefix = "client-overrides/"
+		}
+		got, ok := actual[prefix+p]
 		if !ok || !bytes.Equal(got, b) {
 			t.Fatalf("lost imported file %s", p)
 		}
