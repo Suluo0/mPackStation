@@ -1,0 +1,80 @@
+PASS  service: contract method at :194 — apps/server/internal/service/project_file_service.go:194 contains "func (a *API) ListProjectFiles("
+PASS  service: contract method at :258 — apps/server/internal/service/project_file_service.go:258 contains "func (a *API) GetProjectFile("
+PASS  service: contract method at :273 — apps/server/internal/service/project_file_service.go:273 contains "func (a *API) ReadProjectFileContent("
+PASS  service: contract method at :309 — apps/server/internal/service/project_file_service.go:309 contains "func (a *API) CreateProjectFile("
+PASS  service: contract method at :434 — apps/server/internal/service/project_file_service.go:434 contains "func (a *API) SaveProjectFile("
+PASS  service: contract method at :481 — apps/server/internal/service/project_file_service.go:481 contains "func (a *API) MoveProjectFile("
+PASS  service: contract method at :569 — apps/server/internal/service/project_file_service.go:569 contains "func (a *API) DeleteProjectFile("
+PASS  service: contract method at :620 — apps/server/internal/service/project_file_service.go:620 contains "func (a *API) ListProjectFileChanges("
+PASS  exactly eight public project-file methods — count=8 want=8
+PASS  service: the binding helper — apps/server/internal/service/project_file_service.go:116 contains "func (a *API) projectBinding("
+PASS  service: file access goes through openBoundProject — apps/server/internal/service/project_file_service.go:154 contains "a.openBoundProject("
+PASS  service: the ordered judgement reads the live entry first — apps/server/internal/service/project_file_service.go:174 contains "a.repo.ProjectFileEntryByID("
+PASS  service: and only then the tombstone — apps/server/internal/service/project_file_service.go:181 contains "a.repo.ProjectFileGoneByEntryID("
+PASS  410 lookup cannot precede the live lookup — first live-entry read at :174 precedes first tombstone read at :181
+PASS  service: directory creation registers the identity it just minted — apps/server/internal/service/project_file_service.go:370 contains "b.repo.RegisterProjectFileDirectory("
+PASS  service: the idempotency credential reads back an existing directory — apps/server/internal/service/project_file_service.go:350 contains "b.repo.ProjectFileDirectoryByOrigin("
+PASS  service: 410 is constructed as a DomainError, not a switch case — apps/server/internal/service/project_file_service.go:988 contains "return &DomainError{Status: 410, Code: \"project_file_gone\""
+PASS  the new service test file declares 8 contract tests — count=8 want=8
+PASS  the service package declares 14 ProjectFile tests in total — count=14 want=14 (8 new + 6 pre-existing)
+PASS  journal: the new either-end path guard — apps/server/internal/store/project_file_journal.go:131 contains "func (j *ProjectFileJournal) UnfinishedPathsOn("
+PASS  journal: the current-revision read — apps/server/internal/store/project_file_journal.go:143 contains "SELECT f.sha256,e.path FROM project_file_entries"
+PASS  journal: the minting upsert — apps/server/internal/store/project_file_journal.go:251 contains "entry_id=COALESCE(project_file_entries.entry_id,excluded.entry_id)"
+PASS  journal: the change-row insert — apps/server/internal/store/project_file_journal.go:255 contains "INSERT INTO project_file_changes("
+PASS  journal: the outbox write — apps/server/internal/store/project_file_journal.go:268 contains "tx.AddOutbox("
+PASS  journal: the record type comment the contract quotes — apps/server/internal/store/project_file_journal.go:369 contains "ProjectFileChangeRecord is a versioned pending input"
+PASS  journal: the sequence reader — apps/server/internal/store/project_file_journal.go:378 contains "func (r *Repository) ListProjectFileChanges("
+PASS  journal: the sequence reader reports created_at — apps/server/internal/store/project_file_journal.go:382 contains "c.status,c.created_at FROM project_file_changes"
+PASS  journal: the backlog counter comment — apps/server/internal/store/project_file_journal.go:398 contains "// CountPendingProjectFileChanges reports how many change rows"
+FAIL  journal: the backlog counter — apps/server/internal/store/project_file_journal.go:406 MISSING "SELECT count(*) FROM project_file_changes WHERE pack_id=? AND status='pending'" actual="func (r *Repository) CountPendingProjectFileChanges(ctx context.Context, packID string) (int, error) {"
+PASS  identity: directory-by-origin port — apps/server/internal/store/project_file_identity.go:209 contains "func (r *Repository) ProjectFileDirectoryByOrigin("
+PASS  identity: batch path lookup — apps/server/internal/store/project_file_identity.go:249 contains "func (r *Repository) ProjectFileIdentitiesByPaths("
+PASS  identity: the tombstone record type — apps/server/internal/store/project_file_identity.go:316 contains "type ProjectFileGoneRecord struct"
+PASS  identity: the tombstone read port — apps/server/internal/store/project_file_identity.go:326 contains "func (r *Repository) ProjectFileGoneByEntryID("
+PASS  identity: file id generator mints at first registration — apps/server/internal/store/project_file_identity.go:56 contains "func projectFileEntryID("
+PASS  identity: directory id generator — apps/server/internal/store/project_file_identity.go:62 contains "func NewProjectFileDirectoryID("
+PASS  identity: entry-by-id port — apps/server/internal/store/project_file_identity.go:87 contains "func (r *Repository) ProjectFileEntryByID("
+PASS  identity: directory-by-id port — apps/server/internal/store/project_file_identity.go:116 contains "func (r *Repository) ProjectFileDirectoryByID("
+PASS  identity: directory-by-path port — apps/server/internal/store/project_file_identity.go:127 contains "func (r *Repository) ProjectFileDirectoryByPath("
+PASS  identity: the registration port — apps/server/internal/store/project_file_identity.go:140 contains "func (r *Repository) RegisterProjectFileDirectory("
+PASS  delete: the entry row goes away — apps/server/internal/store/project_file_delete.go:147 contains "DELETE FROM project_file_entries"
+PASS  delete: the tombstone keeps an id already recorded — apps/server/internal/store/project_file_delete.go:161 contains "entry_id=COALESCE(entry_id,?)"
+PASS  rename: reinsert carries the id — apps/server/internal/store/project_file_rename.go:210 contains "INSERT INTO project_file_entries("
+PASS  schema constant is still 44 — apps/server/internal/store/store.go:41 contains "const CurrentSchemaVersion = 44"
+PASS  previous round anchor is provably stale — ProjectFileGoneRecord at the 7b-pinned 304 no longer holds its needle; it moved to the line this gate pins above
+PASS  previous round anchor is provably stale — ProjectFileGoneByEntryID at the 7b-pinned 314 no longer holds its needle; it moved to the line this gate pins above
+PASS  previous round anchor is provably stale — the minting upsert at the 7b-pinned 236 no longer holds its needle; it moved to the line this gate pins above
+PASS  routes_project_files.go exists — exists=false want=false
+PASS  web3 projectFiles.ts exists — exists=false want=false
+PASS  no registered route addresses project files — routes_total=137 project_files_routes=0 want=0
+PASS  no project-files literal in httpapi Go — files=0 want=0
+PASS  no project-file symbol reaches httpapi — files=0 want=0
+PASS  httpapi: DomainError is the first branch — apps/server/internal/httpapi/httpapi.go:249 contains "var de *service.DomainError"
+PASS  httpapi: it is consulted before the sentinel switch — apps/server/internal/httpapi/httpapi.go:250 contains "if errors.As(err, &de)"
+PASS  the switch still comes after the typed branch — domainerror=:249 switch=:259
+PASS  no project-file sentinel added to writeHTTPError — lines=0 want=0
+PASS  port ProjectFileEntryByID has exactly one production caller (the service file) — service_uses=true other_callers=0
+PASS  port ProjectFileGoneByEntryID has exactly one production caller (the service file) — service_uses=true other_callers=0
+PASS  port RegisterProjectFileDirectory has exactly one production caller (the service file) — service_uses=true other_callers=0
+PASS  port ProjectFileDirectoryByOrigin has exactly one production caller (the service file) — service_uses=true other_callers=0
+PASS  port ProjectFileIdentitiesByPaths has exactly one production caller (the service file) — service_uses=true other_callers=0
+PASS  still exactly one production INSERT into the directory table — sites=1 want=1 (the registration port itself)
+PASS  no change row is ever marked indexed — files=0 want=0
+PASS  410 is constructed in service but emitted by no handler — service_quoted=1 httpapi_quoted=0 want=service>=1,http=0
+PASS  live doc speaks this round: project-files.md — missing=none
+PASS  live doc speaks this round: resourcefs-agent-playbook.md — missing=none
+PASS  live doc speaks this round: backend-project-filesystem-progress.md — missing=none
+FAIL  live doc speaks this round: HANDOFF.md — missing=H07第七段·下之二
+FAIL  this round history report exists — docs/active/project-state/history/2026-10-11-h07-service-project-file-methods-session-summary.md exists=false
+PASS  every live-doc citation lands inside its target file — citations=95 out_of_range=0
+FAIL  the live handoff window asserts a superseded claim only where it refutes it — window_lines=10 sections=35 mentions=3 unrefuted=3 :: 零调用者 / 零调用者 / 八个端点、service
+PASS  contract precondition 5 is recorded as landed, not deferred — leftover_deferrals=0
+PASS  contract cites where the eight methods landed — missing=none
+PASS  playbook names the files this round wrote — missing=none
+FAIL  progress status table speaks current truth — stale_in_top_table=零调用者 / 第5—7条未动
+PASS  evidence record h07g7c-backend-verification.json — round=h07g7c this_round_files=5 source_count=2394
+PASS  evidence record h07g7c-frontend-verification.json — round=h07g7c this_round_files=0 source_count=233
+PASS  backend delta against the previous segment is exactly this round's five files — added=3 changed=2 removed=0 not_declared=0 declared_not_in_delta=0
+PASS  every long-range leftover is attributed to a named round — leftovers=31 unattributed=0
+total=78 pass=73 fail=5
+exit=1

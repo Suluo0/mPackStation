@@ -1,0 +1,90 @@
+{
+  "recorded_at": "2026-10-12T09:13:44+08:00",
+  "branch": "DEV_2610-WK2",
+  "head": "e683b07db64bce838964451e31f8267a0db4f3db",
+  "scope": "H06 item/recipe sidebars and shared window binding; complete file/resource module remains in progress",
+  "gates": [
+    {
+      "command": "go test -p 1 ./...",
+      "cwd": "apps/server",
+      "exit_code": 0,
+      "tested_packages": 13,
+      "some_cached": true,
+      "log": "backend-tests.txt"
+    },
+    {
+      "command": "go vet ./...",
+      "cwd": "apps/server",
+      "exit_code": 0,
+      "log": "backend-vet.txt"
+    },
+    {
+      "command": "go test -p 1 ./...",
+      "cwd": "modules/resourcefs",
+      "exit_code": 0,
+      "tested_packages": 2,
+      "log": "module-tests.txt"
+    },
+    {
+      "command": "node --test --test-concurrency=1 tests/*.test.mjs",
+      "cwd": "apps/web3",
+      "exit_code": 0,
+      "passed": 159,
+      "failed": 0,
+      "skipped": 0,
+      "log": "frontend-tests.txt"
+    },
+    {
+      "command": "npm run build",
+      "cwd": "apps/web3",
+      "exit_code": 0,
+      "log": "frontend-build.txt"
+    }
+  ],
+  "source_sha256": {
+    "modules/resourcefs/project.go": "51de585d69b47db1d7805fe8222fa0365cf8006eae8c890deb345dcab012f4b2",
+    "apps/server/internal/httpapi/routes_catalog.go": "122de7b0a8f091118314ea6ff605d788f56d8c987931954b4e6c9051137a905a",
+    "apps/server/internal/httpapi/catalog_output_search_test.go": "8183c65424ccbfcdc560fa1d6a0295891db2e4525c71a90d3a953ba9dd9d3742",
+    "apps/server/internal/store/catalog_query_read.go": "091da39fbc15a0e1dea76f6cd2467f7bfb93372ab7a7ca5f2c5b1f20ff136356",
+    "apps/server/internal/store/catalog_query_regex.go": "da247d11df33db86b21b8e27d088d252d0c01c91c6b4be7c1df910ca9e337e3c",
+    "apps/server/internal/store/catalog_output_search_test.go": "be50c2f088eaae5e481aa6a280924c5c8d23c341d05cd4c62781f9e0eb987453",
+    "apps/web3/src/api/catalogQuery.ts": "862e728abca1a2ab05d3b9e34eaec7a847550bfb72f6de39f89e8c8451e99c3d",
+    "apps/web3/src/app/useCatalogWindow.ts": "4bb1ca2923189154d12bf9d6b919b85095f62a249a017a6aee5741e157b5106e",
+    "apps/web3/src/app/useCatalogItemWindow.ts": "b9c0fc7d0eff81609edf71d602c68942f0fbf5a5e39dd6136807578bae833b88",
+    "apps/web3/src/app/useRecipeWindow.ts": "5c5c72fbc1dfe022bd308b6a19744cbe7da3919fc7a382707e8d59442facd0d6",
+    "apps/web3/src/app/catalogResourceClient.ts": "96fb17cfa14839762f175ad36eecc837c0d0b455b9b038886d81fdec6342363f",
+    "apps/web3/src/app/itemContextMenu.ts": "f9bcf4d117ab0b8542326aa8e20c061c30499cdd3ac9d130acd7cd6c64c407b1",
+    "apps/web3/src/editor/PagedItemList.tsx": "c4fafc9bde0300885e247df2e83ec822489cc1ed53d1f9d103fcbd1da35812bc",
+    "apps/web3/src/panels/CatalogPanels.tsx": "59ea313c974c5b2ac260f3c6138e5da8cf3a5c7f8eb479f929488b167f135c49",
+    "apps/web3/src/panels/PublishedCatalogPanels.tsx": "d05ee73126f2f4b4fcd8883f0fde991f779ae53bc433ea4dd292eb21f9040e30",
+    "apps/web3/tests/catalog-resource-client.test.mjs": "32cafb827c4f935f639454c83d96670fe38f9b06d4388e0b1099e805adb33b05"
+  },
+  "log_sha256": {
+    "backend-tests-before-regex-edge.txt": "86da3906926831888c675f0acba5b70da67eea6a75fb7a0fb4b939f20a214dcd",
+    "backend-tests.txt": "22c7c0f2258846de53fc4bc1fc0ea940f8ea282f1959d5c13f95368a87329911",
+    "backend-vet.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "frontend-build.txt": "bb0d07acfcf3f1955fede4cfc476cf88d17ae731192ba4ac550b63603eb15367",
+    "frontend-tests.txt": "89d8a27cdd072b2f9b0db297f8ce51cc9e29a710f8cb40b282dbacae557f2581",
+    "module-tests.txt": "1461841c80327713bdcb888c2e807a0609d5bb06f88443edea5bcefad45ec4b9"
+  },
+  "coverage": [
+    "real route honors outputText and excludes input-only recipe",
+    "whole filtered result counts and cursor binding",
+    "published output names stay pinned after a new generation",
+    "Chinese/ID/pinyin/regex output search",
+    "unpublished output IDs stay searchable including regex",
+    "empty generation causes no pinned HTTP read"
+  ],
+  "not_verified": [
+    "browser sidebar interactions",
+    "real-pack performance and memory",
+    "Provider full snapshot removal",
+    "chain recursion/item editing/header/advancement caller migration",
+    "distant old recipe ordinal URL restoration",
+    "file edits to full incremental publication/Git/build",
+    "new pack import and long use"
+  ],
+  "shared_data_modified": false,
+  "services_started_or_stopped": false,
+  "delivery": "working_tree"
+}

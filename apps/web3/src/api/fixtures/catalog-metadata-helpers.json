@@ -1,0 +1,44 @@
+{
+  "stats": {
+    "generation": "<generation>",
+    "stale": false,
+    "completeness": "complete",
+    "items": 4,
+    "recipes": 1,
+    "craftableItems": 1
+  },
+  "namespaces": {
+    "generation": "<generation>",
+    "stale": false,
+    "completeness": "complete",
+    "kind": "item_model",
+    "registry": "item",
+    "prefix": "",
+    "nextCursor": "",
+    "namespaces": [
+      {"ns": "minecraft", "count": 3},
+      {"ns": "demo", "count": 1}
+    ]
+  },
+  "tagSuggestions": {
+    "generation": "<generation>",
+    "stale": false,
+    "completeness": "complete",
+    "registry": "item",
+    "tags": [
+      {"keyId": "key-5f2c076e4f5cdeeadef5a932", "id": "minecraft:pickaxes", "members": 1}
+    ]
+  },
+  "filterCounts": {
+    "generation": "<generation>",
+    "stale": false,
+    "completeness": "complete",
+    "kind": "item_model",
+    "registry": "item",
+    "combined": 2,
+    "conditions": [
+      {"value": "tools", "count": 3},
+      {"value": "mine", "count": 3}
+    ]
+  }
+}

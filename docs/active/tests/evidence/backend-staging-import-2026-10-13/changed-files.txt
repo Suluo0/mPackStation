@@ -1,0 +1,5 @@
+internal/blobstore/staging.go (new)
+internal/blobstore/staging_test.go (new)
+internal/service/import_service.go
+internal/service/import_direct_test.go
+internal/application/composition/composition.go (shared pre-existing batch file; not included by git diff --name-only because the composition package is untracked)

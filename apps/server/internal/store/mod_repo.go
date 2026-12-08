@@ -120,14 +120,14 @@ func (r *Repository) GetPackModInPack(ctx context.Context, packID, id string) (P
 func (r *Repository) getPackMod(ctx context.Context, packID, id string) (PackModRecord, error) {
 	var m PackModRecord
 	var req int
-	query := `SELECT id,pack_id,source,COALESCE(project_id,''),COALESCE(version_id,''),display_name,file_name,COALESCE(sha1,''),status,required,added_at,updated_at,mirror_source,COALESCE(mirror_project_id,''),COALESCE(mirror_version_id,''),origin,COALESCE(mod_id,''),COALESCE(current_selection_id,'') FROM pack_mods WHERE id=?`
+	query := `SELECT id,pack_id,source,COALESCE(project_id,''),COALESCE(version_id,''),display_name,file_name,COALESCE(sha1,''),status,required,added_at,updated_at,mirror_source,COALESCE(mirror_project_id,''),COALESCE(mirror_version_id,''),origin,COALESCE(mod_id,''),COALESCE(current_selection_id,''),COALESCE(category,''),COALESCE(description,'') FROM pack_mods WHERE id=?`
 	args := []any{id}
 	if packID != "" {
-		query = `SELECT id,pack_id,source,COALESCE(project_id,''),COALESCE(version_id,''),display_name,file_name,COALESCE(sha1,''),status,required,added_at,updated_at,mirror_source,COALESCE(mirror_project_id,''),COALESCE(mirror_version_id,''),origin,COALESCE(mod_id,''),COALESCE(current_selection_id,'') FROM pack_mods WHERE pack_id=? AND id=?`
+		query = `SELECT id,pack_id,source,COALESCE(project_id,''),COALESCE(version_id,''),display_name,file_name,COALESCE(sha1,''),status,required,added_at,updated_at,mirror_source,COALESCE(mirror_project_id,''),COALESCE(mirror_version_id,''),origin,COALESCE(mod_id,''),COALESCE(current_selection_id,''),COALESCE(category,''),COALESCE(description,'') FROM pack_mods WHERE pack_id=? AND id=?`
 		args = []any{packID, id}
 	}
 	err := r.db.QueryRowContext(ctx, query, args...).
-		Scan(&m.ID, &m.PackID, &m.Source, &m.ProjectID, &m.VersionID, &m.DisplayName, &m.FileName, &m.SHA1, &m.Status, &req, &m.AddedAt, &m.UpdatedAt, &m.MirrorSource, &m.MirrorProjectID, &m.MirrorVersionID, &m.Origin, &m.ModID, &m.CurrentSelectionID)
+		Scan(&m.ID, &m.PackID, &m.Source, &m.ProjectID, &m.VersionID, &m.DisplayName, &m.FileName, &m.SHA1, &m.Status, &req, &m.AddedAt, &m.UpdatedAt, &m.MirrorSource, &m.MirrorProjectID, &m.MirrorVersionID, &m.Origin, &m.ModID, &m.CurrentSelectionID, &m.Category, &m.Description)
 	if errors.Is(err, sql.ErrNoRows) {
 		return m, ErrNotFound
 	}
@@ -169,6 +169,15 @@ func (r *Repository) ListModIdentities(ctx context.Context) ([]ModIdentityRecord
 }
 
 func (r *Repository) UpdatePackMod(ctx context.Context, m PackModRecord) error {
+	return r.WithTx(ctx, func(tx *Repository) error {
+		if err := tx.EnsureModFolder(ctx, m.PackID, m.Category, m.UpdatedAt); err != nil {
+			return err
+		}
+		return tx.updatePackMod(ctx, m)
+	})
+}
+
+func (r *Repository) updatePackMod(ctx context.Context, m PackModRecord) error {
 	res, err := r.db.ExecContext(ctx, `UPDATE pack_mods SET version_id=?,display_name=?,file_name=?,sha1=?,status=?,required=?,updated_at=?,mirror_source=?,mirror_project_id=?,mirror_version_id=?,category=?,description=? WHERE pack_id=? AND id=? AND status<>'removed'`, nullString(m.VersionID), m.DisplayName, m.FileName, nullString(m.SHA1), m.Status, boolInt(m.Required), m.UpdatedAt, m.MirrorSource, nullString(m.MirrorProjectID), nullString(m.MirrorVersionID), m.Category, m.Description, m.PackID, m.ID)
 	if err != nil {
 		return fmt.Errorf("update pack mod: %w", err)
@@ -179,6 +188,7 @@ func (r *Repository) UpdatePackMod(ctx context.Context, m PackModRecord) error {
 	}
 	return nil
 }
+
 // LatestInstallDirForPack 返回这个包最近一次被启动器内核装出来的实例目录。
 //
 // 存量修复要算文件的真实 SHA-256，而算它需要字节。重新下载 189 个模组是 1.1GB，

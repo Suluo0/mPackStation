@@ -1,4 +1,5 @@
-import {createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState, type ReactNode} from 'react';
+import {useCallback, useEffect, useLayoutEffect, useMemo, useState, type ReactNode} from 'react';
+import {Ctx} from './ThemeState';
 import {ConfigProvider, theme as antdTheme} from 'antd';
 import zhCN from 'antd/locale/zh_CN';
 import {applyTheme, readStoredTheme, tokenValue, type ThemeName} from './theme';
@@ -9,20 +10,6 @@ import {applyTheme, readStoredTheme, tokenValue, type ThemeName} from './theme';
    这里把「当前主题」做成可订阅的 state，ConfigProvider 才会重新下发算法与令牌。
 
    色值本身仍然只在 styles/themes.css 里定义一份；这里是去读，不是去写。 */
-
-type ThemeCtx = {
-  theme: ThemeName;
-  /** 传 null = 跟随系统 */
-  setTheme: (name: ThemeName | null) => void;
-  /** 用户有没有显式选过（null = 跟随系统） */
-  preference: ThemeName | null;
-};
-
-const Ctx = createContext<ThemeCtx>({theme: 'light', setTheme: () => {}, preference: null});
-
-export function useTheme(): ThemeCtx {
-  return useContext(Ctx);
-}
 
 function systemTheme(): ThemeName {
   return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';

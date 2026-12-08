@@ -1,0 +1,255 @@
+{
+  "timestamp": "2026-10-11 06:45:57",
+  "timezone": "Asia/Hong_Kong",
+  "round": "H07 slice six - contract prerequisite storage (migration 0043, DirectoryPage.Total, CountPendingProjectFileChanges)",
+  "checkpoint": "cp-2026-10-11-h07-directory-identity-storage",
+  "task_index": 60,
+  "task_id": "task-9e6b402b",
+  "round_stamp": "2026-10-11 06:20:53",
+  "gate_window": "2026-10-11 06:17:45 → 2026-10-11 06:20:53",
+  "gates_total": 33,
+  "gates_all_zero": true,
+  "gates_command_rows": 13,
+  "gates_assertion_rows": 20,
+  "gate_logs": [
+    "h07f-storage-dependency-verify.txt",
+    "h07f-storage-gates-summary.txt",
+    "h07f-storage-gofmt-broken-first-attempt.txt",
+    "h07f-storage-gofmt.txt",
+    "h07f-storage-module-focus.txt",
+    "h07f-storage-module-tests.txt",
+    "h07f-storage-module-vet.txt",
+    "h07f-storage-native-tests.txt",
+    "h07f-storage-native-vet.txt",
+    "h07f-storage-server-build.txt",
+    "h07f-storage-server-tests.txt",
+    "h07f-storage-server-vet.txt",
+    "h07f-storage-store-focus.txt",
+    "h07f-storage-web3-build.txt",
+    "h07f-storage-web3-tests.txt"
+  ],
+  "proofs": [
+    {
+      "record": "h07f-storage-backend-verification.json",
+      "keys_relative_to": "repository root",
+      "selection_rule": "every regular file under modules/resourcefs, third_party/regexp2, apps/server recorded relative to the repository root, pruning node_modules/dist/.git/.vite/coverage/.turbo/.next/build",
+      "source_count": 2387,
+      "hashes_rechecked": 2387,
+      "mismatches": [],
+      "missing": [],
+      "rechecked_equals_declared": true
+    },
+    {
+      "record": "h07f-storage-frontend-verification.json",
+      "keys_relative_to": "apps/web3",
+      "selection_rule": "every regular file under apps/web3 recorded relative to apps/web3, pruning node_modules/dist/.git/.vite/coverage/.turbo/.next/build and *.tsbuildinfo",
+      "source_count": 233,
+      "hashes_rechecked": 233,
+      "mismatches": [],
+      "missing": [],
+      "rechecked_equals_declared": true
+    }
+  ],
+  "focused_counts": {
+    "store": {
+      "top_level": 12,
+      "pass_lines": 12,
+      "fail": 0,
+      "skip": 0
+    },
+    "module": {
+      "top_level": 6,
+      "pass_lines": 6,
+      "fail": 0,
+      "skip": 0
+    },
+    "ledger_store": {
+      "pass": 12,
+      "fail": 0,
+      "skip": 0
+    },
+    "ledger_module": {
+      "pass": 6
+    },
+    "web3": {
+      "pass": 130,
+      "fail": 0,
+      "ledger": {
+        "pass": 130,
+        "fail": 0,
+        "build_exit": 0
+      }
+    }
+  },
+  "doc_gates_after_the_battery": {
+    "note": "this round edited the contract and the playbook after the battery finished, so the assertions that read those two files were re-evaluated here rather than only inherited from the ledger",
+    "contract_stale_phrases": [],
+    "contract_missing_needles": [],
+    "contract_sha256": "55A4B8DAC2C959EB4DFAF910B64A3AC983EF268D7EB2A258B424BF8511AAD570",
+    "contract_sha256_at_battery": "55A4B8DAC2C959EB4DFAF910B64A3AC983EF268D7EB2A258B424BF8511AAD570",
+    "contract_unchanged": true,
+    "playbook_sha256": "848D4FFC1B12F55A3D73BC3AB7C13CF06D188FAF8DD14620DBCB1B06F90BEC16",
+    "playbook_literals": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "pointer_literal": true
+  },
+  "broken_links": {
+    "all_in_docs_read": [
+      "docs/active/project-state/HANDOFF.md -> ../tests/evidence/workbench-2026-10-08/go-vet-vcs-assets.txt"
+    ],
+    "inherited": [
+      "docs/active/project-state/HANDOFF.md -> ../tests/evidence/workbench-2026-10-08/go-vet-vcs-assets.txt"
+    ],
+    "written_this_round": []
+  },
+  "applied_migrations": {
+    "count": 8,
+    "hashes": {
+      "0035_project_file_journal.sql": "FA6983B8623E39114AC7F5B1138F805A0FF711E53B2BAB53A33CEEEF25ACC012",
+      "0036_project_file_parses.sql": "D4C3FCEEE9FFA1779393043DA229CC6AC87CD4AC5B54532D3D7FA4D930326C42",
+      "0037_catalog_query_projection.sql": "CD2A847AFF42B69A08EF0EB79C501A6EC333FEBAEEC915F2AACE2FA16566B6F4",
+      "0038_catalog_pinyin_projection.sql": "2EE95A85FFA41B2F0BF874594ABBA2C7BE24EBC566B31B02D5D707A05F3EB569",
+      "0039_catalog_sort_projection.sql": "98AC8752B122CD472182AE2B8EE546D43448C77D5FFA14A673512597AD73C65C",
+      "0040_project_file_renames.sql": "6ADE508E7790B2FA2B9A2FAA9DC2D3C76B2EA3AE85769A317715C5695D074232",
+      "0041_project_file_deletes.sql": "8B59EC3627FF46ED7BB17F4814902883C86D10AF844308E39E906B8AB2BF7906",
+      "0042_project_file_recovery.sql": "B59E1EE8032C9F56F64CB9B3B81E9622003874455B2532D6312EB4FE2BC9E6D5"
+    },
+    "mtimes": {
+      "0035_project_file_journal.sql": "2026-10-09T16:37:25.392Z",
+      "0036_project_file_parses.sql": "2026-10-09T17:17:53.693Z",
+      "0037_catalog_query_projection.sql": "2026-10-09T17:57:08.131Z",
+      "0038_catalog_pinyin_projection.sql": "2026-10-09T23:12:01.874Z",
+      "0039_catalog_sort_projection.sql": "2026-10-10T00:25:39.508Z",
+      "0040_project_file_renames.sql": "2026-10-10T16:24:35.540Z",
+      "0041_project_file_deletes.sql": "2026-10-10T17:21:54.973Z",
+      "0042_project_file_recovery.sql": "2026-10-10T18:14:40.375Z"
+    },
+    "drifted_since_battery": [],
+    "newest_write": "0043_project_file_directory_identity.sql",
+    "newest_write_mtime": "2026-10-10T21:34:17.607Z"
+  },
+  "code_freshness": {
+    "first_gate_at": "2026-10-11 06:17:45",
+    "code_files_modified_after_the_first_gate": []
+  },
+  "implementation_facts": {
+    "route_census_total": 137,
+    "project_file_routes_registered": 0,
+    "routes_project_files_go_exists": false,
+    "web3_project_files_ts_exists": false,
+    "new_service_methods_present": [],
+    "current_schema_version_in_source": 43,
+    "migration_files": 43
+  },
+  "shared_database": {
+    "path": "C:\\Users\\suluo\\AppData\\Local\\Temp\\mpack-data\\mpackstation.db",
+    "size": 9453961216,
+    "mtime": "2026-10-08T11:08:05.468Z",
+    "opened": false,
+    "migrated": false,
+    "written": false,
+    "at_battery": {
+      "path": "TEMP/mpack-data/mpackstation.db",
+      "present": true,
+      "size": 9453961216,
+      "mtime": "2026-10-08T11:08:05.468Z",
+      "wal_size": 486460792,
+      "wal_mtime": "2026-10-08T18:15:09.794Z",
+      "opened": false,
+      "migrated": false,
+      "written": false
+    }
+  },
+  "attribution": {
+    "this_round_files_backend": 7,
+    "this_round_files_frontend": 0,
+    "changed_by_others": [],
+    "added_by_others": [],
+    "changed_since_prior_round_by_others": [],
+    "added_since_prior_round_by_others": [],
+    "this_round_files_not_in_prior_delta": [],
+    "others_untouched": true,
+    "fingerprint_record_timestamp": "2026-10-11 06:45:56",
+    "gates_replayed_for_this_record": false
+  },
+  "stamp_alignment": {
+    "checkpoint_updated_at": true,
+    "task_updated_at": true,
+    "handoff_top_block": true,
+    "progress_header": true,
+    "progress_latest_bullet": true,
+    "progress_latest_stage_record": true,
+    "history_title": true,
+    "ledger_stamp": true
+  },
+  "assertion_failures": [
+    "0043-still-newest-write -> 0043 write mtime 2026-10-10T21:34:17.607Z is not later than every applied migration"
+  ],
+  "worktree": {
+    "porcelain_count": 3120,
+    "porcelain_count_at_battery": 3116,
+    "staged_count": 0,
+    "head": "e683b07db64bce838964451e31f8267a0db4f3db",
+    "branch": "DEV_2610-WK2",
+    "fingerprint": "sha256:9b2d89b26c0d78a783eef33d90b4f003831dc6c12750c4067fe50ccd045d7b73",
+    "fingerprint_prior_value": "sha256:47d0e83e1d14073f9aca1c7dccd9047c0d5076e8a4bef86b21715b7999bb3722",
+    "fingerprint_reproduces_from_the_stored_list": true,
+    "fingerprint_algorithm": "sha256 over the `git status --porcelain -uall` lines joined with \\n, rendered as 64 lowercase hex characters behind a `sha256:` prefix, which is the form the state file already carried; the prior value is re-derived from the list the file carried before this round wrote it, so both the algorithm and the value it produced are checked rather than copied",
+    "added_since_prior_state": [
+      "apps/server/internal/store/migrations/0043_project_file_directory_identity.sql",
+      "apps/server/internal/store/project_file_changes_pending_count_test.go",
+      "apps/server/internal/store/project_file_directory_identity_test.go",
+      "docs/active/project-state/history/2026-10-11-h07-directory-identity-storage-session-summary.md",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07f-storage-backend-verification.json",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07f-storage-close.mjs",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07f-storage-dependency-verify.txt",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07f-storage-fingerprint-console.txt",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07f-storage-frontend-verification.json",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07f-storage-gates-summary.json",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07f-storage-gates-summary.txt",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07f-storage-gates.mjs",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07f-storage-gofmt-broken-first-attempt.txt",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07f-storage-gofmt.txt",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07f-storage-module-focus.txt",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07f-storage-module-tests.txt",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07f-storage-module-vet.txt",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07f-storage-native-tests.txt",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07f-storage-native-vet.txt",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07f-storage-post-checkpoint-verification.json",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07f-storage-server-build.txt",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07f-storage-server-tests.txt",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07f-storage-server-vet.txt",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07f-storage-source-fingerprint.mjs",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07f-storage-store-focus.txt",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07f-storage-web3-build.txt",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07f-storage-web3-tests.txt"
+    ],
+    "added_not_explained_by_this_round": [],
+    "disappeared_since_prior_state": [],
+    "path_set_stable_across_the_two_writes_of_this_file": true
+  },
+  "state_json": {
+    "checkpoint_id": "cp-2026-10-11-h07-directory-identity-storage",
+    "task_index": 60,
+    "task_updated_at": "2026-10-11T06:20:53+08:00",
+    "evidence_entries_after_this_round": 61,
+    "related_files_after_this_round": 183,
+    "repository_structure": "monorepo:apps/web(web1)、apps/web2(IA v2.1 外壳)、apps/web3(当前唯一开发前端,IDE 外壳,端口 5271)、apps/server(Go+SQLite,当前代码 schema 43（本轮新增migration 0043，实测0001—0043连续无缺号）；共享运行服务本轮未打开，其schema只在更早轮次观测过、两处文档留下33与39两个陈旧数字，0040至0043都未在那里应用)、launcherCore(Rust+mc-launcher-core)、docs/、data/(运行期,gitignore)",
+    "summary_length": 5359,
+    "note_length": 4942,
+    "first_action_length": 2505,
+    "on_disk_reloaded": {
+      "byte_format_round_trip": true,
+      "close_claim_present": true,
+      "evidence_entries_on_disk": 61,
+      "related_files_on_disk": 183,
+      "fingerprint_matches_memory": true,
+      "fingerprint_reproducible_on_disk": true,
+      "porcelain_rows_on_disk": 3120
+    }
+  }
+}

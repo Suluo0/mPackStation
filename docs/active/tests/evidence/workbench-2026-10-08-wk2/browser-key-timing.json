@@ -1,0 +1,296 @@
+{
+  "samples": [
+    {
+      "key": "r",
+      "itemId": "minecraft:bamboo_door",
+      "direction": "out",
+      "domReadyMs": 99.40000000596046,
+      "nextFrameMs": 105.20000000298023,
+      "result": "updated"
+    },
+    {
+      "key": "u",
+      "itemId": "minecraft:bamboo_door",
+      "direction": "in",
+      "domReadyMs": 69.40000000596046,
+      "nextFrameMs": 77.5,
+      "result": "updated"
+    },
+    {
+      "key": "r",
+      "itemId": "minecraft:bamboo_door",
+      "direction": "out",
+      "domReadyMs": 58.099999994039536,
+      "nextFrameMs": 64.59999999403954,
+      "result": "updated"
+    },
+    {
+      "key": "u",
+      "itemId": "minecraft:bamboo_door",
+      "direction": "in",
+      "domReadyMs": 64.8999999910593,
+      "nextFrameMs": 70.8999999910593,
+      "result": "updated"
+    },
+    {
+      "key": "r",
+      "itemId": "minecraft:iron_ingot",
+      "direction": "out",
+      "domReadyMs": 55.29999999701977,
+      "nextFrameMs": 61.3999999910593,
+      "result": "updated"
+    },
+    {
+      "key": "u",
+      "itemId": "minecraft:iron_ingot",
+      "direction": "in",
+      "domReadyMs": 84.79999999701977,
+      "nextFrameMs": 94.29999999701977,
+      "result": "updated"
+    }
+  ],
+  "reads": [
+    {
+      "path": "/api/tasks/t-1791457345267671800-600/log",
+      "headersMs": 3.5999999940395355,
+      "status": 200,
+      "error": null
+    },
+    {
+      "path": "/api/tasks",
+      "headersMs": 3.8999999910593033,
+      "status": 200,
+      "error": null
+    },
+    {
+      "path": "/api/readyz",
+      "headersMs": 5.9000000059604645,
+      "status": 200,
+      "error": null
+    },
+    {
+      "path": "/api/tasks/t-1791457345267671800-600/log",
+      "headersMs": 3.3999999910593033,
+      "status": 200,
+      "error": null
+    },
+    {
+      "path": "/api/readyz",
+      "headersMs": 4.699999988079071,
+      "status": 200,
+      "error": null
+    },
+    {
+      "path": "/api/tasks",
+      "headersMs": 4.799999997019768,
+      "status": 200,
+      "error": null
+    },
+    {
+      "path": "/api/tasks/t-1791457345267671800-600/log",
+      "headersMs": 3.5,
+      "status": 200,
+      "error": null
+    },
+    {
+      "path": "/api/tasks/t-1791457345267671800-600/log",
+      "headersMs": 4.699999988079071,
+      "status": 200,
+      "error": null
+    },
+    {
+      "path": "/api/tasks",
+      "headersMs": 3.8999999910593033,
+      "status": 200,
+      "error": null
+    },
+    {
+      "path": "/api/readyz",
+      "headersMs": 6.199999988079071,
+      "status": 200,
+      "error": null
+    },
+    {
+      "path": "/api/tasks/t-1791457345267671800-600/log",
+      "headersMs": 3.2999999970197678,
+      "status": 200,
+      "error": null
+    },
+    {
+      "path": "/api/tasks/t-1791457345267671800-600/log",
+      "headersMs": 3.5,
+      "status": 200,
+      "error": null
+    },
+    {
+      "path": "/api/tasks",
+      "headersMs": 3.9000000059604645,
+      "status": 200,
+      "error": null
+    },
+    {
+      "path": "/api/readyz",
+      "headersMs": 5.899999991059303,
+      "status": 200,
+      "error": null
+    },
+    {
+      "path": "/api/tasks/t-1791457345267671800-600/log",
+      "headersMs": 3.2999999970197678,
+      "status": 200,
+      "error": null
+    },
+    {
+      "path": "/api/readyz",
+      "headersMs": 4.5999999940395355,
+      "status": 200,
+      "error": null
+    },
+    {
+      "path": "/api/tasks",
+      "headersMs": 4.699999988079071,
+      "status": 200,
+      "error": null
+    },
+    {
+      "path": "/api/tasks/t-1791457345267671800-600/log",
+      "headersMs": 3.5,
+      "status": 200,
+      "error": null
+    },
+    {
+      "path": "/api/tasks/t-1791457345267671800-600/log",
+      "headersMs": 3.6000000089406967,
+      "status": 200,
+      "error": null
+    },
+    {
+      "path": "/api/tasks",
+      "headersMs": 4.699999988079071,
+      "status": 200,
+      "error": null
+    },
+    {
+      "path": "/api/readyz",
+      "headersMs": 6.600000008940697,
+      "status": 200,
+      "error": null
+    },
+    {
+      "path": "/api/tasks/t-1791457345267671800-600/log",
+      "headersMs": 3.2999999970197678,
+      "status": 200,
+      "error": null
+    },
+    {
+      "path": "/api/tasks/t-1791457345267671800-600/log",
+      "headersMs": 3.3999999910593033,
+      "status": 200,
+      "error": null
+    },
+    {
+      "path": "/api/tasks",
+      "headersMs": 4,
+      "status": 200,
+      "error": null
+    },
+    {
+      "path": "/api/readyz",
+      "headersMs": 5.799999997019768,
+      "status": 200,
+      "error": null
+    },
+    {
+      "path": "/api/tasks/t-1791457345267671800-600/log",
+      "headersMs": 3.5,
+      "status": 200,
+      "error": null
+    },
+    {
+      "path": "/api/tasks",
+      "headersMs": 4.5,
+      "status": 200,
+      "error": null
+    },
+    {
+      "path": "/api/readyz",
+      "headersMs": 6.799999997019768,
+      "status": 200,
+      "error": null
+    },
+    {
+      "path": "/api/tasks/t-1791457345267671800-600/log",
+      "headersMs": 3.4000000059604645,
+      "status": 200,
+      "error": null
+    },
+    {
+      "path": "/api/tasks/t-1791457345267671800-600/log",
+      "headersMs": 3.7000000029802322,
+      "status": 200,
+      "error": null
+    },
+    {
+      "path": "/api/readyz",
+      "headersMs": 4.799999997019768,
+      "status": 200,
+      "error": null
+    },
+    {
+      "path": "/api/tasks",
+      "headersMs": 4.700000002980232,
+      "status": 200,
+      "error": null
+    },
+    {
+      "path": "/api/tasks/t-1791457345267671800-600/log",
+      "headersMs": 3.5999999940395355,
+      "status": 200,
+      "error": null
+    },
+    {
+      "path": "/api/tasks/t-1791457345267671800-600/log",
+      "headersMs": 3.5,
+      "status": 200,
+      "error": null
+    },
+    {
+      "path": "/api/tasks",
+      "headersMs": 4.100000008940697,
+      "status": 200,
+      "error": null
+    },
+    {
+      "path": "/api/readyz",
+      "headersMs": 6.299999997019768,
+      "status": 200,
+      "error": null
+    },
+    {
+      "path": "/api/tasks/t-1791457345267671800-600/log",
+      "headersMs": 3.5,
+      "status": 200,
+      "error": null
+    },
+    {
+      "path": "/api/readyz",
+      "headersMs": 4.399999991059303,
+      "status": 200,
+      "error": null
+    },
+    {
+      "path": "/api/tasks",
+      "headersMs": 4.4000000059604645,
+      "status": 200,
+      "error": null
+    },
+    {
+      "path": "/api/tasks/t-1791457345267671800-600/log",
+      "headersMs": 3.5999999940395355,
+      "status": 200,
+      "error": null
+    }
+  ],
+  "scope": "existing real pack, production AppFrame under same StrictMode, one browser page, warm finite R/U checks; DOM readiness and next animation frame, not exact paint latency or browser memory",
+  "main": "铁锭\nitem\n✕\n索引\n关系\n↵\n链路\nC\n魔改\nE\n编排\nQ\n关系\n铁锭\nminecraft:iron_ingot\n作为产物 77 R\n作为原料 696 U\n画布\n清单\n铁锭\n工作台\nae2:decorative/quartz_fixture\n有序\n1×2\n产出 ×2\n1/696\n工作台\n→\n2\n充能石英火把×2\n作为原料 696 条 · 位置 1/696 · ← → 换配方 · 点材料槽下钻\n同一焦点的其它配方\n695\n工作台\n2\n工作台\nanother_furniture:service_bell\n有序\n2×3\n产出 ×3\n工作台\n→\n3\n服务铃×3\n工作台\n3\n工作台\nanvilcraft:advanced_comparator\n有序\n工作台\n→\n高级比较器\n工作台\n4\n工作台\nanvilcraft:anvil_hammer\n有序\n3×1\n工作台\n→\n铁砧锤\n工作台\n5\n工作台\nanvilcraft:charge_collector\n有序\n工作台\n→\n集电器\n工作台\n6\n工作台\nanvilcraft:charger\n有序\n工作台\n→\n充电器\n任意\nglass panes\n同类的任意一种都行\n工作台\n7\n工作台\nanvilcraft:chipped_anvil\n有序\n工作台\n→\n开裂的铁砧\n工作台\n8\n工作台\nanvilcraft:chute\n有序\n产出 ×4\n工作台\n→\n4\n溜槽×4\n工作台\n9\n工作台\nanvilcraft:damaged_anvil\n有序\n工作台\n→\n损坏的铁砧\n工作台\n10\n工作台\nanvilcraft:disk\n有序\n工作台\n→\n磁盘\n工作台\n11\n工作台\nanvilcraft:fish_tank\n有序\n工作台\n→\n鱼缸\n任意\nglass panes ×5\n同类的任意一种都行\n工作台\n12\n工作台\nanvilcraft:heater\n有序\n工作台\n→\n电加热器\n…另有 683 条，切「清单」看全部。\n相关配方 · 暂无预览\n263\ncharger_charging\nanvilcraft:charger_charging/magnet_i"
+}

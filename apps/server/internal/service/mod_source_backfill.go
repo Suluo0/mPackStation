@@ -39,11 +39,11 @@ CurseForge 没有等价能力（它的指纹接口只认 murmur2），所以反�
 
 // BackfillResult 是一次存量修复的账本。
 type BackfillResult struct {
-	Total     int      `json:"total"`     // 需要修复的模组数（有 SHA-1、但来源身份缺失）
-	Resolved  int      `json:"resolved"`  // 反查成功并已写回身份
-	NoLookup  int      `json:"noLookup"`  // 平台侧查不到这个哈希（多半是自建/改过的 jar）
-	Failed    int      `json:"failed"`    // 调用出错（限流、网络）
-	Skipped   int      `json:"skipped"`   // 没有 SHA-1，无从反查
+	Total      int      `json:"total"`      // 需要修复的模组数（有 SHA-1、但来源身份缺失）
+	Resolved   int      `json:"resolved"`   // 反查成功并已写回身份
+	NoLookup   int      `json:"noLookup"`   // 平台侧查不到这个哈希（多半是自建/改过的 jar）
+	Failed     int      `json:"failed"`     // 调用出错（限流、网络）
+	Skipped    int      `json:"skipped"`    // 没有 SHA-1，无从反查
 	Unresolved []string `json:"unresolved"` // 仍未解决的名字，供前端提示
 }
 
@@ -149,6 +149,13 @@ func (a *API) BackfillPackModSources(ctx context.Context, packID string, concurr
 // 包改名、目录被挪走之后前者就是一条死记录。
 // 拿不到时返回空串：调用方据此退化，不要猜路径。
 func (a *API) packModsDir(ctx context.Context, packID, packName string) string {
+	if pack, err := a.repo.GetPack(ctx, packID); err == nil && strings.TrimSpace(pack.InstanceDir) != "" {
+		candidate := filepath.Join(filepath.Clean(pack.InstanceDir), "mods")
+		if fi, err := os.Stat(candidate); err == nil && fi.IsDir() {
+			return candidate
+		}
+		return "" // An explicit binding must not silently read another instance.
+	}
 	if dir, derr := a.repo.LatestInstallDirForPack(ctx, packID); derr == nil && dir != "" {
 		candidate := filepath.Join(filepath.Clean(dir), "mods")
 		if fi, serr := os.Stat(candidate); serr == nil && fi.IsDir() {

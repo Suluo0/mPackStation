@@ -1,0 +1,24 @@
+[
+  {
+    "check": "initial",
+    "count": "物品 38235 / 38235 · 可合成 1 · 配方 19335",
+    "nodes": 801,
+    "tiles": 182
+  },
+  {
+    "check": "end",
+    "last": "fixture:item_38234",
+    "tiles": 169
+  },
+  {
+    "check": "R",
+    "url": "http://127.0.0.1:5271/tests/catalog-performance.html?pack=fixture-perf&item=minecraft%3Abamboo_door&q=minecraft%3Abamboo_door&mode=graph",
+    "main": "竹门\nitem\n✕\n索引\n关系\n↵\n链路\nC\n魔改\nE\n编排\nQ\n关系\n竹门\nminecraft:bamboo_door\n作为产物 1 R\n作为原料 0 U\n画布\n清单\n竹门\n工作台\nminecraft:bamboo_door\n有序\n3×2\n产出 ×3\n1/1\n竹\n竹\n竹\n竹\n竹\n竹\n工作台\n→\n竹\n3\n竹门×3\n作为产物 1 条 · 位置 1/1 · 点材料槽下钻\n同一焦点的其它配方 0\n这是该方向唯一的一条。\n 未结构化配方 · 目录全部 19334",
+    "foldCards": 0
+  },
+  {
+    "check": "current-fold",
+    "cards": 0,
+    "fold": " 其他配方 19334"
+  }
+]

@@ -1,0 +1,16 @@
+2026/10/12 15:05:23 INFO task submitted task_id=t-1791788723245661700-1 kind=index title=解析文件：data/demo/recipes/test.json pack_id=pack-f8ad2918e3755a33c1d8bbd0 max_attempts=2 idempotent=true
+2026/10/12 15:05:23 INFO task started task_id=t-1791788723245661700-1 worker=project-test epoch=1 kind=index
+2026/10/12 15:05:23 INFO task succeeded task_id=t-1791788723245661700-1 message=succeeded
+--- FAIL: TestProjectMoveAfterParseQueuesNewPathWithStableIdentity (0.21s)
+    project_index_move_test.go:25: 0 <nil>
+2026/10/12 15:05:23 INFO task submitted task_id=t-1791788723452438300-6 kind=index title=解析文件：data/demo/recipes/test.json pack_id=pack-0ea202399bf0821650aed586 max_attempts=2 idempotent=true
+--- FAIL: TestProjectMoveAfterDispatchDoesNotReuseOldPathTask (0.19s)
+    project_index_move_test.go:54: 0 idempotency key payload conflict
+2026/10/12 15:05:23 INFO task submitted task_id=t-1791788723640716700-8 kind=index title=解析文件：data/demo/recipes/test.json pack_id=pack-ece260e76f1c692d13b36ae8 max_attempts=2 idempotent=true
+2026/10/12 15:05:23 INFO task started task_id=t-1791788723640716700-8 worker=project-test epoch=1 kind=index
+2026/10/12 15:05:23 WARN task failed, retry scheduled task_id=t-1791788723640716700-8 code=task_failed err="openat data/demo/recipes/test.json: The system cannot find the file specified." attempt=1 max_attempts=2 delay_ms=1000 retryable=true
+--- FAIL: TestProjectDeleteAfterDispatchRetiresOldTaskWithoutReadingGoneFile (0.19s)
+    project_index_move_test.go:70: task=&{ID:t-1791788723640716700-8 PackID:0x37251038f770 Kind:index Title:解析文件：data/demo/recipes/test.json Status:queued Progress:0 Message:retry scheduled in 1s: openat data/demo/recipes/test.json: The system cannot find the file specified. Payload:{"parserVersion":"project-json-v1:7d833f4897fdb7ead79fbcef2bd4a63b2d2fbdeb8ca953f6925934ac49dd9cd2","path":"data/demo/recipes/test.json","revision":"9470073f7ebbb872b8f45f464b6501765e23ee4e7c93b8742f20d2b5cca804ea","rootId":"project-root-6cf8ede046fcc132e2d3f19e","sequence":1} PayloadPath: ErrorCode:task_failed ErrorMessage:openat data/demo/recipes/test.json: The system cannot find the file specified. Attempt:1 MaxAttempts:2 RecoverCount:0 LeaseOwner: LeaseEpoch:0 LeaseExpiresAt:<nil> IdempotencyKey:project-index-9d0c7f3aa058ce94f54b1695 CreatedAt:2026-10-12 15:05:23.64 +0800 CST UpdatedAt:2026-10-12 15:05:24.648 +0800 CST StartedAt:2026-10-12 15:05:23.647 +0800 CST FinishedAt:<nil>} err=<nil> want=succeeded
+FAIL
+FAIL	mpackstation/internal/service	1.247s
+FAIL

@@ -1,0 +1,825 @@
+{
+  "round": "h07g7c",
+  "scope": "closing verification for H07 slice seven (contract 前置第 5 条): eight service project-file methods, the DomainError translation layer, four store facts and two store ports",
+  "timestamp": "2026-10-11 12:41:03",
+  "timezone": "Asia/Hong_Kong",
+  "read_only_against_code_tree": true,
+  "writes": [
+    "docs/active/project-state/state.json",
+    "docs/active/tests/evidence/resourcefs-2026-10-11/h07g7c-post-checkpoint-verification.json",
+    "docs/active/tests/evidence/resourcefs-2026-10-11/h07g7c-doc-anchors-inside-close.txt"
+  ],
+  "assertion_count": 44,
+  "failed": 0,
+  "assertions": [
+    {
+      "pass": true,
+      "name": "backend fingerprint record re-verifies file by file",
+      "detail": "paths=2394 missing=0 hash_mismatches=0"
+    },
+    {
+      "pass": true,
+      "name": "frontend fingerprint record re-verifies file by file",
+      "detail": "paths=233 missing=0 hash_mismatches=0"
+    },
+    {
+      "pass": true,
+      "name": "backend tree still selects the same number of files",
+      "detail": "live=2394 recorded=2394"
+    },
+    {
+      "pass": true,
+      "name": "frontend tree still selects the same number of files",
+      "detail": "live=233 recorded=233"
+    },
+    {
+      "pass": true,
+      "name": "the five declared files are keyed in the records the way the records say they are, so the delta counts hits rather than misses",
+      "detail": "held_in_new=5 held_in_previous=2 forward_slash_hits=0 key_style=path.relative against the repository root (backslashes on this machine); identical to the baselines"
+    },
+    {
+      "pass": true,
+      "name": "backend delta vs the previous segment is exactly the five declared files",
+      "detail": "added=3 changed=2 unexplained=0"
+    },
+    {
+      "pass": true,
+      "name": "frontend untouched against the previous segment record",
+      "detail": "differing=0 count=233"
+    },
+    {
+      "pass": true,
+      "name": "long-baseline leftovers each resolve to a named earlier round that both declared the file and holds its hash",
+      "detail": "changed_leftovers=8 added_leftovers=23 total=31 candidate_records=11 unattributed=0"
+    },
+    {
+      "pass": true,
+      "name": "the four Go module manifests that exist are byte-identical to the previous segment record, and the two absent go.sum files are absent from the tree and from the records",
+      "detail": "existing=4 drifted=0 unheld=0 absent_go_sum=2 absent_yet_keyed=0"
+    },
+    {
+      "pass": true,
+      "name": "ledger still classifies 30 rows as 20 gates + 3 snapshots + 4 kept failures + 3 assertions",
+      "detail": "rows=30 gates=20 snapshots=3 preserved=4 assertions=3"
+    },
+    {
+      "pass": true,
+      "name": "all twenty pass/fail gates carry exit=0 in their own log",
+      "detail": "nonzero=0"
+    },
+    {
+      "pass": true,
+      "name": "the four kept failures are three non-zero exits plus the exit-0-but-wrong snapshot parser",
+      "detail": "exits=1/0/1/1"
+    },
+    {
+      "pass": true,
+      "name": "every logged row names a file that is on disk",
+      "detail": "missing=0"
+    },
+    {
+      "pass": true,
+      "name": "each row exit re-read from its log matches the ledger",
+      "detail": "drifted=0"
+    },
+    {
+      "pass": true,
+      "name": "no h07g7c text log is unclaimed by the ledger or the close",
+      "detail": "unclaimed=none"
+    },
+    {
+      "pass": true,
+      "name": "the eight contract cases plus the five store support cases passed inside their own logs",
+      "detail": "store_pass=5/0 service_pass=14/0 named_new_cases=8"
+    },
+    {
+      "pass": true,
+      "name": "full-package, module, native and web3 counts re-read from their logs",
+      "detail": "backend_ok=13/0 module=2 native=4 web3=130/0"
+    },
+    {
+      "pass": true,
+      "name": "schema 44, 44 migration files, none added this round",
+      "detail": "const=44 files=44 added=0"
+    },
+    {
+      "pass": true,
+      "name": "the eight methods, the ordered 404/410 judgement and the 410 construction still sit on the lines the documents cite",
+      "detail": "anchors=12 drifted=0"
+    },
+    {
+      "pass": true,
+      "name": "documentation-truth gate re-run inside the close",
+      "detail": "exit=0 total=79 pass=79 fail=0"
+    },
+    {
+      "pass": true,
+      "name": "precondition 6 and 7 are still unwritten: no handler file, no web3 client, no project-files route, no sentinel case in the transport layer",
+      "detail": "routes_handler=false web3_client=false literal_files=0 symbol_files=0 routes=137 project_files_routes=0 ErrProjectFile_lines=0"
+    },
+    {
+      "pass": true,
+      "name": "the DomainError branch is still the first thing writeHTTPError consults, which is why no case was added to the switch",
+      "detail": "domain_error_line=215 switch_line=259"
+    },
+    {
+      "pass": true,
+      "name": "each of the five ports has exactly one production caller (the service file), the directory table has one write site, no change row claims indexed, and 410 is built in service but emitted by no handler",
+      "detail": "ports=5 single_caller=5 insert_sites=1 indexed_sites=0 410_service=1 410_httpapi=0"
+    },
+    {
+      "pass": true,
+      "name": "the ten applied migrations (0035—0044) match every earlier record that holds them and none is unheld",
+      "detail": "files=10 drifted=0 min_records_holding_one=1"
+    },
+    {
+      "pass": true,
+      "name": "this round touched no migration file: the newest migration predates the newest code file",
+      "detail": "mtime_0044_utc=2026-10-11T00:41:55.981Z newest_migration_utc=2026-10-11T00:41:55.981Z newest_code_utc=2026-10-11T02:22:28.023Z"
+    },
+    {
+      "pass": true,
+      "name": "each code landing minute in the ledger is the file mtime measured now",
+      "detail": "mismatched=none"
+    },
+    {
+      "pass": true,
+      "name": "no code file was touched after the first green gate the ledger records",
+      "detail": "first_green_capture=2026-10-11 10:39:20 late=0"
+    },
+    {
+      "pass": true,
+      "name": "the test file predates the implementation it drove, while the preserved red is a reproduction captured after that implementation landed",
+      "detail": "test_mtime=2026-10-11 10:21:53 impl_mtime=2026-10-11 10:22:28 red_capture=2026-10-11 10:39:19 newest_code=2026-10-11 10:22:28"
+    },
+    {
+      "pass": true,
+      "name": "shared development database unchanged since the previous segment (stat only, never opened)",
+      "detail": "size=9453961216 mtime=2026-10-08T11:08:05.468Z recorded_before=9453961216/2026-10-08T11:08:05.468Z"
+    },
+    {
+      "pass": true,
+      "name": "the four relay documents are all newer than the declared clock reading",
+      "detail": "stamp=2026-10-11 11:25:05 oldest=2026-10-11 11:33:01"
+    },
+    {
+      "pass": true,
+      "name": "the API contract is newer than the code it describes",
+      "detail": "contract_mtime=2026-10-11 10:56:25 newest_code=2026-10-11 10:22:28"
+    },
+    {
+      "pass": true,
+      "name": "no live document was edited after the documentation gate last read them",
+      "detail": "gate_log_mtime=2026-10-11 12:05:26 later_docs=0"
+    },
+    {
+      "pass": true,
+      "name": "each document states the ledger arithmetic inside its own this-round window, and where the superseded execution model is still named it is named inside a retraction",
+      "detail": "progress(windows=2,arith=true,retracted=line 297,stale=0) playbook(windows=1,arith=true,retracted=none,stale=0) handoff(windows=1,arith=true,retracted=top section,stale=0) report(windows=1,arith=true,retracted=none,stale=0)"
+    },
+    {
+      "pass": true,
+      "name": "every relative link this segment wrote resolves",
+      "detail": "unresolved=none"
+    },
+    {
+      "pass": true,
+      "name": "worktree discipline holds",
+      "detail": "staged=0 head=e683b07 branch=DEV_2610-WK2"
+    },
+    {
+      "pass": true,
+      "name": "state.json round-trips byte exactly under its declared format",
+      "detail": "chars=542852"
+    },
+    {
+      "pass": true,
+      "name": "the previously registered worktree fingerprint is reproducible from the registered porcelain list",
+      "detail": "registered=sha256:9a7a988d4c9 porcelain_lines=3196"
+    },
+    {
+      "pass": true,
+      "name": "every path added since the registered snapshot belongs to this segment or is a named prior-segment write, and none disappeared",
+      "detail": "porcelain=3253 registered=3196 added=57 own_segment=52 prior_segment_writes=5 foreign=0 gone=0"
+    },
+    {
+      "pass": true,
+      "name": "the worktree delta is measured against the 3196 lines state.json registers, with no duplicate paths and nothing disappearing",
+      "detail": "registered=3196 distinct_now=undefined now=3253 added=57 own_segment=52 prior=5 foreign=0 gone=0 battery_snapshot=3226 grew_by=27"
+    },
+    {
+      "pass": true,
+      "name": "the structure sentence this write corrects is still the registered one",
+      "detail": "old=true new=false"
+    },
+    {
+      "pass": true,
+      "name": "the carrier task stays partial, this write promotes no acceptance status",
+      "detail": "verification=\"partial\" evidence_before=70"
+    },
+    {
+      "pass": true,
+      "name": "state.json re-read from disk round-trips byte exactly",
+      "detail": "chars=555852"
+    },
+    {
+      "pass": true,
+      "name": "the new state carries this segment",
+      "detail": "checkpoint=cp-2026-10-11-h07-service-project-file-methods evidence=70->74 related=201->211 porcelain=3253"
+    },
+    {
+      "pass": true,
+      "name": "the newly written fingerprint is reproducible from the newly registered porcelain list",
+      "detail": "same function, same data"
+    }
+  ],
+  "evidence_inventory_before_this_record": {
+    "txt": 37,
+    "mjs": 7,
+    "json": 4
+  },
+  "ledger": {
+    "total_rows": 30,
+    "gates": 20,
+    "snapshots": 3,
+    "kept_failures": 4,
+    "assertions": 3,
+    "capture_window": "2026-10-11 10:39:19 -> 2026-10-11 12:05:26",
+    "battery_window": "2026-10-11 10:39:19 -> 2026-10-11 10:43:51 (22 of the battery's 23 rows; the twenty-third is the migration snapshot, rewritten at 10:45:25 after its parser was fixed)"
+  },
+  "fingerprints": {
+    "backend": {
+      "key_style": "path.relative against the repository root (backslashes on this machine); identical to the baselines",
+      "declared_paths_held_as_keys": 5,
+      "declared_keys_held_by_previous_record": 2,
+      "added_keys": [
+        "apps\\server\\internal\\service\\project_file_service.go",
+        "apps\\server\\internal\\service\\project_file_service_test.go",
+        "apps\\server\\internal\\store\\project_file_service_ports_test.go"
+      ],
+      "changed_keys": [
+        "apps\\server\\internal\\store\\project_file_journal.go",
+        "apps\\server\\internal\\store\\project_file_identity.go"
+      ],
+      "paths": 2394,
+      "missing": 0,
+      "hash_mismatches": 0,
+      "live_selection": 2394,
+      "delta_added": 3,
+      "delta_changed": 2,
+      "unexplained": 0,
+      "long_baseline_changed_leftovers": 8,
+      "long_baseline_added_leftovers": 23,
+      "long_baseline_candidate_records": 11,
+      "long_baseline_unattributed": 0,
+      "long_baseline_attribution": {
+        "modules\\resourcefs\\files.go": [
+          "h07d-directory"
+        ],
+        "modules\\resourcefs\\path.go": [
+          "h07d-directory"
+        ],
+        "modules\\resourcefs\\project.go": [
+          "h07a-rename",
+          "h07b-delete"
+        ],
+        "apps\\server\\cmd\\server\\main.go": [
+          "h07c-recovery"
+        ],
+        "apps\\server\\internal\\service\\project_files.go": [
+          "h07c-recovery"
+        ],
+        "apps\\server\\internal\\store\\pack_repo.go": [
+          "h07a-rename",
+          "h07b-delete"
+        ],
+        "apps\\server\\internal\\store\\project_file_parse_test.go": [
+          "h07a-rename",
+          "h07b-delete"
+        ],
+        "apps\\server\\internal\\store\\store.go": [
+          "h07a-rename",
+          "h07b-delete",
+          "h07c-recovery",
+          "h07f-storage",
+          "h07g7b"
+        ],
+        "modules\\resourcefs\\delete.go": [
+          "h07b-delete"
+        ],
+        "modules\\resourcefs\\delete_test.go": [
+          "h07b-delete"
+        ],
+        "modules\\resourcefs\\directory.go": [
+          "h07d-directory",
+          "h07f-storage"
+        ],
+        "modules\\resourcefs\\directory_test.go": [
+          "h07d-directory",
+          "h07f-storage"
+        ],
+        "modules\\resourcefs\\rename.go": [
+          "h07a-rename",
+          "h07d-directory"
+        ],
+        "modules\\resourcefs\\rename_test.go": [
+          "h07a-rename"
+        ],
+        "apps\\server\\internal\\service\\project_recovery.go": [
+          "h07c-recovery"
+        ],
+        "apps\\server\\internal\\service\\project_recovery_test.go": [
+          "h07c-recovery"
+        ],
+        "apps\\server\\internal\\store\\migrations\\0040_project_file_renames.sql": [
+          "h07a-rename"
+        ],
+        "apps\\server\\internal\\store\\migrations\\0041_project_file_deletes.sql": [
+          "h07b-delete"
+        ],
+        "apps\\server\\internal\\store\\migrations\\0042_project_file_recovery.sql": [
+          "h07c-recovery"
+        ],
+        "apps\\server\\internal\\store\\migrations\\0043_project_file_directory_identity.sql": [
+          "h07f-storage"
+        ],
+        "apps\\server\\internal\\store\\migrations\\0044_project_file_delete_entry_identity.sql": [
+          "h07g7b"
+        ],
+        "apps\\server\\internal\\store\\project_file_changes_pending_count_test.go": [
+          "h07f-storage"
+        ],
+        "apps\\server\\internal\\store\\project_file_delete.go": [
+          "h07b-delete",
+          "h07c-recovery",
+          "h07g7b"
+        ],
+        "apps\\server\\internal\\store\\project_file_delete_identity_test.go": [
+          "h07g7b"
+        ],
+        "apps\\server\\internal\\store\\project_file_delete_test.go": [
+          "h07b-delete"
+        ],
+        "apps\\server\\internal\\store\\project_file_directory_identity_test.go": [
+          "h07f-storage"
+        ],
+        "apps\\server\\internal\\store\\project_file_identity_test.go": [
+          "h07g7a"
+        ],
+        "apps\\server\\internal\\store\\project_file_recovery.go": [
+          "h07c-recovery"
+        ],
+        "apps\\server\\internal\\store\\project_file_recovery_test.go": [
+          "h07c-recovery"
+        ],
+        "apps\\server\\internal\\store\\project_file_rename.go": [
+          "h07a-rename",
+          "h07b-delete",
+          "h07c-recovery",
+          "h07g7a"
+        ],
+        "apps\\server\\internal\\store\\project_file_rename_test.go": [
+          "h07a-rename",
+          "h07b-delete"
+        ]
+      }
+    },
+    "frontend": {
+      "paths": 233,
+      "missing": 0,
+      "hash_mismatches": 0,
+      "live_selection": 233,
+      "delta_vs_previous_segment": 0
+    },
+    "module_manifests": {
+      "files": [
+        "apps/server/go.mod",
+        "apps/server/go.sum",
+        "modules/resourcefs/go.mod",
+        "third_party/regexp2/go.mod"
+      ],
+      "drift": 0,
+      "unheld": 0,
+      "absent_go_sum": [
+        "modules/resourcefs/go.sum",
+        "third_party/regexp2/go.sum"
+      ],
+      "absent_yet_keyed": 0
+    }
+  },
+  "doc_gate_rerun": {
+    "exit": 0,
+    "total": 79,
+    "pass": 79,
+    "fail": 0,
+    "log": "h07g7c-doc-anchors-inside-close.txt"
+  },
+  "focused_counts": {
+    "store_support_ports": {
+      "pass": 5,
+      "fail": 0
+    },
+    "service_project_file_family": {
+      "pass": 14,
+      "fail": 0,
+      "named_new_cases": 8
+    },
+    "backend_packages_ok": 13,
+    "backend_fail": 0,
+    "module_packages_ok": 2,
+    "native_packages_ok": 4,
+    "web3_pass": 130,
+    "web3_fail": 0,
+    "schema_constant": 44,
+    "migration_files": 44,
+    "migrations_added_this_round": 0
+  },
+  "code_anchors": [
+    {
+      "file": "project_file_service.go",
+      "line": 194,
+      "measured": 194
+    },
+    {
+      "file": "project_file_service.go",
+      "line": 258,
+      "measured": 258
+    },
+    {
+      "file": "project_file_service.go",
+      "line": 273,
+      "measured": 273
+    },
+    {
+      "file": "project_file_service.go",
+      "line": 309,
+      "measured": 309
+    },
+    {
+      "file": "project_file_service.go",
+      "line": 434,
+      "measured": 434
+    },
+    {
+      "file": "project_file_service.go",
+      "line": 481,
+      "measured": 481
+    },
+    {
+      "file": "project_file_service.go",
+      "line": 569,
+      "measured": 569
+    },
+    {
+      "file": "project_file_service.go",
+      "line": 620,
+      "measured": 620
+    },
+    {
+      "file": "project_file_service.go",
+      "line": 170,
+      "measured": 170
+    },
+    {
+      "file": "project_file_service.go",
+      "line": 988,
+      "measured": 988
+    },
+    {
+      "file": "project_file_journal.go",
+      "line": 131,
+      "measured": 131
+    },
+    {
+      "file": "project_file_identity.go",
+      "line": 209,
+      "measured": 209
+    }
+  ],
+  "absences_measured_now": {
+    "routes_project_files_go": false,
+    "web3_projectFiles_ts": false,
+    "httpapi_prod_go_files": 15,
+    "httpapi_files_mentioning_project_files": 0,
+    "httpapi_files_with_ProjectFile_symbol": 0,
+    "mux_routes_total": 137,
+    "project_files_routes": 0,
+    "ErrProjectFile_lines_in_httpapi": 0,
+    "domain_error_branch_line": 215,
+    "big_switch_line": 259
+  },
+  "port_callers_measured_now": {
+    "ports": [
+      "ProjectFileEntryByID",
+      "ProjectFileGoneByEntryID",
+      "RegisterProjectFileDirectory",
+      "ProjectFileDirectoryByOrigin",
+      "ProjectFileIdentitiesByPaths"
+    ],
+    "extra_callers_outside_service_and_definition": {
+      "ProjectFileEntryByID": 0,
+      "ProjectFileGoneByEntryID": 0,
+      "RegisterProjectFileDirectory": 0,
+      "ProjectFileDirectoryByOrigin": 0,
+      "ProjectFileIdentitiesByPaths": 0
+    },
+    "directory_insert_sites": 1,
+    "indexed_writer_sites": 0,
+    "project_file_gone_in_service": 1,
+    "project_file_gone_in_httpapi": 0
+  },
+  "applied_migrations": {
+    "files": 10,
+    "hash_drift": 0,
+    "held_by": {
+      "0035_project_file_journal.sql": {
+        "records": [
+          "h07f close",
+          "h07f fingerprint",
+          "h07g7a fingerprint",
+          "h07g7b fingerprint"
+        ],
+        "mismatched": []
+      },
+      "0036_project_file_parses.sql": {
+        "records": [
+          "h07f close",
+          "h07f fingerprint",
+          "h07g7a fingerprint",
+          "h07g7b fingerprint"
+        ],
+        "mismatched": []
+      },
+      "0037_catalog_query_projection.sql": {
+        "records": [
+          "h07f close",
+          "h07f fingerprint",
+          "h07g7a fingerprint",
+          "h07g7b fingerprint"
+        ],
+        "mismatched": []
+      },
+      "0038_catalog_pinyin_projection.sql": {
+        "records": [
+          "h07f close",
+          "h07f fingerprint",
+          "h07g7a fingerprint",
+          "h07g7b fingerprint"
+        ],
+        "mismatched": []
+      },
+      "0039_catalog_sort_projection.sql": {
+        "records": [
+          "h07f close",
+          "h07f fingerprint",
+          "h07g7a fingerprint",
+          "h07g7b fingerprint"
+        ],
+        "mismatched": []
+      },
+      "0040_project_file_renames.sql": {
+        "records": [
+          "h07f close",
+          "h07f fingerprint",
+          "h07g7a fingerprint",
+          "h07g7b fingerprint"
+        ],
+        "mismatched": []
+      },
+      "0041_project_file_deletes.sql": {
+        "records": [
+          "h07f close",
+          "h07f fingerprint",
+          "h07g7a fingerprint",
+          "h07g7b fingerprint"
+        ],
+        "mismatched": []
+      },
+      "0042_project_file_recovery.sql": {
+        "records": [
+          "h07f close",
+          "h07f fingerprint",
+          "h07g7a fingerprint",
+          "h07g7b fingerprint"
+        ],
+        "mismatched": []
+      },
+      "0043_project_file_directory_identity.sql": {
+        "records": [
+          "h07f fingerprint",
+          "h07g7a fingerprint",
+          "h07g7b fingerprint"
+        ],
+        "mismatched": []
+      },
+      "0044_project_file_delete_entry_identity.sql": {
+        "records": [
+          "h07g7b fingerprint"
+        ],
+        "mismatched": []
+      }
+    },
+    "hashes": {
+      "0035_project_file_journal.sql": "FA6983B8623E39114AC7F5B1138F805A0FF711E53B2BAB53A33CEEEF25ACC012",
+      "0036_project_file_parses.sql": "D4C3FCEEE9FFA1779393043DA229CC6AC87CD4AC5B54532D3D7FA4D930326C42",
+      "0037_catalog_query_projection.sql": "CD2A847AFF42B69A08EF0EB79C501A6EC333FEBAEEC915F2AACE2FA16566B6F4",
+      "0038_catalog_pinyin_projection.sql": "2EE95A85FFA41B2F0BF874594ABBA2C7BE24EBC566B31B02D5D707A05F3EB569",
+      "0039_catalog_sort_projection.sql": "98AC8752B122CD472182AE2B8EE546D43448C77D5FFA14A673512597AD73C65C",
+      "0040_project_file_renames.sql": "6ADE508E7790B2FA2B9A2FAA9DC2D3C76B2EA3AE85769A317715C5695D074232",
+      "0041_project_file_deletes.sql": "8B59EC3627FF46ED7BB17F4814902883C86D10AF844308E39E906B8AB2BF7906",
+      "0042_project_file_recovery.sql": "B59E1EE8032C9F56F64CB9B3B81E9622003874455B2532D6312EB4FE2BC9E6D5",
+      "0043_project_file_directory_identity.sql": "0762DBFE0E2A8CEDD41C6D61C7098C7279C786253A47B8601432541572E31E54",
+      "0044_project_file_delete_entry_identity.sql": "F54277AFEF0FB10FA0D30F6A56A295DF674C31F4970671F506C56B4F2DEF27F6"
+    },
+    "mtime_0044_utc": "2026-10-11T00:41:55.981Z",
+    "newest_migration_utc": "2026-10-11T00:41:55.981Z",
+    "newest_code_utc": "2026-10-11T02:22:28.023Z"
+  },
+  "code_landing_measured": {
+    "apps/server/internal/service/project_file_service.go": "2026-10-11 10:22:28",
+    "apps/server/internal/service/project_file_service_test.go": "2026-10-11 10:21:53",
+    "apps/server/internal/store/project_file_service_ports_test.go": "2026-10-11 09:50:53",
+    "apps/server/internal/store/project_file_journal.go": "2026-10-11 09:48:49",
+    "apps/server/internal/store/project_file_identity.go": "2026-10-11 09:51:03"
+  },
+  "code_landing_in_ledger": "2026-10-11 09:48:49 project_file_journal.go / 2026-10-11 09:50:53 project_file_service_ports_test.go / 2026-10-11 09:51:03 project_file_identity.go / 2026-10-11 10:21:53 project_file_service_test.go / 2026-10-11 10:22:28 project_file_service.go (file mtimes). Order as measured: the service test predates the service implementation by 35s, which is the sequence the reproduced red below proves; on the store side project_file_journal.go (09:48:49) predates project_file_service_ports_test.go (09:50:53) while project_file_identity.go (09:51:03) follows it, so the store additions are proven only by their green focused run — this round keeps no store-side red log and does not claim one",
+  "first_green_gate_capture": "2026-10-11 10:39:20",
+  "test_first_red_capture": "2026-10-11 10:39:19",
+  "test_first_ordering": {
+    "test_file": "apps/server/internal/service/project_file_service_test.go",
+    "test_mtime": "2026-10-11 10:21:53",
+    "impl_file": "apps/server/internal/service/project_file_service.go",
+    "impl_mtime": "2026-10-11 10:22:28",
+    "red_captured_after_the_implementation_landed": true,
+    "note": "the preserved red is a reproduction taken from a temporary copy of the tree, so its capture time is later than the code by design"
+  },
+  "refusals": {
+    "first_attempt_console_on_disk": true,
+    "first_attempt_console": "docs/active/tests/evidence/resourcefs-2026-10-11/h07g7c-close-first-attempt-refused.txt",
+    "note": "the refusal record at this path is overwritten by each attempt, so it holds the LAST refusal (the assumed go.sum), not the first six; the first pass survives only as its console. Registered as a slip rather than smoothed over.",
+    "latest_refusal": {
+      "timestamp": "2026-10-11 12:33:58",
+      "assertions": 41,
+      "failing": 1,
+      "failing_names": [
+        "the five Go module manifests are byte-identical to the previous segment record :: drifted=0 unheld=1 held=4/5"
+      ]
+    }
+  },
+  "shared_database": {
+    "path": "C:\\Users\\suluo\\AppData\\Local\\Temp\\mpack-data\\mpackstation.db",
+    "size": 9453961216,
+    "mtime": "2026-10-08T11:08:05.468Z",
+    "wal_size": 486460792,
+    "wal_mtime": "2026-10-08T18:15:09.794Z",
+    "opened": false,
+    "migrated": false,
+    "written": false
+  },
+  "documentation_chain": {
+    "declared_stamp": "2026-10-11 11:25:05",
+    "doc_mtimes": {
+      "docs/active/api/project-files.md": "2026-10-11 10:56:25",
+      "docs/active/architecture/resourcefs-agent-playbook.md": "2026-10-11 11:33:01",
+      "docs/active/issues/backend-project-filesystem-progress.md": "2026-10-11 12:02:41",
+      "docs/active/project-state/HANDOFF.md": "2026-10-11 12:01:22",
+      "docs/active/project-state/history/2026-10-11-h07-service-project-file-methods-session-summary.md": "2026-10-11 12:04:45"
+    },
+    "relay_documents": [
+      "docs/active/architecture/resourcefs-agent-playbook.md",
+      "docs/active/issues/backend-project-filesystem-progress.md",
+      "docs/active/project-state/HANDOFF.md",
+      "docs/active/project-state/history/2026-10-11-h07-service-project-file-methods-session-summary.md"
+    ],
+    "contract_document": {
+      "path": "docs/active/api/project-files.md",
+      "measured_mtime": "2026-10-11 10:56:25",
+      "measured_after": "2026-10-11 10:22:28"
+    },
+    "gate_log_mtime": "2026-10-11 12:05:26",
+    "documents_newer_than_the_gate_read_them": [],
+    "ledger_arithmetic": [
+      {
+        "name": "progress",
+        "windows": 2,
+        "present": true,
+        "retracted_named_claims": [
+          "line 297"
+        ],
+        "stale": []
+      },
+      {
+        "name": "playbook",
+        "windows": 1,
+        "present": true,
+        "retracted_named_claims": [],
+        "stale": []
+      },
+      {
+        "name": "handoff",
+        "windows": 1,
+        "present": true,
+        "retracted_named_claims": [
+          "top section"
+        ],
+        "stale": []
+      },
+      {
+        "name": "report",
+        "windows": 1,
+        "present": true,
+        "retracted_named_claims": [],
+        "stale": []
+      }
+    ],
+    "report_unresolved_links": []
+  },
+  "worktree": {
+    "staged": 0,
+    "porcelain_lines": 3253,
+    "head": "e683b07db64bce838964451e31f8267a0db4f3db",
+    "branch": "DEV_2610-WK2",
+    "battery_snapshot_lines": 3226,
+    "grew_since_battery": 27,
+    "added_since_registered": 57,
+    "own_segment": 52,
+    "prior_segment_writes": [
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07g7b-doc-close-disclosure.mjs",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07g7b-post-checkpoint-verification.json",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07g7b-post-close-addendum-console.txt",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07g7b-post-close-addendum.json",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07g7b-post-close-addendum.mjs"
+    ],
+    "foreign_added": [],
+    "disappeared": [],
+    "added_paths": [
+      "apps/server/internal/service/project_file_service.go",
+      "apps/server/internal/service/project_file_service_test.go",
+      "apps/server/internal/store/project_file_service_ports_test.go",
+      "docs/active/project-state/history/2026-10-11-h07-service-project-file-methods-session-summary.md",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07g7b-doc-close-disclosure.mjs",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07g7b-post-checkpoint-verification.json",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07g7b-post-close-addendum-console.txt",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07g7b-post-close-addendum.json",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07g7b-post-close-addendum.mjs",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07g7c-backend-verification.json",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07g7c-backend.txt",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07g7c-battery-console.txt",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07g7c-battery-run-console.txt",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07g7c-close-console.txt",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07g7c-close-first-attempt-refused.txt",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07g7c-close.mjs",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07g7c-doc-anchors-inside-close.txt",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07g7c-doc-anchors-red-docs-not-synced.txt",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07g7c-doc-anchors-red-wrong-anchor-and-docs-not-synced.txt",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07g7c-doc-anchors.mjs",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07g7c-doc-anchors.txt",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07g7c-doc-citation-repair.mjs",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07g7c-doc-citation-repair.txt",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07g7c-doc-claim-repair.mjs",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07g7c-doc-claim-repair.txt",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07g7c-frontend-verification.json",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07g7c-gates-summary-selfcheck-caught-own-output.txt",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07g7c-gates-summary.json",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07g7c-gates-summary.mjs",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07g7c-gates-summary.txt",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07g7c-gates.mjs",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07g7c-gofmt.txt",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07g7c-httpapi-full.txt",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07g7c-migration-continuity-defective-first-parser.txt",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07g7c-migration-continuity.txt",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07g7c-module-modverify.txt",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07g7c-module-tests.txt",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07g7c-module-vet.txt",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07g7c-native-vet.txt",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07g7c-native.txt",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07g7c-post-checkpoint-verification-refused.json",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07g7c-server-build.txt",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07g7c-server-modverify.txt",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07g7c-server-vet.txt",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07g7c-service-focus.txt",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07g7c-service-full.txt",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07g7c-service-red.txt",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07g7c-shared-db-stat.txt",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07g7c-source-fingerprint-console.txt",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07g7c-source-fingerprint.mjs",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07g7c-store-focus.txt",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07g7c-store-full.txt",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07g7c-web3-build.txt",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07g7c-web3-suite.txt",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07g7c-web3-tsc-build.txt",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07g7c-web3-tsc.txt",
+      "docs/active/tests/evidence/resourcefs-2026-10-11/h07g7c-worktree.txt"
+    ],
+    "path_extractor": "fixed-width two-character status column; a rename arrow resolves to its right-hand path"
+  },
+  "state_written": {
+    "checkpoint": "cp-2026-10-11-h07-service-project-file-methods",
+    "updated_at": "2026-10-11T04:41:03.919Z",
+    "note_length": 3366,
+    "evidence": 74,
+    "related_files": 211,
+    "fingerprint": "sha256:2671af93dd7…",
+    "chars": 555852
+  }
+}

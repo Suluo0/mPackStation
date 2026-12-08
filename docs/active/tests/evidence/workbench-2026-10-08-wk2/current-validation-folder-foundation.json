@@ -1,0 +1,41 @@
+{
+  "recorded_at_local": "2026-10-09 02:10:27",
+  "branch": "DEV_2610-WK2",
+  "head": "e683b07db64bce838964451e31f8267a0db4f3db",
+  "source_fingerprints": {
+    "backend": "sha256:c079a441fb19b622b53205b0e2ce421433cd989ee344d0fb62aaa43f999c77f1",
+    "frontend": "sha256:456974d999c038ce956edb113c5919ac21dee38a675144f108ee960056690705"
+  },
+  "backend_gates": {
+    "go_test": "go-test-workbench-folders.txt",
+    "go_vet": "go-vet-workbench-folders.txt",
+    "result": "passed"
+  },
+  "frontend_gates": {
+    "build": "frontend-build-workbench-folders.txt",
+    "tests": "frontend-test-workbench-folders.txt",
+    "test_count": 34,
+    "result": "passed"
+  },
+  "source_schema": 34,
+  "runtime_schema_last_observed": 33,
+  "migration_loaded": false,
+  "service_restart": false,
+  "project_data_writes": false,
+  "browser_verification": "not run for directory foundation",
+  "isolated_checks": [
+    "schema33 to34 legacy classification migration and database reopen",
+    "same pack/area parent scope, stable mod membership on rename, nonempty deletion refusal",
+    "depth and names, activity/outbox rollback, unchanged catalog revisions",
+    "HTTP DTO/status/error contract and frontend schema/request fixture",
+    "Git folders collection, manifest restore and transaction rollback, invalid hierarchy refusal"
+  ],
+  "verification": "partial",
+  "acceptance": "pending",
+  "remaining": [
+    "NavTree and SourcesPanel folder tree/menu integration",
+    "standard shared service restart and migration with applicable authorization",
+    "real project directory UI persistence and Git historical restore validation",
+    "P01 browser memory, long session and precise R/U latency"
+  ]
+}

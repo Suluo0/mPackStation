@@ -1,0 +1,400 @@
+✔ advancement names, old/new item icons, hidden flags and unknown conditions retain the actual definition (3.657ms)
+✔ explicit requirements preserve AND-of-OR groups; malformed and missing references never imply completion (0.3843ms)
+✔ recipe unlocks, invisible advancements and visible game goals stay distinct without discarding entries (0.1518ms)
+✔ text components honor translation fallback, arguments, extras and plain text without executing component actions (0.3576ms)
+✔ parent chains are navigation relationships; cycles and external parents terminate without dropping nodes (0.4749ms)
+✔ condition resource names use catalog/real language text and leave unknown identifiers intact (0.1949ms)
+✔ selected source pagination reads beyond 1000 entries with encoded scope and rejects a stalled cursor (53.0618ms)
+✔ source cancellation prevents a second page and propagates the request signal (0.5529ms)
+✔ language resources use English fallback, selected locale and source overrides; failure remains explicit (4.8023ms)
+✔ decoded indexes reuse canonical objects and retain every raw ref and payload (6.725ms)
+✔ background decode enforces compact version, dictionary references and response structure (3.5876ms)
+✔ successful worker response transfers the input and terminates exactly once (18.0106ms)
+✔ scope cancellation rejects old work, removes listeners and ignores a late result (0.7542ms)
+✔ already-cancelled and cancellation-during-start paths cannot leave a worker alive (0.5443ms)
+✔ worker validation failure, startup error and unreadable messages never publish data (0.7574ms)
+✔ HTTP snapshot read preserves encoded scope and only the unsupported-view compatibility fallback (3.8938ms)
+✔ HTTP deadline covers background work after the response body has finished (0.7258ms)
+✔ definition transfer removes raw graphs, keeps indexes, and hydrates only the accessed recipe (0.703ms)
+✔ definition decoding preserves identity and deep mutations after hundreds of other reads and assignment (8.4169ms)
+✔ empty, primitive, Unicode and nested JSON definitions remain lossless; omitted definitions retain schema rejection (1.0547ms)
+✔ malformed definition offsets reject before any getters are installed or catalog is published (1.3072ms)
+✔ lazy definitions produce the same visible recipe slots and full chain as the original definitions (1.6091ms)
+✔ inline fallback and Worker definition packets have the same lazy payload contract (0.4011ms)
+✔ production worker posts both definition buffers as transfers and retains validated mention indexes (60.4129ms)
+✔ the recorded live HTTP bodies pass the zod boundary unchanged (4.9974ms)
+✔ the detail boundary reuses the page summary fields instead of a second copy (0.2039ms)
+✔ zod keeps the server budgets and rejects impossible numbers (2.0386ms)
+✔ detail and name calls hit the registered routes once with the pinned version (16.9311ms)
+✔ a version conflict or a pinned-generation miss is one error, never a fallback read (2.2961ms)
+✔ a late detail or name response is cancelled when the scope changes (0.367ms)
+✔ these reads never borrow the whole-catalog snapshot (2.7351ms)
+✔ backend filter oracle follows current production predicates, concept order and wire decoding (52.4378ms)
+✔ first load requests one finite page with complete query and whole-generation totals (1.9285ms)
+✔ forward and backward traversal has no gaps or duplicates and drops distant pages (5.9516ms)
+✔ End seeks directly and Home seeks first without walking intermediate pages (0.5617ms)
+✔ keyboard destinations cross the loaded boundary instead of clamping to its last item (0.82ms)
+✔ simultaneous next-page requests merge into one pending operation (0.314ms)
+✔ reopening cancels old scope and late data cannot overwrite the new seek (2.4043ms)
+✔ edge failure preserves displayed data; retry repeats the same cursor (0.595ms)
+✔ empty, unresolved and invalid pagination remain explicit (0.5131ms)
+✔ workspace reads request the bounded translation projection and still validate the response (21.6318ms)
+✔ compact transport preserves names, tags, raw definitions and all reference roles and quantities (2.4506ms)
+✔ only an unsupported view falls back during a frontend/backend update (1.6555ms)
+✔ switching catalog scope aborts an in-flight read, including an already aborted scope (0.5137ms)
+✔ a read deadline is distinct from scope cancellation and never falls back or rebuilds (0.5998ms)
+✔ generated metadata oracle still equals the current production client functions (20.7933ms)
+✔ shared helpers keep their old empty and bounded behaviour (0.2146ms)
+✔ the recorded live HTTP bodies pass the zod boundary unchanged (4.1747ms)
+✔ zod keeps the server budgets and rejects impossible numbers (1.7346ms)
+✔ helper calls hit the registered routes once and drop empty parameters (18.992ms)
+✔ an unbuilt or conflicting generation is one error, never a whole-catalog fallback (3.3087ms)
+✔ a late helper response is cancelled when the scope changes (0.3475ms)
+✖ the workbench reads these numbers from the shared helpers, not a second copy (4.8444ms)
+✔ 38,235 items mount only visible rows and a small overscan buffer (0.8666ms)
+✔ the last partial row is reachable, resizing changes columns, and empty lists have zero height (0.2256ms)
+✔ backend phonetic oracle stays bound to the actual frontend converter and predicates (52.6659ms)
+✔ real HTTP fixtures separate one-page summaries from original definition text (6.3719ms)
+✔ reads exactly one page, encodes scope and filters, and keeps the supplied generation (14.5077ms)
+✔ body reads require an explicit generation/key and retain malformed or custom source text (0.3719ms)
+✔ cursor/unready errors cause no whole-catalog retry or hidden fallback (0.9978ms)
+✔ switching scope cancels the in-flight page request and does not fetch the next page (0.3891ms)
+✔ backend regex oracle uses production text/filter predicates and JavaScript RegExp semantics (47.5459ms)
+✔ default budget counts UTF-8 payload bytes for strings and JSON objects (1.4878ms)
+✔ activity prunes all expired entries, including keys nobody reads again (0.5228ms)
+✔ a cache key separates every part the server answers differently (0.3595ms)
+✔ concurrent reads of one key merge and a settled key is served from cache (0.3179ms)
+✔ one caller cancelling does not take the answer away from the others (0.6618ms)
+✔ the last waiter leaving cancels the request and frees the in-flight slot (3.1549ms)
+✔ a failed load is not cached and frees its slot (0.4749ms)
+✔ a superseded scope refuses its late answer while other readers keep theirs (0.3745ms)
+✔ an entry over the entry budget evicts the least recently used answer (0.3743ms)
+✔ the byte budget binds before the entry budget and an oversized answer is only returned (0.4437ms)
+✔ age expires an answer even when the entry count never moved (0.2003ms)
+✔ evict drops cached answers by scope prefix and leaves running requests alone (0.2566ms)
+✔ observe keeps pending apart from an empty result (2.9517ms)
+✔ observe delivers errors and releases its slot on unsubscribe (0.7985ms)
+✔ a group that observed two generations is re-read pinned to one and never spliced (0.429ms)
+✔ a group that agrees on one generation is read exactly once per key (0.1432ms)
+✔ a group that stays inconsistent reports a conflict instead of mixing versions (0.3757ms)
+✔ the shipped budget is the documented one and nonsense is refused (0.2435ms)
+✔ search uses one bounded ranked page and names pinned to the same generation (30.6646ms)
+✔ identical live consumers merge; cancelling one preserves the remaining search (2.3149ms)
+✔ reload cancels old reads, notifies callers and never reuses their latest-generation cache (3.5579ms)
+✔ mismatched pinned responses fail without snapshot fallback or follow-up pages (1.0958ms)
+✔ empty, failed and cancelled reads keep distinct meanings (1.48ms)
+✔ icon addresses carry generation and safely escape pack/key identifiers (0.1423ms)
+✔ item list forwards cursor, seek, filters and ordering without client sorting or body reads (0.819ms)
+✔ production search requests match the fixture replayed through real backend routes (3.1507ms)
+✔ metadata helpers share a pinned generation and match the real-route request fixture (4.4028ms)
+✔ prefix hints query remote tags/namespaces and search preview keeps full matching total (1.548ms)
+✔ warm pinyin searches retain full, initial and mixed syllable matching (9.0617ms)
+✔ renames and translation edits invalidate a warmed item search (0.376ms)
+✔ the same item ID in a new project uses that project’s actual names (0.2005ms)
+✔ concept searches stay correct after many unrelated query terms (4.5592ms)
+✖ a broad tag search keeps all 38,235 matches but renders only 30 preview rows (3.6762ms)
+✖ ordinary search reports its full count and offers the same complete-result route (0.4419ms)
+✖ small results stay complete and empty searches do not offer a misleading view-all action (0.4848ms)
+✔ production sorts still match the shared SQL ordering oracle without changing source items (7.684ms)
+✔ the recorded live HTTP bodies pass the zod boundary unchanged (4.263ms)
+✔ a member row reuses the page summary fields and drops only relations (0.1892ms)
+✔ zod keeps the member, evidence and page budgets and fails closed (4.4674ms)
+✔ the member page hits the registered route once with the pinned version (15.3024ms)
+✔ a conflict, an absent tag or an oversized page is one error, never a fallback read (1.6975ms)
+✔ a late member page is cancelled when the scope changes (0.385ms)
+✔ this read never borrows the whole-catalog snapshot (3.8324ms)
+✔ historical completions establish a baseline without triggering refresh (0.5174ms)
+✔ success, failed batches and cancellations refresh their durable partial results once (0.1466ms)
+✔ fast tasks completed entirely between polls still refresh (0.0953ms)
+✔ another pack, unrelated tasks and nonterminal progress do not refresh content (0.078ms)
+✔ a catalog completion is observed even when a parse finished in the same poll (0.0878ms)
+✔ trace survives a document restart, bounds count and includes actual signal details (2.64ms)
+✔ oversized payloads, corrupt storage and quota errors cannot disrupt the app (11.0568ms)
+✔ development signals are distinguished and every listener is removed on dispose (0.8119ms)
+✔ folder contract preserves stable identity, parent and mod membership keys (3.083ms)
+✔ folder API scopes and encodes each mutation, and keeps empty list responses (13.7527ms)
+✔ Home and End use the current expanded or narrowed list (0.8379ms)
+✔ a burst carries its selection through each direction and opens the final item (0.1108ms)
+✔ boundary moves clamp to the first and last item including a partial row (0.0981ms)
+✔ an empty list and an invalid Enter selection never open an old item (0.0851ms)
+✔ unknown keys do not move selection and commands after opening are not replayed (0.0882ms)
+✔ item editing collects direct, tag, bidirectional and unresolved relations once without dropping evidence (1.0998ms)
+✔ related selection never reads lazy definitions for the entire collection (1.4585ms)
+✔ replacement draft retains the native pattern, alternatives, components and custom fields without changing the source (0.2788ms)
+✔ new item draft keeps its explicit output and stable target; invalid JSON is never saved as a recipe (0.2801ms)
+✔ first item save writes once with encoded pack scope and reads the actual saved revision (15.9882ms)
+✔ retry after a lost create response reuses the same slug and cannot create a second document (1.5863ms)
+✔ saved draft edits use If-Match and reject a changed revision without overwriting it (1.4035ms)
+✔ description accepts a declared summary or explicit absence and rejects an unknown source (1.3345ms)
+✔ expanded member read is scoped and preserves unreadable-file errors (12.1043ms)
+✔ asset schema accepts real file roles and rejects synthetic mods or malformed hashes (1.6166ms)
+✔ reclassification adapts the real response and refreshes only the affected pack (12.0857ms)
+✔ asset listing uses the backend API path and validates its envelope (0.8143ms)
+✔ a saved classification still refreshes when queuing the catalog fails (0.8628ms)
+✔ browsing thousands of recipes releases old views while retaining recently used views (2.9634ms)
+✔ tail windows widen from the same cursor and retain early output (2.4027ms)
+✔ exact window boundary and incremental replay do not skip output (0.3547ms)
+✔ live output received before history stays present and duplicates merge once (0.748ms)
+✔ late response after switching sessions never publishes (0.1619ms)
+✔ read errors and non-advancing responses are rejected (0.3909ms)
+✔ all levels including unknown and RAW are on by default; search combines with exclusions (0.1885ms)
+✔ task detail accepts the actual Windows local-offset completion response (17.8815ms)
+✔ task times accept UTC, positive/negative offsets and null, but reject unzoned or malformed values (0.3157ms)
+✔ clear search and select an item before a commit preserve both user actions and filters (1.3263ms)
+✔ an intermediate navigation acknowledgment retains newer typing and dock selection (0.2891ms)
+✔ latest acknowledgment and repeated identical targets retain subsequent edits (0.1826ms)
+✔ history POP takes precedence even when it matches a pending intermediate search (0.1379ms)
+✔ external project/path/hash navigation discards pending work from the previous page (0.2516ms)
+✔ empty and null values remove keys; Unicode and punctuation survive navigation encoding (0.173ms)
+✔ two router instances cannot carry search or project changes into each other (0.1872ms)
+✔ readiness waits for the newest patch and clears on history navigation (0.1381ms)
+ℹ tests 150
+ℹ suites 0
+ℹ pass 146
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6548.6527
+
+✖ failing tests:
+
+test at tests\catalog-metadata-parity.test.mjs:186:1
+✖ the workbench reads these numbers from the shared helpers, not a second copy (4.8444ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /craftableItemCount\(catalog\)/. Input:
+  
+  "import {useEffect, useState} from 'react';\r\n" +
+    "import {listModContent, type ModContentItem} from '../api/modContent';\r\n" +
+    "import {useCatalog} from '../app/CatalogState';\r\n" +
+    "import {useCatalogItemWindow} from '../app/useCatalogItemWindow';\r\n" +
+    "import {PagedItemList} from './PagedItemList';\r\n" +
+    "import {FilterBuilder} from './FilterBuilder';\r\n" +
+    "import {useUrlPatch, useUrlState} from '../app/url';\r\n" +
+    "import {useItemContextMenu} from '../app/itemContextMenu';\r\n" +
+    "import {ItemQuickView} from './ItemGrid';\r\n" +
+    "import {Icon} from '../ui/Icon';\r\n" +
+    "import {AdvancementBrowser} from './AdvancementBrowser';\r\n" +
+    '\r\n' +
+    '/* 索引态（3A 升级）：网格（图标 + 方向键走格，Enter 进关系）/ 表格两视图（D-3B 决策）。\r\n' +
+    '   搜索框在来源面板的放大镜里（?q= 仍是单一事实源，这里只显示与清除）。 */\r\n' +
+    'const CAP_STEP = 200;\r\n' +
+    '\r\n' +
+    'export function ModeIndex() {\r\n' +
+    '  const {q, ns, type, src, view} = useUrlState();\r\n' +
+    "  if(type==='advancement'&&src)return <AdvancementBrowser modId={src} ns={ns}/>;\r\n" +
+    "  if (type && src && type !== 'item' && type !== 'item_model' && type !== 'item_icon') {\r\n" +
+    '    return <ModContentTable modId={src} kind={type} ns={ns}/>;\r\n' +
+    '  }\r\n' +
+    '  return <CatalogTable q={q} ns={ns} view={view}/>;\r\n' +
+    '}\r\n' +
+    '\r\n' +
+    "function CatalogTable({q, ns, view}: {q: string; ns: string | null; view: 'grid' | 'table'}) {\r\n" +
+    '  const patch = useUrlPatch();\r\n' +
+    '  const {packId, f, fmode, sort, dir, fs} = useUrlState();\r\n' +
+    '  const {rebuild} = useCatalog();\r\n' +
+    '  const {window: dataWindow, state, scope} = useCatalogItemWindow({q, ns: ns ?? undefined, f: f ?? undefined,\r\n' +
+    "    fmode: fmode === 'or' ? 'or' : 'and', sort: sort === 'id' || sort === 'name' || sort === 'type' ? sort : 'def',\r\n" +
+    "    dir: dir === 'desc' ? 'desc' : 'asc'});\r\n" +
+    '  const itemMenu = useItemContextMenu();\r\n' +
+    '  const {focus, setFocus, quick, setQuick} = itemMenu;\r\n' +
+    '  const openItemMenu = itemMenu.open;\r\n' +
+    '  const items = state?.items ?? [];\r\n' +
+    '  const totals = state?.totals;\r\n' +
+    '  const loading = !!dataWindow && (!state?.generation && !state?.error || !!state?.loading);\r\n' +
+    '\r\n' +
+    '  return (\r\n' +
+    '    <>\r\n' +
+    '      <div className="ed-toolbar">\r\n' +
+    '        <span className="title">索引</span>\r\n' +
+    '        {/* 简单搜索：JEI 式前缀（#标签 @来源 /正则 裸词），始终可见 */}\r\n' +
+    '        <input className="p-input ed-search" value={q} placeholder="搜：#标签 @来源 /正则 文本…"\r\n' +
+    '          onChange={e => patch({q: e.target.value || null})}/>\r\n' +
+    '        {q && (\r\n' +
+    `          <button type="button" className="ctx-clear" style={{color: 'var(--mc-muted)'}}\r\n` +
+    '            aria-label="清除搜索" onClick={() => patch({q: null})}>✕</button>\r\n' +
+    '        )}\r\n' +
+    '        {ns && (\r\n' +
+    '          <span className="q-chip" title="来源面板里点模组名设置的快捷筛选">\r\n' +
+    '            来源 {ns}\r\n' +
+    `            <button type="button" className="ctx-clear" style={{color: 'var(--mc-text-2)'}}\r\n` +
+    '              aria-label="清除来源" onClick={() => patch({ns: null, type: null})}>✕</button>\r\n' +
+    '          </span>\r\n' +
+    '        )}\r\n' +
+    '        {/* 高级搜索默认收起来：普通搜索只留一个漏斗图标，点开才展开复杂过滤器。\r\n' +
+    '            以前那个常驻的「高级」开关白占地方，而且一进索引就摊着多条件面板的入口。 */}\r\n' +
+    '        <button type="button" className={`p-btn${fs === \'1\' ? \' on-view\' : \'\'}`}\r\n' +
+    "          title={fs === '1' ? '收起高级搜索' : '高级搜索（多条件组合）'}\r\n" +
+    "          aria-pressed={fs === '1'}\r\n" +
+    "          onClick={() => patch({fs: fs === '1' ? null : '1'})}>\r\n" +
+    '          <Icon name="filter" size={12}/>\r\n' +
+    '        </button>\r\n' +
+    "        {fs === '1' && (\r\n" +
+    '          <span className="q-chip" title="高级搜索已开启">\r\n' +
+    `            高级<button type="button" className="ctx-clear" style={{color: 'var(--mc-text-2)'}}\r\n` +
+    '              aria-label="关闭高级搜索" onClick={() => patch({fs: null})}>✕</button>\r\n' +
+    '          </span>\r\n' +
+    '        )}\r\n' +
+    "        {fs === '1' && <FilterBuilder/>}\r\n" +
+    `        <select className="p-input" value={sort} onChange={e => patch({sort: e.target.value === 'def' ? null : e.target.value})} style={{width: 92}} title="排序">\r\n` +
+    '          <option value="def">默认排序</option>\r\n' +
+    '          <option value="name">按名称</option>\r\n' +
+    '          <option value="id">按 ID</option>\r\n' +
+    '          <option value="type">按类型</option>\r\n' +
+    '        </select>\r\n' +
+    '        {/* 方向切换：只显示一个箭头，升/降序切换时旧箭头滑出、新箭头滑入（.dir-arrow 动效），\r\n' +
+    '            当前显示的箭头本身就是排序状态。两个 icon 都保留在 DOM 里，靠 data-dir 决定谁在位。 */}\r\n' +
+    '        <button type="button" className="dir-btn"\r\n' +
+    "          title={dir === 'asc' ? '当前：升序，点击切到降序' : '当前：降序，点击切到升序'}\r\n" +
+    "          aria-label={dir === 'asc' ? '当前升序，点击切到降序' : '当前降序，点击切到升序'}\r\n" +
+    "          onClick={() => patch({dir: dir === 'asc' ? 'desc' : null})}>\r\n" +
+    '          <span className="dir-arrow" data-dir={dir}>\r\n' +
+    '            <span className="dir-a dir-down"><Icon name="sortdown" size={13}/></span>\r\n' +
+    '            <span className="dir-a dir-up"><Icon name="sortup" size={13}/></span>\r\n' +
+    '          </span>\r\n' +
+    '        </button>\r\n' +
+    '        <span className="grow"/>\r\n' +
+    '        {/* 计数口径写全：1330 是目录里的**全部**物品（原矿、方块、掉落这些不可合成的都在里面），\r\n' +
+    '            所以它必然大于配方数；可合成的输出只有 837 个，配方 1290 条 ——\r\n' +
+    '            1290 > 837 才对。只写「物品 / 配方」两个数会看成「配方比物品少，是不是漏了」。\r\n' +
+    '            末尾的 r14751 是目录版本号（只增计数器），和数据量无关，已去掉。 */}\r\n' +
+    '        <span className="ed-count" title="物品 = 目录全部物品（含不可合成）；可合成 = 有配方输出的物品种数；配方 = 配方条目数（同一物品可能有多条）">\r\n' +
+    "          物品 {state?.generation ? state.total : '…'}{totals ? ` / ${totals.items}` : ''}\r\n" +
+    '          {totals && ` · 可合成 ${totals.craftableItems} · 配方 ${totals.recipes}`} \r\n' +
+    '        </span>\r\n' +
+    '        <span className="view-switch">\r\n' +
+    '          <button type="button" className={`p-btn${view === \'grid\' ? \' on-view\' : \'\'}`} onClick={() => patch({view: null})}>网格</button>\r\n' +
+    '          <button type="button" className={`p-btn${view === \'table\' ? \' on-view\' : \'\'}`} onClick={() => patch({view: \'table\'})}>表格</button>\r\n' +
+    '        </span>\r\n' +
+    '        {loading && <span className="sub" role="status">正在加载物品…</span>}\r\n' +
+    '      </div>\r\n' +
+    '      {itemMenu.error && <div className="p-empty" role="alert">{itemMenu.error}</div>}\r\n' +
+    '      <div className="ed-scroll">\r\n' +
+    '        {!dataWindow && <div className="ed-placeholder">选择一个整合包查看物品。</div>}\r\n' +
+    '        {state?.error && <div className="p-empty" role="alert">{state.error}\r\n' +
+    '          <button type="button" className="p-btn" onClick={() => void dataWindow?.retry().catch(() => {})}>重试</button>\r\n' +
+    '          <button type="button" className="p-btn" onClick={() => void rebuild().catch(() => {})}>重新解析</button>\r\n' +
+    '        </div>}\r\n' +
+    '        {state?.stale && <div className="p-empty">内容有变化，当前显示上次解析结果。</div>}\r\n' +
+    `        {state?.generation && state.completeness !== 'complete' && <div className="p-empty">部分内容尚未解析完成。</div>}\r\n` +
+    "        {dataWindow && state && <PagedItemList pack={packId ?? ''} scope={scope} window={dataWindow} state={state} view={view}\r\n" +
+    "          selectedId={focus?.kind === 'item' ? focus.id : null}\r\n" +
+    "          onSelect={id => setFocus({kind: 'item', id})}\r\n" +
+    '          onQuick={(id, anchor) => setQuick({id, x: anchor.x, y: anchor.y})}\r\n' +
+    '          onContextMenu={openItemMenu}\r\n' +
+    "          onOpen={id => { setFocus({kind: 'item', id}); patch({mode: 'graph'}); }}/>} \r\n" +
+    '        {quick && (\r\n' +
+    "          <ItemQuickView packId={packId ?? ''} itemId={quick.id} anchor={quick}\r\n" +
+    '            onClose={() => setQuick(null)}\r\n' +
+    '            onOpenGraph={(id, rd) => {\r\n' +
+    '              /* 焦点 + 透镜 + 方向一次写完，别分两次导航。 */\r\n' +
+    "              setFocus({kind: 'item', id}, {patch: {mode: 'graph', rd: rd === 'in' ? 'in' : null, r: null, rpath: null}});\r\n" +
+    '              setQuick(null);\r\n' +
+    '            }}/>\r\n' +
+    '        )}\r\n' +
+    '        {state?.generation && items.length === 0 && !loading && !state.error && <div className="ed-placeholder">\r\n' +
+    "          当前来源{ns ? `（${ns}）` : ''}没有找到匹配「{q}」的物品。\r\n" +
+    '          {ns && q && <button type="button" className="p-btn" onClick={() => patch({ns: null, type: null})}>在全部来源中搜索</button>}\r\n' +
+    '          <div>支持 ID、中文名、英文名、拼音和来源缩写。</div>\r\n' +
+    '        </div>}\r\n' +
+    `        {state?.generation && items.length > 0 && <div className="ed-window-nav" style={{padding: '10px 4px', display: 'flex', gap: 8, alignItems: 'center'}}>\r\n` +
+    '          <span className="sub">第 {state.start + 1}—{state.start + items.length} 项 / 共 {state.total} 项</span>\r\n' +
+    '          <button type="button" className="p-btn" disabled={!!state.loading || !state.hasPrevious} onClick={() => void dataWindow?.open().catch(() => {})}>最前面</button>\r\n' +
+    '          <button type="button" className="p-btn" disabled={!!state.loading || !state.hasPrevious} onClick={() => void dataWindow?.previous().catch(() => {})}>加载更前</button>\r\n' +
+    '          <button type="button" className="p-btn" disabled={!!state.loading || !state.hasNext} onClick={() => void dataWindow?.next().catch(() => {})}>加载更多</button>\r\n' +
+    '          <button type="button" className="p-btn" disabled={!!state.loading || !state.hasNext} onClick={() => void dataWindow?.open(true).catch(() => {})}>最后面</button>\r\n' +
+    '        </div>}\r\n' +
+    '      </div>\r\n' +
+    '\r\n' +
+    '      {itemMenu.menu}\r\n' +
+    '    </>\r\n' +
+    '  );\r\n' +
+    '}\r\n' +
+    '\r\n' +
+    '/* 模组解析内容面（来源树下钻进入）：某模组某类 kind 的解析条目。\r\n' +
+    '   ?src= 是内部模组 id（内容 API 路径参数），?ns= 是目录命名空间（显示用）。 */\r\n' +
+    'function ModContentTable({modId, kind, ns}: {modId: string; kind: string; ns: string | null}) {\r\n' +
+    '  const {packId} = useUrlState();\r\n' +
+    '  const patch = useUrlPatch();\r\n' +
+    '  const [items, setItems] = useState<ModContentItem[]>([]);\r\n' +
+    '  const [total, setTotal] = useState(0);\r\n' +
+    '  const [error, setError] = useState<string | null>(null);\r\n' +
+    '  const [cap, setCap] = useState(CAP_STEP);\r\n' +
+    '\r\n' +
+    '  useEffect(() => {\r\n' +
+    '    if (!packId) return;\r\n' +
+    '    listModContent(packId, modId, {kind, limit: 1000})\r\n' +
+    '      .then(r => { setItems(r.items); setTotal(r.total); setError(null); })\r\n' +
+    '      .catch(e => setError(e instanceof Error ? e.message : String(e)));\r\n' +
+    '  }, [packId, modId, kind]);\r\n' +
+    '\r\n' +
+    '  return (\r\n' +
+    '    <>\r\n' +
+    '      <div className="ed-toolbar">\r\n' +
+    '        <span className="title">索引</span>\r\n' +
+    '        <span className="sub">{ns ?? modId} · {kind} · {total} 条{total > items.length ? `（取前 ${items.length}）` : \'\'}</span>\r\n' +
+    '        <span className="grow"/>\r\n' +
+    '        <button type="button" className="p-btn" onClick={() => patch({type: null})}>看物品目录</button>\r\n' +
+    '        <button type="button" className="p-btn" onClick={() => patch({type: null, ns: null, src: null})}>清除来源</button>\r\n' +
+    '      </div>\r\n' +
+    '      <div className="ed-scroll">\r\n' +
+    '        {error && <div className="ed-placeholder"><b>{error}</b></div>}\r\n' +
+    '        {!error && items.length === 0 && (\r\n' +
+    '          <div className="ed-placeholder">这个模组没有 {kind} 类解析内容。回来源树重新解析试试。</div>\r\n' +
+    '        )}\r\n' +
+    '        {!error && items.length > 0 && (\r\n' +
+    '          <table className="ed-table">\r\n' +
+    '            <thead>\r\n' +
+    '              <tr><th '... 816 more characters
+  
+      at TestContext.<anonymous> (file:///D:/workIn/mPackStation/apps/web3/tests/catalog-metadata-parity.test.mjs:189:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'import {useEffect, useState} from \'react\';\r\nimport {listModContent, type ModContentItem} from \'../api/modContent\';\r\nimport {useCatalog} from \'../app/CatalogState\';\r\nimport {useCatalogItemWindow} from \'../app/useCatalogItemWindow\';\r\nimport {PagedItemList} from \'./PagedItemList\';\r\nimport {FilterBuilder} from \'./FilterBuilder\';\r\nimport {useUrlPatch, useUrlState} from \'../app/url\';\r\nimport {useItemContextMenu} from \'../app/itemContextMenu\';\r\nimport {ItemQuickView} from \'./ItemGrid\';\r\nimport {Icon} from \'../ui/Icon\';\r\nimport {AdvancementBrowser} from \'./AdvancementBrowser\';\r\n\r\n/* 索引态（3A 升级）：网格（图标 + 方向键走格，Enter 进关系）/ 表格两视图（D-3B 决策）。\r\n   搜索框在来源面板的放大镜里（?q= 仍是单一事实源，这里只显示与清除）。 */\r\nconst CAP_STEP = 200;\r\n\r\nexport function ModeIndex() {\r\n  const {q, ns, type, src, view} = useUrlState();\r\n  if(type===\'advancement\'&&src)return <AdvancementBrowser modId={src} ns={ns}/>;\r\n  if (type && src && type !== \'item\' && type !== \'item_model\' && type !== \'item_icon\') {\r\n    return <ModContentTable modId={src} kind={type} ns={ns}/>;\r\n  }\r\n  return <CatalogTable q={q} ns={ns} view={view}/>;\r\n}\r\n\r\nfunction CatalogTable({q, ns, view}: {q: string; ns: string | null; view: \'grid\' | \'table\'}) {\r\n  const patch = useUrlPatch();\r\n  const {packId, f, fmode, sort, dir, fs} = useUrlState();\r\n  const {rebuild} = useCatalog();\r\n  const {window: dataWindow, state, scope} = useCatalogItemWindow({q, ns: ns ?? undefined, f: f ?? undefined,\r\n    fmode: fmode === \'or\' ? \'or\' : \'and\', sort: sort === \'id\' || sort === \'name\' || sort === \'type\' ? sort : \'def\',\r\n    dir: dir === \'desc\' ? \'desc\' : \'asc\'});\r\n  const itemMenu = useItemContextMenu();\r\n  const {focus, setFocus, quick, setQuick} = itemMenu;\r\n  const openItemMenu = itemMenu.open;\r\n  const items = state?.items ?? [];\r\n  const totals = state?.totals;\r\n  const loading = !!dataWindow && (!state?.generation && !state?.error || !!state?.loading);\r\n\r\n  return (\r\n    <>\r\n      <div className="ed-toolbar">\r\n        <span className="title">索引</span>\r\n        {/* 简单搜索：JEI 式前缀（#标签 @来源 /正则 裸词），始终可见 */}\r\n        <input className="p-input ed-search" value={q} placeholder="搜：#标签 @来源 /正则 文本…"\r\n          onChange={e => patch({q: e.target.value || null})}/>\r\n        {q && (\r\n          <button type="button" className="ctx-clear" style={{color: \'var(--mc-muted)\'}}\r\n            aria-label="清除搜索" onClick={() => patch({q: null})}>✕</button>\r\n        )}\r\n        {ns && (\r\n          <span className="q-chip" title="来源面板里点模组名设置的快捷筛选">\r\n            来源 {ns}\r\n            <button type="button" className="ctx-clear" style={{color: \'var(--mc-text-2)\'}}\r\n              aria-label="清除来源" onClick={() => patch({ns: null, type: null})}>✕</button>\r\n          </span>\r\n        )}\r\n        {/* 高级搜索默认收起来：普通搜索只留一个漏斗图标，点开才展开复杂过滤器。\r\n            以前那个常驻的「高级」开关白占地方，而且一进索引就摊着多条件面板的入口。 */}\r\n        <button type="button" className={`p-btn${fs === \'1\' ? \' on-view\' : \'\'}`}\r\n          title={fs === \'1\' ? \'收起高级搜索\' : \'高级搜索（多条件组合）\'}\r\n          aria-pressed={fs === \'1\'}\r\n          onClick={() => patch({fs: fs === \'1\' ? null : \'1\'})}>\r\n          <Icon name="filter" size={12}/>\r\n        </button>\r\n        {fs === \'1\' && (\r\n          <span className="q-chip" title="高级搜索已开启">\r\n            高级<button type="button" className="ctx-clear" style={{color: \'var(--mc-text-2)\'}}\r\n              aria-label="关闭高级搜索" onClick={() => patch({fs: null})}>✕</button>\r\n          </span>\r\n        )}\r\n        {fs === \'1\' && <FilterBuilder/>}\r\n        <select className="p-input" value={sort} onChange={e => patch({sort: e.target.value === \'def\' ? null : e.target.value})} style={{width: 92}} title="排序">\r\n          <option value="def">默认排序</option>\r\n          <option value="name">按名称</option>\r\n          <option value="id">按 ID</option>\r\n          <option value="type">按类型</option>\r\n        </select>\r\n        {/* 方向切换：只显示一个箭头，升/降序切换时旧箭头滑出、新箭头滑入（.dir-arrow 动效），\r\n            当前显示的箭头本身就是排序状态。两个 icon 都保留在 DOM 里，靠 data-dir 决定谁在位。 */}\r\n        <button type="button" className="dir-btn"\r\n          title={dir === \'asc\' ? \'当前：升序，点击切到降序\' : \'当前：降序，点击切到升序\'}\r\n          aria-label={dir === \'asc\' ? \'当前升序，点击切到降序\' : \'当前降序，点击切到升序\'}\r\n          onClick={() => patch({dir: dir === \'asc\' ? \'desc\' : null})}>\r\n          <span className="dir-arrow" data-dir={dir}>\r\n            <span className="dir-a dir-down"><Icon name="sortdown" size={13}/></span>\r\n            <span className="dir-a dir-up"><Icon name="sortup" size={13}/></span>\r\n          </span>\r\n        </button>\r\n        <span className="grow"/>\r\n        {/* 计数口径写全：1330 是目录里的**全部**物品（原矿、方块、掉落这些不可合成的都在里面），\r\n            所以它必然大于配方数；可合成的输出只有 837 个，配方 1290 条 ——\r\n            1290 > 837 才对。只写「物品 / 配方」两个数会看成「配方比物品少，是不是漏了」。\r\n            末尾的 r14751 是目录版本号（只增计数器），和数据量无关，已去掉。 */}\r\n        <span className="ed-count" title="物品 = 目录全部物品（含不可合成）；可合成 = 有配方输出的物品种数；配方 = 配方条目数（同一物品可能有多条）">\r\n          物品 {state?.generation ? state.total : \'…\'}{totals ? ` / ${totals.items}` : \'\'}\r\n          {totals && ` · 可合成 ${totals.craftableItems} · 配方 ${totals.recipes}`} \r\n        </span>\r\n        <span className="view-switch">\r\n          <button type="button" className={`p-btn${view === \'grid\' ? \' on-view\' : \'\'}`} onClick={() => patch({view: null})}>网格</button>\r\n          <button type="button" className={`p-btn${view === \'table\' ? \' on-view\' : \'\'}`} onClick={() => patch({view: \'table\'})}>表格</button>\r\n        </span>\r\n        {loading && <span className="sub" role="status">正在加载物品…</span>}\r\n      </div>\r\n      {itemMenu.error && <div className="p-empty" role="alert">{itemMenu.error}</div>}\r\n      <div className="ed-scroll">\r\n        {!dataWindow && <div className="ed-placeholder">选择一个整合包查看物品。</div>}\r\n        {state?.error && <div className="p-empty" role="alert">{state.error}\r\n          <button type="button" className="p-btn" onClick={() => void dataWindow?.retry().catch(() => {})}>重试</button>\r\n          <button type="button" className="p-btn" onClick={() => void rebuild().catch(() => {})}>重新解析</button>\r\n        </div>}\r\n        {state?.stale && <div className="p-empty">内容有变化，当前显示上次解析结果。</div>}\r\n        {state?.generation && state.completeness !== \'complete\' && <div className="p-empty">部分内容尚未解析完成。</div>}\r\n        {dataWindow && state && <PagedItemList pack={packId ?? \'\'} scope={scope} window={dataWindow} state={state} view={view}\r\n          selectedId={focus?.kind === \'item\' ? focus.id : null}\r\n          onSelect={id => setFocus({kind: \'item\', id})}\r\n          onQuick={(id, anchor) => setQuick({id, x: anchor.x, y: anchor.y})}\r\n          onContextMenu={openItemMenu}\r\n          onOpen={id => { setFocus({kind: \'item\', id}); patch({mode: \'graph\'}); }}/>} \r\n        {quick && (\r\n          <ItemQuickView packId={packId ?? \'\'} itemId={quick.id} anchor={quick}\r\n            onClose={() => setQuick(null)}\r\n            onOpenGraph={(id, rd) => {\r\n              /* 焦点 + 透镜 + 方向一次写完，别分两次导航。 */\r\n              setFocus({kind: \'item\', id}, {patch: {mode: \'graph\', rd: rd === \'in\' ? \'in\' : null, r: null, rpath: null}});\r\n              setQuick(null);\r\n            }}/>\r\n        )}\r\n        {state?.generation && items.length === 0 && !loading && !state.error && <div className="ed-placeholder">\r\n          当前来源{ns ? `（${ns}）` : \'\'}没有找到匹配「{q}」的物品。\r\n          {ns && q && <button type="button" className="p-btn" onClick={() => patch({ns: null, type: null})}>在全部来源中搜索</button>}\r\n          <div>支持 ID、中文名、英文名、拼音和来源缩写。</div>\r\n        </div>}\r\n        {state?.generation && items.length > 0 && <div className="ed-window-nav" style={{padding: \'10px 4px\', display: \'flex\', gap: 8, alignItems: \'center\'}}>\r\n          <span className="sub">第 {state.start + 1}—{state.start + items.length} 项 / 共 {state.total} 项</span>\r\n          <button type="button" className="p-btn" disabled={!!state.loading || !state.hasPrevious} onClick={() => void dataWindow?.open().catch(() => {})}>最前面</button>\r\n          <button type="button" className="p-btn" disabled={!!state.loading || !state.hasPrevious} onClick={() => void dataWindow?.previous().catch(() => {})}>加载更前</button>\r\n          <button type="button" className="p-btn" disabled={!!state.loading || !state.hasNext} onClick={() => void dataWindow?.next().catch(() => {})}>加载更多</button>\r\n          <button type="button" className="p-btn" disabled={!!state.loading || !state.hasNext} onClick={() => void dataWindow?.open(true).catch(() => {})}>最后面</button>\r\n        </div>}\r\n      </div>\r\n\r\n      {itemMenu.menu}\r\n    </>\r\n  );\r\n}\r\n\r\n/* 模组解析内容面（来源树下钻进入）：某模组某类 kind 的解析条目。\r\n   ?src= 是内部模组 id（内容 API 路径参数），?ns= 是目录命名空间（显示用）。 */\r\nfunction ModContentTable({modId, kind, ns}: {modId: string; kind: string; ns: string | null}) {\r\n  const {packId} = useUrlState();\r\n  const patch = useUrlPatch();\r\n  const [items, setItems] = useState<ModContentItem[]>([]);\r\n  const [total, setTotal] = useState(0);\r\n  const [error, setError] = useState<string | null>(null);\r\n  const [cap, setCap] = useState(CAP_STEP);\r\n\r\n  useEffect(() => {\r\n    if (!packId) return;\r\n    listModContent(packId, modId, {kind, limit: 1000})\r\n      .then(r => { setItems(r.items); setTotal(r.total); setError(null); })\r\n      .catch(e => setError(e instanceof Error ? e.message : String(e)));\r\n  }, [packId, modId, kind]);\r\n\r\n  return (\r\n    <>\r\n      <div className="ed-toolbar">\r\n        <span className="title">索引</span>\r\n        <span className="sub">{ns ?? modId} · {kind} · {total} 条{total > items.length ? `（取前 ${items.length}）` : \'\'}</span>\r\n        <span className="grow"/>\r\n        <button type="button" className="p-btn" onClick={() => patch({type: null})}>看物品目录</button>\r\n        <button type="button" className="p-btn" onClick={() => patch({type: null, ns: null, src: null})}>清除来源</button>\r\n      </div>\r\n      <div className="ed-scroll">\r\n        {error && <div className="ed-placeholder"><b>{error}</b></div>}\r\n        {!error && items.length === 0 && (\r\n          <div className="ed-placeholder">这个模组没有 {kind} 类解析内容。回来源树重新解析试试。</div>\r\n        )}\r\n        {!error && items.length > 0 && (\r\n          <table className="ed-table">\r\n            <thead>\r\n              <tr><th '... 816 more characters,
+    expected: /craftableItemCount\(catalog\)/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests\catalog-search-results.test.mjs:39:1
+✖ a broad tag search keeps all 38,235 matches but renders only 30 preview rows (3.6762ms)
+  Error: Missing getServerSnapshot, which is required for server-rendered content. Will revert to client rendering.
+      at Object.useSyncExternalStore (D:\workIn\mPackStation\apps\web3\node_modules\react-dom\cjs\react-dom-server-legacy.node.development.js:10313:19)
+      at process.env.NODE_ENV.exports.useSyncExternalStore (D:\workIn\mPackStation\apps\web3\node_modules\react\cjs\react.development.js:1316:34)
+      at useCatalogSearch (file:///D:/workIn/mPackStation/apps/web3/node_modules/.mpack-search-test-TIZw5l/search.mjs:138:20)
+      at CatalogSearchResults (file:///D:/workIn/mPackStation/apps/web3/node_modules/.mpack-search-test-TIZw5l/search.mjs:482:38)
+      at Object.react_stack_bottom_frame (D:\workIn\mPackStation\apps\web3\node_modules\react-dom\cjs\react-dom-server-legacy.node.development.js:10371:18)
+      at renderWithHooks (D:\workIn\mPackStation\apps\web3\node_modules\react-dom\cjs\react-dom-server-legacy.node.development.js:5361:19)
+      at renderElement (D:\workIn\mPackStation\apps\web3\node_modules\react-dom\cjs\react-dom-server-legacy.node.development.js:5796:23)
+      at retryNode (D:\workIn\mPackStation\apps\web3\node_modules\react-dom\cjs\react-dom-server-legacy.node.development.js:6772:31)
+      at renderNodeDestructive (D:\workIn\mPackStation\apps\web3\node_modules\react-dom\cjs\react-dom-server-legacy.node.development.js:6717:11)
+      at renderElement (D:\workIn\mPackStation\apps\web3\node_modules\react-dom\cjs\react-dom-server-legacy.node.development.js:6390:15)
+
+test at tests\catalog-search-results.test.mjs:46:1
+✖ ordinary search reports its full count and offers the same complete-result route (0.4419ms)
+  Error: Missing getServerSnapshot, which is required for server-rendered content. Will revert to client rendering.
+      at Object.useSyncExternalStore (D:\workIn\mPackStation\apps\web3\node_modules\react-dom\cjs\react-dom-server-legacy.node.development.js:10313:19)
+      at process.env.NODE_ENV.exports.useSyncExternalStore (D:\workIn\mPackStation\apps\web3\node_modules\react\cjs\react.development.js:1316:34)
+      at useCatalogSearch (file:///D:/workIn/mPackStation/apps/web3/node_modules/.mpack-search-test-TIZw5l/search.mjs:138:20)
+      at CatalogSearchResults (file:///D:/workIn/mPackStation/apps/web3/node_modules/.mpack-search-test-TIZw5l/search.mjs:482:38)
+      at Object.react_stack_bottom_frame (D:\workIn\mPackStation\apps\web3\node_modules\react-dom\cjs\react-dom-server-legacy.node.development.js:10371:18)
+      at renderWithHooks (D:\workIn\mPackStation\apps\web3\node_modules\react-dom\cjs\react-dom-server-legacy.node.development.js:5361:19)
+      at renderElement (D:\workIn\mPackStation\apps\web3\node_modules\react-dom\cjs\react-dom-server-legacy.node.development.js:5796:23)
+      at retryNode (D:\workIn\mPackStation\apps\web3\node_modules\react-dom\cjs\react-dom-server-legacy.node.development.js:6772:31)
+      at renderNodeDestructive (D:\workIn\mPackStation\apps\web3\node_modules\react-dom\cjs\react-dom-server-legacy.node.development.js:6717:11)
+      at renderElement (D:\workIn\mPackStation\apps\web3\node_modules\react-dom\cjs\react-dom-server-legacy.node.development.js:6390:15)
+
+test at tests\catalog-search-results.test.mjs:53:1
+✖ small results stay complete and empty searches do not offer a misleading view-all action (0.4848ms)
+  Error: Missing getServerSnapshot, which is required for server-rendered content. Will revert to client rendering.
+      at Object.useSyncExternalStore (D:\workIn\mPackStation\apps\web3\node_modules\react-dom\cjs\react-dom-server-legacy.node.development.js:10313:19)
+      at process.env.NODE_ENV.exports.useSyncExternalStore (D:\workIn\mPackStation\apps\web3\node_modules\react\cjs\react.development.js:1316:34)
+      at useCatalogSearch (file:///D:/workIn/mPackStation/apps/web3/node_modules/.mpack-search-test-TIZw5l/search.mjs:138:20)
+      at CatalogSearchResults (file:///D:/workIn/mPackStation/apps/web3/node_modules/.mpack-search-test-TIZw5l/search.mjs:482:38)
+      at Object.react_stack_bottom_frame (D:\workIn\mPackStation\apps\web3\node_modules\react-dom\cjs\react-dom-server-legacy.node.development.js:10371:18)
+      at renderWithHooks (D:\workIn\mPackStation\apps\web3\node_modules\react-dom\cjs\react-dom-server-legacy.node.development.js:5361:19)
+      at renderElement (D:\workIn\mPackStation\apps\web3\node_modules\react-dom\cjs\react-dom-server-legacy.node.development.js:5796:23)
+      at retryNode (D:\workIn\mPackStation\apps\web3\node_modules\react-dom\cjs\react-dom-server-legacy.node.development.js:6772:31)
+      at renderNodeDestructive (D:\workIn\mPackStation\apps\web3\node_modules\react-dom\cjs\react-dom-server-legacy.node.development.js:6717:11)
+      at renderElement (D:\workIn\mPackStation\apps\web3\node_modules\react-dom\cjs\react-dom-server-legacy.node.development.js:6390:15)

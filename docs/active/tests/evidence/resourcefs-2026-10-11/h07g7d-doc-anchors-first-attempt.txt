@@ -1,0 +1,78 @@
+PASS  routes: the registration function — apps/server/internal/httpapi/routes_project_files.go:21 contains "func registerProjectFileRoutes(mux *http.ServeMux, app *service.API) {"
+PASS  routes: endpoint at :25 — apps/server/internal/httpapi/routes_project_files.go:25 contains "mux.HandleFunc(\"GET /api/packs/{packId}/project-files\", func("
+PASS  routes: endpoint at :38 — apps/server/internal/httpapi/routes_project_files.go:38 contains "mux.HandleFunc(\"GET /api/packs/{packId}/project-files/changes\", func("
+PASS  routes: endpoint at :50 — apps/server/internal/httpapi/routes_project_files.go:50 contains "mux.HandleFunc(\"GET /api/packs/{packId}/project-files/{entryId}\", func("
+PASS  routes: endpoint at :62 — apps/server/internal/httpapi/routes_project_files.go:62 contains "mux.HandleFunc(\"GET /api/packs/{packId}/project-files/{entryId}/content\", func("
+PASS  routes: endpoint at :94 — apps/server/internal/httpapi/routes_project_files.go:94 contains "mux.HandleFunc(\"POST /api/packs/{packId}/project-files\", func("
+PASS  routes: endpoint at :128 — apps/server/internal/httpapi/routes_project_files.go:128 contains "mux.HandleFunc(\"PUT /api/packs/{packId}/project-files/{entryId}\", func("
+PASS  routes: endpoint at :155 — apps/server/internal/httpapi/routes_project_files.go:155 contains "mux.HandleFunc(\"POST /api/packs/{packId}/project-files/{entryId}/move\", func("
+PASS  routes: endpoint at :179 — apps/server/internal/httpapi/routes_project_files.go:179 contains "mux.HandleFunc(\"DELETE /api/packs/{packId}/project-files/{entryId}\", func("
+PASS  routes: the 304 branch is the conditional on the bytes — apps/server/internal/httpapi/routes_project_files.go:82 contains "if etag := etagToken(r.Header.Get(\"If-None-Match\"));"
+PASS  routes: and answers 304 with no body — apps/server/internal/httpapi/routes_project_files.go:83 contains "w.WriteHeader(http.StatusNotModified)"
+PASS  routes: the delete handler drops the replay flag it is handed — apps/server/internal/httpapi/routes_project_files.go:184 contains "if _, err := app.DeleteProjectFile("
+PASS  routes: the write response embeds the entry and the flag — apps/server/internal/httpapi/routes_project_files.go:196 contains "type projectFileWriteResponse struct {"
+PASS  routes: no-store is set in one place — apps/server/internal/httpapi/routes_project_files.go:201 contains "func projectFileNoStore(w http.ResponseWriter) {"
+PASS  routes: the ETag writer — apps/server/internal/httpapi/routes_project_files.go:205 contains "func setProjectFileETag(w http.ResponseWriter, revision *string) {"
+PASS  routes: the hex fingerprint parser — apps/server/internal/httpapi/routes_project_files.go:215 contains "func parseIfMatchFingerprint(r *http.Request) (string, bool) {"
+PASS  routes: the entity-tag unwrapper — apps/server/internal/httpapi/routes_project_files.go:231 contains "func etagToken(header string) string {"
+PASS  routes: a missing If-Match is refused, not read as "no precondition" — apps/server/internal/httpapi/routes_project_files.go:242 contains "func requireIfMatchFingerprint(w http.ResponseWriter, r *http.Request) (string, bool) {"
+PASS  routes: the base64 body decoder — apps/server/internal/httpapi/routes_project_files.go:254 contains "func projectFileContent(w http.ResponseWriter, r *http.Request, encoded *string, required bool) ([]byte, bool) {"
+PASS  routes: an absent or null parent means the bound root — apps/server/internal/httpapi/routes_project_files.go:272 contains "func derefDirectoryID(id *string) string {"
+PASS  routes: exactly eight endpoints are registered here — routes_project_files.go "mux.HandleFunc(" lines=8 want=8
+PASS  routes: no-store is applied to every read — routes_project_files.go "projectFileNoStore(w)" lines=7 want=7
+PASS  routes: the no-store literal is written once — routes_project_files.go "\"private, no-store\"" lines=1 want=1
+PASS  routes: three write bodies carry reused — routes_project_files.go "projectFileWriteResponse{ProjectFileEntry: row, Reused: reused}" lines=3 want=3
+PASS  routes: three writes require an expectation — routes_project_files.go "requireIfMatchFingerprint(w, r)" lines=3 want=3
+PASS  routes: two reads parse the fingerprint directly — routes_project_files.go "parseIfMatchFingerprint(r)" lines=2 want=2
+PASS  routes: both listings pass "absent" as zero — routes_project_files.go "queryLimit(r, \"limit\", 0)" lines=2 want=2
+PASS  httpapi: the single line this round added — apps/server/internal/httpapi/httpapi.go:120 contains "registerProjectFileRoutes(mux, app)"
+PASS  the route table now holds 145 registrations, 8 of them project files — routes_total=145 want=145 project_files_routes=8 want=8
+PASS  the project-files literal lives in exactly one production file — files=1 want=1 :: apps/server/internal/httpapi/routes_project_files.go
+FAIL  exactly one production httpapi file names a project-file symbol — files=2 want=1 :: apps/server/internal/httpapi/httpapi.go,apps/server/internal/httpapi/routes_project_files.go
+PASS  httpapi: DomainError is the first branch of writeHTTPError — apps/server/internal/httpapi/httpapi.go:250 contains "var de *service.DomainError"
+PASS  httpapi: it is consulted before the sentinel switch — apps/server/internal/httpapi/httpapi.go:251 contains "if errors.As(err, &de) {"
+PASS  httpapi: the sentinel switch still opens after it — apps/server/internal/httpapi/httpapi.go:260 contains "\tswitch {"
+PASS  httpapi: the integer parser was left alone — apps/server/internal/httpapi/httpapi.go:182 contains "func parseIfMatch(r *http.Request) (int, bool) {"
+PASS  httpapi: structural refusals reuse the existing 400 — apps/server/internal/httpapi/httpapi.go:320 contains "case errors.Is(err, service.ErrInvalidArgument):"
+PASS  no project-file sentinel case was added to writeHTTPError — lines=0 want=0
+PASS  service: 410 is constructed as a DomainError — apps/server/internal/service/project_file_service.go:988 contains "return &DomainError{Status: 410, Code: \"project_file_gone\""
+PASS  no handler hard-codes the 410 code — quoted_literals_in_production_httpapi=0 want=0
+PASS  the delete test asserts 410 twice — routes_project_files_test.go "http.StatusGone" lines=2 want=2
+PASS  the delete test names the code both times — routes_project_files_test.go "\"project_file_gone\"" lines=2 want=2
+PASS  the new test file declares ten contract tests — routes_project_files_test.go "func Test" lines=10 want=10
+PASS  service method ListProjectFiles is called by the route file and nothing else — route_file_calls=true other_production_callers=0
+PASS  service method GetProjectFile is called by the route file and nothing else — route_file_calls=true other_production_callers=0
+PASS  service method ReadProjectFileContent is called by the route file and nothing else — route_file_calls=true other_production_callers=0
+PASS  service method CreateProjectFile is called by the route file and nothing else — route_file_calls=true other_production_callers=0
+PASS  service method SaveProjectFile is called by the route file and nothing else — route_file_calls=true other_production_callers=0
+PASS  service method MoveProjectFile is called by the route file and nothing else — route_file_calls=true other_production_callers=0
+PASS  service method DeleteProjectFile is called by the route file and nothing else — route_file_calls=true other_production_callers=0
+PASS  service method ListProjectFileChanges is called by the route file and nothing else — route_file_calls=true other_production_callers=0
+FAIL  the invented route_not_found code appears in no source file — files=5 :: apps/server/internal/httpapi/routes_project_files_test.go,apps/server/internal/httpapi/routes_project_files_test.go,apps/server/internal/httpapi/routes_project_files_test.go,apps/server/internal/httpapi/routes_project_files_test.go,apps/server/internal/httpapi/routes_project_files_test.go
+PASS  httpapi: the fallback middleware emits not_found — apps/server/internal/httpapi/httpapi.go:594 contains "func fallbackEnvelopeMiddleware("
+PASS  web3 projectFiles.ts is still absent (precondition 7 not landed) — exists=false want=false
+PASS  previous round anchor is provably stale — DomainError at the 7c-pinned :249 no longer holds its needle; it moved by the +1 insertion at :120
+PASS  previous round anchor is provably stale — errors.As at the 7c-pinned :250 no longer holds its needle; it moved by the +1 insertion at :120
+PASS  httpapi: what now sits at the 7c-pinned :249 — apps/server/internal/httpapi/httpapi.go:249 contains "func writeHTTPError("
+PASS  the route file the previous round measured as absent now exists — exists=true
+PASS  live doc speaks this round: project-files.md — missing=none
+PASS  live doc speaks this round: resourcefs-agent-playbook.md — missing=none
+PASS  live doc speaks this round: backend-project-filesystem-progress.md — missing=none
+PASS  live doc speaks this round: HANDOFF.md — missing=none
+PASS  live doc speaks this round: capability-status.md — missing=none
+PASS  this round history report exists — docs/active/project-state/history/2026-10-11-h07-httpapi-project-file-endpoints-session-summary.md
+PASS  capability doc says the evidence is test-level only — present "只有**单元/契约测试级**的证据"
+PASS  capability doc names the shared database version gap — present "共享开发库里是 **39**"
+PASS  capability doc names the code tree version — present "代码树的数据库结构版本是 **44**"
+PASS  capability doc records that no page uses the new read path — present "没有任何组件在调用它"
+PASS  capability doc records that the eight endpoints have no frontend caller — present "八条端点因此没有前端调用者"
+PASS  every live-doc citation lands inside its target file — citations=155 out_of_range=0
+PASS  the live handoff window quotes a superseded claim only where it refutes it — window_lines=12 sections=37 mentions=3 unrefuted=0
+PASS  the contract defers precondition 6 nowhere without refuting it — mentions=0 unrefuted=0
+FAIL  every relative link in this round's documents resolves — links=148 dead=1 :: HANDOFF.md -> ../tests/evidence/workbench-2026-10-08/go-vet-vcs-assets.txt
+PASS  evidence record h07g7d-backend-verification.json — round=h07g7d this_round_files=3 source_count=2396
+PASS  evidence record h07g7d-frontend-verification.json — round=h07g7d this_round_files=0 source_count=233
+PASS  backend delta against the previous segment is exactly this round's three files — added=2 changed=1 removed=0 not_declared=0 declared_not_in_delta=0
+PASS  every long-range leftover is attributed to a named round — leftovers=36 unattributed=0
+total=76 pass=73 fail=3
+exit=1

@@ -1,0 +1,9 @@
+{
+  "local": "从本地模组读取的工具简介。",
+  "custom": "用户自己写的简介。",
+  "failure": "简介暂时无法读取重试简介",
+  "recovered": "从本地模组读取的工具简介。",
+  "absent": "",
+  "switched": "另一模组的机器简介。",
+  "requests": "/api/packs/fixture/mods/mod-a/description\n/api/packs/fixture/mods/mod-a/description\n/api/packs/fixture/mods/mod-a/description\n/api/packs/fixture/mods/mod-a/description\n/api/packs/fixture/mods/mod-a/description\n/api/packs/fixture/mods/mod-a/description\n/api/packs/fixture/mods/mod-b/description"
+}

@@ -19,7 +19,11 @@ pub struct DownloadItem {
 
 impl DownloadItem {
     /// 创建新的下载项
-    pub fn new(url: impl Into<String>, destination: impl Into<PathBuf>, label: impl Into<String>) -> Self {
+    pub fn new(
+        url: impl Into<String>,
+        destination: impl Into<PathBuf>,
+        label: impl Into<String>,
+    ) -> Self {
         Self {
             url: url.into(),
             destination: destination.into(),
@@ -53,6 +57,12 @@ impl FileChecker {
     pub fn should_skip(item: &DownloadItem) -> bool {
         if !item.destination.is_file() {
             return false;
+        }
+
+        if let Some(expected) = item.size {
+            if std::fs::metadata(&item.destination).map(|m| m.len()).ok() != Some(expected) {
+                return false;
+            }
         }
 
         match &item.sha1 {
@@ -130,10 +140,7 @@ impl Sha1Hasher {
         }
 
         // 输出十六进制
-        self.state
-            .iter()
-            .map(|w| format!("{:08x}", w))
-            .collect()
+        self.state.iter().map(|w| format!("{:08x}", w)).collect()
     }
 
     fn process_block(&mut self, block: &[u8; 64]) {

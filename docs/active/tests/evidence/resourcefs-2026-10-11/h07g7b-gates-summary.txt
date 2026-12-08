@@ -1,0 +1,32 @@
+H07 slice seven (contract half) · gate ledger · round h07g7b
+code landed 2026-10-11 08:41:38 store.go / 08:41:55 0044 migration / 08:42:12 project_file_delete.go / 08:42:31 project_file_identity.go (measured as file mtimes; the test file project_file_delete_identity_test.go was written before them as the red); progress entry 2026-10-11 08:57:56 (a clock reading taken one second before the document chain was written; the documents' real mtimes are measured by the closing verifier)
+25 rows: 16 command rows + 2 snapshots + 4 preserved failures + 3 assertion rows derived from records already on disk
+log capture window measured from disk: 2026-10-11 08:40:59 -> 2026-10-11 09:35:21 (Asia/Hong_Kong); captured= is at or after the command finished
+the documentation-truth gate ran more times than it left logs: four runs are on disk — the 47-assertion red kept as h07g7b-doc-anchors-red-docs-not-synced.txt, the 49-assertion red kept as h07g7b-doc-anchors-red-fixed-line-window.txt, the 49-assertion red kept as h07g7b-doc-anchors-red-quoted-refutation.txt, and the final green h07g7b-doc-anchors.txt (49/49). Any other run went to that same green path and was overwritten, so this round claims no time for it
+all 16 pass/fail command gates exit=0 (snapshots and preserved failures are classified separately, so the header cannot report a by-design nonzero exit as a gate failure)
+
+exit=0  2026-10-11 08:43:32  store focused regression (4 tombstone-identity cases)  [h07g7b-store-focus.txt]  --- PASS=4 FAIL=0 SKIP=0 ok_line=ok  	mpackstation/internal/store	0.870s
+exit=0  2026-10-11 08:43:22  store full-package regression, no cache  [h07g7b-store-full.txt]  ok  	mpackstation/internal/store	44.046s
+exit=0  2026-10-11 08:46:03  backend full regression, no cache (-p 1)  [h07g7b-backend.txt]  ok_packages=13 no_test_files=1 FAIL=0 slowest=68.070s,39.114s,20.579s
+exit=0  2026-10-11 08:55:05  resourcefs module tests (GOWORK=off)  [h07g7b-module-tests.txt]  ok_packages=2
+exit=0  2026-10-11 08:55:06  resourcefs module vet  [h07g7b-module-vet.txt]  output_lines=0
+exit=0  2026-10-11 08:55:08  regexp2 native tests  [h07g7b-native.txt]  ok_packages=4 no_test_files=1
+exit=0  2026-10-11 08:55:09  regexp2 native vet  [h07g7b-native-vet.txt]  output_lines=0
+exit=0  2026-10-11 08:55:13  go build ./... (apps/server)  [h07g7b-server-build.txt]  output_lines=0
+exit=0  2026-10-11 08:55:14  go vet ./... (apps/server)  [h07g7b-server-vet.txt]  output_lines=0
+exit=0  2026-10-11 08:55:12  go mod verify (apps/server)  [h07g7b-server-modverify.txt]  all modules verified
+exit=0  2026-10-11 08:55:06  go mod verify (modules/resourcefs)  [h07g7b-module-modverify.txt]  all modules verified
+exit=0  2026-10-11 09:08:10  gofmt over the four changed Go files  [h07g7b-gofmt.txt]  output_lines=0
+exit=0  2026-10-11 08:55:33  web3 contract suite (node --test tests/*.test.mjs)  [h07g7b-web3-suite.txt]  pass=130 fail=0 tests=130
+exit=0  2026-10-11 08:55:31  web3 typecheck (tsc --noEmit)  [h07g7b-web3-tsc.txt]  output_lines=0
+exit=0  2026-10-11 08:55:24  web3 production build  [h07g7b-web3-build.txt]  built_in=7.35s modules=3687
+exit=0  2026-10-11 09:35:21  documentation-truth gate (code anchors + claims of absence)  [h07g7b-doc-anchors.txt]  total=49 pass=49 fail=0
+snapshot  2026-10-11 08:55:14  worktree discipline snapshot  [h07g7b-worktree.txt]  branch=DEV_2610-WK2 | head=e683b07db64bce838964451e31f8267a0db4f3db | porcelain_uall=3176 | staged=0 | exit=0
+snapshot  2026-10-11 08:55:14  migration continuity snapshot (44 files, no gaps, constant 44)  [h07g7b-migration-continuity.txt]  migration_files=44 first=0001_legacy_baseline.sql last=0044_project_file_delete_entry_identity.sql highest_number=44 gaps=[] constant_decl_line=41 const=44 files_equal_to_numbers=true this_round_added_migrations=1 | exit=0
+kept-failure  2026-10-11 08:40:59  test-first red, kept as the failure it was  [h07g7b-store-red.txt]  build-failures=4 undefined_found=2 — the four tombstone cases were written before the port existed, so the package did not compile; this is the red the green above answers, not a defective gate
+kept-failure  2026-10-11 08:54:06  documentation gate red: docs not yet synced, kept  [h07g7b-doc-anchors-red-docs-not-synced.txt]  total=47 pass=41 fail=6 — 6 failures, all of them the four live documents still speaking of schema 43 plus the history report not existing yet; the gate was correct and the docs were the thing to fix
+kept-failure  2026-10-11 09:00:45  documentation gate red: its own over-broad line window, kept  [h07g7b-doc-anchors-red-fixed-line-window.txt]  total=49 pass=48 fail=1 — the live-HANDOFF check read 30 lines from the top and therefore inherited the previous segment「仍是43」, a sentence that was true when written; the window was bounded between the two「## 当前实施会话」headings, the assertion itself was not loosened
+kept-failure  2026-10-11 09:11:09  documentation gate red: it forbade a quotation of the claim it polices, kept  [h07g7b-doc-anchors-red-quoted-refutation.txt]  total=49 pass=48 fail=1 — with the window now bounded, the live section still went red because it quotes that refuted sentence in order to record the fix; the rule became per-occurrence (each mention survives only if the same passage refutes it, a bare "the constant is still 43" still fails), measured on the current tree as mentions=1 unrefuted=0
+derived  from record  backend source fingerprint vs h07g7a  [h07g7b-backend-verification.json]  now=2391 baseline=2389 added=2 changed=3 removed=0 unchanged=2386 not_declared=0 declared_not_in_delta=0
+derived  from record  backend source fingerprint vs h02d-icon-bytes  [h07g7b-backend-verification.json]  now=2391 baseline=2367 added=24 changed=9 unchanged=2358 leftovers=28 attributed_to_prior_rounds=28 unattributed=0
+derived  from record  frontend source fingerprint vs both baselines  [h07g7b-frontend-verification.json]  now=233 changed=0 added=0 removed=0 vs_h02d_changed=0

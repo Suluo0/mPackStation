@@ -1,0 +1,2 @@
+assertions=41 failed=0 checkpoint=cp-2026-10-11-h07-delete-entry-tombstone evidence=65->69 related=195->201 porcelain=3196 added=40 foreign=0 gone=0
+exit=0

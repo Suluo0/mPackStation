@@ -1,0 +1,223 @@
+{
+  "recorded_at": "2026-10-13T01:41:13.552624+08:00",
+  "pack": "pack-c29379abbc4a7914c61475ba",
+  "generation": "generation-ea88222a4a7d578ff32b6afe",
+  "scope": "Repeated HTTP reads; first read included, OS/DB caches uncontrolled; seven samples per case, not an acceptance/load test.",
+  "total_items": 37523,
+  "http_reads": {
+    "id_page": {
+      "samples": [
+        {
+          "ms": 2.7135999989695847,
+          "bytes": 8549,
+          "rows": 20
+        },
+        {
+          "ms": 11.861599996336736,
+          "bytes": 8549,
+          "rows": 20
+        },
+        {
+          "ms": 1.934100000653416,
+          "bytes": 8549,
+          "rows": 20
+        },
+        {
+          "ms": 12.767000000167172,
+          "bytes": 8549,
+          "rows": 20
+        },
+        {
+          "ms": 1.8058000059681945,
+          "bytes": 8549,
+          "rows": 20
+        },
+        {
+          "ms": 1.7042999970726669,
+          "bytes": 8549,
+          "rows": 20
+        },
+        {
+          "ms": 1.7414999965694733,
+          "bytes": 8549,
+          "rows": 20
+        }
+      ],
+      "median_ms": 1.934100000653416,
+      "p95_ms": 12.767000000167172
+    },
+    "name_page": {
+      "samples": [
+        {
+          "ms": 32.64409999974305,
+          "bytes": 9162,
+          "rows": 20
+        },
+        {
+          "ms": 13.519599997380283,
+          "bytes": 9162,
+          "rows": 20
+        },
+        {
+          "ms": 2.4951999948825687,
+          "bytes": 9162,
+          "rows": 20
+        },
+        {
+          "ms": 2.1842000060132705,
+          "bytes": 9162,
+          "rows": 20
+        },
+        {
+          "ms": 2.4301000012201257,
+          "bytes": 9162,
+          "rows": 20
+        },
+        {
+          "ms": 2.560000000812579,
+          "bytes": 9162,
+          "rows": 20
+        },
+        {
+          "ms": 13.228100004198495,
+          "bytes": 9162,
+          "rows": 20
+        }
+      ],
+      "median_ms": 2.560000000812579,
+      "p95_ms": 32.64409999974305
+    },
+    "chinese": {
+      "samples": [
+        {
+          "ms": 381.2894999937271,
+          "bytes": 585,
+          "rows": 1
+        },
+        {
+          "ms": 259.6613000059733,
+          "bytes": 585,
+          "rows": 1
+        },
+        {
+          "ms": 263.0120000030729,
+          "bytes": 585,
+          "rows": 1
+        },
+        {
+          "ms": 244.11690000124509,
+          "bytes": 585,
+          "rows": 1
+        },
+        {
+          "ms": 235.15279999992345,
+          "bytes": 585,
+          "rows": 1
+        },
+        {
+          "ms": 245.95669999689562,
+          "bytes": 585,
+          "rows": 1
+        },
+        {
+          "ms": 261.38190000347095,
+          "bytes": 585,
+          "rows": 1
+        }
+      ],
+      "median_ms": 259.6613000059733,
+      "p95_ms": 381.2894999937271
+    },
+    "pinyin": {
+      "samples": [
+        {
+          "ms": 8371.183600000222,
+          "bytes": 585,
+          "rows": 1
+        },
+        {
+          "ms": 1020.5378999962704,
+          "bytes": 585,
+          "rows": 1
+        },
+        {
+          "ms": 958.5605999964173,
+          "bytes": 585,
+          "rows": 1
+        },
+        {
+          "ms": 924.1819000017131,
+          "bytes": 585,
+          "rows": 1
+        },
+        {
+          "ms": 886.7121000002953,
+          "bytes": 585,
+          "rows": 1
+        },
+        {
+          "ms": 861.982700000226,
+          "bytes": 585,
+          "rows": 1
+        },
+        {
+          "ms": 981.3102999978582,
+          "bytes": 585,
+          "rows": 1
+        }
+      ],
+      "median_ms": 958.5605999964173,
+      "p95_ms": 8371.183600000222
+    },
+    "recipe_output": {
+      "samples": [
+        {
+          "ms": 30.980499999714084,
+          "bytes": 1456,
+          "rows": 1
+        },
+        {
+          "ms": 15.85769999655895,
+          "bytes": 1456,
+          "rows": 1
+        },
+        {
+          "ms": 15.3682000018307,
+          "bytes": 1456,
+          "rows": 1
+        },
+        {
+          "ms": 13.647399995534215,
+          "bytes": 1456,
+          "rows": 1
+        },
+        {
+          "ms": 16.58039999892935,
+          "bytes": 1456,
+          "rows": 1
+        },
+        {
+          "ms": 13.516700004402082,
+          "bytes": 1456,
+          "rows": 1
+        },
+        {
+          "ms": 14.450499998929445,
+          "bytes": 1456,
+          "rows": 1
+        }
+      ],
+      "median_ms": 15.3682000018307,
+      "p95_ms": 30.980499999714084
+    }
+  },
+  "corpus": {
+    "file": "item-terms.jsonl",
+    "rows": 37523,
+    "pages": 188,
+    "capture_seconds": 11.773672700001043,
+    "bytes": 2829242,
+    "sha256": "219f09ea8509a4fe32412db56fcb9982bff0470c77a460097b74eeae27882480",
+    "scope": "Only published item IDs and resolved zh_cn names; excludes all other locales, pinyin, bodies, tags, recipes, icons and source definitions."
+  }
+}

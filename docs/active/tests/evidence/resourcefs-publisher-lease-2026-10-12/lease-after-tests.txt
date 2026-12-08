@@ -1,0 +1,88 @@
+=== RUN   TestActiveSubmissionLifecycleAndCanonicalPayload
+2026/10/12 21:12:45 INFO task submitted task_id=t-1791810765486717600-1 kind=parse_mod_content title=Parse pack_id=pack-a max_attempts=3 idempotent=false
+2026/10/12 21:12:45 INFO task started task_id=t-1791810765486717600-1 worker=worker epoch=1 kind=parse_mod_content
+2026/10/12 21:12:45 INFO task submitted task_id=t-1791810765511518700-7 kind=parse_mod_content title=Parse pack_id=pack-a max_attempts=3 idempotent=false
+2026/10/12 21:12:45 INFO task submitted task_id=t-1791810765514507400-9 kind=parse_mod_content title=Parse pack_id=pack-b max_attempts=3 idempotent=false
+2026/10/12 21:12:45 INFO task submitted task_id=t-1791810765517034600-11 kind=parse_mod_content title=Parse pack_id=pack-a max_attempts=3 idempotent=false
+2026/10/12 21:12:45 INFO task submitted task_id=t-1791810765519091700-13 kind=parse_mod_content title=Parse pack_id=pack-a max_attempts=3 idempotent=true
+--- PASS: TestActiveSubmissionLifecycleAndCanonicalPayload (0.05s)
+=== RUN   TestSameWorkerOldExecutionCannotWriteAfterRecoveryOrRetry
+=== RUN   TestSameWorkerOldExecutionCannotWriteAfterRecoveryOrRetry/expired
+2026/10/12 21:12:45 INFO task submitted task_id=id-001 kind=index title="file index" pack_id="" max_attempts=3 idempotent=false
+2026/10/12 21:12:45 INFO task started task_id=id-001 worker=same-worker epoch=1 kind=index
+2026/10/12 21:12:45 WARN expired task leases recovered count=1
+2026/10/12 21:12:45 INFO task started task_id=id-001 worker=same-worker epoch=2 kind=index
+=== RUN   TestSameWorkerOldExecutionCannotWriteAfterRecoveryOrRetry/retryable_failure
+2026/10/12 21:12:45 INFO task submitted task_id=id-001 kind=index title="file index" pack_id="" max_attempts=3 idempotent=false
+2026/10/12 21:12:45 INFO task started task_id=id-001 worker=same-worker epoch=1 kind=index
+2026/10/12 21:12:45 WARN task failed, retry scheduled task_id=id-001 code=task_failed err="task failed" attempt=1 max_attempts=3 delay_ms=1000 retryable=true
+2026/10/12 21:12:45 INFO task started task_id=id-001 worker=same-worker epoch=2 kind=index
+=== RUN   TestSameWorkerOldExecutionCannotWriteAfterRecoveryOrRetry/pause
+2026/10/12 21:12:45 INFO task submitted task_id=id-001 kind=index title="file index" pack_id="" max_attempts=3 idempotent=false
+2026/10/12 21:12:45 INFO task started task_id=id-001 worker=same-worker epoch=1 kind=index
+2026/10/12 21:12:45 INFO task started task_id=id-001 worker=same-worker epoch=2 kind=index
+=== RUN   TestSameWorkerOldExecutionCannotWriteAfterRecoveryOrRetry/manual_retry
+2026/10/12 21:12:45 INFO task submitted task_id=id-001 kind=index title="file index" pack_id="" max_attempts=3 idempotent=false
+2026/10/12 21:12:45 INFO task started task_id=id-001 worker=same-worker epoch=1 kind=index
+2026/10/12 21:12:45 INFO task started task_id=id-001 worker=same-worker epoch=2 kind=index
+--- PASS: TestSameWorkerOldExecutionCannotWriteAfterRecoveryOrRetry (0.11s)
+    --- PASS: TestSameWorkerOldExecutionCannotWriteAfterRecoveryOrRetry/expired (0.03s)
+    --- PASS: TestSameWorkerOldExecutionCannotWriteAfterRecoveryOrRetry/retryable_failure (0.02s)
+    --- PASS: TestSameWorkerOldExecutionCannotWriteAfterRecoveryOrRetry/pause (0.03s)
+    --- PASS: TestSameWorkerOldExecutionCannotWriteAfterRecoveryOrRetry/manual_retry (0.03s)
+=== RUN   TestP4RunnerHappyPathIsDurableAndAuditable
+2026/10/12 21:12:45 INFO task submitted task_id=p4-id-b kind=index title="index fixture" pack_id="" max_attempts=1 idempotent=false
+2026/10/12 21:12:45 INFO task started task_id=p4-id-b worker=worker-a epoch=1 kind=index
+2026/10/12 21:12:45 INFO task succeeded task_id=p4-id-b message=succeeded
+--- PASS: TestP4RunnerHappyPathIsDurableAndAuditable (0.13s)
+=== RUN   TestP4FencingRejectsStaleWorkerAndWrongOwner
+2026/10/12 21:12:45 INFO task submitted task_id=p4-id-b kind=download title="fenced fixture" pack_id="" max_attempts=3 idempotent=false
+2026/10/12 21:12:45 INFO task started task_id=p4-id-b worker=worker-a epoch=1 kind=download
+--- PASS: TestP4FencingRejectsStaleWorkerAndWrongOwner (0.13s)
+=== RUN   TestP4IdempotencyCanonicalizesPayloadAndRejectsDifferentPayload
+2026/10/12 21:12:46 INFO task submitted task_id=p4-id-b kind=resolve title=resolve pack_id="" max_attempts=3 idempotent=true
+--- PASS: TestP4IdempotencyCanonicalizesPayloadAndRejectsDifferentPayload (0.13s)
+=== RUN   TestP4ConcurrentSameKeyCreatesOneLogicalTask
+2026/10/12 21:12:46 INFO task submitted task_id=concurrent-b kind=index title=concurrent pack_id="" max_attempts=3 idempotent=true
+--- PASS: TestP4ConcurrentSameKeyCreatesOneLogicalTask (0.12s)
+=== RUN   TestP4CancelPauseResumeRetryAndRecoveryAreExplicitTransitions
+2026/10/12 21:12:46 INFO task submitted task_id=p4-id-b kind=build title="pause fixture" pack_id="" max_attempts=1 idempotent=false
+2026/10/12 21:12:46 INFO task started task_id=p4-id-b worker=worker-a epoch=1 kind=build
+2026/10/12 21:12:46 INFO task submitted task_id=p4-id-k kind=import title="recovery fixture" pack_id="" max_attempts=3 idempotent=false
+2026/10/12 21:12:46 WARN expired task leases recovered count=1
+--- PASS: TestP4CancelPauseResumeRetryAndRecoveryAreExplicitTransitions (0.13s)
+=== RUN   TestP4RunOnceUsesRegisteredHandlerAndLeavesTerminalState
+2026/10/12 21:12:46 INFO task submitted task_id=p4-id-b kind=index title="run once" pack_id="" max_attempts=3 idempotent=false
+2026/10/12 21:12:46 INFO task started task_id=p4-id-b worker=worker-run epoch=1 kind=index
+2026/10/12 21:12:46 INFO task succeeded task_id=p4-id-b message=succeeded
+--- PASS: TestP4RunOnceUsesRegisteredHandlerAndLeavesTerminalState (0.13s)
+=== RUN   TestRunnerRenewsSilentHandlerAndPreservesUserPause
+2026/10/12 21:12:46 INFO task submitted task_id=t-1791810766408678000-16 kind=build title="silent work" pack_id="" max_attempts=3 idempotent=false
+2026/10/12 21:12:46 INFO task started task_id=t-1791810766408678000-16 worker=worker epoch=1 kind=build
+2026/10/12 21:12:49 INFO task succeeded task_id=t-1791810766408678000-16 message=succeeded
+2026/10/12 21:12:49 INFO task submitted task_id=t-1791810769419770200-21 kind=build title="pause work" pack_id="" max_attempts=3 idempotent=false
+2026/10/12 21:12:49 INFO task started task_id=t-1791810769419770200-21 worker=worker epoch=1 kind=build
+--- PASS: TestRunnerRenewsSilentHandlerAndPreservesUserPause (3.03s)
+=== RUN   TestTaskStateMachineAndFencing
+2026/10/12 21:12:49 INFO task submitted task_id=id-001 kind=download title=下载测试 pack_id="" max_attempts=3 idempotent=true
+2026/10/12 21:12:49 INFO task started task_id=id-001 worker=worker-a epoch=1 kind=download
+--- PASS: TestTaskStateMachineAndFencing (0.03s)
+=== RUN   TestTaskIdempotencyCanonicalPayload
+2026/10/12 21:12:49 INFO task submitted task_id=id-001 kind=resolve title=解析 pack_id="" max_attempts=3 idempotent=true
+--- PASS: TestTaskIdempotencyCanonicalPayload (0.01s)
+=== RUN   TestTaskRetryBackoffAndRecovery
+2026/10/12 21:12:49 INFO task submitted task_id=id-001 kind=index title=索引 pack_id="" max_attempts=2 idempotent=false
+2026/10/12 21:12:49 INFO task started task_id=id-001 worker=worker-a epoch=1 kind=index
+2026/10/12 21:12:49 WARN task failed, retry scheduled task_id=id-001 code=upstream_timeout err=上游超时 attempt=1 max_attempts=2 delay_ms=1000 retryable=true
+2026/10/12 21:12:49 INFO task started task_id=id-001 worker=worker-b epoch=2 kind=index
+2026/10/12 21:12:49 ERROR task failed task_id=id-001 code=permanent err=最终失败 attempt=2 max_attempts=2 retryable=false
+2026/10/12 21:12:49 INFO task started task_id=id-001 worker=worker-c epoch=3 kind=index
+2026/10/12 21:12:49 WARN expired task leases recovered count=1
+--- PASS: TestTaskRetryBackoffAndRecovery (0.04s)
+=== RUN   TestTaskRegistryRunner
+2026/10/12 21:12:49 INFO task submitted task_id=id-001 kind=build title=构建 pack_id="" max_attempts=3 idempotent=false
+2026/10/12 21:12:49 INFO task started task_id=id-001 worker=worker-a epoch=1 kind=build
+2026/10/12 21:12:49 INFO task succeeded task_id=id-001 message=succeeded
+--- PASS: TestTaskRegistryRunner (0.02s)
+PASS
+ok  	mpackstation/internal/task	4.638s

@@ -1,0 +1,78 @@
+Browser tab: 1, Title: "项目文件交互回归", URL: "http://127.0.0.1:5271/tests/project-files.html".
+1 AXWebArea 项目文件交互回归, URL: 127.0.0.1:5271/tests/project-files.html
+	2 container
+		3 button 切换包
+		4 button 切换读取失败
+		5 button 切换延迟
+		6 button 记录请求
+		12 text {"requests":["GET /api/packs/fixture-files/project-files?limit=20","GET /api/packs/fixture-files/project-files?limit=20","GET /api/packs/fixture-files/project-files?cursor=file-18.txt&limit=20","GET /api/packs/fixture-files/project-files?limit=20","POST /api/packs/fixture-files/project-files/register","GET /api/packs/fixture-files/project-files?directoryId=pdir-fixture-1&limit=20","POST /api/packs/fixture-files/project-files/register","GET /api/packs/fixture-files/project-files/pfile-fixture-2/content","POST /api/packs/fixture-files/project-files","GET /api/packs/fixture-files/project-files?directoryId=pdir-fixture-1&limit=20","POST /api/packs/fixture-files/project-files","GET /api/packs/fixture-files/project-files?directoryId=pdir-fixture-1&limit=20","GET /api/packs/fixture-files/project-files?directoryId=pdir-fixture-3&limit=20","GET /api/packs/fixture-other/project-files?limit=20","GET /api/packs/fixture-other/project-files?limit=20","GET /api/packs/fixture-other/project-files?limit=20","GET /api/packs/fixture-other/project-files?limit=20"],"registered":["config","config/竹门.json","config/recipes","config/recipes/custom"]}
+		7 container 项目目录
+			8 button (disabled) 上一级
+			9 button 刷新
+			10 button 新建目录
+			11 text 项目目录
+			13 button config 目录, Help: config
+				14 text config
+				15 text 目录
+			16 button file-00.txt 文件, Help: file-00.txt
+				17 text file-00.txt
+				18 text 文件
+			19 button file-01.txt 文件, Help: file-01.txt
+				20 text file-01.txt
+				21 text 文件
+			22 button file-02.txt 文件, Help: file-02.txt
+				23 text file-02.txt
+				24 text 文件
+			25 button file-03.txt 文件, Help: file-03.txt
+				26 text file-03.txt
+				27 text 文件
+			28 button file-04.txt 文件, Help: file-04.txt
+				29 text file-04.txt
+				30 text 文件
+			31 button file-05.txt 文件, Help: file-05.txt
+				32 text file-05.txt
+				33 text 文件
+			34 button file-06.txt 文件, Help: file-06.txt
+				35 text file-06.txt
+				36 text 文件
+			37 button file-07.txt 文件, Help: file-07.txt
+				38 text file-07.txt
+				39 text 文件
+			40 button file-08.txt 文件, Help: file-08.txt
+				41 text file-08.txt
+				42 text 文件
+			43 button file-09.txt 文件, Help: file-09.txt
+				44 text file-09.txt
+				45 text 文件
+			46 button file-10.txt 文件, Help: file-10.txt
+				47 text file-10.txt
+				48 text 文件
+			49 button file-11.txt 文件, Help: file-11.txt
+				50 text file-11.txt
+				51 text 文件
+			52 button file-12.txt 文件, Help: file-12.txt
+				53 text file-12.txt
+				54 text 文件
+			55 button file-13.txt 文件, Help: file-13.txt
+				56 text file-13.txt
+				57 text 文件
+			58 button file-14.txt 文件, Help: file-14.txt
+				59 text file-14.txt
+				60 text 文件
+			61 button file-15.txt 文件, Help: file-15.txt
+				62 text file-15.txt
+				63 text 文件
+			64 button file-16.txt 文件, Help: file-16.txt
+				65 text file-16.txt
+				66 text 文件
+			67 button file-17.txt 文件, Help: file-17.txt
+				68 text file-17.txt
+				69 text 文件
+			70 button file-18.txt 文件, Help: file-18.txt
+				71 text file-18.txt
+				72 text 文件
+			73 button (disabled) 上一页
+			74 text 共  46  个条目
+			75 button 下一页
+
+The focused UI element is 6 button 记录请求

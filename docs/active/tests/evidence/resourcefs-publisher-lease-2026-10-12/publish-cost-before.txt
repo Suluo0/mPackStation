@@ -1,0 +1,5 @@
+=== RUN   TestCatalogPublishCostProbe
+    catalog_publish_cost_probe_test.go:23: 3000 items / 9000 translations publication: 5.1078252s
+--- PASS: TestCatalogPublishCostProbe (5.28s)
+PASS
+ok  	mpackstation/internal/store	5.966s

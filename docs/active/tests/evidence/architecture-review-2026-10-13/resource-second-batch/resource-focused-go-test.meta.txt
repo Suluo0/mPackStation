@@ -1,0 +1,9 @@
+Command: go test ./internal/service -run 'TestWorldgenParsersExposeRegistryIdentitySplitForSamePath|TestCatalogIndexesVanillaItemsBlocksRecipesTagsAndNames' -count=1 -v
+Working directory: D:\workIn\mPackStation\apps\server
+Timestamp: 2026-10-13 09:10 Asia/Hong_Kong
+Exit code: 
+0
+SHA256 internal/service/project_index_task_test.go: 
+6c29c8d6cd06c2ad11e178d67dd661131b2fce7bafedeba2a5880857c3fa0634
+SHA256 internal/service/catalog_contributions.go: 
+3e665650d78d2b35fb9cd31e8ae02a49b18eb9d41190761d145bd890102e905d

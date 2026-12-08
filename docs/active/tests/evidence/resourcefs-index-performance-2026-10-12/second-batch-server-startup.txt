@@ -1,0 +1,3 @@
+database upgrade and integrity verification starting (schema target: 49)
+database upgrade and integrity verification complete (schema: 49, elapsed: 18m54.357s)
+mpackstation server listening on http://127.0.0.1:18872 (data: C:\Users\suluo\AppData\Local\Temp\mpack-data)

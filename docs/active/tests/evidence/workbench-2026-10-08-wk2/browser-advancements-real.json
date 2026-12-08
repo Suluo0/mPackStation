@@ -1,0 +1,24 @@
+{
+  "checked_at": "2026-10-09T10:30:56.337Z",
+  "parent": {
+    "heading": "获得升级",
+    "page": "上一页2 / 3下一页",
+    "rows": 60,
+    "selected": "获得升级制作一把更好的镐"
+  },
+  "iron": {
+    "detail": "来硬的冶炼出一块铁锭普通进度进度关系连线表示目录关系；达成条件见下方。Minecraft → 石器时代 → 获得升级 → 来硬的后续分支（3）这不是铁镐么？热腾腾的整装上阵达成条件同时满足以下 1 组；每组中满足任意一项即可。第 1 组背包发生变化物品物品铁锭完整定义与来源",
+    "heading": "来硬的",
+    "images": [
+      {
+        "complete": true,
+        "src": "/api/packs/pack-c29379abbc4a7914c61475ba/catalog/icon?itemId=minecraft%3Airon_ingot",
+        "width": 32
+      }
+    ],
+    "rows": 1,
+    "scrollWidth": 1280,
+    "selected": "来硬的冶炼出一块铁锭",
+    "width": 1280
+  }
+}

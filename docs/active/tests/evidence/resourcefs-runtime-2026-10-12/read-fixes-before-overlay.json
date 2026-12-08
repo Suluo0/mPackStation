@@ -1,0 +1,7 @@
+{
+  "Replace": {
+    "D:\\workIn\\mPackStation\\apps\\server\\internal\\store\\pack_scoped_repo.go": "D:\\workIn\\mPackStation\\docs\\active\\tests\\evidence\\resourcefs-runtime-2026-10-12\\icon-object-before.go.txt",
+    "D:\\workIn\\mPackStation\\apps\\server\\internal\\service\\catalog_icon_bytes.go": "D:\\workIn\\mPackStation\\docs\\active\\tests\\evidence\\resourcefs-runtime-2026-10-12\\icon-read-before.go.txt",
+    "D:\\workIn\\mPackStation\\apps\\server\\internal\\store\\catalog_query_read.go": "D:\\workIn\\mPackStation\\docs\\active\\tests\\evidence\\resourcefs-runtime-2026-10-12\\reverse-plan-before.go.txt"
+  }
+}

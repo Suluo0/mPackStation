@@ -1,0 +1,145 @@
+?   	mpackstation/cmd/server	[no test files]
+ok  	mpackstation/internal/blobstore	(cached)
+ok  	mpackstation/internal/catalogtext	(cached)
+ok  	mpackstation/internal/config	(cached)
+ok  	mpackstation/internal/httpapi	26.708s
+ok  	mpackstation/internal/instlock	(cached)
+ok  	mpackstation/internal/logging	(cached)
+ok  	mpackstation/internal/obs	(cached)
+ok  	mpackstation/internal/platform	(cached)
+ok  	mpackstation/internal/provider	(cached)
+2026/10/12 15:14:42 WARN build blocked: unresolved conflicts pack_id=pack-8159e73272def7c796f68d69 count=1 conflicts="缺少依赖模组：Just Enough Items (JEI) 需要 fabric-api"
+2026/10/12 15:14:44 WARN build blocked: mods without downloadable source pack_id=pack-ce56555cfa0ab78b396e4f8f pack_version=0.1.0 count=1 mods="Chain Local Mod"
+2026/10/12 15:14:44 WARN build blocked: mods without downloadable source pack_id=pack-6343cbe5e788c864a61c8d70 pack_version=0.1.0 count=1 mods="Just Enough Items (JEI)"
+2026/10/12 15:14:45 INFO catalog stage completed pack_id=pack-dd80e967bee636cc181ec9d8 request_id=rebuild stage=minecraft_input elapsed_ms=5
+2026/10/12 15:14:45 INFO catalog stage started pack_id=pack-dd80e967bee636cc181ec9d8 request_id=rebuild stage=source_snapshot
+2026/10/12 15:14:45 INFO catalog stage completed pack_id=pack-dd80e967bee636cc181ec9d8 request_id=rebuild stage=source_snapshot elapsed_ms=0
+2026/10/12 15:14:45 INFO catalog stage started pack_id=pack-dd80e967bee636cc181ec9d8 request_id=rebuild stage=resolve_content
+2026/10/12 15:14:45 INFO catalog stage completed pack_id=pack-dd80e967bee636cc181ec9d8 request_id=rebuild stage=resolve_content elapsed_ms=0
+2026/10/12 15:14:45 INFO catalog stage started pack_id=pack-dd80e967bee636cc181ec9d8 request_id=rebuild stage=render_icons
+2026/10/12 15:14:45 INFO catalog stage completed pack_id=pack-dd80e967bee636cc181ec9d8 request_id=rebuild stage=render_icons elapsed_ms=0
+2026/10/12 15:14:45 INFO catalog stage started pack_id=pack-dd80e967bee636cc181ec9d8 request_id=rebuild stage=compatibility_publish
+2026/10/12 15:14:45 INFO catalog stage completed pack_id=pack-dd80e967bee636cc181ec9d8 request_id=rebuild stage=compatibility_publish elapsed_ms=2
+2026/10/12 15:14:45 INFO catalog stage started pack_id=pack-dd80e967bee636cc181ec9d8 request_id=rebuild stage=generation_publish
+2026/10/12 15:14:45 INFO catalog stage exited pack_id=pack-dd80e967bee636cc181ec9d8 request_id=rebuild stage=generation_publish elapsed_ms=4
+2026/10/12 15:15:02 INFO catalog stage completed pack_id=pack-6c6bda4e518a5654c8142f0f request_id=rebuild stage=minecraft_input elapsed_ms=5
+2026/10/12 15:15:02 INFO catalog stage started pack_id=pack-6c6bda4e518a5654c8142f0f request_id=rebuild stage=source_snapshot
+2026/10/12 15:15:02 INFO catalog stage completed pack_id=pack-6c6bda4e518a5654c8142f0f request_id=rebuild stage=source_snapshot elapsed_ms=0
+2026/10/12 15:15:02 INFO catalog stage started pack_id=pack-6c6bda4e518a5654c8142f0f request_id=rebuild stage=resolve_content
+2026/10/12 15:15:02 INFO catalog stage completed pack_id=pack-6c6bda4e518a5654c8142f0f request_id=rebuild stage=resolve_content elapsed_ms=0
+2026/10/12 15:15:02 INFO catalog stage started pack_id=pack-6c6bda4e518a5654c8142f0f request_id=rebuild stage=render_icons
+2026/10/12 15:15:02 INFO catalog stage completed pack_id=pack-6c6bda4e518a5654c8142f0f request_id=rebuild stage=render_icons elapsed_ms=0
+2026/10/12 15:15:02 INFO catalog stage started pack_id=pack-6c6bda4e518a5654c8142f0f request_id=rebuild stage=compatibility_publish
+2026/10/12 15:15:02 INFO catalog stage completed pack_id=pack-6c6bda4e518a5654c8142f0f request_id=rebuild stage=compatibility_publish elapsed_ms=2
+2026/10/12 15:15:02 INFO catalog stage started pack_id=pack-6c6bda4e518a5654c8142f0f request_id=rebuild stage=generation_publish
+2026/10/12 15:15:02 INFO catalog stage exited pack_id=pack-6c6bda4e518a5654c8142f0f request_id=rebuild stage=generation_publish elapsed_ms=5
+2026/10/12 15:15:02 INFO task submitted task_id=t-1791789302569769600-1 kind=catalog_init title="初始化 Minecraft 内容目录" pack_id=pack-b4991e3e1516d95f1bf19b75 max_attempts=3 idempotent=false
+2026/10/12 15:15:03 WARN mod archive unavailable pack_id=pack-04bbe9ca1998ca53b9e475ec mod_id=mod-6978d21baf6f3929fc2042fa task_id="rejected-no exact file" cause="jar bytes unavailable: 已尝试 local: 实例中缺少该模组文件；provider: source=local 没有平台身份；hash lookup: 反查版本不包含选中 SHA-1 的文件"
+2026/10/12 15:15:03 WARN mod archive unavailable pack_id=pack-df9ec3e919d86cef6d4aefae mod_id=mod-ddebebc1ada9550b2b943036 task_id="rejected-changed bytes" cause="jar bytes unavailable: 已尝试 local: 实例中缺少该模组文件；provider: source=local 没有平台身份；hash lookup: 反查下载文件的实测哈希或大小不匹配"
+2026/10/12 15:15:04 WARN mod archive unavailable pack_id=pack-55409a92826adecfe579a985 mod_id=mod-73280d511e14eb86c8f6c955 task_id="rejected-pinned release mismatch" cause="jar bytes unavailable: 已尝试 local: 实例中缺少该模组文件；provider: provider resource not found；hash lookup: 哈希反查与已选平台版本不一致"
+2026/10/12 15:15:05 INFO task submitted task_id=t-1791789305532985300-3 kind=parse_mod_content title=解析包内全部模组内容 pack_id=pack-c8fc7b2669b3df2547ccd198 max_attempts=1 idempotent=false
+2026/10/12 15:15:05 INFO task started task_id=t-1791789305532985300-3 worker=batch-worker epoch=1 kind=parse_mod_content
+2026/10/12 15:15:05 WARN mod archive unavailable pack_id=pack-c8fc7b2669b3df2547ccd198 mod_id=mod-111a6f94e2b21030231642bd task_id=t-1791789305532985300-3 cause="jar bytes unavailable: 已尝试 local: 实例模组目录不可用；provider: invalid argument；hash lookup: invalid argument"
+2026/10/12 15:15:05 WARN pack parse: mod failed task_id=t-1791789305532985300-3 mod="Test Mod" err="archive_fetch_failed: 无法读取模组文件，请检查实例文件或下载来源"
+2026/10/12 15:15:05 INFO pack parse finished task_id=t-1791789305532985300-3 pack_id=pack-c8fc7b2669b3df2547ccd198 total=1 parsed=0 skipped=0 failed=1
+2026/10/12 15:15:05 ERROR task failed task_id=t-1791789305532985300-3 code=pack_content_parse_failed err="解析结束：新解析 0，跳过 0，失败 1；请查看任务日志" attempt=1 max_attempts=1 retryable=false
+2026/10/12 15:15:05 INFO task submitted task_id=t-1791789305718702600-11 kind=parse_mod_content title=解析包内全部模组内容 pack_id=pack-51933abf25f3973a34716bbf max_attempts=1 idempotent=false
+2026/10/12 15:15:05 INFO task started task_id=t-1791789305718702600-11 worker=batch-worker epoch=1 kind=parse_mod_content
+2026/10/12 15:15:05 WARN mod archive unavailable pack_id=pack-51933abf25f3973a34716bbf mod_id=mod-df01542b1d89f86b70b4f10e task_id=t-1791789305718702600-11 cause="jar bytes unavailable: 已尝试 local: 实例中缺少该模组文件；provider: invalid argument；hash lookup: invalid argument"
+2026/10/12 15:15:05 WARN pack parse: mod failed task_id=t-1791789305718702600-11 mod="Test Mod" err="archive_fetch_failed: 无法读取模组文件，请检查实例文件或下载来源"
+2026/10/12 15:15:05 INFO task submitted task_id=t-1791789305728548600-18 kind=catalog_init title="初始化 Minecraft 内容目录" pack_id=pack-51933abf25f3973a34716bbf max_attempts=3 idempotent=false
+2026/10/12 15:15:05 INFO pack parse finished task_id=t-1791789305718702600-11 pack_id=pack-51933abf25f3973a34716bbf total=2 parsed=1 skipped=0 failed=1
+2026/10/12 15:15:05 ERROR task failed task_id=t-1791789305718702600-11 code=pack_content_parse_failed err="解析结束：新解析 1，跳过 0，失败 1；请查看任务日志" attempt=1 max_attempts=1 retryable=false
+2026/10/12 15:15:05 INFO task submitted task_id=t-1791789305915392300-22 kind=parse_mod_content title=解析包内全部模组内容 pack_id=pack-38243710fc4d82e67723786a max_attempts=1 idempotent=false
+2026/10/12 15:15:05 INFO task started task_id=t-1791789305915392300-22 worker=batch-worker epoch=1 kind=parse_mod_content
+2026/10/12 15:15:05 INFO task submitted task_id=t-1791789305921529600-27 kind=catalog_init title="初始化 Minecraft 内容目录" pack_id=pack-38243710fc4d82e67723786a max_attempts=3 idempotent=false
+2026/10/12 15:15:05 INFO pack parse finished task_id=t-1791789305915392300-22 pack_id=pack-38243710fc4d82e67723786a total=1 parsed=1 skipped=0 failed=0
+2026/10/12 15:15:05 INFO task succeeded task_id=t-1791789305915392300-22 message=succeeded
+2026/10/12 15:15:05 INFO task submitted task_id=t-1791789305922432100-31 kind=parse_mod_content title=解析包内全部模组内容 pack_id=pack-38243710fc4d82e67723786a max_attempts=1 idempotent=false
+2026/10/12 15:15:06 INFO task submitted task_id=t-1791789306109067100-33 kind=parse_mod_content title=解析包内全部模组内容 pack_id=pack-7956934b8b0df9eca06d9364 max_attempts=1 idempotent=false
+2026/10/12 15:15:06 INFO task started task_id=t-1791789306109067100-33 worker=batch-worker epoch=1 kind=parse_mod_content
+2026/10/12 15:15:06 INFO task submitted task_id=t-1791789306114766700-38 kind=catalog_init title="初始化 Minecraft 内容目录" pack_id=pack-7956934b8b0df9eca06d9364 max_attempts=3 idempotent=false
+2026/10/12 15:15:06 INFO pack parse finished task_id=t-1791789306109067100-33 pack_id=pack-7956934b8b0df9eca06d9364 total=1 parsed=1 skipped=0 failed=0
+2026/10/12 15:15:06 INFO task succeeded task_id=t-1791789306109067100-33 message=succeeded
+2026/10/12 15:15:06 INFO task submitted task_id=t-1791789306300447000-42 kind=parse_mod_content title="解析模组内容：Test Mod" pack_id=pack-ff5b60eb326f368467d8ebd5 max_attempts=2 idempotent=false
+2026/10/12 15:15:06 INFO task started task_id=t-1791789306300447000-42 worker=single-worker epoch=1 kind=parse_mod_content
+2026/10/12 15:15:06 INFO task submitted task_id=t-1791789306305758400-49 kind=catalog_init title="初始化 Minecraft 内容目录" pack_id=pack-ff5b60eb326f368467d8ebd5 max_attempts=3 idempotent=false
+2026/10/12 15:15:06 INFO task succeeded task_id=t-1791789306300447000-42 message=succeeded
+2026/10/12 15:15:08 INFO task submitted task_id=t-1791789308620012500-53 kind=parse_mod_content title="解析模组内容：Test Mod" pack_id=pack-6891e7438d8e8e23ab0e06b9 max_attempts=2 idempotent=false
+2026/10/12 15:15:09 WARN mod archive unavailable pack_id=pack-b1aec4383f75211421971dbd mod_id=pm-local-test task_id=test cause="jar bytes unavailable: 已尝试 local: 实例模组目录不可用；provider: source=local 没有平台身份；hash lookup: provider unavailable"
+2026/10/12 15:15:14 INFO task submitted task_id=t-1791789314331616900-55 kind=import title="Import pack" pack_id="" max_attempts=3 idempotent=true
+2026/10/12 15:15:14 INFO task started task_id=t-1791789314331616900-55 worker=import-worker epoch=1 kind=import
+2026/10/12 15:15:14 INFO task succeeded task_id=t-1791789314331616900-55 message=succeeded
+2026/10/12 15:15:14 INFO build: shipping file without download url as override pack_id=pack-00e9c6945f2e4c2dad1c4e21 file=real.jar dir=mods bytes=1068
+2026/10/12 15:15:15 INFO catalog stage completed pack_id=pack-52f99690924c4bf52cd227ab request_id=generation stage=minecraft_input elapsed_ms=5
+2026/10/12 15:15:15 INFO catalog stage started pack_id=pack-52f99690924c4bf52cd227ab request_id=generation stage=source_snapshot
+2026/10/12 15:15:15 INFO catalog stage completed pack_id=pack-52f99690924c4bf52cd227ab request_id=generation stage=source_snapshot elapsed_ms=0
+2026/10/12 15:15:15 INFO catalog stage started pack_id=pack-52f99690924c4bf52cd227ab request_id=generation stage=resolve_content
+2026/10/12 15:15:15 INFO catalog stage completed pack_id=pack-52f99690924c4bf52cd227ab request_id=generation stage=resolve_content elapsed_ms=0
+2026/10/12 15:15:15 INFO catalog stage started pack_id=pack-52f99690924c4bf52cd227ab request_id=generation stage=render_icons
+2026/10/12 15:15:15 INFO catalog stage completed pack_id=pack-52f99690924c4bf52cd227ab request_id=generation stage=render_icons elapsed_ms=0
+2026/10/12 15:15:15 INFO catalog stage started pack_id=pack-52f99690924c4bf52cd227ab request_id=generation stage=compatibility_publish
+2026/10/12 15:15:15 INFO catalog stage completed pack_id=pack-52f99690924c4bf52cd227ab request_id=generation stage=compatibility_publish elapsed_ms=1
+2026/10/12 15:15:15 INFO catalog stage started pack_id=pack-52f99690924c4bf52cd227ab request_id=generation stage=generation_publish
+2026/10/12 15:15:15 INFO catalog stage exited pack_id=pack-52f99690924c4bf52cd227ab request_id=generation stage=generation_publish elapsed_ms=5
+--- FAIL: TestMoveProjectFileCarriesIdentityAndSeparatesItsConflicts (0.21s)
+    project_file_service_test.go:511: the move wrote a change row: 2
+2026/10/12 15:15:17 INFO task submitted task_id=t-1791789317389626100-70 kind=index title=解析文件：data/demo/recipes/test.json pack_id=pack-a08e7884be5559931e2a2fe7 max_attempts=2 idempotent=true
+2026/10/12 15:15:17 INFO task started task_id=t-1791789317389626100-70 worker=project-test epoch=1 kind=index
+2026/10/12 15:15:17 INFO task succeeded task_id=t-1791789317389626100-70 message=succeeded
+2026/10/12 15:15:17 INFO task submitted task_id=t-1791789317402146500-75 kind=index title=解析文件：data/demo/recipes/renamed.json pack_id=pack-a08e7884be5559931e2a2fe7 max_attempts=2 idempotent=true
+2026/10/12 15:15:17 INFO task started task_id=t-1791789317402146500-75 worker=project-test epoch=1 kind=index
+2026/10/12 15:15:17 INFO task succeeded task_id=t-1791789317402146500-75 message=succeeded
+2026/10/12 15:15:17 INFO task submitted task_id=t-1791789317600422300-80 kind=index title=解析文件：data/demo/recipes/test.json pack_id=pack-742bc138388af3a1b03c9571 max_attempts=2 idempotent=true
+2026/10/12 15:15:17 INFO task submitted task_id=t-1791789317607756800-82 kind=index title=解析文件：data/demo/recipes/renamed.json pack_id=pack-742bc138388af3a1b03c9571 max_attempts=2 idempotent=true
+2026/10/12 15:15:17 INFO task started task_id=t-1791789317600422300-80 worker=project-test epoch=1 kind=index
+2026/10/12 15:15:17 INFO task succeeded task_id=t-1791789317600422300-80 message=succeeded
+2026/10/12 15:15:17 INFO task started task_id=t-1791789317607756800-82 worker=project-test epoch=1 kind=index
+2026/10/12 15:15:17 INFO task succeeded task_id=t-1791789317607756800-82 message=succeeded
+2026/10/12 15:15:17 INFO task submitted task_id=t-1791789317809224300-91 kind=index title=解析文件：data/demo/recipes/test.json pack_id=pack-9d219b8110ac9248b5b8d3cd max_attempts=2 idempotent=true
+2026/10/12 15:15:17 INFO task started task_id=t-1791789317809224300-91 worker=project-test epoch=1 kind=index
+2026/10/12 15:15:17 INFO task succeeded task_id=t-1791789317809224300-91 message=succeeded
+2026/10/12 15:15:18 INFO task submitted task_id=t-1791789318014406900-97 kind=index title=解析文件：data/demo/recipes/test.json pack_id=pack-e0126e0e40a272a85526b9e8 max_attempts=2 idempotent=true
+2026/10/12 15:15:18 INFO task started task_id=t-1791789318014406900-97 worker=project-test epoch=1 kind=index
+2026/10/12 15:15:18 INFO task succeeded task_id=t-1791789318014406900-97 message=succeeded
+2026/10/12 15:15:18 INFO task submitted task_id=t-1791789318216248000-102 kind=index title=解析文件：data/demo/recipes/test.json pack_id=pack-c4977054f2b24baf9363b198 max_attempts=2 idempotent=true
+2026/10/12 15:15:18 INFO task started task_id=t-1791789318216248000-102 worker=project-test epoch=1 kind=index
+2026/10/12 15:15:18 INFO task succeeded task_id=t-1791789318216248000-102 message=succeeded
+2026/10/12 15:15:18 INFO task submitted task_id=t-1791789318231311900-107 kind=index title=解析文件：data/demo/recipes/test.json pack_id=pack-c4977054f2b24baf9363b198 max_attempts=2 idempotent=true
+2026/10/12 15:15:18 INFO task started task_id=t-1791789318231311900-107 worker=project-test epoch=1 kind=index
+2026/10/12 15:15:18 ERROR task failed task_id=t-1791789318231311900-107 code=project_resource_invalid err=资源定义无法解析，请检查文件内容 attempt=1 max_attempts=2 retryable=false
+2026/10/12 15:15:18 INFO task submitted task_id=t-1791789318439860000-112 kind=index title=解析文件：data/demo/recipes/test.json pack_id=pack-72fcdd818ae63e09af2e35d2 max_attempts=2 idempotent=true
+2026/10/12 15:15:18 INFO task submitted task_id=t-1791789318439860000-114 kind=index title=解析文件：data/demo/recipes/test.json pack_id=pack-72fcdd818ae63e09af2e35d2 max_attempts=2 idempotent=true
+2026/10/12 15:15:18 INFO task submitted task_id=t-1791789318440376800-116 kind=index title=解析文件：notes.txt pack_id=pack-72fcdd818ae63e09af2e35d2 max_attempts=2 idempotent=true
+2026/10/12 15:15:18 INFO task started task_id=t-1791789318439860000-112 worker=project-test epoch=1 kind=index
+2026/10/12 15:15:18 INFO task succeeded task_id=t-1791789318439860000-112 message=succeeded
+2026/10/12 15:15:18 INFO task started task_id=t-1791789318439860000-114 worker=project-test epoch=1 kind=index
+2026/10/12 15:15:18 INFO task succeeded task_id=t-1791789318439860000-114 message=succeeded
+2026/10/12 15:15:18 INFO task started task_id=t-1791789318440376800-116 worker=project-test epoch=1 kind=index
+2026/10/12 15:15:18 INFO task succeeded task_id=t-1791789318440376800-116 message=succeeded
+2026/10/12 15:15:18 INFO task submitted task_id=t-1791789318651237200-128 kind=index title=解析文件：data/demo/recipes/test.json pack_id=pack-ebdbde25808b7ee47a360e19 max_attempts=2 idempotent=true
+2026/10/12 15:15:18 INFO task started task_id=t-1791789318651237200-128 worker=test-worker epoch=1 kind=index
+2026/10/12 15:15:18 INFO task submitted task_id=t-1791789318845628700-133 kind=index title=解析文件：data/demo/recipes/test.json pack_id=pack-84f4a54be94ee16b7df21dc0 max_attempts=2 idempotent=true
+2026/10/12 15:15:18 INFO task started task_id=t-1791789318845628700-133 worker=test-worker epoch=1 kind=index
+2026/10/12 15:15:19 INFO task submitted task_id=t-1791789319044191100-137 kind=index title=解析文件：data/demo/recipes/test.json pack_id=pack-75c364cf637431533f45a6b2 max_attempts=2 idempotent=true
+2026/10/12 15:15:19 INFO task started task_id=t-1791789319044191100-137 worker=test-worker epoch=1 kind=index
+2026/10/12 15:15:19 INFO task submitted task_id=t-1791789319236599200-141 kind=index title=解析文件：data/demo/recipes/test.json pack_id=pack-d45750fe45b9c9b68101b25a max_attempts=2 idempotent=true
+2026/10/12 15:15:19 INFO task started task_id=t-1791789319236599200-141 worker=test-worker epoch=1 kind=index
+2026/10/12 15:15:19 INFO task submitted task_id=t-1791789319428025800-145 kind=index title=解析文件：data/demo/recipes/test.json pack_id=pack-24a19569050e058cfe243d62 max_attempts=2 idempotent=true
+2026/10/12 15:15:19 INFO task started task_id=t-1791789319428025800-145 worker=test-worker epoch=1 kind=index
+2026/10/12 15:15:19 INFO task submitted task_id=t-1791789319623876400-149 kind=index title=解析文件：data/demo/recipes/test.json pack_id=pack-9ee87eb921724e31cded25c3 max_attempts=2 idempotent=true
+2026/10/12 15:15:19 INFO task started task_id=t-1791789319623876400-149 worker=test-worker epoch=1 kind=index
+2026/10/12 15:15:19 INFO task submitted task_id=t-1791789319828320400-153 kind=index title=解析文件：data/demo/recipes/test.json pack_id=pack-ed5a5c33c78b8b32c6f0332f max_attempts=2 idempotent=true
+2026/10/12 15:15:19 INFO task started task_id=t-1791789319828320400-153 worker=test-worker epoch=1 kind=index
+2026/10/12 15:15:20 INFO task submitted task_id=t-1791789320051805300-157 kind=index title=解析文件：data/demo/recipes/test.json pack_id=pack-5e76610c020ee1e844b440d8 max_attempts=2 idempotent=true
+2026/10/12 15:15:20 INFO task started task_id=t-1791789320051805300-157 worker=reopened-worker epoch=1 kind=index
+2026/10/12 15:15:20 INFO task succeeded task_id=t-1791789320051805300-157 message=succeeded
+FAIL
+FAIL	mpackstation/internal/service	70.487s
+ok  	mpackstation/internal/service/launcher	(cached)
+--- FAIL: TestRenameCarriesTheEntryIDToTheNewPath (0.20s)
+    project_file_identity_test.go:96: moved record={EntryID:pfile-838c7545c8d8c7c176c4d9c6 Path:moved/b.json FileID:file-80301f0418c07c7de569f61d SourceID:project-source-d375009a3836b5a104b06a69 Revision:6ef49cacb4c39f8fe29c3573df5bf9b82e8bc61270396824a830717c038583ec OperationID:pobserve-544b48f63c265c1070cb18f9 Size:5 Mode:420 ModifiedAt:1791789378902 Indexed:false}, want the new path, the write intent and the unchanged version
+FAIL
+FAIL	mpackstation/internal/store	38.976s
+ok  	mpackstation/internal/task	4.285s
+FAIL

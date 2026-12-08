@@ -1,4 +1,24 @@
 /* 面板级微调（公共小件在 frame.css）。 */
+.pf-actions { display:flex; align-items:center; flex-wrap:wrap; gap:var(--mc-sp-sm); }
+.pf-entry { width:100%; text-align:left; color:inherit; background:transparent; border:0; cursor:pointer; }
+.pf-entry .grow { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.pf-preview { width:100%; min-height:180px; max-height:50dvh; resize:vertical; box-sizing:border-box; font-family:var(--mc-font-mono); background:var(--mc-bg); color:var(--mc-text); border:1px solid var(--mc-line); }
+
+.p-row.mod-description-row { padding-left: 26px; align-items: flex-start; }
+.p-row.mod-description-row .sub { white-space: normal; overflow-wrap: anywhere; flex: 1; min-width: 0; }
+
+.vcs-restore-modal { width: min(760px, calc(100vw - 24px)); padding: var(--mc-sp); background: var(--mc-fill); border: 1px solid var(--mc-line-strong); border-radius: var(--mc-radius-panel); box-shadow: var(--mc-shadow-lg); }
+.vcs-restore-dialog { display: flex; flex-direction: column; gap: var(--mc-sp-sm); max-height: calc(100dvh - 48px); min-width: 0; }
+.vcs-restore-dialog > p { margin: 0; }
+.vcs-restore-scroll { min-height: 0; overflow: auto; }
+.vcs-restore-file { padding: var(--mc-sp-sm) 0; border-bottom: 1px solid var(--mc-line); overflow-wrap: anywhere; }
+.vcs-restore-compare { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--mc-sp); margin-top: var(--mc-sp); }
+.vcs-restore-compare section { min-width: 0; }
+.vcs-restore-compare pre { margin: 0; padding: var(--mc-sp-sm); background: var(--mc-bg); max-height: 35dvh; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--mc-font-mono); font-size: 12px; }
+.vcs-restore-actions { flex: none; flex-wrap: wrap; }
+.vcs-history-row { flex-wrap: wrap; }
+.vcs-history-row .grow { flex-basis: 100px; overflow-wrap: anywhere; }
+@media (max-width: 600px) { .vcs-restore-compare { grid-template-columns: minmax(0, 1fr); } }
 
 /* 冲突行两行动文 */
 .p-row .stack { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
@@ -244,3 +264,17 @@
 }
 .ck-tab:hover { background: var(--mc-hover); }
 .ck-tab.on { background: var(--mc-primary-bg); color: var(--mc-primary-deep); border-color: var(--mc-primary); }
+.vcs-conflict-choices { border: 0; margin: 6px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 12px; }
+.vcs-conflict-choices label { display: flex; align-items: center; gap: 4px; }
+.vcs-conflict-choices legend { margin-bottom: 4px; color: var(--mc-text-muted); }
+/* Deletion uses the existing compact paper dialog and keeps long names readable. */
+.content-delete-modal { width: min(420px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow: auto; padding: var(--mc-sp-lg); border: 1px solid var(--mc-line-strong); border-radius: var(--mc-radius-panel); box-shadow: var(--mc-shadow-lg); background: var(--mc-fill); color: var(--mc-text); }
+.content-delete-name { overflow-wrap: anywhere; font-weight: 600; }
+.content-delete-modal .mm-actions { display: flex; justify-content: flex-end; gap: 6px; flex-wrap: wrap; }
+.vcs-backup-search { display: flex; gap: var(--mc-sp-sm); }
+.vcs-backup-search input { flex: 1; min-width: 0; }
+.vcs-backup-row { display: flex; align-items: baseline; gap: var(--mc-sp-sm); width: 100%; text-align: left; flex-wrap: wrap; white-space: normal; }
+.vcs-backup-row .grow, .vcs-backup-raw { overflow-wrap: anywhere; }
+.vcs-backup-options { flex-wrap: wrap; gap: var(--mc-sp-sm); }
+.vcs-backup-options select { font: inherit; background: var(--mc-fill); color: var(--mc-text); border: 1px solid var(--mc-line); }
+.vcs-backup-raw { font: 12px/1.6 var(--mc-font-mono); white-space: pre-wrap; }

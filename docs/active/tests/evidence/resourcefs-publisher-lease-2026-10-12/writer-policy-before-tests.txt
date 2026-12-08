@@ -1,0 +1,15 @@
+=== RUN   TestCatalogBatchYieldsAndPreservesEarlierCommitsOnFailure
+=== RUN   TestCatalogBatchYieldsAndPreservesEarlierCommitsOnFailure/sql_failure
+    catalog_batch_budget_test.go:48: earlier timed chunk must commit; failing chunk must roll back: 0/0, <nil>
+=== RUN   TestCatalogBatchYieldsAndPreservesEarlierCommitsOnFailure/canceled
+    catalog_batch_budget_test.go:48: earlier timed chunk must commit; failing chunk must roll back: 0/0, <nil>
+--- FAIL: TestCatalogBatchYieldsAndPreservesEarlierCommitsOnFailure (0.25s)
+    --- FAIL: TestCatalogBatchYieldsAndPreservesEarlierCommitsOnFailure/sql_failure (0.12s)
+    --- FAIL: TestCatalogBatchYieldsAndPreservesEarlierCommitsOnFailure/canceled (0.13s)
+=== RUN   TestWriterPageCacheAndDurabilitySurviveConnectionReplacement
+    writer_connection_policy_test.go:25: replacement cache_size=-2000, want -16384: <nil>
+    writer_connection_policy_test.go:25: replacement synchronous=2, want 1: <nil>
+--- FAIL: TestWriterPageCacheAndDurabilitySurviveConnectionReplacement (0.13s)
+FAIL
+FAIL	mpackstation/internal/store	0.974s
+FAIL

@@ -1,8 +1,10 @@
-import {useCallback, useEffect, useState} from 'react';
+import {useCallback, useEffect, useRef, useState} from 'react';
 import {createContent, listContent, type ContentDocument} from '../api/content';
 import {useUrlPatch, useUrlState} from '../app/url';
 import {Button} from '../ui/Button';
 import {Prompt} from '../ui/Prompt';
+import {useContentContextMenu} from '../app/contentContextMenu';
+import {contentChangedEvent, type DeletedContent} from '../app/contentEvents';
 
 /* 自建内容管理：按种类列文档 + 新建。
 
@@ -30,14 +32,23 @@ export function ContentPanel() {
   const [docs, setDocs] = useState<ContentDocument[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
+  const menu = useContentContextMenu(id => patch({mode: 'edit', doc: id}), packId);
+  const request = useRef(0), context = useRef(`${packId}:${kind}`);
+  if (context.current !== `${packId}:${kind}`) { context.current = `${packId}:${kind}`; ++request.current; }
 
   const load = useCallback(() => {
-    if (!packId) return;
+    if (!packId || context.current !== `${packId}:${kind}`) return;
+    const seq = ++request.current;
     listContent(packId, kind)
-      .then(setDocs)
-      .catch(e => setError(e instanceof Error ? e.message : String(e)));
+      .then(v => { if (seq === request.current) { setDocs(v); setError(null); } })
+      .catch(e => { if (seq === request.current) setError(e instanceof Error ? e.message : String(e)); });
   }, [packId, kind]);
-  useEffect(load, [load]);
+  useEffect(() => { setDocs([]); load(); return () => { ++request.current; }; }, [load]);
+  useEffect(() => {
+    const changed = (e: Event) => { if ((e as CustomEvent<DeletedContent>).detail.packId === packId) load(); };
+    window.addEventListener(contentChangedEvent, changed);
+    return () => window.removeEventListener(contentChangedEvent, changed);
+  }, [load, packId]);
 
   if (!packId) return null;
 
@@ -60,12 +71,13 @@ export function ContentPanel() {
       </div>
       <div className="p-section">
         <div className="p-title">{KINDS[kind] ?? kind} <span className="count">{docs.length}</span></div>
-        {error && <div className="p-empty">{error}</div>}
+        {(error || menu.error) && <div className="p-empty" role="alert">{error || menu.error}</div>}
         {docs.length === 0 && !error && (
           <div className="p-empty">还没有{KINDS[kind] ?? kind}。点「新建」建一份草稿。</div>
         )}
         {docs.map(d => (
           <div key={d.id} className="p-row click" title={d.slug}
+            onContextMenu={e => menu.open(e, d)}
             onClick={() => patch({mode: 'edit', doc: d.id})}>
             <span className="grow">{d.title}</span>
             <span className="sub">{d.activeRevisionId ? '已应用' : '草稿'}</span>
@@ -74,6 +86,8 @@ export function ContentPanel() {
         <Button icon="plus" onClick={() => setCreating(true)}>新建</Button>
       </div>
 
+      {menu.menu}
+      {menu.dialog}
       {creating && (
         <Prompt title={`新建${KINDS[kind] ?? kind}`} okLabel="创建"
           placeholder="标题，如：铁锭 → 铁块"

@@ -1,0 +1,11 @@
+GetFileAttributesEx apps/server/internal/store/store.go: The system cannot find the path specified.
+GetFileAttributesEx apps/server/internal/store/project_file_journal.go: The system cannot find the path specified.
+GetFileAttributesEx apps/server/internal/store/project_file_directory_identity_test.go: The system cannot find the path specified.
+GetFileAttributesEx apps/server/internal/store/project_file_changes_pending_count_test.go: The system cannot find the path specified.
+bash: line 1: cd: ../modules/resourcefs: No such file or directory
+Command failed: bash -c cd apps/server && gofmt -l apps/server/internal/store/store.go apps/server/internal/store/project_file_journal.go apps/server/internal/store/project_file_directory_identity_test.go apps/server/internal/store/project_file_changes_pending_count_test.go; cd ../modules/resourcefs && gofmt -l directory.go directory_test.go
+GetFileAttributesEx apps/server/internal/store/store.go: The system cannot find the path specified.
+GetFileAttributesEx apps/server/internal/store/project_file_journal.go: The system cannot find the path specified.
+GetFileAttributesEx apps/server/internal/store/project_file_directory_identity_test.go: The system cannot find the path specified.
+GetFileAttributesEx apps/server/internal/store/project_file_changes_pending_count_test.go: The system cannot find the path specified.
+bash: line 1: cd: ../modules/resourcefs: No such file or directory

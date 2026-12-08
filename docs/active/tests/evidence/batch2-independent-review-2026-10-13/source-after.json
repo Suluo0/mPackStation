@@ -1,0 +1,54 @@
+{
+  "recorded_at": "2026-10-13T22:32:26+08:00",
+  "changed": [],
+  "files": [
+    {
+      "path": "apps/server/internal/task/task.go",
+      "sha256": "3cbc8fba22f45124b131bc5e847f1b309f349f5319e6a244a7b209cd3bc8e656"
+    },
+    {
+      "path": "apps/server/internal/store/pack_repo.go",
+      "sha256": "a472597e8e994120d26ea44affe3a465f0028fbe0a199138de7bf60a63d81d88"
+    },
+    {
+      "path": "apps/server/internal/store/read_pool.go",
+      "sha256": "cd6d71c4fc009fd035edceb023a398b47abc171aaed57e76e64345889514f085"
+    },
+    {
+      "path": "apps/server/internal/application/composition/secrets.go",
+      "sha256": "8304f6498ea92a131a39c6a6a7c41d8a78d21267e67cff0996d0114fb90a1319"
+    },
+    {
+      "path": "apps/server/internal/application/composition/providers.go",
+      "sha256": "fe0bfda2aa7707a1f9f356aa5dbcf0c840fe4f1930487cecac7887f318aa840a"
+    },
+    {
+      "path": "apps/server/internal/application/composition/composition.go",
+      "sha256": "720361c2fcbaeca0f988d45ec36ad5788f8336b4b6f499561f65d4b985c4fbaf"
+    },
+    {
+      "path": "apps/server/cmd/server/main.go",
+      "sha256": "d112139d5cedb1e579055cfd68469fb14e593eb953994bb8ccd2360031158576"
+    },
+    {
+      "path": "apps/server/internal/service/publish_task.go",
+      "sha256": "e9fcd9796ff058d566d13e79b199393c06804597d95a763494dd837eaff0898a"
+    },
+    {
+      "path": "apps/server/internal/service/import_service.go",
+      "sha256": "3fafe4e5b3cf4e0b956afce562c70f013b6c331a35927c2b6a1ab1a07d39fc04"
+    },
+    {
+      "path": "apps/server/internal/service/launcher_task.go",
+      "sha256": "acedd65dd1f4e3e1e561ff2f51e8d408658d4c8261b220898d2f89ab9128cafe"
+    },
+    {
+      "path": "docs/active/tests/evidence/repair-completion-check-2026-10-13/review_task_test.go",
+      "sha256": "1b63e40795b6cc6e66ec019f98e8cc4a736194c4773257714bfddc8e4cb7107c"
+    },
+    {
+      "path": "docs/active/tests/evidence/repair-completion-check-2026-10-13/review_store_test.go",
+      "sha256": "2942d0ac0266b72d129b34e1691ea7296bae6f38798a40fb8d475116b90f064f"
+    }
+  ]
+}

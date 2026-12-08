@@ -1,0 +1,9 @@
+--- FAIL: TestCatalogTagAndCombinedFiltersPageAllMembersAcrossVersions (0.17s)
+    catalog_query_filters_test.go:52: SQL logic error: near "id": syntax error (1)
+--- FAIL: TestCatalogTagSuggestionsRankByConfirmedMembers (0.13s)
+    catalog_query_metadata_test.go:138: SQL logic error: near "id": syntax error (1)
+--- FAIL: TestCatalogQuerySearchSeekRankingAndNormalization (0.13s)
+    catalog_query_read_test.go:283: SQL logic error: near "id": syntax error (1)
+FAIL
+FAIL	mpackstation/internal/store	4.785s
+FAIL

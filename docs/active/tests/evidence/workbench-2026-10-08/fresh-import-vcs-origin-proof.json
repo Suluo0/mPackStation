@@ -1,0 +1,26 @@
+{
+  "recorded_at_local": "2026-10-08 19:30:15",
+  "pack_id": "pack-c29379abbc4a7914c61475ba",
+  "initial_commit": "eaeaba328352e115e2ac08708fd547e8848d8c7f",
+  "preview": {
+    "commit": "eaeaba328352e115e2ac08708fd547e8848d8c7f",
+    "files": [
+      {
+        "path": "pack-log.json",
+        "label": "整合包与依赖清单",
+        "kind": "manifest",
+        "supported": false,
+        "recreate": false,
+        "changed": false,
+        "currentRevision": 0,
+        "reason": "依赖清单格式无效",
+        "before": null,
+        "after": null
+      }
+    ]
+  },
+  "origin_counts": {
+    "import": 194
+  },
+  "source_fix": "import来源已纳入精确枚举；真实导入来源的成员恢复与事务回滚测试通过；该修复尚未加载到PID30740，不冒充现场恢复成功。"
+}

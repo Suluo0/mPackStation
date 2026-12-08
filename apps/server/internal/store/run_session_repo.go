@@ -3,6 +3,7 @@ package store
 import (
 	"context"
 	"database/sql"
+	"strings"
 )
 
 // RunSessionRecord is one launch of the game. It outlives the launch task by
@@ -14,7 +15,7 @@ type RunSessionRecord struct {
 	MinecraftDir string
 	VersionID    string
 	PID          int
-	Status       string // starting | running | exited | failed
+	Status       string // starting | running | exited | failed | lost
 	StartedAt    int64
 	EndedAt      *int64
 	ExitCode     *int
@@ -31,12 +32,27 @@ func (r *Repository) CreateRunSession(ctx context.Context, rec RunSessionRecord)
 	return err
 }
 
-// UpdateRunSessionStatus advances status, pid, exit code and error in one go.
-func (r *Repository) UpdateRunSessionStatus(ctx context.Context, id, status string, pid int, exitCode *int, endedAt *int64, errText string) error {
-	_, err := r.db.ExecContext(ctx, `
-		UPDATE run_sessions SET status=?, pid=?, exit_code=?, ended_at=?, error=? WHERE id=?`,
-		status, pid, exitCode, endedAt, errText, id)
-	return err
+// TransitionRunSessionStatus applies a status update only while the current
+// state is one of expected. The row-count result lets callers distinguish a
+// real transition from a stale observer without opening a read/write race.
+func (r *Repository) TransitionRunSessionStatus(ctx context.Context, id string, expected []string, status string, pid int, exitCode *int, endedAt *int64, errText string) (bool, error) {
+	if len(expected) == 0 {
+		return false, nil
+	}
+	marks := strings.TrimRight(strings.Repeat("?,", len(expected)), ",")
+	args := make([]any, 0, len(expected)+6)
+	args = append(args, status, pid, exitCode, endedAt, errText, id)
+	for _, state := range expected {
+		args = append(args, state)
+	}
+	res, err := r.db.ExecContext(ctx, `
+		UPDATE run_sessions SET status=?, pid=?, exit_code=?, ended_at=?, error=?
+		WHERE id=? AND status IN (`+marks+`)`, args...)
+	if err != nil {
+		return false, err
+	}
+	n, err := res.RowsAffected()
+	return n == 1, err
 }
 
 // GetRunSession reads one session by id.

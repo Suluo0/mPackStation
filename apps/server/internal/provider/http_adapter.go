@@ -1,6 +1,7 @@
 package provider
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -18,13 +19,33 @@ import (
 // HTTPAdapter is a small standard-library adapter for the public CF/MR APIs.
 // It is opt-in: callers must provide a base URL (tests commonly use httptest).
 type HTTPAdapter struct {
-	name   Name
-	base   *url.URL
-	client *http.Client
-	token  string
+	name           Name
+	base           *url.URL
+	client         *http.Client
+	downloadBase   *http.Client
+	token          string
+	apiPolicy      URLPolicy
+	downloadPolicy URLPolicy
 }
 
 func NewHTTPAdapter(name Name, baseURL, token string, client *http.Client) (*HTTPAdapter, error) {
+	u, err := url.Parse(strings.TrimRight(baseURL, "/"))
+	if err != nil || u.Hostname() == "" {
+		return nil, fmt.Errorf("invalid provider base url")
+	}
+	return NewHTTPAdapterWithPolicies(name, baseURL, token, client, URLPolicy{AllowedHosts: []string{u.Hostname()}}, URLPolicy{})
+}
+
+// NewHTTPAdapterWithPolicy is the explicit policy constructor used by
+// composition roots and httptest fixtures. Production should use an allowlist
+// only when the upstream host set is known and complete.
+func NewHTTPAdapterWithPolicy(name Name, baseURL, token string, client *http.Client, policy URLPolicy) (*HTTPAdapter, error) {
+	return NewHTTPAdapterWithPolicies(name, baseURL, token, client, policy, policy)
+}
+
+// NewHTTPAdapterWithPolicies keeps the configured provider API origin separate
+// from download URLs returned by that API, which are treated as untrusted.
+func NewHTTPAdapterWithPolicies(name Name, baseURL, token string, client *http.Client, apiPolicy, downloadPolicy URLPolicy) (*HTTPAdapter, error) {
 	u, e := url.Parse(strings.TrimRight(baseURL, "/"))
 	if e != nil || u.Scheme == "" || u.Host == "" {
 		return nil, fmt.Errorf("invalid provider base url")
@@ -32,10 +53,15 @@ func NewHTTPAdapter(name Name, baseURL, token string, client *http.Client) (*HTT
 	if name != CurseForge && name != Modrinth {
 		return nil, fmt.Errorf("unsupported provider %q", name)
 	}
-	if client == nil {
-		client = &http.Client{Timeout: 30 * time.Second}
+	timeout := 30 * time.Second
+	if client != nil && client.Timeout > 0 {
+		timeout = client.Timeout
 	}
-	return &HTTPAdapter{name: name, base: u, client: client, token: token}, nil
+	if client == nil {
+		client = &http.Client{Transport: http.DefaultTransport.(*http.Transport).Clone()}
+	}
+	downloadBase := &http.Client{Transport: fileTransferTransport}
+	return &HTTPAdapter{name: name, base: u, client: apiPolicy.HTTPClient(timeout, client), downloadBase: downloadBase, token: token, apiPolicy: apiPolicy, downloadPolicy: downloadPolicy}, nil
 }
 func (h *HTTPAdapter) Name() Name { return h.name }
 func (h *HTTPAdapter) call(ctx context.Context, method, path string, q url.Values, out any) error {
@@ -699,7 +725,7 @@ var fileTransferTransport = func() *http.Transport {
 // 导入、解析等需要自己发起文件下载的调用方都应当用它，而不是默认客户端
 // （默认客户端总超时只有 30 秒，单个大模组就会被掐断）。
 func DownloadClient() *http.Client {
-	return &http.Client{Timeout: 10 * time.Minute, Transport: fileTransferTransport}
+	return (URLPolicy{}).HTTPClient(10*time.Minute, &http.Client{Transport: fileTransferTransport})
 }
 
 // downloadClient 返回用于文件传输的客户端：适配器默认客户端只有 30 秒总超时，
@@ -707,13 +733,7 @@ func DownloadClient() *http.Client {
 // 需要 50 秒+），用元数据那份超时必然被掐断成 provider unavailable。文件传输用
 // 独立的长超时与独立 Transport（见 fileTransferTransport），元数据调用维持原样。
 func (h *HTTPAdapter) downloadClient() *http.Client {
-	if h.client == nil || h.client.Timeout == 0 {
-		return h.client
-	}
-	c := *h.client
-	c.Timeout = 10 * time.Minute
-	c.Transport = fileTransferTransport
-	return &c
+	return h.downloadPolicy.HTTPClient(10*time.Minute, h.downloadBase)
 }
 
 func (h *HTTPAdapter) Download(ctx context.Context, q DownloadRequest) (DownloadResult, error) {
@@ -731,39 +751,53 @@ func (h *HTTPAdapter) Download(ctx context.Context, q DownloadRequest) (Download
 	if chosen == nil {
 		return DownloadResult{}, ErrNotFound
 	}
-	req, e := http.NewRequestWithContext(ctx, http.MethodGet, chosen.DownloadURL, nil)
+	var content bytes.Buffer
+	_, e = h.downloadToURL(ctx, q, chosen, &content)
 	if e != nil {
-		return DownloadResult{}, fmt.Errorf("%w: build download request: %v", ErrUnavailable, e)
-	}
-	resp, e := h.downloadClient().Do(req)
-	if e != nil {
-		slog.Warn("provider download failed", "provider", string(h.name),
-			"project", q.ProjectID, "version", q.VersionID, "err", e.Error())
-		return DownloadResult{}, fmt.Errorf("%w: %v", ErrUnavailable, e)
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode != http.StatusOK {
-		slog.Warn("provider download non-200", "provider", string(h.name),
-			"project", q.ProjectID, "version", q.VersionID, "status", resp.StatusCode)
-		return DownloadResult{}, fmt.Errorf("provider download returned HTTP %d", resp.StatusCode)
-	}
-	const maxBytes = 200 * 1024 * 1024
-	content, e := io.ReadAll(io.LimitReader(resp.Body, maxBytes+1))
-	if e != nil {
-		return DownloadResult{}, fmt.Errorf("%w: read body: %v", ErrUnavailable, e)
-	}
-	if len(content) > maxBytes {
-		return DownloadResult{}, fmt.Errorf("provider download exceeds %d MB limit", maxBytes/(1024*1024))
+		return DownloadResult{}, e
 	}
 	slog.Debug("provider downloaded", "provider", string(h.name),
 		"project", q.ProjectID, "version", q.VersionID,
-		"file", chosen.Name, "bytes", len(content))
+		"file", chosen.Name, "bytes", content.Len())
 	return DownloadResult{
 		ProjectID: q.ProjectID, VersionID: ver.ID,
 		FileName: chosen.Name, DownloadURL: chosen.DownloadURL,
-		SHA1: chosen.SHA1, SHA256: chosen.SHA256, Size: chosen.Size,
-		Content: content,
+		SHA1: chosen.SHA1, SHA256: chosen.SHA256, Size: int64(content.Len()),
+		Content: content.Bytes(),
 	}, nil
+}
+
+// DownloadTo streams selected version bytes to caller-owned staging storage.
+// The caller owns cleanup if this method fails after writing any bytes.
+func (h *HTTPAdapter) DownloadTo(ctx context.Context, q DownloadRequest, dst io.Writer) (DownloadReceipt, error) {
+	ver, err := h.versionFor(ctx, q.ProjectID, q.VersionID)
+	if err != nil {
+		return DownloadReceipt{}, err
+	}
+	var chosen *File
+	for i := range ver.Files {
+		if ver.Files[i].Primary || len(ver.Files) == 1 {
+			chosen = &ver.Files[i]
+			break
+		}
+	}
+	if chosen == nil {
+		return DownloadReceipt{}, ErrNotFound
+	}
+	return h.downloadToURL(ctx, q, chosen, dst)
+}
+
+func (h *HTTPAdapter) downloadToURL(ctx context.Context, q DownloadRequest, file *File, dst io.Writer) (DownloadReceipt, error) {
+	if dst == nil {
+		return DownloadReceipt{}, fmt.Errorf("download destination is nil")
+	}
+	receipt, err := DirectDownloadTo(ctx, h.downloadClient(), h.downloadPolicy, file.DownloadURL, dst)
+	if err != nil {
+		slog.Warn("provider download failed", "provider", string(h.name), "project", q.ProjectID, "version", q.VersionID, "err", err.Error())
+		return DownloadReceipt{}, err
+	}
+	receipt.FileName = file.Name
+	return receipt, nil
 }
 func (h *HTTPAdapter) Publish(context.Context, PublishRequest) (PublishResult, error) {
 	return PublishResult{}, ErrUnavailable

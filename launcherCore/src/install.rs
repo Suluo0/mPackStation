@@ -9,7 +9,7 @@ use crate::download::{Downloader, Mirror};
 use crate::error::LauncherError;
 use crate::java::{mc_version_to_java, JavaRegistry};
 use crate::launch::{build_command, spawn_detached, JvmTuning, LaunchParams, StreamedGame};
-use crate::lock::DirectoryLock;
+use crate::lock::InstallContext;
 use crate::platform::ensure_disk_space;
 use crate::protocol::{self, Protocol};
 use crate::Result;
@@ -28,9 +28,17 @@ pub async fn install_vanilla(
     version_id: &str,
     mirror: Mirror,
 ) -> Result<String> {
-    // 1. 获取目录锁
-    let _lock = DirectoryLock::acquire(minecraft_dir)?;
+    let context = InstallContext::acquire(minecraft_dir)?;
+    install_vanilla_unlocked(minecraft_dir, version_id, mirror, &context).await
+}
 
+/// Internal implementation for callers that already hold the instance lock.
+pub(crate) async fn install_vanilla_unlocked(
+    minecraft_dir: &Path,
+    version_id: &str,
+    mirror: Mirror,
+    context: &InstallContext,
+) -> Result<String> {
     // 2. 磁盘空间预检（预估 500MB，实际可能更多）
     ensure_disk_space(minecraft_dir, 500)?;
 
@@ -41,15 +49,17 @@ pub async fn install_vanilla(
     // 4. 写入版本 JSON
     let minecraft_dir_owned = minecraft_dir.to_path_buf();
     let version_clone = version.clone();
+    let _instance_owner = context.owner();
     tokio::task::spawn_blocking(move || {
+        let _owner = _instance_owner;
         write_version_json(&minecraft_dir_owned, &version_clone)
     })
-    .await
-    .map_err(|e| LauncherError::Internal(format!("写入版本 JSON 任务失败: {}", e)))?
-    .map_err(|e| LauncherError::Internal(format!("写入版本 JSON 失败: {}", e)))?;
+        .await
+        .map_err(|e| LauncherError::Internal(format!("写入版本 JSON 任务失败: {}", e)))?
+        .map_err(|e| LauncherError::Internal(format!("写入版本 JSON 失败: {}", e)))?;
 
     // 5. 下载所有文件 + 解压 natives
-    complete_version_files(minecraft_dir, &version, version_id, mirror).await?;
+    complete_version_files(minecraft_dir, &version, version_id, mirror, context).await?;
 
     Protocol::phase(protocol::phase::VERIFYING, "安装完成");
     // result 只由 main.rs 打一条（protocol.rs 与 docs/active/api/contract.md 的约定是
@@ -73,10 +83,15 @@ pub(crate) async fn complete_version_files(
     version: &VersionJson,
     version_id: &str,
     mirror: Mirror,
+    context: &InstallContext,
 ) -> Result<()> {
     // 5. 下载所有文件
-    Protocol::phase(protocol::phase::DOWNLOADING_LIBRARIES, "正在校验并下载游戏文件");
-    let downloader = Downloader::new(mirror);
+    Protocol::phase(
+        protocol::phase::DOWNLOADING_LIBRARIES,
+        "正在校验并下载游戏文件",
+    );
+    let owner: std::sync::Arc<dyn Send + Sync> = context.owner();
+    let downloader = Downloader::new(mirror).with_instance_owner(owner);
     downloader.download_version(version, minecraft_dir).await?;
 
     // 5.5 解压 natives（原生库 .dll/.so/.dylib）
@@ -84,7 +99,9 @@ pub(crate) async fn complete_version_files(
     let version_for_natives = version.clone();
     let mc_dir = minecraft_dir.to_path_buf();
     let vid = version_id.to_string();
+    let _instance_owner = context.owner();
     tokio::task::spawn_blocking(move || {
+        let _owner = _instance_owner;
         mc_launcher_core::install::natives::extract_natives(
             &version_for_natives.libraries,
             &mc_dir,
@@ -106,11 +123,11 @@ pub(crate) async fn repair_installed_version(
     minecraft_dir: &Path,
     version_id: &str,
     mirror: Mirror,
+    context: &InstallContext,
 ) -> Result<()> {
-    let version = load_version_json(minecraft_dir, version_id).map_err(|e| {
-        LauncherError::VersionNotFound(format!("{}: {}", version_id, e))
-    })?;
-    complete_version_files(minecraft_dir, &version, version_id, mirror).await
+    let version = load_version_json(minecraft_dir, version_id)
+        .map_err(|e| LauncherError::VersionNotFound(format!("{}: {}", version_id, e)))?;
+    complete_version_files(minecraft_dir, &version, version_id, mirror, context).await
 }
 
 /// 启动 Minecraft
@@ -141,9 +158,8 @@ pub fn launch_game(
 ) -> Result<LaunchOutcome> {
     // 1. 加载版本 JSON
     Protocol::phase(protocol::phase::PREPARING, "正在准备启动");
-    let version = load_version_json(minecraft_dir, version_id).map_err(|e| {
-        LauncherError::VersionNotFound(format!("{}: {}", version_id, e))
-    })?;
+    let version = load_version_json(minecraft_dir, version_id)
+        .map_err(|e| LauncherError::VersionNotFound(format!("{}: {}", version_id, e)))?;
 
     // 2. 选择 Java
     let java_executable = match java_path {
@@ -154,13 +170,20 @@ pub fn launch_game(
             path
         }
         None => {
-            // 优先用 inherits_from（加载器版本继承自 Vanilla），否则用 version_id
-            let mc_ver = version.inherits_from.as_deref().unwrap_or(version_id);
-            let required_java = mc_version_to_java(mc_ver)?;
+            let declared_java = version.java_version.as_ref()
+                .and_then(|java| u32::try_from(java.major_version).ok())
+                .filter(|major| *major > 0);
+            let required_java = match declared_java {
+                Some(major) => major,
+                // Older version metadata may omit Java. For loader profiles, use the parent MC ID.
+                None => mc_version_to_java(version.inherits_from.as_deref().unwrap_or(version_id))?,
+            };
             let registry = JavaRegistry::detect();
-            let rt = registry.find(required_java).ok_or(LauncherError::JavaNotFound {
-                required: required_java,
-            })?;
+            let rt = registry
+                .find(required_java)
+                .ok_or(LauncherError::JavaNotFound {
+                    required: required_java,
+                })?;
             // registry.find 在「一个都不够格」时会回最高版本（JavaRegistry::find 的
             // 兜底分支）。拿着 Java 17 去跑要求 21 的 1.21.1，游戏会在几毫秒内退出，
             // 而内核这边回的是 success + pid —— 假成功。宁可在这里就报不兼容。
@@ -209,9 +232,9 @@ pub fn list_installed_versions(minecraft_dir: &Path) -> Result<Vec<String>> {
     }
 
     let mut versions = Vec::new();
-    for entry in std::fs::read_dir(&versions_dir).map_err(|e| {
-        LauncherError::Internal(format!("读取 versions 目录失败: {}", e))
-    })? {
+    for entry in std::fs::read_dir(&versions_dir)
+        .map_err(|e| LauncherError::Internal(format!("读取 versions 目录失败: {}", e)))?
+    {
         let entry = entry.map_err(|e| LauncherError::Internal(format!("读取目录项失败: {}", e)))?;
         let path = entry.path();
         if path.is_dir() {
@@ -256,7 +279,9 @@ async fn fetch_version_metadata(version_id: &str, mirror: Mirror) -> Result<Vers
     let version_url = manifest["versions"]
         .as_array()
         .and_then(|versions| {
-            versions.iter().find(|v| v["id"].as_str() == Some(version_id))
+            versions
+                .iter()
+                .find(|v| v["id"].as_str() == Some(version_id))
         })
         .and_then(|v| v["url"].as_str())
         .ok_or_else(|| LauncherError::VersionNotFound(version_id.to_string()))?
@@ -264,8 +289,10 @@ async fn fetch_version_metadata(version_id: &str, mirror: Mirror) -> Result<Vers
 
     // 3. BMCLAPI 时重写域名
     let download_url = if mirror != Mirror::Mojang {
-        version_url
-            .replace("https://piston-meta.mojang.com", "https://bmclapi2.bangbang93.com")
+        version_url.replace(
+            "https://piston-meta.mojang.com",
+            "https://bmclapi2.bangbang93.com",
+        )
     } else {
         version_url
     };
@@ -275,14 +302,10 @@ async fn fetch_version_metadata(version_id: &str, mirror: Mirror) -> Result<Vers
         .get(&download_url)
         .send()
         .await
-        .map_err(|e| {
-            LauncherError::VersionNotFound(format!("{}: 网络错误 {}", version_id, e))
-        })?
+        .map_err(|e| LauncherError::VersionNotFound(format!("{}: 网络错误 {}", version_id, e)))?
         .json()
         .await
-        .map_err(|e| {
-            LauncherError::VersionNotFound(format!("{}: 解析失败 {}", version_id, e))
-        })?;
+        .map_err(|e| LauncherError::VersionNotFound(format!("{}: 解析失败 {}", version_id, e)))?;
 
     Ok(version)
 }
@@ -293,9 +316,7 @@ mod tests {
 
     #[test]
     fn test_list_installed_empty_dir() {
-        let dir = std::env::temp_dir().join("mpack-test-empty");
-        let _ = std::fs::remove_dir_all(&dir);
-        std::fs::create_dir_all(&dir).unwrap();
+        let dir = crate::test_temp_dir("installed-empty").expect("create launcher test directory");
         let versions = list_installed_versions(&dir).unwrap();
         assert!(versions.is_empty());
         let _ = std::fs::remove_dir_all(&dir);

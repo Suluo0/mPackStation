@@ -1,0 +1,325 @@
+{
+  "recorded_at_local": "2026-10-08 11:55:13",
+  "task": {
+    "id": "t-1791431619742317500-1",
+    "type": "parse_mod_content",
+    "title": "解析包内全部模组内容",
+    "packId": "pack-44a01868d84cd1248352802b",
+    "packName": null,
+    "status": "failed",
+    "progress": 100,
+    "error": "解析结束：新解析 22，跳过 167，失败 1；请查看任务日志",
+    "startedAt": "2026-10-08T11:53:41.868+08:00",
+    "finishedAt": "2026-10-08T11:55:12.397+08:00"
+  },
+  "samples": [
+    {
+      "at": "2026-10-08 11:53:39",
+      "ok": true,
+      "ms": 2,
+      "status": "queued",
+      "progress": 0
+    },
+    {
+      "at": "2026-10-08 11:53:41",
+      "ok": true,
+      "ms": 1,
+      "status": "queued",
+      "progress": 0
+    },
+    {
+      "at": "2026-10-08 11:53:43",
+      "ok": true,
+      "ms": 2,
+      "status": "running",
+      "progress": 8
+    },
+    {
+      "at": "2026-10-08 11:53:45",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 8
+    },
+    {
+      "at": "2026-10-08 11:53:47",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 8
+    },
+    {
+      "at": "2026-10-08 11:53:49",
+      "ok": true,
+      "ms": 63,
+      "status": "running",
+      "progress": 8
+    },
+    {
+      "at": "2026-10-08 11:53:56",
+      "ok": false,
+      "ms": 5010,
+      "error": "The request was canceled due to the configured HttpClient.Timeout of 5 seconds elapsing."
+    },
+    {
+      "at": "2026-10-08 11:54:01",
+      "ok": true,
+      "ms": 2158,
+      "status": "running",
+      "progress": 8
+    },
+    {
+      "at": "2026-10-08 11:54:03",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 11
+    },
+    {
+      "at": "2026-10-08 11:54:05",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 11
+    },
+    {
+      "at": "2026-10-08 11:54:07",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 11
+    },
+    {
+      "at": "2026-10-08 11:54:09",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 12
+    },
+    {
+      "at": "2026-10-08 11:54:11",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 13
+    },
+    {
+      "at": "2026-10-08 11:54:13",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 13
+    },
+    {
+      "at": "2026-10-08 11:54:15",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 13
+    },
+    {
+      "at": "2026-10-08 11:54:17",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 24
+    },
+    {
+      "at": "2026-10-08 11:54:19",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 24
+    },
+    {
+      "at": "2026-10-08 11:54:21",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 24
+    },
+    {
+      "at": "2026-10-08 11:54:23",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 24
+    },
+    {
+      "at": "2026-10-08 11:54:25",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 30
+    },
+    {
+      "at": "2026-10-08 11:54:27",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 38
+    },
+    {
+      "at": "2026-10-08 11:54:29",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 38
+    },
+    {
+      "at": "2026-10-08 11:54:31",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 38
+    },
+    {
+      "at": "2026-10-08 11:54:33",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 38
+    },
+    {
+      "at": "2026-10-08 11:54:35",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 38
+    },
+    {
+      "at": "2026-10-08 11:54:37",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 38
+    },
+    {
+      "at": "2026-10-08 11:54:39",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 39
+    },
+    {
+      "at": "2026-10-08 11:54:41",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 43
+    },
+    {
+      "at": "2026-10-08 11:54:43",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 46
+    },
+    {
+      "at": "2026-10-08 11:54:45",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 53
+    },
+    {
+      "at": "2026-10-08 11:54:47",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 53
+    },
+    {
+      "at": "2026-10-08 11:54:49",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 64
+    },
+    {
+      "at": "2026-10-08 11:54:51",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 64
+    },
+    {
+      "at": "2026-10-08 11:54:53",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 64
+    },
+    {
+      "at": "2026-10-08 11:54:55",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 64
+    },
+    {
+      "at": "2026-10-08 11:54:57",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 65
+    },
+    {
+      "at": "2026-10-08 11:54:59",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 65
+    },
+    {
+      "at": "2026-10-08 11:55:01",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 65
+    },
+    {
+      "at": "2026-10-08 11:55:03",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 65
+    },
+    {
+      "at": "2026-10-08 11:55:05",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 74
+    },
+    {
+      "at": "2026-10-08 11:55:07",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 74
+    },
+    {
+      "at": "2026-10-08 11:55:09",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 84
+    },
+    {
+      "at": "2026-10-08 11:55:11",
+      "ok": true,
+      "ms": 1,
+      "status": "running",
+      "progress": 93
+    },
+    {
+      "at": "2026-10-08 11:55:13",
+      "ok": true,
+      "ms": 1,
+      "status": "failed",
+      "progress": 100
+    }
+  ],
+  "terminal": true
+}

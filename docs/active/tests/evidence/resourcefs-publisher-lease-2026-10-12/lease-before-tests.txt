@@ -1,0 +1,51 @@
+=== RUN   TestSameWorkerOldExecutionCannotWriteAfterRecoveryOrRetry
+=== RUN   TestSameWorkerOldExecutionCannotWriteAfterRecoveryOrRetry/expired
+2026/10/12 21:11:51 INFO task submitted task_id=id-001 kind=index title="file index" pack_id="" max_attempts=3 idempotent=false
+2026/10/12 21:11:51 INFO task started task_id=id-001 worker=same-worker epoch=1 kind=index
+2026/10/12 21:11:51 WARN expired task leases recovered count=1
+2026/10/12 21:11:51 INFO task started task_id=id-001 worker=same-worker epoch=1 kind=index
+    lease_generation_test.go:62: old execution progress accepted after expired: <nil>
+    lease_generation_test.go:65: old execution heartbeat accepted: <nil>
+2026/10/12 21:11:51 INFO task succeeded task_id=id-001 message="stale completion"
+    lease_generation_test.go:68: old execution completed replacement: <nil>
+    lease_generation_test.go:71: lease token recycled: 1 -> 1
+    lease_generation_test.go:75: replacement task was changed by stale execution: &task.Task{ID:"id-001", PackID:(*string)(nil), Kind:"index", Title:"file index", Status:"succeeded", Progress:100, Message:"stale completion", Payload:jsontext.Value{0x7b, 0x7d}, PayloadPath:"", ErrorCode:"", ErrorMessage:"", Attempt:2, MaxAttempts:3, RecoverCount:1, LeaseOwner:"", LeaseEpoch:0, LeaseExpiresAt:<nil>, IdempotencyKey:"", CreatedAt:time.Date(1970, time.January, 1, 8, 0, 1, 0, time.Local), UpdatedAt:time.Date(1970, time.January, 1, 8, 0, 32, 0, time.Local), StartedAt:time.Date(1970, time.January, 1, 8, 0, 1, 0, time.Local), FinishedAt:time.Date(1970, time.January, 1, 8, 0, 32, 0, time.Local)} <nil>
+=== RUN   TestSameWorkerOldExecutionCannotWriteAfterRecoveryOrRetry/retryable_failure
+2026/10/12 21:11:51 INFO task submitted task_id=id-001 kind=index title="file index" pack_id="" max_attempts=3 idempotent=false
+2026/10/12 21:11:51 INFO task started task_id=id-001 worker=same-worker epoch=1 kind=index
+2026/10/12 21:11:51 WARN task failed, retry scheduled task_id=id-001 code=task_failed err="task failed" attempt=1 max_attempts=3 delay_ms=1000 retryable=true
+2026/10/12 21:11:51 INFO task started task_id=id-001 worker=same-worker epoch=1 kind=index
+    lease_generation_test.go:62: old execution progress accepted after retryable failure: <nil>
+    lease_generation_test.go:65: old execution heartbeat accepted: <nil>
+2026/10/12 21:11:51 INFO task succeeded task_id=id-001 message="stale completion"
+    lease_generation_test.go:68: old execution completed replacement: <nil>
+    lease_generation_test.go:71: lease token recycled: 1 -> 1
+    lease_generation_test.go:75: replacement task was changed by stale execution: &task.Task{ID:"id-001", PackID:(*string)(nil), Kind:"index", Title:"file index", Status:"succeeded", Progress:100, Message:"stale completion", Payload:jsontext.Value{0x7b, 0x7d}, PayloadPath:"", ErrorCode:"", ErrorMessage:"", Attempt:2, MaxAttempts:3, RecoverCount:0, LeaseOwner:"", LeaseEpoch:0, LeaseExpiresAt:<nil>, IdempotencyKey:"", CreatedAt:time.Date(1970, time.January, 1, 8, 0, 1, 0, time.Local), UpdatedAt:time.Date(1970, time.January, 1, 8, 0, 2, 0, time.Local), StartedAt:time.Date(1970, time.January, 1, 8, 0, 1, 0, time.Local), FinishedAt:time.Date(1970, time.January, 1, 8, 0, 2, 0, time.Local)} <nil>
+=== RUN   TestSameWorkerOldExecutionCannotWriteAfterRecoveryOrRetry/pause
+2026/10/12 21:11:51 INFO task submitted task_id=id-001 kind=index title="file index" pack_id="" max_attempts=3 idempotent=false
+2026/10/12 21:11:51 INFO task started task_id=id-001 worker=same-worker epoch=1 kind=index
+2026/10/12 21:11:51 INFO task started task_id=id-001 worker=same-worker epoch=1 kind=index
+    lease_generation_test.go:62: old execution progress accepted after pause: <nil>
+    lease_generation_test.go:65: old execution heartbeat accepted: <nil>
+2026/10/12 21:11:51 INFO task succeeded task_id=id-001 message="stale completion"
+    lease_generation_test.go:68: old execution completed replacement: <nil>
+    lease_generation_test.go:71: lease token recycled: 1 -> 1
+    lease_generation_test.go:75: replacement task was changed by stale execution: &task.Task{ID:"id-001", PackID:(*string)(nil), Kind:"index", Title:"file index", Status:"succeeded", Progress:100, Message:"stale completion", Payload:jsontext.Value{0x7b, 0x7d}, PayloadPath:"", ErrorCode:"", ErrorMessage:"", Attempt:2, MaxAttempts:3, RecoverCount:0, LeaseOwner:"", LeaseEpoch:0, LeaseExpiresAt:<nil>, IdempotencyKey:"", CreatedAt:time.Date(1970, time.January, 1, 8, 0, 1, 0, time.Local), UpdatedAt:time.Date(1970, time.January, 1, 8, 0, 1, 0, time.Local), StartedAt:time.Date(1970, time.January, 1, 8, 0, 1, 0, time.Local), FinishedAt:time.Date(1970, time.January, 1, 8, 0, 1, 0, time.Local)} <nil>
+=== RUN   TestSameWorkerOldExecutionCannotWriteAfterRecoveryOrRetry/manual_retry
+2026/10/12 21:11:51 INFO task submitted task_id=id-001 kind=index title="file index" pack_id="" max_attempts=3 idempotent=false
+2026/10/12 21:11:51 INFO task started task_id=id-001 worker=same-worker epoch=1 kind=index
+2026/10/12 21:11:51 INFO task started task_id=id-001 worker=same-worker epoch=1 kind=index
+    lease_generation_test.go:62: old execution progress accepted after manual retry: <nil>
+    lease_generation_test.go:65: old execution heartbeat accepted: <nil>
+2026/10/12 21:11:51 INFO task succeeded task_id=id-001 message="stale completion"
+    lease_generation_test.go:68: old execution completed replacement: <nil>
+    lease_generation_test.go:71: lease token recycled: 1 -> 1
+    lease_generation_test.go:75: replacement task was changed by stale execution: &task.Task{ID:"id-001", PackID:(*string)(nil), Kind:"index", Title:"file index", Status:"succeeded", Progress:100, Message:"stale completion", Payload:jsontext.Value{0x7b, 0x7d}, PayloadPath:"", ErrorCode:"", ErrorMessage:"", Attempt:1, MaxAttempts:3, RecoverCount:0, LeaseOwner:"", LeaseEpoch:0, LeaseExpiresAt:<nil>, IdempotencyKey:"", CreatedAt:time.Date(1970, time.January, 1, 8, 0, 1, 0, time.Local), UpdatedAt:time.Date(1970, time.January, 1, 8, 0, 1, 0, time.Local), StartedAt:time.Date(1970, time.January, 1, 8, 0, 1, 0, time.Local), FinishedAt:time.Date(1970, time.January, 1, 8, 0, 1, 0, time.Local)} <nil>
+--- FAIL: TestSameWorkerOldExecutionCannotWriteAfterRecoveryOrRetry (0.15s)
+    --- FAIL: TestSameWorkerOldExecutionCannotWriteAfterRecoveryOrRetry/expired (0.05s)
+    --- FAIL: TestSameWorkerOldExecutionCannotWriteAfterRecoveryOrRetry/retryable_failure (0.03s)
+    --- FAIL: TestSameWorkerOldExecutionCannotWriteAfterRecoveryOrRetry/pause (0.03s)
+    --- FAIL: TestSameWorkerOldExecutionCannotWriteAfterRecoveryOrRetry/manual_retry (0.03s)
+FAIL
+FAIL	mpackstation/internal/task	0.735s
+FAIL

@@ -1,0 +1,138 @@
+{
+  "detail": {
+    "availability": "available",
+    "completeness": "complete",
+    "definitionId": "",
+    "definitionPath": "",
+    "definitionState": null,
+    "displayName": "minecraft:bamboo",
+    "generation": "<generation>",
+    "id": "minecraft:bamboo",
+    "keyId": "key-5ef544269f865dd5088bc4b2",
+    "kind": "item_model",
+    "locale": "en_us",
+    "recipe": null,
+    "registry": "item",
+    "relations": [],
+    "resolvedLocale": "",
+    "sourceId": "",
+    "sourceName": "",
+    "stale": false,
+    "type": ""
+  },
+  "names": {
+    "completeness": "complete",
+    "generation": "<generation>",
+    "kind": "item_model",
+    "locale": "zh_cn",
+    "missing": [
+      "demo:never"
+    ],
+    "registry": "item",
+    "resolved": [
+      {
+        "displayName": "Stick",
+        "icon": {
+          "height": 0,
+          "inputSha256": "",
+          "mime": "",
+          "reason": "missing_texture",
+          "rendererVersion": "item-icon-v3",
+          "status": "missing",
+          "width": 0
+        },
+        "id": "minecraft:stick",
+        "keyId": "key-c02836085579e6aa9fede2bd",
+        "resolvedLocale": "zh_cn"
+      },
+      {
+        "displayName": "Bamboo",
+        "icon": {
+          "height": 16,
+          "inputSha256": "61cedf5301bc05f0973e0320a4fedf7e59110b3f6903773af5675a25d7409859",
+          "mime": "image/png",
+          "reason": "",
+          "rendererVersion": "item-icon-v3",
+          "status": "ready",
+          "width": 16
+        },
+        "id": "minecraft:bamboo",
+        "keyId": "key-5ef544269f865dd5088bc4b2",
+        "resolvedLocale": "zh_cn"
+      }
+    ],
+    "stale": false
+  },
+  "recipeDetail": {
+    "availability": "available",
+    "completeness": "complete",
+    "definitionId": "",
+    "definitionPath": "data/demo/recipes/sticks.json",
+    "definitionState": null,
+    "displayName": "demo:sticks",
+    "generation": "<generation>",
+    "id": "demo:sticks",
+    "keyId": "key-63987526dfda1ea336014f76",
+    "kind": "recipe",
+    "locale": "zh_cn",
+    "recipe": {
+      "cookingTime": null,
+      "diagnostics": [],
+      "experience": null,
+      "parseStatus": "parsed",
+      "pattern": []
+    },
+    "registry": "recipe",
+    "relations": [
+      {
+        "alternative": 0,
+        "certainty": "confirmed",
+        "count": 1,
+        "id": "minecraft:bamboo",
+        "kind": "item",
+        "role": "input",
+        "slot": 0
+      },
+      {
+        "alternative": 0,
+        "certainty": "confirmed",
+        "count": 1,
+        "id": "minecraft:stick",
+        "kind": "item",
+        "role": "output",
+        "slot": 0
+      }
+    ],
+    "resolvedLocale": "",
+    "sourceId": "",
+    "sourceName": "Demo",
+    "stale": false,
+    "type": "minecraft:crafting_shapeless"
+  },
+  "tagNames": {
+    "completeness": "complete",
+    "generation": "<generation>",
+    "kind": "tag",
+    "locale": "zh_cn",
+    "missing": [],
+    "registry": "item",
+    "resolved": [
+      {
+        "displayName": "demo:tools",
+        "icon": {
+          "height": 0,
+          "inputSha256": "",
+          "mime": "",
+          "reason": "",
+          "rendererVersion": "",
+          "status": "none",
+          "width": 0
+        },
+        "id": "demo:tools",
+        "keyId": "key-992d811ad81b2dcb15c4fbb7",
+        "resolvedLocale": ""
+      }
+    ],
+    "stale": false
+  }
+}

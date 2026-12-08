@@ -1,0 +1,11 @@
+{
+  "url": "http://127.0.0.1:5271/?dtab=log&dock=1&pack=pack-c29379abbc4a7914c61475ba&item=minecraft%3Abamboo_door&mode=graph&tool=sources&panel=1&q=%E7%AB%B9%E9%97%A8&rd=in",
+  "dom": {
+    "alerts": [
+      "暂时无法读取目录。 重试"
+    ],
+    "hoveredNodes": 15,
+    "main": "竹门\nitem\n✕\n索引\n关系\n↵\n链路\nC\n魔改\nE\n编排\nQ\n关系\n竹门\nminecraft:bamboo_door\n作为产物 1 R\n作为原料 5 U\n画布\n清单\n竹门\n工作台\ncreate:crafting/kinetics/andesite_door\n无序\n经标签 #wooden_doors\n1/5\n工作台\n→\n安山门\n任意\nwooden doors\n同类的任意一种都行\n作为原料 5 条 · 位置 1/5 · ← → 换配方 · [ ] 或滚轮轮换候选 · 点材料槽下钻\n同一焦点的其它配方\n4\n工作台\n2\n工作台\ncreate:crafting/kinetics/brass_door\n无序\n经标签 #wooden_doors\n工作台\n→\n黄铜门\n任意\nwooden doors\n同类的任意一种都行\n工作台\n3\n工作台\ncreate:crafting/kinetics/copper_door\n无序\n经标签 #wooden_doors\n工作台\n→\n铜门\n任意\nwooden doors\n同类的任意一种都行\n工作台\n4\n工作台\ncreate:crafting/kinetics/framed_glass_door\n无序\n经标签 #wooden_doors\n工作台\n→\n边框玻璃门\n任意\nwooden doors\n同类的任意一种都行\n工作台\n5\n工作台\ncreate:crafting/kinetics/train_door\n无序\n经标签 #wooden_doors\n工作台\n→\n列车门\n任意\nwooden doors\n同类的任意一种都行\n相关配方 · 暂无预览\n6\nsawmill\nenergizedpower:sawmill/bamboo_planks_from_sawing_bamboo_door\n暂时无法展示这类配方的材料与产物。\ncutting\nfarmersdelight:salvaging/bamboo_furniture\n暂时无法展示这类配方的材料与产物。\nsawmill\nimmersiveengineering:sawmill/bamboo_door\n暂时无法展示这类配方的材料与产物。\nsawmill\nlogistics:sawmill/bamboo_door\n暂时无法展示这类配方的材料与产物。\nsawing\nmekanism:sawing/door/bamboo\n暂时无法展示这类配方的材料与产物。\nworkbench\nchipped:carpenters_table\n暂时无法展示这类配方的材料与产物。\n这些配方与当前物品有关，暂时无法预览材料和产物。\n其他配方\n19334"
+  },
+  "scope": "existing real pack, R then U, no rebuild or project writes; tool durations are not input-to-paint measurements"
+}

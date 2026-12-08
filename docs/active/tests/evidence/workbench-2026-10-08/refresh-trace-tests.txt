@@ -1,0 +1,11 @@
+✔ trace survives a document restart, bounds count and includes actual signal details (2.818ms)
+✔ oversized payloads, corrupt storage and quota errors cannot disrupt the app (10.5085ms)
+✔ development signals are distinguished and every listener is removed on dispose (0.7281ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 141.7477

@@ -1,0 +1,43 @@
+{
+  "recorded_at_local": "2026-10-09 03:28:17",
+  "branch": "DEV_2610-WK2",
+  "head": "e683b07db64bce838964451e31f8267a0db4f3db",
+  "source_fingerprints": {
+    "backend": "sha256:2b7d39773aa71a801661061e8555494c07359f26c328605440b25a21ea71fa01",
+    "frontend": "sha256:18f184ce3f773c8bf68902dfe5065ed93c6c83994348e18ec5255f52f5293a26"
+  },
+  "frontend_gates": {
+    "build": "frontend-build-catalog-recovery.txt",
+    "tests": "frontend-test-catalog-recovery.txt",
+    "test_count": 35,
+    "result": "passed"
+  },
+  "backend_gates": {
+    "reused_from": "current-validation-folder-ui.json",
+    "source_fingerprint_matches": true,
+    "result": "passed"
+  },
+  "browser": "browser-catalog-recovery.json",
+  "screenshot": "catalog-recovery-fixture.png",
+  "timing": {
+    "source": "browser-key-timing.json",
+    "phase": "before read-recovery changes",
+    "interpretation": "新增只读恢复之前，同一真实AppFrame/StrictMode页面的6次R/U短测：竹门1条合成/5条用途，铁锭77条合成/696条用途；按键到内容更新55.3～99.4毫秒，下一动画帧61.4～105.2毫秒。测量入口只在开发夹具中；不是精确绘制耗时、长期使用或浏览器内存验收，新恢复代码之后没有重测这6个时序值。"
+  },
+  "computation": "catalog-compute-measurement.json",
+  "served_source": "served-catalog-recovery-source.json",
+  "service_restart": false,
+  "migration_loaded": false,
+  "source_schema": 34,
+  "runtime_schema_last_observed": 33,
+  "project_data_writes": false,
+  "verification": "partial",
+  "acceptance": "pending",
+  "remaining": [
+    "browser memory and long-session use",
+    "repeat final-source timing if required for acceptance",
+    "intermittent initial read deadline cause",
+    "migration34 current explicit loading approval",
+    "remaining WK2 requirements"
+  ]
+}

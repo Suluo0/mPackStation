@@ -1,0 +1,21 @@
+{
+  "recorded_at": "2026-10-13T05:30:10.520542+00:00",
+  "reviewer": "primary agent",
+  "checked_files": 344,
+  "changed_since_audit_inventory": [],
+  "scope": "Source freeze verification; inventory is not a line-by-line coverage claim",
+  "cargo_locked_offline": {
+    "command": "cargo tree --locked --offline --depth 1",
+    "exit_code": 1,
+    "output": "cannot update Cargo.lock because --locked was passed to prevent this",
+    "scope": "current manifest and lock mismatch; no lock change performed"
+  },
+  "final_checked_at": "2026-10-13T05:45:29.945617+00:00",
+  "audit_delivery_checks": {
+    "unique_ids": 52,
+    "report_ledger_history_links": "passed",
+    "state_scope": "audit delivered, repairs deferred",
+    "source_repair_in_audit_phase": false,
+    "errors": []
+  }
+}

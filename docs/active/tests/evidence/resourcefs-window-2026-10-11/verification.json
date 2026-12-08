@@ -1,0 +1,81 @@
+{
+  "recorded_at": "2026-10-11T23:26:15+08:00",
+  "branch": "DEV_2610-WK2",
+  "head": "e683b07db64bce838964451e31f8267a0db4f3db",
+  "scope": "H04 catalog list/window and metadata callers; complete FS-00 to FS-07 remains in progress",
+  "gates": [
+    {
+      "command": "go test -p 1 ./...",
+      "cwd": "apps/server",
+      "exit_code": 0,
+      "tested_packages": 13,
+      "some_cached": true,
+      "log": "backend-tests.txt"
+    },
+    {
+      "command": "go vet ./...",
+      "cwd": "apps/server",
+      "exit_code": 0,
+      "log": "backend-vet.txt"
+    },
+    {
+      "command": "node --test --test-concurrency=1 tests/*.test.mjs",
+      "cwd": "apps/web3",
+      "exit_code": 0,
+      "tests": 150,
+      "passed": 150,
+      "failed": 0,
+      "skipped": 0,
+      "log": "frontend-tests.txt"
+    },
+    {
+      "command": "npm run build",
+      "cwd": "apps/web3",
+      "exit_code": 0,
+      "log": "frontend-build.txt"
+    }
+  ],
+  "corrected_failure": "First frontend run had four obsolete SSR/legacy wiring assertions failing; migrated assertions and server snapshots, final 150/150 passed. Original log retained.",
+  "contract_regression": "Production client used item instead of item_model; fixed. Frontend request fixtures replayed by real Go router/service/temporary SQL tests; no running service.",
+  "source_sha256": {
+    "apps/web3/src/app/catalogResourceClient.ts": "568591c0855406548f23b60450fd35f9250ecd4e3dfb0808d122ad1851609726",
+    "apps/web3/src/app/catalogItemWindow.ts": "7d94b5722b916392cec7fd5b99d0c8bc341483782234cb091c69c74b6f4eb814",
+    "apps/web3/src/app/useCatalogItemWindow.ts": "e847649daa5e247205d36e961250c92509b892effdf438f2148829eafc595b44",
+    "apps/web3/src/app/useCatalogRead.ts": "156bbdbeca1dfe47767858ff51668b40622408d3d4a67133a1705a8f9d88416c",
+    "apps/web3/src/app/useCatalogSearch.ts": "6b85b2ecc0012509d5e4d39fa5468411668d1f88ab7c302aa62d8eeffaa1c3f0",
+    "apps/web3/src/app/PublishedItemIcon.tsx": "ecbd02c661612e4ab2148c99b75e4dc9d81900f1915ef2f27c2f4597bf774b77",
+    "apps/web3/src/editor/PagedItemList.tsx": "cffc02113d6deaef32d976aeb15bac7cb104bd1e83e10f71127f88d19cfd2447",
+    "apps/web3/src/editor/useItemGridWindow.ts": "884e878f5a3976ce9825bb1bd6734e12288d7d593d4d30f7378afcedb047d89d",
+    "apps/web3/src/editor/ModeIndex.tsx": "83d64199fbee0e940d0bea207308c4b8098ff1f4b3e60815dc1ceb18ecc699f9",
+    "apps/web3/src/editor/FilterBuilder.tsx": "48155cc1b6fcd88f39683de51b53267477d29030550bcb13e8194988199332b3",
+    "apps/web3/src/panels/SourcesPanel.tsx": "8d9dc8af58d18aba9e7121f2b64961e0bf89cdc45d3117493b048b5bfea965a3",
+    "apps/web3/src/panels/CatalogSearchResults.tsx": "31f218ed777f48d49cef74db9303e9ec55a50f30360665d170e8d9f1ce268a49",
+    "apps/web3/src/__tests__/catalogWindow.tsx": "2897c0be0698fc8e528eb1da598f21bbcf098003fc61e20396895c2ba753493b",
+    "apps/web3/tests/catalog-window.html": "7b8e96d0794a6c2901dab5b0633cc6fa60f6ec7486e5f148df13438a0b506f8b",
+    "apps/web3/tests/catalog-item-window.test.mjs": "11ee1173019a85d4f585e7d9d40e3532821010aedfdc3fcb56e59f20a44aa164",
+    "apps/web3/tests/catalog-resource-client.test.mjs": "6ee798abbdc2374e6287cd8e07b4f46c508f88191f862aa20133bcd66a1ef119",
+    "apps/web3/tests/catalog-search-results.test.mjs": "529a7227b5749f1b28a77119d8b183f7403910c74d7f1efd2be0d6fadfaf7b06",
+    "apps/web3/tests/catalog-metadata-parity.test.mjs": "5a3a01aeb99c568a33fc460cb6505959af746d454ab29467c20ec07eda10787f",
+    "apps/web3/src/api/fixtures/catalog-ui-requests.json": "27d3a950fb3df6f1e525b9a5f85faf3966cde95a2b19dd5f6d4cc08f2ef421aa",
+    "apps/web3/src/api/fixtures/catalog-ui-metadata-requests.json": "7710a691d8d92c0f5087eac5fa0de71d215e06fba03f090d1c1fbf01c012f826",
+    "apps/server/internal/httpapi/catalog_ui_requests_test.go": "37cc82d1d86d76e3636391b062a04fa35c53b3e949b5f788d634cc5203ec5b6e"
+  },
+  "evidence_log_sha256": {
+    "backend-tests.txt": "7739204554a5a270055bf5a75f2ed2877c6c8d7942600c15cef1a7883882960d",
+    "backend-vet.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "frontend-build.txt": "863558461518c701cc67845d82dfde8b285760336f91479e4a6ab8ac82e1e031",
+    "frontend-tests-before-test-migration.txt": "53a0652e0f7ba136b7cda20c51f1b0f73b450f73455a34fc8215498cb40ba753",
+    "frontend-tests.txt": "b9871f084eb3ded3f9d4f8d619c9c0203d753ae348e12dc01ebdc3585f8b5c3f"
+  },
+  "post_gate_change": "Only trailing whitespace in ModeIndex.tsx after gates; no semantic change.",
+  "not_verified": [
+    "browser fixture has not run",
+    "real pack performance/memory",
+    "shared service/schema migration",
+    "new pack import",
+    "H05/H06 migration/full snapshot removal",
+    "file edits to full index publication/Git/build closure"
+  ],
+  "shared_environment_modified": false,
+  "git_delivery": "working_tree"
+}

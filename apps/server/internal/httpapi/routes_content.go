@@ -7,6 +7,32 @@ import (
 )
 
 func registerContentRoutes(mux *http.ServeMux, app *service.API) {
+	mux.HandleFunc("DELETE /api/packs/{packId}/content/{documentId}", func(w http.ResponseWriter, r *http.Request) {
+		match, ok := parseIfMatch(r)
+		if !ok || match < 1 {
+			apiError(w, r, http.StatusBadRequest, "invalid_argument", "If-Match must be a positive revision")
+			return
+		}
+		v, err := app.DeleteContent(r.Context(), r.PathValue("packId"), r.PathValue("documentId"), match, r.URL.Query().Get("revisionId"), RequestID(r.Context()))
+		if err != nil {
+			writeError(w, r, err)
+			return
+		}
+		WriteJSON(w, http.StatusOK, v)
+	})
+	mux.HandleFunc("DELETE /api/packs/{packId}/quests/{bookId}", func(w http.ResponseWriter, r *http.Request) {
+		match, ok := parseIfMatch(r)
+		if !ok || match < 1 {
+			apiError(w, r, http.StatusBadRequest, "invalid_argument", "If-Match must be a positive revision")
+			return
+		}
+		v, err := app.DeleteQuest(r.Context(), r.PathValue("packId"), r.PathValue("bookId"), match, r.URL.Query().Get("revisionId"), RequestID(r.Context()))
+		if err != nil {
+			writeError(w, r, err)
+			return
+		}
+		WriteJSON(w, http.StatusOK, v)
+	})
 	mux.HandleFunc("GET /api/packs/{packId}/content", func(w http.ResponseWriter, r *http.Request) {
 		v, err := app.ListContent(r.Context(), r.PathValue("packId"), r.URL.Query().Get("kind"))
 		if err != nil {

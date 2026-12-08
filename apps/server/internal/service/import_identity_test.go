@@ -9,6 +9,8 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+
+	"mpackstation/internal/provider"
 )
 
 // A1 验收（一）：导入登记一个模组时，来源身份与获取方式必须一起落库。
@@ -73,6 +75,7 @@ func TestFetchModJarBytesFallsBackToRecordedLocation(t *testing.T) {
 
 	db, app, packID, _ := newP7Fixture(t)
 	defer db.Close()
+	app.SetDirectDownloader(provider.NewDirectDownloadExecutor(provider.URLPolicy{AllowPrivateNetworks: true}, srv.Client()))
 	ctx := context.Background()
 
 	if _, err := app.AddImportedPackMod(ctx, packID, ImportedModInput{
@@ -116,9 +119,9 @@ func TestFetchModJarBytesReportsEveryAttemptedRoute(t *testing.T) {
 
 	if _, err := app.AddImportedPackMod(ctx, packID, ImportedModInput{
 		DisplayName: "Orphan Mod", FileName: "orphan.jar",
-		SHA1: "00112233445566778899aabbccddeeff00112233",
+		SHA1:   "00112233445566778899aabbccddeeff00112233",
 		SHA256: "00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff",
-		Size: 1024, Required: true,
+		Size:   1024, Required: true,
 		LocalPath: "mods/orphan.jar", // 只有实例内路径：本轮解析不了根目录
 	}, "test"); err != nil {
 		t.Fatalf("AddImportedPackMod: %v", err)

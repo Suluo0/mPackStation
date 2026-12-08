@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"fmt"
 	"time"
 
 	"mpackstation/internal/store"
@@ -37,7 +38,20 @@ func (a *API) MarkRunSessionRunning(ctx context.Context, id string, pid int) err
 	if err := a.ready(); err != nil {
 		return err
 	}
-	return a.repo.UpdateRunSessionStatus(ctx, id, "running", pid, nil, nil, "")
+	changed, err := a.repo.TransitionRunSessionStatus(ctx, id, []string{"starting"}, "running", pid, nil, nil, "")
+	if err != nil || changed {
+		return err
+	}
+	// A fast game can emit exit before LaunchManaged returns. Treat that race as
+	// already handled; never resurrect a final state by marking it running.
+	rec, err := a.repo.GetRunSession(ctx, id)
+	if err != nil {
+		return err
+	}
+	if rec.Status == "running" && rec.PID == pid || isRunSessionTerminal(rec.Status) {
+		return nil
+	}
+	return fmt.Errorf("run session %s cannot transition from %s to running", id, rec.Status)
 }
 
 // FinishRunSession closes a session with its exit code. A non-zero code is a
@@ -59,8 +73,57 @@ func (a *API) FinishRunSession(ctx context.Context, id string, exitCode int, err
 	if rec, rerr := a.repo.GetRunSession(ctx, id); rerr == nil {
 		pid = rec.PID
 	}
+	changed, err := a.repo.TransitionRunSessionStatus(ctx, id, []string{"starting", "running", "lost"}, status, pid, &code, &now, errText)
+	if err != nil {
+		return err
+	}
+	if !changed {
+		rec, err := a.repo.GetRunSession(ctx, id)
+		if err != nil {
+			return err
+		}
+		if isRunSessionTerminal(rec.Status) {
+			return nil
+		}
+		return fmt.Errorf("run session %s cannot finish from %s", id, rec.Status)
+	}
 	a.RunSessions().CloseSession(id)
-	return a.repo.UpdateRunSessionStatus(ctx, id, status, pid, &code, &now, errText)
+	return nil
+}
+
+// MarkRunSessionLost records that observation ended without proof that the
+// game process exited. A later exit from the same observer may refine lost to
+// exited/failed; the unknown state is never treated as an exit code.
+func (a *API) MarkRunSessionLost(ctx context.Context, id string, pid int, errText string) error {
+	if err := a.ready(); err != nil {
+		return err
+	}
+	if rec, err := a.repo.GetRunSession(ctx, id); err == nil && rec.PID > 0 {
+		pid = rec.PID
+	} else if err != nil {
+		return err
+	}
+	now := a.nowMillis()
+	changed, err := a.repo.TransitionRunSessionStatus(ctx, id, []string{"starting", "running"}, "lost", pid, nil, &now, errText)
+	if err != nil {
+		return err
+	}
+	if !changed {
+		rec, err := a.repo.GetRunSession(ctx, id)
+		if err != nil {
+			return err
+		}
+		if isRunSessionTerminal(rec.Status) {
+			return nil
+		}
+		return fmt.Errorf("run session %s cannot mark lost from %s", id, rec.Status)
+	}
+	a.RunSessions().CloseSession(id)
+	return nil
+}
+
+func isRunSessionTerminal(status string) bool {
+	return status == "exited" || status == "failed" || status == "lost"
 }
 
 // ListRunSessions returns the most recent sessions for a pack.
@@ -107,7 +170,22 @@ func (a *API) RunSessionLines(ctx context.Context, id string, since int64, limit
 	if err := a.ready(); err != nil {
 		return nil, err
 	}
+	if _, err := a.repo.GetRunSession(ctx, id); err != nil {
+		return nil, err
+	}
 	return a.RunSessions().ReadLines(id, since, limit)
+}
+
+// RunSessionReplay returns a bounded replay together with explicit history-gap
+// information and a sequence watermark for race-free SSE handoff.
+func (a *API) RunSessionReplay(ctx context.Context, id string, since int64, limit int) (RunSessionReplay, error) {
+	if err := a.ready(); err != nil {
+		return RunSessionReplay{}, err
+	}
+	if _, err := a.repo.GetRunSession(ctx, id); err != nil {
+		return RunSessionReplay{}, err
+	}
+	return a.RunSessions().ReadReplay(id, since, limit)
 }
 
 // StaleRunSessions sweeps sessions that are still marked running but whose
@@ -134,12 +212,13 @@ func (a *API) StaleRunSessions(ctx context.Context, packID string) error {
 		}
 		// The hub only tracks sessions created in this process; anything else
 		// with a started_at in the past cannot still be streaming.
-		if _, live := a.RunSessions().live[r.ID]; live {
+		if a.RunSessions().IsLive(r.ID) {
 			continue
 		}
-		ended := r.StartedAt
-		code := -1
-		_ = a.repo.UpdateRunSessionStatus(ctx, r.ID, "exited", r.PID, &code, &ended, "server 重启后会话未恢复")
+		ended := now
+		// The server lost its observer; that does not prove the game exited.
+		// Keep the PID as evidence and leave exit_code empty.
+		_, _ = a.repo.TransitionRunSessionStatus(ctx, r.ID, []string{"starting", "running"}, "lost", r.PID, nil, &ended, "server 重启后会话观察已丢失")
 	}
 	return nil
 }

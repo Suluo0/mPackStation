@@ -5,9 +5,12 @@ import {
 } from '../api/mods';
 import {loaderLabel} from '../api/packs';
 import {useUrlState} from '../app/url';
-import {usePackSummaryOptional} from '../app/PackSummaryContext';
+import {usePackSummaryOptional} from '../app/PackSummaryState';
 import {SearchInput} from '../ui/SearchInput';
 import {Spinner} from '../ui/Spinner';
+import {useContextMenu} from '../ui/useContextMenu';
+import {useCopyText} from '../ui/useCopyText';
+import type {MenuItem} from '../ui/ContextMenu';
 
 /* 商店面板（第八轮用户需求）：模组搜索 + 兼容推荐 + 本地 zip 上传。
    与来源面板分离：来源 = 管理已有模组，商店 = 发现并添加新模组。
@@ -26,6 +29,16 @@ export function StorePanel() {
   const [versions, setVersions] = useState<ModVersion[]>([]);
   const [recs, setRecs] = useState<CompatRecommendation[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const context = useContextMenu();
+  const clipboard = useCopyText();
+  const resultItems = (h: SearchAllItem, compatible = true): MenuItem[] => [
+    {label: '查看版本', icon: 'layers', disabled: !compatible, action: () => { void pick(h); }},
+    {separator: true},
+    {label: '复制模组名称', icon: 'copy', action: () => { void clipboard.copy(h.name); }},
+    {label: '复制平台项目 ID', icon: 'copy', action: () => { void clipboard.copy(h.id); }},
+    {label: '复制模组标识', icon: 'copy', disabled: !h.slug, action: () => { void clipboard.copy(h.slug ?? ''); }},
+    {label: '复制简介', icon: 'copy', disabled: !h.summary, action: () => { void clipboard.copy(h.summary ?? ''); }},
+  ];
   /* 加装中：结果行的「添加」要能看出自己在忙，否则点了没反应像坏了。 */
   const [adding, setAdding] = useState<string | null>(null);
   /* 搜索中：搜索是跨网络的（Modrinth + CurseForge 扇出），慢的时候能到几秒。
@@ -134,6 +147,7 @@ export function StorePanel() {
         <SearchInput value={input} onChange={setInput} onSubmit={() => void search()} autoFocus
           busy={searching} placeholder="模组名 / 缩写 / slug…"/>
         {error && <div className="p-empty">{error}</div>}
+        {clipboard.error && <div role="alert" className="p-empty">{clipboard.error}</div>}
         {searching && <div className="p-empty"><Spinner label="搜索中" style={{marginRight: 4}}/>搜索中…</div>}
         {hits?.length === 0 && altHits.length === 0 && !picked && (
           <div className="p-empty">没有命中。设置页确认 CurseForge Key 后再试。</div>
@@ -146,6 +160,7 @@ export function StorePanel() {
             <div className="p-empty">包里已经有了（点击仍可换版本）：</div>
             {ownedHits.map(h => (
               <div key={`${h.provider}-${h.id}`} className="p-row click" onClick={() => void pick(h)}
+                onContextMenu={e => context.open(e, resultItems(h))}
                 title={`${h.summary ?? ''}\n本包已装 —— 这里只为换版本，不再重复添加`}>
                 <span className="grow">{h.name}</span>
                 <span className="sub" style={{color: 'var(--mc-success)'}}>已有</span>
@@ -159,6 +174,7 @@ export function StorePanel() {
         )}
         {!picked && externalHits.map(h => (
           <div key={`${h.provider}-${h.id}`} className="p-row click" onClick={() => void pick(h)}
+            onContextMenu={e => context.open(e, resultItems(h))}
             onDoubleClick={() => void quickAdd(h)}
             title={`${h.summary ?? ''}\n双击 = 直接装上本包可用的版本`}>
             <span className="grow">{h.name}</span>
@@ -180,7 +196,8 @@ export function StorePanel() {
               本包（{packLabel}）没有真正匹配的模组。以下同 MC 版本、但只支持其他加载器的，装不进本包：
             </div>
             {altHits.map(h => (
-              <div key={`alt-${h.provider}-${h.id}`} className="p-row na" title={h.summary ?? ''}>
+              <div key={`alt-${h.provider}-${h.id}`} className="p-row na" title={h.summary ?? ''}
+                onContextMenu={e => context.open(e, resultItems(h, false))}>
                 <span className="grow">{h.name}</span>
                 <span className="sub">仅支持 {otherLoadersText(h.loaders, pack?.loader ?? '') || '其他加载器'}</span>
               </div>
@@ -189,13 +206,17 @@ export function StorePanel() {
         )}
         {picked && (
           <div className="p-section">
-            <div className="p-row">
+            <div className="p-row" onContextMenu={e => context.open(e, resultItems(picked))}>
               <span className="grow" style={{fontWeight: 600}}>{picked.name}</span>
               <button type="button" className="p-btn" onClick={() => setPicked(null)}>返回</button>
             </div>
             <div className="p-empty">选一个兼容版本（添加即钉版）：</div>
             {versions.map(v => (
-              <div key={v.id} className="p-row click" onClick={() => void add(v).catch(e => setError(String(e)))}>
+              <div key={v.id} className="p-row click" onClick={() => void add(v).catch(e => setError(String(e)))}
+                onContextMenu={e => context.open(e, [
+                  {label: '复制版本号', icon: 'copy', action: () => { void clipboard.copy(v.versionNumber || v.name || v.id); }},
+                  {label: '复制版本 ID', icon: 'copy', action: () => { void clipboard.copy(v.id); }},
+                ])}>
                 <span className="grow">{v.versionNumber || v.name || v.id}</span>
                 {(v.gameVersions ?? []).slice(0, 1).map(g => <span key={g} className="sub">{g}</span>)}
               </div>
@@ -209,13 +230,18 @@ export function StorePanel() {
         <div className="p-section">
           <div className="p-title">兼容推荐 <span className="count">{recs.length}</span></div>
           {recs.map(r => (
-            <div key={r.projectId} className="p-row" title={r.reason}>
+            <div key={r.projectId} className="p-row" title={r.reason} onContextMenu={e => context.open(e, [
+              {label: '复制模组名称', icon: 'copy', action: () => { void clipboard.copy(r.name); }},
+              {label: '复制平台项目 ID', icon: 'copy', action: () => { void clipboard.copy(r.projectId); }},
+              {label: '复制推荐理由', icon: 'copy', disabled: !r.reason, action: () => { void clipboard.copy(r.reason); }},
+            ])}>
               <span className="grow">{r.name}</span>
               <span className="sub">{providerLabel(r.provider)}</span>
             </div>
           ))}
         </div>
       )}
+      {context.menu}
     </div>
   );
 }

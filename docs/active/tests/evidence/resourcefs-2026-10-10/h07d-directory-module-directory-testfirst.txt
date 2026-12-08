@@ -1,0 +1,8 @@
+copy of modules/resourcefs with directory.go removed (the repository itself was not modified):
+# github.com/Suluo0/mPackStation/modules/resourcefs
+.\files.go:327:14: r.CreateDirectory undefined (type *Root has no field or method CreateDirectory)
+FAIL	github.com/Suluo0/mPackStation/modules/resourcefs [build failed]
+FAIL	github.com/Suluo0/mPackStation/modules/resourcefs/examples/smallhost [build failed]
+FAIL
+go test exit code in the copy: 1
+EXPECTED: the module does not build without directory.go, so Root/Project.CreateDirectory and ListDirectory and DirectoryPage do not exist yet and the directory tests cannot run

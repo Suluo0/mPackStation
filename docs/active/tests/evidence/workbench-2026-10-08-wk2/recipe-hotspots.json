@@ -1,0 +1,137 @@
+{
+  "source": "cached real pack compact response; not a fresh runtime measurement",
+  "items": 38235,
+  "recipes": 43216,
+  "largestReferencedTags": [
+    {
+      "id": "minecraft:planks",
+      "members": 571,
+      "recipeRefOccurrences": 929
+    },
+    {
+      "id": "minecraft:logs",
+      "members": 402,
+      "recipeRefOccurrences": 155
+    },
+    {
+      "id": "minecraft:wool_carpets",
+      "members": 370,
+      "recipeRefOccurrences": 10
+    },
+    {
+      "id": "c:glass_blocks/clear",
+      "members": 357,
+      "recipeRefOccurrences": 5
+    },
+    {
+      "id": "c:glass_blocks/fused_quartz",
+      "members": 357,
+      "recipeRefOccurrences": 10
+    },
+    {
+      "id": "minecraft:wooden_trapdoors",
+      "members": 348,
+      "recipeRefOccurrences": 2
+    },
+    {
+      "id": "minecraft:logs_that_burn",
+      "members": 346,
+      "recipeRefOccurrences": 3
+    },
+    {
+      "id": "quark:seed_pouch_holdable",
+      "members": 346,
+      "recipeRefOccurrences": 1
+    },
+    {
+      "id": "minecraft:wool",
+      "members": 343,
+      "recipeRefOccurrences": 212
+    },
+    {
+      "id": "minecraft:wooden_doors",
+      "members": 313,
+      "recipeRefOccurrences": 5
+    },
+    {
+      "id": "minecraft:trimmable_armor",
+      "members": 291,
+      "recipeRefOccurrences": 24
+    },
+    {
+      "id": "minecraft:leaves",
+      "members": 220,
+      "recipeRefOccurrences": 15
+    }
+  ],
+  "repeatedTagSlots": [
+    {
+      "id": "occultism:crafting/demons_dream_essence_from_fruit_or_seed",
+      "tagRefs": 18,
+      "uniqueTagRefs": 2
+    },
+    {
+      "id": "actuallyadditions:tagged_slime_block",
+      "tagRefs": 9,
+      "uniqueTagRefs": 1
+    },
+    {
+      "id": "anvilcraft:brass_block",
+      "tagRefs": 9,
+      "uniqueTagRefs": 1
+    },
+    {
+      "id": "anvilcraft:brass_ingot",
+      "tagRefs": 9,
+      "uniqueTagRefs": 1
+    },
+    {
+      "id": "anvilcraft:bronze_block",
+      "tagRefs": 9,
+      "uniqueTagRefs": 1
+    },
+    {
+      "id": "anvilcraft:bronze_ingot",
+      "tagRefs": 9,
+      "uniqueTagRefs": 1
+    },
+    {
+      "id": "anvilcraft:heavy_iron_block",
+      "tagRefs": 9,
+      "uniqueTagRefs": 1
+    },
+    {
+      "id": "anvilcraft:lead_block",
+      "tagRefs": 9,
+      "uniqueTagRefs": 1
+    },
+    {
+      "id": "anvilcraft:lead_ingot",
+      "tagRefs": 9,
+      "uniqueTagRefs": 1
+    },
+    {
+      "id": "anvilcraft:plutonium_block",
+      "tagRefs": 9,
+      "uniqueTagRefs": 1
+    },
+    {
+      "id": "anvilcraft:plutonium_ingot_from_nuggets",
+      "tagRefs": 9,
+      "uniqueTagRefs": 1
+    },
+    {
+      "id": "anvilcraft:silver_block",
+      "tagRefs": 9,
+      "uniqueTagRefs": 1
+    }
+  ],
+  "inspectionMs": 194.5883,
+  "nodeMemoryBytes": {
+    "rss": 251346944,
+    "heapTotal": 266575872,
+    "heapUsed": 145453608,
+    "external": 2374761,
+    "arrayBuffers": 137467
+  }
+}

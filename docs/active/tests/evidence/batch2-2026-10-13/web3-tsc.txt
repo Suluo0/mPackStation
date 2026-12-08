@@ -1,0 +1,4 @@
+
+> mpackstation-web3@0.1.0 test
+> tsc --noEmit
+

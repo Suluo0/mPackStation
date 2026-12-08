@@ -1,4 +1,4 @@
-import {useEffect, useState} from 'react';
+import {useEffect} from 'react';
 import {PackSummaryProvider} from './PackSummaryContext';
 import {CatalogProvider} from './CatalogContext';
 import {OnboardingProvider} from './OnboardingContext';
@@ -14,6 +14,7 @@ import {CommandPalette} from './CommandPalette';
 import {GlobalContextMenu} from './GlobalContextMenu';
 import {useHotkeys} from './useHotkeys';
 import {useUrlState} from './url';
+import {usePaneSize, useWorkspaceBounds} from './paneSize';
 
 /* 单页三区（V3 §1）：顶栏 / 图标轨+工具面板 / 编辑区，外加可停靠底部与状态条。
    全局 Provider 挂这里；?settings=1 是设置弹窗的深链（关闭时清参数）。 */
@@ -36,10 +37,9 @@ export function AppFrame() {
   useGlobalDragGuard();
   const [paletteOpen, openPalette] = useHotkeys();
   const {settings} = useUrlState();
-  const [panelW, setPanelW] = useState(() => {
-    const v = Number(localStorage.getItem('web3.panelW'));
-    return v >= 260 && v <= 480 ? v : 320;
-  });
+  const bounds = useWorkspaceBounds();
+  const panel = usePaneSize('web3.panelW', 320, bounds.width - 44 - 320);
+  const bottom = usePaneSize('web3.dockH', 220, bounds.height - 40 - 24 - 160);
 
   return (
     <OnboardingProvider>
@@ -49,14 +49,10 @@ export function AppFrame() {
             <TopBar onOpenPalette={() => openPalette(true)}/>
             <div className="frame-body">
               <IconRail/>
-              <ToolPanel width={panelW} onResize={w => {
-                const v = Math.min(480, Math.max(260, w));
-                setPanelW(v);
-                localStorage.setItem('web3.panelW', String(v));
-              }}/>
+              <ToolPanel width={panel.value} minWidth={panel.min} maxWidth={panel.max} onResize={panel.resize}/>
               <EditorArea/>
             </div>
-            <BottomDock/>
+            <BottomDock height={bottom.value} minHeight={bottom.min} maxHeight={bottom.max} onResize={bottom.resize}/>
             <StatusBar/>
             <OnboardingChecklist/>
             <CommandPalette open={paletteOpen} onOpenChange={openPalette}/>

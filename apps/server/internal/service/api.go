@@ -18,6 +18,8 @@ import (
 	"time"
 
 	"database/sql"
+	"mpackstation/internal/platform"
+	"mpackstation/internal/provider"
 	"mpackstation/internal/store"
 	"mpackstation/internal/task"
 )
@@ -44,11 +46,78 @@ func IsBuiltinMemberProtected(err error) bool { return errors.Is(err, store.ErrB
 
 // API is the stable application boundary consumed by httpapi.
 type API struct {
-	repo     *store.Repository
-	now      func() time.Time
-	dataDir  string
-	queue    *task.Queue
-	sessions *RunSessionHub
+	repo             *store.Repository
+	now              func() time.Time
+	dataDir          string
+	queue            *task.Queue
+	sessions         *RunSessionHub
+	openDirectory    func(context.Context, string) error
+	modDescriptions  *modDescriptionCache
+	archiveIndexes   *archiveIndexManager
+	directDownloader *provider.DirectDownloadExecutor
+	launcherFactory  func(string) (launcherTaskRunner, bool)
+	// commitFn is immutable after construction. Only an invocation-local copy
+	// carries a task authority; the shared HTTP service always leaves it nil.
+	commitFn func(ctx context.Context, fn func(ctx context.Context, repo *store.Repository) error) error
+}
+
+// commitRepo runs fn against a repository view that a business commit owns. Sync
+// callers get the ordinary repository transaction; a task handler binds the
+// fenced commit transaction through an invocation-local service view.
+func (a *API) commitRepo(ctx context.Context, fn func(ctx context.Context, repo *store.Repository) error) error {
+	return runCommit(ctx, a.repo, a.commitFn, fn)
+}
+
+// withFencedCommit keeps execution authority off the process-shared service.
+// Infrastructure such as the session hub is shared; commit authority is not.
+func (a *API) withFencedCommit(ex *task.Execution, auth *task.CommitAuthority, inputVersion string) *API {
+	view := *a
+	view.commitFn = fencedCommit(a.repo, ex, auth, inputVersion)
+	return &view
+}
+
+// runCommit routes short business commits. An invocation-local authority uses
+// the task fence; ordinary synchronous calls use the repository transaction.
+func runCommit(ctx context.Context, repo *store.Repository, fenced func(context.Context, func(context.Context, *store.Repository) error) error, fn func(context.Context, *store.Repository) error) error {
+	if fenced != nil {
+		return fenced(ctx, fn)
+	}
+	return repo.WithTx(ctx, func(tx *store.Repository) error { return fn(ctx, tx) })
+}
+
+// admissionTimeout bounds the reads that decide whether a business commit may
+// proceed when the caller's context carries no deadline of its own.
+const admissionTimeout = 5 * time.Second
+
+// admissionContext bounds the reads that decide whether a commit is allowed. It
+// must still answer after the invocation context died: a cancel is exactly the
+// situation the decision exists to detect, and letting `context canceled` win
+// would hide "you no longer own this operation" behind a transport error (B-14).
+// External calls (provider, game process) keep using the caller's context so a
+// cancel can still interrupt them.
+func admissionContext(ctx context.Context) (context.Context, context.CancelFunc) {
+	if ctx != nil && ctx.Err() == nil {
+		if _, ok := ctx.Deadline(); ok {
+			return ctx, func() {}
+		}
+	}
+	return context.WithTimeout(context.Background(), admissionTimeout)
+}
+
+func fencedCommit(repo *store.Repository, ex *task.Execution, auth *task.CommitAuthority, inputVersion string) func(context.Context, func(context.Context, *store.Repository) error) error {
+	return func(ctx context.Context, fn func(ctx context.Context, repo *store.Repository) error) error {
+		return ex.CommitEffect(ctx, auth, inputVersion, func(ctx context.Context, tx *sql.Tx) error {
+			return fn(ctx, repo.WithExecutor(tx))
+		})
+	}
+}
+
+// SetDirectDownloader injects the provider-owned policy executor used for
+// manifest URLs. Composition supplies the production fail-closed policy.
+func (a *API) SetDirectDownloader(d *provider.DirectDownloadExecutor) {
+	if a != nil {
+		a.directDownloader = d
+	}
 }
 
 // SetTaskQueue injects the process queue used for tool-install submissions.
@@ -59,12 +128,12 @@ func (a *API) SetTaskQueue(q *task.Queue) {
 }
 
 // New creates the local single-instance service.
-func New(db *sql.DB) *API {
-	api := &API{now: time.Now}
+func New(db *sql.DB, readers ...*sql.DB) *API {
+	api := &API{now: time.Now, openDirectory: platform.OpenDirectory, modDescriptions: &modDescriptionCache{}, archiveIndexes: &archiveIndexManager{}, directDownloader: provider.NewDirectDownloadExecutor(provider.URLPolicy{}, nil)}
 	if db == nil {
 		return api
 	}
-	api.repo = store.NewRepository(db)
+	api.repo = repositoryWithReaders(db, readers)
 	if dir, err := api.repo.DatabaseDir(context.Background()); err == nil {
 		api.dataDir = dir
 	}
@@ -263,24 +332,13 @@ func (a *API) CreatePack(ctx context.Context, input CreatePackInput, requestID s
 		return Pack{}, err
 	}
 	now := a.now().UnixMilli()
-	id := newID("pack")
-	verID := newID("packver")
-	p := store.PackRecord{ID: id, Name: strings.TrimSpace(input.Name), MCVersion: strings.TrimSpace(input.MCVersion), Loader: input.Loader, LoaderVersion: strings.TrimSpace(input.LoaderVersion), Description: input.Description, Status: "active", CreatedAt: now, UpdatedAt: now, LastEditedAt: now}
-	v := store.PackVersionRecord{ID: verID, PackID: id, Version: "0.1.0", Channel: "draft", Source: "manual", CreatedAt: now, UpdatedAt: now}
-	err := a.repo.WithTx(ctx, func(tx *store.Repository) error {
-		if err := tx.CreatePack(ctx, p, v); err != nil {
-			return err
-		}
-		if err := tx.EnsureMinecraftPackMod(ctx, id, now); err != nil {
-			return err
-		}
-		if err := tx.AddActivity(ctx, store.ActivityRecord{ID: newID("activity"), PackID: id, Kind: "pack", Action: "create", Text: fmt.Sprintf("创建了整合包「%s」", p.Name), At: now}, map[string]any{"name": p.Name}, requestID); err != nil {
-			return err
-		}
-		if err := tx.AddOutbox(ctx, newID("event"), id, "pack", id, "pack.created", map[string]any{"packId": id}, now); err != nil {
-			return err
-		}
-		return tx.AddAudit(ctx, newID("audit"), id, "pack.create", requestID, map[string]any{"name": p.Name}, now)
+	ids := packIDs{pack: newID("pack"), version: newID("packver")}
+	var p store.PackRecord
+	var v store.PackVersionRecord
+	err := a.commitRepo(ctx, func(ctx context.Context, repo *store.Repository) error {
+		var cerr error
+		p, v, cerr = a.createPackRows(ctx, repo, ids, now, input, requestID)
+		return cerr
 	})
 	if err != nil {
 		if IsConflict(err) {
@@ -289,11 +347,41 @@ func (a *API) CreatePack(ctx context.Context, input CreatePackInput, requestID s
 		return Pack{}, err
 	}
 	if a.queue != nil {
-		if _, initErr := a.SubmitCatalogInit(ctx, id, "zh_cn"); initErr != nil {
-			_ = a.repo.SetCatalogBuildState(ctx, id, "failed", initErr.Error())
+		if _, initErr := a.SubmitCatalogInit(ctx, p.ID, "zh_cn"); initErr != nil {
+			_ = a.repo.SetCatalogBuildState(ctx, p.ID, "failed", initErr.Error())
 		}
 	}
 	return a.pack(p, v.Version), nil
+}
+
+// packIDs are the identifiers a pack creation writes. They are generated by the
+// caller rather than inside createPackRows so an asynchronous caller can name
+// the project directory before the fenced commit opens (B-14).
+type packIDs struct{ pack, version string }
+
+// createPackRows performs the pack creation writes on the repository view it is
+// given. The caller decides whether that view is an ordinary repository
+// transaction (synchronous API) or the fence-validated transaction of a task's
+// business commit.
+func (a *API) createPackRows(ctx context.Context, repo *store.Repository, ids packIDs, now int64, input CreatePackInput, requestID string) (store.PackRecord, store.PackVersionRecord, error) {
+	p := store.PackRecord{ID: ids.pack, Name: strings.TrimSpace(input.Name), MCVersion: strings.TrimSpace(input.MCVersion), Loader: input.Loader, LoaderVersion: strings.TrimSpace(input.LoaderVersion), Description: input.Description, Status: "active", CreatedAt: now, UpdatedAt: now, LastEditedAt: now}
+	v := store.PackVersionRecord{ID: ids.version, PackID: ids.pack, Version: "0.1.0", Channel: "draft", Source: "manual", CreatedAt: now, UpdatedAt: now}
+	if err := repo.CreatePack(ctx, p, v); err != nil {
+		return store.PackRecord{}, store.PackVersionRecord{}, err
+	}
+	if err := repo.EnsureMinecraftPackMod(ctx, ids.pack, now); err != nil {
+		return store.PackRecord{}, store.PackVersionRecord{}, err
+	}
+	if err := repo.AddActivity(ctx, store.ActivityRecord{ID: newID("activity"), PackID: ids.pack, Kind: "pack", Action: "create", Text: fmt.Sprintf("创建了整合包「%s」", p.Name), At: now}, map[string]any{"name": p.Name}, requestID); err != nil {
+		return store.PackRecord{}, store.PackVersionRecord{}, err
+	}
+	if err := repo.AddOutbox(ctx, newID("event"), ids.pack, "pack", ids.pack, "pack.created", map[string]any{"packId": ids.pack}, now); err != nil {
+		return store.PackRecord{}, store.PackVersionRecord{}, err
+	}
+	if err := repo.AddAudit(ctx, newID("audit"), ids.pack, "pack.create", requestID, map[string]any{"name": p.Name}, now); err != nil {
+		return store.PackRecord{}, store.PackVersionRecord{}, err
+	}
+	return p, v, nil
 }
 
 func (a *API) UpdatePack(ctx context.Context, id string, input UpdatePackInput, requestID string) (Pack, error) {
@@ -867,4 +955,11 @@ func newID(prefix string) string {
 		return fmt.Sprintf("%s-%d", prefix, time.Now().UnixNano())
 	}
 	return prefix + "-" + hex.EncodeToString(b[:])
+}
+
+func repositoryWithReaders(db *sql.DB, readers []*sql.DB) *store.Repository {
+	if len(readers) > 0 {
+		return store.NewRepositoryWithReader(db, readers[0])
+	}
+	return store.NewRepository(db)
 }

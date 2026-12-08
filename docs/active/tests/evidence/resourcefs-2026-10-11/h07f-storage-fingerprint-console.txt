@@ -1,0 +1,123 @@
+{
+ "backend_vs_h02d": {
+  "baseline": "h02d-icon-bytes (2367 files)",
+  "baseline_count": 2367,
+  "now_count": 2387,
+  "added": 20,
+  "removed": 0,
+  "changed": 9,
+  "unchanged": 2358,
+  "not_declared_by_this_round": [
+   "apps\\server\\cmd\\server\\main.go",
+   "apps\\server\\internal\\service\\project_files.go",
+   "apps\\server\\internal\\service\\project_recovery.go",
+   "apps\\server\\internal\\service\\project_recovery_test.go",
+   "apps\\server\\internal\\store\\migrations\\0040_project_file_renames.sql",
+   "apps\\server\\internal\\store\\migrations\\0041_project_file_deletes.sql",
+   "apps\\server\\internal\\store\\migrations\\0042_project_file_recovery.sql",
+   "apps\\server\\internal\\store\\pack_repo.go",
+   "apps\\server\\internal\\store\\project_file_delete.go",
+   "apps\\server\\internal\\store\\project_file_delete_test.go",
+   "apps\\server\\internal\\store\\project_file_parse_test.go",
+   "apps\\server\\internal\\store\\project_file_recovery.go",
+   "apps\\server\\internal\\store\\project_file_recovery_test.go",
+   "apps\\server\\internal\\store\\project_file_rename.go",
+   "apps\\server\\internal\\store\\project_file_rename_test.go",
+   "modules\\resourcefs\\delete.go",
+   "modules\\resourcefs\\delete_test.go",
+   "modules\\resourcefs\\files.go",
+   "modules\\resourcefs\\path.go",
+   "modules\\resourcefs\\project.go",
+   "modules\\resourcefs\\rename.go",
+   "modules\\resourcefs\\rename_test.go"
+  ],
+  "declared_not_in_delta": [],
+  "removed_list": [],
+  "changed_list": [
+   "apps\\server\\cmd\\server\\main.go",
+   "apps\\server\\internal\\service\\project_files.go",
+   "apps\\server\\internal\\store\\pack_repo.go",
+   "apps\\server\\internal\\store\\project_file_journal.go",
+   "apps\\server\\internal\\store\\project_file_parse_test.go",
+   "apps\\server\\internal\\store\\store.go",
+   "modules\\resourcefs\\files.go",
+   "modules\\resourcefs\\path.go",
+   "modules\\resourcefs\\project.go"
+  ],
+  "added_list": [
+   "apps\\server\\internal\\service\\project_recovery.go",
+   "apps\\server\\internal\\service\\project_recovery_test.go",
+   "apps\\server\\internal\\store\\migrations\\0040_project_file_renames.sql",
+   "apps\\server\\internal\\store\\migrations\\0041_project_file_deletes.sql",
+   "apps\\server\\internal\\store\\migrations\\0042_project_file_recovery.sql",
+   "apps\\server\\internal\\store\\migrations\\0043_project_file_directory_identity.sql",
+   "apps\\server\\internal\\store\\project_file_changes_pending_count_test.go",
+   "apps\\server\\internal\\store\\project_file_delete.go",
+   "apps\\server\\internal\\store\\project_file_delete_test.go",
+   "apps\\server\\internal\\store\\project_file_directory_identity_test.go",
+   "apps\\server\\internal\\store\\project_file_recovery.go",
+   "apps\\server\\internal\\store\\project_file_recovery_test.go",
+   "apps\\server\\internal\\store\\project_file_rename.go",
+   "apps\\server\\internal\\store\\project_file_rename_test.go",
+   "modules\\resourcefs\\delete.go",
+   "modules\\resourcefs\\delete_test.go",
+   "modules\\resourcefs\\directory.go",
+   "modules\\resourcefs\\directory_test.go",
+   "modules\\resourcefs\\rename.go",
+   "modules\\resourcefs\\rename_test.go"
+  ]
+ },
+ "backend_vs_h07e": {
+  "baseline": "h07e-contract (2384 files)",
+  "baseline_count": 2384,
+  "now_count": 2387,
+  "added": 3,
+  "removed": 0,
+  "changed": 4,
+  "unchanged": 2380,
+  "not_declared_by_this_round": [],
+  "declared_not_in_delta": [],
+  "removed_list": [],
+  "changed_list": [
+   "apps\\server\\internal\\store\\project_file_journal.go",
+   "apps\\server\\internal\\store\\store.go",
+   "modules\\resourcefs\\directory.go",
+   "modules\\resourcefs\\directory_test.go"
+  ],
+  "added_list": [
+   "apps\\server\\internal\\store\\migrations\\0043_project_file_directory_identity.sql",
+   "apps\\server\\internal\\store\\project_file_changes_pending_count_test.go",
+   "apps\\server\\internal\\store\\project_file_directory_identity_test.go"
+  ]
+ },
+ "frontend_vs_h02d": {
+  "baseline": "h02d-icon-bytes (233 files)",
+  "baseline_count": 233,
+  "now_count": 233,
+  "added": 0,
+  "removed": 0,
+  "changed": 0,
+  "unchanged": 233,
+  "not_declared_by_this_round": [],
+  "declared_not_in_delta": [],
+  "removed_list": [],
+  "changed_list": [],
+  "added_list": []
+ },
+ "frontend_vs_h07e": {
+  "baseline": "h07e-contract (233 files)",
+  "baseline_count": 233,
+  "now_count": 233,
+  "added": 0,
+  "removed": 0,
+  "changed": 0,
+  "unchanged": 233,
+  "not_declared_by_this_round": [],
+  "declared_not_in_delta": [],
+  "removed_list": [],
+  "changed_list": [],
+  "added_list": []
+ }
+}
+round stamp from the ledger: 2026-10-11 06:20:53
+backend count now 2387 frontend 233

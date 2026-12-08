@@ -1,0 +1,223 @@
+{
+  "recorded_at_local": "2026-10-08 10:43:57",
+  "task": {
+    "id": "t-1791427419605215200-1",
+    "type": "parse_mod_content",
+    "title": "解析包内全部模组内容",
+    "packId": "pack-44a01868d84cd1248352802b",
+    "packName": null,
+    "status": "failed",
+    "progress": 100,
+    "error": "解析结束：新解析 2，跳过 165，失败 23；请查看任务日志",
+    "startedAt": "2026-10-08T10:43:42.103+08:00",
+    "finishedAt": "2026-10-08T10:43:56.126+08:00"
+  },
+  "members": [
+    {
+      "mod_id": "mod-ea8a1e3ef3510693543e2701",
+      "content": {
+        "items": [
+          {
+            "id": "mc-mod-ea8a1e3ef3510693543e2701-000000",
+            "kind": "metadata",
+            "path": "META-INF/neoforge.mods.toml",
+            "key": "neoforge:metadata",
+            "payload": {
+              "loader": "neoforge",
+              "modid": "cobblemon",
+              "version": "1.7.3+1.21.1"
+            },
+            "isDynamic": false
+          }
+        ],
+        "next_cursor": null,
+        "run": {
+          "status": "succeeded",
+          "parsedCount": 10666,
+          "dynamicCount": 87,
+          "errorCount": 0,
+          "totalFiles": 10666,
+          "parsedAt": "2026-10-08T02:43:43Z"
+        },
+        "total": 1
+      }
+    },
+    {
+      "mod_id": "mod-64369ab80d28347e78c81e8a",
+      "content": {
+        "items": [
+          {
+            "id": "mc-mod-64369ab80d28347e78c81e8a-000000",
+            "kind": "metadata",
+            "path": "META-INF/jarjar/thedarkcolour.kffmod-5.12.0.jar!META-INF/mods.toml",
+            "key": "forge:metadata",
+            "payload": {
+              "loader": "forge",
+              "modid": "kotlinforforge",
+              "version": "5.12.0"
+            },
+            "isDynamic": false
+          }
+        ],
+        "next_cursor": null,
+        "run": {
+          "status": "succeeded",
+          "parsedCount": 2,
+          "dynamicCount": 0,
+          "errorCount": 0,
+          "totalFiles": 2,
+          "parsedAt": "2026-10-08T02:43:56Z"
+        },
+        "total": 1
+      }
+    }
+  ],
+  "samples": [
+    {
+      "at": "2026-10-08 10:43:39",
+      "ms": 3,
+      "ok": true,
+      "status": "queued",
+      "progress": 0,
+      "taskId": "t-1791427419605215200-1"
+    },
+    {
+      "at": "2026-10-08 10:43:41",
+      "ms": 1,
+      "ok": true,
+      "status": "queued",
+      "progress": 0,
+      "taskId": "t-1791427419605215200-1"
+    },
+    {
+      "at": "2026-10-08 10:43:43",
+      "ms": 2,
+      "ok": true,
+      "status": "running",
+      "progress": 20,
+      "taskId": "t-1791427419605215200-1"
+    },
+    {
+      "at": "2026-10-08 10:43:45",
+      "ms": 1,
+      "ok": true,
+      "status": "running",
+      "progress": 20,
+      "taskId": "t-1791427419605215200-1"
+    },
+    {
+      "at": "2026-10-08 10:43:47",
+      "ms": 1,
+      "ok": true,
+      "status": "running",
+      "progress": 20,
+      "taskId": "t-1791427419605215200-1"
+    },
+    {
+      "at": "2026-10-08 10:43:49",
+      "ms": 1,
+      "ok": true,
+      "status": "running",
+      "progress": 20,
+      "taskId": "t-1791427419605215200-1"
+    },
+    {
+      "at": "2026-10-08 10:43:51",
+      "ms": 2,
+      "ok": true,
+      "status": "running",
+      "progress": 20,
+      "taskId": "t-1791427419605215200-1"
+    },
+    {
+      "at": "2026-10-08 10:43:53",
+      "ms": 2,
+      "ok": true,
+      "status": "running",
+      "progress": 20,
+      "taskId": "t-1791427419605215200-1"
+    },
+    {
+      "at": "2026-10-08 10:43:55",
+      "ms": 1,
+      "ok": true,
+      "status": "running",
+      "progress": 20,
+      "taskId": "t-1791427419605215200-1"
+    },
+    {
+      "at": "2026-10-08 10:43:57",
+      "ms": 3,
+      "ok": true,
+      "status": "failed",
+      "progress": 100,
+      "taskId": "t-1791427419605215200-1"
+    }
+  ],
+  "following_tasks": {
+    "items": [
+      {
+        "id": "t-1791427436126895000-53",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-44a01868d84cd1248352802b",
+        "packName": "Project Kindling bak",
+        "status": "running",
+        "progress": 40,
+        "error": null,
+        "startedAt": "2026-10-08T02:43:56.128Z",
+        "finishedAt": null
+      },
+      {
+        "id": "t-1791427419605215200-1",
+        "type": "parse_mod_content",
+        "title": "解析包内全部模组内容",
+        "packId": "pack-44a01868d84cd1248352802b",
+        "packName": "Project Kindling bak",
+        "status": "failed",
+        "progress": 100,
+        "error": "解析结束：新解析 2，跳过 165，失败 23；请查看任务日志",
+        "startedAt": "2026-10-08T02:43:42.103Z",
+        "finishedAt": "2026-10-08T02:43:56.126Z"
+      },
+      {
+        "id": "t-1791425043963701800-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-44a01868d84cd1248352802b",
+        "packName": "Project Kindling bak",
+        "status": "success",
+        "progress": 100,
+        "error": null,
+        "startedAt": "2026-10-08T02:04:08.58Z",
+        "finishedAt": "2026-10-08T02:06:28.692Z"
+      },
+      {
+        "id": "t-1791423127171093400-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-44a01868d84cd1248352802b",
+        "packName": "Project Kindling bak",
+        "status": "success",
+        "progress": 100,
+        "error": null,
+        "startedAt": "2026-10-08T01:32:09.872Z",
+        "finishedAt": "2026-10-08T01:34:40.163Z"
+      },
+      {
+        "id": "t-1791421583085631200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-44a01868d84cd1248352802b",
+        "packName": "Project Kindling bak",
+        "status": "success",
+        "progress": 100,
+        "error": null,
+        "startedAt": "2026-10-08T01:06:25.647Z",
+        "finishedAt": "2026-10-08T01:08:56.307Z"
+      }
+    ],
+    "next_cursor": null,
+    "total": 5
+  }
+}

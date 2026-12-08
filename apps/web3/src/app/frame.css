@@ -8,10 +8,12 @@
   background: var(--mc-bg);
 }
 .frame-body {
+  position: relative;
   flex: 1;
   min-height: 0;
   display: flex;
 }
+.panel-close { display: none; }
 
 /* ── 顶栏 ────────────────────────────────────────────────── */
 .topbar {
@@ -240,11 +242,19 @@
 .nav-tree {
   flex: 1;
   min-height: 0;
-  overflow-y: auto;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   padding: 4px 0;
 }
+.nav-header { flex: none; position: relative; z-index: 2; border-bottom: 1px solid var(--mc-line); }
+.nav-body { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 0; }
+.nav-root-tools { display: flex; align-items: center; gap: 6px; padding: 0 8px 5px; }
+.nav-overlays { position: relative; }
+.nav-root-tools:has(.head-field.open) .nav-meta { display: none; }
+.nav-root-tools .nav-acts { min-width: 0; }
+.nav-root-tools .head-field.open { min-width: 0; }
+.nav-root-tools .head-input { flex: 1; width: 130px; }
 
 .nav-root {
   display: flex;
@@ -278,6 +288,9 @@
 
 /* 分组展开后的清单：由各面板自己渲染，这里只给缩进与容器语义。 */
 .nav-children { display: flex; flex-direction: column; min-height: 0; }
+.nav-children[hidden] { display: none; }
+.workbench-folder-children { padding-left: 12px; }
+.workbench-folder > .nav-branch { width: 100%; }
 
 .nav-count {
   flex: none;
@@ -399,12 +412,17 @@
 /* ── 底部停靠 ────────────────────────────────────────────── */
 /* 骨架由 ui/MasterDetail 提供（方向、滚动、分隔条），这里只给尺寸与皮肤。 */
 .dock {
+  position: relative;
   flex: none;
   height: var(--mc-dock-h);
   border-top: 1px solid var(--mc-line-strong);
   background: var(--mc-fill);
   min-height: 0;
 }
+.dock-resizer { position: absolute; inset: -3px 0 auto; height: 6px; z-index: 3; cursor: row-resize; }
+.resize-handle { touch-action: none; }
+.resize-handle:focus-visible, .resize-handle[data-dragging="true"] { background: var(--mc-primary); outline: none; }
+.frame:has(.resize-handle[data-dragging="true"]) { user-select: none; }
 .dock-log-body {
   flex: 1;
   min-height: 0;
@@ -416,6 +434,13 @@
   white-space: pre-wrap;
   word-break: break-all;
 }
+.dock-log .md-detail-body { overflow: hidden; gap: 4px; padding: 6px 8px; }
+.task-progress { display: flex; align-items: center; gap: 8px; flex: none; font-variant-numeric: tabular-nums; }
+.task-progress progress { flex: 1; min-width: 40px; height: 7px; accent-color: var(--mc-primary); }
+.task-details { flex: 0 1 auto; min-height: 18px; font-size: 12px; max-height: 90px; overflow: auto; }
+.task-details summary { cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.task-details .df { margin-top: 6px; }
+.task-log-lines { min-height: 52px; padding: 4px 0; scrollbar-gutter: stable; overflow-anchor: none; }
 .log-line { color: var(--mc-text-2); }
 .log-line .seq { color: var(--mc-muted); margin-right: 8px; }
 .log-line.err { color: var(--mc-fail); }
@@ -438,6 +463,7 @@
   overflow: hidden;
 }
 .statusbar .seg { display: flex; align-items: center; gap: 5px; min-width: 0; }
+.statusbar .seg-btn { flex: none; }
 .statusbar .grow { flex: 1; }
 .statusbar .seg-btn {
   border: none;
@@ -525,6 +551,33 @@
 .dock-tab.on { background: var(--mc-primary-bg); color: var(--mc-primary-deep); border-color: var(--mc-primary); }
 .dock .dock-log { flex: 1; min-height: 0; }
 .dock-body { flex: 1; min-height: 0; overflow: auto; padding: 6px 10px; }
+.dock-body.dock-run { display: flex; overflow: hidden; }
+.run-bar { display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 0; }
+.run-tools { flex: none; min-width: 0; gap: 2px; }
+.run-tools .p-row { min-height: 22px; padding: 0 4px; }
+.run-levels { overflow-x: auto; flex-wrap: nowrap; gap: 4px; scrollbar-width: thin; }
+.run-levels .p-btn { flex: none; padding-inline: 5px; }
+.run-search { flex: 1; min-width: 60px; }
+.run-feedback { max-height: 18px; overflow: auto; color: var(--mc-fail); font-size: 12px; }
+.run-log-lines { overflow-anchor: none; scrollbar-gutter: stable; }
+
+/* 窄窗口保持物品编辑区可读；侧边栏由图标轨打开，仍遵守默认最小宽度。 */
+@media (max-width: 699px) {
+  .topbar { overflow-x: auto; scrollbar-width: none; }
+  .topbar > div { flex: none; }
+  .pack-switcher { max-width: 210px; }
+  .pack-switcher .ps-sub, .pack-switcher .ps-sep { display: none; }
+  .tool-panel[data-panel="auto"] { display: none; }
+  .tool-panel { position: absolute; inset: 0 auto 0 44px; z-index: 25; box-shadow: var(--mc-shadow-lg); }
+  .panel-close { display: block; position: absolute; right: 6px; top: 4px; z-index: 3;
+    border: none; padding: 2px 5px; background: var(--mc-fill); color: var(--mc-text-2); cursor: pointer; }
+  .tool-panel .nav-root { padding-right: 32px; }
+  .statusbar > .seg { display: none; }
+  .checklist { overflow-x: auto; max-height: 36px; }
+  .checklist .ck-progress, .checklist .ck-item { flex: none; white-space: nowrap; }
+  .dock-log .md-body { overflow-x: auto; }
+  .dock-log .md-detail { min-width: 260px; }
+}
 .health-panel { display: flex; flex-direction: column; gap: 2px; }
 
 /* ── 导入拖放区（Welcome 本地 zip / mrpack，2026-10-05）── */

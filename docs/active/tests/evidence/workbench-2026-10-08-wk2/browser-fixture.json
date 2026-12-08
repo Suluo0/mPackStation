@@ -1,0 +1,41 @@
+[
+  {
+    "step": "initial-grid",
+    "nodes": 801,
+    "scrollHeight": 180330,
+    "tiles": 182,
+    "total": "物品 38235 / 38235 · 可合成 1 · 配方 19335"
+  },
+  {
+    "step": "last-row",
+    "last": "fixture:item_38234",
+    "selected": "fixture:item_38234",
+    "tiles": 169
+  },
+  {
+    "step": "narrow-grid",
+    "columns": "5",
+    "tiles": 60
+  },
+  {
+    "step": "R-with-fold-closed",
+    "cards": 1,
+    "hiddenCards": 0,
+    "nodes": 122
+  },
+  {
+    "step": "fold-open",
+    "cards": 60,
+    "first": "fixture:unsupported_0",
+    "page": "上一页第 1 / 323 页下一页"
+  },
+  {
+    "step": "fold-page-2",
+    "cards": 60,
+    "first": "fixture:unsupported_60"
+  },
+  {
+    "step": "fold-close-and-detail",
+    "closedCards": 0
+  }
+]

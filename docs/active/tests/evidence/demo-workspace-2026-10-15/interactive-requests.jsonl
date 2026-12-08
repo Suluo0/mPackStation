@@ -1,0 +1,10 @@
+{"id": 1, "op": "list", "source": "minecraft", "path": "assets/minecraft/models/item"}
+{"id": 2, "op": "read", "source": "minecraft", "path": "assets/minecraft/models/item/diamond.json"}
+{"id": 3, "op": "ensure", "source": "minecraft", "path": "assets/minecraft/models/item/diamond.json"}
+{"id": 4, "op": "wait"}
+{"id": 5, "op": "edit", "source": "minecraft", "path": "data/minecraft/recipe/diamond.json", "body": "{\"type\":\"demo:live_cli\",\"ingredients\":[],\"result\":{\"id\":\"minecraft:diamond\"}}"}
+{"id": 6, "op": "preview", "source": "minecraft", "path": "data/minecraft/recipe/diamond.json"}
+{"id": 7, "op": "search", "text": "live_cli"}
+{"id": 8, "op": "revert", "source": "minecraft", "path": "data/minecraft/recipe/diamond.json"}
+{"id": 9, "op": "search", "text": "live_cli"}
+{"id": 10, "op": "close"}

@@ -1,0 +1,5 @@
+GetFileAttributesEx internal/store/project_file_identity.go: The system cannot find the path specified.
+GetFileAttributesEx internal/store/project_file_identity_test.go: The system cannot find the path specified.
+GetFileAttributesEx internal/store/project_file_journal.go: The system cannot find the path specified.
+GetFileAttributesEx internal/store/project_file_rename.go: The system cannot find the path specified.
+exit=2

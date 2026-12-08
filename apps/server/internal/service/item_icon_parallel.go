@@ -1,0 +1,91 @@
+package service
+
+import (
+	"context"
+	"runtime"
+	"sync"
+)
+
+// Bound process-wide render concurrency. A single accepted texture may decode
+// to 16 million pixels, and a model can retain multiple decoded face textures.
+// This limits simultaneous render jobs, not per-model bytes or process heap.
+const maxConcurrentIconRenders = 2
+
+var iconRenderSlots = make(chan struct{}, maxConcurrentIconRenders)
+
+type iconRenderResult struct {
+	id     string
+	reason string
+	item   ContentItem
+}
+
+// renderIconResults runs at most min(GOMAXPROCS, the hard process cap) jobs per
+// caller, while iconRenderSlots shares the cap across concurrent callers. The
+// output is indexed by input position, so completion order cannot affect order.
+func renderIconResults(ctx context.Context, keys []string, render func(string) iconRenderResult) ([]iconRenderResult, error) {
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	results := make([]iconRenderResult, len(keys))
+	if len(keys) == 0 {
+		return results, nil
+	}
+	workers := runtime.GOMAXPROCS(0)
+	if workers < 1 {
+		workers = 1
+	}
+	if workers > maxConcurrentIconRenders {
+		workers = maxConcurrentIconRenders
+	}
+	if workers > len(keys) {
+		workers = len(keys)
+	}
+	jobs := make(chan int)
+	var group sync.WaitGroup
+	group.Add(workers)
+	for worker := 0; worker < workers; worker++ {
+		go func() {
+			defer group.Done()
+			for index := range jobs {
+				select {
+				case iconRenderSlots <- struct{}{}:
+				case <-ctx.Done():
+					return
+				}
+				// A ready slot and cancellation can both win select. Do not start
+				// another decode after cancellation has already been observed.
+				if ctx.Err() != nil {
+					<-iconRenderSlots
+					return
+				}
+				result := render(keys[index])
+				<-iconRenderSlots
+				if ctx.Err() != nil {
+					return
+				}
+				results[index] = result
+			}
+		}()
+	}
+
+	dispatchDone := false
+	for index := range keys {
+		select {
+		case jobs <- index:
+		case <-ctx.Done():
+			dispatchDone = true
+		}
+		if dispatchDone {
+			break
+		}
+	}
+	close(jobs)
+	group.Wait()
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	return results, nil
+}

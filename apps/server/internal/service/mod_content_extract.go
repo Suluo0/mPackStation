@@ -7,6 +7,7 @@ package service
 import (
 	"archive/zip"
 	"bytes"
+	"context"
 	"encoding/base64"
 	"encoding/json"
 	"errors"
@@ -18,7 +19,7 @@ import (
 )
 
 const (
-	modContentMaxJarBytes   = 100 * 1024 * 1024 // 100 MB
+	modContentMaxJarBytes   = 200 * 1024 * 1024 // same cap as archive acquisition
 	modContentMaxEntries    = 100_000
 	modContentMaxEntryBytes = 50 * 1024 * 1024  // 50 MB per entry
 	modContentMaxTotalBytes = 500 * 1024 * 1024 // 500 MB total decompressed
@@ -31,6 +32,8 @@ var (
 	ErrJarTooManyEntries = errors.New("jar too many entries")
 	// ErrJarInvalid means the bytes are not a valid zip archive.
 	ErrJarInvalid = errors.New("jar invalid")
+	// ErrJarContentTooLarge means relevant content exceeds the extraction budget.
+	ErrJarContentTooLarge = errors.New("jar content exceeds decompression budget")
 )
 
 // ExtractedContent is the full result of parsing one mod jar.
@@ -74,6 +77,14 @@ type ExtractStats struct {
 // content. Single-entry failures are recorded on the item (ParseError) and
 // do not abort the whole run.
 func ExtractModContent(r io.Reader) (*ExtractedContent, error) {
+	// Verified in-memory archives already provide random access. Reuse them
+	// rather than making a second archive-sized allocation with ReadAll.
+	if sized, ok := r.(interface {
+		io.ReaderAt
+		Size() int64
+	}); ok {
+		return extractModContentArchive(context.Background(), sized, sized.Size())
+	}
 	raw, err := io.ReadAll(io.LimitReader(r, modContentMaxJarBytes+1))
 	if err != nil {
 		return nil, fmt.Errorf("read jar: %w", err)
@@ -81,7 +92,26 @@ func ExtractModContent(r io.Reader) (*ExtractedContent, error) {
 	if len(raw) > modContentMaxJarBytes {
 		return nil, ErrJarTooLarge
 	}
-	zr, err := zip.NewReader(bytes.NewReader(raw), int64(len(raw)))
+	return extractModContentArchive(context.Background(), bytes.NewReader(raw), int64(len(raw)))
+}
+
+// extractModContentArchive reads only supported entries from a verified archive.
+// It does not own or copy r; the caller keeps its immutable bytes alive.
+func extractModContentArchive(ctx context.Context, r io.ReaderAt, size int64) (*ExtractedContent, error) {
+	return extractModContentArchiveLevel(ctx, r, size, true)
+}
+
+func extractModContentArchiveLevel(ctx context.Context, r io.ReaderAt, size int64, allowLibrary bool) (*ExtractedContent, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	if size > modContentMaxJarBytes {
+		return nil, ErrJarTooLarge
+	}
+	if size <= 0 {
+		return nil, ErrJarInvalid
+	}
+	zr, err := zip.NewReader(r, size)
 	if err != nil {
 		return nil, ErrJarInvalid
 	}
@@ -89,10 +119,32 @@ func ExtractModContent(r io.Reader) (*ExtractedContent, error) {
 		return nil, ErrJarTooManyEntries
 	}
 
+	// Preflight the content we actually decompress. Classes, audio and bundled
+	// libraries are outside this extractor's scope and consume no read budget.
+	// Fail before reading entries rather than returning a truncated success.
+	var totalDecompressed uint64
+	for _, f := range zr.File {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
+		if isUnsafeZipPath(f.Name) {
+			continue
+		}
+		if _, ok := kindFromPath(f.Name); !ok || f.UncompressedSize64 > modContentMaxEntryBytes {
+			continue
+		}
+		if f.UncompressedSize64 > modContentMaxTotalBytes-totalDecompressed {
+			return nil, ErrJarContentTooLarge
+		}
+		totalDecompressed += f.UncompressedSize64
+	}
+
 	out := &ExtractedContent{}
-	var totalDecompressed int64
 
 	for _, f := range zr.File {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
 		name := f.Name
 		// Path traversal / absolute path / Windows drive — skip, do not read.
 		if isUnsafeZipPath(name) {
@@ -110,11 +162,6 @@ func ExtractModContent(r io.Reader) (*ExtractedContent, error) {
 			}
 			continue
 		}
-		if totalDecompressed+int64(f.UncompressedSize64) > modContentMaxTotalBytes {
-			break
-		}
-		totalDecompressed += int64(f.UncompressedSize64)
-
 		item, ok := classifyAndParse(f)
 		if !ok {
 			continue
@@ -132,8 +179,24 @@ func ExtractModContent(r io.Reader) (*ExtractedContent, error) {
 		appendContentItem(out, item)
 	}
 
+	if allowLibrary && out.ModID == "" {
+		nested, err := extractDeclaredLibraryContent(ctx, zr)
+		if err != nil {
+			return nil, err
+		}
+		if nested != nil {
+			if out.Stats.TotalFiles != 0 {
+				return nil, fmt.Errorf("library wrapper content requires a separate source: %w", ErrJarInvalid)
+			}
+			return nested, nil
+		}
+	}
+
 	// Post-process: generate item_icon (inventory-rendered icons) from item_models + textures.
 	generateItemIcons(out)
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
 
 	return out, nil
 }
@@ -169,8 +232,13 @@ func kindFromPath(name string) (string, bool) {
 func appendContentItem(out *ExtractedContent, item ContentItem) {
 	switch item.Kind {
 	case "metadata":
-		out.Metadata = item
-		applyMetadata(out, item)
+		// Keep the descriptor that established the identity/loader. A second
+		// Forge descriptor must not overwrite NeoForge provenance while leaving
+		// the top-level identity and loader from the first descriptor unchanged.
+		if out.ModID == "" {
+			out.Metadata = item
+			applyMetadata(out, item)
+		}
 	case "recipe":
 		out.Recipes = append(out.Recipes, item)
 	case "item_model":
@@ -344,35 +412,14 @@ func parseMetadataFile(f *zip.File, loader string) ContentItem {
 		return item
 	}
 
-	var modid, version string
-	if loader == "fabric" || loader == "quilt" {
-		var meta map[string]any
-		if err := json.Unmarshal(data, &meta); err != nil {
-			item.ParseError = "invalid json: " + err.Error()
-			item.Payload = json.RawMessage(`{}`)
-			return item
-		}
-		modid, _ = meta["id"].(string)
-		version, _ = meta["version"].(string)
-		if version == "" {
-			// Fabric sometimes nests version under a string or ${version}.
-			version = "unknown"
-		}
-	} else {
-		// neoforge.mods.toml / mods.toml: lightweight regex extraction, no
-		// third-party toml dependency.
-		modid = extractTomlString(data, `modId\s*=\s*"([^"]+)"`)
-		version = extractTomlString(data, `version\s*=\s*"([^"]+)"`)
-		if version == "" {
-			version = extractTomlString(data, `version\s*=\s*'([^']+)'`)
-		}
+	meta, err := decodeModMetadata(data, loader)
+	if err != nil {
+		item.ParseError = "invalid metadata: " + err.Error()
+		item.Payload = json.RawMessage(`{}`)
+		return item
 	}
-
-	payload, _ := json.Marshal(map[string]string{
-		"loader":  loader,
-		"modid":   modid,
-		"version": version,
-	})
+	meta["description"] = briefArchiveDescription(meta["description"])
+	payload, _ := json.Marshal(meta)
 	item.Payload = json.RawMessage(payload)
 	return item
 }

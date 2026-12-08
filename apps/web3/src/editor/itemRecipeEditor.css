@@ -1,0 +1,29 @@
+.ire { flex:1;min-height:0;display:flex;flex-direction:column; }
+.ire-toolbar { flex-wrap:wrap; }
+.ire-workspace { flex:1;min-height:0;display:grid;grid-template-columns:minmax(200px,30%) minmax(0,1fr); }
+.ire-list { min-width:0;overflow:auto;border-right:1px solid var(--mc-line); }
+.ire-controls { padding:var(--mc-sp);display:flex;flex-direction:column;gap:var(--mc-sp-sm); }
+.ire-row { display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--mc-line);background:transparent;color:var(--mc-text);padding:var(--mc-sp);font:inherit;cursor:pointer; }
+.ire-row strong,.ire-row small { display:block;overflow-wrap:anywhere; }
+.ire-row small { color:var(--mc-muted);margin-top:var(--mc-sp-sm); }
+.ire-row:hover,.ire-row.on { background:var(--mc-fill); }
+.ire-row.on { box-shadow:inset 3px 0 var(--mc-primary); }
+.ire-row:focus-visible { outline:2px solid var(--mc-primary);outline-offset:-2px; }
+.ire-row:disabled { opacity:.6;cursor:wait; }
+.ire-detail { min-width:0;overflow:auto;padding:var(--mc-sp-lg); }
+.ire-heading h2 { margin:0 0 var(--mc-sp-sm);font-size:18px; }
+.ire-heading p,.ire-hint { color:var(--mc-muted);overflow-wrap:anywhere; }
+.ire-source { margin-block:var(--mc-sp-lg);overflow-x:auto; }
+.ire-source h3 { font-size:13px; }
+.ire-definition { margin-block:var(--mc-sp-lg); }
+.ire-definition textarea { min-height:240px;resize:vertical;font-family:var(--mc-font-mono);font-size:12px;line-height:1.6; }
+.ire-actions { display:flex;flex-wrap:wrap;gap:var(--mc-sp-sm); }
+.ire-confirm { border:1px solid var(--mc-primary);padding:var(--mc-sp);margin-bottom:var(--mc-sp); }
+.ire-confirm button { margin-right:var(--mc-sp-sm); }
+.ire-error { color:var(--mc-fail); }
+.ire-pages { flex-direction:row;align-items:center;justify-content:space-between; }
+@media(max-width:699px) {
+  .ire-workspace { grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(150px,35%) minmax(0,1fr); }
+  .ire-list { border-right:0;border-bottom:1px solid var(--mc-line); }
+  .ire-detail { padding:var(--mc-sp); }
+}

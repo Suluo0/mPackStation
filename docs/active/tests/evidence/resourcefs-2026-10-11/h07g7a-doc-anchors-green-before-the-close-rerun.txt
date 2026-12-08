@@ -1,0 +1,43 @@
+PASS  identity: batch cap — apps/server/internal/store/project_file_identity.go:22 contains "maxProjectFileIdentityPaths = 500"
+PASS  identity: entry id generator — apps/server/internal/store/project_file_identity.go:56 contains "func projectFileEntryID(packID, rootID, path, revision string) string {"
+PASS  identity: directory id generator — apps/server/internal/store/project_file_identity.go:62 contains "func NewProjectFileDirectoryID(packID, rootID, path string) string {"
+PASS  identity: entry columns carry entry_id — apps/server/internal/store/project_file_identity.go:66 contains "IFNULL(e.entry_id,'')"
+PASS  identity: entry by id — apps/server/internal/store/project_file_identity.go:87 contains "func (r *Repository) ProjectFileEntryByID("
+PASS  identity: shared directory lookup — apps/server/internal/store/project_file_identity.go:101 contains "func (r *Repository) projectFileDirectory("
+PASS  identity: directory by id — apps/server/internal/store/project_file_identity.go:116 contains "func (r *Repository) ProjectFileDirectoryByID("
+PASS  identity: directory by path — apps/server/internal/store/project_file_identity.go:127 contains "func (r *Repository) ProjectFileDirectoryByPath("
+PASS  identity: registration port — apps/server/internal/store/project_file_identity.go:140 contains "func (r *Repository) RegisterProjectFileDirectory("
+PASS  identity: the only directory INSERT — apps/server/internal/store/project_file_identity.go:183 contains "INSERT INTO project_file_directories("
+PASS  identity: bulk addressing — apps/server/internal/store/project_file_identity.go:237 contains "func (r *Repository) ProjectFileIdentitiesByPaths("
+PASS  journal: minting upsert — apps/server/internal/store/project_file_journal.go:236 contains "entry_id=COALESCE(project_file_entries.entry_id,excluded.entry_id)"
+PASS  journal: minting call — apps/server/internal/store/project_file_journal.go:236 contains "projectFileEntryID(j.packID, j.rootID, op.Path, op.After)"
+PASS  journal: outbox writer — apps/server/internal/store/project_file_journal.go:253 contains "tx.AddOutbox("
+PASS  rename: reads the row id — apps/server/internal/store/project_file_rename.go:58 contains "IFNULL(e.entry_id,'')"
+PASS  rename: repoints pending only — apps/server/internal/store/project_file_rename.go:200 contains "UPDATE project_file_changes SET path=?"
+PASS  rename: reinsert — apps/server/internal/store/project_file_rename.go:210 contains "INSERT INTO project_file_entries("
+PASS  rename: outbox writer — apps/server/internal/store/project_file_rename.go:221 contains "tx.AddOutbox("
+PASS  delete: supersede — apps/server/internal/store/project_file_delete.go:139 contains "UPDATE project_file_changes SET status='superseded'"
+PASS  delete: entry row goes away — apps/server/internal/store/project_file_delete.go:147 contains "DELETE FROM project_file_entries"
+PASS  delete: outbox writer — apps/server/internal/store/project_file_delete.go:155 contains "tx.AddOutbox("
+PASS  parse: fourth outbox writer — apps/server/internal/store/project_file_parse.go:129 contains "tx.AddOutbox("
+PASS  scoped id generator — apps/server/internal/store/pack_scoped_repo.go:553 contains "func NewScopedID(prefix, packID, value string) string {"
+PASS  schema constant — apps/server/internal/store/store.go:41 contains "const CurrentSchemaVersion = 43"
+PASS  0043: nullable entry_id column — apps/server/internal/store/migrations/0043_project_file_directory_identity.sql:48 contains "ADD COLUMN entry_id TEXT"
+PASS  0043: partial unique index — apps/server/internal/store/migrations/0043_project_file_directory_identity.sql:49 contains "WHERE entry_id IS NOT NULL"
+PASS  0043: minted ids are immutable — apps/server/internal/store/migrations/0043_project_file_directory_identity.sql:54 contains "WHEN OLD.entry_id IS NOT NULL"
+PASS  0035: the unconditional predecessor — apps/server/internal/store/migrations/0035_project_file_journal.sql:63 contains "CREATE TRIGGER project_file_intent_immutable"
+PASS  routes_project_files.go exists — exists=false want=false
+PASS  web3 projectFiles.ts exists — exists=false want=false
+PASS  no project-files literal in httpapi Go — files=0 want=0
+PASS  identity ports have zero production callers — files=0 want=0 excluded=project_file_identity.go
+PASS  one production INSERT into the directory table — sites=1 want=1
+PASS  two production entry-row writers — sites=2 want=2
+PASS  no change row is ever marked indexed — lines=0 want=0
+PASS  four outbox writers in this domain — sites=4 want=4 files=6
+PASS  store-wide AddOutbox lines are six (4 domain + pack_lock + definition) — lines=6 want=6
+PASS  identity test file declares 12 tests — count=12 want=12
+PASS  doc dated this round: project-files.md — carries_measured_stamp=true still_claims_2026-10-11_07:21=false
+PASS  doc dated this round: resourcefs-agent-playbook.md — carries_measured_stamp=true still_claims_2026-10-11_07:21=false
+PASS  doc dated this round: backend-project-filesystem-progress.md — carries_measured_stamp=true still_claims_2026-10-11_07:21=false
+total=41 pass=41 fail=0
+exit=0

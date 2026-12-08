@@ -8,6 +8,14 @@
   flex-direction: column;
   background: var(--mc-bg);
 }
+@media (max-width: 699px) {
+  .ed-header { flex-wrap: wrap; }
+  .ed-header .eh-ctx { width: 100%; overflow: hidden; }
+  .ed-header > span:nth-child(2) { display: none; }
+  .editor .ed-toolbar { flex-wrap: wrap; }
+  .editor .ed-count { width: 100%; }
+  .editor .ed-search { flex: 1; min-width: 140px; }
+}
 
 /* 编辑区头：选中对象后才出现（四透镜 = 二级能力）。 */
 .ed-header {
@@ -103,12 +111,19 @@
 /* ── 物品网格（3A） ──────────────────────────────────────── */
 .ig-wrap { max-width: 1100px; }
 .ig-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(68px, 1fr));
-  gap: 6px;
+  position: relative;
   outline: none;
 }
+.ig-window {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: grid;
+  gap: 6px;
+}
 .ig-tile {
+  box-sizing: border-box;
+  height: 60px;
   border: 1px solid var(--mc-line);
   background: var(--mc-fill);
   border-radius: var(--mc-radius);
@@ -424,8 +439,11 @@ details.rg-block > summary:hover { color: var(--mc-text); }
 
 
 /* 魔改态 Split（Android Studio 的 Design|Code 对应物；分隔线可拖） */
+.edit-workspace { flex: 1; min-height: 0; min-width: 0; display: flex; overflow: auto; }
+.edit-layout { flex: 1; min-width: 470px; display: flex; }
 .split {
   flex: 1;
+  min-width: 263px;
   min-height: 0;
   display: flex;
   padding: var(--mc-sp-sm);
@@ -848,11 +866,26 @@ kbd {
 
 /* ── 编排态（任务书）：画布 + 选中任务的检查器 ──
    章节列表在左栏面板里，这里不再重复一份列表。 */
+.quest-workspace {
+  flex: 1; min-height: 0; min-width: 0; display: flex; overflow: auto;
+  position: relative; container: quest-workspace / inline-size;
+}
 .quest-board {
   flex: 1;
   min-height: 0;
   display: flex;
   align-items: stretch;
+}
+.quest-board.with-inspector { min-width: 535px; }
+.quest-board.with-inspector .qc-host { min-width: 240px; }
+@container quest-workspace (max-width: 534px) {
+  .quest-board.with-inspector { min-width: 0; }
+  .quest-board.with-inspector .qc-host { min-width: 0; }
+  .quest-board.with-inspector > .resize-handle { display: none; }
+  .quest-board.with-inspector > .quest-inspector {
+    position: absolute; inset: 0 0 0 auto; z-index: 8;
+    box-shadow: -4px 0 12px var(--mc-line);
+  }
 }
 
 /* 画布宿主：网格背景画在自己身上，内容层整体 translate+scale。
@@ -1104,7 +1137,7 @@ kbd {
 .eh-lens:disabled:hover { background: transparent; }
 
 /* ── Code 面板语法高亮（pre 上色打底 + textarea 透明叠加，2026-10-05）── */
-.code-shell { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+.code-shell { position: relative; height: 100%; min-height: 0; overflow: hidden; }
 .code-shell .code-hl, .code-shell .code-input {
   position: absolute; inset: 0; margin: 0; border: 0; padding: 8px 10px;
   font-family: var(--mc-font-mono); font-size: 12px; line-height: 1.6;

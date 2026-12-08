@@ -1,4 +1,4 @@
-import {useEffect, useMemo, useState} from 'react';
+import {useEffect, useMemo, useRef, useState} from 'react';
 import {
   applyQuest, getQuest, saveQuestDraft, validateQuest,
   type QuestBook, type QuestNode,
@@ -9,6 +9,13 @@ import {Icon} from '../ui/Icon';
 import {ItemIdInput} from '../app/ItemIdInput';
 import {chapterColor, emptyQuestDraft, rid, type QuestDraft} from './questDraft';
 import {QuestCanvas} from './QuestCanvas';
+import {ResizeHandle} from '../ui/ResizeHandle';
+import {usePaneBounds, usePaneSize} from '../ui/paneSize';
+import {contentChangedEvent, type DeletedContent} from '../app/contentEvents';
+import {useCatalog} from '../app/CatalogState';
+import {publishedIconUrl, type CatalogResourceClient} from '../app/catalogResourceClient';
+import type {CatalogNameResolution} from '../api/catalogDetail';
+import {PublishedItemIcon} from '../app/PublishedItemIcon';
 
 /* 编排态（任务书）：中间是画布（和 FTB Quests 同一套交互），右边是选中任务的检查器。
    章节列表**不在这里** —— 它在左栏的章节面板里，一屏里不该有两个列表。
@@ -23,6 +30,7 @@ const ALL = '__all__';        // qscope=all 时的画布范围标识
 
 export function ModeQuest() {
   const {packId, node: selectedId, chap, qscope, item: lastItem} = useUrlState();
+  const {resourceClient} = useCatalog();
   const patch = useUrlPatch();
   const [book, setBook] = useState<QuestBook | null>(null);
   const [hasBook, setHasBook] = useState(false);
@@ -30,26 +38,49 @@ export function ModeQuest() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [reload, setReload] = useState(0);
+  const request = useRef(0), currentPack = useRef(packId);
+  const unsaved = useRef(false);
+  if (currentPack.current !== packId) { currentPack.current = packId; ++request.current; }
+  const workspace = usePaneBounds();
+  const inspector = usePaneSize('web3.questInspectorW', 288, workspace.width - 247);
 
   const load = () => {
-    if (!packId) return;
+    if (!packId || currentPack.current !== packId) return;
+    const seq = ++request.current;
     getQuest(packId)
       .then(b => {
+        if (seq !== request.current) return;
         setBook(b); setHasBook(true);
+        unsaved.current = false;
         const d = b.revision.draft;
         setDraft({chapters: d.chapters, nodes: d.nodes, edges: d.edges});
         setError(null);
       })
       .catch(e => {
+        if (seq !== request.current) return;
         /* 「还没有任务书」是后端的 404，属于正常空态而不是错误。 */
         setHasBook(false);
+        setBook(null); setDraft(emptyQuestDraft());
         if (e instanceof ApiError && e.status === 404) { setError(null); return; }
         setError(e instanceof Error ? e.message : String(e));
       });
   };
-  useEffect(load, [packId]);
+  useEffect(() => { load(); return () => { ++request.current; }; }, [packId, reload]);
+  useEffect(() => {
+    const changed = (e: Event) => {
+      const detail = (e as CustomEvent<DeletedContent>).detail;
+      if (detail.packId !== packId || !detail.quest) return;
+      if (detail.action === 'restored' && unsaved.current) { setNotice('内容已恢复为草稿。当前有未保存编辑，已保留，请先核对新的草稿。'); return; }
+      unsaved.current = false;
+      setBook(null); setHasBook(false); setDraft(emptyQuestDraft()); setNotice(null);
+      setReload(v => v + 1);
+    };
+    window.addEventListener(contentChangedEvent, changed);
+    return () => window.removeEventListener(contentChangedEvent, changed);
+  }, [packId]);
 
-  const mut = (fn: (d: Draft) => Draft) => { setNotice(null); setDraft(fn); };
+  const mut = (fn: (d: Draft) => Draft) => { unsaved.current = true; setNotice(null); setDraft(fn); };
 
   const chapters = useMemo(
     () => [...draft.chapters].sort((a, b) => a.position - b.position),
@@ -147,12 +178,17 @@ export function ModeQuest() {
   const selectedPrereqs = useMemo(
     () => new Set(draft.edges.filter(e => e.toNodeId === selectedId).map(e => e.fromNodeId)),
     [draft.edges, selectedId]);
+  const iconIds = useMemo(() => [...new Set([...visible.map(n => n.icon.trim()), selected?.icon.trim() ?? ''].filter(Boolean))], [visible, selected?.icon]);
+  const questIcons = useQuestIcons(resourceClient, packId, iconIds);
 
   if (!packId) return null;
 
   const chapterTitle = (id: string) => chapters.find(c => c.id === id)?.title || id;
-  const iconUrl = (itemId: string) =>
-    `/api/packs/${encodeURIComponent(packId)}/catalog/icon?itemId=${encodeURIComponent(itemId)}`;
+  const iconUrl = (itemId: string) => {
+    const item = questIcons.items.get(itemId);
+    if (!item || item.icon.status !== 'ready' || !questIcons.generation) return null;
+    return publishedIconUrl(packId, questIcons.generation, item.keyId);
+  };
 
   return (
     <>
@@ -217,7 +253,8 @@ export function ModeQuest() {
       )}
 
       {hasBook && (
-        <div className="quest-board">
+        <div className="quest-workspace" ref={workspace.ref}>
+        <div className={`quest-board${selected ? ' with-inspector' : ''}`}>
           <QuestCanvas
             nodes={visible}
             edges={edges}
@@ -232,12 +269,17 @@ export function ModeQuest() {
             onDelete={removeNode}/>
 
           {selected && (
-            <aside className="quest-inspector">
+            <>
+            <ResizeHandle className="split-divider" orientation="vertical" reverse label="调整任务检查器宽度"
+              value={inspector.value} min={inspector.min} max={inspector.max} onChange={inspector.resize}/>
+            <aside className="quest-inspector" style={{width: inspector.value}}>
               <div className="qi-head">
                 <span className="p-title" style={{margin: 0}}>任务</span>
                 <span className="grow"/>
                 <button type="button" className="tp-icon-btn" title="删除这个任务"
                   onClick={() => removeNode(selected.id)}><Icon name="trash" size={13}/></button>
+                <button type="button" className="tp-icon-btn" title="关闭任务检查器"
+                  onClick={() => patch({node: null})}><Icon name="close" size={13}/></button>
               </div>
 
               <label className="q-field"><span>标题</span>
@@ -256,9 +298,9 @@ export function ModeQuest() {
                 <ItemIdInput value={selected.icon} placeholder="minecraft:stone"
                   onChange={v => patchNode(selected.id, {icon: v})}/></label>
               <div className="qi-icon-row">
-                {selected.icon
-                  ? <img src={iconUrl(selected.icon)} alt="" className="qi-icon"/>
-                  : <span className="qi-icon qi-icon-ph">?</span>}
+                {selected.icon && questIcons.generation && questIcons.items.has(selected.icon)
+                  ? <PublishedQuestIcon packId={packId} generation={questIcons.generation} item={questIcons.items.get(selected.icon)!}/>
+                  : <span className="qi-icon qi-icon-ph">{selected.icon ? selected.icon.slice(0, 1) : '?'}</span>}
                 {lastItem && lastItem !== selected.icon && (
                   <button type="button" className="p-btn"
                     title={`把图标设成索引里选中的 ${lastItem}`}
@@ -337,9 +379,51 @@ export function ModeQuest() {
                 现在改了也只能靠手写 JSON，先别当真。
               </div>
             </aside>
+            </>
           )}
+        </div>
         </div>
       )}
     </>
   );
+}
+
+function useQuestIcons(client: CatalogResourceClient | null, packId: string | null, ids: string[]) {
+  const idsKey = JSON.stringify(ids);
+  const scope = `${client?.scope ?? ''}:${idsKey}`;
+  const [state, setState] = useState<{scope: string; generation: string; items: Map<string, CatalogNameResolution>}>({
+    scope: '', generation: '', items: new Map(),
+  });
+  useEffect(() => {
+    if (!client || !packId || ids.length === 0) {
+      setState({scope, generation: '', items: new Map()});
+      return;
+    }
+    const controller = new AbortController();
+    void (async () => {
+      try {
+        const totals = await client.getTotals(controller.signal);
+        const items = new Map<string, CatalogNameResolution>();
+        let responseGeneration = '';
+        for (let start = 0; start < ids.length; start += 200) {
+          const names = await client.names(totals.generation, ids.slice(start, start + 200), 'item_model', controller.signal);
+          if (names.generation !== totals.generation) throw new Error('任务图标代次已变化');
+          if (responseGeneration && responseGeneration !== names.generation) throw new Error('任务图标代次不一致');
+          responseGeneration = names.generation;
+          for (const item of names.resolved) items.set(item.id, item);
+        }
+        if (!controller.signal.aborted) setState({scope, generation: responseGeneration, items});
+      } catch {
+        // A conflict or missing icon batch clears the whole snapshot. Never mix
+        // an old quest board with icons fetched from a newer current generation.
+        if (!controller.signal.aborted) setState({scope, generation: '', items: new Map()});
+      }
+    })();
+    return () => controller.abort();
+  }, [client, packId, idsKey, scope]);
+  return state.scope === scope ? state : {scope, generation: '', items: new Map<string, CatalogNameResolution>()};
+}
+
+function PublishedQuestIcon({packId, generation, item}: {packId: string; generation: string; item: CatalogNameResolution}) {
+  return <PublishedItemIcon pack={packId} generation={generation} item={item} className="qi-icon"/>;
 }

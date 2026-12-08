@@ -1,0 +1,247 @@
+{
+  "round": "h07f-storage",
+  "checkpoint_id": "cp-2026-10-11-h07-directory-identity-storage",
+  "started_at": "2026-10-11 06:17:45",
+  "stamp": "2026-10-11 06:20:53",
+  "window": "2026-10-11 06:17:45 → 2026-10-11 06:20:53",
+  "branch": "DEV_2610-WK2",
+  "head": "e683b07db64bce838964451e31f8267a0db4f3db",
+  "gates": [
+    {
+      "gate": "server-build",
+      "exit": 0,
+      "lines": 0
+    },
+    {
+      "gate": "server-vet",
+      "exit": 0,
+      "lines": 0
+    },
+    {
+      "gate": "server-tests",
+      "exit": 0,
+      "lines": 14
+    },
+    {
+      "gate": "server-tests-assert",
+      "exit": 0,
+      "detail": "exit 0, ok packages 13"
+    },
+    {
+      "gate": "module-vet",
+      "exit": 0,
+      "lines": 0
+    },
+    {
+      "gate": "module-tests",
+      "exit": 0,
+      "lines": 2
+    },
+    {
+      "gate": "module-tests-assert",
+      "exit": 0,
+      "detail": "exit 0"
+    },
+    {
+      "gate": "native-vet",
+      "exit": 0,
+      "lines": 0
+    },
+    {
+      "gate": "native-tests",
+      "exit": 0,
+      "lines": 5
+    },
+    {
+      "gate": "native-matcher-assert",
+      "exit": 0,
+      "detail": "vet 0 test 0"
+    },
+    {
+      "gate": "dependency-verify",
+      "exit": 0,
+      "lines": 1
+    },
+    {
+      "gate": "dependency-verify-assert",
+      "exit": 0,
+      "detail": "exit 0, all modules verified"
+    },
+    {
+      "gate": "web3-tests",
+      "exit": 0,
+      "lines": 138
+    },
+    {
+      "gate": "web3-tests-assert",
+      "exit": 0,
+      "detail": "exit 0, pass 130 fail 0"
+    },
+    {
+      "gate": "web3-build",
+      "exit": 0,
+      "lines": 36
+    },
+    {
+      "gate": "web3-build-assert",
+      "exit": 0,
+      "detail": "exit 0"
+    },
+    {
+      "gate": "gofmt",
+      "exit": 0,
+      "lines": 0
+    },
+    {
+      "gate": "gofmt-assert",
+      "exit": 0,
+      "detail": "listed 0 files"
+    },
+    {
+      "gate": "store-focus",
+      "exit": 0,
+      "lines": 26
+    },
+    {
+      "gate": "store-focus-assert",
+      "exit": 0,
+      "detail": "pass 12 fail 0 skip 0"
+    },
+    {
+      "gate": "module-focus",
+      "exit": 0,
+      "lines": 14
+    },
+    {
+      "gate": "module-focus-assert",
+      "exit": 0,
+      "detail": "list-directory cases pass 6"
+    },
+    {
+      "gate": "migrations-assert",
+      "exit": 0,
+      "detail": "files 43 gaps 0 newest 43 constant 43"
+    },
+    {
+      "gate": "migration-0043-shape-assert",
+      "exit": 0,
+      "detail": "missing 0"
+    },
+    {
+      "gate": "applied-migrations-untouched-assert",
+      "exit": 0,
+      "detail": "staged 0, rewritten at or after 0043's write 0"
+    },
+    {
+      "gate": "contract-still-unimplemented-assert",
+      "exit": 0,
+      "detail": "routes 137, project-file routes 0, route file absent true"
+    },
+    {
+      "gate": "no-production-callers-assert",
+      "exit": 0,
+      "detail": "caller lines in service+httpapi: 0"
+    },
+    {
+      "gate": "directory-page-shape-assert",
+      "exit": 0,
+      "detail": "fields Parent,Entries,NextCursor,Total"
+    },
+    {
+      "gate": "contract-says-what-is-true-assert",
+      "exit": 0,
+      "detail": "stale 0, missing 0"
+    },
+    {
+      "gate": "playbook-and-pointer-current-assert",
+      "exit": 0,
+      "detail": "第六段 present, 验收 line intact, pointer updated"
+    },
+    {
+      "gate": "markdown-links-assert",
+      "exit": 0,
+      "detail": "broken 0"
+    },
+    {
+      "gate": "worktree-assert",
+      "exit": 0,
+      "detail": "staged 0, porcelain 3116, head e683b07, branch DEV_2610-WK2"
+    },
+    {
+      "gate": "shared-database-untouched-assert",
+      "exit": 0,
+      "detail": "{\"path\":\"TEMP/mpack-data/mpackstation.db\",\"present\":true,\"size\":9453961216,\"mtime\":\"2026-10-08T11:08:05.468Z\",\"wal_size\":486460792,\"wal_mtime\":\"2026-10-08T18:15:09.794Z\",\"opened\":false,\"migrated\":false,\"written\":false}"
+    }
+  ],
+  "gates_total": 33,
+  "gates_failed": 0,
+  "shared_database": {
+    "path": "TEMP/mpack-data/mpackstation.db",
+    "present": true,
+    "size": 9453961216,
+    "mtime": "2026-10-08T11:08:05.468Z",
+    "wal_size": 486460792,
+    "wal_mtime": "2026-10-08T18:15:09.794Z",
+    "opened": false,
+    "migrated": false,
+    "written": false
+  },
+  "touched_go_files": [
+    "apps/server/internal/store/store.go",
+    "apps/server/internal/store/project_file_journal.go",
+    "apps/server/internal/store/project_file_directory_identity_test.go",
+    "apps/server/internal/store/project_file_changes_pending_count_test.go",
+    "modules/resourcefs/directory.go",
+    "modules/resourcefs/directory_test.go"
+  ],
+  "touched_go_sha256": {
+    "apps/server/internal/store/store.go": "90BA4CD6FC0802A970E2AC2E47716C15F59107ACD902F1315BE823EE088C432E",
+    "apps/server/internal/store/project_file_journal.go": "552507E71D4774F4E42931CD3CF17910A07FFE61DE24894C88A0A2A5FC85A5AD",
+    "apps/server/internal/store/project_file_directory_identity_test.go": "50D653350A31AB2252D171D5811C03E4B93EFDEA2DD7E9AE003E314F21EDA5EA",
+    "apps/server/internal/store/project_file_changes_pending_count_test.go": "ECE968011B613CF85BB9A5A46996E241CE38B3B01BCBA7273CE97E5421528667",
+    "modules/resourcefs/directory.go": "41E3B2DEE41F547723939E2D6A0995C26D50E66B536DC15D3801C86A8B6B3C4C",
+    "modules/resourcefs/directory_test.go": "27364BF5641917FA003A017F3F78E3D8643AACF68908D7CABA15CE79CC9E08A3"
+  },
+  "migration_0043_sha256": "0762DBFE0E2A8CEDD41C6D61C7098C7279C786253A47B8601432541572E31E54",
+  "applied_migration_sha256": {
+    "0035_project_file_journal.sql": "FA6983B8623E39114AC7F5B1138F805A0FF711E53B2BAB53A33CEEEF25ACC012",
+    "0036_project_file_parses.sql": "D4C3FCEEE9FFA1779393043DA229CC6AC87CD4AC5B54532D3D7FA4D930326C42",
+    "0037_catalog_query_projection.sql": "CD2A847AFF42B69A08EF0EB79C501A6EC333FEBAEEC915F2AACE2FA16566B6F4",
+    "0038_catalog_pinyin_projection.sql": "2EE95A85FFA41B2F0BF874594ABBA2C7BE24EBC566B31B02D5D707A05F3EB569",
+    "0039_catalog_sort_projection.sql": "98AC8752B122CD472182AE2B8EE546D43448C77D5FFA14A673512597AD73C65C",
+    "0040_project_file_renames.sql": "6ADE508E7790B2FA2B9A2FAA9DC2D3C76B2EA3AE85769A317715C5695D074232",
+    "0041_project_file_deletes.sql": "8B59EC3627FF46ED7BB17F4814902883C86D10AF844308E39E906B8AB2BF7906",
+    "0042_project_file_recovery.sql": "B59E1EE8032C9F56F64CB9B3B81E9622003874455B2532D6312EB4FE2BC9E6D5"
+  },
+  "applied_migration_mtime": {
+    "0035_project_file_journal.sql": "2026-10-09T16:37:25.392Z",
+    "0036_project_file_parses.sql": "2026-10-09T17:17:53.693Z",
+    "0037_catalog_query_projection.sql": "2026-10-09T17:57:08.131Z",
+    "0038_catalog_pinyin_projection.sql": "2026-10-09T23:12:01.874Z",
+    "0039_catalog_sort_projection.sql": "2026-10-10T00:25:39.508Z",
+    "0040_project_file_renames.sql": "2026-10-10T16:24:35.540Z",
+    "0041_project_file_deletes.sql": "2026-10-10T17:21:54.973Z",
+    "0042_project_file_recovery.sql": "2026-10-10T18:14:40.375Z"
+  },
+  "own_migration_write_mtime": "2026-10-10T21:34:17.607Z",
+  "contract_doc_sha256": "55A4B8DAC2C959EB4DFAF910B64A3AC983EF268D7EB2A258B424BF8511AAD570",
+  "route_census_total": 137,
+  "project_file_routes_registered": 0,
+  "store_focused": {
+    "pass": 12,
+    "fail": 0,
+    "skip": 0
+  },
+  "module_focused": {
+    "pass": 6
+  },
+  "web3": {
+    "pass": 130,
+    "fail": 0,
+    "build_exit": 0
+  },
+  "native_matcher": {
+    "vet_exit": 0,
+    "test_exit": 0
+  }
+}

@@ -1,0 +1,73 @@
+=== RUN   TestProjectFilesDurableSaveUsesBoundRootAndProtectsDependencies
+--- PASS: TestProjectFilesDurableSaveUsesBoundRootAndProtectsDependencies (0.20s)
+=== RUN   TestProjectIndexSaveQueueParseKeepsDirectoryPublicationSeparate
+2026/10/11 02:32:40 INFO task submitted task_id=t-1791657160775177600-1 kind=index title=解析文件：data/demo/recipes/test.json pack_id=pack-90a6e7f2518aeb9e4fa11258 max_attempts=2 idempotent=true
+2026/10/11 02:32:40 INFO task started task_id=t-1791657160775177600-1 worker=project-test epoch=1 kind=index
+2026/10/11 02:32:40 INFO task succeeded task_id=t-1791657160775177600-1 message=succeeded
+--- PASS: TestProjectIndexSaveQueueParseKeepsDirectoryPublicationSeparate (0.23s)
+=== RUN   TestProjectIndexInvalidChangedInputPreservesHistoricalParse
+2026/10/11 02:32:41 INFO task submitted task_id=t-1791657161008305900-6 kind=index title=解析文件：data/demo/recipes/test.json pack_id=pack-54ab3ad575e5dbd2112e3569 max_attempts=2 idempotent=true
+2026/10/11 02:32:41 INFO task started task_id=t-1791657161008305900-6 worker=project-test epoch=1 kind=index
+2026/10/11 02:32:41 INFO task succeeded task_id=t-1791657161008305900-6 message=succeeded
+2026/10/11 02:32:41 INFO task submitted task_id=t-1791657161024849400-11 kind=index title=解析文件：data/demo/recipes/test.json pack_id=pack-54ab3ad575e5dbd2112e3569 max_attempts=2 idempotent=true
+2026/10/11 02:32:41 INFO task started task_id=t-1791657161024849400-11 worker=project-test epoch=1 kind=index
+2026/10/11 02:32:41 ERROR task failed task_id=t-1791657161024849400-11 code=project_resource_invalid err=资源定义无法解析，请检查文件内容 attempt=1 max_attempts=2 retryable=false
+--- PASS: TestProjectIndexInvalidChangedInputPreservesHistoricalParse (0.23s)
+=== RUN   TestProjectIndexSupersedesOldEventAndMetadataDoesNotCreateResources
+2026/10/11 02:32:41 INFO task submitted task_id=t-1791657161274040600-16 kind=index title=解析文件：data/demo/recipes/test.json pack_id=pack-58803f8e9bf51a2c39b5fc60 max_attempts=2 idempotent=true
+2026/10/11 02:32:41 INFO task submitted task_id=t-1791657161274573800-18 kind=index title=解析文件：data/demo/recipes/test.json pack_id=pack-58803f8e9bf51a2c39b5fc60 max_attempts=2 idempotent=true
+2026/10/11 02:32:41 INFO task submitted task_id=t-1791657161274573800-20 kind=index title=解析文件：notes.txt pack_id=pack-58803f8e9bf51a2c39b5fc60 max_attempts=2 idempotent=true
+2026/10/11 02:32:41 INFO task started task_id=t-1791657161274040600-16 worker=project-test epoch=1 kind=index
+2026/10/11 02:32:41 INFO task succeeded task_id=t-1791657161274040600-16 message=succeeded
+2026/10/11 02:32:41 INFO task started task_id=t-1791657161274573800-18 worker=project-test epoch=1 kind=index
+2026/10/11 02:32:41 INFO task succeeded task_id=t-1791657161274573800-18 message=succeeded
+2026/10/11 02:32:41 INFO task started task_id=t-1791657161274573800-20 worker=project-test epoch=1 kind=index
+2026/10/11 02:32:41 INFO task succeeded task_id=t-1791657161274573800-20 message=succeeded
+--- PASS: TestProjectIndexSupersedesOldEventAndMetadataDoesNotCreateResources (0.25s)
+=== RUN   TestProjectIndexLeaseConfigInputAndTransactionFence
+=== RUN   TestProjectIndexLeaseConfigInputAndTransactionFence/canceled
+2026/10/11 02:32:41 INFO task submitted task_id=t-1791657161471317500-31 kind=index title=解析文件：data/demo/recipes/test.json pack_id=pack-7abb60f952fde8aaabd9ffc2 max_attempts=2 idempotent=true
+2026/10/11 02:32:41 INFO task started task_id=t-1791657161471317500-31 worker=test-worker epoch=1 kind=index
+=== RUN   TestProjectIndexLeaseConfigInputAndTransactionFence/epoch
+2026/10/11 02:32:41 INFO task submitted task_id=t-1791657161665569300-36 kind=index title=解析文件：data/demo/recipes/test.json pack_id=pack-ed07d70ae45009ba10ac4d18 max_attempts=2 idempotent=true
+2026/10/11 02:32:41 INFO task started task_id=t-1791657161665569300-36 worker=test-worker epoch=1 kind=index
+=== RUN   TestProjectIndexLeaseConfigInputAndTransactionFence/owner
+2026/10/11 02:32:41 INFO task submitted task_id=t-1791657161856996900-40 kind=index title=解析文件：data/demo/recipes/test.json pack_id=pack-6e8f844303c3985e51126448 max_attempts=2 idempotent=true
+2026/10/11 02:32:41 INFO task started task_id=t-1791657161856996900-40 worker=test-worker epoch=1 kind=index
+=== RUN   TestProjectIndexLeaseConfigInputAndTransactionFence/expired
+2026/10/11 02:32:42 INFO task submitted task_id=t-1791657162049124500-44 kind=index title=解析文件：data/demo/recipes/test.json pack_id=pack-bdc2fb57251d853d0dc23301 max_attempts=2 idempotent=true
+2026/10/11 02:32:42 INFO task started task_id=t-1791657162049124500-44 worker=test-worker epoch=1 kind=index
+=== RUN   TestProjectIndexLeaseConfigInputAndTransactionFence/config
+2026/10/11 02:32:42 INFO task submitted task_id=t-1791657162252553200-48 kind=index title=解析文件：data/demo/recipes/test.json pack_id=pack-6b7cbbcb80feec3d36c9a2c2 max_attempts=2 idempotent=true
+2026/10/11 02:32:42 INFO task started task_id=t-1791657162252553200-48 worker=test-worker epoch=1 kind=index
+=== RUN   TestProjectIndexLeaseConfigInputAndTransactionFence/input
+2026/10/11 02:32:42 INFO task submitted task_id=t-1791657162474692500-52 kind=index title=解析文件：data/demo/recipes/test.json pack_id=pack-9b4d51c2452276aeb6d3294f max_attempts=2 idempotent=true
+2026/10/11 02:32:42 INFO task started task_id=t-1791657162474692500-52 worker=test-worker epoch=1 kind=index
+=== RUN   TestProjectIndexLeaseConfigInputAndTransactionFence/write_failed
+2026/10/11 02:32:42 INFO task submitted task_id=t-1791657162745579600-56 kind=index title=解析文件：data/demo/recipes/test.json pack_id=pack-d675b3fa01cdf70de00616c4 max_attempts=2 idempotent=true
+2026/10/11 02:32:42 INFO task started task_id=t-1791657162745579600-56 worker=test-worker epoch=1 kind=index
+--- PASS: TestProjectIndexLeaseConfigInputAndTransactionFence (1.47s)
+    --- PASS: TestProjectIndexLeaseConfigInputAndTransactionFence/canceled (0.19s)
+    --- PASS: TestProjectIndexLeaseConfigInputAndTransactionFence/epoch (0.20s)
+    --- PASS: TestProjectIndexLeaseConfigInputAndTransactionFence/owner (0.19s)
+    --- PASS: TestProjectIndexLeaseConfigInputAndTransactionFence/expired (0.19s)
+    --- PASS: TestProjectIndexLeaseConfigInputAndTransactionFence/config (0.20s)
+    --- PASS: TestProjectIndexLeaseConfigInputAndTransactionFence/input (0.23s)
+    --- PASS: TestProjectIndexLeaseConfigInputAndTransactionFence/write_failed (0.26s)
+=== RUN   TestProjectIndexPendingFileIsDispatchedAfterDatabaseReopen
+2026/10/11 02:32:42 INFO task submitted task_id=t-1791657162973887900-60 kind=index title=解析文件：data/demo/recipes/test.json pack_id=pack-e085a7e3c76a2646b1a6ffa2 max_attempts=2 idempotent=true
+2026/10/11 02:32:42 INFO task started task_id=t-1791657162973887900-60 worker=reopened-worker epoch=1 kind=index
+2026/10/11 02:32:42 INFO task succeeded task_id=t-1791657162973887900-60 message=succeeded
+--- PASS: TestProjectIndexPendingFileIsDispatchedAfterDatabaseReopen (0.23s)
+=== RUN   TestRecoverProjectFilesReplaysCrashedWriteMoveAndRemoval
+--- PASS: TestRecoverProjectFilesReplaysCrashedWriteMoveAndRemoval (0.25s)
+=== RUN   TestRecoverProjectFilesBlockedOnExternalConflictUntilResolved
+--- PASS: TestRecoverProjectFilesBlockedOnExternalConflictUntilResolved (0.23s)
+=== RUN   TestRecoverProjectFilesRevisitsRootsStillUnderAVerdict
+--- PASS: TestRecoverProjectFilesRevisitsRootsStillUnderAVerdict (0.25s)
+=== RUN   TestRecoverProjectFilesLeavesQuietRootsUnreported
+--- PASS: TestRecoverProjectFilesLeavesQuietRootsUnreported (0.25s)
+=== RUN   TestRecoverProjectFilesContinuesPastARootItCannotOpen
+--- PASS: TestRecoverProjectFilesContinuesPastARootItCannotOpen (0.29s)
+PASS
+ok  	mpackstation/internal/service	3.935s

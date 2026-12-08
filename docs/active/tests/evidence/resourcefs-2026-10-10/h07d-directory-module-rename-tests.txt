@@ -1,0 +1,33 @@
+=== RUN   TestRenameMovesTheFileAndKeepsItsContentVersion
+--- PASS: TestRenameMovesTheFileAndKeepsItsContentVersion (0.01s)
+=== RUN   TestRenameIsIdempotentAndRejectsAChangedIntent
+--- PASS: TestRenameIsIdempotentAndRejectsAChangedIntent (0.00s)
+=== RUN   TestRenameRejectsStaleExpectedRevisionAndMissingSource
+--- PASS: TestRenameRejectsStaleExpectedRevisionAndMissingSource (0.00s)
+=== RUN   TestRenameTargetConflictAndSelfRenameAreRejected
+--- PASS: TestRenameTargetConflictAndSelfRenameAreRejected (0.00s)
+=== RUN   TestRenameRecoveryRefusesADestinationDirectoryThatVanished
+--- PASS: TestRenameRecoveryRefusesADestinationDirectoryThatVanished (0.00s)
+=== RUN   TestPreparedRenameBeforeDiskChangeRecoversAfterRootReopen
+--- PASS: TestPreparedRenameBeforeDiskChangeRecoversAfterRootReopen (0.01s)
+=== RUN   TestDiskRenamedBeforeCommitRecoveryCompletesWithoutSecondMove
+--- PASS: TestDiskRenamedBeforeCommitRecoveryCompletesWithoutSecondMove (0.01s)
+=== RUN   TestRenameRecoveryRefusesAnExternallyOccupiedTarget
+--- PASS: TestRenameRecoveryRefusesAnExternallyOccupiedTarget (0.01s)
+=== RUN   TestRenamePrepareAcknowledgementLossKeepsIntent
+--- PASS: TestRenamePrepareAcknowledgementLossKeepsIntent (0.01s)
+=== RUN   TestRenameCommitFailureKeepsTheAppliedMoveRecoverable
+--- PASS: TestRenameCommitFailureKeepsTheAppliedMoveRecoverable (0.01s)
+=== RUN   TestRenameHonorsReadOnlyRootAndWritePolicy
+--- PASS: TestRenameHonorsReadOnlyRootAndWritePolicy (0.01s)
+=== RUN   TestRenameWithoutRenameJournalIsUnsupported
+--- PASS: TestRenameWithoutRenameJournalIsUnsupported (0.00s)
+=== RUN   TestClosedProjectAndBadArgumentsRejectRename
+--- PASS: TestClosedProjectAndBadArgumentsRejectRename (0.00s)
+=== RUN   TestValidateRenameOperationRejectsForgedIntents
+--- PASS: TestValidateRenameOperationRejectsForgedIntents (0.00s)
+PASS
+ok  	github.com/Suluo0/mPackStation/modules/resourcefs	0.102s
+testing: warning: no tests to run
+PASS
+ok  	github.com/Suluo0/mPackStation/modules/resourcefs/examples/smallhost	0.037s [no tests to run]

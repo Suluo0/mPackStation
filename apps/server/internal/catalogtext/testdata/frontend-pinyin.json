@@ -1,0 +1,7110 @@
+{
+  "converter": "pinyin-pro@3.29.4",
+  "predicate": "apps/web3/src/app/catalogSearch.ts:pinyinMatchName/textMatchItem",
+  "cases": [
+    {
+      "id": "fixture:resource_0",
+      "name": "竹门",
+      "syllables": [
+        "zhu",
+        "men"
+      ],
+      "full": "zhumen",
+      "initials": "zm",
+      "queries": [
+        {
+          "q": "@zm",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "a1",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "humen",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "m",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "men",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "sgdan",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "shuaguaidan",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "tongyong",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "tyjx",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "yinyue",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "yycp",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zhum",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "zhumen",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "zm",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "zmen",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "zzzzzz",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "竹门",
+          "match": false,
+          "textMatch": true
+        }
+      ]
+    },
+    {
+      "id": "fixture:resource_1",
+      "name": "悦灵刷怪蛋",
+      "syllables": [
+        "yue",
+        "ling",
+        "shua",
+        "guai",
+        "dan"
+      ],
+      "full": "yuelingshuaguaidan",
+      "initials": "ylsgd",
+      "queries": [
+        {
+          "q": "@zm",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "a1",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "d",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "dan",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "gdan",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "guaid",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "lingsguaid",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "lshuagdan",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "sgdan",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "sguaid",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "shuagdan",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "shuaguaidan",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "tongyong",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "tyjx",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "uelings",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "yinyue",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "ylingsguaid",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "ylsgd",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "yuelingshuaguaidan",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "yuelshuagdan",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "yycp",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zhumen",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zm",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zmen",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zzzzzz",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "竹门",
+          "match": false,
+          "textMatch": false
+        }
+      ]
+    },
+    {
+      "id": "fixture:resource_2",
+      "name": "铁锭",
+      "syllables": [
+        "tie",
+        "ding"
+      ],
+      "full": "tieding",
+      "initials": "td",
+      "queries": [
+        {
+          "q": "@zm",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "a1",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "d",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "ding",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "ieding",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "sgdan",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "shuaguaidan",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "td",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "tding",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "tied",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "tieding",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "tongyong",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "tyjx",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "yinyue",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "yycp",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zhumen",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zm",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zmen",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zzzzzz",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "竹门",
+          "match": false,
+          "textMatch": false
+        }
+      ]
+    },
+    {
+      "id": "fixture:resource_3",
+      "name": "铜锭",
+      "syllables": [
+        "tong",
+        "ding"
+      ],
+      "full": "tongding",
+      "initials": "td",
+      "queries": [
+        {
+          "q": "@zm",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "a1",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "d",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "ding",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "ongding",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "sgdan",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "shuaguaidan",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "td",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "tding",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "tongd",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "tongding",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "tongyong",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "tyjx",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "yinyue",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "yycp",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zhumen",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zm",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zmen",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zzzzzz",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "竹门",
+          "match": false,
+          "textMatch": false
+        }
+      ]
+    },
+    {
+      "id": "fixture:resource_4",
+      "name": "通用机械",
+      "syllables": [
+        "tong",
+        "yong",
+        "ji",
+        "xie"
+      ],
+      "full": "tongyongjixie",
+      "initials": "tyjx",
+      "queries": [
+        {
+          "q": "@zm",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "a1",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "jix",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "jxie",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "ongyong",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "sgdan",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "shuaguaidan",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "tongyjix",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "tongyong",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "tongyongjixie",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "tyjx",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "tyongjxie",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "x",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "xie",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "yinyue",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "yjix",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "yongjxie",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "yycp",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zhumen",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zm",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zmen",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zzzzzz",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "竹门",
+          "match": false,
+          "textMatch": false
+        }
+      ]
+    },
+    {
+      "id": "fixture:resource_5",
+      "name": "音乐唱片",
+      "syllables": [
+        "yin",
+        "yue",
+        "chang",
+        "pian"
+      ],
+      "full": "yinyuechangpian",
+      "initials": "yycp",
+      "queries": [
+        {
+          "q": "@zm",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "a1",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "changp",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "cpian",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "inyuech",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "p",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "pian",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "sgdan",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "shuaguaidan",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "tongyong",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "tyjx",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "ychangp",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "yinychangp",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "yinyue",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "yinyuechangpian",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "yuecpian",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "yycp",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "yyuecpian",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "zhumen",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zm",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zmen",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zzzzzz",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "竹门",
+          "match": false,
+          "textMatch": false
+        }
+      ]
+    },
+    {
+      "id": "fixture:resource_6",
+      "name": "重型机械",
+      "syllables": [
+        "zhong",
+        "xing",
+        "ji",
+        "xie"
+      ],
+      "full": "zhongxingjixie",
+      "initials": "zxjx",
+      "queries": [
+        {
+          "q": "@zm",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "a1",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "hongxin",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "jix",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "jxie",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "sgdan",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "shuaguaidan",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "tongyong",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "tyjx",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "x",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "xie",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "xingjxie",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "xjix",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "yinyue",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "yycp",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zhongxingjixie",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "zhongxjix",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "zhumen",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zm",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zmen",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zxingjxie",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "zxjx",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "zzzzzz",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "竹门",
+          "match": false,
+          "textMatch": false
+        }
+      ]
+    },
+    {
+      "id": "fixture:resource_7",
+      "name": "重庆",
+      "syllables": [
+        "chong",
+        "qing"
+      ],
+      "full": "chongqing",
+      "initials": "cq",
+      "queries": [
+        {
+          "q": "@zm",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "a1",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "chongq",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "chongqing",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "cq",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "cqing",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "hongqin",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "q",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "qing",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "sgdan",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "shuaguaidan",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "tongyong",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "tyjx",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "yinyue",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "yycp",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zhumen",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zm",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zmen",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zzzzzz",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "竹门",
+          "match": false,
+          "textMatch": false
+        }
+      ]
+    },
+    {
+      "id": "fixture:resource_8",
+      "name": "长剑",
+      "syllables": [
+        "chang",
+        "jian"
+      ],
+      "full": "changjian",
+      "initials": "cj",
+      "queries": [
+        {
+          "q": "@zm",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "a1",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "changj",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "changjian",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "cj",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "cjian",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "hangjia",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "j",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "jian",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "sgdan",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "shuaguaidan",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "tongyong",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "tyjx",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "yinyue",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "yycp",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zhumen",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zm",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zmen",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zzzzzz",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "竹门",
+          "match": false,
+          "textMatch": false
+        }
+      ]
+    },
+    {
+      "id": "fixture:resource_9",
+      "name": "绿宝石",
+      "syllables": [
+        "lü",
+        "bao",
+        "shi"
+      ],
+      "full": "lübaoshi",
+      "initials": "lbs",
+      "queries": [
+        {
+          "q": "@zm",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "a1",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "baos",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "bshi",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "lbaos",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "lbs",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "lübaoshi",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "lübshi",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "s",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "sgdan",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "shi",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "shuaguaidan",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "tongyong",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "tyjx",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "yinyue",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "yycp",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zhumen",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zm",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zmen",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zzzzzz",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "übaoshi",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "竹门",
+          "match": false,
+          "textMatch": false
+        }
+      ]
+    },
+    {
+      "id": "fixture:resource_10",
+      "name": "重量",
+      "syllables": [
+        "zhong",
+        "liang"
+      ],
+      "full": "zhongliang",
+      "initials": "zl",
+      "queries": [
+        {
+          "q": "@zm",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "a1",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "honglia",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "l",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "liang",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "sgdan",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "shuaguaidan",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "tongyong",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "tyjx",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "yinyue",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "yycp",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zhongl",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "zhongliang",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "zhumen",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zl",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "zliang",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "zm",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zmen",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zzzzzz",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "竹门",
+          "match": false,
+          "textMatch": false
+        }
+      ]
+    },
+    {
+      "id": "fixture:resource_11",
+      "name": "一生一世",
+      "syllables": [
+        "yi",
+        "sheng",
+        "yi",
+        "shi"
+      ],
+      "full": "yishengyishi",
+      "initials": "ysys",
+      "queries": [
+        {
+          "q": "@zm",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "a1",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "ishengy",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "s",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "sgdan",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "shengyshi",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "shi",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "shuaguaidan",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "syis",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "tongyong",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "tyjx",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "yinyue",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "yis",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "yishengyishi",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "yisyis",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "yshengyshi",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "yshi",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "ysys",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "yycp",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zhumen",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zm",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zmen",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zzzzzz",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "竹门",
+          "match": false,
+          "textMatch": false
+        }
+      ]
+    },
+    {
+      "id": "fixture:resource_12",
+      "name": "不了",
+      "syllables": [
+        "bu",
+        "liao"
+      ],
+      "full": "buliao",
+      "initials": "bl",
+      "queries": [
+        {
+          "q": "@zm",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "a1",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "bl",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "bliao",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "bul",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "buliao",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "l",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "liao",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "sgdan",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "shuaguaidan",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "tongyong",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "tyjx",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "uliao",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "yinyue",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "yycp",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zhumen",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zm",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zmen",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zzzzzz",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "竹门",
+          "match": false,
+          "textMatch": false
+        }
+      ]
+    },
+    {
+      "id": "fixture:resource_13",
+      "name": "了不起",
+      "syllables": [
+        "liao",
+        "bu",
+        "qi"
+      ],
+      "full": "liaobuqi",
+      "initials": "lbq",
+      "queries": [
+        {
+          "q": "@zm",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "a1",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "bqi",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "buq",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "iaobuqi",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "lbq",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "lbuq",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "liaobqi",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "liaobuqi",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "q",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "qi",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "sgdan",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "shuaguaidan",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "tongyong",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "tyjx",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "yinyue",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "yycp",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zhumen",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zm",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zmen",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zzzzzz",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "竹门",
+          "match": false,
+          "textMatch": false
+        }
+      ]
+    },
+    {
+      "id": "fixture:resource_14",
+      "name": "种子",
+      "syllables": [
+        "zhong",
+        "zi"
+      ],
+      "full": "zhongzi",
+      "initials": "zz",
+      "queries": [
+        {
+          "q": "@zm",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "a1",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "hongzi",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "sgdan",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "shuaguaidan",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "tongyong",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "tyjx",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "yinyue",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "yycp",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "z",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "zhongz",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "zhongzi",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "zhumen",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zi",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "zm",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zmen",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zz",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "zzi",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "zzzzzz",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "竹门",
+          "match": false,
+          "textMatch": false
+        }
+      ]
+    },
+    {
+      "id": "fixture:resource_15",
+      "name": "橡木竹门",
+      "syllables": [
+        "xiang",
+        "mu",
+        "zhu",
+        "men"
+      ],
+      "full": "xiangmuzhumen",
+      "initials": "xmzm",
+      "queries": [
+        {
+          "q": "@zm",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "a1",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "iangmuz",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "m",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "men",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "muzmen",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "mzhum",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "sgdan",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "shuaguaidan",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "tongyong",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "tyjx",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "xiangmuzhumen",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "xiangmzhum",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "xmuzmen",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "xmzm",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "yinyue",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "yycp",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zhum",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "zhumen",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "zm",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "zmen",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "zzzzzz",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "竹门",
+          "match": false,
+          "textMatch": true
+        }
+      ]
+    },
+    {
+      "id": "fixture:resource_16",
+      "name": "长时间",
+      "syllables": [
+        "chang",
+        "shi",
+        "jian"
+      ],
+      "full": "changshijian",
+      "initials": "csj",
+      "queries": [
+        {
+          "q": "@zm",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "a1",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "changshijian",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "changsjian",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "cshij",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "csj",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "hangshi",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "j",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "jian",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "sgdan",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "shij",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "shuaguaidan",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "sjian",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "tongyong",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "tyjx",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "yinyue",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "yycp",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zhumen",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zm",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zmen",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zzzzzz",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "竹门",
+          "match": false,
+          "textMatch": false
+        }
+      ]
+    },
+    {
+      "id": "fixture:resource_17",
+      "name": "暮色森林",
+      "syllables": [
+        "mu",
+        "se",
+        "sen",
+        "lin"
+      ],
+      "full": "musesenlin",
+      "initials": "mssl",
+      "queries": [
+        {
+          "q": "@zm",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "a1",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "l",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "lin",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "mseslin",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "mssl",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "musesenlin",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "mussenl",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "senl",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "seslin",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "sgdan",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "shuaguaidan",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "slin",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "ssenl",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "tongyong",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "tyjx",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "usesenl",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "yinyue",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "yycp",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zhumen",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zm",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zmen",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zzzzzz",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "竹门",
+          "match": false,
+          "textMatch": false
+        }
+      ]
+    },
+    {
+      "id": "fixture:resource_18",
+      "name": "重新开始",
+      "syllables": [
+        "chong",
+        "xin",
+        "kai",
+        "shi"
+      ],
+      "full": "chongxinkaishi",
+      "initials": "cxks",
+      "queries": [
+        {
+          "q": "@zm",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "a1",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "chongxinkaishi",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "chongxkais",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "cxinkshi",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "cxks",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "hongxin",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "kais",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "kshi",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "s",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "sgdan",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "shi",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "shuaguaidan",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "tongyong",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "tyjx",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "xinkshi",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "xkais",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "yinyue",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "yycp",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zhumen",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zm",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zmen",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zzzzzz",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "竹门",
+          "match": false,
+          "textMatch": false
+        }
+      ]
+    },
+    {
+      "id": "fixture:resource_19",
+      "name": "转化",
+      "syllables": [
+        "zhuan",
+        "hua"
+      ],
+      "full": "zhuanhua",
+      "initials": "zh",
+      "queries": [
+        {
+          "q": "@zm",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "a1",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "h",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "hua",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "huanhua",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "sgdan",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "shuaguaidan",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "tongyong",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "tyjx",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "yinyue",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "yycp",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zh",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "zhua",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "zhuanh",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "zhuanhua",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "zhumen",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zm",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zmen",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zzzzzz",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "竹门",
+          "match": false,
+          "textMatch": false
+        }
+      ]
+    },
+    {
+      "id": "fixture:resource_20",
+      "name": "转盘",
+      "syllables": [
+        "zhuan",
+        "pan"
+      ],
+      "full": "zhuanpan",
+      "initials": "zp",
+      "queries": [
+        {
+          "q": "@zm",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "a1",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "huanpan",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "p",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "pan",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "sgdan",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "shuaguaidan",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "tongyong",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "tyjx",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "yinyue",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "yycp",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zhuanp",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "zhuanpan",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "zhumen",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zm",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zmen",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zp",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "zpan",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "zzzzzz",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "竹门",
+          "match": false,
+          "textMatch": false
+        }
+      ]
+    },
+    {
+      "id": "fixture:resource_21",
+      "name": "铀矿石",
+      "syllables": [
+        "you",
+        "kuang",
+        "shi"
+      ],
+      "full": "youkuangshi",
+      "initials": "yks",
+      "queries": [
+        {
+          "q": "@zm",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "a1",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "kshi",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "kuangs",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "oukuang",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "s",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "sgdan",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "shi",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "shuaguaidan",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "tongyong",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "tyjx",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "yinyue",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "yks",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "ykuangs",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "youkshi",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "youkuangshi",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "yycp",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zhumen",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zm",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zmen",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zzzzzz",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "竹门",
+          "match": false,
+          "textMatch": false
+        }
+      ]
+    },
+    {
+      "id": "fixture:resource_22",
+      "name": "旋转",
+      "syllables": [
+        "xuan",
+        "zhuan"
+      ],
+      "full": "xuanzhuan",
+      "initials": "xz",
+      "queries": [
+        {
+          "q": "@zm",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "a1",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "sgdan",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "shuaguaidan",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "tongyong",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "tyjx",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "uanzhua",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "xuanz",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "xuanzhuan",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "xz",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "xzhuan",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "yinyue",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "yycp",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "z",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "zhuan",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "zhumen",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zm",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zmen",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zzzzzz",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "竹门",
+          "match": false,
+          "textMatch": false
+        }
+      ]
+    },
+    {
+      "id": "fixture:resource_23",
+      "name": "薄荷",
+      "syllables": [
+        "bo",
+        "he"
+      ],
+      "full": "bohe",
+      "initials": "bh",
+      "queries": [
+        {
+          "q": "@zm",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "a1",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "bh",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "bhe",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "boh",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "bohe",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "h",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "he",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "ohe",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "sgdan",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "shuaguaidan",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "tongyong",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "tyjx",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "yinyue",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "yycp",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zhumen",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zm",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zmen",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zzzzzz",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "竹门",
+          "match": false,
+          "textMatch": false
+        }
+      ]
+    },
+    {
+      "id": "fixture:resource_24",
+      "name": "覆盆子",
+      "syllables": [
+        "fu",
+        "pen",
+        "zi"
+      ],
+      "full": "fupenzi",
+      "initials": "fpz",
+      "queries": [
+        {
+          "q": "@zm",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "a1",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "fpenz",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "fpz",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "fupenzi",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "fupzi",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "penz",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "pzi",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "sgdan",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "shuaguaidan",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "tongyong",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "tyjx",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "upenzi",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "yinyue",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "yycp",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "z",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "zhumen",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zi",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "zm",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zmen",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zzzzzz",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "竹门",
+          "match": false,
+          "textMatch": false
+        }
+      ]
+    },
+    {
+      "id": "fixture:resource_25",
+      "name": "觉醒",
+      "syllables": [
+        "jue",
+        "xing"
+      ],
+      "full": "juexing",
+      "initials": "jx",
+      "queries": [
+        {
+          "q": "@zm",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "a1",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "juex",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "juexing",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "jx",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "jxing",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "sgdan",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "shuaguaidan",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "tongyong",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "tyjx",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "uexing",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "x",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "xing",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "yinyue",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "yycp",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zhumen",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zm",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zmen",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zzzzzz",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "竹门",
+          "match": false,
+          "textMatch": false
+        }
+      ]
+    },
+    {
+      "id": "fixture:resource_26",
+      "name": "深色橡木",
+      "syllables": [
+        "shen",
+        "se",
+        "xiang",
+        "mu"
+      ],
+      "full": "shensexiangmu",
+      "initials": "ssxm",
+      "queries": [
+        {
+          "q": "@zm",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "a1",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "hensexi",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "m",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "mu",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "sexmu",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "sgdan",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "shensexiangmu",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "shensxiangm",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "shuaguaidan",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "ssexmu",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "ssxm",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "sxiangm",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "tongyong",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "tyjx",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "xiangm",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "xmu",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "yinyue",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "yycp",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zhumen",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zm",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zmen",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zzzzzz",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "竹门",
+          "match": false,
+          "textMatch": false
+        }
+      ]
+    },
+    {
+      "id": "fixture:resource_27",
+      "name": "合金炉",
+      "syllables": [
+        "he",
+        "jin",
+        "lu"
+      ],
+      "full": "hejinlu",
+      "initials": "hjl",
+      "queries": [
+        {
+          "q": "@zm",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "a1",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "ejinlu",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "hejinlu",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "hejlu",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "hjinl",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "hjl",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "jinl",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "jlu",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "l",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "lu",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "sgdan",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "shuaguaidan",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "tongyong",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "tyjx",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "yinyue",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "yycp",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zhumen",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zm",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zmen",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zzzzzz",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "竹门",
+          "match": false,
+          "textMatch": false
+        }
+      ]
+    },
+    {
+      "id": "fixture:resource_28",
+      "name": "末地传送门",
+      "syllables": [
+        "mo",
+        "di",
+        "chuan",
+        "song",
+        "men"
+      ],
+      "full": "modichuansongmen",
+      "initials": "mdcsm",
+      "queries": [
+        {
+          "q": "@zm",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "a1",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "chuansmen",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "csongm",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "dchuansmen",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "dicsongm",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "m",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "mdcsm",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "mdicsongm",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "men",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "modchuansmen",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "modichuansongmen",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "odichua",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "sgdan",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "shuaguaidan",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "smen",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "songm",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "tongyong",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "tyjx",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "yinyue",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "yycp",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zhumen",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zm",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zmen",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zzzzzz",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "竹门",
+          "match": false,
+          "textMatch": false
+        }
+      ]
+    },
+    {
+      "id": "fixture:resource_29",
+      "name": "繁體門",
+      "syllables": [
+        "fan",
+        "ti",
+        "men"
+      ],
+      "full": "fantimen",
+      "initials": "ftm",
+      "queries": [
+        {
+          "q": "@zm",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "a1",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "antimen",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "fantimen",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "fantmen",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "ftim",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "ftm",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "m",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "men",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "sgdan",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "shuaguaidan",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "tim",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "tmen",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "tongyong",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "tyjx",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "yinyue",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "yycp",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zhumen",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zm",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zmen",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zzzzzz",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "竹门",
+          "match": false,
+          "textMatch": false
+        }
+      ]
+    },
+    {
+      "id": "fixture:resource_30",
+      "name": "苔藓石砖",
+      "syllables": [
+        "tai",
+        "xian",
+        "shi",
+        "zhuan"
+      ],
+      "full": "taixianshizhuan",
+      "initials": "txsz",
+      "queries": [
+        {
+          "q": "@zm",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "a1",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "aixians",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "sgdan",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "shiz",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "shuaguaidan",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "szhuan",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "taixianshizhuan",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "taixshiz",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "tongyong",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "txianszhuan",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "txsz",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "tyjx",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "xianszhuan",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "xshiz",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "yinyue",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "yycp",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "z",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "zhuan",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "zhumen",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zm",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zmen",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zzzzzz",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "竹门",
+          "match": false,
+          "textMatch": false
+        }
+      ]
+    },
+    {
+      "id": "fixture:resource_31",
+      "name": "会长",
+      "syllables": [
+        "hui",
+        "zhang"
+      ],
+      "full": "huizhang",
+      "initials": "hz",
+      "queries": [
+        {
+          "q": "@zm",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "a1",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "huiz",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "huizhang",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "hz",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "hzhang",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "sgdan",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "shuaguaidan",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "tongyong",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "tyjx",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "uizhang",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "yinyue",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "yycp",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "z",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "zhang",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "zhumen",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zm",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zmen",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zzzzzz",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "竹门",
+          "match": false,
+          "textMatch": false
+        }
+      ]
+    },
+    {
+      "id": "fixture:resource_32",
+      "name": "行为",
+      "syllables": [
+        "xing",
+        "wei"
+      ],
+      "full": "xingwei",
+      "initials": "xw",
+      "queries": [
+        {
+          "q": "@zm",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "a1",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "ingwei",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "sgdan",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "shuaguaidan",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "tongyong",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "tyjx",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "w",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "wei",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "xingw",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "xingwei",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "xw",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "xwei",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "yinyue",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "yycp",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zhumen",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zm",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zmen",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zzzzzz",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "竹门",
+          "match": false,
+          "textMatch": false
+        }
+      ]
+    },
+    {
+      "id": "fixture:resource_33",
+      "name": "銀行",
+      "syllables": [
+        "yin",
+        "xing"
+      ],
+      "full": "yinxing",
+      "initials": "yx",
+      "queries": [
+        {
+          "q": "@zm",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "a1",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "inxing",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "sgdan",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "shuaguaidan",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "tongyong",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "tyjx",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "x",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "xing",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "yinx",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "yinxing",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "yinyue",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "yx",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "yxing",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "yycp",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zhumen",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zm",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zmen",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zzzzzz",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "竹门",
+          "match": false,
+          "textMatch": false
+        }
+      ]
+    },
+    {
+      "id": "fixture:resource_34",
+      "name": "粘液球",
+      "syllables": [
+        "nian",
+        "ye",
+        "qiu"
+      ],
+      "full": "nianyeqiu",
+      "initials": "nyq",
+      "queries": [
+        {
+          "q": "@zm",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "a1",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "ianyeqi",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "nianyeqiu",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "nianyqiu",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "nyeq",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "nyq",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "q",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "qiu",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "sgdan",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "shuaguaidan",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "tongyong",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "tyjx",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "yeq",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "yinyue",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "yqiu",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "yycp",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zhumen",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zm",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zmen",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zzzzzz",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "竹门",
+          "match": false,
+          "textMatch": false
+        }
+      ]
+    },
+    {
+      "id": "fixture:resource_35",
+      "name": "混凝土",
+      "syllables": [
+        "hun",
+        "ning",
+        "tu"
+      ],
+      "full": "hunningtu",
+      "initials": "hnt",
+      "queries": [
+        {
+          "q": "@zm",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "a1",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "hningt",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "hnt",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "hunningtu",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "hunntu",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "ningt",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "ntu",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "sgdan",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "shuaguaidan",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "t",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "tongyong",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "tu",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "tyjx",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "unningt",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "yinyue",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "yycp",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zhumen",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zm",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zmen",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zzzzzz",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "竹门",
+          "match": false,
+          "textMatch": false
+        }
+      ]
+    },
+    {
+      "id": "fixture:resource_36",
+      "name": "一把斧子",
+      "syllables": [
+        "yi",
+        "ba",
+        "fu",
+        "zi"
+      ],
+      "full": "yibafuzi",
+      "initials": "ybfz",
+      "queries": [
+        {
+          "q": "@zm",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "a1",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "bafzi",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "bfuz",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "fuz",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "fzi",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "ibafuzi",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "sgdan",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "shuaguaidan",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "tongyong",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "tyjx",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "ybafzi",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "ybfz",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "yibafuzi",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "yibfuz",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "yinyue",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "yycp",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "z",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "zhumen",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zi",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "zm",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zmen",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zzzzzz",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "竹门",
+          "match": false,
+          "textMatch": false
+        }
+      ]
+    },
+    {
+      "id": "fixture:resource_37",
+      "name": "血祭坛",
+      "syllables": [
+        "xue",
+        "ji",
+        "tan"
+      ],
+      "full": "xuejitan",
+      "initials": "xjt",
+      "queries": [
+        {
+          "q": "@zm",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "a1",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "jit",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "jtan",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "sgdan",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "shuaguaidan",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "t",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "tan",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "tongyong",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "tyjx",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "uejitan",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "xjit",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "xjt",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "xuejitan",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "xuejtan",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "yinyue",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "yycp",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zhumen",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zm",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zmen",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zzzzzz",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "竹门",
+          "match": false,
+          "textMatch": false
+        }
+      ]
+    },
+    {
+      "id": "fixture:resource_38",
+      "name": "测试 123 竹 Minecraft 门",
+      "syllables": [
+        "ce",
+        "shi",
+        "zhu",
+        "men"
+      ],
+      "full": "ceshizhumen",
+      "initials": "cszm",
+      "queries": [
+        {
+          "q": "@zm",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "a1",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "ceshizhumen",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "ceszhum",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "cshizmen",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "cszm",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "eshizhu",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "m",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "men",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "sgdan",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "shizmen",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "shuaguaidan",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "szhum",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "tongyong",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "tyjx",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "yinyue",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "yycp",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zhum",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "zhumen",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "zm",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "zmen",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "zzzzzz",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "竹门",
+          "match": false,
+          "textMatch": false
+        }
+      ]
+    },
+    {
+      "id": "fixture:resource_39",
+      "name": "Bamboo Door",
+      "syllables": [],
+      "full": "",
+      "initials": "",
+      "queries": [
+        {
+          "q": "@zm",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "a1",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "sgdan",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "shuaguaidan",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "tongyong",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "tyjx",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "yinyue",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "yycp",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zhumen",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zm",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zmen",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zzzzzz",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "竹门",
+          "match": false,
+          "textMatch": false
+        }
+      ]
+    },
+    {
+      "id": "fixture:resource_40",
+      "name": "龘竹门",
+      "syllables": [
+        "da",
+        "zhu",
+        "men"
+      ],
+      "full": "dazhumen",
+      "initials": "dzm",
+      "queries": [
+        {
+          "q": "@zm",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "a1",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "azhumen",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "dazhumen",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "dazmen",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "dzhum",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "dzm",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "m",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "men",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "sgdan",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "shuaguaidan",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "tongyong",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "tyjx",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "yinyue",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "yycp",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "zhum",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "zhumen",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "zm",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "zmen",
+          "match": true,
+          "textMatch": true
+        },
+        {
+          "q": "zzzzzz",
+          "match": false,
+          "textMatch": false
+        },
+        {
+          "q": "竹门",
+          "match": false,
+          "textMatch": true
+        }
+      ]
+    }
+  ],
+  "searchCases": [
+    {
+      "q": "@zm",
+      "matches": []
+    },
+    {
+      "q": "a1",
+      "matches": []
+    },
+    {
+      "q": "aixians",
+      "matches": [
+        "fixture:resource_30"
+      ]
+    },
+    {
+      "q": "antimen",
+      "matches": [
+        "fixture:resource_29"
+      ]
+    },
+    {
+      "q": "azhumen",
+      "matches": [
+        "fixture:resource_40"
+      ]
+    },
+    {
+      "q": "bafzi",
+      "matches": [
+        "fixture:resource_36"
+      ]
+    },
+    {
+      "q": "baos",
+      "matches": [
+        "fixture:resource_9"
+      ]
+    },
+    {
+      "q": "bfuz",
+      "matches": [
+        "fixture:resource_36"
+      ]
+    },
+    {
+      "q": "bh",
+      "matches": [
+        "fixture:resource_23"
+      ]
+    },
+    {
+      "q": "bhe",
+      "matches": [
+        "fixture:resource_23"
+      ]
+    },
+    {
+      "q": "bl",
+      "matches": [
+        "fixture:resource_12"
+      ]
+    },
+    {
+      "q": "bliao",
+      "matches": [
+        "fixture:resource_12"
+      ]
+    },
+    {
+      "q": "boh",
+      "matches": [
+        "fixture:resource_23"
+      ]
+    },
+    {
+      "q": "bohe",
+      "matches": [
+        "fixture:resource_23"
+      ]
+    },
+    {
+      "q": "bqi",
+      "matches": [
+        "fixture:resource_13"
+      ]
+    },
+    {
+      "q": "bshi",
+      "matches": [
+        "fixture:resource_9"
+      ]
+    },
+    {
+      "q": "bul",
+      "matches": [
+        "fixture:resource_12"
+      ]
+    },
+    {
+      "q": "buliao",
+      "matches": [
+        "fixture:resource_12"
+      ]
+    },
+    {
+      "q": "buq",
+      "matches": [
+        "fixture:resource_13"
+      ]
+    },
+    {
+      "q": "ceshizhumen",
+      "matches": [
+        "fixture:resource_38"
+      ]
+    },
+    {
+      "q": "ceszhum",
+      "matches": [
+        "fixture:resource_38"
+      ]
+    },
+    {
+      "q": "changj",
+      "matches": [
+        "fixture:resource_8"
+      ]
+    },
+    {
+      "q": "changjian",
+      "matches": [
+        "fixture:resource_8"
+      ]
+    },
+    {
+      "q": "changp",
+      "matches": [
+        "fixture:resource_5"
+      ]
+    },
+    {
+      "q": "changshijian",
+      "matches": [
+        "fixture:resource_16"
+      ]
+    },
+    {
+      "q": "changsjian",
+      "matches": [
+        "fixture:resource_16"
+      ]
+    },
+    {
+      "q": "chongq",
+      "matches": [
+        "fixture:resource_7"
+      ]
+    },
+    {
+      "q": "chongqing",
+      "matches": [
+        "fixture:resource_7"
+      ]
+    },
+    {
+      "q": "chongxinkaishi",
+      "matches": [
+        "fixture:resource_18"
+      ]
+    },
+    {
+      "q": "chongxkais",
+      "matches": [
+        "fixture:resource_18"
+      ]
+    },
+    {
+      "q": "chuansmen",
+      "matches": [
+        "fixture:resource_28"
+      ]
+    },
+    {
+      "q": "cj",
+      "matches": [
+        "fixture:resource_8"
+      ]
+    },
+    {
+      "q": "cjian",
+      "matches": [
+        "fixture:resource_8"
+      ]
+    },
+    {
+      "q": "cpian",
+      "matches": [
+        "fixture:resource_5"
+      ]
+    },
+    {
+      "q": "cq",
+      "matches": [
+        "fixture:resource_7"
+      ]
+    },
+    {
+      "q": "cqing",
+      "matches": [
+        "fixture:resource_7"
+      ]
+    },
+    {
+      "q": "cshij",
+      "matches": [
+        "fixture:resource_16"
+      ]
+    },
+    {
+      "q": "cshizmen",
+      "matches": [
+        "fixture:resource_38"
+      ]
+    },
+    {
+      "q": "csj",
+      "matches": [
+        "fixture:resource_16"
+      ]
+    },
+    {
+      "q": "csongm",
+      "matches": [
+        "fixture:resource_28"
+      ]
+    },
+    {
+      "q": "cszm",
+      "matches": [
+        "fixture:resource_38"
+      ]
+    },
+    {
+      "q": "cxinkshi",
+      "matches": [
+        "fixture:resource_18"
+      ]
+    },
+    {
+      "q": "cxks",
+      "matches": [
+        "fixture:resource_18"
+      ]
+    },
+    {
+      "q": "d",
+      "matches": [
+        "fixture:resource_1",
+        "fixture:resource_2",
+        "fixture:resource_28",
+        "fixture:resource_3",
+        "fixture:resource_39",
+        "fixture:resource_40"
+      ]
+    },
+    {
+      "q": "dan",
+      "matches": [
+        "fixture:resource_1"
+      ]
+    },
+    {
+      "q": "dazhumen",
+      "matches": [
+        "fixture:resource_40"
+      ]
+    },
+    {
+      "q": "dazmen",
+      "matches": [
+        "fixture:resource_40"
+      ]
+    },
+    {
+      "q": "dchuansmen",
+      "matches": [
+        "fixture:resource_28"
+      ]
+    },
+    {
+      "q": "dicsongm",
+      "matches": [
+        "fixture:resource_28"
+      ]
+    },
+    {
+      "q": "ding",
+      "matches": [
+        "fixture:resource_2",
+        "fixture:resource_3"
+      ]
+    },
+    {
+      "q": "dzhum",
+      "matches": [
+        "fixture:resource_40"
+      ]
+    },
+    {
+      "q": "dzm",
+      "matches": [
+        "fixture:resource_40"
+      ]
+    },
+    {
+      "q": "ejinlu",
+      "matches": [
+        "fixture:resource_27"
+      ]
+    },
+    {
+      "q": "eshizhu",
+      "matches": [
+        "fixture:resource_38"
+      ]
+    },
+    {
+      "q": "fantimen",
+      "matches": [
+        "fixture:resource_29"
+      ]
+    },
+    {
+      "q": "fantmen",
+      "matches": [
+        "fixture:resource_29"
+      ]
+    },
+    {
+      "q": "fpenz",
+      "matches": [
+        "fixture:resource_24"
+      ]
+    },
+    {
+      "q": "fpz",
+      "matches": [
+        "fixture:resource_24"
+      ]
+    },
+    {
+      "q": "ftim",
+      "matches": [
+        "fixture:resource_29"
+      ]
+    },
+    {
+      "q": "ftm",
+      "matches": [
+        "fixture:resource_29"
+      ]
+    },
+    {
+      "q": "fupenzi",
+      "matches": [
+        "fixture:resource_24"
+      ]
+    },
+    {
+      "q": "fupzi",
+      "matches": [
+        "fixture:resource_24"
+      ]
+    },
+    {
+      "q": "fuz",
+      "matches": [
+        "fixture:resource_36"
+      ]
+    },
+    {
+      "q": "fzi",
+      "matches": [
+        "fixture:resource_36"
+      ]
+    },
+    {
+      "q": "gdan",
+      "matches": [
+        "fixture:resource_1"
+      ]
+    },
+    {
+      "q": "guaid",
+      "matches": [
+        "fixture:resource_1"
+      ]
+    },
+    {
+      "q": "h",
+      "matches": [
+        "fixture:resource_0",
+        "fixture:resource_1",
+        "fixture:resource_10",
+        "fixture:resource_11",
+        "fixture:resource_14",
+        "fixture:resource_15",
+        "fixture:resource_16",
+        "fixture:resource_18",
+        "fixture:resource_19",
+        "fixture:resource_20",
+        "fixture:resource_21",
+        "fixture:resource_22",
+        "fixture:resource_23",
+        "fixture:resource_26",
+        "fixture:resource_27",
+        "fixture:resource_28",
+        "fixture:resource_30",
+        "fixture:resource_31",
+        "fixture:resource_35",
+        "fixture:resource_38",
+        "fixture:resource_40",
+        "fixture:resource_5",
+        "fixture:resource_6",
+        "fixture:resource_7",
+        "fixture:resource_8",
+        "fixture:resource_9"
+      ]
+    },
+    {
+      "q": "hangjia",
+      "matches": [
+        "fixture:resource_8"
+      ]
+    },
+    {
+      "q": "hangshi",
+      "matches": [
+        "fixture:resource_16"
+      ]
+    },
+    {
+      "q": "he",
+      "matches": [
+        "fixture:resource_11",
+        "fixture:resource_23",
+        "fixture:resource_26",
+        "fixture:resource_27"
+      ]
+    },
+    {
+      "q": "hejinlu",
+      "matches": [
+        "fixture:resource_27"
+      ]
+    },
+    {
+      "q": "hejlu",
+      "matches": [
+        "fixture:resource_27"
+      ]
+    },
+    {
+      "q": "hensexi",
+      "matches": [
+        "fixture:resource_26"
+      ]
+    },
+    {
+      "q": "hjinl",
+      "matches": [
+        "fixture:resource_27"
+      ]
+    },
+    {
+      "q": "hjl",
+      "matches": [
+        "fixture:resource_27"
+      ]
+    },
+    {
+      "q": "hningt",
+      "matches": [
+        "fixture:resource_35"
+      ]
+    },
+    {
+      "q": "hnt",
+      "matches": [
+        "fixture:resource_35"
+      ]
+    },
+    {
+      "q": "honglia",
+      "matches": [
+        "fixture:resource_10"
+      ]
+    },
+    {
+      "q": "hongqin",
+      "matches": [
+        "fixture:resource_7"
+      ]
+    },
+    {
+      "q": "hongxin",
+      "matches": [
+        "fixture:resource_18",
+        "fixture:resource_6"
+      ]
+    },
+    {
+      "q": "hongzi",
+      "matches": [
+        "fixture:resource_14"
+      ]
+    },
+    {
+      "q": "hua",
+      "matches": [
+        "fixture:resource_1",
+        "fixture:resource_19",
+        "fixture:resource_20",
+        "fixture:resource_22",
+        "fixture:resource_28",
+        "fixture:resource_30"
+      ]
+    },
+    {
+      "q": "huanhua",
+      "matches": [
+        "fixture:resource_19"
+      ]
+    },
+    {
+      "q": "huanpan",
+      "matches": [
+        "fixture:resource_20"
+      ]
+    },
+    {
+      "q": "huiz",
+      "matches": [
+        "fixture:resource_31"
+      ]
+    },
+    {
+      "q": "huizhang",
+      "matches": [
+        "fixture:resource_31"
+      ]
+    },
+    {
+      "q": "humen",
+      "matches": [
+        "fixture:resource_0",
+        "fixture:resource_15",
+        "fixture:resource_38",
+        "fixture:resource_40"
+      ]
+    },
+    {
+      "q": "hunningtu",
+      "matches": [
+        "fixture:resource_35"
+      ]
+    },
+    {
+      "q": "hunntu",
+      "matches": [
+        "fixture:resource_35"
+      ]
+    },
+    {
+      "q": "hz",
+      "matches": [
+        "fixture:resource_31"
+      ]
+    },
+    {
+      "q": "hzhang",
+      "matches": [
+        "fixture:resource_31"
+      ]
+    },
+    {
+      "q": "iangmuz",
+      "matches": [
+        "fixture:resource_15"
+      ]
+    },
+    {
+      "q": "ianyeqi",
+      "matches": [
+        "fixture:resource_34"
+      ]
+    },
+    {
+      "q": "iaobuqi",
+      "matches": [
+        "fixture:resource_13"
+      ]
+    },
+    {
+      "q": "ibafuzi",
+      "matches": [
+        "fixture:resource_36"
+      ]
+    },
+    {
+      "q": "ieding",
+      "matches": [
+        "fixture:resource_2"
+      ]
+    },
+    {
+      "q": "ingwei",
+      "matches": [
+        "fixture:resource_32"
+      ]
+    },
+    {
+      "q": "inxing",
+      "matches": [
+        "fixture:resource_33"
+      ]
+    },
+    {
+      "q": "inyuech",
+      "matches": [
+        "fixture:resource_5"
+      ]
+    },
+    {
+      "q": "ishengy",
+      "matches": [
+        "fixture:resource_11"
+      ]
+    },
+    {
+      "q": "j",
+      "matches": [
+        "fixture:resource_16",
+        "fixture:resource_25",
+        "fixture:resource_27",
+        "fixture:resource_37",
+        "fixture:resource_4",
+        "fixture:resource_6",
+        "fixture:resource_8"
+      ]
+    },
+    {
+      "q": "jian",
+      "matches": [
+        "fixture:resource_16",
+        "fixture:resource_8"
+      ]
+    },
+    {
+      "q": "jinl",
+      "matches": [
+        "fixture:resource_27"
+      ]
+    },
+    {
+      "q": "jit",
+      "matches": [
+        "fixture:resource_37"
+      ]
+    },
+    {
+      "q": "jix",
+      "matches": [
+        "fixture:resource_4",
+        "fixture:resource_6"
+      ]
+    },
+    {
+      "q": "jlu",
+      "matches": [
+        "fixture:resource_27"
+      ]
+    },
+    {
+      "q": "jtan",
+      "matches": [
+        "fixture:resource_37"
+      ]
+    },
+    {
+      "q": "juex",
+      "matches": [
+        "fixture:resource_25"
+      ]
+    },
+    {
+      "q": "juexing",
+      "matches": [
+        "fixture:resource_25"
+      ]
+    },
+    {
+      "q": "jx",
+      "matches": [
+        "fixture:resource_25",
+        "fixture:resource_4",
+        "fixture:resource_6"
+      ]
+    },
+    {
+      "q": "jxie",
+      "matches": [
+        "fixture:resource_4",
+        "fixture:resource_6"
+      ]
+    },
+    {
+      "q": "jxing",
+      "matches": [
+        "fixture:resource_25"
+      ]
+    },
+    {
+      "q": "kais",
+      "matches": [
+        "fixture:resource_18"
+      ]
+    },
+    {
+      "q": "kshi",
+      "matches": [
+        "fixture:resource_18",
+        "fixture:resource_21"
+      ]
+    },
+    {
+      "q": "kuangs",
+      "matches": [
+        "fixture:resource_21"
+      ]
+    },
+    {
+      "q": "l",
+      "matches": [
+        "fixture:resource_1",
+        "fixture:resource_10",
+        "fixture:resource_12",
+        "fixture:resource_13",
+        "fixture:resource_17",
+        "fixture:resource_27",
+        "fixture:resource_9"
+      ]
+    },
+    {
+      "q": "lbaos",
+      "matches": [
+        "fixture:resource_9"
+      ]
+    },
+    {
+      "q": "lbq",
+      "matches": [
+        "fixture:resource_13"
+      ]
+    },
+    {
+      "q": "lbs",
+      "matches": [
+        "fixture:resource_9"
+      ]
+    },
+    {
+      "q": "lbuq",
+      "matches": [
+        "fixture:resource_13"
+      ]
+    },
+    {
+      "q": "liang",
+      "matches": [
+        "fixture:resource_10"
+      ]
+    },
+    {
+      "q": "liao",
+      "matches": [
+        "fixture:resource_12",
+        "fixture:resource_13"
+      ]
+    },
+    {
+      "q": "liaobqi",
+      "matches": [
+        "fixture:resource_13"
+      ]
+    },
+    {
+      "q": "liaobuqi",
+      "matches": [
+        "fixture:resource_13"
+      ]
+    },
+    {
+      "q": "lin",
+      "matches": [
+        "fixture:resource_1",
+        "fixture:resource_17"
+      ]
+    },
+    {
+      "q": "lingsguaid",
+      "matches": [
+        "fixture:resource_1"
+      ]
+    },
+    {
+      "q": "lshuagdan",
+      "matches": [
+        "fixture:resource_1"
+      ]
+    },
+    {
+      "q": "lu",
+      "matches": [
+        "fixture:resource_27"
+      ]
+    },
+    {
+      "q": "lübaoshi",
+      "matches": []
+    },
+    {
+      "q": "lübshi",
+      "matches": []
+    },
+    {
+      "q": "m",
+      "matches": [
+        "fixture:resource_0",
+        "fixture:resource_15",
+        "fixture:resource_17",
+        "fixture:resource_26",
+        "fixture:resource_28",
+        "fixture:resource_29",
+        "fixture:resource_38",
+        "fixture:resource_39",
+        "fixture:resource_40"
+      ]
+    },
+    {
+      "q": "mdcsm",
+      "matches": [
+        "fixture:resource_28"
+      ]
+    },
+    {
+      "q": "mdicsongm",
+      "matches": [
+        "fixture:resource_28"
+      ]
+    },
+    {
+      "q": "men",
+      "matches": [
+        "fixture:resource_0",
+        "fixture:resource_15",
+        "fixture:resource_28",
+        "fixture:resource_29",
+        "fixture:resource_38",
+        "fixture:resource_40"
+      ]
+    },
+    {
+      "q": "modchuansmen",
+      "matches": [
+        "fixture:resource_28"
+      ]
+    },
+    {
+      "q": "modichuansongmen",
+      "matches": [
+        "fixture:resource_28"
+      ]
+    },
+    {
+      "q": "mseslin",
+      "matches": [
+        "fixture:resource_17"
+      ]
+    },
+    {
+      "q": "mssl",
+      "matches": [
+        "fixture:resource_17"
+      ]
+    },
+    {
+      "q": "mu",
+      "matches": [
+        "fixture:resource_15",
+        "fixture:resource_17",
+        "fixture:resource_26"
+      ]
+    },
+    {
+      "q": "musesenlin",
+      "matches": [
+        "fixture:resource_17"
+      ]
+    },
+    {
+      "q": "mussenl",
+      "matches": [
+        "fixture:resource_17"
+      ]
+    },
+    {
+      "q": "muzmen",
+      "matches": [
+        "fixture:resource_15"
+      ]
+    },
+    {
+      "q": "mzhum",
+      "matches": [
+        "fixture:resource_15"
+      ]
+    },
+    {
+      "q": "nianyeqiu",
+      "matches": [
+        "fixture:resource_34"
+      ]
+    },
+    {
+      "q": "nianyqiu",
+      "matches": [
+        "fixture:resource_34"
+      ]
+    },
+    {
+      "q": "ningt",
+      "matches": [
+        "fixture:resource_35"
+      ]
+    },
+    {
+      "q": "ntu",
+      "matches": [
+        "fixture:resource_35"
+      ]
+    },
+    {
+      "q": "nyeq",
+      "matches": [
+        "fixture:resource_34"
+      ]
+    },
+    {
+      "q": "nyq",
+      "matches": [
+        "fixture:resource_34"
+      ]
+    },
+    {
+      "q": "odichua",
+      "matches": [
+        "fixture:resource_28"
+      ]
+    },
+    {
+      "q": "ohe",
+      "matches": [
+        "fixture:resource_23"
+      ]
+    },
+    {
+      "q": "ongding",
+      "matches": [
+        "fixture:resource_3"
+      ]
+    },
+    {
+      "q": "ongyong",
+      "matches": [
+        "fixture:resource_4"
+      ]
+    },
+    {
+      "q": "oukuang",
+      "matches": [
+        "fixture:resource_21"
+      ]
+    },
+    {
+      "q": "p",
+      "matches": [
+        "fixture:resource_20",
+        "fixture:resource_24",
+        "fixture:resource_5"
+      ]
+    },
+    {
+      "q": "pan",
+      "matches": [
+        "fixture:resource_20"
+      ]
+    },
+    {
+      "q": "penz",
+      "matches": [
+        "fixture:resource_24"
+      ]
+    },
+    {
+      "q": "pian",
+      "matches": [
+        "fixture:resource_5"
+      ]
+    },
+    {
+      "q": "pzi",
+      "matches": [
+        "fixture:resource_24"
+      ]
+    },
+    {
+      "q": "q",
+      "matches": [
+        "fixture:resource_13",
+        "fixture:resource_34",
+        "fixture:resource_7"
+      ]
+    },
+    {
+      "q": "qi",
+      "matches": [
+        "fixture:resource_13",
+        "fixture:resource_34",
+        "fixture:resource_7"
+      ]
+    },
+    {
+      "q": "qing",
+      "matches": [
+        "fixture:resource_7"
+      ]
+    },
+    {
+      "q": "qiu",
+      "matches": [
+        "fixture:resource_34"
+      ]
+    },
+    {
+      "q": "s",
+      "matches": [
+        "fixture:resource_0",
+        "fixture:resource_1",
+        "fixture:resource_10",
+        "fixture:resource_11",
+        "fixture:resource_12",
+        "fixture:resource_13",
+        "fixture:resource_14",
+        "fixture:resource_15",
+        "fixture:resource_16",
+        "fixture:resource_17",
+        "fixture:resource_18",
+        "fixture:resource_19",
+        "fixture:resource_2",
+        "fixture:resource_20",
+        "fixture:resource_21",
+        "fixture:resource_22",
+        "fixture:resource_23",
+        "fixture:resource_24",
+        "fixture:resource_25",
+        "fixture:resource_26",
+        "fixture:resource_27",
+        "fixture:resource_28",
+        "fixture:resource_29",
+        "fixture:resource_3",
+        "fixture:resource_30",
+        "fixture:resource_31",
+        "fixture:resource_32",
+        "fixture:resource_33",
+        "fixture:resource_34",
+        "fixture:resource_35",
+        "fixture:resource_36",
+        "fixture:resource_37",
+        "fixture:resource_38",
+        "fixture:resource_39",
+        "fixture:resource_4",
+        "fixture:resource_40",
+        "fixture:resource_5",
+        "fixture:resource_6",
+        "fixture:resource_7",
+        "fixture:resource_8",
+        "fixture:resource_9"
+      ]
+    },
+    {
+      "q": "senl",
+      "matches": [
+        "fixture:resource_17"
+      ]
+    },
+    {
+      "q": "seslin",
+      "matches": [
+        "fixture:resource_17"
+      ]
+    },
+    {
+      "q": "sexmu",
+      "matches": [
+        "fixture:resource_26"
+      ]
+    },
+    {
+      "q": "sgdan",
+      "matches": [
+        "fixture:resource_1"
+      ]
+    },
+    {
+      "q": "sguaid",
+      "matches": [
+        "fixture:resource_1"
+      ]
+    },
+    {
+      "q": "shengyshi",
+      "matches": [
+        "fixture:resource_11"
+      ]
+    },
+    {
+      "q": "shensexiangmu",
+      "matches": [
+        "fixture:resource_26"
+      ]
+    },
+    {
+      "q": "shensxiangm",
+      "matches": [
+        "fixture:resource_26"
+      ]
+    },
+    {
+      "q": "shi",
+      "matches": [
+        "fixture:resource_11",
+        "fixture:resource_16",
+        "fixture:resource_18",
+        "fixture:resource_21",
+        "fixture:resource_30",
+        "fixture:resource_38",
+        "fixture:resource_9"
+      ]
+    },
+    {
+      "q": "shij",
+      "matches": [
+        "fixture:resource_16"
+      ]
+    },
+    {
+      "q": "shiz",
+      "matches": [
+        "fixture:resource_30",
+        "fixture:resource_38"
+      ]
+    },
+    {
+      "q": "shizmen",
+      "matches": [
+        "fixture:resource_38"
+      ]
+    },
+    {
+      "q": "shuagdan",
+      "matches": [
+        "fixture:resource_1"
+      ]
+    },
+    {
+      "q": "shuaguaidan",
+      "matches": [
+        "fixture:resource_1"
+      ]
+    },
+    {
+      "q": "sjian",
+      "matches": [
+        "fixture:resource_16"
+      ]
+    },
+    {
+      "q": "slin",
+      "matches": [
+        "fixture:resource_17"
+      ]
+    },
+    {
+      "q": "smen",
+      "matches": [
+        "fixture:resource_28"
+      ]
+    },
+    {
+      "q": "songm",
+      "matches": [
+        "fixture:resource_28"
+      ]
+    },
+    {
+      "q": "ssenl",
+      "matches": [
+        "fixture:resource_17"
+      ]
+    },
+    {
+      "q": "ssexmu",
+      "matches": [
+        "fixture:resource_26"
+      ]
+    },
+    {
+      "q": "ssxm",
+      "matches": [
+        "fixture:resource_26"
+      ]
+    },
+    {
+      "q": "sxiangm",
+      "matches": [
+        "fixture:resource_26"
+      ]
+    },
+    {
+      "q": "syis",
+      "matches": [
+        "fixture:resource_11"
+      ]
+    },
+    {
+      "q": "szhuan",
+      "matches": [
+        "fixture:resource_30"
+      ]
+    },
+    {
+      "q": "szhum",
+      "matches": [
+        "fixture:resource_38"
+      ]
+    },
+    {
+      "q": "t",
+      "matches": [
+        "fixture:resource_0",
+        "fixture:resource_1",
+        "fixture:resource_10",
+        "fixture:resource_11",
+        "fixture:resource_12",
+        "fixture:resource_13",
+        "fixture:resource_14",
+        "fixture:resource_15",
+        "fixture:resource_16",
+        "fixture:resource_17",
+        "fixture:resource_18",
+        "fixture:resource_19",
+        "fixture:resource_2",
+        "fixture:resource_20",
+        "fixture:resource_21",
+        "fixture:resource_22",
+        "fixture:resource_23",
+        "fixture:resource_24",
+        "fixture:resource_25",
+        "fixture:resource_26",
+        "fixture:resource_27",
+        "fixture:resource_28",
+        "fixture:resource_29",
+        "fixture:resource_3",
+        "fixture:resource_30",
+        "fixture:resource_31",
+        "fixture:resource_32",
+        "fixture:resource_33",
+        "fixture:resource_34",
+        "fixture:resource_35",
+        "fixture:resource_36",
+        "fixture:resource_37",
+        "fixture:resource_38",
+        "fixture:resource_39",
+        "fixture:resource_4",
+        "fixture:resource_40",
+        "fixture:resource_5",
+        "fixture:resource_6",
+        "fixture:resource_7",
+        "fixture:resource_8",
+        "fixture:resource_9"
+      ]
+    },
+    {
+      "q": "taixianshizhuan",
+      "matches": [
+        "fixture:resource_30"
+      ]
+    },
+    {
+      "q": "taixshiz",
+      "matches": [
+        "fixture:resource_30"
+      ]
+    },
+    {
+      "q": "tan",
+      "matches": [
+        "fixture:resource_37"
+      ]
+    },
+    {
+      "q": "td",
+      "matches": [
+        "fixture:resource_2",
+        "fixture:resource_3"
+      ]
+    },
+    {
+      "q": "tding",
+      "matches": [
+        "fixture:resource_2",
+        "fixture:resource_3"
+      ]
+    },
+    {
+      "q": "tied",
+      "matches": [
+        "fixture:resource_2"
+      ]
+    },
+    {
+      "q": "tieding",
+      "matches": [
+        "fixture:resource_2"
+      ]
+    },
+    {
+      "q": "tim",
+      "matches": [
+        "fixture:resource_29"
+      ]
+    },
+    {
+      "q": "tmen",
+      "matches": [
+        "fixture:resource_29"
+      ]
+    },
+    {
+      "q": "tongd",
+      "matches": [
+        "fixture:resource_3"
+      ]
+    },
+    {
+      "q": "tongding",
+      "matches": [
+        "fixture:resource_3"
+      ]
+    },
+    {
+      "q": "tongyjix",
+      "matches": [
+        "fixture:resource_4"
+      ]
+    },
+    {
+      "q": "tongyong",
+      "matches": [
+        "fixture:resource_4"
+      ]
+    },
+    {
+      "q": "tongyongjixie",
+      "matches": [
+        "fixture:resource_4"
+      ]
+    },
+    {
+      "q": "tu",
+      "matches": [
+        "fixture:resource_0",
+        "fixture:resource_1",
+        "fixture:resource_10",
+        "fixture:resource_11",
+        "fixture:resource_12",
+        "fixture:resource_13",
+        "fixture:resource_14",
+        "fixture:resource_15",
+        "fixture:resource_16",
+        "fixture:resource_17",
+        "fixture:resource_18",
+        "fixture:resource_19",
+        "fixture:resource_2",
+        "fixture:resource_20",
+        "fixture:resource_21",
+        "fixture:resource_22",
+        "fixture:resource_23",
+        "fixture:resource_24",
+        "fixture:resource_25",
+        "fixture:resource_26",
+        "fixture:resource_27",
+        "fixture:resource_28",
+        "fixture:resource_29",
+        "fixture:resource_3",
+        "fixture:resource_30",
+        "fixture:resource_31",
+        "fixture:resource_32",
+        "fixture:resource_33",
+        "fixture:resource_34",
+        "fixture:resource_35",
+        "fixture:resource_36",
+        "fixture:resource_37",
+        "fixture:resource_38",
+        "fixture:resource_39",
+        "fixture:resource_4",
+        "fixture:resource_40",
+        "fixture:resource_5",
+        "fixture:resource_6",
+        "fixture:resource_7",
+        "fixture:resource_8",
+        "fixture:resource_9"
+      ]
+    },
+    {
+      "q": "txianszhuan",
+      "matches": [
+        "fixture:resource_30"
+      ]
+    },
+    {
+      "q": "txsz",
+      "matches": [
+        "fixture:resource_30"
+      ]
+    },
+    {
+      "q": "tyjx",
+      "matches": [
+        "fixture:resource_4"
+      ]
+    },
+    {
+      "q": "tyongjxie",
+      "matches": [
+        "fixture:resource_4"
+      ]
+    },
+    {
+      "q": "uanzhua",
+      "matches": [
+        "fixture:resource_22"
+      ]
+    },
+    {
+      "q": "uejitan",
+      "matches": [
+        "fixture:resource_37"
+      ]
+    },
+    {
+      "q": "uelings",
+      "matches": [
+        "fixture:resource_1"
+      ]
+    },
+    {
+      "q": "uexing",
+      "matches": [
+        "fixture:resource_25"
+      ]
+    },
+    {
+      "q": "uizhang",
+      "matches": [
+        "fixture:resource_31"
+      ]
+    },
+    {
+      "q": "uliao",
+      "matches": [
+        "fixture:resource_12"
+      ]
+    },
+    {
+      "q": "unningt",
+      "matches": [
+        "fixture:resource_35"
+      ]
+    },
+    {
+      "q": "upenzi",
+      "matches": [
+        "fixture:resource_24"
+      ]
+    },
+    {
+      "q": "usesenl",
+      "matches": [
+        "fixture:resource_17"
+      ]
+    },
+    {
+      "q": "w",
+      "matches": [
+        "fixture:resource_32"
+      ]
+    },
+    {
+      "q": "wei",
+      "matches": [
+        "fixture:resource_32"
+      ]
+    },
+    {
+      "q": "x",
+      "matches": [
+        "fixture:resource_0",
+        "fixture:resource_1",
+        "fixture:resource_10",
+        "fixture:resource_11",
+        "fixture:resource_12",
+        "fixture:resource_13",
+        "fixture:resource_14",
+        "fixture:resource_15",
+        "fixture:resource_16",
+        "fixture:resource_17",
+        "fixture:resource_18",
+        "fixture:resource_19",
+        "fixture:resource_2",
+        "fixture:resource_20",
+        "fixture:resource_21",
+        "fixture:resource_22",
+        "fixture:resource_23",
+        "fixture:resource_24",
+        "fixture:resource_25",
+        "fixture:resource_26",
+        "fixture:resource_27",
+        "fixture:resource_28",
+        "fixture:resource_29",
+        "fixture:resource_3",
+        "fixture:resource_30",
+        "fixture:resource_31",
+        "fixture:resource_32",
+        "fixture:resource_33",
+        "fixture:resource_34",
+        "fixture:resource_35",
+        "fixture:resource_36",
+        "fixture:resource_37",
+        "fixture:resource_38",
+        "fixture:resource_39",
+        "fixture:resource_4",
+        "fixture:resource_40",
+        "fixture:resource_5",
+        "fixture:resource_6",
+        "fixture:resource_7",
+        "fixture:resource_8",
+        "fixture:resource_9"
+      ]
+    },
+    {
+      "q": "xiangm",
+      "matches": [
+        "fixture:resource_15",
+        "fixture:resource_26"
+      ]
+    },
+    {
+      "q": "xiangmuzhumen",
+      "matches": [
+        "fixture:resource_15"
+      ]
+    },
+    {
+      "q": "xiangmzhum",
+      "matches": [
+        "fixture:resource_15"
+      ]
+    },
+    {
+      "q": "xianszhuan",
+      "matches": [
+        "fixture:resource_30"
+      ]
+    },
+    {
+      "q": "xie",
+      "matches": [
+        "fixture:resource_4",
+        "fixture:resource_6"
+      ]
+    },
+    {
+      "q": "xing",
+      "matches": [
+        "fixture:resource_25",
+        "fixture:resource_32",
+        "fixture:resource_33",
+        "fixture:resource_6"
+      ]
+    },
+    {
+      "q": "xingjxie",
+      "matches": [
+        "fixture:resource_6"
+      ]
+    },
+    {
+      "q": "xingw",
+      "matches": [
+        "fixture:resource_32"
+      ]
+    },
+    {
+      "q": "xingwei",
+      "matches": [
+        "fixture:resource_32"
+      ]
+    },
+    {
+      "q": "xinkshi",
+      "matches": [
+        "fixture:resource_18"
+      ]
+    },
+    {
+      "q": "xjit",
+      "matches": [
+        "fixture:resource_37"
+      ]
+    },
+    {
+      "q": "xjix",
+      "matches": [
+        "fixture:resource_6"
+      ]
+    },
+    {
+      "q": "xjt",
+      "matches": [
+        "fixture:resource_37"
+      ]
+    },
+    {
+      "q": "xkais",
+      "matches": [
+        "fixture:resource_18"
+      ]
+    },
+    {
+      "q": "xmu",
+      "matches": [
+        "fixture:resource_15",
+        "fixture:resource_26"
+      ]
+    },
+    {
+      "q": "xmuzmen",
+      "matches": [
+        "fixture:resource_15"
+      ]
+    },
+    {
+      "q": "xmzm",
+      "matches": [
+        "fixture:resource_15"
+      ]
+    },
+    {
+      "q": "xshiz",
+      "matches": [
+        "fixture:resource_30"
+      ]
+    },
+    {
+      "q": "xuanz",
+      "matches": [
+        "fixture:resource_22"
+      ]
+    },
+    {
+      "q": "xuanzhuan",
+      "matches": [
+        "fixture:resource_22"
+      ]
+    },
+    {
+      "q": "xuejitan",
+      "matches": [
+        "fixture:resource_37"
+      ]
+    },
+    {
+      "q": "xuejtan",
+      "matches": [
+        "fixture:resource_37"
+      ]
+    },
+    {
+      "q": "xw",
+      "matches": [
+        "fixture:resource_32"
+      ]
+    },
+    {
+      "q": "xwei",
+      "matches": [
+        "fixture:resource_32"
+      ]
+    },
+    {
+      "q": "xz",
+      "matches": [
+        "fixture:resource_22"
+      ]
+    },
+    {
+      "q": "xzhuan",
+      "matches": [
+        "fixture:resource_22"
+      ]
+    },
+    {
+      "q": "ybafzi",
+      "matches": [
+        "fixture:resource_36"
+      ]
+    },
+    {
+      "q": "ybfz",
+      "matches": [
+        "fixture:resource_36"
+      ]
+    },
+    {
+      "q": "ychangp",
+      "matches": [
+        "fixture:resource_5"
+      ]
+    },
+    {
+      "q": "yeq",
+      "matches": [
+        "fixture:resource_34"
+      ]
+    },
+    {
+      "q": "yibafuzi",
+      "matches": [
+        "fixture:resource_36"
+      ]
+    },
+    {
+      "q": "yibfuz",
+      "matches": [
+        "fixture:resource_36"
+      ]
+    },
+    {
+      "q": "yinx",
+      "matches": [
+        "fixture:resource_33"
+      ]
+    },
+    {
+      "q": "yinxing",
+      "matches": [
+        "fixture:resource_33"
+      ]
+    },
+    {
+      "q": "yinychangp",
+      "matches": [
+        "fixture:resource_5"
+      ]
+    },
+    {
+      "q": "yinyue",
+      "matches": [
+        "fixture:resource_5"
+      ]
+    },
+    {
+      "q": "yinyuechangpian",
+      "matches": [
+        "fixture:resource_5"
+      ]
+    },
+    {
+      "q": "yis",
+      "matches": [
+        "fixture:resource_11"
+      ]
+    },
+    {
+      "q": "yishengyishi",
+      "matches": [
+        "fixture:resource_11"
+      ]
+    },
+    {
+      "q": "yisyis",
+      "matches": [
+        "fixture:resource_11"
+      ]
+    },
+    {
+      "q": "yjix",
+      "matches": [
+        "fixture:resource_4"
+      ]
+    },
+    {
+      "q": "yks",
+      "matches": [
+        "fixture:resource_21"
+      ]
+    },
+    {
+      "q": "ykuangs",
+      "matches": [
+        "fixture:resource_21"
+      ]
+    },
+    {
+      "q": "ylingsguaid",
+      "matches": [
+        "fixture:resource_1"
+      ]
+    },
+    {
+      "q": "ylsgd",
+      "matches": [
+        "fixture:resource_1"
+      ]
+    },
+    {
+      "q": "yongjxie",
+      "matches": [
+        "fixture:resource_4"
+      ]
+    },
+    {
+      "q": "youkshi",
+      "matches": [
+        "fixture:resource_21"
+      ]
+    },
+    {
+      "q": "youkuangshi",
+      "matches": [
+        "fixture:resource_21"
+      ]
+    },
+    {
+      "q": "yqiu",
+      "matches": [
+        "fixture:resource_34"
+      ]
+    },
+    {
+      "q": "yshengyshi",
+      "matches": [
+        "fixture:resource_11"
+      ]
+    },
+    {
+      "q": "yshi",
+      "matches": [
+        "fixture:resource_11"
+      ]
+    },
+    {
+      "q": "ysys",
+      "matches": [
+        "fixture:resource_11"
+      ]
+    },
+    {
+      "q": "yuecpian",
+      "matches": [
+        "fixture:resource_5"
+      ]
+    },
+    {
+      "q": "yuelingshuaguaidan",
+      "matches": [
+        "fixture:resource_1"
+      ]
+    },
+    {
+      "q": "yuelshuagdan",
+      "matches": [
+        "fixture:resource_1"
+      ]
+    },
+    {
+      "q": "yx",
+      "matches": [
+        "fixture:resource_33"
+      ]
+    },
+    {
+      "q": "yxing",
+      "matches": [
+        "fixture:resource_33"
+      ]
+    },
+    {
+      "q": "yycp",
+      "matches": [
+        "fixture:resource_5"
+      ]
+    },
+    {
+      "q": "yyuecpian",
+      "matches": [
+        "fixture:resource_5"
+      ]
+    },
+    {
+      "q": "z",
+      "matches": [
+        "fixture:resource_0",
+        "fixture:resource_10",
+        "fixture:resource_14",
+        "fixture:resource_15",
+        "fixture:resource_19",
+        "fixture:resource_20",
+        "fixture:resource_22",
+        "fixture:resource_24",
+        "fixture:resource_30",
+        "fixture:resource_31",
+        "fixture:resource_36",
+        "fixture:resource_38",
+        "fixture:resource_40",
+        "fixture:resource_6"
+      ]
+    },
+    {
+      "q": "zh",
+      "matches": [
+        "fixture:resource_0",
+        "fixture:resource_10",
+        "fixture:resource_14",
+        "fixture:resource_15",
+        "fixture:resource_19",
+        "fixture:resource_20",
+        "fixture:resource_22",
+        "fixture:resource_30",
+        "fixture:resource_31",
+        "fixture:resource_38",
+        "fixture:resource_40",
+        "fixture:resource_6"
+      ]
+    },
+    {
+      "q": "zhang",
+      "matches": [
+        "fixture:resource_31"
+      ]
+    },
+    {
+      "q": "zhongl",
+      "matches": [
+        "fixture:resource_10"
+      ]
+    },
+    {
+      "q": "zhongliang",
+      "matches": [
+        "fixture:resource_10"
+      ]
+    },
+    {
+      "q": "zhongxingjixie",
+      "matches": [
+        "fixture:resource_6"
+      ]
+    },
+    {
+      "q": "zhongxjix",
+      "matches": [
+        "fixture:resource_6"
+      ]
+    },
+    {
+      "q": "zhongz",
+      "matches": [
+        "fixture:resource_14"
+      ]
+    },
+    {
+      "q": "zhongzi",
+      "matches": [
+        "fixture:resource_14"
+      ]
+    },
+    {
+      "q": "zhua",
+      "matches": [
+        "fixture:resource_19",
+        "fixture:resource_20",
+        "fixture:resource_22",
+        "fixture:resource_30"
+      ]
+    },
+    {
+      "q": "zhuan",
+      "matches": [
+        "fixture:resource_19",
+        "fixture:resource_20",
+        "fixture:resource_22",
+        "fixture:resource_30"
+      ]
+    },
+    {
+      "q": "zhuanh",
+      "matches": [
+        "fixture:resource_19"
+      ]
+    },
+    {
+      "q": "zhuanhua",
+      "matches": [
+        "fixture:resource_19"
+      ]
+    },
+    {
+      "q": "zhuanp",
+      "matches": [
+        "fixture:resource_20"
+      ]
+    },
+    {
+      "q": "zhuanpan",
+      "matches": [
+        "fixture:resource_20"
+      ]
+    },
+    {
+      "q": "zhum",
+      "matches": [
+        "fixture:resource_0",
+        "fixture:resource_15",
+        "fixture:resource_38",
+        "fixture:resource_40"
+      ]
+    },
+    {
+      "q": "zhumen",
+      "matches": [
+        "fixture:resource_0",
+        "fixture:resource_15",
+        "fixture:resource_38",
+        "fixture:resource_40"
+      ]
+    },
+    {
+      "q": "zi",
+      "matches": [
+        "fixture:resource_14",
+        "fixture:resource_24",
+        "fixture:resource_36"
+      ]
+    },
+    {
+      "q": "zl",
+      "matches": [
+        "fixture:resource_10"
+      ]
+    },
+    {
+      "q": "zliang",
+      "matches": [
+        "fixture:resource_10"
+      ]
+    },
+    {
+      "q": "zm",
+      "matches": [
+        "fixture:resource_0",
+        "fixture:resource_15",
+        "fixture:resource_38",
+        "fixture:resource_40"
+      ]
+    },
+    {
+      "q": "zmen",
+      "matches": [
+        "fixture:resource_0",
+        "fixture:resource_15",
+        "fixture:resource_38",
+        "fixture:resource_40"
+      ]
+    },
+    {
+      "q": "zp",
+      "matches": [
+        "fixture:resource_20"
+      ]
+    },
+    {
+      "q": "zpan",
+      "matches": [
+        "fixture:resource_20"
+      ]
+    },
+    {
+      "q": "zxingjxie",
+      "matches": [
+        "fixture:resource_6"
+      ]
+    },
+    {
+      "q": "zxjx",
+      "matches": [
+        "fixture:resource_6"
+      ]
+    },
+    {
+      "q": "zz",
+      "matches": [
+        "fixture:resource_14"
+      ]
+    },
+    {
+      "q": "zzi",
+      "matches": [
+        "fixture:resource_14"
+      ]
+    },
+    {
+      "q": "zzzzzz",
+      "matches": []
+    },
+    {
+      "q": "übaoshi",
+      "matches": []
+    },
+    {
+      "q": "竹门",
+      "matches": [
+        "fixture:resource_0",
+        "fixture:resource_15",
+        "fixture:resource_40"
+      ]
+    }
+  ]
+}

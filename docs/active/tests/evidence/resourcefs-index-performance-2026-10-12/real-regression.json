@@ -1,0 +1,5418 @@
+{
+  "recorded_at_local": "2026-10-12 22:27:36",
+  "pack_id": "pack-c29379abbc4a7914c61475ba",
+  "requests": [
+    {
+      "path": "/api/readyz",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 16.0,
+      "bytes": 66
+    },
+    {
+      "path": "/api/packs/pack-c29379abbc4a7914c61475ba/catalog/resources",
+      "params": {
+        "kind": "item_model",
+        "registry": "item",
+        "q": "竹门",
+        "locale": "zh_cn",
+        "limit": 20
+      },
+      "method": "GET",
+      "status": 200,
+      "ms": 750.0,
+      "bytes": 585
+    },
+    {
+      "path": "/api/packs/pack-c29379abbc4a7914c61475ba/catalog/resources",
+      "params": {
+        "kind": "item_model",
+        "registry": "item",
+        "q": "zhumen",
+        "locale": "zh_cn",
+        "limit": 20
+      },
+      "method": "GET",
+      "status": 200,
+      "ms": 1375.0,
+      "bytes": 585
+    },
+    {
+      "path": "/api/packs/pack-c29379abbc4a7914c61475ba/catalog/resources",
+      "params": {
+        "kind": "item_model",
+        "registry": "item",
+        "sort": "name",
+        "locale": "zh_cn",
+        "limit": 20
+      },
+      "method": "GET",
+      "status": 200,
+      "ms": 15.0,
+      "bytes": 9162
+    },
+    {
+      "path": "/api/packs/pack-c29379abbc4a7914c61475ba/catalog/resources",
+      "params": {
+        "kind": "recipe",
+        "registry": "recipe",
+        "relatedTo": "minecraft:bamboo_door",
+        "relatedRegistry": "item",
+        "role": "output",
+        "limit": 20,
+        "total": 1
+      },
+      "method": "GET",
+      "status": 200,
+      "ms": 94.0,
+      "bytes": 1466
+    },
+    {
+      "path": "/api/packs/pack-c29379abbc4a7914c61475ba/catalog/resources",
+      "params": {
+        "kind": "recipe",
+        "registry": "recipe",
+        "relatedTo": "minecraft:bamboo_door",
+        "relatedRegistry": "item",
+        "role": "input",
+        "limit": 20,
+        "total": 1
+      },
+      "method": "GET",
+      "status": 200,
+      "ms": 109.0,
+      "bytes": 4429
+    },
+    {
+      "path": "/api/packs/pack-c29379abbc4a7914c61475ba/catalog/resources",
+      "params": {
+        "kind": "recipe",
+        "registry": "recipe",
+        "relatedTo": "minecraft:bamboo_door",
+        "relatedRegistry": "item",
+        "role": "mention",
+        "limit": 20,
+        "total": 1
+      },
+      "method": "GET",
+      "status": 200,
+      "ms": 110.0,
+      "bytes": 6178
+    },
+    {
+      "path": "/api/packs/pack-c29379abbc4a7914c61475ba/catalog/resources",
+      "params": {
+        "kind": "recipe",
+        "registry": "recipe",
+        "relatedTo": "minecraft:bamboo_door",
+        "relatedRegistry": "item",
+        "role": "all",
+        "limit": 20,
+        "total": 1
+      },
+      "method": "GET",
+      "status": 200,
+      "ms": 125.0,
+      "bytes": 11736
+    },
+    {
+      "path": "/api/packs/pack-c29379abbc4a7914c61475ba/catalog/rebuild",
+      "params": {
+        "locale": "zh_cn"
+      },
+      "method": "POST",
+      "status": 202,
+      "ms": 0.0,
+      "bytes": 55
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 234
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/packs/pack-c29379abbc4a7914c61475ba/catalog/resources",
+      "params": {
+        "kind": "item_model",
+        "registry": "item",
+        "q": "竹门",
+        "locale": "zh_cn",
+        "limit": 20,
+        "generation": "generation-19fa949b25daacdfc05c79b8"
+      },
+      "method": "GET",
+      "status": 200,
+      "ms": 1328.0,
+      "bytes": 585
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/packs/pack-c29379abbc4a7914c61475ba/catalog/resources",
+      "params": {
+        "kind": "item_model",
+        "registry": "item",
+        "q": "竹门",
+        "locale": "zh_cn",
+        "limit": 20,
+        "generation": "generation-19fa949b25daacdfc05c79b8"
+      },
+      "method": "GET",
+      "status": 200,
+      "ms": 1234.0,
+      "bytes": 585
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 16.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/packs/pack-c29379abbc4a7914c61475ba/catalog/resources",
+      "params": {
+        "kind": "item_model",
+        "registry": "item",
+        "q": "竹门",
+        "locale": "zh_cn",
+        "limit": 20,
+        "generation": "generation-19fa949b25daacdfc05c79b8"
+      },
+      "method": "GET",
+      "status": 200,
+      "ms": 1203.0,
+      "bytes": 585
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 16.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/packs/pack-c29379abbc4a7914c61475ba/catalog/resources",
+      "params": {
+        "kind": "item_model",
+        "registry": "item",
+        "q": "竹门",
+        "locale": "zh_cn",
+        "limit": 20,
+        "generation": "generation-19fa949b25daacdfc05c79b8"
+      },
+      "method": "GET",
+      "status": 200,
+      "ms": 1172.0,
+      "bytes": 585
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/packs/pack-c29379abbc4a7914c61475ba/catalog/resources",
+      "params": {
+        "kind": "item_model",
+        "registry": "item",
+        "q": "竹门",
+        "locale": "zh_cn",
+        "limit": 20,
+        "generation": "generation-19fa949b25daacdfc05c79b8"
+      },
+      "method": "GET",
+      "status": 200,
+      "ms": 906.0,
+      "bytes": 585
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/packs/pack-c29379abbc4a7914c61475ba/catalog/resources",
+      "params": {
+        "kind": "item_model",
+        "registry": "item",
+        "q": "竹门",
+        "locale": "zh_cn",
+        "limit": 20,
+        "generation": "generation-19fa949b25daacdfc05c79b8"
+      },
+      "method": "GET",
+      "status": 200,
+      "ms": 1141.0,
+      "bytes": 585
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 16.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/packs/pack-c29379abbc4a7914c61475ba/catalog/resources",
+      "params": {
+        "kind": "item_model",
+        "registry": "item",
+        "q": "竹门",
+        "locale": "zh_cn",
+        "limit": 20,
+        "generation": "generation-19fa949b25daacdfc05c79b8"
+      },
+      "method": "GET",
+      "status": 200,
+      "ms": 1172.0,
+      "bytes": 585
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/packs/pack-c29379abbc4a7914c61475ba/catalog/resources",
+      "params": {
+        "kind": "item_model",
+        "registry": "item",
+        "q": "竹门",
+        "locale": "zh_cn",
+        "limit": 20,
+        "generation": "generation-19fa949b25daacdfc05c79b8"
+      },
+      "method": "GET",
+      "status": 200,
+      "ms": 1265.0,
+      "bytes": 585
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 16.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/packs/pack-c29379abbc4a7914c61475ba/catalog/resources",
+      "params": {
+        "kind": "item_model",
+        "registry": "item",
+        "q": "竹门",
+        "locale": "zh_cn",
+        "limit": 20,
+        "generation": "generation-19fa949b25daacdfc05c79b8"
+      },
+      "method": "GET",
+      "status": 200,
+      "ms": 1203.0,
+      "bytes": 585
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/packs/pack-c29379abbc4a7914c61475ba/catalog/resources",
+      "params": {
+        "kind": "item_model",
+        "registry": "item",
+        "q": "竹门",
+        "locale": "zh_cn",
+        "limit": 20,
+        "generation": "generation-19fa949b25daacdfc05c79b8"
+      },
+      "method": "GET",
+      "status": 200,
+      "ms": 1250.0,
+      "bytes": 585
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 16.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/packs/pack-c29379abbc4a7914c61475ba/catalog/resources",
+      "params": {
+        "kind": "item_model",
+        "registry": "item",
+        "q": "竹门",
+        "locale": "zh_cn",
+        "limit": 20,
+        "generation": "generation-19fa949b25daacdfc05c79b8"
+      },
+      "method": "GET",
+      "status": 200,
+      "ms": 968.0,
+      "bytes": 585
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/packs/pack-c29379abbc4a7914c61475ba/catalog/resources",
+      "params": {
+        "kind": "item_model",
+        "registry": "item",
+        "q": "竹门",
+        "locale": "zh_cn",
+        "limit": 20,
+        "generation": "generation-19fa949b25daacdfc05c79b8"
+      },
+      "method": "GET",
+      "status": 200,
+      "ms": 1156.0,
+      "bytes": 585
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 62.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/packs/pack-c29379abbc4a7914c61475ba/catalog/resources",
+      "params": {
+        "kind": "item_model",
+        "registry": "item",
+        "q": "竹门",
+        "locale": "zh_cn",
+        "limit": 20,
+        "generation": "generation-19fa949b25daacdfc05c79b8"
+      },
+      "method": "GET",
+      "status": 200,
+      "ms": 782.0,
+      "bytes": 585
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/packs/pack-c29379abbc4a7914c61475ba/catalog/resources",
+      "params": {
+        "kind": "item_model",
+        "registry": "item",
+        "q": "竹门",
+        "locale": "zh_cn",
+        "limit": 20,
+        "generation": "generation-19fa949b25daacdfc05c79b8"
+      },
+      "method": "GET",
+      "status": 200,
+      "ms": 844.0,
+      "bytes": 585
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/packs/pack-c29379abbc4a7914c61475ba/catalog/resources",
+      "params": {
+        "kind": "item_model",
+        "registry": "item",
+        "q": "竹门",
+        "locale": "zh_cn",
+        "limit": 20,
+        "generation": "generation-19fa949b25daacdfc05c79b8"
+      },
+      "method": "GET",
+      "status": 200,
+      "ms": 812.0,
+      "bytes": 585
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 16.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/packs/pack-c29379abbc4a7914c61475ba/catalog/resources",
+      "params": {
+        "kind": "item_model",
+        "registry": "item",
+        "q": "竹门",
+        "locale": "zh_cn",
+        "limit": 20,
+        "generation": "generation-19fa949b25daacdfc05c79b8"
+      },
+      "method": "GET",
+      "status": 200,
+      "ms": 797.0,
+      "bytes": 585
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/packs/pack-c29379abbc4a7914c61475ba/catalog/resources",
+      "params": {
+        "kind": "item_model",
+        "registry": "item",
+        "q": "竹门",
+        "locale": "zh_cn",
+        "limit": 20,
+        "generation": "generation-19fa949b25daacdfc05c79b8"
+      },
+      "method": "GET",
+      "status": 200,
+      "ms": 922.0,
+      "bytes": 585
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/packs/pack-c29379abbc4a7914c61475ba/catalog/resources",
+      "params": {
+        "kind": "item_model",
+        "registry": "item",
+        "q": "竹门",
+        "locale": "zh_cn",
+        "limit": 20,
+        "generation": "generation-19fa949b25daacdfc05c79b8"
+      },
+      "method": "GET",
+      "status": 200,
+      "ms": 813.0,
+      "bytes": 585
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/packs/pack-c29379abbc4a7914c61475ba/catalog/resources",
+      "params": {
+        "kind": "item_model",
+        "registry": "item",
+        "q": "竹门",
+        "locale": "zh_cn",
+        "limit": 20,
+        "generation": "generation-19fa949b25daacdfc05c79b8"
+      },
+      "method": "GET",
+      "status": 200,
+      "ms": 843.0,
+      "bytes": 585
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/packs/pack-c29379abbc4a7914c61475ba/catalog/resources",
+      "params": {
+        "kind": "item_model",
+        "registry": "item",
+        "q": "竹门",
+        "locale": "zh_cn",
+        "limit": 20,
+        "generation": "generation-19fa949b25daacdfc05c79b8"
+      },
+      "method": "GET",
+      "status": 200,
+      "ms": 828.0,
+      "bytes": 585
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/packs/pack-c29379abbc4a7914c61475ba/catalog/resources",
+      "params": {
+        "kind": "item_model",
+        "registry": "item",
+        "q": "竹门",
+        "locale": "zh_cn",
+        "limit": 20,
+        "generation": "generation-19fa949b25daacdfc05c79b8"
+      },
+      "method": "GET",
+      "status": 200,
+      "ms": 922.0,
+      "bytes": 585
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/packs/pack-c29379abbc4a7914c61475ba/catalog/resources",
+      "params": {
+        "kind": "item_model",
+        "registry": "item",
+        "q": "竹门",
+        "locale": "zh_cn",
+        "limit": 20,
+        "generation": "generation-19fa949b25daacdfc05c79b8"
+      },
+      "method": "GET",
+      "status": 200,
+      "ms": 797.0,
+      "bytes": 585
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 16.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/packs/pack-c29379abbc4a7914c61475ba/catalog/resources",
+      "params": {
+        "kind": "item_model",
+        "registry": "item",
+        "q": "竹门",
+        "locale": "zh_cn",
+        "limit": 20,
+        "generation": "generation-19fa949b25daacdfc05c79b8"
+      },
+      "method": "GET",
+      "status": 200,
+      "ms": 797.0,
+      "bytes": 585
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/packs/pack-c29379abbc4a7914c61475ba/catalog/resources",
+      "params": {
+        "kind": "item_model",
+        "registry": "item",
+        "q": "竹门",
+        "locale": "zh_cn",
+        "limit": 20,
+        "generation": "generation-19fa949b25daacdfc05c79b8"
+      },
+      "method": "GET",
+      "status": 200,
+      "ms": 797.0,
+      "bytes": 585
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/packs/pack-c29379abbc4a7914c61475ba/catalog/resources",
+      "params": {
+        "kind": "item_model",
+        "registry": "item",
+        "q": "竹门",
+        "locale": "zh_cn",
+        "limit": 20,
+        "generation": "generation-19fa949b25daacdfc05c79b8"
+      },
+      "method": "GET",
+      "status": 200,
+      "ms": 907.0,
+      "bytes": 585
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 15.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/packs/pack-c29379abbc4a7914c61475ba/catalog/resources",
+      "params": {
+        "kind": "item_model",
+        "registry": "item",
+        "q": "竹门",
+        "locale": "zh_cn",
+        "limit": 20,
+        "generation": "generation-19fa949b25daacdfc05c79b8"
+      },
+      "method": "GET",
+      "status": 200,
+      "ms": 907.0,
+      "bytes": 585
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 15.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/packs/pack-c29379abbc4a7914c61475ba/catalog/resources",
+      "params": {
+        "kind": "item_model",
+        "registry": "item",
+        "q": "竹门",
+        "locale": "zh_cn",
+        "limit": 20,
+        "generation": "generation-19fa949b25daacdfc05c79b8"
+      },
+      "method": "GET",
+      "status": 200,
+      "ms": 922.0,
+      "bytes": 585
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 16.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/packs/pack-c29379abbc4a7914c61475ba/catalog/resources",
+      "params": {
+        "kind": "item_model",
+        "registry": "item",
+        "q": "竹门",
+        "locale": "zh_cn",
+        "limit": 20,
+        "generation": "generation-19fa949b25daacdfc05c79b8"
+      },
+      "method": "GET",
+      "status": 200,
+      "ms": 922.0,
+      "bytes": 585
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/packs/pack-c29379abbc4a7914c61475ba/catalog/resources",
+      "params": {
+        "kind": "item_model",
+        "registry": "item",
+        "q": "竹门",
+        "locale": "zh_cn",
+        "limit": 20,
+        "generation": "generation-19fa949b25daacdfc05c79b8"
+      },
+      "method": "GET",
+      "status": 200,
+      "ms": 953.0,
+      "bytes": 585
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 16.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/packs/pack-c29379abbc4a7914c61475ba/catalog/resources",
+      "params": {
+        "kind": "item_model",
+        "registry": "item",
+        "q": "竹门",
+        "locale": "zh_cn",
+        "limit": 20,
+        "generation": "generation-19fa949b25daacdfc05c79b8"
+      },
+      "method": "GET",
+      "status": 200,
+      "ms": 1000.0,
+      "bytes": 585
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/packs/pack-c29379abbc4a7914c61475ba/catalog/resources",
+      "params": {
+        "kind": "item_model",
+        "registry": "item",
+        "q": "竹门",
+        "locale": "zh_cn",
+        "limit": 20,
+        "generation": "generation-19fa949b25daacdfc05c79b8"
+      },
+      "method": "GET",
+      "status": 200,
+      "ms": 1031.0,
+      "bytes": 585
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/packs/pack-c29379abbc4a7914c61475ba/catalog/resources",
+      "params": {
+        "kind": "item_model",
+        "registry": "item",
+        "q": "竹门",
+        "locale": "zh_cn",
+        "limit": 20,
+        "generation": "generation-19fa949b25daacdfc05c79b8"
+      },
+      "method": "GET",
+      "status": 200,
+      "ms": 1125.0,
+      "bytes": 585
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/packs/pack-c29379abbc4a7914c61475ba/catalog/resources",
+      "params": {
+        "kind": "item_model",
+        "registry": "item",
+        "q": "竹门",
+        "locale": "zh_cn",
+        "limit": 20,
+        "generation": "generation-19fa949b25daacdfc05c79b8"
+      },
+      "method": "GET",
+      "status": 200,
+      "ms": 1094.0,
+      "bytes": 585
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/packs/pack-c29379abbc4a7914c61475ba/catalog/resources",
+      "params": {
+        "kind": "item_model",
+        "registry": "item",
+        "q": "竹门",
+        "locale": "zh_cn",
+        "limit": 20,
+        "generation": "generation-19fa949b25daacdfc05c79b8"
+      },
+      "method": "GET",
+      "status": 200,
+      "ms": 1031.0,
+      "bytes": 585
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/packs/pack-c29379abbc4a7914c61475ba/catalog/resources",
+      "params": {
+        "kind": "item_model",
+        "registry": "item",
+        "q": "竹门",
+        "locale": "zh_cn",
+        "limit": 20,
+        "generation": "generation-19fa949b25daacdfc05c79b8"
+      },
+      "method": "GET",
+      "status": 200,
+      "ms": 953.0,
+      "bytes": 585
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/packs/pack-c29379abbc4a7914c61475ba/catalog/resources",
+      "params": {
+        "kind": "item_model",
+        "registry": "item",
+        "q": "竹门",
+        "locale": "zh_cn",
+        "limit": 20,
+        "generation": "generation-19fa949b25daacdfc05c79b8"
+      },
+      "method": "GET",
+      "status": 200,
+      "ms": 1079.0,
+      "bytes": 585
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/packs/pack-c29379abbc4a7914c61475ba/catalog/resources",
+      "params": {
+        "kind": "item_model",
+        "registry": "item",
+        "q": "竹门",
+        "locale": "zh_cn",
+        "limit": 20,
+        "generation": "generation-19fa949b25daacdfc05c79b8"
+      },
+      "method": "GET",
+      "status": 200,
+      "ms": 953.0,
+      "bytes": 585
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/packs/pack-c29379abbc4a7914c61475ba/catalog/resources",
+      "params": {
+        "kind": "item_model",
+        "registry": "item",
+        "q": "竹门",
+        "locale": "zh_cn",
+        "limit": 20,
+        "generation": "generation-19fa949b25daacdfc05c79b8"
+      },
+      "method": "GET",
+      "status": 200,
+      "ms": 891.0,
+      "bytes": 585
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/packs/pack-c29379abbc4a7914c61475ba/catalog/resources",
+      "params": {
+        "kind": "item_model",
+        "registry": "item",
+        "q": "竹门",
+        "locale": "zh_cn",
+        "limit": 20,
+        "generation": "generation-19fa949b25daacdfc05c79b8"
+      },
+      "method": "GET",
+      "status": 200,
+      "ms": 937.0,
+      "bytes": 585
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 16.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/packs/pack-c29379abbc4a7914c61475ba/catalog/resources",
+      "params": {
+        "kind": "item_model",
+        "registry": "item",
+        "q": "竹门",
+        "locale": "zh_cn",
+        "limit": 20,
+        "generation": "generation-19fa949b25daacdfc05c79b8"
+      },
+      "method": "GET",
+      "status": 200,
+      "ms": 937.0,
+      "bytes": 585
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/packs/pack-c29379abbc4a7914c61475ba/catalog/resources",
+      "params": {
+        "kind": "item_model",
+        "registry": "item",
+        "q": "竹门",
+        "locale": "zh_cn",
+        "limit": 20,
+        "generation": "generation-19fa949b25daacdfc05c79b8"
+      },
+      "method": "GET",
+      "status": 200,
+      "ms": 969.0,
+      "bytes": 585
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/packs/pack-c29379abbc4a7914c61475ba/catalog/resources",
+      "params": {
+        "kind": "item_model",
+        "registry": "item",
+        "q": "竹门",
+        "locale": "zh_cn",
+        "limit": 20,
+        "generation": "generation-19fa949b25daacdfc05c79b8"
+      },
+      "method": "GET",
+      "status": 200,
+      "ms": 875.0,
+      "bytes": 585
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 16.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/packs/pack-c29379abbc4a7914c61475ba/catalog/resources",
+      "params": {
+        "kind": "item_model",
+        "registry": "item",
+        "q": "竹门",
+        "locale": "zh_cn",
+        "limit": 20,
+        "generation": "generation-19fa949b25daacdfc05c79b8"
+      },
+      "method": "GET",
+      "status": 200,
+      "ms": 984.0,
+      "bytes": 585
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 16.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/packs/pack-c29379abbc4a7914c61475ba/catalog/resources",
+      "params": {
+        "kind": "item_model",
+        "registry": "item",
+        "q": "竹门",
+        "locale": "zh_cn",
+        "limit": 20,
+        "generation": "generation-19fa949b25daacdfc05c79b8"
+      },
+      "method": "GET",
+      "status": 200,
+      "ms": 1015.0,
+      "bytes": 585
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/packs/pack-c29379abbc4a7914c61475ba/catalog/resources",
+      "params": {
+        "kind": "item_model",
+        "registry": "item",
+        "q": "竹门",
+        "locale": "zh_cn",
+        "limit": 20,
+        "generation": "generation-19fa949b25daacdfc05c79b8"
+      },
+      "method": "GET",
+      "status": 200,
+      "ms": 1016.0,
+      "bytes": 585
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/packs/pack-c29379abbc4a7914c61475ba/catalog/resources",
+      "params": {
+        "kind": "item_model",
+        "registry": "item",
+        "q": "竹门",
+        "locale": "zh_cn",
+        "limit": 20,
+        "generation": "generation-19fa949b25daacdfc05c79b8"
+      },
+      "method": "GET",
+      "status": 200,
+      "ms": 1015.0,
+      "bytes": 585
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/packs/pack-c29379abbc4a7914c61475ba/catalog/resources",
+      "params": {
+        "kind": "item_model",
+        "registry": "item",
+        "q": "竹门",
+        "locale": "zh_cn",
+        "limit": 20,
+        "generation": "generation-19fa949b25daacdfc05c79b8"
+      },
+      "method": "GET",
+      "status": 200,
+      "ms": 1000.0,
+      "bytes": 585
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/packs/pack-c29379abbc4a7914c61475ba/catalog/resources",
+      "params": {
+        "kind": "item_model",
+        "registry": "item",
+        "q": "竹门",
+        "locale": "zh_cn",
+        "limit": 20,
+        "generation": "generation-19fa949b25daacdfc05c79b8"
+      },
+      "method": "GET",
+      "status": 200,
+      "ms": 1047.0,
+      "bytes": 585
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 15.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/packs/pack-c29379abbc4a7914c61475ba/catalog/resources",
+      "params": {
+        "kind": "item_model",
+        "registry": "item",
+        "q": "竹门",
+        "locale": "zh_cn",
+        "limit": 20,
+        "generation": "generation-19fa949b25daacdfc05c79b8"
+      },
+      "method": "GET",
+      "status": 200,
+      "ms": 1016.0,
+      "bytes": 585
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/packs/pack-c29379abbc4a7914c61475ba/catalog/resources",
+      "params": {
+        "kind": "item_model",
+        "registry": "item",
+        "q": "竹门",
+        "locale": "zh_cn",
+        "limit": 20,
+        "generation": "generation-19fa949b25daacdfc05c79b8"
+      },
+      "method": "GET",
+      "status": 200,
+      "ms": 1015.0,
+      "bytes": 585
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 16.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/packs/pack-c29379abbc4a7914c61475ba/catalog/resources",
+      "params": {
+        "kind": "item_model",
+        "registry": "item",
+        "q": "竹门",
+        "locale": "zh_cn",
+        "limit": 20,
+        "generation": "generation-19fa949b25daacdfc05c79b8"
+      },
+      "method": "GET",
+      "status": 200,
+      "ms": 1031.0,
+      "bytes": 585
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/packs/pack-c29379abbc4a7914c61475ba/catalog/resources",
+      "params": {
+        "kind": "item_model",
+        "registry": "item",
+        "q": "竹门",
+        "locale": "zh_cn",
+        "limit": 20,
+        "generation": "generation-19fa949b25daacdfc05c79b8"
+      },
+      "method": "GET",
+      "status": 200,
+      "ms": 1000.0,
+      "bytes": 585
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/packs/pack-c29379abbc4a7914c61475ba/catalog/resources",
+      "params": {
+        "kind": "item_model",
+        "registry": "item",
+        "q": "竹门",
+        "locale": "zh_cn",
+        "limit": 20,
+        "generation": "generation-19fa949b25daacdfc05c79b8"
+      },
+      "method": "GET",
+      "status": 200,
+      "ms": 1016.0,
+      "bytes": 585
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 15.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/packs/pack-c29379abbc4a7914c61475ba/catalog/resources",
+      "params": {
+        "kind": "item_model",
+        "registry": "item",
+        "q": "竹门",
+        "locale": "zh_cn",
+        "limit": 20,
+        "generation": "generation-19fa949b25daacdfc05c79b8"
+      },
+      "method": "GET",
+      "status": 200,
+      "ms": 1031.0,
+      "bytes": 585
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/packs/pack-c29379abbc4a7914c61475ba/catalog/resources",
+      "params": {
+        "kind": "item_model",
+        "registry": "item",
+        "q": "竹门",
+        "locale": "zh_cn",
+        "limit": 20,
+        "generation": "generation-19fa949b25daacdfc05c79b8"
+      },
+      "method": "GET",
+      "status": 200,
+      "ms": 984.0,
+      "bytes": 585
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/packs/pack-c29379abbc4a7914c61475ba/catalog/resources",
+      "params": {
+        "kind": "item_model",
+        "registry": "item",
+        "q": "竹门",
+        "locale": "zh_cn",
+        "limit": 20,
+        "generation": "generation-19fa949b25daacdfc05c79b8"
+      },
+      "method": "GET",
+      "status": 200,
+      "ms": 1016.0,
+      "bytes": 585
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/packs/pack-c29379abbc4a7914c61475ba/catalog/resources",
+      "params": {
+        "kind": "item_model",
+        "registry": "item",
+        "q": "竹门",
+        "locale": "zh_cn",
+        "limit": 20,
+        "generation": "generation-19fa949b25daacdfc05c79b8"
+      },
+      "method": "GET",
+      "status": 200,
+      "ms": 1047.0,
+      "bytes": 585
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/packs/pack-c29379abbc4a7914c61475ba/catalog/resources",
+      "params": {
+        "kind": "item_model",
+        "registry": "item",
+        "q": "竹门",
+        "locale": "zh_cn",
+        "limit": 20,
+        "generation": "generation-19fa949b25daacdfc05c79b8"
+      },
+      "method": "GET",
+      "status": 200,
+      "ms": 969.0,
+      "bytes": 585
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 15.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/packs/pack-c29379abbc4a7914c61475ba/catalog/resources",
+      "params": {
+        "kind": "item_model",
+        "registry": "item",
+        "q": "竹门",
+        "locale": "zh_cn",
+        "limit": 20,
+        "generation": "generation-19fa949b25daacdfc05c79b8"
+      },
+      "method": "GET",
+      "status": 200,
+      "ms": 1062.0,
+      "bytes": 585
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/packs/pack-c29379abbc4a7914c61475ba/catalog/resources",
+      "params": {
+        "kind": "item_model",
+        "registry": "item",
+        "q": "竹门",
+        "locale": "zh_cn",
+        "limit": 20,
+        "generation": "generation-19fa949b25daacdfc05c79b8"
+      },
+      "method": "GET",
+      "status": 200,
+      "ms": 1062.0,
+      "bytes": 585
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 263
+    },
+    {
+      "path": "/api/packs/pack-c29379abbc4a7914c61475ba/catalog/resources",
+      "params": {
+        "kind": "item_model",
+        "registry": "item",
+        "q": "竹门",
+        "locale": "zh_cn",
+        "limit": 20,
+        "generation": "generation-19fa949b25daacdfc05c79b8"
+      },
+      "method": "GET",
+      "status": 200,
+      "ms": 1047.0,
+      "bytes": 585
+    },
+    {
+      "path": "/api/tasks/t-1791815810836376200-1",
+      "params": null,
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 291
+    },
+    {
+      "path": "/api/packs/pack-c29379abbc4a7914c61475ba/catalog/resources",
+      "params": {
+        "kind": "item_model",
+        "registry": "item",
+        "q": "竹门",
+        "locale": "zh_cn",
+        "limit": 20
+      },
+      "method": "GET",
+      "status": 200,
+      "ms": 610.0,
+      "bytes": 585
+    },
+    {
+      "path": "/api/packs/pack-c29379abbc4a7914c61475ba/catalog/resources",
+      "params": {
+        "kind": "item_model",
+        "registry": "item",
+        "q": "zhumen",
+        "locale": "zh_cn",
+        "limit": 20
+      },
+      "method": "GET",
+      "status": 200,
+      "ms": 984.0,
+      "bytes": 585
+    },
+    {
+      "path": "/api/packs/pack-c29379abbc4a7914c61475ba/catalog/resources",
+      "params": {
+        "kind": "item_model",
+        "registry": "item",
+        "sort": "name",
+        "locale": "zh_cn",
+        "limit": 20
+      },
+      "method": "GET",
+      "status": 200,
+      "ms": 16.0,
+      "bytes": 9162
+    },
+    {
+      "path": "/api/packs/pack-c29379abbc4a7914c61475ba/catalog/resources",
+      "params": {
+        "kind": "recipe",
+        "registry": "recipe",
+        "relatedTo": "minecraft:bamboo_door",
+        "relatedRegistry": "item",
+        "role": "output",
+        "limit": 20,
+        "total": 1
+      },
+      "method": "GET",
+      "status": 200,
+      "ms": 93.0,
+      "bytes": 1466
+    },
+    {
+      "path": "/api/packs/pack-c29379abbc4a7914c61475ba/catalog/resources",
+      "params": {
+        "kind": "recipe",
+        "registry": "recipe",
+        "relatedTo": "minecraft:bamboo_door",
+        "relatedRegistry": "item",
+        "role": "input",
+        "limit": 20,
+        "total": 1
+      },
+      "method": "GET",
+      "status": 200,
+      "ms": 110.0,
+      "bytes": 4429
+    },
+    {
+      "path": "/api/packs/pack-c29379abbc4a7914c61475ba/catalog/resources",
+      "params": {
+        "kind": "recipe",
+        "registry": "recipe",
+        "relatedTo": "minecraft:bamboo_door",
+        "relatedRegistry": "item",
+        "role": "mention",
+        "limit": 20,
+        "total": 1
+      },
+      "method": "GET",
+      "status": 200,
+      "ms": 93.0,
+      "bytes": 6178
+    },
+    {
+      "path": "/api/packs/pack-c29379abbc4a7914c61475ba/catalog/resources",
+      "params": {
+        "kind": "recipe",
+        "registry": "recipe",
+        "relatedTo": "minecraft:bamboo_door",
+        "relatedRegistry": "item",
+        "role": "all",
+        "limit": 20,
+        "total": 1
+      },
+      "method": "GET",
+      "status": 200,
+      "ms": 125.0,
+      "bytes": 11736
+    },
+    {
+      "path": "/api/packs/pack-c29379abbc4a7914c61475ba/catalog/names",
+      "params": {
+        "generation": "generation-d4198f274bf4f91730acc62f",
+        "ids": "minecraft:bamboo_door",
+        "kind": "item_model",
+        "registry": "item",
+        "locale": "zh_cn"
+      },
+      "method": "GET",
+      "status": 200,
+      "ms": 94.0,
+      "bytes": 485
+    },
+    {
+      "path": "/api/packs/pack-c29379abbc4a7914c61475ba/catalog/resources/key-ce0e5abe9b022fef6383a53e/icon",
+      "params": {
+        "generation": "generation-d4198f274bf4f91730acc62f"
+      },
+      "method": "GET",
+      "status": 200,
+      "ms": 0.0,
+      "bytes": 492
+    }
+  ],
+  "task_samples": [
+    {
+      "at": "2026-10-12 22:36:50",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "queued",
+        "progress": 0,
+        "error": null,
+        "startedAt": null,
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:36:55",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 40,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:37:00",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 60,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:37:07",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 60,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:37:12",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 60,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:37:17",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 60,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:37:23",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 60,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:37:28",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 60,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:37:33",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 60,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:37:39",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 60,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:37:44",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 60,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:37:49",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 60,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:37:55",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 80,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:38:00",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 80,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:38:05",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 80,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:38:11",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 80,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:38:16",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 80,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:38:21",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 80,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:38:27",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 80,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:38:32",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 80,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:38:37",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 40,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:38:44",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 60,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:38:49",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 60,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:38:54",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 60,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:39:00",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 60,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:39:05",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 60,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:39:10",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 60,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:39:16",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 60,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:39:21",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 60,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:39:26",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 60,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:39:32",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 80,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:39:37",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 80,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:39:42",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 80,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:39:48",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 80,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:39:53",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:39:58",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:40:04",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:40:10",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:40:15",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:40:20",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:40:25",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:40:30",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:40:36",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:40:41",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:40:46",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:40:52",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:40:57",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:41:02",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:41:08",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:41:13",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:41:18",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:41:24",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:41:29",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:41:34",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:41:40",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:41:45",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:41:50",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:41:55",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:42:00",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:42:05",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:42:11",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:42:16",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:42:21",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:42:27",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:42:32",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:42:37",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:42:43",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:42:48",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:42:53",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:42:59",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:43:04",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:43:09",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:43:15",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:43:20",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:43:25",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:43:31",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:43:36",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:43:41",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:43:46",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:43:51",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:43:56",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:44:02",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:44:07",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:44:12",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:44:18",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:44:23",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:44:28",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:44:34",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:44:39",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:44:44",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:44:50",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:44:55",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:45:00",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:45:06",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:45:11",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:45:16",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:45:22",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:45:27",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:45:32",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:45:39",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:45:44",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:45:49",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:45:55",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:46:00",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:46:05",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:46:11",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:46:16",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:46:21",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:46:27",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:46:32",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:46:37",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:46:43",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:46:48",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:46:53",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:46:59",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:47:04",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:47:09",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:47:15",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:47:20",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:47:25",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:47:30",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:47:35",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:47:41",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:47:46",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:47:51",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:47:56",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:48:02",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:48:07",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:48:12",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:48:18",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:48:23",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:48:28",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:48:34",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:48:39",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:48:44",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:48:50",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:48:55",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:49:00",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:49:06",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:49:11",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:49:16",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:49:22",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:49:27",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:49:32",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:49:39",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:49:44",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:49:49",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:49:55",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:50:00",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:50:05",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:50:11",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:50:16",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:50:21",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:50:27",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:50:32",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:50:37",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:50:43",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:50:48",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:50:53",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:50:59",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:51:04",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:51:09",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:51:15",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:51:20",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:51:25",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:51:31",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:51:36",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:51:41",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:51:47",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:51:52",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:51:57",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:52:03",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:52:08",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:52:13",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:52:19",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:52:24",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:52:29",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:52:35",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:52:40",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:52:45",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:52:51",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:52:56",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:53:01",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "running",
+        "progress": 90,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": null
+      }
+    },
+    {
+      "at": "2026-10-12 22:53:07",
+      "task": {
+        "id": "t-1791815810836376200-1",
+        "type": "catalog_init",
+        "title": "初始化 Minecraft 内容目录",
+        "packId": "pack-c29379abbc4a7914c61475ba",
+        "packName": null,
+        "status": "success",
+        "progress": 100,
+        "error": null,
+        "startedAt": "2026-10-12T22:36:52.548+08:00",
+        "finishedAt": "2026-10-12T22:53:06.434+08:00"
+      }
+    }
+  ],
+  "ready_at_local": "2026-10-12 22:36:48",
+  "old_generation": "generation-19fa949b25daacdfc05c79b8",
+  "task_id": "t-1791815810836376200-1",
+  "task_elapsed_seconds_observed": 976.734,
+  "task_elapsed_seconds": 973.886,
+  "new_generation": "generation-d4198f274bf4f91730acc62f",
+  "icon_sha256": "aae02ed86794718fb10508a05c1fd9a01222665a646ea2cf7e847301e490403c",
+  "under_five_minutes": false,
+  "passed": true
+}

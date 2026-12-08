@@ -1,0 +1,183 @@
+warning: unused import: `super::*`
+  --> src\loader\fabric.rs:77:9
+   |
+77 |     use super::*;
+   |         ^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `super::*`
+  --> src\loader\quilt.rs:77:9
+   |
+77 |     use super::*;
+   |         ^^^^^^^^
+
+warning: `mpack-launcher` (lib test) generated 2 warnings (run `cargo fix --lib -p mpack-launcher --tests` to apply 2 suggestions)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.01s
+     Running unittests src\lib.rs (target\debug\deps\mpack_launcher-a858fcf38d6ae41f.exe)
+
+running 94 tests
+test auth::store::tests::test_keyring_save_load_delete ... ignored, 依赖系统 keyring，需手动运行
+test auth::microsoft::tests::test_device_code_response_deserialize ... ok
+test auth::microsoft::tests::test_minecraft_profile_deserialize ... ok
+test auth::store::tests::test_microsoft_account ... ok
+test auth::offline::tests::test_offline_uuid_format ... ok
+test auth::offline::tests::test_different_usernames_different_uuid ... ok
+test auth::store::tests::test_stored_account_serialization ... ok
+test auth::offline::tests::test_offline_account_creation ... ok
+test auth::offline::tests::test_offline_uuid_deterministic ... ok
+test download::cache::tests::test_normalize_proxy_accepts_both_forms ... ok
+test download::cache::tests::test_normalize_proxy_rejects_garbage ... ok
+test download::cache::tests::test_pick_proxy_addr_handles_registry_forms ... ok
+test cli::tests::test_jvm_args_accept_hyphen_values_separated ... ok
+test cli::tests::test_jvm_args_default_is_empty ... ok
+test cli::tests::test_jvm_args_accept_hyphen_values_with_equals ... ok
+test download::cache::tests::test_short_hash ... ok
+test download::concurrent::tests::test_concurrency_info ... ok
+test download::cache::tests::test_proxy_override_priority ... ok
+test cli::tests::test_memory_flags_parse_in_both_forms ... ok
+test download::item::tests::test_sha1_abc ... ok
+test download::item::tests::test_file_checker_skip_nonexistent ... ok
+test download::item::tests::test_sha1_empty ... ok
+test download::mirror::tests::test_get_urls_auto ... ok
+test download::mirror::tests::test_get_urls_auto_third_party ... ok
+test download::mirror::tests::test_get_urls_bmclapi ... ok
+test download::mirror::tests::test_get_urls_mojang ... ok
+test download::mirror::tests::test_rewrite_assets ... ok
+test download::mirror::tests::test_rewrite_libraries ... ok
+test download::mirror::tests::test_rewrite_piston_data ... ok
+test download::mirror::tests::test_rewrite_piston_meta ... ok
+test download::mirror::tests::test_third_party_not_rewritten ... ok
+test download::tests::test_mirror_from_str ... ok
+test download::tests::test_plan_url_defaults_and_skips_natives_only ... ok
+test download::tests::test_plan_downloads_url_only_libraries ... ok
+test java::detect::tests::test_is_java_dir_name ... ok
+test java::detect::tests::test_parse_java_17 ... ok
+test java::detect::tests::test_parse_java_21 ... ok
+test java::detect::tests::test_parse_java_8 ... ok
+test java::detect::tests::test_parse_zulu_java ... ok
+test java::detect::tests::test_should_skip_dir ... ok
+test java::install::tests::test_parse_java_major_17 ... ok
+test java::install::tests::test_parse_java_major_21 ... ok
+test java::install::tests::test_parse_java_major_8 ... ok
+test java::install::tests::test_parse_java_major_8u ... ok
+test java::install::tests::test_platform_key_windows ... ok
+test java::registry::tests::test_mc_version_to_java_1_12_2 ... ok
+test java::registry::tests::test_mc_version_to_java_1_16_5 ... ok
+test java::registry::tests::test_mc_version_to_java_1_17 ... ok
+test java::registry::tests::test_mc_version_to_java_1_18_2 ... ok
+test java::registry::tests::test_mc_version_to_java_1_20_1 ... ok
+test java::registry::tests::test_mc_version_to_java_1_20_4 ... ok
+test java::registry::tests::test_mc_version_to_java_1_20_5 ... ok
+test java::registry::tests::test_mc_version_to_java_1_21 ... ok
+test java::registry::tests::test_mc_version_to_java_1_21_1 ... ok
+test java::registry::tests::test_registry_find ... ok
+test launch::command::tests::test_default_tuning_injects_nothing ... ok
+test launch::command::tests::test_explicit_game_dir_wins ... ok
+test launch::command::tests::test_game_dir_is_instance_root_not_version_dir ... ok
+test launch::command::tests::test_jvm_args_fall_back_to_front ... ok
+test launch::command::tests::test_jvm_args_go_before_main_class ... ok
+test launch::command::tests::test_jvm_args_order_is_xms_then_xmx_then_extras ... ok
+test launch::command::tests::test_launch_params_offline ... ok
+test launch::command::tests::test_xms_clamped_to_xmx ... ok
+test launch::command::tests::test_xms_only_is_allowed ... ok
+test loader::fabric::tests::test_fabric_version_id_format ... ok
+test loader::forge::tests::test_forge_installer_url ... ok
+test loader::forge::tests::test_forge_version_id ... ok
+test loader::neoforge::tests::test_neoforge_installer_url ... ok
+test loader::neoforge::tests::test_neoforge_version_id ... ok
+test loader::quilt::tests::test_quilt_version_id_format ... ok
+test download::cache::tests::invalid_fast_source_does_not_block_verified_slow_source ... ok
+test download::cache::tests::mismatched_content_range_is_rejected_without_publishing ... ok
+test loader::tests::test_format_installer_failure_handles_empty_output ... ok
+test loader::tests::test_format_installer_failure_includes_tail ... ok
+test loader::tests::test_push_tail_line_keeps_only_last_n ... ok
+test loader::tests::test_ensure_launcher_profiles_never_overwrites_existing ... ok
+test mrpack::tests::plan_accepts_legacy_field_names ... ok
+test mrpack::tests::plan_reads_our_own_build_output ... ok
+test mrpack::tests::plan_skips_unsupported_and_optional ... ok
+test mrpack::tests::manifest_missing_is_clear_error ... ok
+test mrpack::tests::rejects_wrong_format_version_and_game ... ok
+test mrpack::tests::safe_join_rejects_traversal ... ok
+test mrpack::tests::unknown_loader_is_an_error_not_silent_vanilla ... ok
+test download::cache::tests::canceling_race_drops_active_mirrors_and_removes_their_partials ... ok
+test download::cache::tests::canceling_production_source_waits_for_blocked_disk_writer_before_reuse ... ok
+test download::owned_io::tests::cancel_blocked_write_keeps_target_lock_until_drain_and_removes_unique_stage ... ok
+test download::cache::tests::verified_range_resume_appends_only_the_requested_suffix ... ok
+test download::cache::tests::range_ignored_200_replaces_partial_instead_of_appending ... ok
+test install::tests::test_list_installed_empty_dir ... ok
+test loader::tests::test_ensure_launcher_profiles_creates_skeleton ... ok
+test mrpack::tests::reads_and_extracts_a_real_mrpack_zip ... ok
+test launch::process::tests::test_is_process_running_invalid_pid ... ok
+test java::detect::tests::test_scan_system_java_not_empty ... ok
+test java::detect::tests::test_deep_scan_finds_java ... ok
+
+test result: ok. 93 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 5.70s
+
+     Running unittests src\main.rs (target\debug\deps\mpack_launcher-6c9187f4fffe2c18.exe)
+
+running 4 tests
+test tests::test_parse_memory_gb ... ok
+test tests::test_parse_memory_invalid ... ok
+test tests::test_parse_memory_plain ... ok
+test tests::test_parse_memory_mb ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\cli.rs (target\debug\deps\cli-aeaa58d0d1a930d8.exe)
+
+running 9 tests
+test test_log_level_default ... ok
+test test_log_level_custom ... ok
+test test_list_command ... ok
+test test_java_command_list ... ok
+test test_install_command_with_loader ... ok
+test test_auth_login_offline ... ok
+test test_install_command_basic ... ok
+test test_version_command ... ok
+test test_launch_command ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\lock.rs (target\debug\deps\lock-28803184c819f25f.exe)
+
+running 3 tests
+test test_lock_acquire_and_release ... ok
+test test_lock_conflict ... ok
+test test_lock_creates_directory ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests\platform.rs (target\debug\deps\platform-0087fac44d207e45.exe)
+
+running 11 tests
+test test_arch_current ... ok
+test test_os_current ... ok
+test test_safe_path_nonexistent_base_rejected ... ok
+test test_available_disk_space_returns_positive ... ok
+test test_ensure_disk_space_small_need_passes ... ok
+test test_safe_path_parent_dir_blocked ... ok
+test test_safe_path_normal ... ok
+test test_safe_path_deep_parent_blocked ... ok
+test test_safe_path_absolute_inside_allowed ... ok
+test test_safe_path_current_dir_allowed ... ok
+test test_safe_path_absolute_outside_blocked ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests\protocol.rs (target\debug\deps\protocol-e311335bff24b39f.exe)
+
+running 10 tests
+test test_error_display ... ok
+test test_error_exit_codes ... ok
+test action_required_is_an_intermediate_event_not_a_command_result ... ok
+test test_error_type_names ... ok
+test test_failure_event_without_suggestion ... ok
+test test_failure_event_with_suggestion ... ok
+test test_phase_constants ... ok
+test test_multiple_events_one_per_line ... ok
+test test_phase_event_captured_output ... ok
+test test_success_event_captured_output ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

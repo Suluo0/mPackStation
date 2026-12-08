@@ -1,0 +1,1111 @@
+{
+  "head": "e683b07db64bce838964451e31f8267a0db4f3db",
+  "areas": {
+    "apps/server/internal/service": {
+      "files": 71,
+      "lines": 19921,
+      "sources": [
+        {
+          "path": "apps/server/internal/service/mods.go",
+          "lines": 1721,
+          "sha256": "d6dca8a859433068ce071be8762f67f88e16bc6b1197a86ecc1df7cf544c31af"
+        },
+        {
+          "path": "apps/server/internal/service/import_service.go",
+          "lines": 1116,
+          "sha256": "75c4ff45fb1c885f44f352386d4278bc51106683db6b8fbf45572dab288b3914"
+        },
+        {
+          "path": "apps/server/internal/service/project_file_service.go",
+          "lines": 1027,
+          "sha256": "d266a9d30ddda5d53da609832a02e6953d72a7028d04af8da4041f71a78d46bb"
+        },
+        {
+          "path": "apps/server/internal/service/content.go",
+          "lines": 962,
+          "sha256": "2f21850cbacf2864502a21147c50d9fd60bfe1e542612850af143117bde08378"
+        },
+        {
+          "path": "apps/server/internal/service/item_catalog.go",
+          "lines": 929,
+          "sha256": "67602e09fd47e18a0e96d6011903a737169e485d54f1f16ca60ca7f9ce6e7551"
+        },
+        {
+          "path": "apps/server/internal/service/api.go",
+          "lines": 880,
+          "sha256": "f9fe09ad2d2b354aa39bdea5a68227238a2362fc0d8c524177b5fefa688bb70e"
+        },
+        {
+          "path": "apps/server/internal/service/mod_content_task.go",
+          "lines": 780,
+          "sha256": "999190fdf4435cd209bf8c4cfa7dbeefe8da7e45d2548e8fa1d1a203614f55d3"
+        },
+        {
+          "path": "apps/server/internal/service/build.go",
+          "lines": 764,
+          "sha256": "3bb1713ca4a05d4b6fab121f7040a0c340556ec4fbc59293e4125ee76af4c17e"
+        },
+        {
+          "path": "apps/server/internal/service/item_model_resources.go",
+          "lines": 580,
+          "sha256": "cf70f6dd683376b66752a83b1838689db3f94a3296f3c0a061747444d2190498"
+        },
+        {
+          "path": "apps/server/internal/service/mod_content_extract.go",
+          "lines": 526,
+          "sha256": "64fdf49e0590720d3cd61f4a4180bea466964aa2accbad58f826fb266cacb596"
+        },
+        {
+          "path": "apps/server/internal/service/launcher_task.go",
+          "lines": 468,
+          "sha256": "007e95ef6c092d596558a4917da4e093c30a490037993ad269e6cb2c442f809b"
+        },
+        {
+          "path": "apps/server/internal/service/item_entity_models.go",
+          "lines": 438,
+          "sha256": "7e5ea841eff9b8c333ce7ba6902645cf62782920fea8c7e51094c1ece0b23258"
+        },
+        {
+          "path": "apps/server/internal/service/vcs_restore.go",
+          "lines": 424,
+          "sha256": "a9b3d8ea12cd0fa56f7b64d96c46b89886a81bd0aed0f0153e6866bf58121eb6"
+        },
+        {
+          "path": "apps/server/internal/service/launcher/launcher.go",
+          "lines": 424,
+          "sha256": "1ab747a1c62554955af4d72a1600be92cda5a518f25ff05149d019b39a859295"
+        },
+        {
+          "path": "apps/server/internal/service/publish.go",
+          "lines": 384,
+          "sha256": "01e05cb3916ac7d734495d67dd1a452d52283d47f46f259ed179a940b280fb84"
+        },
+        {
+          "path": "apps/server/internal/service/mod_description.go",
+          "lines": 378,
+          "sha256": "5495897902610aea51b82cd74a0de27cdb4223be374d8ea801c51278ee40bf4e"
+        },
+        {
+          "path": "apps/server/internal/service/vcs.go",
+          "lines": 370,
+          "sha256": "6504582c3898f7f75af9bf9e1e50833ff7372cf216f2650b400274ec75186630"
+        },
+        {
+          "path": "apps/server/internal/service/vcs_backups.go",
+          "lines": 351,
+          "sha256": "f14a237100747f097b714e25e9d80c6fe3742e26ea7c502e2b32b73d7ea11bd6"
+        },
+        {
+          "path": "apps/server/internal/service/vcs_conflicts.go",
+          "lines": 349,
+          "sha256": "8250aa0dc143751f54078336fab77e5afa946644431492af50cf90c58539a5a9"
+        },
+        {
+          "path": "apps/server/internal/service/vcs_manifest.go",
+          "lines": 310,
+          "sha256": "053d7b6368691acd606764e13002237087a946a81bdd6ff9c2ad5360c24808c7"
+        },
+        {
+          "path": "apps/server/internal/service/mod_source_backfill.go",
+          "lines": 300,
+          "sha256": "6fcd0b67a1cd90c9f31241a5b146870d60bfc836e09fcbc28f4ad5149a20a6af"
+        },
+        {
+          "path": "apps/server/internal/service/vcs_files.go",
+          "lines": 293,
+          "sha256": "d969d27d5b0148ea66bcfcb5cfe5f513211c7c50fc53c09648feac835027f020"
+        },
+        {
+          "path": "apps/server/internal/service/build_mrpack.go",
+          "lines": 276,
+          "sha256": "74023599c88f010c0dd766a5757ca63ebeebb06baeda07e3e5a5d66153ad5bb5"
+        },
+        {
+          "path": "apps/server/internal/service/item_icon_render.go",
+          "lines": 236,
+          "sha256": "e11993e9937b0f0c52f83e0e3ce293867e737f1c2872286ca2ecb2e0c648d4f0"
+        },
+        {
+          "path": "apps/server/internal/service/run_session.go",
+          "lines": 227,
+          "sha256": "8dcc1088e30257d43e1e308bf89dcb63fa467c7c5a822ec8aeccd848c1728349"
+        },
+        {
+          "path": "apps/server/internal/service/catalog_metadata.go",
+          "lines": 221,
+          "sha256": "12d41acb261e1a700eaa1e8c6dd4c8e3331a7deb6f1c669ad8f52bbf19406b6d"
+        },
+        {
+          "path": "apps/server/internal/service/task_api.go",
+          "lines": 217,
+          "sha256": "754cb95f961b089f7893a2a9270c66e502fd4726cbfaf78cf443d37851f074a2"
+        },
+        {
+          "path": "apps/server/internal/service/launcher/memory.go",
+          "lines": 213,
+          "sha256": "57b45e71b5c2176ec19156bb77d48f193eac0f9a4db530bcfc35033c59dbaf6a"
+        },
+        {
+          "path": "apps/server/internal/service/run_target.go",
+          "lines": 211,
+          "sha256": "914f06657306380a272e211c49705af99fe5b68152318596e9f37422329d96b4"
+        },
+        {
+          "path": "apps/server/internal/service/pack_assets.go",
+          "lines": 206,
+          "sha256": "fa99147124e6994daa445205e0aa7b6d77ad3bbeb12bc4d2af62bec231326b8b"
+        },
+        {
+          "path": "apps/server/internal/service/compat_knowledge.go",
+          "lines": 204,
+          "sha256": "a3240e4ed81eec820726deefd8094982c93f2b294b42f89ee01d6c9f697c4843"
+        },
+        {
+          "path": "apps/server/internal/service/catalog_resource_detail.go",
+          "lines": 189,
+          "sha256": "fa4b68033f5a876e3bc744affe6a8b0a42bd4ed5ae8fef84c3f3d009dc864397"
+        },
+        {
+          "path": "apps/server/internal/service/project_index_task.go",
+          "lines": 189,
+          "sha256": "f71e247637e43a04e939785dadafcce528b5fbe6bf91afa90b49d5239adf7c15"
+        },
+        {
+          "path": "apps/server/internal/service/mod_content_icons.go",
+          "lines": 185,
+          "sha256": "9e386d5a5f673de154d1f0e11099d362052e325f1c09459d0030793f71509fa1"
+        },
+        {
+          "path": "apps/server/internal/service/vcs_assets.go",
+          "lines": 171,
+          "sha256": "231a5bba997239e1272c86288e0efcde90f9bbf848933671d9887779ab5f9830"
+        },
+        {
+          "path": "apps/server/internal/service/catalog_query.go",
+          "lines": 167,
+          "sha256": "a1136381a54e4fff9b28f754b17f7406ce57bfe95b0e534745d25c39d7960319"
+        },
+        {
+          "path": "apps/server/internal/service/publish_task.go",
+          "lines": 165,
+          "sha256": "cebc29043ace7e6f07b97fea0ed8f15e447059e2d873cf2a4a8361dea4c31962"
+        },
+        {
+          "path": "apps/server/internal/service/system_config.go",
+          "lines": 164,
+          "sha256": "412c9535751891a61eb72f65a772376b20b052ef59a9288f579c056af3413bc5"
+        },
+        {
+          "path": "apps/server/internal/service/catalog_icon_bytes.go",
+          "lines": 161,
+          "sha256": "f37292500c0258d3bf70e3c278e529fd5b4a69a5811ff8f41bdaa4f7f380fc49"
+        },
+        {
+          "path": "apps/server/internal/service/project_recovery.go",
+          "lines": 160,
+          "sha256": "ca05d220204165e076f819d1090bab869b3094998519c3198c6d02b8c50dd9c9"
+        },
+        {
+          "path": "apps/server/internal/service/project_file_registration.go",
+          "lines": 147,
+          "sha256": "06245c21591a70dd226ad8b1368194717ac98ccb1e5e7ee4470f717939ac0a29"
+        },
+        {
+          "path": "apps/server/internal/service/mod_content_library.go",
+          "lines": 146,
+          "sha256": "29ee42cef945d929badfb7c9b5dbf816d731b24ee30161b44f3f47185d0c6684"
+        },
+        {
+          "path": "apps/server/internal/service/run_session_api.go",
+          "lines": 145,
+          "sha256": "c906e450481b055eee1426f2a43b9c2b3c9bb6000a6b8e9176d20b2ff63223ff"
+        },
+        {
+          "path": "apps/server/internal/service/fs_browse.go",
+          "lines": 140,
+          "sha256": "74668a108c3ee656d67cc1f83a76867abd1d7397e9375239767b3b200d95c98d"
+        },
+        {
+          "path": "apps/server/internal/service/content_delete.go",
+          "lines": 136,
+          "sha256": "d7b9b7d93ff8a59fe161354711e0143191aa184eecb8bea0d76dcd737dfd6636"
+        },
+        {
+          "path": "apps/server/internal/service/modsearch_alias.go",
+          "lines": 133,
+          "sha256": "83e40a079f2f87cfe3ca31c3da545822d8c717cc1f34836a7b791cd95b810408"
+        },
+        {
+          "path": "apps/server/internal/service/catalog_tag_members.go",
+          "lines": 129,
+          "sha256": "fdc9858752fc0282e5fb88fdddee34d06ee01c3578013cc18c79dbbe3fa34612"
+        },
+        {
+          "path": "apps/server/internal/service/workbench_folders.go",
+          "lines": 116,
+          "sha256": "d9801cab1700d88946dd965d32fef493fa997418233014ab243037cadd59a57d"
+        },
+        {
+          "path": "apps/server/internal/service/project_resource_parser.go",
+          "lines": 115,
+          "sha256": "f9df9319e0d11237952b64c34aa4db13b2989e1ad38d80a3069b6ac1d819da58"
+        },
+        {
+          "path": "apps/server/internal/service/mod_content_kind.go",
+          "lines": 102,
+          "sha256": "d1ea525d3809bdf84c29d32dad19b36fdad73cc5a93d53f1cd90849a48a13b70"
+        },
+        {
+          "path": "apps/server/internal/service/item_icon_parallel.go",
+          "lines": 91,
+          "sha256": "cdfe0827b329b00d7a70e2d0caa1da24faee1ab5072bc65e9a1e5cc5293d45fa"
+        },
+        {
+          "path": "apps/server/internal/service/vcs_workbench_folders.go",
+          "lines": 89,
+          "sha256": "d31c1f07b5cf78c65879ed2e1810be18fe52f516702cdbc169350878b162d854"
+        },
+        {
+          "path": "apps/server/internal/service/item_icon_tags.go",
+          "lines": 88,
+          "sha256": "9c881ffb7dd50e424ebfc63803f59a2849ed629b48693e6b2edb7c0e3a7f453d"
+        },
+        {
+          "path": "apps/server/internal/service/mod_content_archive.go",
+          "lines": 88,
+          "sha256": "9388617dc86606fbdca01780a2d017ccb23c512c2b2119655b5d116ac3bc0dbb"
+        },
+        {
+          "path": "apps/server/internal/service/pack_scoped_identity.go",
+          "lines": 86,
+          "sha256": "1c310a205e069f881de760f7227e1b33ea0c3ec360d5541bd86a68643426e41f"
+        },
+        {
+          "path": "apps/server/internal/service/mod_archive_recovery.go",
+          "lines": 78,
+          "sha256": "4d3016a61385b0b17a6cc847cdd03595a5f2e32b878421630b2ec32e6e356909"
+        },
+        {
+          "path": "apps/server/internal/service/project_files.go",
+          "lines": 78,
+          "sha256": "14defafb59fa3d7fa025afead8f2783fb571b5d9dd156290275204753f099e46"
+        },
+        {
+          "path": "apps/server/internal/service/catalog_wire.go",
+          "lines": 76,
+          "sha256": "f40b3d1f895881a1f9a922e8dd3eddfc8b981eb226365eabc228d504f547b47b"
+        },
+        {
+          "path": "apps/server/internal/service/item_catalog_task.go",
+          "lines": 76,
+          "sha256": "1c42d3ae6294f4deda97b209406e0d5446e578c8aca283ba8d40c9e9d2c49c49"
+        },
+        {
+          "path": "apps/server/internal/service/catalog_tag_concepts.go",
+          "lines": 73,
+          "sha256": "ceb31f72a095f0c44eb1cc51cb97098e93f561117ed62e21e3ab62c78c654409"
+        },
+        {
+          "path": "apps/server/internal/service/catalog_filters.go",
+          "lines": 62,
+          "sha256": "38602a4eef178d1ed973a1d3a0255d6d273456335d3a6b60ff59e5fa29b16eb6"
+        },
+        {
+          "path": "apps/server/internal/service/pack_directory.go",
+          "lines": 61,
+          "sha256": "f41395cc2d335f5164dae6b76fe0fab2b7e695d4dae660b82628dfe374d564d0"
+        },
+        {
+          "path": "apps/server/internal/service/errors.go",
+          "lines": 50,
+          "sha256": "fc881107d4033e3778ef9cd760a9dd393256f65974fd4c03f6f0ca78ac273749"
+        },
+        {
+          "path": "apps/server/internal/service/launcher_install_dto.go",
+          "lines": 50,
+          "sha256": "4ff5704a3f8bdccf2353a70958c2143fe58448dacfd093f73a0f89568ea566c1"
+        },
+        {
+          "path": "apps/server/internal/service/launcher/memory_other.go",
+          "lines": 44,
+          "sha256": "32a6f366c4731abffd982653e03776d74452e6cd6d8708d20c2f9d3cc3df44cb"
+        },
+        {
+          "path": "apps/server/internal/service/mod_identity_baseline.go",
+          "lines": 37,
+          "sha256": "28d6fff19e11ca10639f906ac57298948436a114785306c1b3a550f55e280199"
+        },
+        {
+          "path": "apps/server/internal/service/storage_windows.go",
+          "lines": 36,
+          "sha256": "f34d91f4d27b2be48387704055fc5ceb11edd28470e156f73b06f29db8234047"
+        },
+        {
+          "path": "apps/server/internal/service/launcher/memory_windows.go",
+          "lines": 36,
+          "sha256": "6dab55fb553aa9f2ad72f084dda33fd332f9f341855195b1fbf3a7db220c82a9"
+        },
+        {
+          "path": "apps/server/internal/service/storage_unix.go",
+          "lines": 31,
+          "sha256": "6875835233ab94a4bc124e464b1f09f643a9fd38e90854eb48d6080ba6f2ac82"
+        },
+        {
+          "path": "apps/server/internal/service/activity_note.go",
+          "lines": 29,
+          "sha256": "3072dec39f70791a40999526270f3c3e2bd625f99554f1f88e685ea33dcddf72"
+        },
+        {
+          "path": "apps/server/internal/service/catalog_resource_annotations.go",
+          "lines": 17,
+          "sha256": "89d6a976601587ff5d336e1b0896b98396c2b8fe36fdd2d47c72748f39423bf5"
+        }
+      ]
+    },
+    "apps/server/internal/store": {
+      "files": 50,
+      "lines": 11145,
+      "sources": [
+        {
+          "path": "apps/server/internal/store/catalog_generation_repo.go",
+          "lines": 684,
+          "sha256": "a7f782e97ec443f22be379169c6b6ea65d995bb9a8feabf63389c6fc67c52293"
+        },
+        {
+          "path": "apps/server/internal/store/pack_repo.go",
+          "lines": 641,
+          "sha256": "0ddcbd54fc2867f369da0fd81a63617304b5d39d7c3dce88930cbe559c6d3ddf"
+        },
+        {
+          "path": "apps/server/internal/store/catalog_repo.go",
+          "lines": 624,
+          "sha256": "5ac800d73b4f5eb2c3ef084a0c47974d478536f2b26f05edb9e86120ce5fa855"
+        },
+        {
+          "path": "apps/server/internal/store/catalog_query_read.go",
+          "lines": 601,
+          "sha256": "e78e2e971f9fe753b4956765c3e7b04e35b8ddf834f81b3fc982ce1320372474"
+        },
+        {
+          "path": "apps/server/internal/store/content_repo.go",
+          "lines": 549,
+          "sha256": "4286b849297f7b52f0926663d107fc6fce6602ed8f97bfaba795dad0d13c50ca"
+        },
+        {
+          "path": "apps/server/internal/store/pack_scoped_repo.go",
+          "lines": 523,
+          "sha256": "1a2f84bb6e666b86477a1ba6a56eb6399b780e1f583b62402e7c002f4e7a07e9"
+        },
+        {
+          "path": "apps/server/internal/store/mod_repo.go",
+          "lines": 439,
+          "sha256": "05b4473b87e65f37a081d3a62d0de4f19f3d8c2002e391a441bb4f59fd4c6d81"
+        },
+        {
+          "path": "apps/server/internal/store/store.go",
+          "lines": 424,
+          "sha256": "9e17f101673c36c046e7e17519c42d2a3b3c1d8a6fea40d77d1875981806ac89"
+        },
+        {
+          "path": "apps/server/internal/store/project_file_journal.go",
+          "lines": 415,
+          "sha256": "bd285ad65671f634fe460044351c53b351b04eaa0bf3c75f13d94f9bbb7599ad"
+        },
+        {
+          "path": "apps/server/internal/store/catalog_query_metadata.go",
+          "lines": 414,
+          "sha256": "12acbcf7bd9aaf2c40413157b1e8227f54304621e8f50ed9bd6029aa44c1f059"
+        },
+        {
+          "path": "apps/server/internal/store/publish_repo.go",
+          "lines": 412,
+          "sha256": "505d3ca07edfb356811c13ed805f4dd62382d83f081e4a654a988b342773a451"
+        },
+        {
+          "path": "apps/server/internal/store/project_file_identity.go",
+          "lines": 375,
+          "sha256": "05a5ab5648bae6f917479b7d96e376355850db4afb33130ab42f98b943d134b5"
+        },
+        {
+          "path": "apps/server/internal/store/catalog_query_tag_members.go",
+          "lines": 309,
+          "sha256": "7dbcbf79e0da5006255ce8f2099c63659749123a82aeeeb9ba2936224553e70b"
+        },
+        {
+          "path": "apps/server/internal/store/legacy_upgrade.go",
+          "lines": 269,
+          "sha256": "7bacc56e052574cd5f2970b7e341b49bf40545cc608679884b5117013c7d889c"
+        },
+        {
+          "path": "apps/server/internal/store/project_file_rename.go",
+          "lines": 259,
+          "sha256": "f1f2bc0df85e80c9bbe05aa4f9b4462aebc4e3988f605c27d2bd0589a445bfa6"
+        },
+        {
+          "path": "apps/server/internal/store/catalog_query_detail.go",
+          "lines": 230,
+          "sha256": "0a085e05efa74e9b6cc7d0721ebf2d5a22b554a97fadfb689cd4780e31aeed5e"
+        },
+        {
+          "path": "apps/server/internal/store/catalog_query_order_projection.go",
+          "lines": 223,
+          "sha256": "e1bea91996b8e8b3c8a5ca92730013fcb338cfcd50d31537816b80cc228329ee"
+        },
+        {
+          "path": "apps/server/internal/store/workbench_folders.go",
+          "lines": 220,
+          "sha256": "0fd35288df4e28014302c2fe984034cca660938084b9fc4bcc40e5cc1677aa0d"
+        },
+        {
+          "path": "apps/server/internal/store/catalog_query_regex.go",
+          "lines": 218,
+          "sha256": "da247d11df33db86b21b8e27d088d252d0c01c91c6b4be7c1df910ca9e337e3c"
+        },
+        {
+          "path": "apps/server/internal/store/project_file_parse.go",
+          "lines": 206,
+          "sha256": "556b178ae609faf0a65c3a51a208a9e38f4f9c9db7e16e79eecfd955d38097cd"
+        },
+        {
+          "path": "apps/server/internal/store/project_file_registration.go",
+          "lines": 206,
+          "sha256": "c3cefa89e5e99d6fe1a132e5c46150fa8cbc2d7cd55212ad2ee4d788609fbdf9"
+        },
+        {
+          "path": "apps/server/internal/store/project_file_delete.go",
+          "lines": 192,
+          "sha256": "0f7e1f91ccaa4272c282082931ffd7bd522b884bc69e9f80da7e7ba0c5a13065"
+        },
+        {
+          "path": "apps/server/internal/store/mod_content_repo.go",
+          "lines": 189,
+          "sha256": "3089d487d3d5182288d289518437d0fc5a098b0bb7556f1b8a9f506eef59d61f"
+        },
+        {
+          "path": "apps/server/internal/store/catalog_query_projection.go",
+          "lines": 188,
+          "sha256": "64d191ab87d48e26451ca0b672b4f9a276393183a67644f50f5dedac63efd654"
+        },
+        {
+          "path": "apps/server/internal/store/catalog_write_groups.go",
+          "lines": 186,
+          "sha256": "9b2a72977e41c845e454e3a2ff0d98b0ebede3098a3770165437bc825895aede"
+        },
+        {
+          "path": "apps/server/internal/store/catalog_resource_annotations.go",
+          "lines": 147,
+          "sha256": "fb5b8f8bd57deaee87e7910029a0ad8450d45f530fb03b2165736565699bf5ff"
+        },
+        {
+          "path": "apps/server/internal/store/project_file_recovery.go",
+          "lines": 133,
+          "sha256": "e1e5667af8bf674891b2e8a0c84b263e97f17a5df1af545cf33e8cc3fa56f84d"
+        },
+        {
+          "path": "apps/server/internal/store/project_name_repo.go",
+          "lines": 132,
+          "sha256": "da6e162cb41bfe5b52bc1916505e58412cafe3d1b5f6b5b39beb0e1639292299"
+        },
+        {
+          "path": "apps/server/internal/store/catalog_query_filters.go",
+          "lines": 121,
+          "sha256": "1a4bf281ed6e87288ee1ef43366cdb41efa07a34830b1eb1620bed2ce9a36c15"
+        },
+        {
+          "path": "apps/server/internal/store/launcher_repo.go",
+          "lines": 112,
+          "sha256": "4d65359e2a048558ecfdcf252d0ac09b032eb520dbdfd80f5ff64b798c5d86ea"
+        },
+        {
+          "path": "apps/server/internal/store/catalog_recipe_presentation.go",
+          "lines": 110,
+          "sha256": "00560220e3d84469e015192ebfc3e27c167f9503cd26606c4c8448264f9d40df"
+        },
+        {
+          "path": "apps/server/internal/store/run_session_repo.go",
+          "lines": 103,
+          "sha256": "2ba4d6dcb91b2a9460015d2c5c7ec14c34ff80adf80a167e2ee8a65585b7b27b"
+        },
+        {
+          "path": "apps/server/internal/store/vcs_manifest_repo.go",
+          "lines": 103,
+          "sha256": "7e08905813a6fe0b49b8e2f1f4b1d1dc50658db026705579c6d659495eab2bf6"
+        },
+        {
+          "path": "apps/server/internal/store/vcs_repo.go",
+          "lines": 101,
+          "sha256": "622b06c4f90255757a4ac2f68b590f3faa814984fdb51d135f769b56a0b50284"
+        },
+        {
+          "path": "apps/server/internal/store/catalog_publication_signature.go",
+          "lines": 97,
+          "sha256": "67840649a78e5aec8e5fa2494f925db1e9574447eb0029f516ba01fbc201becf"
+        },
+        {
+          "path": "apps/server/internal/store/pack_asset_repo.go",
+          "lines": 93,
+          "sha256": "f99b772ab17fa10e0fd2d24778c4102d2b4bd56666e7fb68bb0e624792947134"
+        },
+        {
+          "path": "apps/server/internal/store/import_repo.go",
+          "lines": 87,
+          "sha256": "cb57804aefbad063d0daf1e9729578451189544d0951a4af63ac488615c2f5c0"
+        },
+        {
+          "path": "apps/server/internal/store/read_pool.go",
+          "lines": 87,
+          "sha256": "830b3f04cbad878e233dd86bf7da279dd4ba021322b52b864a94a3054c9c2328"
+        },
+        {
+          "path": "apps/server/internal/store/catalog_project_recipes.go",
+          "lines": 84,
+          "sha256": "e100404f10799c6b4dbd3694ee6c758851e6633ba9f0e6a5955cd765e551606b"
+        },
+        {
+          "path": "apps/server/internal/store/catalog_query_icon_file.go",
+          "lines": 77,
+          "sha256": "49446f43a002fb881c06cdad86ef4a2f6c23af9b4cb8a2224249b979f22f24f6"
+        },
+        {
+          "path": "apps/server/internal/store/vcs_backup_repo.go",
+          "lines": 76,
+          "sha256": "634c8152ee6b50a7267aa63a78a444bf6feab5369277c968db6a280899b2e28e"
+        },
+        {
+          "path": "apps/server/internal/store/vcs_resolution_repo.go",
+          "lines": 68,
+          "sha256": "ac6d652350532ebdaabd58d16b7112b9a51eef86b8847402bb10562353711e28"
+        },
+        {
+          "path": "apps/server/internal/store/assembly_repo.go",
+          "lines": 67,
+          "sha256": "55545b1fcffd75b9431677dbf6a6fd2ad2858f95f91ce1fe00570b426fce3f23"
+        },
+        {
+          "path": "apps/server/internal/store/catalog_item_read.go",
+          "lines": 67,
+          "sha256": "0ca41a0ff8f3005104383c483ad67769067e38a7cfb34711b4150abd9d11eb23"
+        },
+        {
+          "path": "apps/server/internal/store/catalog_compatibility_stage.go",
+          "lines": 62,
+          "sha256": "4dc54a53badbef18d8dda0ed62af84be85da471d6dde09fcfc37ed069e838bad"
+        },
+        {
+          "path": "apps/server/internal/store/catalog_publication_progress.go",
+          "lines": 51,
+          "sha256": "feef38e43cdd83ba30cdae88d7bf34974969074094a295b7235cad191ddef725"
+        },
+        {
+          "path": "apps/server/internal/store/content_delete.go",
+          "lines": 47,
+          "sha256": "5347fb1554dd0bc4547f2ed519213dde49ed2eff1024d6611b804eab89bb4b6f"
+        },
+        {
+          "path": "apps/server/internal/store/project_file_move_observation.go",
+          "lines": 43,
+          "sha256": "877d7ee7e310c075c657127c4507cb98b3d2372de882dcda962f5d04f392e121"
+        },
+        {
+          "path": "apps/server/internal/store/catalog_recipe_body.go",
+          "lines": 41,
+          "sha256": "c8b4f20ca25af6f4e70ff920a053ba2c016e77fd2cf5f220c7b10bc3587b2750"
+        },
+        {
+          "path": "apps/server/internal/store/catalog_query_pinyin.go",
+          "lines": 40,
+          "sha256": "97c7af97580911590c9542a7f433679c650f7e2c16a5cf8036f5669edac7e93f"
+        }
+      ]
+    },
+    "apps/server/internal/httpapi": {
+      "files": 16,
+      "lines": 2950,
+      "sources": [
+        {
+          "path": "apps/server/internal/httpapi/httpapi.go",
+          "lines": 624,
+          "sha256": "07f1eb3033aad7802ef6e379392730780b617a94af23880b9dab3a0677599105"
+        },
+        {
+          "path": "apps/server/internal/httpapi/routes_publish.go",
+          "lines": 331,
+          "sha256": "e2c83544baa51b9829554218fb15ba62908637ed2982b42cf84615dca5b2dfe7"
+        },
+        {
+          "path": "apps/server/internal/httpapi/routes_catalog.go",
+          "lines": 295,
+          "sha256": "da1a92ad037ab0995823bcb4b7c74123281229445513375d663b1a4b183b2941"
+        },
+        {
+          "path": "apps/server/internal/httpapi/routes_project_files.go",
+          "lines": 290,
+          "sha256": "550b54912e2a1b39f1653f4f7531021ff14e79cf1d439c6034b61f5144e7d90f"
+        },
+        {
+          "path": "apps/server/internal/httpapi/routes_system.go",
+          "lines": 226,
+          "sha256": "ea615cb3eed7b70f9b917face4ce6648178213aca7aca26a49e0b9bcc0ad1ca3"
+        },
+        {
+          "path": "apps/server/internal/httpapi/routes_mods.go",
+          "lines": 212,
+          "sha256": "5f9b213497fcc695c09603925a7f49ca73c1684b03980c626726aa71d39b5e53"
+        },
+        {
+          "path": "apps/server/internal/httpapi/routes_content.go",
+          "lines": 200,
+          "sha256": "d26bdb868a816f61868a1a88a280219597608d7f5b089adbaecc3984d89bd3fe"
+        },
+        {
+          "path": "apps/server/internal/httpapi/routes_vcs.go",
+          "lines": 164,
+          "sha256": "745631b0f32bae2cb810794a322fcd8e27cc44eea43ada48f10714ca833b4377"
+        },
+        {
+          "path": "apps/server/internal/httpapi/routes_run_session.go",
+          "lines": 123,
+          "sha256": "925945037ad4c0a508e70bfa4b71ac8ca852f0fb4aa83aa554ba89c28478cb8e"
+        },
+        {
+          "path": "apps/server/internal/httpapi/routes_tasks.go",
+          "lines": 120,
+          "sha256": "15ba9fe23fc5a3b1fc669eaf6d105db67442dcd8cd6e7044ee82972327b82a12"
+        },
+        {
+          "path": "apps/server/internal/httpapi/routes_mod_content.go",
+          "lines": 103,
+          "sha256": "2e06d3cefedb4e565b136700e3fb18079a0fd35401b8d1638954976f225b3fa9"
+        },
+        {
+          "path": "apps/server/internal/httpapi/routes_packs.go",
+          "lines": 78,
+          "sha256": "748d48d34e28d2a7d802df0cee51f9d9db00161b996ced9df6ce58ad9fa4adc5"
+        },
+        {
+          "path": "apps/server/internal/httpapi/routes_dashboard.go",
+          "lines": 56,
+          "sha256": "e2b83acb5472f4d565c0f4abb3bc903d0f4e430453ff9203ffcf0f9a5a97df1e"
+        },
+        {
+          "path": "apps/server/internal/httpapi/routes_workbench_folders.go",
+          "lines": 51,
+          "sha256": "43efb76934207b121aa663322edc808000172c8054fb8db455686723029a6fe8"
+        },
+        {
+          "path": "apps/server/internal/httpapi/routes_imports.go",
+          "lines": 50,
+          "sha256": "559735fc9473a52a0c6f8c49b687ba2aa2f81dac6bfdf7ffaab4f33deaca2969"
+        },
+        {
+          "path": "apps/server/internal/httpapi/routes_fs.go",
+          "lines": 27,
+          "sha256": "6eb7331c1e0020cea5a17897cf4d20936e6ec31c0084dde32cd92af7ddf7e797"
+        }
+      ]
+    },
+    "modules/resourcefs": {
+      "files": 14,
+      "lines": 2427,
+      "sources": [
+        {
+          "path": "modules/resourcefs/project.go",
+          "lines": 405,
+          "sha256": "51de585d69b47db1d7805fe8222fa0365cf8006eae8c890deb345dcab012f4b2"
+        },
+        {
+          "path": "modules/resourcefs/files.go",
+          "lines": 380,
+          "sha256": "aca8f46c1e70b9c0ee48245de1d9349fb5ade7c47572cbdbfc7aba9c8296ce4c"
+        },
+        {
+          "path": "modules/resourcefs/delete.go",
+          "lines": 348,
+          "sha256": "05f700ad9734ed9b11a5f102566c3f52f771a415d577637300cb61f47951f903"
+        },
+        {
+          "path": "modules/resourcefs/rename.go",
+          "lines": 317,
+          "sha256": "42aca34a4e428d492a8c2bb7d30cb1d1c82a435fbc7977331710e9694946a1e9"
+        },
+        {
+          "path": "modules/resourcefs/mutation.go",
+          "lines": 278,
+          "sha256": "9483ce68ada10a338dbb00f492489b64cdf4741498ead22695955a9ce7f30a64"
+        },
+        {
+          "path": "modules/resourcefs/directory.go",
+          "lines": 195,
+          "sha256": "41e3b2dee41f547723939e2d6a0995c26d50e66b536dc15d3801c86a8b6b3c4c"
+        },
+        {
+          "path": "modules/resourcefs/archive.go",
+          "lines": 181,
+          "sha256": "d6b9a4e8f976e1ec2c51a29a8f2abeb60b49e881e56c5d73da1e1b43908e4bb5"
+        },
+        {
+          "path": "modules/resourcefs/examples/smallhost/main.go",
+          "lines": 171,
+          "sha256": "f55671d9113a7986aaf3e220b39d3dd45ad651c55014c2fb573bb3abd59a90a3"
+        },
+        {
+          "path": "modules/resourcefs/view.go",
+          "lines": 67,
+          "sha256": "fa1b15fa1d9228d6e191cfe9fbbeaac792bb7925231b014e280b0d00e5b301a5"
+        },
+        {
+          "path": "modules/resourcefs/path.go",
+          "lines": 43,
+          "sha256": "9267f658e1581a1c85ce692ac46814ead03410085963cd6f9a29a4de9a51d691"
+        },
+        {
+          "path": "modules/resourcefs/link_windows.go",
+          "lines": 16,
+          "sha256": "cfc86a526346e2a377a081c58992747c7fb25fa6c22435b8b6ed3e384e7843b8"
+        },
+        {
+          "path": "modules/resourcefs/errors.go",
+          "lines": 15,
+          "sha256": "4bedd40428375f7ee85d81dba7212636db128bae3435bf0affb5f6c82e0a5f4b"
+        },
+        {
+          "path": "modules/resourcefs/link_unix.go",
+          "lines": 7,
+          "sha256": "34a78d93caf7f44b53c6d5b8af0a7a102d9cd99187db06fe90dd970a9f3f0ad5"
+        },
+        {
+          "path": "modules/resourcefs/doc.go",
+          "lines": 4,
+          "sha256": "a30f453b73fab4e04a070fb4a766f0928c85d605cfe71ccada287ffdfe44bda3"
+        }
+      ]
+    },
+    "launcherCore/src": {
+      "files": 30,
+      "lines": 6528,
+      "sources": [
+        {
+          "path": "launcherCore/src/mrpack.rs",
+          "lines": 595,
+          "sha256": "24df2cd2fd71d681e9ecb634c5a2092bb1eafaef13e64c0e9f37148ca60b649a"
+        },
+        {
+          "path": "launcherCore/src/download/cache.rs",
+          "lines": 590,
+          "sha256": "aa33741f9e1c3ee6f6df8b586b8a049a509d63567794271fa33b5bb9c484aa05"
+        },
+        {
+          "path": "launcherCore/src/java/detect.rs",
+          "lines": 570,
+          "sha256": "5a560beffea1f2291a7e042778b28cb3fb464cf0630ee3be7b2ee06ddd272519"
+        },
+        {
+          "path": "launcherCore/src/java/install.rs",
+          "lines": 407,
+          "sha256": "eac72dec4547a6db0c0d988396495df3b158c1b3430a0996de6c9c1d8b3c7b94"
+        },
+        {
+          "path": "launcherCore/src/auth/microsoft.rs",
+          "lines": 376,
+          "sha256": "e9d3df31ded3e1e7aff3829d5950ef79b74e7f2de977ed60b86f33664d10e765"
+        },
+        {
+          "path": "launcherCore/src/loader/mod.rs",
+          "lines": 364,
+          "sha256": "cfbf1819c895386c1f47db96eb9925bf1e6262a6175e07e14729933281f1ad62"
+        },
+        {
+          "path": "launcherCore/src/main.rs",
+          "lines": 350,
+          "sha256": "2e092a6083ad35be1b0ac5138679290143223c84374864da4fdd440645bc521c"
+        },
+        {
+          "path": "launcherCore/src/download/mod.rs",
+          "lines": 322,
+          "sha256": "4c77c6ef69dc8a4962758187f9bb8d594b6e5fe05b44369152cb31135b34fdf7"
+        },
+        {
+          "path": "launcherCore/src/install.rs",
+          "lines": 303,
+          "sha256": "212e5f18e3763f789221a9fd7577dfac00c9c7d6f6275b12dab387b864251f88"
+        },
+        {
+          "path": "launcherCore/src/launch/command.rs",
+          "lines": 277,
+          "sha256": "94006d7d9058fbccea38af91cf2040d56c68a27650fd4efdb32181210da08003"
+        },
+        {
+          "path": "launcherCore/src/launch/process.rs",
+          "lines": 238,
+          "sha256": "920cb10849f46c7b8eb3adac1fa187ff3b41bccfc2564f48664d3e2750f6d4b0"
+        },
+        {
+          "path": "launcherCore/src/java/registry.rs",
+          "lines": 220,
+          "sha256": "c0486c10d1051c5f66d643f60156ff1928371cc944255e196d121f0bf0c95556"
+        },
+        {
+          "path": "launcherCore/src/cli.rs",
+          "lines": 215,
+          "sha256": "1fb81b98d0858d67fd70c20f45cd531246111f8538edc230624cc32966d8d349"
+        },
+        {
+          "path": "launcherCore/src/platform.rs",
+          "lines": 208,
+          "sha256": "82ef207d7b01852bbc8f9ab01cec25168d31354f9cb455de71b00c2b866abb16"
+        },
+        {
+          "path": "launcherCore/src/download/item.rs",
+          "lines": 207,
+          "sha256": "e1ef6ce2c969fc11ddb8a891f78c4690ffa2b12aa6ccd57479a948a9ee6c82c8"
+        },
+        {
+          "path": "launcherCore/src/download/mirror.rs",
+          "lines": 164,
+          "sha256": "4e1ab22bb85309e34408a205d774db80f58a21b3712cfbe892fe2a3105c58301"
+        },
+        {
+          "path": "launcherCore/src/auth/store.rs",
+          "lines": 157,
+          "sha256": "d4dcafa27cc8c4ca89fe2ed529cf1746c9d16bff5dda9b8c1e6f8f880e97e3cb"
+        },
+        {
+          "path": "launcherCore/src/error.rs",
+          "lines": 156,
+          "sha256": "1f8abb42ff1695114c1fee428a463873e102f8aff9749ea4cd3c300a59f959bb"
+        },
+        {
+          "path": "launcherCore/src/protocol.rs",
+          "lines": 141,
+          "sha256": "65ad69ec990174d06ea0932957c5b2cf88144ddec4860d0d7e91b4b23bd1587b"
+        },
+        {
+          "path": "launcherCore/src/download/concurrent.rs",
+          "lines": 133,
+          "sha256": "8da012a9250319aff64d47ea51c2342b9e22f14e8d1ce3ea09e199c62a1a474e"
+        },
+        {
+          "path": "launcherCore/src/loader/forge.rs",
+          "lines": 107,
+          "sha256": "ebefdf693955d2a75c56f45e85f905dfeff10390167c2c6c8ba19a66520eb859"
+        },
+        {
+          "path": "launcherCore/src/loader/neoforge.rs",
+          "lines": 107,
+          "sha256": "e95b3870fa2c8db0967e0c4abaa0cf3f5357a51ded0bce55e212e6584565f723"
+        },
+        {
+          "path": "launcherCore/src/loader/fabric.rs",
+          "lines": 72,
+          "sha256": "b55335037ee646a5bf22a135794150b62a65b56e0a570bdf88f25f075deb84f4"
+        },
+        {
+          "path": "launcherCore/src/loader/quilt.rs",
+          "lines": 72,
+          "sha256": "78cb737e630bcc5abe1c345c3f0703ecf717a28ba1bc31eb1a06511fc1ab1253"
+        },
+        {
+          "path": "launcherCore/src/auth/offline.rs",
+          "lines": 69,
+          "sha256": "a0c561aa8b6c72980cece197c5163a3843e07c2854b3ecea9ccfad5f7ad8db42"
+        },
+        {
+          "path": "launcherCore/src/lock.rs",
+          "lines": 53,
+          "sha256": "0322dc5e648f2f97edb1e18f8e31167952b56e87a33963728f75d9ccf5966f85"
+        },
+        {
+          "path": "launcherCore/src/lib.rs",
+          "lines": 20,
+          "sha256": "03edbd42d8de67bb8d6bc5e07ab7478726fb8e889bb6455996ebc58f85607e6e"
+        },
+        {
+          "path": "launcherCore/src/auth/mod.rs",
+          "lines": 14,
+          "sha256": "e1126544350b06f609c6c89a1c7f28fe3be387d0c5025c6767a989aa800d9f22"
+        },
+        {
+          "path": "launcherCore/src/java/mod.rs",
+          "lines": 14,
+          "sha256": "ade6300ed9e48dd366db4b8c6454f66dda932af25582360de1b1d6e993e2233d"
+        },
+        {
+          "path": "launcherCore/src/launch/mod.rs",
+          "lines": 7,
+          "sha256": "4ab76f5b78a7d56cde7fbc4d7ca31f10eb2d0c13913b89217dc2a044d7109bd0"
+        }
+      ]
+    }
+  },
+  "boundary_import_candidates": {
+    "apps/server/internal/httpapi": [
+      {
+        "path": "apps/server/internal/httpapi/httpapi.go",
+        "imports": [
+          "database/sql",
+          "mpackstation/internal/provider",
+          "mpackstation/internal/task"
+        ],
+        "classification": "candidate; composition/system adapters must be distinguished from business I/O"
+      }
+    ],
+    "apps/server/internal/service": [
+      {
+        "path": "apps/server/internal/service/api.go",
+        "imports": [
+          "os",
+          "os/exec"
+        ],
+        "classification": "candidate; composition/system adapters must be distinguished from business I/O"
+      },
+      {
+        "path": "apps/server/internal/service/build.go",
+        "imports": [
+          "os"
+        ],
+        "classification": "candidate; composition/system adapters must be distinguished from business I/O"
+      },
+      {
+        "path": "apps/server/internal/service/build_mrpack.go",
+        "imports": [
+          "os"
+        ],
+        "classification": "candidate; composition/system adapters must be distinguished from business I/O"
+      },
+      {
+        "path": "apps/server/internal/service/fs_browse.go",
+        "imports": [
+          "os"
+        ],
+        "classification": "candidate; composition/system adapters must be distinguished from business I/O"
+      },
+      {
+        "path": "apps/server/internal/service/import_service.go",
+        "imports": [
+          "os"
+        ],
+        "classification": "candidate; composition/system adapters must be distinguished from business I/O"
+      },
+      {
+        "path": "apps/server/internal/service/launcher_task.go",
+        "imports": [
+          "os"
+        ],
+        "classification": "candidate; composition/system adapters must be distinguished from business I/O"
+      },
+      {
+        "path": "apps/server/internal/service/mod_content_archive.go",
+        "imports": [
+          "os"
+        ],
+        "classification": "candidate; composition/system adapters must be distinguished from business I/O"
+      },
+      {
+        "path": "apps/server/internal/service/mod_content_icons.go",
+        "imports": [
+          "os"
+        ],
+        "classification": "candidate; composition/system adapters must be distinguished from business I/O"
+      },
+      {
+        "path": "apps/server/internal/service/mod_source_backfill.go",
+        "imports": [
+          "os"
+        ],
+        "classification": "candidate; composition/system adapters must be distinguished from business I/O"
+      },
+      {
+        "path": "apps/server/internal/service/pack_directory.go",
+        "imports": [
+          "os"
+        ],
+        "classification": "candidate; composition/system adapters must be distinguished from business I/O"
+      },
+      {
+        "path": "apps/server/internal/service/project_file_registration.go",
+        "imports": [
+          "os"
+        ],
+        "classification": "candidate; composition/system adapters must be distinguished from business I/O"
+      },
+      {
+        "path": "apps/server/internal/service/run_session.go",
+        "imports": [
+          "os"
+        ],
+        "classification": "candidate; composition/system adapters must be distinguished from business I/O"
+      },
+      {
+        "path": "apps/server/internal/service/run_target.go",
+        "imports": [
+          "os"
+        ],
+        "classification": "candidate; composition/system adapters must be distinguished from business I/O"
+      },
+      {
+        "path": "apps/server/internal/service/storage_unix.go",
+        "imports": [
+          "os"
+        ],
+        "classification": "candidate; composition/system adapters must be distinguished from business I/O"
+      },
+      {
+        "path": "apps/server/internal/service/storage_windows.go",
+        "imports": [
+          "os"
+        ],
+        "classification": "candidate; composition/system adapters must be distinguished from business I/O"
+      },
+      {
+        "path": "apps/server/internal/service/system_config.go",
+        "imports": [
+          "os"
+        ],
+        "classification": "candidate; composition/system adapters must be distinguished from business I/O"
+      },
+      {
+        "path": "apps/server/internal/service/vcs.go",
+        "imports": [
+          "os"
+        ],
+        "classification": "candidate; composition/system adapters must be distinguished from business I/O"
+      },
+      {
+        "path": "apps/server/internal/service/vcs_assets.go",
+        "imports": [
+          "os"
+        ],
+        "classification": "candidate; composition/system adapters must be distinguished from business I/O"
+      },
+      {
+        "path": "apps/server/internal/service/vcs_files.go",
+        "imports": [
+          "os"
+        ],
+        "classification": "candidate; composition/system adapters must be distinguished from business I/O"
+      },
+      {
+        "path": "apps/server/internal/service/launcher/launcher.go",
+        "imports": [
+          "os",
+          "os/exec"
+        ],
+        "classification": "candidate; composition/system adapters must be distinguished from business I/O"
+      },
+      {
+        "path": "apps/server/internal/service/launcher/memory.go",
+        "imports": [
+          "os"
+        ],
+        "classification": "candidate; composition/system adapters must be distinguished from business I/O"
+      },
+      {
+        "path": "apps/server/internal/service/launcher/memory_other.go",
+        "imports": [
+          "os"
+        ],
+        "classification": "candidate; composition/system adapters must be distinguished from business I/O"
+      }
+    ]
+  }
+}

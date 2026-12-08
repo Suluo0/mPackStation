@@ -1,0 +1,111 @@
+# Launcher lifecycle contract (draft)
+
+This contract describes the current Rust CLI and Go service boundary while the
+launcher recovery work is in progress. It does not declare an OS/loader/account
+combination supported without separate evidence.
+
+## Command and session ownership
+
+The Rust executable owns one command invocation. Go owns that process only until
+the command's result is known or the command is canceled. Before a launch is
+reported as started, cancellation and timeout must stop the launcher and any
+installer/download child processes it created, then reap them before returning.
+
+For a managed launch, the CLI emits its existing successful `result` containing
+`pid` and `managed: true` after the game process has started. That event ends the
+Go launch task. The Rust CLI remains alive to forward game output and the final
+`exit` event. Canceling or completing the Go task after `result` must not kill
+the CLI or game. The session observer, rather than the task, owns this remaining
+stream. A server restart may lose observation; it must report an unknown/lost
+session state rather than inventing a game exit. An explicit stop operation is
+separate and is not introduced by this contract.
+
+Detached launch emits its existing `result` with `pid` and releases the CLI's
+ownership immediately. A PID is evidence that a process was started, not proof
+that Minecraft finished loading.
+
+## JSON Lines events
+
+The existing `type` values remain wire compatible:
+
+- `phase`: progress during a command.
+- `result`: command result. It is terminal for ordinary commands and the
+  `started` handoff for managed launch.
+- `action_required`: device-code authentication instructions. This intermediate
+  event is not completed authentication and does not finish the command.
+- `log`: one managed-game output line.
+- `exit`: the managed game's actual exit code.
+
+Consumers must tolerate unknown event fields and ignore non-JSON diagnostic
+lines. The Go launch task completes on the managed-launch `result`; the session
+observer continues reading until `exit`, an observed process failure, or loss of
+the observer. A missing `exit` is not equivalent to a clean exit.
+
+Session status writes use expected-state transitions. `starting -> running` is
+the only path that records the started PID. If a fast `exit` has already made the
+session terminal, a late running update is a no-op. An observer ending after a
+valid started result without an `exit` changes `starting|running -> lost`, keeps
+the known PID, and leaves `exit_code` empty. The same observer may later refine
+`lost -> exited|failed` if it delivers the actual protocol exit; `lost` never
+overwrites an observed terminal result. A managed `result` is accepted only
+when it contains a positive PID and `managed: true`.
+
+## Session replay and reconnect
+
+The log endpoint keeps its `{lines}` field and adds `replayGap`, `earliestSeq`,
+and `throughSeq`. Replay is bounded to the last 16 MiB and at most 10,000
+records. `replayGap=true` means the requested `since` predates the earliest
+returned record; the client must expose that earlier output is unavailable and
+continue from `earliestSeq`. `throughSeq` is the replay snapshot watermark.
+SSE subscribes before reading that bounded prefix, emits the replay through the
+watermark, then drains newer sequence numbers. Sequence gaps caused by a slow
+subscriber require replay from the last delivered sequence; they are not proof
+that the session ended.
+
+## Installation publication
+
+An install coordinator owns the instance lock from planning through verification
+and publication. Nested install/repair operations use internal unlocked helpers;
+they must not reacquire the same OS lock. A version JSON, loader profile, or
+downloaded partial is not an installed result. The `installed` result is emitted
+only after all required files are complete and verified. Interrupted work stays
+repairable and is not recorded by Go as a successful install.
+
+Downloads write to identity-scoped partial files. A partial becomes the target
+only after HTTP range semantics, expected size when available, and expected hash
+when available have been checked. Racing sources are joined before their partial
+files are removed; an invalid source cannot prevent a valid source from winning.
+
+The current inline mirror futures remove detached network tasks, but pending
+Tokio filesystem operations are a remaining ownership gap. Dropping a file
+future does not prove its blocking work has drained; the
+[Tokio 1.53.1 filesystem documentation](https://docs.rs/tokio/1.53.1/tokio/fs/index.html)
+explains the background I/O behavior. The supervisor/worker/commit-gate proposal
+is in [follow-up design](launcher-next-work-design.md), not a completed guarantee.
+
+## Cancellation design still under review: blocking file operations
+
+The current inline futures remove detached Tokio tasks, but Tokio filesystem
+operations may already be running in `spawn_blocking` after their async future is
+dropped. Dropping the file handle or JoinHandle is therefore not proof that a
+partial has stopped changing. The HTTP-disconnect test proves network-side
+cancellation only and does not close this disk-ownership gap; R-05 remains open.
+
+The proposed closure keeps a per-instance operation registry alive independently
+of the command future. Each operation receives a unique token used in its
+partial-file name, and the registry retains its worker JoinHandle plus target and
+instance-lock permits until the worker has drained. A caller that can await
+cancellation sets the worker's cancellation signal and joins it. If the command
+future itself is dropped, the registry/supervisor retains responsibility for
+signaling cancellation, awaiting completion, and removing that operation's
+partial before releasing its permits. A later operation cannot reuse or clean
+the old token's partial.
+
+Network reads remain asynchronous with bounded buffering; only bounded disk
+chunks run in a blocking worker. Verification and publish are part of the owned
+operation. Cancellation and rename use one commit gate: cancellation observed
+before the gate prevents publish; once a verified operation has crossed the
+gate, cache publication may finish, but the canceled command cannot report an
+installed result. An injected barrier test must cancel while a disk chunk is
+blocked, then verify worker drain, operation-specific cleanup, lock retention,
+and the absence of a false installed result before R-05 can be closed.

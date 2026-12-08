@@ -1,6 +1,6 @@
 import {useState} from 'react';
 import {useUrlPatch, useUrlState} from './url';
-import {usePackSummary} from './PackSummaryContext';
+import {usePackSummary} from './PackSummaryState';
 import {PackMenu} from './PackMenu';
 import {Icon} from '../ui/Icon';
 import {parseAllPackContent} from '../api/modContent';
@@ -16,7 +16,6 @@ import {parseAllPackContent} from '../api/modContent';
    「自建内容管理」指向同一面板，顶栏再放一个是重复入口；
    原位置换成「包模组解析」（B6 的全局解析动作）。 */
 const ACTIONS = [
-  {tool: 'build', label: '构建', icon: 'build'},
   {tool: 'run', label: '运行', icon: 'run'},
 ] as const;
 

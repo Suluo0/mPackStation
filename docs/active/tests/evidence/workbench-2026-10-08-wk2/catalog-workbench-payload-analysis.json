@@ -1,0 +1,49 @@
+{
+  "availableLocales": {
+    "count": 126,
+    "bytes": 897,
+    "displayNamesEstimatedBytes": 897,
+    "names": 0,
+    "payloadBytes": 0
+  },
+  "warnings": {
+    "count": 1,
+    "bytes": 118,
+    "displayNamesEstimatedBytes": 118,
+    "names": 0,
+    "payloadBytes": 0
+  },
+  "items": {
+    "count": 38235,
+    "bytes": 18617473,
+    "displayNamesEstimatedBytes": 18617018,
+    "names": 51862,
+    "payloadBytes": 0
+  },
+  "blocks": {
+    "count": 0,
+    "bytes": 0,
+    "displayNamesEstimatedBytes": 0,
+    "names": 0,
+    "payloadBytes": 0
+  },
+  "tags": {
+    "count": 4262,
+    "bytes": 3256501,
+    "displayNamesEstimatedBytes": 3256501,
+    "names": 0,
+    "payloadBytes": 0
+  },
+  "recipes": {
+    "count": 43216,
+    "bytes": 31721473,
+    "displayNamesEstimatedBytes": 31721474,
+    "names": 0,
+    "payloadBytes": 10970038
+  },
+  "recipeStatus": {
+    "parsed": 23882,
+    "unsupported": 19334
+  },
+  "originalBytes": 53682440
+}

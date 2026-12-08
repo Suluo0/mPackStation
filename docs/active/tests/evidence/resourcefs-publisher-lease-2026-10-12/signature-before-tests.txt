@@ -1,0 +1,11 @@
+=== RUN   TestCatalogPublicationRebuildsChangedOutputAndPolicy
+=== RUN   TestCatalogPublicationRebuildsChangedOutputAndPolicy/raw_whitespace
+    catalog_publication_reuse_test.go:79: changed publication reused stale version generation-08e6aff2d4bea3d582b90da5 <nil>
+--- FAIL: TestCatalogPublicationRebuildsChangedOutputAndPolicy (0.13s)
+    --- FAIL: TestCatalogPublicationRebuildsChangedOutputAndPolicy/raw_whitespace (0.13s)
+=== RUN   TestCatalogReuseCannotNormalizeInvalidTextIntoAnAcceptedName
+    catalog_publication_reuse_test.go:102: reuse bypassed invalid UTF-8 rejection <nil>
+--- FAIL: TestCatalogReuseCannotNormalizeInvalidTextIntoAnAcceptedName (0.12s)
+FAIL
+FAIL	mpackstation/internal/store	0.850s
+FAIL

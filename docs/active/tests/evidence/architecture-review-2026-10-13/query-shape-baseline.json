@@ -1,0 +1,49 @@
+{
+  "scope": "Read-only SQLite current-generation shape; eight-second budget per query; no mutation or cold-start guarantee. Live server remains second batch.",
+  "generation": "generation-ea88222a4a7d578ff32b6afe",
+  "pack": "pack-c29379abbc4a7914c61475ba",
+  "sqlite_version": "3.49.1",
+  "database_bytes": 24792428544,
+  "queries": {
+    "generation_entries": {
+      "rows": [
+        [
+          "item_model",
+          67144
+        ],
+        [
+          "recipe",
+          43216
+        ],
+        [
+          "tag",
+          6694
+        ]
+      ],
+      "ms": 1077.2331999978633
+    },
+    "terms_by_locale": {
+      "error": "interrupted",
+      "ms": 8039.0397000010125
+    },
+    "pinyin_totals": {
+      "rows": [
+        [
+          71309,
+          1036664,
+          333864,
+          24036507
+        ]
+      ],
+      "ms": 305.91629999980796
+    },
+    "syllable_totals": {
+      "rows": [
+        [
+          333864
+        ]
+      ],
+      "ms": 1621.2493000057293
+    }
+  }
+}

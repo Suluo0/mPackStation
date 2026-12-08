@@ -66,7 +66,7 @@ func NewRunner(workbenchRoot string) *Runner {
 	if exe, err := os.Executable(); err == nil {
 		binDir := filepath.Dir(exe)
 		candidates = append(candidates,
-			filepath.Join(binDir, name),                          // <root>/.tools/bin/<name>
+			filepath.Join(binDir, name),                           // <root>/.tools/bin/<name>
 			filepath.Join(filepath.Dir(binDir), "launcher", name), // <root>/.tools/launcher/<name>
 		)
 	}
@@ -140,6 +140,7 @@ type LaunchSpec struct {
 	XmsMB int
 	// JVMArgs 额外 JVM 参数（GC 调优等）。
 	JVMArgs []string
+	AIDebug bool
 }
 
 // Launch runs `mpack-launcher launch --version <v> --dir <d> --username <u>
@@ -174,8 +175,9 @@ func (r *Runner) Launch(ctx context.Context, spec LaunchSpec, phaseFn PhaseHandl
 // LaunchStart is the outcome of LaunchManaged: the pid of the game and whether
 // the kernel is still holding the process (managed) or already let it go.
 type LaunchStart struct {
-	PID     int
-	Managed bool
+	PID            int
+	Managed        bool
+	DebugSessionID string
 }
 
 // ManagedHandlers receives the stream of a managed launch. OnLog is called for
@@ -184,6 +186,9 @@ type ManagedHandlers struct {
 	OnPhase func(phase, message string)
 	OnLog   func(stream, line string)
 	OnExit  func(code int)
+	// OnLost reports that the launcher observer ended without an exit event.
+	// The PID is retained as evidence; this does not stop the game process.
+	OnLost func(pid int, cause error)
 }
 
 // LaunchManaged starts the game through the kernel in --wait mode and returns as
@@ -194,13 +199,19 @@ type ManagedHandlers struct {
 // 为什么不能用 exec.CommandContext(taskCtx)：任务一结束 ctx 就被取消，内核会被杀，
 // 日志流随即断掉，而且游戏可能跟着被带走。托管进程必须活过任务，所以要一个
 // 不受任务 ctx 约束的进程，靠 Close() 显式收尾。
-func (r *Runner) LaunchManaged(spec LaunchSpec, h ManagedHandlers) (LaunchStart, error) {
+func (r *Runner) LaunchManaged(ctx context.Context, spec LaunchSpec, h ManagedHandlers) (LaunchStart, error) {
+	if err := ctx.Err(); err != nil {
+		return LaunchStart{}, err
+	}
 	args := []string{
 		"launch",
 		"--version", spec.Version,
 		"--dir", spec.MinecraftDir,
 		"--username", spec.Username,
 		"--wait",
+	}
+	if spec.AIDebug {
+		args = append(args, "--ai-debug")
 	}
 	if spec.JavaPath != "" {
 		args = append(args, "--java", spec.JavaPath)
@@ -223,15 +234,21 @@ func (r *Runner) LaunchManaged(spec LaunchSpec, h ManagedHandlers) (LaunchStart,
 	}
 	cmd.Stderr = os.Stderr
 
-	if err := cmd.Start(); err != nil {
+	processes, err := startProcessTree(cmd)
+	if err != nil {
 		return LaunchStart{}, fmt.Errorf("start mpack-launcher: %w", err)
 	}
 
 	started := make(chan LaunchStart, 1)
 	failed := make(chan error, 1)
+	finished := make(chan struct{})
 	go func() {
 		scanner := bufio.NewScanner(stdout)
 		scanner.Buffer(make([]byte, 0, 64*1024), 1024*1024)
+		resultSeen := false
+		exitSeen := false
+		startedPID := 0
+	scanLoop:
 		for scanner.Scan() {
 			raw := scanner.Bytes()
 			if len(raw) == 0 {
@@ -251,6 +268,7 @@ func (r *Runner) LaunchManaged(spec LaunchSpec, h ManagedHandlers) (LaunchStart,
 					h.OnLog(ev.Stream, ev.Line)
 				}
 			case "exit":
+				exitSeen = true
 				if h.OnExit != nil {
 					h.OnExit(ev.Code)
 				}
@@ -260,42 +278,120 @@ func (r *Runner) LaunchManaged(spec LaunchSpec, h ManagedHandlers) (LaunchStart,
 					case failed <- fmt.Errorf("%s: %s", ev.Error, ev.Message):
 					default:
 					}
-					continue
+					resultSeen = true
+					processes.terminate()
+					break scanLoop
 				}
 				var info struct {
-					PID     int  `json:"pid"`
-					Managed bool `json:"managed"`
+					PID            int    `json:"pid"`
+					Managed        bool   `json:"managed"`
+					DebugSessionID string `json:"debugSessionId"`
 				}
-				_ = json.Unmarshal(ev.Data, &info)
+				if err := json.Unmarshal(ev.Data, &info); err != nil || info.PID <= 0 || !info.Managed {
+					if err == nil {
+						err = fmt.Errorf("managed launch result must include a positive pid and managed=true")
+					}
+					select {
+					case failed <- fmt.Errorf("invalid managed launch result: %w", err):
+					default:
+					}
+					resultSeen = true
+					processes.terminate()
+					break scanLoop
+				}
+				startedPID = info.PID
 				select {
-				case started <- LaunchStart{PID: info.PID, Managed: info.Managed}:
+				case started <- LaunchStart{PID: info.PID, Managed: info.Managed, DebugSessionID: info.DebugSessionID}:
 				default:
 				}
+				resultSeen = true
 				// 继续读：result 不是流的终点，后面还有整场游戏的 log 与 exit。
 			}
 		}
-		if err := scanner.Err(); err != nil {
+		scanErr := scanner.Err()
+		if scanErr != nil && startedPID == 0 {
+			processes.terminate()
 			select {
-			case failed <- fmt.Errorf("read launcher stdout: %w", err):
+			case failed <- fmt.Errorf("read launcher stdout: %w", scanErr):
 			default:
 			}
 		}
-		_ = cmd.Wait()
+		reaped := make(chan error, 1)
+		// Start process reaping only after stdout reaches EOF/error. os/exec
+		// requires StdoutPipe to be drained before Wait; after this point the
+		// dedicated reaper owns cmd.Wait independently of the launch task.
+		go func() {
+			waitErr := cmd.Wait()
+			processes.close()
+			reaped <- waitErr
+			close(finished)
+		}()
+		if startedPID > 0 && !exitSeen && h.OnLost != nil {
+			cause := scanErr
+			if cause == nil {
+				cause = fmt.Errorf("mpack-launcher observer stream ended without an exit event")
+			}
+			h.OnLost(startedPID, cause)
+		}
+		if startedPID == 0 && scanErr == nil && !resultSeen {
+			waitErr := <-reaped
+			err := fmt.Errorf("mpack-launcher exited without a launch result: %v", waitErr)
+			select {
+			case failed <- err:
+			default:
+			}
+		}
 	}()
 
+	cleanupBeforeStart := func(cause error) error {
+		processes.terminate()
+		select {
+		case <-finished:
+			return cause
+		case <-time.After(3 * time.Second):
+			return fmt.Errorf("%w (process cleanup not confirmed after 3s)", cause)
+		}
+	}
+
+	timer := time.NewTimer(120 * time.Second)
+	defer timer.Stop()
 	select {
 	case st := <-started:
 		return st, nil
 	case err := <-failed:
-		return LaunchStart{}, err
-	case <-time.After(120 * time.Second):
+		return LaunchStart{}, cleanupBeforeStart(err)
+	case <-ctx.Done():
+		// Give a result already written to stdout a chance to win the race with
+		// cancellation. Once started has been observed, the process is the
+		// session observer and must outlive the task context.
+		select {
+		case st := <-started:
+			return st, nil
+		case <-time.After(50 * time.Millisecond):
+		}
+		processes.terminate()
+		// The stream scanner hands cmd.Wait to its independent reaper at EOF;
+		// do not return from pre-start cancellation until that reaper confirms.
+		select {
+		case <-finished:
+		case <-time.After(3 * time.Second):
+			return LaunchStart{}, fmt.Errorf("mpack-launcher 已取消: %w (process cleanup not confirmed after 3s)", ctx.Err())
+		}
+		return LaunchStart{}, fmt.Errorf("mpack-launcher 已取消: %w", ctx.Err())
+	case <-timer.C:
+		processes.terminate()
+		select {
+		case <-finished:
+		case <-time.After(3 * time.Second):
+			return LaunchStart{}, fmt.Errorf("mpack-launcher 在 120s 内没有返回启动结果 (process cleanup not confirmed after 3s)")
+		}
 		return LaunchStart{}, fmt.Errorf("mpack-launcher 在 120s 内没有返回启动结果")
 	}
 }
 
 // run executes the binary and parses JSON Lines from stdout.
 func (r *Runner) run(ctx context.Context, args []string, phaseFn PhaseHandler) (json.RawMessage, error) {
-	cmd := exec.CommandContext(ctx, r.BinPath, args...)
+	cmd := exec.Command(r.BinPath, args...)
 	// 取消/异常时兜底：启动器会派生 java 子进程并让它继承 stdout 管道，
 	// 只杀启动器不会让管道 EOF，Wait 于是永远阻塞、任务卡在「启动中」。
 	// WaitDelay 保证进程退出后最多再等 3 秒就强制关闭描述符。
@@ -310,7 +406,8 @@ func (r *Runner) run(ctx context.Context, args []string, phaseFn PhaseHandler) (
 		return nil, fmt.Errorf("create stderr pipe: %w", err)
 	}
 
-	if err := cmd.Start(); err != nil {
+	processes, err := startProcessTree(cmd)
+	if err != nil {
 		return nil, fmt.Errorf("start mpack-launcher: %w", err)
 	}
 
@@ -334,7 +431,11 @@ func (r *Runner) run(ctx context.Context, args []string, phaseFn PhaseHandler) (
 
 	// 进程回收与结果交付并行等待：任务只以「拿到 result」或「进程退出」为终点。
 	exited := make(chan error, 1)
-	go func() { exited <- cmd.Wait() }()
+	go func() {
+		err := cmd.Wait()
+		processes.close()
+		exited <- err
+	}()
 
 	reportExit := func(waitErr error) (json.RawMessage, error) {
 		stderrMu.Lock()
@@ -370,9 +471,8 @@ func (r *Runner) run(ctx context.Context, args []string, phaseFn PhaseHandler) (
 		}
 		return reportExit(waitErr)
 	case <-ctx.Done():
-		// 取消路径：杀进程 + 等回收。WaitDelay 保证「游戏还攥着管道写端」时
-		// 最多 3 秒就强制关闭描述符，不会把取消挂死。
-		_ = cmd.Process.Kill()
+		// Stop the whole child tree and reap the launcher before returning.
+		processes.terminate()
 		<-exited
 		return nil, fmt.Errorf("mpack-launcher 已取消: %w", ctx.Err())
 	}

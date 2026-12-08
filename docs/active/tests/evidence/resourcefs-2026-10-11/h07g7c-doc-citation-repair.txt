@@ -1,0 +1,16 @@
+citation repair applied
+  project_file_journal.go:232 -> 1 occurrence(s)
+  project_file_journal.go:236 -> 5 occurrence(s)
+  project_file_journal.go:253 -> 1 occurrence(s)
+  project_file_journal.go:354-358 -> 1 occurrence(s)
+  project_file_journal.go:362 -> 1 occurrence(s)
+  project_file_journal.go:363 -> 1 occurrence(s)
+  project_file_journal.go:382-391 -> 4 occurrence(s)
+  project_file_journal.go:390-399 -> 1 occurrence(s)
+  project_file_identity.go:314 -> 6 occurrence(s)
+  `:304` -> 4 occurrence(s)
+  `:237` -> 3 occurrence(s)
+  project_file_rename.go:208 -> 1 occurrence(s)
+  file: docs/active/api/project-files.md
+  file: docs/active/architecture/resourcefs-agent-playbook.md
+  file: docs/active/issues/backend-project-filesystem-progress.md

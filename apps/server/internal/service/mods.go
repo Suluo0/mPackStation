@@ -528,6 +528,17 @@ func (a *API) modSearchFanout(ctx context.Context, in ModSearchInput) (ModSearch
 			out.Items = append(out.Items, ModSearchAllItem{Provider: string(s.name), Project: p})
 		}
 	}
+	// 平台召回只是候选池：无名称／slug／摘要依据的结果不能变成本地“已有”命中。
+	// 在跨平台合并前过滤，避免无关热门项成为主卡片、掩盖另一平台的相关字段。
+	// 保留摘要命中（20）和容错命中；空查询保留发现列表。
+	terms := searchTerms(in.Query)
+	matched := make([]ModSearchAllItem, 0, len(out.Items))
+	for _, item := range out.Items {
+		if modSearchBestScore(terms, item.Project) > 10 {
+			matched = append(matched, item)
+		}
+	}
+	out.Items = matched
 	// 跨平台合并: 身份表(本机已确认 + 内置知识库)优先, 名称规范化相同兜底;
 	// 配对成功的合并成一张卡, 下载量取两边之和。
 	identities, err := a.repo.ListModIdentities(ctx)
@@ -550,7 +561,6 @@ func (a *API) modSearchFanout(ctx context.Context, in ModSearchInput) (ModSearch
 	// 搜索意图本身，排在一切有机命中之前（95 分，仅次于 slug 精确 100）。
 	// 评分用词表最高分：中文别名查询（通用机械）对英文元数据打不上分，
 	// 不看别名词的话降级区外的一切排序都退化成噪音序。
-	terms := searchTerms(in.Query)
 	aliasSlug := expandModSearchAlias(in.Query)
 	sort.SliceStable(out.Items, func(i, j int) bool {
 		si, sj := modSearchBestScore(terms, out.Items[i].Project), modSearchBestScore(terms, out.Items[j].Project)

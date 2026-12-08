@@ -5,18 +5,21 @@
 
 use std::path::{Path, PathBuf};
 
+use futures_util::stream::{FuturesUnordered, StreamExt};
 use serde::Deserialize;
 
-use crate::download::cache::download_file;
+use crate::download::cache::download_file_with_owner;
 use crate::download::item::DownloadItem;
 use crate::download::mirror::Mirror;
 use crate::error::LauncherError;
+use crate::lock::InstallContext;
 use crate::Result;
 /// Mojang Java runtime 清单（all.json）
 #[derive(Deserialize)]
 struct JavaRuntimeIndex {
     #[serde(flatten)]
-    platforms: std::collections::HashMap<String, std::collections::HashMap<String, Vec<RuntimeComponent>>>,
+    platforms:
+        std::collections::HashMap<String, std::collections::HashMap<String, Vec<RuntimeComponent>>>,
 }
 
 #[derive(Deserialize)]
@@ -78,6 +81,17 @@ pub async fn download_java(
     mirror: Mirror,
     runtime_dir: &Path,
 ) -> Result<PathBuf> {
+    let context = InstallContext::acquire(runtime_dir)?;
+    download_java_unlocked(major_version, mirror, runtime_dir, &context).await
+}
+
+async fn download_java_unlocked(
+    major_version: u32,
+    mirror: Mirror,
+    runtime_dir: &Path,
+    context: &InstallContext,
+) -> Result<PathBuf> {
+    let owner: std::sync::Arc<dyn Send + Sync> = context.owner();
     let platform = current_platform_key();
     tracing::info!("开始下载 Java {}，平台: {}", major_version, platform);
 
@@ -91,7 +105,11 @@ pub async fn download_java(
         .ok_or_else(|| LauncherError::Internal(format!("平台 {} 无可用 Java runtime", platform)))?;
 
     let (component_name, component) = find_matching_component(platform_components, major_version)?;
-    tracing::info!("选中 component: {} (版本 {})", component_name, component.version.name);
+    tracing::info!(
+        "选中 component: {} (版本 {})",
+        component_name,
+        component.version.name
+    );
 
     // 3. 下载 manifest
     let manifest = fetch_manifest(&component.manifest.url, mirror).await?;
@@ -139,19 +157,32 @@ pub async fn download_java(
     // 5. 并发下载（限制 8 并发）
     let file_count = items.len();
     tracing::info!("开始下载 {} 个 Java 文件", file_count);
-    let semaphore = std::sync::Arc::new(tokio::sync::Semaphore::new(2));
-    let mut handles = Vec::new();
-    for item in items {
-        let sem = semaphore.clone();
-        handles.push(tokio::spawn(async move {
-            let _permit = sem.acquire().await.unwrap();
-            download_file(&item, mirror).await
-        }));
+    let mut pending = items.into_iter();
+    let mut downloads = FuturesUnordered::new();
+    let mut first_error = None;
+    loop {
+        while downloads.len() < 2 {
+            let Some(item) = pending.next() else {
+                break;
+            };
+            let instance_owner = owner.clone();
+            downloads.push(async move {
+                download_file_with_owner(&item, mirror, Some(instance_owner)).await
+            });
+        }
+        let Some(result) = downloads.next().await else {
+            break;
+        };
+        if let Err(err) = result {
+            if first_error.is_none() {
+                first_error = Some(LauncherError::Internal(format!(
+                    "下载 Java 文件失败: {err}"
+                )));
+            }
+        }
     }
-
-    for handle in handles {
-        handle.await.map_err(|e| LauncherError::Internal(format!("Java 下载任务 panic: {e}")))?
-            .map_err(|e| LauncherError::Internal(format!("下载 Java 文件失败: {e}")))?;
+    if let Some(err) = first_error {
+        return Err(err);
     }
 
     tracing::info!("Java {} 下载完成，共 {} 个文件", major_version, file_count);
@@ -203,10 +234,7 @@ async fn fetch_runtime_index(mirror: Mirror) -> Result<JavaRuntimeIndex> {
 async fn fetch_manifest(url: &str, mirror: Mirror) -> Result<JavaManifest> {
     // BMCLAPI 镜像重写
     let actual_url = match mirror {
-        Mirror::Bmclapi => url.replace(
-            "piston-meta.mojang.com",
-            "bmclapi2.bangbang93.com",
-        ),
+        Mirror::Bmclapi => url.replace("piston-meta.mojang.com", "bmclapi2.bangbang93.com"),
         _ => url.to_string(),
     };
 
@@ -320,7 +348,11 @@ fn make_bin_executable(component_dir: &Path) -> Result<()> {
     let mut count = 0u32;
     for base in [
         component_dir.join("bin"),
-        component_dir.join("jre.bundle").join("Contents").join("Home").join("bin"),
+        component_dir
+            .join("jre.bundle")
+            .join("Contents")
+            .join("Home")
+            .join("bin"),
         component_dir.join("Contents").join("Home").join("bin"),
     ] {
         let Ok(entries) = std::fs::read_dir(&base) else {

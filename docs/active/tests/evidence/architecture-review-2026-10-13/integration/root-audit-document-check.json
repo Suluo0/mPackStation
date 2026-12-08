@@ -1,0 +1,334 @@
+{
+  "recorded_at": "2026-10-13T05:42:11.996748+00:00",
+  "reviewer": "primary agent only",
+  "ledger_ids": [
+    "F-10",
+    "F-04",
+    "F-11",
+    "F-05",
+    "F-02",
+    "F-01",
+    "F-03",
+    "F-12",
+    "F-13",
+    "F-07",
+    "F-08",
+    "F-06",
+    "F-09",
+    "F-14",
+    "F-15",
+    "F-16",
+    "F-17",
+    "F-18",
+    "F-19",
+    "R-08",
+    "R-05",
+    "R-02",
+    "R-12",
+    "R-06",
+    "R-03",
+    "R-04",
+    "R-09",
+    "R-10",
+    "R-11",
+    "R-07",
+    "R-01",
+    "R-13",
+    "B-01",
+    "B-02",
+    "B-03",
+    "B-09",
+    "B-04",
+    "B-05",
+    "B-06",
+    "B-07",
+    "B-08",
+    "B-10",
+    "B-11",
+    "B-12",
+    "B-13",
+    "B-14",
+    "B-15",
+    "B-16",
+    "B-17",
+    "B-18",
+    "B-19",
+    "B-20"
+  ],
+  "ledger_count": 52,
+  "counts": {
+    "resource": 19,
+    "launcher": 13,
+    "backend": 20
+  },
+  "link_and_id_errors": [],
+  "source_locators": [
+    {
+      "id": "B-18",
+      "path": "apps/server/internal/task/task.go",
+      "anchor": "func (q *Queue) RunOnce",
+      "lines": [
+        877
+      ],
+      "file_sha256": "d7371468c23184b0f9077d86455969edf9f52eba1eb6be7eeee83275fcf318fc",
+      "evidence": "source control flow; dynamic consequences not fault-injected"
+    },
+    {
+      "id": "B-18",
+      "path": "apps/server/internal/task/task.go",
+      "anchor": "func (q *Queue) finish",
+      "lines": [
+        972
+      ],
+      "file_sha256": "d7371468c23184b0f9077d86455969edf9f52eba1eb6be7eeee83275fcf318fc",
+      "evidence": "source control flow; dynamic consequences not fault-injected"
+    },
+    {
+      "id": "B-18",
+      "path": "apps/server/internal/task/task.go",
+      "anchor": "func (q *Queue) Cancel",
+      "lines": [
+        644
+      ],
+      "file_sha256": "d7371468c23184b0f9077d86455969edf9f52eba1eb6be7eeee83275fcf318fc",
+      "evidence": "source control flow; dynamic consequences not fault-injected"
+    },
+    {
+      "id": "B-18",
+      "path": "apps/server/internal/service/launcher_task.go",
+      "anchor": "return ex.Succeed",
+      "lines": [
+        142,
+        369
+      ],
+      "file_sha256": "a25e80b39b765679e48da7be85f4cd297cbede3dd09066a856fd95c01e4ffa09",
+      "evidence": "source control flow; dynamic consequences not fault-injected"
+    },
+    {
+      "id": "B-18",
+      "path": "apps/server/internal/task/http_adapter.go",
+      "anchor": "queue, err := NewQueue",
+      "lines": [
+        29
+      ],
+      "file_sha256": "83b9ebd0f3167b08bb37a178c75bf016489910142236665f28dee545bfc96774",
+      "evidence": "source control flow; dynamic consequences not fault-injected"
+    },
+    {
+      "id": "B-18",
+      "path": "apps/server/internal/application/composition/composition.go",
+      "anchor": "tasks := service.NewTaskAPI",
+      "lines": [
+        41
+      ],
+      "file_sha256": "dc5b062cccfe16d37d717e5e90fe7628fe89044ecf3b8f6a3b2cb7a4c7ecf6de",
+      "evidence": "source control flow; dynamic consequences not fault-injected"
+    },
+    {
+      "id": "B-19",
+      "path": "apps/server/internal/service/content.go",
+      "anchor": "func validateContentSemantics",
+      "lines": [
+        374
+      ],
+      "file_sha256": "2f21850cbacf2864502a21147c50d9fd60bfe1e542612850af143117bde08378",
+      "evidence": "source control flow; dynamic consequences not fault-injected"
+    },
+    {
+      "id": "B-19",
+      "path": "apps/server/internal/service/content.go",
+      "anchor": "func (a *API) ApplyContent",
+      "lines": [
+        220
+      ],
+      "file_sha256": "2f21850cbacf2864502a21147c50d9fd60bfe1e542612850af143117bde08378",
+      "evidence": "source control flow; dynamic consequences not fault-injected"
+    },
+    {
+      "id": "B-19",
+      "path": "apps/server/internal/store/content_repo.go",
+      "anchor": "func (r *Repository) ApplyContent",
+      "lines": [
+        216
+      ],
+      "file_sha256": "4286b849297f7b52f0926663d107fc6fce6602ed8f97bfaba795dad0d13c50ca",
+      "evidence": "source control flow; dynamic consequences not fault-injected"
+    },
+    {
+      "id": "B-19",
+      "path": "apps/server/internal/service/build.go",
+      "anchor": "func (a *API) RunDeliveryChecks",
+      "lines": [
+        228
+      ],
+      "file_sha256": "3bb1713ca4a05d4b6fab121f7040a0c340556ec4fbc59293e4125ee76af4c17e",
+      "evidence": "source control flow; dynamic consequences not fault-injected"
+    },
+    {
+      "id": "B-19",
+      "path": "apps/server/internal/service/build.go",
+      "anchor": "if len(checks) == 0",
+      "lines": [
+        376
+      ],
+      "file_sha256": "3bb1713ca4a05d4b6fab121f7040a0c340556ec4fbc59293e4125ee76af4c17e",
+      "evidence": "source control flow; dynamic consequences not fault-injected"
+    },
+    {
+      "id": "B-20",
+      "path": "apps/server/internal/service/publish.go",
+      "anchor": "func (s *P7Service) publishOnce",
+      "lines": [
+        207
+      ],
+      "file_sha256": "a148493b360a455518c5db653417e8755ee471fe4571e83702812dd279975b56",
+      "evidence": "source control flow; dynamic consequences not fault-injected"
+    },
+    {
+      "id": "B-20",
+      "path": "apps/server/internal/service/publish.go",
+      "anchor": "func (s *P7Service) RetryPublish",
+      "lines": [
+        186
+      ],
+      "file_sha256": "a148493b360a455518c5db653417e8755ee471fe4571e83702812dd279975b56",
+      "evidence": "source control flow; dynamic consequences not fault-injected"
+    },
+    {
+      "id": "B-20",
+      "path": "apps/server/internal/service/publish.go",
+      "anchor": "func (s *P7Service) PollRelease",
+      "lines": [
+        292
+      ],
+      "file_sha256": "a148493b360a455518c5db653417e8755ee471fe4571e83702812dd279975b56",
+      "evidence": "source control flow; dynamic consequences not fault-injected"
+    },
+    {
+      "id": "R-04",
+      "path": "launcherCore/src/download/cache.rs",
+      "anchor": "with_extension(\"partial\")",
+      "lines": [
+        194,
+        603,
+        617,
+        814
+      ],
+      "file_sha256": "d90708cb025bf7f673e60404a55bed85837f7a8d0d8f832f09fa93434d37213e",
+      "evidence": "source control flow; dynamic consequences not fault-injected"
+    },
+    {
+      "id": "R-04",
+      "path": "launcherCore/src/download/item.rs",
+      "anchor": "None => true",
+      "lines": [
+        76
+      ],
+      "file_sha256": "52ff46babbefe31e9e62c762dbf95ef8ae104132868e7678f693099df9f92021",
+      "evidence": "source control flow; dynamic consequences not fault-injected"
+    },
+    {
+      "id": "R-11",
+      "path": "apps/server/internal/service/launcher/launcher.go",
+      "anchor": "func (r *Runner) LaunchManaged",
+      "lines": [
+        200
+      ],
+      "file_sha256": "af0762605d1dca8fd3f6fbc5560d2a547094a560bd894e6ec111496455190e57",
+      "evidence": "source control flow; dynamic consequences not fault-injected"
+    },
+    {
+      "id": "R-11",
+      "path": "apps/server/internal/service/launcher_task.go",
+      "anchor": "func (a *API) SubmitLauncherInstall",
+      "lines": [
+        402
+      ],
+      "file_sha256": "a25e80b39b765679e48da7be85f4cd297cbede3dd09066a856fd95c01e4ffa09",
+      "evidence": "source control flow; dynamic consequences not fault-injected"
+    },
+    {
+      "id": "R-11",
+      "path": "apps/server/internal/service/launcher_task.go",
+      "anchor": "func (a *API) SubmitLauncherLaunch",
+      "lines": [
+        441
+      ],
+      "file_sha256": "a25e80b39b765679e48da7be85f4cd297cbede3dd09066a856fd95c01e4ffa09",
+      "evidence": "source control flow; dynamic consequences not fault-injected"
+    },
+    {
+      "id": "R-11",
+      "path": "apps/server/internal/service/run_session.go",
+      "anchor": "func (h *RunSessionHub) Subscribe",
+      "lines": [
+        157
+      ],
+      "file_sha256": "4e8900af5239e965f8d5f38c2b3dc7af90af6e6cc70b8b810f211547d85a52fb",
+      "evidence": "source control flow; dynamic consequences not fault-injected"
+    },
+    {
+      "id": "R-11",
+      "path": "apps/server/internal/service/run_session.go",
+      "anchor": "func (h *RunSessionHub) IsLive",
+      "lines": [
+        195
+      ],
+      "file_sha256": "4e8900af5239e965f8d5f38c2b3dc7af90af6e6cc70b8b810f211547d85a52fb",
+      "evidence": "source control flow; dynamic consequences not fault-injected"
+    },
+    {
+      "id": "R-11",
+      "path": "apps/server/internal/service/run_session_api.go",
+      "anchor": "LineCount(r.ID) == 0 && r.PID == 0",
+      "lines": [
+        210
+      ],
+      "file_sha256": "eac9f3fef414acd8bc5a4546b365cfb3319dbed170bed073bc29c127c894c811",
+      "evidence": "source control flow; dynamic consequences not fault-injected"
+    },
+    {
+      "id": "F-04",
+      "path": "apps/server/internal/service/item_catalog.go",
+      "anchor": "PublishCatalogGenerationWithInputSet",
+      "lines": [
+        770
+      ],
+      "file_sha256": "d7e6f3c5af3de3034f06a7ffe28a207b243989db5236dee301df2619d30e40ad",
+      "evidence": "source control flow; dynamic consequences not fault-injected"
+    },
+    {
+      "id": "F-04",
+      "path": "apps/server/internal/store/catalog_generation_repo.go",
+      "anchor": "func (r *Repository) finishCatalogPublicationState",
+      "lines": [
+        444
+      ],
+      "file_sha256": "445b95c7487579755189610051cea7447a78ce7cc877452faf2c76bba28096bd",
+      "evidence": "source control flow; dynamic consequences not fault-injected"
+    },
+    {
+      "id": "F-19",
+      "path": "apps/server/internal/store/catalog_generation_repo.go",
+      "anchor": "stage(\"final_input_fence\")",
+      "lines": [
+        397
+      ],
+      "file_sha256": "445b95c7487579755189610051cea7447a78ce7cc877452faf2c76bba28096bd",
+      "evidence": "source control flow; dynamic consequences not fault-injected"
+    },
+    {
+      "id": "F-19",
+      "path": "apps/server/internal/store/catalog_generation_repo.go",
+      "anchor": "tx.checkCatalogPublicationAuthority",
+      "lines": [
+        68,
+        136,
+        399
+      ],
+      "file_sha256": "445b95c7487579755189610051cea7447a78ce7cc877452faf2c76bba28096bd",
+      "evidence": "source control flow; dynamic consequences not fault-injected"
+    }
+  ],
+  "acceptance_scope": "Audit document coverage and source anchors; not functional repair acceptance"
+}

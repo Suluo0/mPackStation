@@ -1,0 +1,728 @@
+Browser tab: 2, Title: "mPackStation", URL: "http://127.0.0.1:5271/?pack=pack-c29379abbc4a7914c61475ba&q=%E7%AB%B9%E9%97%A8&item=minecraft%3Abamboo_door&mode=graph&rd=in".
+1 AXWebArea mPackStation, URL: 127.0.0.1:5271/?pack=pack-c29379abbc4a7914c61475ba&q=%E7%AB%B9%E9%97%A8&item=minecraft%3Abamboo_door&mode=graph&rd=in
+	2 container root
+		3 container
+			4 button Project Kindling NeoForge All Candidates Test · 1.21.1 · NeoForge
+				92 text Project Kindling NeoForge All Candidates Test
+				93 text ·
+				94 text 1.21.1
+				95 text ·
+				96 text NeoForge
+			5 button ✓, Help: 没有待解决问题
+			97 text v 0.1.0
+			6 button 包模组解析, Help: 解析包内全部模组的内容（已解析过的自动跳过）；进度看底部「日志」
+			7 button 运行
+			8 button ⌘K
+		9 container
+			10 button (expanded) Description: 项目管理, Secondary Actions: Collapse
+			11 button (collapsed) Description: 新增模组, Secondary Actions: Expand
+			12 button (collapsed) Description: 版本管理, Secondary Actions: Expand
+			13 button (collapsed) Description: 构建, Secondary Actions: Expand
+			14 container
+				15 text Project Kindling NeoForge All Candidates Test
+				16 button Description: 目录, Help: 目录管理（0 个）
+				17 text field (settable) 竹门
+				18 button 清空输入
+				19 button Description: 解析依赖, Help: 解析全部模组依赖，锁定版本并检测冲突
+				20 button Description: 解析全部模组内容, Help: 解析包内全部模组的内容（已解析过的会自动跳过）；进度看底部「日志」
+				21 button Description: 搜索物品, Help: 搜索包内物品（本地目录，支持中英文名 / ID / 来源缩写）
+				22 container
+					23 text 命中 1
+					98 container minecraft:bamboo_door
+						99 text 竹门 minecraft:bamboo_door
+			100 container
+				101 button (expanded) 内容管理, Secondary Actions: Collapse
+				102 button (expanded) 模组管理 194/194, Secondary Actions: Collapse
+					103 text 模组管理
+					104 text 194/194
+				105 container 我的世界 · 双击展开 / 收起 · 右键更多操作
+					106 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					107 text 我的世界 Minecraft 原版
+				108 container [1.21.1] SecurityCraft v1.10.2.1 · 双击展开 / 收起 · 右键更多操作
+					109 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					110 text [1.21.1] SecurityCraft v1.10.2.1
+				111 container actuallyadditions-1.3.26+mc1.21.1 · 双击展开 / 收起 · 右键更多操作
+					112 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					113 text actuallyadditions-1.3.26+mc1.21.1
+				114 container almostunified-neoforge-1.21.1-1.4.2 · 双击展开 / 收起 · 右键更多操作
+					115 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					116 text almostunified-neoforge-1.21.1-1.4.2
+				117 container almostunified_ie-neoforge-1.21.1-1.0.1 · 双击展开 / 收起 · 右键更多操作
+					118 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					119 text almostunified_ie-neoforge-1.21.1-1.0.1
+				120 container alternate_current-mc1.21-1.9.0 · 双击展开 / 收起 · 右键更多操作
+					121 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					122 text alternate_current-mc1.21-1.9.0
+				123 container animal_feeding_trough-1.1.2+1.21-neoforge · 双击展开 / 收起 · 右键更多操作
+					124 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					125 text animal_feeding_trough-1.1.2+1.21-neoforge
+				126 container another_furniture-neoforge-4.0.2 · 双击展开 / 收起 · 右键更多操作
+					127 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					128 text another_furniture-neoforge-4.0.2
+				129 container anvilcraft-neoforge-1.21.1-1.6.0+snapshot.2151 · 双击展开 / 收起 · 右键更多操作
+					130 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					131 text anvilcraft-neoforge-1.21.1-1.6.0+snapshot.2151
+				132 container appleskin-neoforge-mc1.21-3.0.9 · 双击展开 / 收起 · 右键更多操作
+					133 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					134 text appleskin-neoforge-mc1.21-3.0.9
+				135 container appliedenergistics2-19.2.17 · 双击展开 / 收起 · 右键更多操作
+					136 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					137 text appliedenergistics2-19.2.17
+				138 container architectury-13.0.11-neoforge · 双击展开 / 收起 · 右键更多操作
+					139 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					140 text architectury-13.0.11-neoforge
+				141 container ars_nouveau-1.21.1-5.13.0 · 双击展开 / 收起 · 右键更多操作
+					142 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					143 text ars_nouveau-1.21.1-5.13.0
+				144 container artifacts-neoforge-13.2.1 · 双击展开 / 收起 · 右键更多操作
+					145 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					146 text artifacts-neoforge-13.2.1
+				147 container athena-neoforge-1.21.1-4.0.6 · 双击展开 / 收起 · 右键更多操作
+					148 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					149 text athena-neoforge-1.21.1-4.0.6
+				150 container atmospheric-1.21.1-7.0.1 · 双击展开 / 收起 · 右键更多操作
+					151 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					152 text atmospheric-1.21.1-7.0.1
+				153 container autumnity-1.21.1-6.0.1 · 双击展开 / 收起 · 右键更多操作
+					154 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					155 text autumnity-1.21.1-6.0.1
+				156 container BadOptimizations-2.4.1-1.21.1 · 双击展开 / 收起 · 右键更多操作
+					157 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					158 text BadOptimizations-2.4.1-1.21.1
+				159 container balm-neoforge-1.21.1-21.0.65 · 双击展开 / 收起 · 右键更多操作
+					160 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					161 text balm-neoforge-1.21.1-21.0.65
+				162 container better-advanced-tooltips-2101.1.0-build.5 · 双击展开 / 收起 · 右键更多操作
+					163 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					164 text better-advanced-tooltips-2101.1.0-build.5
+				165 container bettercombat-neoforge-2.4.0+1.21.1 · 双击展开 / 收起 · 右键更多操作
+					166 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					167 text bettercombat-neoforge-2.4.0+1.21.1
+				168 container BiomesOPlenty-neoforge-1.21.1-21.1.0.14 · 双击展开 / 收起 · 右键更多操作
+					169 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					170 text BiomesOPlenty-neoforge-1.21.1-21.1.0.14
+				171 container blockui-1.0.211-1.21.1-snapshot · 双击展开 / 收起 · 右键更多操作
+					172 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					173 text blockui-1.0.211-1.21.1-snapshot
+				174 container blueprint-1.21.1-8.1.1 · 双击展开 / 收起 · 右键更多操作
+					175 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					176 text blueprint-1.21.1-8.1.1
+				177 container BOMD-NeoForge-1.21-1.3.3 · 双击展开 / 收起 · 右键更多操作
+					178 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					179 text BOMD-NeoForge-1.21-1.3.3
+				180 container born_in_chaos_[Neoforge]_1.21.1_1.7.6 · 双击展开 / 收起 · 右键更多操作
+					181 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					182 text born_in_chaos_[Neoforge]_1.21.1_1.7.6
+				183 container BrewinAndChewin-neoforge-4.5.0+1.21.1 · 双击展开 / 收起 · 右键更多操作
+					184 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					185 text BrewinAndChewin-neoforge-4.5.0+1.21.1
+				186 container c2me-neoforge-mc1.21.1-0.4.0-alpha.0.120 · 双击展开 / 收起 · 右键更多操作
+					187 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					188 text c2me-neoforge-mc1.21.1-0.4.0-alpha.0.120
+				189 container cc-tweaked-1.21.1-forge-1.120.2 · 双击展开 / 收起 · 右键更多操作
+					190 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					191 text cc-tweaked-1.21.1-forge-1.120.2
+				192 container CerbonsAPI-NeoForge-1.21-1.3.0 · 双击展开 / 收起 · 右键更多操作
+					193 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					194 text CerbonsAPI-NeoForge-1.21-1.3.0
+				195 container chipped-neoforge-1.21.1-4.0.2 · 双击展开 / 收起 · 右键更多操作
+					196 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					197 text chipped-neoforge-1.21.1-4.0.2
+				198 container Chunky-NeoForge-1.4.23 · 双击展开 / 收起 · 右键更多操作
+					199 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					200 text Chunky-NeoForge-1.4.23
+				201 container cloth-config-15.0.140-neoforge · 双击展开 / 收起 · 右键更多操作
+					202 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					203 text cloth-config-15.0.140-neoforge
+				204 container Clumps-neoforge-1.21.1-19.0.0.1 · 双击展开 / 收起 · 右键更多操作
+					205 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					206 text Clumps-neoforge-1.21.1-19.0.0.1
+				207 container Cobblemon-neoforge-1.7.3+1.21.1 · 双击展开 / 收起 · 右键更多操作
+					208 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					209 text Cobblemon-neoforge-1.7.3+1.21.1
+				210 container comforts-neoforge-9.0.5+1.21.1 · 双击展开 / 收起 · 右键更多操作
+					211 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					212 text comforts-neoforge-9.0.5+1.21.1
+				213 container commoncapabilities-1.21.1-neoforge-2.11.5-363 · 双击展开 / 收起 · 右键更多操作
+					214 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					215 text commoncapabilities-1.21.1-neoforge-2.11.5-363
+				216 container compactmachines-neoforge-7.0.81 · 双击展开 / 收起 · 右键更多操作
+					217 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					218 text compactmachines-neoforge-7.0.81
+				219 container compactmachinespor-0.9.1 · 双击展开 / 收起 · 右键更多操作
+					220 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					221 text compactmachinespor-0.9.1
+				222 container cookingforblockheads-neoforge-1.21.1-21.1.24 · 双击展开 / 收起 · 右键更多操作
+					223 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					224 text cookingforblockheads-neoforge-1.21.1-21.1.24
+				225 container Corgilib-NeoForge-1.21.1-5.0.0.9 · 双击展开 / 收起 · 右键更多操作
+					226 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					227 text Corgilib-NeoForge-1.21.1-5.0.0.9
+				228 container corpse-neoforge-1.21.1-1.1.13 · 双击展开 / 收起 · 右键更多操作
+					229 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					230 text corpse-neoforge-1.21.1-1.1.13
+				231 container create-1.21.1-6.0.10 · 双击展开 / 收起 · 右键更多操作
+					232 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					233 text create-1.21.1-6.0.10
+				234 container createdeco-2.1.3 · 双击展开 / 收起 · 右键更多操作
+					235 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					236 text createdeco-2.1.3
+				237 container Cucumber-1.21.1-8.0.16 · 双击展开 / 收起 · 右键更多操作
+					238 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					239 text Cucumber-1.21.1-8.0.16
+				240 container curios-neoforge-9.5.1+1.21.1 · 双击展开 / 收起 · 右键更多操作
+					241 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					242 text curios-neoforge-9.5.1+1.21.1
+				243 container cyclopscore-1.21.1-neoforge-1.29.2 · 双击展开 / 收起 · 右键更多操作
+					244 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					245 text cyclopscore-1.21.1-neoforge-1.29.2
+				246 container deeperdarker-neoforge-1.21.1-1.4.1 · 双击展开 / 收起 · 右键更多操作
+					247 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					248 text deeperdarker-neoforge-1.21.1-1.4.1
+				249 container domum-ornamentum-1.0.234-snapshot-main · 双击展开 / 收起 · 右键更多操作
+					250 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					251 text domum-ornamentum-1.0.234-snapshot-main
+				252 container embeddium-1.0.15+mc1.21.1 · 双击展开 / 收起 · 右键更多操作
+					253 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					254 text embeddium-1.0.15+mc1.21.1
+				255 container enderio-8.2.11-beta · 双击展开 / 收起 · 右键更多操作
+					256 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					257 text enderio-8.2.11-beta
+				258 container energizedpower-3.0.0+1.21.1-neoforge · 双击展开 / 收起 · 右键更多操作
+					259 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					260 text energizedpower-3.0.0+1.21.1-neoforge
+				261 container entangled-1.3.21-neoforge-mc1.21 · 双击展开 / 收起 · 右键更多操作
+					262 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					263 text entangled-1.3.21-neoforge-mc1.21
+				264 container entityculling-neoforge-1.10.5-mc1.21.1 · 双击展开 / 收起 · 右键更多操作
+					265 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					266 text entityculling-neoforge-1.10.5-mc1.21.1
+				267 container epic-fight-21.17.3.1-mc1.21.1-neoforge · 双击展开 / 收起 · 右键更多操作
+					268 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					269 text epic-fight-21.17.3.1-mc1.21.1-neoforge
+				270 container epicfightcompat-1.1.0-mc1.21.1-neoforge · 双击展开 / 收起 · 右键更多操作
+					271 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					272 text epicfightcompat-1.1.0-mc1.21.1-neoforge
+				273 container evilcraft-1.21.1-neoforge-1.2.93 · 双击展开 / 收起 · 右键更多操作
+					274 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					275 text evilcraft-1.21.1-neoforge-1.2.93
+				276 container ExplorersCompass-1.21.1-3.4.0-neoforge · 双击展开 / 收起 · 右键更多操作
+					277 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					278 text ExplorersCompass-1.21.1-3.4.0-neoforge
+				279 container ExtremeReactors2-1.21.1-2.4.9 · 双击展开 / 收起 · 右键更多操作
+					280 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					281 text ExtremeReactors2-1.21.1-2.4.9
+				282 container FarmersDelight-1.21.1-1.3.2 · 双击展开 / 收起 · 右键更多操作
+					283 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					284 text FarmersDelight-1.21.1-1.3.2
+				285 container ferritecore-7.0.3-neoforge · 双击展开 / 收起 · 右键更多操作
+					286 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					287 text ferritecore-7.0.3-neoforge
+				288 container FluxNetworks-1.21.1-8.0.0 · 双击展开 / 收起 · 右键更多操作
+					289 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					290 text FluxNetworks-1.21.1-8.0.0
+				291 container forbidden_arcanus-2.6.1 · 双击展开 / 收起 · 右键更多操作
+					292 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					293 text forbidden_arcanus-2.6.1
+				294 container FramedBlocks-10.6.1 · 双击展开 / 收起 · 右键更多操作
+					295 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					296 text FramedBlocks-10.6.1
+				297 container ftb-backups-3-21.1.5 · 双击展开 / 收起 · 右键更多操作
+					298 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					299 text ftb-backups-3-21.1.5
+				300 container ftb-chunks-neoforge-2101.1.21 · 双击展开 / 收起 · 右键更多操作
+					301 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					302 text ftb-chunks-neoforge-2101.1.21
+				303 container ftb-library-neoforge-2101.1.35 · 双击展开 / 收起 · 右键更多操作
+					304 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					305 text ftb-library-neoforge-2101.1.35
+				306 container ftb-quests-neoforge-2101.1.31 · 双击展开 / 收起 · 右键更多操作
+					307 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					308 text ftb-quests-neoforge-2101.1.31
+				309 container ftb-teams-neoforge-2101.1.10 · 双击展开 / 收起 · 右键更多操作
+					310 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					311 text ftb-teams-neoforge-2101.1.10
+				312 container functionalstorage-1.21.1-1.5.7 · 双击展开 / 收起 · 右键更多操作
+					313 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					314 text functionalstorage-1.21.1-1.5.7
+				315 container fusion-1.3.12-neoforge-mc1.21.1 · 双击展开 / 收起 · 右键更多操作
+					316 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					317 text fusion-1.3.12-neoforge-mc1.21.1
+				318 container geckolib-neoforge-1.21.1-4.9.2 · 双击展开 / 收起 · 右键更多操作
+					319 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					320 text geckolib-neoforge-1.21.1-4.9.2
+				321 container GlitchCore-neoforge-1.21.1-2.1.0.2 · 双击展开 / 收起 · 右键更多操作
+					322 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					323 text GlitchCore-neoforge-1.21.1-2.1.0.2
+				324 container goety-3.1.2 · 双击展开 / 收起 · 右键更多操作
+					325 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					326 text goety-3.1.2
+				327 container guardvillagers-2.4.10-1.21.1 · 双击展开 / 收起 · 右键更多操作
+					328 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					329 text guardvillagers-2.4.10-1.21.1
+				330 container guideme-21.1.17 · 双击展开 / 收起 · 右键更多操作
+					331 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					332 text guideme-21.1.17
+				333 container handcrafted-neoforge-1.21.1-4.0.3 · 双击展开 / 收起 · 右键更多操作
+					334 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					335 text handcrafted-neoforge-1.21.1-4.0.3
+				336 container HostileNeuralNetworks-1.21.1-6.5.1 · 双击展开 / 收起 · 右键更多操作
+					337 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					338 text HostileNeuralNetworks-1.21.1-6.5.1
+				339 container ImmediatelyFast-NeoForge-1.6.11+1.21.1 · 双击展开 / 收起 · 右键更多操作
+					340 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					341 text ImmediatelyFast-NeoForge-1.6.11+1.21.1
+				342 container immersive_aircraft-1.4.6+1.21.1-neoforge · 双击展开 / 收起 · 右键更多操作
+					343 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					344 text immersive_aircraft-1.4.6+1.21.1-neoforge
+				345 container ImmersiveEngineering-1.21.1-12.4.2-194 · 双击展开 / 收起 · 右键更多操作
+					346 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					347 text ImmersiveEngineering-1.21.1-12.4.2-194
+				348 container industrialforegoing-1.21-3.6.39 · 双击展开 / 收起 · 右键更多操作
+					349 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					350 text industrialforegoing-1.21-3.6.39
+				351 container invtweaks-1.21.1-1.2.0 · 双击展开 / 收起 · 右键更多操作
+					352 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					353 text invtweaks-1.21.1-1.2.0
+				354 container ironfurnaces-neoforge-1.21.1-4.3.2 · 双击展开 / 收起 · 右键更多操作
+					355 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					356 text ironfurnaces-neoforge-1.21.1-4.3.2
+				357 container irons_lib-1.21.1-2.1.0 · 双击展开 / 收起 · 右键更多操作
+					358 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					359 text irons_lib-1.21.1-2.1.0
+				360 container irons_spellbooks-1.21.1-3.16.2 · 双击展开 / 收起 · 右键更多操作
+					361 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					362 text irons_spellbooks-1.21.1-3.16.2
+				363 container Jade-1.21.1-NeoForge-15.10.6 · 双击展开 / 收起 · 右键更多操作
+					364 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					365 text Jade-1.21.1-NeoForge-15.10.6
+				366 container JadeAddons-1.21.1-NeoForge-6.1.0 · 双击展开 / 收起 · 右键更多操作
+					367 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					368 text JadeAddons-1.21.1-NeoForge-6.1.0
+				369 container jamlib-neoforge-1.3.6+1.21.1 · 双击展开 / 收起 · 右键更多操作
+					370 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					371 text jamlib-neoforge-1.3.6+1.21.1
+				372 container JAOPCA-1.21.1-5.0.14.23 · 双击展开 / 收起 · 右键更多操作
+					373 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					374 text JAOPCA-1.21.1-5.0.14.23
+				375 container jdttimeaccelerators-neoforge-1.21.1-2.2.0 · 双击展开 / 收起 · 右键更多操作
+					376 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					377 text jdttimeaccelerators-neoforge-1.21.1-2.2.0
+				378 container jei-1.21.1-neoforge-19.44.0.401 · 双击展开 / 收起 · 右键更多操作
+					379 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					380 text jei-1.21.1-neoforge-19.44.0.401
+				381 container justdirethings-1.5.7 · 双击展开 / 收起 · 右键更多操作
+					382 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					383 text justdirethings-1.5.7
+				384 container kotlinforforge-5.12.0-all · 双击展开 / 收起 · 右键更多操作
+					385 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					386 text kotlinforforge-5.12.0-all
+				387 container kubejs-neoforge-2101.7.2-build.377 · 双击展开 / 收起 · 右键更多操作
+					388 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					389 text kubejs-neoforge-2101.7.2-build.377
+				390 container L_Ender's Cataclysm 1.21.1-3.32 · 双击展开 / 收起 · 右键更多操作
+					391 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					392 text L_Ender's Cataclysm 1.21.1-3.32
+				393 container laserio-1.9.11 · 双击展开 / 收起 · 右键更多操作
+					394 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					395 text laserio-1.9.11
+				396 container LeavesBeGone-v21.1.1-1.21.1-NeoForge · 双击展开 / 收起 · 右键更多操作
+					397 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					398 text LeavesBeGone-v21.1.1-1.21.1-NeoForge
+				399 container legendary_monsters-2.1.21 MC 1.21.1 · 双击展开 / 收起 · 右键更多操作
+					400 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					401 text legendary_monsters-2.1.21 MC 1.21.1
+				402 container letsdo-beachparty-neoforge-2.1.4 · 双击展开 / 收起 · 右键更多操作
+					403 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					404 text letsdo-beachparty-neoforge-2.1.4
+				405 container letsdo-meadow-neoforge-1.4.8 · 双击展开 / 收起 · 右键更多操作
+					406 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					407 text letsdo-meadow-neoforge-1.4.8
+				408 container letsdo-vinery-neoforge-1.5.3 · 双击展开 / 收起 · 右键更多操作
+					409 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					410 text letsdo-vinery-neoforge-1.5.3
+				411 container lionfishapi-3.1 · 双击展开 / 收起 · 右键更多操作
+					412 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					413 text lionfishapi-3.1
+				414 container lithium-neoforge-0.15.4+mc1.21.1 · 双击展开 / 收起 · 右键更多操作
+					415 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					416 text lithium-neoforge-0.15.4+mc1.21.1
+				417 container lithostitched-1.7.13-neoforge-21.1 · 双击展开 / 收起 · 右键更多操作
+					418 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					419 text lithostitched-1.7.13-neoforge-21.1
+				420 container lodestone-1.21.1-1.8.2 · 双击展开 / 收起 · 右键更多操作
+					421 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					422 text lodestone-1.21.1-1.8.2
+				423 container logistics-0.8.6+mc1.21.1.neoforge · 双击展开 / 收起 · 右键更多操作
+					424 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					425 text logistics-0.8.6+mc1.21.1.neoforge
+				426 container lootjs-neoforge-1.21.1-3.7.0 · 双击展开 / 收起 · 右键更多操作
+					427 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					428 text lootjs-neoforge-1.21.1-3.7.0
+				429 container mahoutsukai-1.21.1-v1.36.8 · 双击展开 / 收起 · 右键更多操作
+					430 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					431 text mahoutsukai-1.21.1-v1.36.8
+				432 container malum-1.21.1-1.8.2 · 双击展开 / 收起 · 右键更多操作
+					433 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					434 text malum-1.21.1-1.8.2
+				435 container mca-neoforge-7.7.35-beta.3+1.21.1 · 双击展开 / 收起 · 右键更多操作
+					436 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					437 text mca-neoforge-7.7.35-beta.3+1.21.1
+				438 container mcjtylib-1.21-9.0.21 · 双击展开 / 收起 · 右键更多操作
+					439 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					440 text mcjtylib-1.21-9.0.21
+				441 container Mekanism-1.21.1-10.7.19.85 · 双击展开 / 收起 · 右键更多操作
+					442 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					443 text Mekanism-1.21.1-10.7.19.85
+				444 container Modern-Dynamics-0.9.6 · 双击展开 / 收起 · 右键更多操作
+					445 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					446 text Modern-Dynamics-0.9.6
+				447 container Modern-Industrialization-2.5.6 · 双击展开 / 收起 · 右键更多操作
+					448 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					449 text Modern-Industrialization-2.5.6
+				450 container modernfix-neoforge-5.27.20+mc1.21.1 · 双击展开 / 收起 · 右键更多操作
+					451 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					452 text modernfix-neoforge-5.27.20+mc1.21.1
+				453 container modonomicon-1.21.1-neoforge-1.120.4 · 双击展开 / 收起 · 右键更多操作
+					454 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					455 text modonomicon-1.21.1-neoforge-1.120.4
+				456 container modular-routers-13.2.7+mc1.21.1 · 双击展开 / 收起 · 右键更多操作
+					457 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					458 text modular-routers-13.2.7+mc1.21.1
+				459 container moonlight-1.21.1-3.3.3-neoforge · 双击展开 / 收起 · 右键更多操作
+					460 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					461 text moonlight-1.21.1-3.3.3-neoforge
+				462 container MouseTweaks-neoforge-mc1.21-2.26.1 · 双击展开 / 收起 · 右键更多操作
+					463 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					464 text MouseTweaks-neoforge-mc1.21-2.26.1
+				465 container mowziesmobs-1.21.1-1.8.2 · 双击展开 / 收起 · 右键更多操作
+					466 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					467 text mowziesmobs-1.21.1-1.8.2
+				468 container multipiston-1.2.58-1.21.1 · 双击展开 / 收起 · 右键更多操作
+					469 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					470 text multipiston-1.2.58-1.21.1
+				471 container MysticalAgriculture-1.21.1-8.0.27 · 双击展开 / 收起 · 右键更多操作
+					472 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					473 text MysticalAgriculture-1.21.1-8.0.27
+				474 container naturalist-2.0.2-neoforge-1.21.1 · 双击展开 / 收起 · 右键更多操作
+					475 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					476 text naturalist-2.0.2-neoforge-1.21.1
+				477 container NaturesAura-41.9 · 双击展开 / 收起 · 右键更多操作
+					478 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					479 text NaturesAura-41.9
+				480 container NaturesCompass-1.21.1-3.4.0-neoforge · 双击展开 / 收起 · 右键更多操作
+					481 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					482 text NaturesCompass-1.21.1-3.4.0-neoforge
+				483 container nexuslib-neoforge-1.21.1-1.1.5 · 双击展开 / 收起 · 右键更多操作
+					484 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					485 text nexuslib-neoforge-1.21.1-1.1.5
+				486 container noisium-neoforge-2.3.0+mc1.21-1.21.1 · 双击展开 / 收起 · 右键更多操作
+					487 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					488 text noisium-neoforge-2.3.0+mc1.21-1.21.1
+				489 container NuclearCraft-1.21.1-1.3.0-beta1 · 双击展开 / 收起 · 右键更多操作
+					490 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					491 text NuclearCraft-1.21.1-1.3.0-beta1
+				492 container NuclearRadiation-1.21.1-1.0.9 · 双击展开 / 收起 · 右键更多操作
+					493 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					494 text NuclearRadiation-1.21.1-1.0.9
+				495 container occultism-1.21.1-neoforge-1.224.2 · 双击展开 / 收起 · 右键更多操作
+					496 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					497 text occultism-1.21.1-neoforge-1.224.2
+				498 container OctoLib-NEOFORGE-0.6.2+1.21 · 双击展开 / 收起 · 右键更多操作
+					499 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					500 text OctoLib-NEOFORGE-0.6.2+1.21
+				501 container Oh-The-Biomes-Weve-Gone-NeoForge-2.6.0 · 双击展开 / 收起 · 右键更多操作
+					502 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					503 text Oh-The-Biomes-Weve-Gone-NeoForge-2.6.0
+				504 container Oh-The-Trees-Youll-Grow-neoforge-1.21.1-5.3.2 · 双击展开 / 收起 · 右键更多操作
+					505 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					506 text Oh-The-Trees-Youll-Grow-neoforge-1.21.1-5.3.2
+				507 container oritech-neoforge-1.21.1-1.2.10 · 双击展开 / 收起 · 右键更多操作
+					508 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					509 text oritech-neoforge-1.21.1-1.2.10
+				510 container owo-lib-neoforge-0.12.15.5-beta.1+1.21 · 双击展开 / 收起 · 右键更多操作
+					511 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					512 text owo-lib-neoforge-0.12.15.5-beta.1+1.21
+				513 container Patchouli-1.21.1-93-NEOFORGE · 双击展开 / 收起 · 右键更多操作
+					514 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					515 text Patchouli-1.21.1-93-NEOFORGE
+				516 container pipez-neoforge-1.21.1-1.2.31 · 双击展开 / 收起 · 右键更多操作
+					517 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					518 text pipez-neoforge-1.21.1-1.2.31
+				519 container Placebo-1.21.1-9.9.2 · 双击展开 / 收起 · 右键更多操作
+					520 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					521 text Placebo-1.21.1-9.9.2
+				522 container player-animation-lib-forge-2.0.4+1.21.1 · 双击展开 / 收起 · 右键更多操作
+					523 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					524 text player-animation-lib-forge-2.0.4+1.21.1
+				525 container pneumaticcraft-repressurized-8.2.23+mc1.21.1 · 双击展开 / 收起 · 右键更多操作
+					526 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					527 text pneumaticcraft-repressurized-8.2.23+mc1.21.1
+				528 container polymorph-neoforge-1.1.0+1.21.1 · 双击展开 / 收起 · 右键更多操作
+					529 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					530 text polymorph-neoforge-1.1.0+1.21.1
+				531 container potentials-neoforge-1.21-0.7.1 · 双击展开 / 收起 · 右键更多操作
+					532 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					533 text potentials-neoforge-1.21-0.7.1
+				534 container Powah-6.2.10 · 双击展开 / 收起 · 右键更多操作
+					535 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					536 text Powah-6.2.10
+				537 container prickle-neoforge-1.21.1-21.1.11 · 双击展开 / 收起 · 右键更多操作
+					538 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					539 text prickle-neoforge-1.21.1-21.1.11
+				540 container productivebees-1.21.1-13.13.0 · 双击展开 / 收起 · 右键更多操作
+					541 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					542 text productivebees-1.21.1-13.13.0
+				543 container productivemetalworks-1.21.1-1.15.1 · 双击展开 / 收起 · 右键更多操作
+					544 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					545 text productivemetalworks-1.21.1-1.15.1
+				546 container PuzzlesLib-v21.1.52-1.21.1-NeoForge · 双击展开 / 收起 · 右键更多操作
+					547 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					548 text PuzzlesLib-v21.1.52-1.21.1-NeoForge
+				549 container Quark-4.1-482 · 双击展开 / 收起 · 右键更多操作
+					550 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					551 text Quark-4.1-482
+				552 container Re-Avaritia-neoforge-1.21.1-1.4.1-release · 双击展开 / 收起 · 右键更多操作
+					553 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					554 text Re-Avaritia-neoforge-1.21.1-1.4.1-release
+				555 container rechiseled-1.2.5-neoforge-mc1.21 · 双击展开 / 收起 · 右键更多操作
+					556 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					557 text rechiseled-1.2.5-neoforge-mc1.21
+				558 container refinedstorage-neoforge-2.0.9 · 双击展开 / 收起 · 右键更多操作
+					559 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					560 text refinedstorage-neoforge-2.0.9
+				561 container relics-1.21.1-0.12.8 · 双击展开 / 收起 · 右键更多操作
+					562 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					563 text relics-1.21.1-0.12.8
+				564 container resourcefullib-neoforge-1.21-3.0.12 · 双击展开 / 收起 · 右键更多操作
+					565 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					566 text resourcefullib-neoforge-1.21-3.0.12
+				567 container rftoolsbase-1.21-6.0.11 · 双击展开 / 收起 · 右键更多操作
+					568 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					569 text rftoolsbase-1.21-6.0.11
+				570 container rftoolsutility-1.21-7.0.12 · 双击展开 / 收起 · 右键更多操作
+					571 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					572 text rftoolsutility-1.21-7.0.12
+				573 container rhino-2101.2.8-build.91 · 双击展开 / 收起 · 右键更多操作
+					574 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					575 text rhino-2101.2.8-build.91
+				576 container rightclickharvest-neoforge-4.6.1+1.21.1 · 双击展开 / 收起 · 右键更多操作
+					577 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					578 text rightclickharvest-neoforge-4.6.1+1.21.1
+				579 container saturn-mc1.21.1-0.1.5 · 双击展开 / 收起 · 右键更多操作
+					580 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					581 text saturn-mc1.21.1-0.1.5
+				582 container SmartBrainLib-neoforge-1.21.1-1.16.11 · 双击展开 / 收起 · 右键更多操作
+					583 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					584 text SmartBrainLib-neoforge-1.21.1-1.16.11
+				585 container sophisticatedbackpacks-1.21.1-3.25.77.2086 · 双击展开 / 收起 · 右键更多操作
+					586 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					587 text sophisticatedbackpacks-1.21.1-3.25.77.2086
+				588 container sophisticatedcore-1.21.1-1.4.86.2259 · 双击展开 / 收起 · 右键更多操作
+					589 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					590 text sophisticatedcore-1.21.1-1.4.86.2259
+				591 container sophisticatedstorage-1.21.1-1.5.85.2077 · 双击展开 / 收起 · 右键更多操作
+					592 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					593 text sophisticatedstorage-1.21.1-1.5.85.2077
+				594 container spark-1.10.124-neoforge · 双击展开 / 收起 · 右键更多操作
+					595 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					596 text spark-1.10.124-neoforge
+				597 container stellaris-1.21-neoforge-1.4.25 · 双击展开 / 收起 · 右键更多操作
+					598 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					599 text stellaris-1.21-neoforge-1.4.25
+				600 container storagedelight-26.07.01a-1.21-neoforge · 双击展开 / 收起 · 右键更多操作
+					601 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					602 text storagedelight-26.07.01a-1.21-neoforge
+				603 container structurize-1.0.832-1.21.1 · 双击展开 / 收起 · 右键更多操作
+					604 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					605 text structurize-1.0.832-1.21.1
+				606 container Super Factory Manager (SFM)-MC1.21.1-4.34.0 · 双击展开 / 收起 · 右键更多操作
+					607 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					608 text Super Factory Manager (SFM)-MC1.21.1-4.34.0
+				609 container supermartijn642configlib-1.1.8-neoforge-mc1.21 · 双击展开 / 收起 · 右键更多操作
+					610 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					611 text supermartijn642configlib-1.1.8-neoforge-mc1.21
+				612 container supermartijn642corelib-1.1.24-neoforge-mc1.21 · 双击展开 / 收起 · 右键更多操作
+					613 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					614 text supermartijn642corelib-1.1.24-neoforge-mc1.21
+				615 container supplementaries-1.21.1-3.8.9-neoforge · 双击展开 / 收起 · 右键更多操作
+					616 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					617 text supplementaries-1.21.1-3.8.9-neoforge
+				618 container tectonic-3.0.26-neoforge-21.1 · 双击展开 / 收起 · 右键更多操作
+					619 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					620 text tectonic-3.0.26-neoforge-21.1
+				621 container TerraBlender-neoforge-1.21.1-4.1.0.8 · 双击展开 / 收起 · 右键更多操作
+					622 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					623 text TerraBlender-neoforge-1.21.1-4.1.0.8
+				624 container Terralith_1.21.x_v2.5.8 · 双击展开 / 收起 · 右键更多操作
+					625 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					626 text Terralith_1.21.x_v2.5.8
+				627 container TF_Lost_Blocks-1.21.1-1.5.0 · 双击展开 / 收起 · 右键更多操作
+					628 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					629 text TF_Lost_Blocks-1.21.1-1.5.0
+				630 container the_bumblezone-7.15.3+1.21.1-neoforge · 双击展开 / 收起 · 右键更多操作
+					631 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					632 text the_bumblezone-7.15.3+1.21.1-neoforge
+				633 container The_Undergarden-1.21.1-0.9.6 · 双击展开 / 收起 · 右键更多操作
+					634 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					635 text The_Undergarden-1.21.1-0.9.6
+				636 container titanium-1.21-4.0.45 · 双击展开 / 收起 · 右键更多操作
+					637 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					638 text titanium-1.21-4.0.45
+				639 container torchmaster-neoforge-1.21.1-21.1.9 · 双击展开 / 收起 · 右键更多操作
+					640 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					641 text torchmaster-neoforge-1.21.1-21.1.9
+				642 container touhoulittlemaid-1.5.3-neoforge+mc1.21.1 · 双击展开 / 收起 · 右键更多操作
+					643 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					644 text touhoulittlemaid-1.5.3-neoforge+mc1.21.1
+				645 container towntalk-1.2.0 · 双击展开 / 收起 · 右键更多操作
+					646 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					647 text towntalk-1.2.0
+				648 container tramplenomore-neoforge-1.21.1-21.1.2 · 双击展开 / 收起 · 右键更多操作
+					649 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					650 text tramplenomore-neoforge-1.21.1-21.1.2
+				651 container twilightforest-1.21.1-4.8.3345-universal · 双击展开 / 收起 · 右键更多操作
+					652 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					653 text twilightforest-1.21.1-4.8.3345-universal
+				654 container upgrade_aquatic-1.21.1-7.0.1 · 双击展开 / 收起 · 右键更多操作
+					655 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					656 text upgrade_aquatic-1.21.1-7.0.1
+				657 container valhelsia_core-neoforge-1.21.1-1.1.4 · 双击展开 / 收起 · 右键更多操作
+					658 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					659 text valhelsia_core-neoforge-1.21.1-1.1.4
+				660 container villager-trading-plus-1.1+1.21 · 双击展开 / 收起 · 右键更多操作
+					661 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					662 text villager-trading-plus-1.1+1.21
+				663 container visible_energy-v0.0.2-1.21.1 · 双击展开 / 收起 · 右键更多操作
+					664 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					665 text visible_energy-v0.0.2-1.21.1
+				666 container waystones-neoforge-1.21.1-21.1.41 · 双击展开 / 收起 · 右键更多操作
+					667 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					668 text waystones-neoforge-1.21.1-21.1.41
+				669 container xaerominimap-neoforge-1.21.1-26.4.2 · 双击展开 / 收起 · 右键更多操作
+					670 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					671 text xaerominimap-neoforge-1.21.1-26.4.2
+				672 container xaeroworldmap-neoforge-1.21.1-1.44.2 · 双击展开 / 收起 · 右键更多操作
+					673 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					674 text xaeroworldmap-neoforge-1.21.1-1.44.2
+				675 container xnet-1.21-7.0.7 · 双击展开 / 收起 · 右键更多操作
+					676 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					677 text xnet-1.21-7.0.7
+				678 container YungsApi-1.21.1-NeoForge-5.1.6 · 双击展开 / 收起 · 右键更多操作
+					679 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					680 text YungsApi-1.21.1-NeoForge-5.1.6
+				681 container YungsCaveBiomes-1.21.1-NeoForge-3.1.1 · 双击展开 / 收起 · 右键更多操作
+					682 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					683 text YungsCaveBiomes-1.21.1-NeoForge-3.1.1
+				684 container ZeroCore2-1.21.1-2.4.9 · 双击展开 / 收起 · 右键更多操作
+					685 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					686 text ZeroCore2-1.21.1-2.4.9
+				687 container Zeta-1.1-40 · 双击展开 / 收起 · 右键更多操作
+					688 button (collapsed) Description: 展开详情, Secondary Actions: Expand
+					689 text Zeta-1.1-40
+				690 button (collapsed) 物品管理, Secondary Actions: Expand
+				691 button (collapsed) 配方管理, Secondary Actions: Expand
+				692 button (collapsed) 资源包与项目文件, Secondary Actions: Expand
+				693 button (collapsed) 任务书管理, Secondary Actions: Expand
+				694 button (collapsed) 自建内容管理 0, Secondary Actions: Expand
+					695 text 自建内容管理
+					696 text 0
+			32 text catalog.rebuild
+			33 text catalog.rebuild
+			34 text catalog.rebuild
+			35 splitter Description: 调整侧边栏宽度, Value: 320
+			36 button 竹门 物品 清除焦点, Help: 展开/收起详情
+				38 text 竹门
+				39 text 物品
+				40 button 清除焦点
+			41 container
+				42 button 索引
+				43 button 关系 ↵
+					44 text 关系
+					45 text ↵
+				46 button 链路 C
+					47 text 链路
+					48 text C
+				49 button 魔改 E
+					50 text 魔改
+					51 text E
+				52 button 编排 Q
+					53 text 编排
+					54 text Q
+			55 text 关系 竹门 minecraft:bamboo_door
+			56 container 关系方向
+				57 button 作为产物 1 R
+					58 text 作为产物 
+					59 text 1
+					60 text R
+				61 button 作为原料 5 U
+					62 text 作为原料 
+					63 text 5
+					64 text U
+			65 container 关系视图
+				66 button 画布
+				67 button 清单
+			697 container
+				698 button 竹门
+				699 text 部分内容尚未解析，以下结果可能不完整。 工作台 create:crafting/kinetics/andesite_door 无序
+				700 button 上一张（←）
+				701 text 1 / 5
+				702 button 下一张（→）
+				703 button 至高木门 ars_nouveau:archwood_door 来自「任意 minecraft:wooden_doors」标签（313 种候选 · [ ] 或滚轮轮换本页候选，下方可查看全部） 点击进它的关系
+				704 button 轮换本页候选（[ ] 或滚轮） · 共 313 种
+				705 button 安山机壳 create:andesite_casing 点击进它的关系
+				706 text 工作台 →
+				707 button 安山门 create:andesite_door 点击进它的关系
+				708 text 安山门 任意
+				709 text minecraft:wooden_doors
+				710 text 同类的任意一种都行
+				711 button (collapsed) 查看 #wooden_doors 的全部候选, Secondary Actions: Expand
+					712 text 查看 #
+					713 text wooden_doors
+					714 text  的全部候选
+				715 text 第  1  /  5  条 · ← → 换配方 · 点材料继续查看 其他配方
+				716 button 工作台 · create:crafting/kinetics/brass_door
+					717 text 工作台
+					718 text  · 
+					719 text create:crafting/kinetics/brass_door
+				720 button 工作台 · create:crafting/kinetics/copper_door
+					721 text 工作台
+					722 text  · 
+					723 text create:crafting/kinetics/copper_door
+				724 button 工作台 · create:crafting/kinetics/framed_glass_door
+					725 text 工作台
+					726 text  · 
+					727 text create:crafting/kinetics/framed_glass_door
+				728 button 工作台 · create:crafting/kinetics/train_door
+					729 text 工作台
+					730 text  · 
+					731 text create:crafting/kinetics/train_door
+				732 text 以下配方提及此物品，暂无法确认它的材料或产物关系。
+				733 container
+					734 text 相关配方 · 暂无完整预览 5 部分内容尚未解析，以下结果可能不完整。 sawmill energizedpower:sawmill/bamboo_planks_from_sawing_bamboo_door 暂时无法展示这类配方的材料与产物。 cutting farmersdelight:salvaging/bamboo_furniture 暂时无法展示这类配方的材料与产物。 sawmill immersiveengineering:sawmill/bamboo_door 暂时无法展示这类配方的材料与产物。 sawmill logistics:sawmill/bamboo_door 暂时无法展示这类配方的材料与产物。 sawing mekanism:sawing/door/bamboo 暂时无法展示这类配方的材料与产物。 第 1—5 条 / 共 5 条 
+					735 button (disabled) 上一页
+					736 button (disabled) 下一页
+				737 button (collapsed) 其他配方, Secondary Actions: Expand
+					738 text 其他配方
+		72 container
+			73 button 健康 100, Help: 没有任何扣分项
+				74 text 健康 100
+			739 text Project Kindling NeoForge All Candidates Test  · v 0.1.0  ·  1.21.1  ·  NeoForge 模组  194 / 194
+			76 button 运行栏
+			77 button 日志
+		78 container
+			79 text 上手  2 / 4
+			80 button ✓ 新建 / 导入整合包
+				81 text ✓
+				82 text 新建 / 导入整合包
+			83 button ✓ 添加第一个模组
+				84 text ✓
+				85 text 添加第一个模组
+			86 button ○ 配置 CurseForge Key
+				87 text ○
+				88 text 配置 CurseForge Key
+			89 button ○ 启动器就绪并起窗
+				90 text ○
+				91 text 启动器就绪并起窗
+
+The focused UI element is 17 text field (settable) 竹门

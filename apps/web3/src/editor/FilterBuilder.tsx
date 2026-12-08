@@ -1,7 +1,7 @@
 import {useMemo, useState} from 'react';
-import {useCatalog} from '../app/CatalogContext';
+import {useCatalogRead} from '../app/useCatalogRead';
 import {
-  applyFilter, condKind, encodeFilterSpec, parseFilterSpec, TAG_CONCEPTS,
+  condKind, encodeFilterSpec, parseFilterSpec, TAG_CONCEPTS,
   type FilterCond, type FilterMode,
 } from '../app/catalogSearch';
 import {useUrlPatch, useUrlState} from '../app/url';
@@ -16,7 +16,6 @@ const KIND_LABELS = {tag: '标签', ns: '来源', text: '文本'} as const;
 export function FilterBuilder() {
   const {f, fmode, fs} = useUrlState();
   const patch = useUrlPatch();
-  const {namespaces} = useCatalog();
   const {conds, mode} = useMemo(() => parseFilterSpec(f, fmode), [f, fmode]);
   const activeCount = conds.filter(c => c.on).length;
   const open = fs === '1';
@@ -38,17 +37,16 @@ export function FilterBuilder() {
         onClick={() => patch({fs: open ? null : '1'})}>
         <Icon name="filter" size={12}/> 复杂搜索{conds.length ? ` ${activeCount}/${conds.length}` : ''}
       </button>
-      <FilterDropdown conds={conds} mode={mode} names={namespaces}
+      <FilterDropdown conds={conds} mode={mode}
         onUpdate={update} onRemove={remove} onSolo={solo} onAdd={add}
         onMode={m => patch({fmode: m === 'and' ? null : m})}/>
     </span>
   );
 }
 
-function FilterDropdown({conds, mode, names, onUpdate, onRemove, onSolo, onAdd, onMode}: {
+function FilterDropdown({conds, mode, onUpdate, onRemove, onSolo, onAdd, onMode}: {
   conds: FilterCond[];
   mode: FilterMode;
-  names: {ns: string; count: number}[];
   onUpdate: (i: number, p: Partial<FilterCond>) => void;
   onRemove: (i: number) => void;
   onSolo: (i: number) => void;
@@ -56,21 +54,21 @@ function FilterDropdown({conds, mode, names, onUpdate, onRemove, onSolo, onAdd, 
   onMode: (m: FilterMode) => void;
 }) {
   const {fs} = useUrlState();
-  const {catalog} = useCatalog();
+  const encoded = encodeFilterSpec(conds);
+  const counts = useCatalogRead(['filterCounts', encoded, mode], (client, signal) => client.filterCounts(encoded, mode, signal), fs === '1' && conds.some(c => c.on));
+  const hints = useCatalogRead(['filterSuggestions'], (client, signal) => client.suggestions('', signal), fs === '1');
   /* 每个启用条件的单独命中数：0 命中标红，空转条件一眼可见 */
   const hitCounts = useMemo(
-    () => conds.map(c => (c.on ? applyFilter(catalog?.items ?? [], [{...c, on: true}], 'and').length : null)),
-    [conds, catalog],
+    () => conds.map(c => c.on ? counts.value?.conditions.find(row => row.value === c.value)?.count : null),
+    [conds, counts.value],
   );
   /* 建议列表：# 概念词 + @ 真实来源（只含有贡献的，不产内容模组不出现）+ 成员最多的标签 */
   const suggestions = useMemo(() => {
     const out: {value: string; label: string}[] = [];
     for (const [k, v] of Object.entries(TAG_CONCEPTS)) out.push({value: `#${k}`, label: `标签概念：${k}（${v.length} 组标签）`});
-    for (const n of names.slice(0, 12)) out.push({value: `@${n.ns}`, label: `来源：${n.ns}（${n.count} 物品）`});
-    const topTags = [...(catalog?.tags ?? [])].sort((a, b) => b.members.length - a.members.length).slice(0, 20);
-    for (const t of topTags) out.push({value: `#${t.id}`, label: `标签：${t.id}（${t.members.length} 物品）`});
+    out.push(...(hints.value ?? []));
     return out;
-  }, [names, catalog]);
+  }, [hints.value]);
 
   if (fs !== '1') return null;
 
@@ -87,6 +85,7 @@ function FilterDropdown({conds, mode, names, onUpdate, onRemove, onSolo, onAdd, 
         </span>
       </div>
       <div className="ss-body">
+        {(counts.error || hints.error) && <div className="p-empty" role="alert">{counts.error || hints.error}</div>}
         {conds.length === 0 && (
           <div className="p-empty">还没有条件。前缀分派：<b>#</b> 标签（#tools）、<b>@</b> 来源（@jei）、裸词 = 文本（肉）。</div>
         )}
@@ -100,7 +99,7 @@ function FilterDropdown({conds, mode, names, onUpdate, onRemove, onSolo, onAdd, 
               {hitCounts[i] !== null && (
                 <span className={`fs-hit${hitCounts[i] === 0 ? ' zero' : ''}`}
                   title="这个条件单独命中的物品数">
-                  {hitCounts[i]}
+                  {hitCounts[i] ?? '…'}
                 </span>
               )}
               <button type="button" className={`fs-toggle${c.on ? ' on' : ''}`}
@@ -147,11 +146,14 @@ function SuggestInput({value, onChange, placeholder, suggestions, onEnter}: {
   onEnter?: () => void;
 }) {
   const [open, setOpen] = useState(false);
+  const prefix = value.trim();
+  const remote = useCatalogRead(['filterSuggestions', prefix], (client, signal) => client.suggestions(prefix, signal), open && (prefix.startsWith('#') || prefix.startsWith('@')));
   const hits = useMemo(() => {
     const q = value.trim().toLowerCase();
-    const pool = q ? suggestions.filter(sg => sg.value.toLowerCase().includes(q) || sg.label.toLowerCase().includes(q)) : suggestions;
+    const options = [...new Map([...suggestions, ...(remote.value ?? [])].map(s => [s.value, s])).values()];
+    const pool = q ? options.filter(sg => sg.value.toLowerCase().includes(q) || sg.label.toLowerCase().includes(q)) : options;
     return pool.slice(0, 15);
-  }, [value, suggestions]);
+  }, [value, suggestions, remote.value]);
   return (
     <span className="si-wrap">
       <input className="p-input fs-val" value={value} placeholder={placeholder}

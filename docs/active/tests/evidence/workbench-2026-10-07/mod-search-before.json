@@ -1,0 +1,1182 @@
+{
+  "captured_at": "2026-10-07T04:06:20Z",
+  "runtime": "shared backend PID 48244, before new search code; no restart",
+  "queries": [
+    {
+      "q": "通用",
+      "limit": 25,
+      "response": {
+        "items": [
+          {
+            "provider": "modrinth",
+            "id": "Pr8AqVWP",
+            "slug": "mekanical-create",
+            "name": "Mekanical Create | 通用动力",
+            "summary": "Mekanism-style factories for Create processing, sequenced assembly, and fluid recipes. 用 Mekanism 风格工厂集中执行 Create 加工、序列组装与流体配方。",
+            "iconUrl": "https://cdn.modrinth.com/data/Pr8AqVWP/b961f05ac23d691784d858c3f642a2751096db90.png",
+            "downloads": 713,
+            "loaders": [
+              "forge",
+              "neoforge"
+            ]
+          },
+          {
+            "provider": "modrinth",
+            "id": "O1EIhSWk",
+            "slug": "universal-darkness",
+            "name": "Universal Darkness│通用黑暗",
+            "summary": "Mobs are also affected by Darkness.│生物也會受到黑暗效果的影響。",
+            "iconUrl": "https://cdn.modrinth.com/data/O1EIhSWk/687ab0bf6ec93f2e2d79be517f6c901cece10b62_96.webp",
+            "downloads": 365,
+            "loaders": [
+              "fabric",
+              "forge",
+              "neoforge",
+              "quilt"
+            ]
+          },
+          {
+            "provider": "curseforge",
+            "id": "238222",
+            "slug": "jei",
+            "name": "Just Enough Items (JEI)",
+            "summary": "View Items and Recipes",
+            "iconUrl": "https://media.forgecdn.net/avatars/thumbnails/29/69/256/256/635838945588716414.jpeg",
+            "downloads": 632172681
+          },
+          {
+            "provider": "curseforge",
+            "id": "60089",
+            "slug": "mouse-tweaks",
+            "name": "Mouse Tweaks",
+            "summary": "Enhances inventory management by adding various functions to the mouse buttons.",
+            "iconUrl": "https://media.forgecdn.net/avatars/thumbnails/467/691/256/256/637749969243449870.png",
+            "downloads": 480156451
+          },
+          {
+            "provider": "curseforge",
+            "id": "228525",
+            "slug": "bookshelf",
+            "name": "Bookshelf",
+            "summary": "An open source library for other mods!",
+            "iconUrl": "https://media.forgecdn.net/avatars/thumbnails/981/432/256/256/638488256947873195.png",
+            "downloads": 419596168
+          },
+          {
+            "provider": "curseforge",
+            "id": "248787",
+            "slug": "appleskin",
+            "name": "AppleSkin",
+            "summary": "Adds some useful information about food/hunger to the HUD",
+            "iconUrl": "https://media.forgecdn.net/avatars/thumbnails/47/527/256/256/636066936394500688.png",
+            "downloads": 417102107
+          },
+          {
+            "provider": "curseforge",
+            "id": "388172",
+            "slug": "geckolib",
+            "name": "GeckoLib",
+            "summary": "A 3D animation library for entities, blocks, items, armor, and more!",
+            "iconUrl": "https://media.forgecdn.net/avatars/thumbnails/1081/393/256/256/638621132937140582.png",
+            "downloads": 416448527
+          },
+          {
+            "provider": "curseforge",
+            "id": "250398",
+            "slug": "controlling",
+            "name": "Controlling",
+            "summary": "Adds a search bar to the Key-Bindings menu",
+            "iconUrl": "https://media.forgecdn.net/avatars/thumbnails/49/603/256/256/636079972364045115.png",
+            "downloads": 396375279
+          },
+          {
+            "provider": "curseforge",
+            "id": "348521",
+            "slug": "cloth-config",
+            "name": "Cloth Config API (Fabric/Forge/NeoForge)",
+            "summary": "Config Screen API for Minecraft",
+            "iconUrl": "https://media.forgecdn.net/avatars/thumbnails/282/467/256/256/637289313020452406.png",
+            "downloads": 380505711
+          },
+          {
+            "provider": "curseforge",
+            "id": "256717",
+            "slug": "clumps",
+            "name": "Clumps",
+            "summary": "Clumps XP orbs together to reduce lag",
+            "iconUrl": "https://media.forgecdn.net/avatars/thumbnails/1289/817/256/256/638838549850518521_animated.gif",
+            "downloads": 374703921
+          },
+          {
+            "provider": "curseforge",
+            "id": "32274",
+            "slug": "journeymap",
+            "name": "JourneyMap",
+            "summary": "Real-time map used for mapping in-game or your browser as you explore.",
+            "iconUrl": "https://media.forgecdn.net/avatars/thumbnails/9/144/256/256/635421614078544069.png",
+            "downloads": 353842478
+          },
+          {
+            "provider": "curseforge",
+            "id": "419699",
+            "slug": "architectury-api",
+            "name": "Architectury API",
+            "summary": "An intermediary api aimed to ease developing multiplatform mods.",
+            "iconUrl": "https://media.forgecdn.net/avatars/thumbnails/313/420/256/256/637408811378175814.png",
+            "downloads": 348246003
+          },
+          {
+            "provider": "curseforge",
+            "id": "283644",
+            "slug": "placebo",
+            "name": "Placebo",
+            "summary": "A library mod",
+            "iconUrl": "https://media.forgecdn.net/avatars/thumbnails/134/260/256/256/636490526725752670.png",
+            "downloads": 335016584
+          },
+          {
+            "provider": "curseforge",
+            "id": "245755",
+            "slug": "waystones",
+            "name": "Waystones",
+            "summary": "Teleport from waystone to waystone or craft magical scrolls to warp.",
+            "iconUrl": "https://media.forgecdn.net/avatars/thumbnails/1107/108/256/256/638657104456838765.png",
+            "downloads": 321933806
+          },
+          {
+            "provider": "curseforge",
+            "id": "309927",
+            "slug": "curios",
+            "name": "Curios API",
+            "summary": "A flexible and expandable accessory/equipment API for users and developers.",
+            "iconUrl": "https://media.forgecdn.net/avatars/thumbnails/195/772/256/256/636881112930494939.png",
+            "downloads": 311834353
+          },
+          {
+            "provider": "curseforge",
+            "id": "252848",
+            "slug": "natures-compass",
+            "name": "Nature's Compass",
+            "summary": "Nature's Compass is an item that allows you to locate biomes anywhere in the world.",
+            "iconUrl": "https://media.forgecdn.net/avatars/thumbnails/54/102/256/256/636131217371752080.png",
+            "downloads": 301519019
+          },
+          {
+            "provider": "curseforge",
+            "id": "306770",
+            "slug": "patchouli",
+            "name": "Patchouli",
+            "summary": "Accessible, Data-Driven, Dependency-Free Documentation for Minecraft Modders and Pack Makers",
+            "iconUrl": "https://media.forgecdn.net/avatars/thumbnails/588/685/256/256/637958998949519797.png",
+            "downloads": 300626298
+          },
+          {
+            "provider": "curseforge",
+            "id": "250419",
+            "slug": "enchantment-descriptions",
+            "name": "Enchantment Descriptions",
+            "summary": "Adds in-game descriptions for enchantments to tooltips.",
+            "iconUrl": "https://media.forgecdn.net/avatars/thumbnails/981/433/256/256/638488257207041172.png",
+            "downloads": 293633202
+          },
+          {
+            "provider": "curseforge",
+            "id": "499980",
+            "slug": "selene",
+            "name": "Moonlight Lib",
+            "summary": "Forge and Fabric lightweight library with utilities such as custom Villagers AI, data driven trades, global datapack, custom Map Markers, First and third person item animations, dynamic assets generation, dynamic registration & more",
+            "iconUrl": "https://media.forgecdn.net/avatars/thumbnails/402/662/256/256/637610797055895331.png",
+            "downloads": 289346317
+          },
+          {
+            "provider": "curseforge",
+            "id": "324717",
+            "slug": "jade",
+            "name": "Jade 🔍",
+            "summary": "Shows information about what you are looking at. (Hwyla/WAILA fork for Minecraft 1.16+)",
+            "iconUrl": "https://media.forgecdn.net/avatars/thumbnails/207/323/256/256/636965628804677340.png",
+            "downloads": 275076503
+          },
+          {
+            "provider": "curseforge",
+            "id": "342584",
+            "slug": "collective",
+            "name": "Collective",
+            "summary": "🎓 Collective is a shared library with common code for all of Serilum's mods.",
+            "iconUrl": "https://media.forgecdn.net/avatars/thumbnails/975/602/256/256/638479075930399380.png",
+            "downloads": 266905612
+          },
+          {
+            "provider": "curseforge",
+            "id": "531761",
+            "slug": "balm",
+            "name": "Balm",
+            "summary": "Abstraction Layer for Multi-Loader Mods",
+            "iconUrl": "https://media.forgecdn.net/avatars/thumbnails/1107/117/256/256/638657111836546584.png",
+            "downloads": 260063728
+          },
+          {
+            "provider": "curseforge",
+            "id": "243121",
+            "slug": "quark",
+            "name": "Quark",
+            "summary": "A Quark is a very small thing. This mod is a collection of small things that improve the vanilla minecraft experience.",
+            "iconUrl": "https://media.forgecdn.net/avatars/thumbnails/588/295/256/256/637958240318838626.png",
+            "downloads": 256960372
+          },
+          {
+            "provider": "curseforge",
+            "id": "272515",
+            "slug": "better-advancements",
+            "name": "Better Advancements",
+            "summary": "Successor to BetterAchievements for the new advancements system in minecraft 1.12+",
+            "iconUrl": "https://media.forgecdn.net/avatars/thumbnails/106/654/256/256/636360849723336023.png",
+            "downloads": 254333763
+          },
+          {
+            "provider": "curseforge",
+            "id": "263420",
+            "slug": "xaeros-minimap",
+            "name": "Xaero's Minimap",
+            "summary": "Displays the nearby world terrain, players, mobs, entities in the corner of your screen. Lets you create waypoints which help you find the locations you've marked.",
+            "iconUrl": "https://media.forgecdn.net/avatars/thumbnails/92/854/256/256/636258666554688823.png",
+            "downloads": 252253069
+          },
+          {
+            "provider": "curseforge",
+            "id": "276951",
+            "slug": "comforts",
+            "name": "Comforts",
+            "summary": "Adds sleeping bags and hammocks for, respectively, portability and turning day to night, without setting new spawns. Comes in 16 different colors!",
+            "iconUrl": "https://media.forgecdn.net/avatars/thumbnails/203/105/256/256/636930549407382137.png",
+            "downloads": 249822141
+          },
+          {
+            "provider": "curseforge",
+            "id": "422301",
+            "slug": "sophisticated-backpacks",
+            "name": "Sophisticated Backpacks",
+            "summary": "Yet another backpack mod this time with backpack you can place in world, color in different color combinations, upgrade with more inventory and enhance with many functional upgrades",
+            "iconUrl": "https://media.forgecdn.net/avatars/thumbnails/375/56/256/256/637549610342642859.png",
+            "downloads": 246872636
+          }
+        ],
+        "errors": null,
+        "total": 27,
+        "next_cursor": null
+      }
+    },
+    {
+      "q": "通用机",
+      "limit": 25,
+      "response": {
+        "items": [
+          {
+            "provider": "curseforge",
+            "id": "268560",
+            "slug": "mekanism",
+            "name": "Mekanism",
+            "summary": "High-tech machinery, powerful energy generation, fancy gadgets and more. Now on Curse!",
+            "iconUrl": "https://media.forgecdn.net/avatars/thumbnails/492/672/256/256/637801316302309362.png",
+            "downloads": 180424373,
+            "mirror": {
+              "provider": "modrinth",
+              "projectId": "Ce6I4WUE",
+              "slug": "mekanism",
+              "downloads": 3779472
+            }
+          },
+          {
+            "provider": "curseforge",
+            "id": "268566",
+            "slug": "mekanism-generators",
+            "name": "Mekanism Generators",
+            "summary": "Advanced energy generation for Mekanism.",
+            "iconUrl": "https://media.forgecdn.net/avatars/thumbnails/492/674/256/256/637801316650295179.png",
+            "downloads": 159059282,
+            "mirror": {
+              "provider": "modrinth",
+              "projectId": "OFVYKsAk",
+              "slug": "mekanism-generators",
+              "downloads": 2552551
+            }
+          },
+          {
+            "provider": "curseforge",
+            "id": "268567",
+            "slug": "mekanism-tools",
+            "name": "Mekanism Tools",
+            "summary": "Powerful tools and armor for Mekanism.",
+            "iconUrl": "https://media.forgecdn.net/avatars/thumbnails/492/675/256/256/637801316758778804.png",
+            "downloads": 122258453,
+            "mirror": {
+              "provider": "modrinth",
+              "projectId": "tqQpq1lt",
+              "slug": "mekanism-tools",
+              "downloads": 1720420
+            }
+          },
+          {
+            "provider": "curseforge",
+            "id": "345425",
+            "slug": "mekanism-additions",
+            "name": "Mekanism Additions",
+            "summary": "Additions module for Mekanism, contains things that don't quite fit in the other modules.",
+            "iconUrl": "https://media.forgecdn.net/avatars/thumbnails/492/673/256/256/637801316468843158.png",
+            "downloads": 31311868,
+            "mirror": {
+              "provider": "modrinth",
+              "projectId": "a6F3uASn",
+              "slug": "mekanism-additions",
+              "downloads": 963285
+            }
+          },
+          {
+            "provider": "curseforge",
+            "id": "1119874",
+            "slug": "mekanism-covers",
+            "name": "Mekanism Covers",
+            "summary": "A Mekanism addon that adds simple covers to its cables and pipes.",
+            "iconUrl": "https://media.forgecdn.net/avatars/thumbnails/1097/78/256/256/638642896476526781.png",
+            "downloads": 12345154,
+            "mirror": {
+              "provider": "modrinth",
+              "projectId": "E3sGVcD8",
+              "slug": "mekanism-covers",
+              "downloads": 130966
+            }
+          },
+          {
+            "provider": "curseforge",
+            "id": "1275257",
+            "slug": "mekanism-more-machine",
+            "name": "Mekanism:More Machine",
+            "summary": "Added more machines and factories to Mekanism.",
+            "iconUrl": "https://media.forgecdn.net/avatars/thumbnails/1547/678/256/256/639004492558261004.png",
+            "downloads": 8522429,
+            "mirror": {
+              "provider": "modrinth",
+              "projectId": "qDJXZJTz",
+              "slug": "mekanismmoremachine",
+              "downloads": 159723
+            }
+          },
+          {
+            "provider": "curseforge",
+            "id": "1072209",
+            "slug": "mekanism-unleashed",
+            "name": "Mekanism Unleashed",
+            "summary": "Various tweaks to Mekanism, ex. increased upgrade limits.",
+            "iconUrl": "https://media.forgecdn.net/avatars/thumbnails/1048/91/256/256/638576763849679079.jpg",
+            "downloads": 5970525,
+            "mirror": {
+              "provider": "modrinth",
+              "projectId": "IZciqufR",
+              "slug": "mekanism-unleashed",
+              "downloads": 152513
+            }
+          },
+          {
+            "provider": "curseforge",
+            "id": "929829",
+            "slug": "mekanism-weapons",
+            "name": "Mekanism: Weapons",
+            "summary": "Weapons for Mekanism",
+            "iconUrl": "https://media.forgecdn.net/avatars/thumbnails/1937/136/256/256/639203643827390776.png",
+            "downloads": 5227095
+          },
+          {
+            "provider": "curseforge",
+            "id": "1060096",
+            "slug": "mekanism-lasers",
+            "name": "Mekanism Lasers",
+            "summary": "This mod adds laser additions, such as laser stopper, laser tires, and so mutch more",
+            "iconUrl": "https://media.forgecdn.net/avatars/thumbnails/1036/788/256/256/638561413308873894.jpeg",
+            "downloads": 3969185,
+            "mirror": {
+              "provider": "modrinth",
+              "projectId": "hvFdcxrV",
+              "slug": "mekanism-lasers",
+              "downloads": 70406
+            }
+          },
+          {
+            "provider": "curseforge",
+            "id": "1251061",
+            "slug": "mekanism-curios",
+            "name": "Mekanism Curios",
+            "summary": "Use your portable QIO in a Curios slot!",
+            "iconUrl": "https://media.forgecdn.net/avatars/thumbnails/1239/622/256/256/638811264587237903.png",
+            "downloads": 3183345,
+            "mirror": {
+              "provider": "modrinth",
+              "projectId": "uKJX4EfN",
+              "slug": "mekanism-curios",
+              "downloads": 78942
+            }
+          },
+          {
+            "provider": "curseforge",
+            "id": "1031448",
+            "slug": "mekanism-turrets-fences",
+            "name": "Mekanism Turrets & Fences",
+            "summary": "Turrets and Fences in Mekanism!",
+            "iconUrl": "https://media.forgecdn.net/avatars/thumbnails/1418/22/256/256/638918660576010826.png",
+            "downloads": 2546000
+          },
+          {
+            "provider": "curseforge",
+            "id": "1026040",
+            "slug": "mekanism-extras",
+            "name": "Mekanism Extras",
+            "summary": "Ported \"Mekanism-Evolution\" to 1.20.1+ and added some other things as well.",
+            "iconUrl": "https://media.forgecdn.net/avatars/thumbnails/1294/388/256/256/638841339497787458_animated.gif",
+            "downloads": 2218092
+          },
+          {
+            "provider": "curseforge",
+            "id": "1127676",
+            "slug": "mekanism-weaponry",
+            "name": "Mekanism Weaponry",
+            "summary": "Mekanism has guns now!?",
+            "iconUrl": "https://media.forgecdn.net/avatars/thumbnails/1197/357/256/256/638773341231105232.png",
+            "downloads": 1817181
+          },
+          {
+            "provider": "curseforge",
+            "id": "844063",
+            "slug": "mekanism-advancedgenerators",
+            "name": "Mekanism Advanced Generators",
+            "summary": "An add-on for Mekanism that adds new types of solar panels and other cool features",
+            "iconUrl": "https://media.forgecdn.net/avatars/thumbnails/1208/355/256/256/638785740127453557.png",
+            "downloads": 1316784
+          },
+          {
+            "provider": "modrinth",
+            "id": "HUZkxNTQ",
+            "slug": "mekanism_extra",
+            "name": "Mekanism Extra",
+            "summary": "Ported \"Mekanism-Evolution\" to 1.20.1 and added some other things as well.",
+            "iconUrl": "https://cdn.modrinth.com/data/HUZkxNTQ/d6e389da96e0dd8fb6c2a4a462c4e210e49e4c88.gif",
+            "downloads": 238281,
+            "loaders": [
+              "forge",
+              "neoforge"
+            ]
+          },
+          {
+            "provider": "modrinth",
+            "id": "KQwxMOPD",
+            "slug": "mekanism-ad-astra-ores",
+            "name": "Mekanism: Ad Astra Ores",
+            "summary": "Adds Mekanism ores on Ad Astra planets.",
+            "iconUrl": "https://cdn.modrinth.com/data/KQwxMOPD/41b28dd28c38bc134df170ffec1627c2b46f5519.png",
+            "downloads": 210218,
+            "loaders": [
+              "forge",
+              "neoforge"
+            ]
+          },
+          {
+            "provider": "modrinth",
+            "id": "oIIRHocS",
+            "slug": "mekanismmoremodules",
+            "name": "Mekanism:MoreModules",
+            "summary": "Added a few modules (aka units in-game) to Mekanism",
+            "iconUrl": "https://cdn.modrinth.com/data/oIIRHocS/772b4081f6356fc64828f85993df9f0382a33ed4_96.webp",
+            "downloads": 85407,
+            "loaders": [
+              "forge",
+              "neoforge"
+            ]
+          },
+          {
+            "provider": "modrinth",
+            "id": "bobSIZE9",
+            "slug": "mekanism-tfmg-compat",
+            "name": "Mekanism The Factory Must Grow Compatibility",
+            "summary": "Improves compatibility between Mekanism and TFMG",
+            "iconUrl": "https://cdn.modrinth.com/data/bobSIZE9/b02745b5d5493b6f47fb8ccde4800db9297b8af1_96.webp",
+            "downloads": 48743,
+            "loaders": [
+              "forge",
+              "neoforge"
+            ]
+          },
+          {
+            "provider": "modrinth",
+            "id": "5kBJRF84",
+            "slug": "mekanism-x-create-northstar",
+            "name": "Mekanism x Create: Northstar",
+            "summary": "Compatibility between Mekanism and Create: Northstar",
+            "iconUrl": "https://cdn.modrinth.com/data/5kBJRF84/b4930e40d52ae66e6bdb56cf2e480064a1d6d89a_96.webp",
+            "downloads": 39759,
+            "loaders": [
+              "forge",
+              "neoforge"
+            ]
+          },
+          {
+            "provider": "modrinth",
+            "id": "WXVvYlIb",
+            "slug": "mekanism-turrets",
+            "name": "Mekanism Turrets",
+            "summary": "Defend your factory from hostile mobs AND players!",
+            "iconUrl": "https://cdn.modrinth.com/data/WXVvYlIb/723464fafaad7326135e1a1c1a4157d09e2745ed_96.webp",
+            "downloads": 39519,
+            "loaders": [
+              "forge",
+              "neoforge"
+            ]
+          },
+          {
+            "provider": "modrinth",
+            "id": "yriKr10n",
+            "slug": "mekanism-ponders",
+            "name": "Mekanism: Ponders",
+            "summary": "Adds Ponder Scenes for the Mekanism and Mekanism: Generators Mods!",
+            "iconUrl": "https://cdn.modrinth.com/data/yriKr10n/d23d304d27cddc2fab0fc11605682e913addbacb_96.webp",
+            "downloads": 19893,
+            "loaders": [
+              "forge",
+              "neoforge"
+            ]
+          },
+          {
+            "provider": "modrinth",
+            "id": "TXcBL9V3",
+            "slug": "mekanism-pipez-fix",
+            "name": "Mekanism Pipez Fix",
+            "summary": "Fix a bug where Pipez disconnects from Mekanism multiblocks.",
+            "iconUrl": "https://cdn.modrinth.com/data/TXcBL9V3/52fe597e5730803ee547bae1f1451c8e64b4af46_96.webp",
+            "downloads": 15809,
+            "loaders": [
+              "forge",
+              "neoforge"
+            ]
+          },
+          {
+            "provider": "curseforge",
+            "id": "898746",
+            "slug": "just-enough-mekanism-multiblocks",
+            "name": "Just Enough Mekanism Multiblocks",
+            "summary": "Add JEI page for calculate mekanism multiblock cost",
+            "iconUrl": "https://media.forgecdn.net/avatars/thumbnails/860/672/256/256/638267473798853846.png",
+            "downloads": 31957006,
+            "mirror": {
+              "provider": "modrinth",
+              "projectId": "kRaE85yQ",
+              "slug": "just-enough-mekanism-multiblocks",
+              "downloads": 287123
+            }
+          },
+          {
+            "provider": "curseforge",
+            "id": "418651",
+            "slug": "kubejs-mekanism",
+            "name": "KubeJS Mekanism",
+            "summary": "Mekanism integration for KubeJS",
+            "iconUrl": "https://media.forgecdn.net/avatars/thumbnails/1053/165/256/256/638583716398432469.png",
+            "downloads": 28764881,
+            "mirror": {
+              "provider": "modrinth",
+              "projectId": "sY2Fy24K",
+              "slug": "kubejs-mekanism",
+              "downloads": 112443
+            }
+          },
+          {
+            "provider": "curseforge",
+            "id": "1230504",
+            "slug": "refined-storage-mekanism-integration",
+            "name": "Refined Storage - Mekanism Integration",
+            "summary": "This optional integration adds support for Mekanism chemicals in various Refined Storage components, allowing storage, transfer, viewing, and autocrafting with chemicals.",
+            "iconUrl": "https://media.forgecdn.net/avatars/thumbnails/1209/932/256/256/638787602524062208.png",
+            "downloads": 11596905,
+            "mirror": {
+              "provider": "modrinth",
+              "projectId": "QHMDf0Sd",
+              "slug": "refined-storage-mekanism-integration",
+              "downloads": 23048
+            }
+          },
+          {
+            "provider": "curseforge",
+            "id": "511965",
+            "slug": "more-mekanism-processing",
+            "name": "More Mekanism Processing",
+            "summary": "Add mekanism's ore processing to other mod's ores",
+            "iconUrl": "https://media.forgecdn.net/avatars/thumbnails/415/346/256/256/637638684194153163.png",
+            "downloads": 5432758,
+            "mirror": {
+              "provider": "modrinth",
+              "projectId": "fVa04tKz",
+              "slug": "more-mekanism-processing",
+              "downloads": 48445
+            }
+          },
+          {
+            "provider": "curseforge",
+            "id": "1131856",
+            "slug": "modular-machinery-reborn-mekanism",
+            "name": "Modular Machinery Reborn Mekanism",
+            "summary": "Multiblocks made easy with chemicals of mekanism",
+            "iconUrl": "https://media.forgecdn.net/avatars/thumbnails/1109/152/256/256/638659794281127140.png",
+            "downloads": 4963513,
+            "mirror": {
+              "provider": "modrinth",
+              "projectId": "9RrPxPjq",
+              "slug": "modular-machinery-reborn-mekanism",
+              "downloads": 31659
+            }
+          },
+          {
+            "provider": "curseforge",
+            "id": "721079",
+            "slug": "custom-machinery-mekanism",
+            "name": "Custom Machinery Mekanism",
+            "summary": "Mekanism support for Custom Machinery",
+            "iconUrl": "https://media.forgecdn.net/avatars/thumbnails/658/405/256/256/638058469406551359.png",
+            "downloads": 3188722,
+            "mirror": {
+              "provider": "modrinth",
+              "projectId": "VFxg3xmP",
+              "slug": "custom-machinery-mekanism",
+              "downloads": 26196
+            }
+          },
+          {
+            "provider": "curseforge",
+            "id": "1347827",
+            "slug": "mekagenjei-mekanism-generator-addon",
+            "name": "MekaGenJei (Mekanism Generator addon)",
+            "summary": "More JEI categories to help new players on Mekanism",
+            "iconUrl": "https://media.forgecdn.net/avatars/thumbnails/1443/148/256/256/638935705180973411.png",
+            "downloads": 2601449
+          },
+          {
+            "provider": "curseforge",
+            "id": "602409",
+            "slug": "better-fusion-reactor-for-mekanism",
+            "name": "Better Fusion Reactor for Mekanism PLUS",
+            "summary": "Reinvention of Fusion Reactor and new stuff",
+            "iconUrl": "https://media.forgecdn.net/avatars/thumbnails/522/251/256/256/637842718737457071.png",
+            "downloads": 1613930
+          },
+          {
+            "provider": "modrinth",
+            "id": "ZUDRV4lN",
+            "slug": "better-fusion-reactor-for-mekanism",
+            "name": "Better Fusion Reactor for Mekanism",
+            "summary": "More challenging and realistic fusion reaction",
+            "iconUrl": "https://cdn.modrinth.com/data/ZUDRV4lN/4ee698730996f82cb40bf3e109c9f22925ae3ab0_96.webp",
+            "downloads": 48481,
+            "loaders": [
+              "forge",
+              "neoforge"
+            ]
+          },
+          {
+            "provider": "modrinth",
+            "id": "BLOykUqo",
+            "slug": "evolved-mekanism",
+            "name": "Evolved Mekanism",
+            "summary": "Evolved Mekanism enhances Mekanism with new machine tiers and additional content",
+            "iconUrl": "https://cdn.modrinth.com/data/BLOykUqo/550ff67c0a618ba0f176f49b42ebefccd2a7d1d2.png",
+            "downloads": 26379,
+            "loaders": [
+              "forge",
+              "neoforge"
+            ]
+          },
+          {
+            "provider": "curseforge",
+            "id": "574300",
+            "slug": "applied-mekanistics",
+            "name": "Applied Mekanistics",
+            "summary": "The official Mekanism support addon for AE2",
+            "iconUrl": "https://media.forgecdn.net/avatars/thumbnails/487/359/256/256/637790370622917728.png",
+            "downloads": 56838424
+          },
+          {
+            "provider": "curseforge",
+            "id": "383182",
+            "slug": "xnet-gases",
+            "name": "XNet Gases",
+            "summary": "Move Mekanism chemicals around with the power of XNet",
+            "iconUrl": "https://media.forgecdn.net/avatars/thumbnails/543/445/256/256/637873747984154280.png",
+            "downloads": 41022251
+          },
+          {
+            "provider": "curseforge",
+            "id": "1148201",
+            "slug": "mekanistic-routers",
+            "name": "Mekanistic Routers",
+            "summary": "Compatibility mod between Mekanism and Modular Routers",
+            "iconUrl": "https://media.forgecdn.net/avatars/thumbnails/1125/617/256/256/638683098362618835.png",
+            "downloads": 10782361
+          }
+        ],
+        "errors": null,
+        "total": 35,
+        "next_cursor": null
+      }
+    },
+    {
+      "q": "通用机械",
+      "limit": 25,
+      "response": {
+        "items": [
+          {
+            "provider": "curseforge",
+            "id": "268560",
+            "slug": "mekanism",
+            "name": "Mekanism",
+            "summary": "High-tech machinery, powerful energy generation, fancy gadgets and more. Now on Curse!",
+            "iconUrl": "https://media.forgecdn.net/avatars/thumbnails/492/672/256/256/637801316302309362.png",
+            "downloads": 180424373,
+            "mirror": {
+              "provider": "modrinth",
+              "projectId": "Ce6I4WUE",
+              "slug": "mekanism",
+              "downloads": 3779472
+            }
+          },
+          {
+            "provider": "curseforge",
+            "id": "268566",
+            "slug": "mekanism-generators",
+            "name": "Mekanism Generators",
+            "summary": "Advanced energy generation for Mekanism.",
+            "iconUrl": "https://media.forgecdn.net/avatars/thumbnails/492/674/256/256/637801316650295179.png",
+            "downloads": 159059282,
+            "mirror": {
+              "provider": "modrinth",
+              "projectId": "OFVYKsAk",
+              "slug": "mekanism-generators",
+              "downloads": 2552551
+            }
+          },
+          {
+            "provider": "curseforge",
+            "id": "268567",
+            "slug": "mekanism-tools",
+            "name": "Mekanism Tools",
+            "summary": "Powerful tools and armor for Mekanism.",
+            "iconUrl": "https://media.forgecdn.net/avatars/thumbnails/492/675/256/256/637801316758778804.png",
+            "downloads": 122258453,
+            "mirror": {
+              "provider": "modrinth",
+              "projectId": "tqQpq1lt",
+              "slug": "mekanism-tools",
+              "downloads": 1720420
+            }
+          },
+          {
+            "provider": "curseforge",
+            "id": "345425",
+            "slug": "mekanism-additions",
+            "name": "Mekanism Additions",
+            "summary": "Additions module for Mekanism, contains things that don't quite fit in the other modules.",
+            "iconUrl": "https://media.forgecdn.net/avatars/thumbnails/492/673/256/256/637801316468843158.png",
+            "downloads": 31311868,
+            "mirror": {
+              "provider": "modrinth",
+              "projectId": "a6F3uASn",
+              "slug": "mekanism-additions",
+              "downloads": 963285
+            }
+          },
+          {
+            "provider": "curseforge",
+            "id": "1119874",
+            "slug": "mekanism-covers",
+            "name": "Mekanism Covers",
+            "summary": "A Mekanism addon that adds simple covers to its cables and pipes.",
+            "iconUrl": "https://media.forgecdn.net/avatars/thumbnails/1097/78/256/256/638642896476526781.png",
+            "downloads": 12345154,
+            "mirror": {
+              "provider": "modrinth",
+              "projectId": "E3sGVcD8",
+              "slug": "mekanism-covers",
+              "downloads": 130966
+            }
+          },
+          {
+            "provider": "curseforge",
+            "id": "1275257",
+            "slug": "mekanism-more-machine",
+            "name": "Mekanism:More Machine",
+            "summary": "Added more machines and factories to Mekanism.",
+            "iconUrl": "https://media.forgecdn.net/avatars/thumbnails/1547/678/256/256/639004492558261004.png",
+            "downloads": 8522429,
+            "mirror": {
+              "provider": "modrinth",
+              "projectId": "qDJXZJTz",
+              "slug": "mekanismmoremachine",
+              "downloads": 159723
+            }
+          },
+          {
+            "provider": "curseforge",
+            "id": "1072209",
+            "slug": "mekanism-unleashed",
+            "name": "Mekanism Unleashed",
+            "summary": "Various tweaks to Mekanism, ex. increased upgrade limits.",
+            "iconUrl": "https://media.forgecdn.net/avatars/thumbnails/1048/91/256/256/638576763849679079.jpg",
+            "downloads": 5970525,
+            "mirror": {
+              "provider": "modrinth",
+              "projectId": "IZciqufR",
+              "slug": "mekanism-unleashed",
+              "downloads": 152513
+            }
+          },
+          {
+            "provider": "curseforge",
+            "id": "929829",
+            "slug": "mekanism-weapons",
+            "name": "Mekanism: Weapons",
+            "summary": "Weapons for Mekanism",
+            "iconUrl": "https://media.forgecdn.net/avatars/thumbnails/1937/136/256/256/639203643827390776.png",
+            "downloads": 5227095
+          },
+          {
+            "provider": "curseforge",
+            "id": "1060096",
+            "slug": "mekanism-lasers",
+            "name": "Mekanism Lasers",
+            "summary": "This mod adds laser additions, such as laser stopper, laser tires, and so mutch more",
+            "iconUrl": "https://media.forgecdn.net/avatars/thumbnails/1036/788/256/256/638561413308873894.jpeg",
+            "downloads": 3969185,
+            "mirror": {
+              "provider": "modrinth",
+              "projectId": "hvFdcxrV",
+              "slug": "mekanism-lasers",
+              "downloads": 70406
+            }
+          },
+          {
+            "provider": "curseforge",
+            "id": "1251061",
+            "slug": "mekanism-curios",
+            "name": "Mekanism Curios",
+            "summary": "Use your portable QIO in a Curios slot!",
+            "iconUrl": "https://media.forgecdn.net/avatars/thumbnails/1239/622/256/256/638811264587237903.png",
+            "downloads": 3183345,
+            "mirror": {
+              "provider": "modrinth",
+              "projectId": "uKJX4EfN",
+              "slug": "mekanism-curios",
+              "downloads": 78942
+            }
+          },
+          {
+            "provider": "curseforge",
+            "id": "1031448",
+            "slug": "mekanism-turrets-fences",
+            "name": "Mekanism Turrets & Fences",
+            "summary": "Turrets and Fences in Mekanism!",
+            "iconUrl": "https://media.forgecdn.net/avatars/thumbnails/1418/22/256/256/638918660576010826.png",
+            "downloads": 2546000
+          },
+          {
+            "provider": "curseforge",
+            "id": "1026040",
+            "slug": "mekanism-extras",
+            "name": "Mekanism Extras",
+            "summary": "Ported \"Mekanism-Evolution\" to 1.20.1+ and added some other things as well.",
+            "iconUrl": "https://media.forgecdn.net/avatars/thumbnails/1294/388/256/256/638841339497787458_animated.gif",
+            "downloads": 2218092
+          },
+          {
+            "provider": "curseforge",
+            "id": "1127676",
+            "slug": "mekanism-weaponry",
+            "name": "Mekanism Weaponry",
+            "summary": "Mekanism has guns now!?",
+            "iconUrl": "https://media.forgecdn.net/avatars/thumbnails/1197/357/256/256/638773341231105232.png",
+            "downloads": 1817181
+          },
+          {
+            "provider": "curseforge",
+            "id": "844063",
+            "slug": "mekanism-advancedgenerators",
+            "name": "Mekanism Advanced Generators",
+            "summary": "An add-on for Mekanism that adds new types of solar panels and other cool features",
+            "iconUrl": "https://media.forgecdn.net/avatars/thumbnails/1208/355/256/256/638785740127453557.png",
+            "downloads": 1316784
+          },
+          {
+            "provider": "modrinth",
+            "id": "HUZkxNTQ",
+            "slug": "mekanism_extra",
+            "name": "Mekanism Extra",
+            "summary": "Ported \"Mekanism-Evolution\" to 1.20.1 and added some other things as well.",
+            "iconUrl": "https://cdn.modrinth.com/data/HUZkxNTQ/d6e389da96e0dd8fb6c2a4a462c4e210e49e4c88.gif",
+            "downloads": 238281,
+            "loaders": [
+              "forge",
+              "neoforge"
+            ]
+          },
+          {
+            "provider": "modrinth",
+            "id": "KQwxMOPD",
+            "slug": "mekanism-ad-astra-ores",
+            "name": "Mekanism: Ad Astra Ores",
+            "summary": "Adds Mekanism ores on Ad Astra planets.",
+            "iconUrl": "https://cdn.modrinth.com/data/KQwxMOPD/41b28dd28c38bc134df170ffec1627c2b46f5519.png",
+            "downloads": 210218,
+            "loaders": [
+              "forge",
+              "neoforge"
+            ]
+          },
+          {
+            "provider": "modrinth",
+            "id": "oIIRHocS",
+            "slug": "mekanismmoremodules",
+            "name": "Mekanism:MoreModules",
+            "summary": "Added a few modules (aka units in-game) to Mekanism",
+            "iconUrl": "https://cdn.modrinth.com/data/oIIRHocS/772b4081f6356fc64828f85993df9f0382a33ed4_96.webp",
+            "downloads": 85407,
+            "loaders": [
+              "forge",
+              "neoforge"
+            ]
+          },
+          {
+            "provider": "modrinth",
+            "id": "bobSIZE9",
+            "slug": "mekanism-tfmg-compat",
+            "name": "Mekanism The Factory Must Grow Compatibility",
+            "summary": "Improves compatibility between Mekanism and TFMG",
+            "iconUrl": "https://cdn.modrinth.com/data/bobSIZE9/b02745b5d5493b6f47fb8ccde4800db9297b8af1_96.webp",
+            "downloads": 48743,
+            "loaders": [
+              "forge",
+              "neoforge"
+            ]
+          },
+          {
+            "provider": "modrinth",
+            "id": "5kBJRF84",
+            "slug": "mekanism-x-create-northstar",
+            "name": "Mekanism x Create: Northstar",
+            "summary": "Compatibility between Mekanism and Create: Northstar",
+            "iconUrl": "https://cdn.modrinth.com/data/5kBJRF84/b4930e40d52ae66e6bdb56cf2e480064a1d6d89a_96.webp",
+            "downloads": 39759,
+            "loaders": [
+              "forge",
+              "neoforge"
+            ]
+          },
+          {
+            "provider": "modrinth",
+            "id": "WXVvYlIb",
+            "slug": "mekanism-turrets",
+            "name": "Mekanism Turrets",
+            "summary": "Defend your factory from hostile mobs AND players!",
+            "iconUrl": "https://cdn.modrinth.com/data/WXVvYlIb/723464fafaad7326135e1a1c1a4157d09e2745ed_96.webp",
+            "downloads": 39519,
+            "loaders": [
+              "forge",
+              "neoforge"
+            ]
+          },
+          {
+            "provider": "modrinth",
+            "id": "yriKr10n",
+            "slug": "mekanism-ponders",
+            "name": "Mekanism: Ponders",
+            "summary": "Adds Ponder Scenes for the Mekanism and Mekanism: Generators Mods!",
+            "iconUrl": "https://cdn.modrinth.com/data/yriKr10n/d23d304d27cddc2fab0fc11605682e913addbacb_96.webp",
+            "downloads": 19893,
+            "loaders": [
+              "forge",
+              "neoforge"
+            ]
+          },
+          {
+            "provider": "modrinth",
+            "id": "TXcBL9V3",
+            "slug": "mekanism-pipez-fix",
+            "name": "Mekanism Pipez Fix",
+            "summary": "Fix a bug where Pipez disconnects from Mekanism multiblocks.",
+            "iconUrl": "https://cdn.modrinth.com/data/TXcBL9V3/52fe597e5730803ee547bae1f1451c8e64b4af46_96.webp",
+            "downloads": 15809,
+            "loaders": [
+              "forge",
+              "neoforge"
+            ]
+          },
+          {
+            "provider": "curseforge",
+            "id": "898746",
+            "slug": "just-enough-mekanism-multiblocks",
+            "name": "Just Enough Mekanism Multiblocks",
+            "summary": "Add JEI page for calculate mekanism multiblock cost",
+            "iconUrl": "https://media.forgecdn.net/avatars/thumbnails/860/672/256/256/638267473798853846.png",
+            "downloads": 31957006,
+            "mirror": {
+              "provider": "modrinth",
+              "projectId": "kRaE85yQ",
+              "slug": "just-enough-mekanism-multiblocks",
+              "downloads": 287123
+            }
+          },
+          {
+            "provider": "curseforge",
+            "id": "418651",
+            "slug": "kubejs-mekanism",
+            "name": "KubeJS Mekanism",
+            "summary": "Mekanism integration for KubeJS",
+            "iconUrl": "https://media.forgecdn.net/avatars/thumbnails/1053/165/256/256/638583716398432469.png",
+            "downloads": 28764881,
+            "mirror": {
+              "provider": "modrinth",
+              "projectId": "sY2Fy24K",
+              "slug": "kubejs-mekanism",
+              "downloads": 112443
+            }
+          },
+          {
+            "provider": "curseforge",
+            "id": "1230504",
+            "slug": "refined-storage-mekanism-integration",
+            "name": "Refined Storage - Mekanism Integration",
+            "summary": "This optional integration adds support for Mekanism chemicals in various Refined Storage components, allowing storage, transfer, viewing, and autocrafting with chemicals.",
+            "iconUrl": "https://media.forgecdn.net/avatars/thumbnails/1209/932/256/256/638787602524062208.png",
+            "downloads": 11596905,
+            "mirror": {
+              "provider": "modrinth",
+              "projectId": "QHMDf0Sd",
+              "slug": "refined-storage-mekanism-integration",
+              "downloads": 23048
+            }
+          },
+          {
+            "provider": "curseforge",
+            "id": "511965",
+            "slug": "more-mekanism-processing",
+            "name": "More Mekanism Processing",
+            "summary": "Add mekanism's ore processing to other mod's ores",
+            "iconUrl": "https://media.forgecdn.net/avatars/thumbnails/415/346/256/256/637638684194153163.png",
+            "downloads": 5432758,
+            "mirror": {
+              "provider": "modrinth",
+              "projectId": "fVa04tKz",
+              "slug": "more-mekanism-processing",
+              "downloads": 48445
+            }
+          },
+          {
+            "provider": "curseforge",
+            "id": "1131856",
+            "slug": "modular-machinery-reborn-mekanism",
+            "name": "Modular Machinery Reborn Mekanism",
+            "summary": "Multiblocks made easy with chemicals of mekanism",
+            "iconUrl": "https://media.forgecdn.net/avatars/thumbnails/1109/152/256/256/638659794281127140.png",
+            "downloads": 4963513,
+            "mirror": {
+              "provider": "modrinth",
+              "projectId": "9RrPxPjq",
+              "slug": "modular-machinery-reborn-mekanism",
+              "downloads": 31659
+            }
+          },
+          {
+            "provider": "curseforge",
+            "id": "721079",
+            "slug": "custom-machinery-mekanism",
+            "name": "Custom Machinery Mekanism",
+            "summary": "Mekanism support for Custom Machinery",
+            "iconUrl": "https://media.forgecdn.net/avatars/thumbnails/658/405/256/256/638058469406551359.png",
+            "downloads": 3188722,
+            "mirror": {
+              "provider": "modrinth",
+              "projectId": "VFxg3xmP",
+              "slug": "custom-machinery-mekanism",
+              "downloads": 26196
+            }
+          },
+          {
+            "provider": "curseforge",
+            "id": "1347827",
+            "slug": "mekagenjei-mekanism-generator-addon",
+            "name": "MekaGenJei (Mekanism Generator addon)",
+            "summary": "More JEI categories to help new players on Mekanism",
+            "iconUrl": "https://media.forgecdn.net/avatars/thumbnails/1443/148/256/256/638935705180973411.png",
+            "downloads": 2601449
+          },
+          {
+            "provider": "curseforge",
+            "id": "602409",
+            "slug": "better-fusion-reactor-for-mekanism",
+            "name": "Better Fusion Reactor for Mekanism PLUS",
+            "summary": "Reinvention of Fusion Reactor and new stuff",
+            "iconUrl": "https://media.forgecdn.net/avatars/thumbnails/522/251/256/256/637842718737457071.png",
+            "downloads": 1613930
+          },
+          {
+            "provider": "modrinth",
+            "id": "ZUDRV4lN",
+            "slug": "better-fusion-reactor-for-mekanism",
+            "name": "Better Fusion Reactor for Mekanism",
+            "summary": "More challenging and realistic fusion reaction",
+            "iconUrl": "https://cdn.modrinth.com/data/ZUDRV4lN/4ee698730996f82cb40bf3e109c9f22925ae3ab0_96.webp",
+            "downloads": 48481,
+            "loaders": [
+              "forge",
+              "neoforge"
+            ]
+          },
+          {
+            "provider": "modrinth",
+            "id": "BLOykUqo",
+            "slug": "evolved-mekanism",
+            "name": "Evolved Mekanism",
+            "summary": "Evolved Mekanism enhances Mekanism with new machine tiers and additional content",
+            "iconUrl": "https://cdn.modrinth.com/data/BLOykUqo/550ff67c0a618ba0f176f49b42ebefccd2a7d1d2.png",
+            "downloads": 26379,
+            "loaders": [
+              "forge",
+              "neoforge"
+            ]
+          },
+          {
+            "provider": "curseforge",
+            "id": "574300",
+            "slug": "applied-mekanistics",
+            "name": "Applied Mekanistics",
+            "summary": "The official Mekanism support addon for AE2",
+            "iconUrl": "https://media.forgecdn.net/avatars/thumbnails/487/359/256/256/637790370622917728.png",
+            "downloads": 56838424
+          },
+          {
+            "provider": "curseforge",
+            "id": "383182",
+            "slug": "xnet-gases",
+            "name": "XNet Gases",
+            "summary": "Move Mekanism chemicals around with the power of XNet",
+            "iconUrl": "https://media.forgecdn.net/avatars/thumbnails/543/445/256/256/637873747984154280.png",
+            "downloads": 41022251
+          },
+          {
+            "provider": "curseforge",
+            "id": "1148201",
+            "slug": "mekanistic-routers",
+            "name": "Mekanistic Routers",
+            "summary": "Compatibility mod between Mekanism and Modular Routers",
+            "iconUrl": "https://media.forgecdn.net/avatars/thumbnails/1125/617/256/256/638683098362618835.png",
+            "downloads": 10782361
+          }
+        ],
+        "errors": null,
+        "total": 35,
+        "next_cursor": null
+      }
+    }
+  ]
+}

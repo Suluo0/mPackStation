@@ -3,7 +3,7 @@ import {
   fetchMemoryPlan, fetchRunTarget, installLauncher, launchLauncher, listLauncherInstalls,
   type LauncherInstall, type MemoryPlan, type PackRunTarget,
 } from '../api/launcher';
-import {usePackSummary} from '../app/PackSummaryContext';
+import {usePackSummary} from '../app/PackSummaryState';
 import {useUrlPatch, useUrlState} from '../app/url';
 
 /** MB → 人类可读的 GB，整数就不带小数位。 */
@@ -119,7 +119,7 @@ export function RunPanel() {
     } finally { setBusy(false); }
   };
 
-  const doLaunch = async () => {
+  const doLaunch = async (aiDebug = false) => {
     if (!dir.trim() || !username.trim()) return;
     setBusy(true); setError(null);
     localStorage.setItem('web3.username', username.trim());
@@ -128,8 +128,9 @@ export function RunPanel() {
       // 自动（memMb === 0）时不带 xmx_mb：初始堆、最大堆、G1 调优全部由后端一次算齐，
       // 前端只负责展示。用户在滑块上改了值才以显式参数覆盖。
       await launchLauncher({
+        version: aiDebug ? installedVersion : undefined,
         username: username.trim(), minecraftDir: dir.trim(), packId,
-        xmxMb: memMb > 0 ? memMb : undefined,
+        xmxMb: memMb > 0 ? memMb : undefined, aiDebug,
       });
       // B5：点运行后焦点直接落到「运行栏」，那是整场游戏输出的地方；
       // 停在「任务日志」页签只会看到一条几百毫秒就结束的启动任务。
@@ -220,6 +221,10 @@ export function RunPanel() {
             title={sourceLabel}>{installedVersion ? '安装/修复游戏文件' : '安装游戏文件'}</button>
           <button type="button" className="p-btn primary" disabled={!dir.trim() || !username.trim() || busy}
             onClick={() => void doLaunch()}>▶ 启动 Minecraft</button>
+          {runTarget?.loader === 'neoforge' && runTarget.mcVersion === '1.21.1' && (
+            <button type="button" className="p-btn" disabled={!installedVersion || !dir.trim() || !username.trim() || busy}
+              onClick={() => void doLaunch(true)}>AI 调试启动</button>
+          )}
         </div>
         <div className="p-empty">启动入参由后端从该目录已装版本解析（fabric-loader-&lt;loader&gt;-&lt;mc&gt;）；进度与日志看底部停靠。</div>
       </div>

@@ -1,0 +1,50 @@
+{
+ "backend_counts": {
+  "now": 2394,
+  "h07g7b": 2391,
+  "h07g7a": 2389,
+  "h02d": 2367
+ },
+ "vs_h07g7b": {
+  "added": 3,
+  "changed": 2,
+  "removed": 0,
+  "unchanged": 2389,
+  "added_list": [
+   "apps\\server\\internal\\service\\project_file_service.go",
+   "apps\\server\\internal\\service\\project_file_service_test.go",
+   "apps\\server\\internal\\store\\project_file_service_ports_test.go"
+  ],
+  "changed_list": [
+   "apps\\server\\internal\\store\\project_file_identity.go",
+   "apps\\server\\internal\\store\\project_file_journal.go"
+  ],
+  "not_declared": 0,
+  "declared_not_in_delta": 0
+ },
+ "vs_h07g7a": {
+  "added": 5,
+  "changed": 4,
+  "not_declared": 4
+ },
+ "vs_h02d": {
+  "added": 27,
+  "changed": 9,
+  "removed": 0,
+  "unchanged": 2358,
+  "not_declared": 31,
+  "unattributed": 0
+ },
+ "frontend": {
+  "now": 233,
+  "baseline": 233,
+  "changed": 0,
+  "added": 0,
+  "removed": 0,
+  "vs_h02d_changed": 0,
+  "vs_h02d_added": 0,
+  "vs_h02d_removed": 0
+ },
+ "backend_passed": true,
+ "frontend_passed": true
+}

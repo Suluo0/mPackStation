@@ -1,0 +1,2 @@
+ok  	mpackstation/resourcefs	0.589s
+ok  	mpackstation/resourcefs/examples/smallhost	0.054s

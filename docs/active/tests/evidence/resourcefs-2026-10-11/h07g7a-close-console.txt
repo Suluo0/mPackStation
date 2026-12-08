@@ -1,0 +1,19 @@
+{
+ "assertions": 37,
+ "failed": 0,
+ "doc_gate": {
+  "exit": 0,
+  "tally": [
+   43,
+   43,
+   0
+  ]
+ },
+ "evidence": 65,
+ "related": 195,
+ "porcelain": 3156,
+ "added": 35,
+ "unexplained_added": 0,
+ "checkpoint": "cp-2026-10-11-h07-entry-identity-ports"
+}
+DONE

@@ -118,6 +118,10 @@ pub struct LaunchArgs {
     #[arg(long)]
     pub wait: bool,
 
+    /// 仅本次实例启用 AI 调试桥，必须配合 --wait
+    #[arg(long, requires = "wait")]
+    pub ai_debug: bool,
+
     /// 游戏日志输出文件
     #[arg(long)]
     pub log_file: Option<PathBuf>,

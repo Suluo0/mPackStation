@@ -1,0 +1,17 @@
+Browser tab: 1, Title: "项目文件交互回归", URL: "http://127.0.0.1:5271/tests/project-files.html".
+1 AXWebArea 项目文件交互回归, URL: 127.0.0.1:5271/tests/project-files.html
+	2 container
+		3 button 切换包
+		4 button 切换读取失败
+		5 button 切换延迟
+		6 button 记录请求
+		7 text {"requests":["GET /api/packs/fixture-files/project-files?limit=20","GET /api/packs/fixture-files/project-files?limit=20","GET /api/packs/fixture-files/project-files?cursor=file-18.txt&limit=20","GET /api/packs/fixture-files/project-files?limit=20","POST /api/packs/fixture-files/project-files/register","GET /api/packs/fixture-files/project-files?directoryId=pdir-fixture-1&limit=20","POST /api/packs/fixture-files/project-files/register","GET /api/packs/fixture-files/project-files/pfile-fixture-2/content","POST /api/packs/fixture-files/project-files","GET /api/packs/fixture-files/project-files?directoryId=pdir-fixture-1&limit=20","POST /api/packs/fixture-files/project-files","GET /api/packs/fixture-files/project-files?directoryId=pdir-fixture-1&limit=20","GET /api/packs/fixture-files/project-files?directoryId=pdir-fixture-3&limit=20","GET /api/packs/fixture-other/project-files?limit=20","GET /api/packs/fixture-other/project-files?limit=20","GET /api/packs/fixture-other/project-files?limit=20","GET /api/packs/fixture-other/project-files?limit=20","GET /api/packs/fixture-other/project-files?directoryId=pdir-fixture-1&limit=20","GET /api/packs/fixture-files/project-files?limit=20","GET /api/packs/fixture-files/project-files?limit=20"],"registered":["config","config/竹门.json","config/recipes","config/recipes/custom"]}
+		8 container 项目目录
+			9 button (disabled) 上一级
+			10 button (disabled) 刷新
+			11 button (disabled) 新建目录
+			12 text 项目目录
+			13 text 目录已创建：z-confirmed
+			14 text 正在读取目录…
+
+The focused UI element is 1 AXWebArea 项目文件交互回归, URL: 127.0.0.1:5271/tests/project-files.html

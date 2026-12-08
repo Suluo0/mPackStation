@@ -1,0 +1,257 @@
+{
+  "current": {
+    "completeness": "complete",
+    "generation": "<generation>",
+    "kind": "tag",
+    "limit": 50,
+    "locale": "zh_cn",
+    "members": [
+      {
+        "availability": "available",
+        "certainty": "confirmed",
+        "definitionId": "",
+        "definitionPath": "",
+        "displayName": "新竹",
+        "evidence": [],
+        "evidenceTruncated": false,
+        "icon": {
+          "height": 0,
+          "inputSha256": "",
+          "mime": "",
+          "reason": "",
+          "rendererVersion": "",
+          "status": "none",
+          "width": 0
+        },
+        "id": "minecraft:bamboo",
+        "keyId": "key-5ef544269f865dd5088bc4b2",
+        "kind": "item_model",
+        "registry": "item",
+        "resolvedLocale": "zh_cn",
+        "sourceId": "",
+        "sourceName": "",
+        "type": ""
+      }
+    ],
+    "nextCursor": "",
+    "registry": "item",
+    "stale": false,
+    "tagId": "demo:tools",
+    "tagKeyId": "key-992d811ad81b2dcb15c4fbb7",
+    "total": 1
+  },
+  "firstPage": {
+    "completeness": "complete",
+    "generation": "<generation>",
+    "kind": "tag",
+    "limit": 1,
+    "locale": "zh_cn",
+    "members": [
+      {
+        "availability": "available",
+        "certainty": "confirmed",
+        "definitionId": "",
+        "definitionPath": "",
+        "displayName": "Hinge",
+        "evidence": [],
+        "evidenceTruncated": false,
+        "icon": {
+          "height": 0,
+          "inputSha256": "",
+          "mime": "",
+          "reason": "unsupported_model",
+          "rendererVersion": "item-icon-v3",
+          "status": "missing",
+          "width": 0
+        },
+        "id": "demo:hinge",
+        "keyId": "key-b6bbc6a35f3c883f433051c0",
+        "kind": "item_model",
+        "registry": "item",
+        "resolvedLocale": "zh_cn",
+        "sourceId": "",
+        "sourceName": "",
+        "type": ""
+      }
+    ],
+    "nextCursor": "<cursor>",
+    "registry": "item",
+    "stale": false,
+    "tagId": "demo:tools",
+    "tagKeyId": "key-992d811ad81b2dcb15c4fbb7"
+  },
+  "members": {
+    "completeness": "complete",
+    "generation": "<generation>",
+    "kind": "tag",
+    "limit": 50,
+    "locale": "zh_cn",
+    "members": [
+      {
+        "availability": "available",
+        "certainty": "confirmed",
+        "definitionId": "",
+        "definitionPath": "",
+        "displayName": "Hinge",
+        "evidence": [],
+        "evidenceTruncated": false,
+        "icon": {
+          "height": 0,
+          "inputSha256": "",
+          "mime": "",
+          "reason": "unsupported_model",
+          "rendererVersion": "item-icon-v3",
+          "status": "missing",
+          "width": 0
+        },
+        "id": "demo:hinge",
+        "keyId": "key-b6bbc6a35f3c883f433051c0",
+        "kind": "item_model",
+        "registry": "item",
+        "resolvedLocale": "zh_cn",
+        "sourceId": "",
+        "sourceName": "",
+        "type": ""
+      },
+      {
+        "availability": "available",
+        "certainty": "confirmed",
+        "definitionId": "",
+        "definitionPath": "",
+        "displayName": "Bamboo",
+        "evidence": [],
+        "evidenceTruncated": false,
+        "icon": {
+          "height": 16,
+          "inputSha256": "61cedf5301bc05f0973e0320a4fedf7e59110b3f6903773af5675a25d7409859",
+          "mime": "image/png",
+          "reason": "",
+          "rendererVersion": "item-icon-v3",
+          "status": "ready",
+          "width": 16
+        },
+        "id": "minecraft:bamboo",
+        "keyId": "key-5ef544269f865dd5088bc4b2",
+        "kind": "item_model",
+        "registry": "item",
+        "resolvedLocale": "zh_cn",
+        "sourceId": "",
+        "sourceName": "",
+        "type": ""
+      }
+    ],
+    "nextCursor": "",
+    "registry": "item",
+    "stale": false,
+    "tagId": "demo:tools",
+    "tagKeyId": "key-992d811ad81b2dcb15c4fbb7",
+    "total": 2
+  },
+  "pinned": {
+    "completeness": "complete",
+    "generation": "<generation>",
+    "kind": "tag",
+    "limit": 50,
+    "locale": "zh_cn",
+    "members": [
+      {
+        "availability": "available",
+        "certainty": "confirmed",
+        "definitionId": "",
+        "definitionPath": "",
+        "displayName": "Hinge",
+        "evidence": [],
+        "evidenceTruncated": false,
+        "icon": {
+          "height": 0,
+          "inputSha256": "",
+          "mime": "",
+          "reason": "unsupported_model",
+          "rendererVersion": "item-icon-v3",
+          "status": "missing",
+          "width": 0
+        },
+        "id": "demo:hinge",
+        "keyId": "key-b6bbc6a35f3c883f433051c0",
+        "kind": "item_model",
+        "registry": "item",
+        "resolvedLocale": "zh_cn",
+        "sourceId": "",
+        "sourceName": "",
+        "type": ""
+      },
+      {
+        "availability": "available",
+        "certainty": "confirmed",
+        "definitionId": "",
+        "definitionPath": "",
+        "displayName": "Bamboo",
+        "evidence": [],
+        "evidenceTruncated": false,
+        "icon": {
+          "height": 16,
+          "inputSha256": "61cedf5301bc05f0973e0320a4fedf7e59110b3f6903773af5675a25d7409859",
+          "mime": "image/png",
+          "reason": "",
+          "rendererVersion": "item-icon-v3",
+          "status": "ready",
+          "width": 16
+        },
+        "id": "minecraft:bamboo",
+        "keyId": "key-5ef544269f865dd5088bc4b2",
+        "kind": "item_model",
+        "registry": "item",
+        "resolvedLocale": "zh_cn",
+        "sourceId": "",
+        "sourceName": "",
+        "type": ""
+      }
+    ],
+    "nextCursor": "",
+    "registry": "item",
+    "stale": true,
+    "tagId": "demo:tools",
+    "tagKeyId": "key-992d811ad81b2dcb15c4fbb7"
+  },
+  "sibling": {
+    "completeness": "complete",
+    "generation": "<generation>",
+    "kind": "tag",
+    "limit": 50,
+    "locale": "en_us",
+    "members": [
+      {
+        "availability": "available",
+        "certainty": "confirmed",
+        "definitionId": "",
+        "definitionPath": "",
+        "displayName": "minecraft:chest",
+        "evidence": [],
+        "evidenceTruncated": false,
+        "icon": {
+          "height": 0,
+          "inputSha256": "",
+          "mime": "",
+          "reason": "",
+          "rendererVersion": "",
+          "status": "none",
+          "width": 0
+        },
+        "id": "minecraft:chest",
+        "keyId": "key-13de49d4ac9cba78823af260",
+        "kind": "item_model",
+        "registry": "item",
+        "resolvedLocale": "",
+        "sourceId": "",
+        "sourceName": "",
+        "type": ""
+      }
+    ],
+    "nextCursor": "",
+    "registry": "item",
+    "stale": false,
+    "tagId": "minecraft:pickaxes",
+    "tagKeyId": "key-5f2c076e4f5cdeeadef5a932",
+    "total": 1
+  }
+}

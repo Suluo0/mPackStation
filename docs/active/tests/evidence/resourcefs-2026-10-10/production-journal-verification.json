@@ -1,0 +1,1228 @@
+{
+  "started_at": "2026-10-10 00:48:05",
+  "finished_at": "2026-10-10 00:51:07",
+  "timezone": "Asia/Hong_Kong",
+  "go_version": "go version go1.27.0 windows/amd64",
+  "commands": [
+    {
+      "command": "go test -p 1 ./...",
+      "exit_code": 0,
+      "output": [
+        "?   \tmpackstation/cmd/server\t[no test files]",
+        "ok  \tmpackstation/internal/blobstore\t(cached)",
+        "ok  \tmpackstation/internal/config\t(cached)",
+        "ok  \tmpackstation/internal/httpapi\t28.161s",
+        "ok  \tmpackstation/internal/instlock\t(cached)",
+        "ok  \tmpackstation/internal/logging\t(cached)",
+        "ok  \tmpackstation/internal/obs\t(cached)",
+        "ok  \tmpackstation/internal/platform\t(cached)",
+        "ok  \tmpackstation/internal/provider\t(cached)",
+        "ok  \tmpackstation/internal/service\t75.867s",
+        "ok  \tmpackstation/internal/service/launcher\t(cached)",
+        "ok  \tmpackstation/internal/store\t10.763s",
+        "ok  \tmpackstation/internal/task\t(cached)"
+      ]
+    },
+    {
+      "command": "go vet ./...",
+      "exit_code": 0,
+      "output": []
+    }
+  ],
+  "sources_unchanged": true,
+  "source_hashes": [
+    {
+      "path": "modules\\resourcefs\\archive.go",
+      "sha256": "d6b9a4e8f976e1ec2c51a29a8f2abeb60b49e881e56c5d73da1e1b43908e4bb5"
+    },
+    {
+      "path": "modules\\resourcefs\\doc.go",
+      "sha256": "a30f453b73fab4e04a070fb4a766f0928c85d605cfe71ccada287ffdfe44bda3"
+    },
+    {
+      "path": "modules\\resourcefs\\errors.go",
+      "sha256": "4bedd40428375f7ee85d81dba7212636db128bae3435bf0affb5f6c82e0a5f4b"
+    },
+    {
+      "path": "modules\\resourcefs\\examples\\smallhost\\main_test.go",
+      "sha256": "bc3b0951b8253a045917d6c09eef6d1157a2ffdfe2d3b3e085a462eceea5a4aa"
+    },
+    {
+      "path": "modules\\resourcefs\\examples\\smallhost\\main.go",
+      "sha256": "a4eedfbbfde39f38ab9f4deb3d227dcc382e372832ae6a309e3fe5a266b632c6"
+    },
+    {
+      "path": "modules\\resourcefs\\file_project_test.go",
+      "sha256": "41b9e77130a2409d3a0970d2f5cdaf9016b0e7e943da93ed42a18c9e60959618"
+    },
+    {
+      "path": "modules\\resourcefs\\files_test.go",
+      "sha256": "6c6727a8d7f69a36648d1035e807c14242133b070a8c6969c4cb2035a84340cb"
+    },
+    {
+      "path": "modules\\resourcefs\\files.go",
+      "sha256": "488c3712b0c50532d4c8a8ae6c52bf5a9cdbd2e042490c7b362269ae6c242af8"
+    },
+    {
+      "path": "modules\\resourcefs\\go.mod",
+      "sha256": "b0c5cc9b3cb0540d208b8c98cd199c67c66815d8a79c9e55e264d2781a453bfc"
+    },
+    {
+      "path": "modules\\resourcefs\\link_unix_test.go",
+      "sha256": "c8ca0e3d3ac85430fa4f18a91ec8dd62ff1431a31f2955320f6d54851673e187"
+    },
+    {
+      "path": "modules\\resourcefs\\link_unix.go",
+      "sha256": "34a78d93caf7f44b53c6d5b8af0a7a102d9cd99187db06fe90dd970a9f3f0ad5"
+    },
+    {
+      "path": "modules\\resourcefs\\link_windows_test.go",
+      "sha256": "ab8cc4754f148aef70e33e2ccdcf7432de23a4de295e8f44586c190a8c605cda"
+    },
+    {
+      "path": "modules\\resourcefs\\link_windows.go",
+      "sha256": "cfc86a526346e2a377a081c58992747c7fb25fa6c22435b8b6ed3e384e7843b8"
+    },
+    {
+      "path": "modules\\resourcefs\\mutation_test.go",
+      "sha256": "f72b58f3319c750ae0939cd6c3f811c6e2c06bdc56e33b2d524dbbe58956817a"
+    },
+    {
+      "path": "modules\\resourcefs\\mutation.go",
+      "sha256": "9483ce68ada10a338dbb00f492489b64cdf4741498ead22695955a9ce7f30a64"
+    },
+    {
+      "path": "modules\\resourcefs\\path.go",
+      "sha256": "f1159ba85eebdade785e4a74fb0d8b0b64e201d8746881e1b01a366e8c492acd"
+    },
+    {
+      "path": "modules\\resourcefs\\project.go",
+      "sha256": "040b96186bffe42547599325f5eacebd798cf87f234f0315bf37ee09c41b5b2d"
+    },
+    {
+      "path": "apps\\server\\cmd\\server\\main.go",
+      "sha256": "50e9c2ac004a11f818996d7bb5052faf04bdfc28fd8c2664e5e84e04936686f5"
+    },
+    {
+      "path": "apps\\server\\go.mod",
+      "sha256": "eabaafb8dcc5166ca2cd98e7f856af7795b663b8fb4a08e71f0b296ee440c5f5"
+    },
+    {
+      "path": "apps\\server\\go.sum",
+      "sha256": "3cdb37d9a0fcb37ad6d06b5aeecf614fddc921f5b00163c14d659b151f4fb183"
+    },
+    {
+      "path": "apps\\server\\internal\\blobstore\\blobstore_test.go",
+      "sha256": "ac1ad9d845c640874210d323532bae48c11139b2c5a633a24b4bbb89cece025f"
+    },
+    {
+      "path": "apps\\server\\internal\\blobstore\\blobstore.go",
+      "sha256": "b78807a7fae5e51b86c2784c5d83b67a9472ac610fd813560ca5f0ccbba6ccb4"
+    },
+    {
+      "path": "apps\\server\\internal\\blobstore\\missing_file_test.go",
+      "sha256": "ec041eff50febfcfe5a3aeab64568c8751e07f15416b8bbb84af8b2834dda68b"
+    },
+    {
+      "path": "apps\\server\\internal\\blobstore\\missing_file.go",
+      "sha256": "715d7298de1a00a92023ce1a5b8f76a948a304730e1c527f50c251b71a1b17e5"
+    },
+    {
+      "path": "apps\\server\\internal\\blobstore\\project_files_test.go",
+      "sha256": "a2977b1354e32cd66fdd554bd57076194efffbb03ad7d969f8d912f876f5a3fb"
+    },
+    {
+      "path": "apps\\server\\internal\\blobstore\\project_files.go",
+      "sha256": "e4023f21e2d84549380dc3088c9e600cdc716c5d8ece7d1cb5f29cd68d3f9039"
+    },
+    {
+      "path": "apps\\server\\internal\\blobstore\\snapshot_conflicts_test.go",
+      "sha256": "717403385308ccece1145ca58cca3bc3ae421aec196e0be39f6ada18a90877c4"
+    },
+    {
+      "path": "apps\\server\\internal\\blobstore\\snapshot_conflicts.go",
+      "sha256": "0c5eaeea133d2122d75139a2ea8b31703ba4d7ec612d1813e07c5a6c5eea4b97"
+    },
+    {
+      "path": "apps\\server\\internal\\blobstore\\snapshot_prune_test.go",
+      "sha256": "48d5eedd32708b5f248862e286ff47d9334bf51bc1923dc471bc01b595e06a7d"
+    },
+    {
+      "path": "apps\\server\\internal\\blobstore\\snapshots_test.go",
+      "sha256": "41d66fb9081c8671a815f375d64bd3f35d8d0378ae0cea7ae39f7d955ed1d8ba"
+    },
+    {
+      "path": "apps\\server\\internal\\blobstore\\snapshots.go",
+      "sha256": "ac35111ee2fddd6f857e5973e5108417d5775eca3b0547b98ffadb72a627b647"
+    },
+    {
+      "path": "apps\\server\\internal\\config\\appsettings.go",
+      "sha256": "893cb05d11b6a934b1b845d1c1b97e81bafbe250819c62b5a0ffa2c72e2209ad"
+    },
+    {
+      "path": "apps\\server\\internal\\config\\config_test.go",
+      "sha256": "48840211a2da765901de7f3f6441f26ac59084cd1f64da8b67744d34de1b51f8"
+    },
+    {
+      "path": "apps\\server\\internal\\config\\config.go",
+      "sha256": "1e51d2c2256dbe8faddd640a9c2958bf9aba3ada71672dba4090bed0aa39dc0a"
+    },
+    {
+      "path": "apps\\server\\internal\\config\\secrets.go",
+      "sha256": "ea73ad0d7ca03c628b151c4476e8d6f84bb08f8162ec0b5c39ce5efa8106b34a"
+    },
+    {
+      "path": "apps\\server\\internal\\httpapi\\a3_add_mod_test.go",
+      "sha256": "91023642762fce7a57f0c081c5152abe1bcf5f4e0e75c732f7619d568b6a4051"
+    },
+    {
+      "path": "apps\\server\\internal\\httpapi\\catalog_acceptance_test.go",
+      "sha256": "e24920713dcaebbb733cce3398686d623c9f26446334bf76496b7fc1227807ef"
+    },
+    {
+      "path": "apps\\server\\internal\\httpapi\\catalog_workbench_test.go",
+      "sha256": "e62feb4e7d5a763198debed8c1f68aeeeeb585c816a5998ddeb3186253553dc8"
+    },
+    {
+      "path": "apps\\server\\internal\\httpapi\\content_acceptance_test.go",
+      "sha256": "4cadcf4b291ad34069a41b1c43ea3eb39b3162cebae9c48d1640daa66f6df084"
+    },
+    {
+      "path": "apps\\server\\internal\\httpapi\\content_delete_test.go",
+      "sha256": "b48924ff3fccc1de4346f0a24f251e784b479b6459ab800e8c32182b6b1e8dfe"
+    },
+    {
+      "path": "apps\\server\\internal\\httpapi\\contract_acceptance_test.go",
+      "sha256": "edf307b7a959799c5c6043243dde44367a031ea9f55f21afb150268cc00bae6c"
+    },
+    {
+      "path": "apps\\server\\internal\\httpapi\\health_identity_test.go",
+      "sha256": "f72743bb80c752f212d48e1fb35479342dfd09d21924d3ead0bcbd3703430cd6"
+    },
+    {
+      "path": "apps\\server\\internal\\httpapi\\httpapi.go",
+      "sha256": "93030420190d495520eeee456ae77ae38c0d9c645edc867bf49cdd86c0afccc6"
+    },
+    {
+      "path": "apps\\server\\internal\\httpapi\\mod_content_acceptance_test.go",
+      "sha256": "76ffd412cfa9f39f1f438f7e0d733cc2f7d0f9d5a40266fb2e64779c81d23363"
+    },
+    {
+      "path": "apps\\server\\internal\\httpapi\\mod_description_test.go",
+      "sha256": "4ee60591febc8daf804353f4cc3cb695cd3f2ce5d69bff9590958c6f432e5c25"
+    },
+    {
+      "path": "apps\\server\\internal\\httpapi\\mods_acceptance_test.go",
+      "sha256": "41329b5558185e60fd437827df626788849da652b69a0f4a403ce4a226e8f6a7"
+    },
+    {
+      "path": "apps\\server\\internal\\httpapi\\pack_assets_test.go",
+      "sha256": "3b25faa114736b87d3d7d13de83c3c9af093219fefd0bb10791133d00b215966"
+    },
+    {
+      "path": "apps\\server\\internal\\httpapi\\pack_directory_test.go",
+      "sha256": "78240e442a9dedbc1e3568ae25143b7f72a4b49458cc77f75be43f6572e63538"
+    },
+    {
+      "path": "apps\\server\\internal\\httpapi\\packs_acceptance_test.go",
+      "sha256": "35d0a5109e9fee7524edd9d6eed9e856f767af7180cd091a7f7a736525b61d72"
+    },
+    {
+      "path": "apps\\server\\internal\\httpapi\\publish_acceptance_test.go",
+      "sha256": "1c73431ff453ed572c0dd743fd429b6c1456da31e2ad6c5a42b71238e2a10fe4"
+    },
+    {
+      "path": "apps\\server\\internal\\httpapi\\routes_catalog.go",
+      "sha256": "b0455c330c59b1b40f2764434126b55c33749182813e164fe204a7267cd5f6af"
+    },
+    {
+      "path": "apps\\server\\internal\\httpapi\\routes_content.go",
+      "sha256": "d26bdb868a816f61868a1a88a280219597608d7f5b089adbaecc3984d89bd3fe"
+    },
+    {
+      "path": "apps\\server\\internal\\httpapi\\routes_dashboard.go",
+      "sha256": "e2b83acb5472f4d565c0f4abb3bc903d0f4e430453ff9203ffcf0f9a5a97df1e"
+    },
+    {
+      "path": "apps\\server\\internal\\httpapi\\routes_fs.go",
+      "sha256": "6eb7331c1e0020cea5a17897cf4d20936e6ec31c0084dde32cd92af7ddf7e797"
+    },
+    {
+      "path": "apps\\server\\internal\\httpapi\\routes_imports.go",
+      "sha256": "559735fc9473a52a0c6f8c49b687ba2aa2f81dac6bfdf7ffaab4f33deaca2969"
+    },
+    {
+      "path": "apps\\server\\internal\\httpapi\\routes_mod_content.go",
+      "sha256": "2e06d3cefedb4e565b136700e3fb18079a0fd35401b8d1638954976f225b3fa9"
+    },
+    {
+      "path": "apps\\server\\internal\\httpapi\\routes_mods.go",
+      "sha256": "5f9b213497fcc695c09603925a7f49ca73c1684b03980c626726aa71d39b5e53"
+    },
+    {
+      "path": "apps\\server\\internal\\httpapi\\routes_packs.go",
+      "sha256": "748d48d34e28d2a7d802df0cee51f9d9db00161b996ced9df6ce58ad9fa4adc5"
+    },
+    {
+      "path": "apps\\server\\internal\\httpapi\\routes_publish.go",
+      "sha256": "e2c83544baa51b9829554218fb15ba62908637ed2982b42cf84615dca5b2dfe7"
+    },
+    {
+      "path": "apps\\server\\internal\\httpapi\\routes_run_session.go",
+      "sha256": "925945037ad4c0a508e70bfa4b71ac8ca852f0fb4aa83aa554ba89c28478cb8e"
+    },
+    {
+      "path": "apps\\server\\internal\\httpapi\\routes_system.go",
+      "sha256": "ea615cb3eed7b70f9b917face4ce6648178213aca7aca26a49e0b9bcc0ad1ca3"
+    },
+    {
+      "path": "apps\\server\\internal\\httpapi\\routes_tasks.go",
+      "sha256": "15ba9fe23fc5a3b1fc669eaf6d105db67442dcd8cd6e7044ee82972327b82a12"
+    },
+    {
+      "path": "apps\\server\\internal\\httpapi\\routes_vcs.go",
+      "sha256": "745631b0f32bae2cb810794a322fcd8e27cc44eea43ada48f10714ca833b4377"
+    },
+    {
+      "path": "apps\\server\\internal\\httpapi\\routes_workbench_folders.go",
+      "sha256": "43efb76934207b121aa663322edc808000172c8054fb8db455686723029a6fe8"
+    },
+    {
+      "path": "apps\\server\\internal\\httpapi\\security_host_origin_test.go",
+      "sha256": "88ece4264f49b93a06d3e71c0e21965230112c85e11d557a88a14925c8005b9a"
+    },
+    {
+      "path": "apps\\server\\internal\\httpapi\\tasks_acceptance_test.go",
+      "sha256": "4c27f01ff1c089689e2888a0c15d80317eefc23b45f6ace93ca6b3ec8dc0c150"
+    },
+    {
+      "path": "apps\\server\\internal\\httpapi\\vcs_backups_test.go",
+      "sha256": "ff8b8672e0b5562cfe539d38c20e85ee8f0ef07880d5e34e9175fa62f1b973bb"
+    },
+    {
+      "path": "apps\\server\\internal\\httpapi\\vcs_conflicts_test.go",
+      "sha256": "4c36623ce73a065f8707257ad9603f5dbb7445faba95c1f713dfac4560b20500"
+    },
+    {
+      "path": "apps\\server\\internal\\httpapi\\vcs_contract_test.go",
+      "sha256": "57158d37a2ee809e5460d2e6d84872dbb3fc5bf56ff015593fb1e513e6a6fd4d"
+    },
+    {
+      "path": "apps\\server\\internal\\httpapi\\vcs_restore_test.go",
+      "sha256": "57714e974c2508af426d0550946672f56cb303be30c57967e5055f514341d72b"
+    },
+    {
+      "path": "apps\\server\\internal\\httpapi\\wal_readers_test.go",
+      "sha256": "84969e83a2794fb5a39c5a1ff91d17d8dd0c4768f02ac8b7166eb6b0cc5727de"
+    },
+    {
+      "path": "apps\\server\\internal\\httpapi\\workbench_folders_test.go",
+      "sha256": "d81cf121b425c6037f1a6bd664b72f46713b725b9d566fc810f2acc99998ce94"
+    },
+    {
+      "path": "apps\\server\\internal\\instlock\\instlock_other.go",
+      "sha256": "3c357f3ad0eaea0a24839af55e2eb3d068698f5b28e65ae3c009a0ef777b4e60"
+    },
+    {
+      "path": "apps\\server\\internal\\instlock\\instlock_windows_test.go",
+      "sha256": "cce246594e0b8048edcbf27a41e4a8c267c7df5aa284ad64db1e756b518efd77"
+    },
+    {
+      "path": "apps\\server\\internal\\instlock\\instlock_windows.go",
+      "sha256": "20d76c31770784264728937583b431d37cb190d5a39e2f4d3485a0197a1be35d"
+    },
+    {
+      "path": "apps\\server\\internal\\instlock\\instlock.go",
+      "sha256": "cd40fd320693e68cfcba168404ae05dfe3c30f217c9320683731ee20e01a6cbb"
+    },
+    {
+      "path": "apps\\server\\internal\\logging\\logging_test.go",
+      "sha256": "9985af2be0b479a32f470e1d1c6501674647801c3da744bbe250e1069a10bf81"
+    },
+    {
+      "path": "apps\\server\\internal\\logging\\logging.go",
+      "sha256": "e96d89cbe5b8279d82817f6642ca5eb81a6b1566729a07df94577a9e4376eff9"
+    },
+    {
+      "path": "apps\\server\\internal\\obs\\obs_test.go",
+      "sha256": "14d57f40e48567230ddc7c7229c1ae45bf4201b5e308f09c3af71c97595493c7"
+    },
+    {
+      "path": "apps\\server\\internal\\obs\\obs.go",
+      "sha256": "e98c73be10883ccce34df7badce3a66356ba8c4ffbe2c6f642be6aca05989af7"
+    },
+    {
+      "path": "apps\\server\\internal\\platform\\directory_test.go",
+      "sha256": "f41fb99510aebc841bed5b8797e07aa41c5d0c3cd35ce855729a86154bad6dbe"
+    },
+    {
+      "path": "apps\\server\\internal\\platform\\directory_unix.go",
+      "sha256": "387a0159659630b598dab9797cd9026845e0ab4baeffa41094f8aaefe3ecd4c5"
+    },
+    {
+      "path": "apps\\server\\internal\\platform\\directory_windows.go",
+      "sha256": "fe5a5e69a11dcb27ede8d01591a89dfc6d05b493ecb1781310ab933d84750db2"
+    },
+    {
+      "path": "apps\\server\\internal\\platform\\directory.go",
+      "sha256": "b6ec0583de0ced98e931557e7cc12725f1d79ac84c30aff48f4305bd301e877f"
+    },
+    {
+      "path": "apps\\server\\internal\\platform\\git_read_test.go",
+      "sha256": "c024dfb6297a49842e4989cd556b5179b3027bc8e1ba38c6d912396dc34fba99"
+    },
+    {
+      "path": "apps\\server\\internal\\platform\\git_read.go",
+      "sha256": "de2ae8fe59f2b6c1860440d6ad2067c5d821c885141ffad925fa06f336d11cd6"
+    },
+    {
+      "path": "apps\\server\\internal\\platform\\git.go",
+      "sha256": "626c2981706c27b4372a245ff6be546381c4573a9a8a6bff6c80ac90e71d7669"
+    },
+    {
+      "path": "apps\\server\\internal\\platform\\platform_test.go",
+      "sha256": "5a45dd668d294197f2b0fad7d13976d9b4ebd3c67e9b6fa6f7fbf098d220fbf5"
+    },
+    {
+      "path": "apps\\server\\internal\\platform\\platform.go",
+      "sha256": "a1adfde050b9a7a3b95e8cb4a4ddaa4fbd7cef54e6fdf2831d0d8b85facf6cbe"
+    },
+    {
+      "path": "apps\\server\\internal\\provider\\direct_test.go",
+      "sha256": "a3aaa8632f13b2d71bad1eb672ec198445841819b6d50ceae11f473810454576"
+    },
+    {
+      "path": "apps\\server\\internal\\provider\\direct.go",
+      "sha256": "3eb6346c30ada409a64e048f9e87761b3bd96d7b7480fb562036fca74da65a7e"
+    },
+    {
+      "path": "apps\\server\\internal\\provider\\fixture.go",
+      "sha256": "e26ddf090b2552d7a460cab0ae09d05e9af5cf944d24ef295470c96b9e306023"
+    },
+    {
+      "path": "apps\\server\\internal\\provider\\flexwire_test.go",
+      "sha256": "dfc185d4fab75f0fa82e20f11cd4a96f3fda70dfa3cf999d846230f516a02caf"
+    },
+    {
+      "path": "apps\\server\\internal\\provider\\http_adapter_test.go",
+      "sha256": "092b78d830f5fe61bafcb0fdf98b8a3e8d67e43b178bb056f3fbe45d8cc062ba"
+    },
+    {
+      "path": "apps\\server\\internal\\provider\\http_adapter.go",
+      "sha256": "8204eb243387af136e17eb37b496bb8e1a11443db5c0ff245f19e99769229550"
+    },
+    {
+      "path": "apps\\server\\internal\\provider\\minecraft_assets_test.go",
+      "sha256": "f8ad621c849645bee01f73e168b7f03509f3f058d31797e84cec4e228d88ff08"
+    },
+    {
+      "path": "apps\\server\\internal\\provider\\minecraft_assets.go",
+      "sha256": "e692b458d7e60a538fd723f6bf7b50eb7feaaa941d7aa61af09765b6ac588f4b"
+    },
+    {
+      "path": "apps\\server\\internal\\provider\\provider_test.go",
+      "sha256": "eb0e23a904a5cb615e9da1402cfd29214beee0148dd64269e17c2e0bcd4fec7c"
+    },
+    {
+      "path": "apps\\server\\internal\\provider\\provider.go",
+      "sha256": "9ace6c9653f7d70f88ff98ccfc8d059535a207691ffc252c5579c87dd53274a2"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\activity_note.go",
+      "sha256": "3072dec39f70791a40999526270f3c3e2bd625f99554f1f88e685ea33dcddf72"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\api.go",
+      "sha256": "f9fe09ad2d2b354aa39bdea5a68227238a2362fc0d8c524177b5fefa688bb70e"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\build_conflict_gate_test.go",
+      "sha256": "916e9cf1afb9691c7c5b7e847a50a66b1d76e8cab46a3ed589caa028de27b540"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\build_input_codes_test.go",
+      "sha256": "179d258fb5058d5a1be892b69b010585775295568f73f5c9a9aa9be59a7d1299"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\build_mrpack_test.go",
+      "sha256": "4c3433e3d02ca9d683313ef669f9e2c94ffef99f2cace737fe13f63371bc29cf"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\build_mrpack.go",
+      "sha256": "74023599c88f010c0dd766a5757ca63ebeebb06baeda07e3e5a5d66153ad5bb5"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\build_publish_test.go",
+      "sha256": "adb78b7c91a2959470298b2bc271d39fa6abfc8695eb6436a4c15dbb924f411f"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\build.go",
+      "sha256": "3bb1713ca4a05d4b6fab121f7040a0c340556ec4fbc59293e4125ee76af4c17e"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\catalog_error_test.go",
+      "sha256": "b18e46f19b3a82f971346ba4e3c6def330038647b7979ce5659fd941d44b3d17"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\catalog_wire_test.go",
+      "sha256": "50772c02e6b23e73e9e297600099ab02a0e2dd653e7a07cea9bb8a124f33d3ca"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\catalog_wire.go",
+      "sha256": "f40b3d1f895881a1f9a922e8dd3eddfc8b981eb226365eabc228d504f547b47b"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\compat_knowledge_test.go",
+      "sha256": "4a5a995a2118a9b54d61fc698e942f8c624318f5398ce1df5c938893c335bb72"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\compat_knowledge.go",
+      "sha256": "a3240e4ed81eec820726deefd8094982c93f2b294b42f89ee01d6c9f697c4843"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\conflict_explain_test.go",
+      "sha256": "67add162ad68559748c0049c7ac41757f0841fa31d74af4fc32159b19e78857b"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\conflict_transient_test.go",
+      "sha256": "fb191b72e73617f414af273dfa57c3fdb57ef68052fe69841540b9f11555658a"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\content_delete_test.go",
+      "sha256": "9d248779a3605ef046e69fea82178f6c60d4c11d7c88614d6fb92be47d026279"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\content_delete.go",
+      "sha256": "d7b9b7d93ff8a59fe161354711e0143191aa184eecb8bea0d76dcd737dfd6636"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\content_test.go",
+      "sha256": "0a55803e4914976d7b8823d7c4b8fc80f80518b12f2acaf3fd1c7d079800b01b"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\content.go",
+      "sha256": "2f21850cbacf2864502a21147c50d9fd60bfe1e542612850af143117bde08378"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\errors.go",
+      "sha256": "fc881107d4033e3778ef9cd760a9dd393256f65974fd4c03f6f0ca78ac273749"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\fs_browse.go",
+      "sha256": "74668a108c3ee656d67cc1f83a76867abd1d7397e9375239767b3b200d95c98d"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\import_direct_test.go",
+      "sha256": "6fec5a52c29601ddf65c1af622c12c5bffd533fc282f9b3422e8ec58e6c0f1b5"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\import_identity_test.go",
+      "sha256": "75fba51b8af457d90195819120f841669af94758e1cc65ad5909c2ccd13bc8a5"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\import_manifest_test.go",
+      "sha256": "033029f5c9aa7c3ae5ab48dc9939b0df4452607cdd004a52be61b570fe218cb1"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\import_service.go",
+      "sha256": "75c4ff45fb1c885f44f352386d4278bc51106683db6b8fbf45572dab288b3914"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\item_catalog_task.go",
+      "sha256": "eec8abad8a65dc3d4912613012769771646b3a61048077ba54ada64e480a0b7a"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\item_catalog_test.go",
+      "sha256": "3b5a9f683658cc4dd9d695e0b2e8dffa868681cd1a34731250b82dea7788473d"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\item_catalog_unicode_test.go",
+      "sha256": "95bc9825d23ecb01794cf17d0ff415e804155eb39ede7075e95fb3e59a0f0e06"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\item_catalog.go",
+      "sha256": "ec07929298b1092b5e38ae0a646dc4ec69d5697914a2cd0ae7ac520557c826e8"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\item_entity_models_test.go",
+      "sha256": "78c2d7cf52b541b1315e8fde1133411a26e44f0c3e5a2ddbf69567f130b430b1"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\item_entity_models.go",
+      "sha256": "7e5ea841eff9b8c333ce7ba6902645cf62782920fea8c7e51094c1ece0b23258"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\item_icon_render_test.go",
+      "sha256": "23b4d91de7f70c81a63b1006d2541aab389df8041e495f69b882bb2daa0915cd"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\item_icon_render.go",
+      "sha256": "e11993e9937b0f0c52f83e0e3ce293867e737f1c2872286ca2ecb2e0c648d4f0"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\item_icon_tags.go",
+      "sha256": "9c881ffb7dd50e424ebfc63803f59a2849ed629b48693e6b2edb7c0e3a7f453d"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\item_model_resources.go",
+      "sha256": "adaa152e32f8f83d406f34ed12df4c2f89bbc70c5618973ff1a76bdce175a84e"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\launcher_install_dto.go",
+      "sha256": "4ff5704a3f8bdccf2353a70958c2143fe58448dacfd093f73a0f89568ea566c1"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\launcher_install_test.go",
+      "sha256": "66c7b16f36159c8550150566687ffdd101911f63e1f63fe2467232347cdd0068"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\launcher_task.go",
+      "sha256": "007e95ef6c092d596558a4917da4e093c30a490037993ad269e6cb2c442f809b"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\launcher\\launcher_test.go",
+      "sha256": "0415b0d1efe3727b6ccf1fbd708d2c0a690dae29b07fd2ad51929584e9ba9835"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\launcher\\launcher.go",
+      "sha256": "1ab747a1c62554955af4d72a1600be92cda5a518f25ff05149d019b39a859295"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\launcher\\memory_other.go",
+      "sha256": "32a6f366c4731abffd982653e03776d74452e6cd6d8708d20c2f9d3cc3df44cb"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\launcher\\memory_test.go",
+      "sha256": "8999963480b4be9dfd8a375a3f13609c6868c54e513ef6bed6b185aff6bd2fa5"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\launcher\\memory_windows.go",
+      "sha256": "6dab55fb553aa9f2ad72f084dda33fd332f9f341855195b1fbf3a7db220c82a9"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\launcher\\memory.go",
+      "sha256": "57b45e71b5c2176ec19156bb77d48f193eac0f9a4db530bcfc35033c59dbaf6a"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\mod_archive_recovery_test.go",
+      "sha256": "e3e37aa1404f7b338b081aa4ea00d8b8829e9bf8a6fba88ffe085721eaf26a9a"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\mod_archive_recovery.go",
+      "sha256": "4d3016a61385b0b17a6cc847cdd03595a5f2e32b878421630b2ec32e6e356909"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\mod_content_archive_test.go",
+      "sha256": "7aa8bd86620a9323de9874d1dfd6d1e6ad78a1c41d4fd0fc6e68cde7a1614c3f"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\mod_content_archive.go",
+      "sha256": "9388617dc86606fbdca01780a2d017ccb23c512c2b2119655b5d116ac3bc0dbb"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\mod_content_batch_test.go",
+      "sha256": "d2e90f4ff781085d0e3f411871684fa21bd00d00c32017836908b0d5737665a5"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\mod_content_extract_test.go",
+      "sha256": "8211eed720159c2a0f1acd512fdd1ebef5536cb0477ad16a4037f334b254144f"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\mod_content_extract.go",
+      "sha256": "64fdf49e0590720d3cd61f4a4180bea466964aa2accbad58f826fb266cacb596"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\mod_content_icons.go",
+      "sha256": "9e386d5a5f673de154d1f0e11099d362052e325f1c09459d0030793f71509fa1"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\mod_content_kind_test.go",
+      "sha256": "63029bf63b2ba2c2b209fd2c04c225e77e98482fe997d26db1a83b17df48334c"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\mod_content_kind.go",
+      "sha256": "d1ea525d3809bdf84c29d32dad19b36fdad73cc5a93d53f1cd90849a48a13b70"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\mod_content_library_test.go",
+      "sha256": "e418f52a987aa945f535069f9ac24ce147c2bda7fd8e720b84a7facaf122dd67"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\mod_content_library.go",
+      "sha256": "29ee42cef945d929badfb7c9b5dbf816d731b24ee30161b44f3f47185d0c6684"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\mod_content_reader_test.go",
+      "sha256": "2dc101202784c356ed5d4578d6e19d3ea546ba6eae865519c0ab9797066fef6a"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\mod_content_task_test.go",
+      "sha256": "ae825fdb89ecaae7669aec19c8513640b5ae9a25bfb8a62bb92278d8ce626735"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\mod_content_task.go",
+      "sha256": "999190fdf4435cd209bf8c4cfa7dbeefe8da7e45d2548e8fa1d1a203614f55d3"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\mod_description_test.go",
+      "sha256": "a18f1fe171129b2ec3a6d4c864660dfe6a3bad18184e48160d0d4b30f5814e21"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\mod_description.go",
+      "sha256": "5495897902610aea51b82cd74a0de27cdb4223be374d8ea801c51278ee40bf4e"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\mod_identity_baseline.go",
+      "sha256": "28d6fff19e11ca10639f906ac57298948436a114785306c1b3a550f55e280199"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\mod_search_fallback_test.go",
+      "sha256": "a9d76c1f0404e3fdc4be57f9dd827f0d3a33c48e74e6882d3d7201f84e9b8319"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\mod_search_noise_test.go",
+      "sha256": "48e874d0b9e90350bcc686e5ad6ae80c01a55228757a1a74d8017e15d75acc5a"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\mod_source_backfill.go",
+      "sha256": "6fcd0b67a1cd90c9f31241a5b146870d60bfc836e09fcbc28f4ad5149a20a6af"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\mods_acceptance_test.go",
+      "sha256": "77f9bf2e9dead1a2ddbb7346e6d7f7eaac7ad9ce761e054be9046a76c25e5774"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\mods_category_test.go",
+      "sha256": "0a517fefd8d019a334c5a4f2c3d28f2a3dc8954d6a362656d305ee8bc35e67bf"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\mods_test.go",
+      "sha256": "33935f5feabc487926bd9df3e1e3899d2e66e990c152362a8beddeb7cf90afda"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\mods.go",
+      "sha256": "d6dca8a859433068ce071be8762f67f88e16bc6b1197a86ecc1df7cf544c31af"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\modsearch_alias_test.go",
+      "sha256": "79f8f1ab18e6016aa6ecb78bda1e702638e5db352dad112638accd9ad8b5df97"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\modsearch_alias.go",
+      "sha256": "83e40a079f2f87cfe3ca31c3da545822d8c717cc1f34836a7b791cd95b810408"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\pack_assets_test.go",
+      "sha256": "46a7afa65f4b3a1cecd0daf6d373b69afb76632a9b46a2edc141a45dae98c808"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\pack_assets.go",
+      "sha256": "fa99147124e6994daa445205e0aa7b6d77ad3bbeb12bc4d2af62bec231326b8b"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\pack_directory_test.go",
+      "sha256": "d20acf7f00c6078a18e82ff4384dbc2d7555e7f29adfc7707d2b4fb9fcce0983"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\pack_directory.go",
+      "sha256": "f41395cc2d335f5164dae6b76fe0fab2b7e695d4dae660b82628dfe374d564d0"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\pack_scoped_identity_test.go",
+      "sha256": "2c21c9f7ee98e47db783271a60c49a3761d1bf40cbfae2dbd24dd17a13b67577"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\pack_scoped_identity.go",
+      "sha256": "1c310a205e069f881de760f7227e1b33ea0c3ec360d5541bd86a68643426e41f"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\project_files_test.go",
+      "sha256": "cc87e080873f2abfcf503050d4c6dd8ef4e17fd5e2cb415bbeae17a9bc1c31e5"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\project_files.go",
+      "sha256": "cd502993b42a2a47f43a3368ac8a1c1aa2416e54f567321b0ceedda3de060266"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\publish_task.go",
+      "sha256": "cebc29043ace7e6f07b97fea0ed8f15e447059e2d873cf2a4a8361dea4c31962"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\publish.go",
+      "sha256": "01e05cb3916ac7d734495d67dd1a452d52283d47f46f259ed179a940b280fb84"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\quest_notfound_test.go",
+      "sha256": "8133b2ad99bf5306b7ae631d05905e0d0c6335dafe0cd11c8f828862375e4a05"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\readd_mod_test.go",
+      "sha256": "5b8133afc2295ed54ccdd29208f6f6b544d865cb31aa1be6b0c5c49a66bb23bf"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\run_session_api.go",
+      "sha256": "c906e450481b055eee1426f2a43b9c2b3c9bb6000a6b8e9176d20b2ff63223ff"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\run_session.go",
+      "sha256": "8dcc1088e30257d43e1e308bf89dcb63fa467c7c5a822ec8aeccd848c1728349"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\run_target_test.go",
+      "sha256": "7a2af15f3a9e568688993727e6239eb43fafc4656529a816271f21596cb99836"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\run_target.go",
+      "sha256": "914f06657306380a272e211c49705af99fe5b68152318596e9f37422329d96b4"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\storage_unix.go",
+      "sha256": "6875835233ab94a4bc124e464b1f09f643a9fd38e90854eb48d6080ba6f2ac82"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\storage_windows.go",
+      "sha256": "f34d91f4d27b2be48387704055fc5ceb11edd28470e156f73b06f29db8234047"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\system_config.go",
+      "sha256": "412c9535751891a61eb72f65a772376b20b052ef59a9288f579c056af3413bc5"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\task_api.go",
+      "sha256": "754cb95f961b089f7893a2a9270c66e502fd4726cbfaf78cf443d37851f074a2"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\vcs_assets_test.go",
+      "sha256": "dd6c33acf47afa50439a1bf61ad283cf069b834cc5b465cc6a4a7c529473c2e9"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\vcs_assets.go",
+      "sha256": "231a5bba997239e1272c86288e0efcde90f9bbf848933671d9887779ab5f9830"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\vcs_backups_test.go",
+      "sha256": "4ca6cbb67b4e80614ec201db3a91591b7708be16f03c7220188827284a2102a9"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\vcs_backups.go",
+      "sha256": "f14a237100747f097b714e25e9d80c6fe3742e26ea7c502e2b32b73d7ea11bd6"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\vcs_conflicts_test.go",
+      "sha256": "40ac3b45fc92916de13e2d32ab7c672dae02e28f7e6ed3ee141b88f0640c5511"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\vcs_conflicts.go",
+      "sha256": "8250aa0dc143751f54078336fab77e5afa946644431492af50cf90c58539a5a9"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\vcs_files.go",
+      "sha256": "d969d27d5b0148ea66bcfcb5cfe5f513211c7c50fc53c09648feac835027f020"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\vcs_manifest_test.go",
+      "sha256": "1cf21511083acee9968d94ea3c4c6669a8593ac82e21597528819d9853f1a88d"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\vcs_manifest.go",
+      "sha256": "053d7b6368691acd606764e13002237087a946a81bdd6ff9c2ad5360c24808c7"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\vcs_recreate_test.go",
+      "sha256": "55476054948d95a96bf3511c488bd8ffe1ff8c99fb82e13951140a53d2914c57"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\vcs_restore_test.go",
+      "sha256": "eb5a18367be3b453b13bc12c98212cb2fd2d4260f8d526f7adfc6a222eed19c6"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\vcs_restore.go",
+      "sha256": "a9b3d8ea12cd0fa56f7b64d96c46b89886a81bd0aed0f0153e6866bf58121eb6"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\vcs_sync_test.go",
+      "sha256": "b8059cf1c7b864d980d86f20d60d1d139a9852e8767cfc101da24c5115ac19d9"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\vcs_test.go",
+      "sha256": "f350d92f880bae1a3cbdc4efee75b912552cf7fee72390b4418e6be1d810b243"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\vcs_workbench_folders_test.go",
+      "sha256": "50dbdab9759e1e2eb8342824ea8837d85db59aaaf6824b15f933f46a67e5a57c"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\vcs_workbench_folders.go",
+      "sha256": "d31c1f07b5cf78c65879ed2e1810be18fe52f516702cdbc169350878b162d854"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\vcs.go",
+      "sha256": "6504582c3898f7f75af9bf9e1e50833ff7372cf216f2650b400274ec75186630"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\workbench_folders_test.go",
+      "sha256": "b029e0400a86ce57e6d8ed9762976ec11d56df9fb3b0633c42df8bb18f65c9a4"
+    },
+    {
+      "path": "apps\\server\\internal\\service\\workbench_folders.go",
+      "sha256": "d9801cab1700d88946dd965d32fef493fa997418233014ab243037cadd59a57d"
+    },
+    {
+      "path": "apps\\server\\internal\\store\\assembly_repo.go",
+      "sha256": "55545b1fcffd75b9431677dbf6a6fd2ad2858f95f91ce1fe00570b426fce3f23"
+    },
+    {
+      "path": "apps\\server\\internal\\store\\catalog_compatibility_stage_test.go",
+      "sha256": "12b4881fd7182f8ce12f37809d96cc6ba531704560a1e376d6d7519a34c4f9e3"
+    },
+    {
+      "path": "apps\\server\\internal\\store\\catalog_compatibility_stage.go",
+      "sha256": "4dc54a53badbef18d8dda0ed62af84be85da471d6dde09fcfc37ed069e838bad"
+    },
+    {
+      "path": "apps\\server\\internal\\store\\catalog_failed_run_test.go",
+      "sha256": "08cadcfd04a5a8fa0bc3c0731ea7b5aeee2e0468f3e7a917195a1112acea9b7c"
+    },
+    {
+      "path": "apps\\server\\internal\\store\\catalog_generation_batch_test.go",
+      "sha256": "5719bdbfd95a607d72acdc851683b41f2c53741418b558797e5fde2e752007f2"
+    },
+    {
+      "path": "apps\\server\\internal\\store\\catalog_generation_repo.go",
+      "sha256": "6e972d0fca3e1aae370bf94fcf4127ee4ae1bc4722d518bc411d8b0066f4d499"
+    },
+    {
+      "path": "apps\\server\\internal\\store\\catalog_item_read.go",
+      "sha256": "0ca41a0ff8f3005104383c483ad67769067e38a7cfb34711b4150abd9d11eb23"
+    },
+    {
+      "path": "apps\\server\\internal\\store\\catalog_migration_test.go",
+      "sha256": "9b2da6b99afad493afa06d4e59ef00f539a490e39d54f23cbc4991ce5583448f"
+    },
+    {
+      "path": "apps\\server\\internal\\store\\catalog_repo.go",
+      "sha256": "8c33cb052696a33ef453e9c02f2fc65a3f48ba87f5dcfcd3b75831df817f0d0e"
+    },
+    {
+      "path": "apps\\server\\internal\\store\\catalog_snapshot_bulk_test.go",
+      "sha256": "81a2bbb49390ccb5b3ed870bf7ef4849bb118bb11924d7d4a715ceec7d87b9ad"
+    },
+    {
+      "path": "apps\\server\\internal\\store\\catalog_winners_test.go",
+      "sha256": "b600d980d71b037fe6517c22be34373ca8d9095ce821b2e1e7bc6a760ff62ffa"
+    },
+    {
+      "path": "apps\\server\\internal\\store\\category_test.go",
+      "sha256": "79c2422154f1b7783c49a54fb601e7a82fc5004f06065ba1e421e7f4a2d4291a"
+    },
+    {
+      "path": "apps\\server\\internal\\store\\content_delete.go",
+      "sha256": "5347fb1554dd0bc4547f2ed519213dde49ed2eff1024d6611b804eab89bb4b6f"
+    },
+    {
+      "path": "apps\\server\\internal\\store\\content_repo.go",
+      "sha256": "4286b849297f7b52f0926663d107fc6fce6602ed8f97bfaba795dad0d13c50ca"
+    },
+    {
+      "path": "apps\\server\\internal\\store\\import_repo.go",
+      "sha256": "cb57804aefbad063d0daf1e9729578451189544d0951a4af63ac488615c2f5c0"
+    },
+    {
+      "path": "apps\\server\\internal\\store\\integrity_startup_test.go",
+      "sha256": "9411508dae2eada2013a1cd130b25412570552ee182494a012cb64b283387423"
+    },
+    {
+      "path": "apps\\server\\internal\\store\\launcher_repo.go",
+      "sha256": "4d65359e2a048558ecfdcf252d0ac09b032eb520dbdfd80f5ff64b798c5d86ea"
+    },
+    {
+      "path": "apps\\server\\internal\\store\\legacy_upgrade.go",
+      "sha256": "7bacc56e052574cd5f2970b7e341b49bf40545cc608679884b5117013c7d889c"
+    },
+    {
+      "path": "apps\\server\\internal\\store\\migration_test.go",
+      "sha256": "07389e1f57c1f974fe99a01a5b4f640214ddb47b2994923a09b9c001ba0f8007"
+    },
+    {
+      "path": "apps\\server\\internal\\store\\migrations\\0001_legacy_baseline.sql",
+      "sha256": "643867cf2c3c8adf455c5523b9a68a7cbc62e561bd8a865dddfc6209864d1180"
+    },
+    {
+      "path": "apps\\server\\internal\\store\\migrations\\0002_v7_core.sql",
+      "sha256": "30cde8ede306cea793b9141410484f6aff150d3a8ee11aaf79a90792dcaa0bb3"
+    },
+    {
+      "path": "apps\\server\\internal\\store\\migrations\\0003_task_kind_tool_install.sql",
+      "sha256": "0297b9d774d1b39199c4500b9b2d79210e33548c7dd97e5d20a9526eeac7816c"
+    },
+    {
+      "path": "apps\\server\\internal\\store\\migrations\\0004_import_preview_task.sql",
+      "sha256": "f2d0e4be936f4f195f5d0a1c7f48e29417c5e294181e28a678b993a273988d9f"
+    },
+    {
+      "path": "apps\\server\\internal\\store\\migrations\\0005_mod_identity.sql",
+      "sha256": "913f433377fea188c0f510060060112fa9d4f08f347f9fa7a8c4364f5b506a10"
+    },
+    {
+      "path": "apps\\server\\internal\\store\\migrations\\0006_pack_mod_origin.sql",
+      "sha256": "e4524c2e6ba163a390a6f092a08315bc6252db4e46218e88b4d8a1664940ed14"
+    },
+    {
+      "path": "apps\\server\\internal\\store\\migrations\\0007_launcher_task_kinds.sql",
+      "sha256": "e85552bcf55dfcc77bb88cee98a109f0f0e2f621b656afac9ee6884b4ee2d437"
+    },
+    {
+      "path": "apps\\server\\internal\\store\\migrations\\0008_mod_content.sql",
+      "sha256": "ed9b76585ef168765ab71135d3a31ee3533b1b6eebdf4784c7db7954ae0be504"
+    },
+    {
+      "path": "apps\\server\\internal\\store\\migrations\\0009_mod_content_lang.sql",
+      "sha256": "cd6066aa68a7ca9d359d3bb8f3f23b395ae28c7a61bb2351d4449d6ef1884514"
+    },
+    {
+      "path": "apps\\server\\internal\\store\\migrations\\0010_mod_content_texture.sql",
+      "sha256": "b3a6f216a2050c05347c3a5dc410268146eee4480775d3b8cd1eb66332200e93"
+    },
+    {
+      "path": "apps\\server\\internal\\store\\migrations\\0011_mod_content_ammo_definition.sql",
+      "sha256": "f5f680390099fb883424e7195a94fe4ffb89b1dfcc9aad2e6cc50830f3c0f83c"
+    },
+    {
+      "path": "apps\\server\\internal\\store\\migrations\\0012_mod_content_item_icon.sql",
+      "sha256": "82169551faab271819d0bebfc1d9d1dd4d67a91340b3a9757a4cdf0911e1783d"
+    },
+    {
+      "path": "apps\\server\\internal\\store\\migrations\\0013_item_catalog.sql",
+      "sha256": "fe6b85749ccb7645a837032c93aab5ec43df0847eadc1c8fa04106d80af5bb99"
+    },
+    {
+      "path": "apps\\server\\internal\\store\\migrations\\0014_catalog_init_task.sql",
+      "sha256": "1ee04040dfd43a97dcfe69a450dd94218791145df6e7d0e1a455a297d4794171"
+    },
+    {
+      "path": "apps\\server\\internal\\store\\migrations\\0015_pack_scoped_mod_identity.sql",
+      "sha256": "015659bebe88763d8f7ab0b2ff8dee518a1285bcaa9c8401f88c0ad832312f95"
+    },
+    {
+      "path": "apps\\server\\internal\\store\\migrations\\0016_pack_scoped_invariants.sql",
+      "sha256": "c973ec666d1b13f549f9245cb126834d079c2f07b9c548eb64b022ad744a2eaf"
+    },
+    {
+      "path": "apps\\server\\internal\\store\\migrations\\0017_pack_mod_readd_identity.sql",
+      "sha256": "9b3babc2b9f49b4b131d5fdbfe7fc2d0d31dc97a1b0aa0ff0f7f3d614831385c"
+    },
+    {
+      "path": "apps\\server\\internal\\store\\migrations\\0018_onboarding_launcher_ready.sql",
+      "sha256": "895f6d641f9bc8e1d80a15def559eb4d2a716ea71c3e37e0e6427fe547602f50"
+    },
+    {
+      "path": "apps\\server\\internal\\store\\migrations\\0019_fix_advancement_recipe_kind.sql",
+      "sha256": "4450164436979cde701e856dd113cabe33e32a43df69499b6cb755f4aeaafbb5"
+    },
+    {
+      "path": "apps\\server\\internal\\store\\migrations\\0020_quest_ftb_fields.sql",
+      "sha256": "1b7b2f6044b2ca4d671c760d52003aab3bfbde993d1da2b549dac8e266519556"
+    },
+    {
+      "path": "apps\\server\\internal\\store\\migrations\\0021_pack_delete_cascade.sql",
+      "sha256": "08a81533cb3dc2875b483c18aa05d45d28ef27d0e29f6933c88877a4882956e9"
+    },
+    {
+      "path": "apps\\server\\internal\\store\\migrations\\0022_launcher_installs.sql",
+      "sha256": "fe6caaf4c128c955f53d8c99a5c200d3883459762bdcb12fd17cf0795fccde4b"
+    },
+    {
+      "path": "apps\\server\\internal\\store\\migrations\\0023_conflict_kind_known_issue.sql",
+      "sha256": "6629d09def4f6759ec41d2e99fe2c6ba94d33bca7632b5e8aa60efcdbb995a04"
+    },
+    {
+      "path": "apps\\server\\internal\\store\\migrations\\0024_conflict_kind_provider_unavailable.sql",
+      "sha256": "48f0f097fca568433eab23bb4c33d0a97ee9544b7ec26388de1a27ba05479d3d"
+    },
+    {
+      "path": "apps\\server\\internal\\store\\migrations\\0025_catalog_item_evidence_lang.sql",
+      "sha256": "ee5bdfeef0b60b51ab16507fd883d45c88ffa7e50cc01b423977bcc10a4d145e"
+    },
+    {
+      "path": "apps\\server\\internal\\store\\migrations\\0026_catalog_item_icon_reason.sql",
+      "sha256": "ca74dfe2c8ed533c7933e3ad1f9d0308e63f84993cb27415db6355c58cb0c780"
+    },
+    {
+      "path": "apps\\server\\internal\\store\\migrations\\0027_pack_mod_category.sql",
+      "sha256": "5e406994753382bfcfce42be592a98751e03fb53d9aca545b5d1f33aee58da13"
+    },
+    {
+      "path": "apps\\server\\internal\\store\\migrations\\0028_catalog_revision_ignores_category.sql",
+      "sha256": "9989e42cf41e5f150597d377c02ae091470d97c97f447327763b7bea5d1c27ff"
+    },
+    {
+      "path": "apps\\server\\internal\\store\\migrations\\0029_platform_project_description.sql",
+      "sha256": "f00d99e588fbff29fe9b53e77547ec8f8d4ca08403244c7fea74408fb42234d4"
+    },
+    {
+      "path": "apps\\server\\internal\\store\\migrations\\0030_pack_mod_description.sql",
+      "sha256": "eb2929560471dc10c941eae9a1167db97ce0df355798627197dea34a397621d1"
+    },
+    {
+      "path": "apps\\server\\internal\\store\\migrations\\0031_run_sessions.sql",
+      "sha256": "323fbfe70fa839ed720317764610f5da3450a5104cddf5d9243ccd1303cf9ee8"
+    },
+    {
+      "path": "apps\\server\\internal\\store\\migrations\\0032_packs_instance_dir.sql",
+      "sha256": "227aace44b4000665bcdd7d237abac88d2b14b9cf74da77ec7c2b6207a3a69a5"
+    },
+    {
+      "path": "apps\\server\\internal\\store\\migrations\\0033_catalog_revision_ignores_failed_runs.sql",
+      "sha256": "e9906261706c4f57c2349c68686686403f0452437b68f9fef147db47600e3ba6"
+    },
+    {
+      "path": "apps\\server\\internal\\store\\migrations\\0034_workbench_folders.sql",
+      "sha256": "167cf883168a9be42ee8de2375a3f750c5d8b6883aa737c2c9dc3273fe5ec880"
+    },
+    {
+      "path": "apps\\server\\internal\\store\\migrations\\0035_project_file_journal.sql",
+      "sha256": "fa6983b8623e39114ac7f5b1138f805a0ff711e53b2bab53a33ceeef25acc012"
+    },
+    {
+      "path": "apps\\server\\internal\\store\\mod_content_repo.go",
+      "sha256": "3089d487d3d5182288d289518437d0fc5a098b0bb7556f1b8a9f506eef59d61f"
+    },
+    {
+      "path": "apps\\server\\internal\\store\\mod_repo.go",
+      "sha256": "05b4473b87e65f37a081d3a62d0de4f19f3d8c2002e391a441bb4f59fd4c6d81"
+    },
+    {
+      "path": "apps\\server\\internal\\store\\nested_transaction_test.go",
+      "sha256": "69af94bf78a6ef02daf7a5d576b6281a631147019da39419c795eaf6d1695739"
+    },
+    {
+      "path": "apps\\server\\internal\\store\\pack_asset_repo.go",
+      "sha256": "f99b772ab17fa10e0fd2d24778c4102d2b4bd56666e7fb68bb0e624792947134"
+    },
+    {
+      "path": "apps\\server\\internal\\store\\pack_display_update_test.go",
+      "sha256": "40c3d41053ae2b6c5c0dd97d5211d44ea1dda125146baa363aedadc7b9cbe18c"
+    },
+    {
+      "path": "apps\\server\\internal\\store\\pack_repo.go",
+      "sha256": "00ccbce9f2a38e4fd7c92c78785d678994f08f065a55fafcb8239866628c2da7"
+    },
+    {
+      "path": "apps\\server\\internal\\store\\pack_scoped_repo.go",
+      "sha256": "e53a79db4b77cb38363ca651a62ed23db03bb9d2b587f36561199db29c6c567d"
+    },
+    {
+      "path": "apps\\server\\internal\\store\\project_file_journal_test.go",
+      "sha256": "5a39aa5a7b04de64136896400861d64f9b04b3739b5b42f88712992f610792fb"
+    },
+    {
+      "path": "apps\\server\\internal\\store\\project_file_journal.go",
+      "sha256": "5741c9f0a0dd601f16b7c3ca98943f39fe93458cd760ccee932ba1331af410d5"
+    },
+    {
+      "path": "apps\\server\\internal\\store\\project_name_repo.go",
+      "sha256": "da6e162cb41bfe5b52bc1916505e58412cafe3d1b5f6b5b39beb0e1639292299"
+    },
+    {
+      "path": "apps\\server\\internal\\store\\publish_repo.go",
+      "sha256": "505d3ca07edfb356811c13ed805f4dd62382d83f081e4a654a988b342773a451"
+    },
+    {
+      "path": "apps\\server\\internal\\store\\read_pool_test.go",
+      "sha256": "37d6ff2639c6b4591074142bd69e0c403bd416c037e8c152be96486e565a12ff"
+    },
+    {
+      "path": "apps\\server\\internal\\store\\read_pool.go",
+      "sha256": "830b3f04cbad878e233dd86bf7da279dd4ba021322b52b864a94a3054c9c2328"
+    },
+    {
+      "path": "apps\\server\\internal\\store\\run_session_repo.go",
+      "sha256": "2ba4d6dcb91b2a9460015d2c5c7ec14c34ff80adf80a167e2ee8a65585b7b27b"
+    },
+    {
+      "path": "apps\\server\\internal\\store\\schema.sql",
+      "sha256": "3e6ffa8e0665cd8c70705a7ae86a7120b3e8bd1aa43ab9fa944a2f71eb71b321"
+    },
+    {
+      "path": "apps\\server\\internal\\store\\scoped_parse_atomic_test.go",
+      "sha256": "57d9c85c3ee427fcc645df34064f3f2631884340e22019ea42d0503b42ce6ef0"
+    },
+    {
+      "path": "apps\\server\\internal\\store\\store_test.go",
+      "sha256": "2c2a72bd2e2c87c7286ee3fd524a859d2cef6af6b34300948572cd37b9e6b9a3"
+    },
+    {
+      "path": "apps\\server\\internal\\store\\store.go",
+      "sha256": "965510705cdc64985004d0b4a57d1f875b8ab9f4812a02f03403bac2503c8170"
+    },
+    {
+      "path": "apps\\server\\internal\\store\\task_acceptance_test.go",
+      "sha256": "42f47622326fdd4109ed9f41cc6e5fdfe25546691f68b93fe1c0d6f24235c3d1"
+    },
+    {
+      "path": "apps\\server\\internal\\store\\v7_schema_acceptance_test.go",
+      "sha256": "6b72bc1a040734612d97726378001b552aa46987430e7f600755e6d4f6af55fc"
+    },
+    {
+      "path": "apps\\server\\internal\\store\\vcs_backup_repo.go",
+      "sha256": "634c8152ee6b50a7267aa63a78a444bf6feab5369277c968db6a280899b2e28e"
+    },
+    {
+      "path": "apps\\server\\internal\\store\\vcs_backup_test.go",
+      "sha256": "e486718f2f4cc8f546f1d6410c6f5409f2a69260c1d42a67479cb96d520b03fa"
+    },
+    {
+      "path": "apps\\server\\internal\\store\\vcs_manifest_repo.go",
+      "sha256": "7e08905813a6fe0b49b8e2f1f4b1d1dc50658db026705579c6d659495eab2bf6"
+    },
+    {
+      "path": "apps\\server\\internal\\store\\vcs_repo.go",
+      "sha256": "622b06c4f90255757a4ac2f68b590f3faa814984fdb51d135f769b56a0b50284"
+    },
+    {
+      "path": "apps\\server\\internal\\store\\vcs_resolution_repo.go",
+      "sha256": "ac6d652350532ebdaabd58d16b7112b9a51eef86b8847402bb10562353711e28"
+    },
+    {
+      "path": "apps\\server\\internal\\store\\vcs_resolution_test.go",
+      "sha256": "b4573eb93abe82ca93a834477690280600f9dba2f68ddede80c035afce152e6e"
+    },
+    {
+      "path": "apps\\server\\internal\\store\\workbench_folders_test.go",
+      "sha256": "e69ce7f72fff54a8107a35c4a1649128b1aaaf5035e38c0c98d85302c4806f4f"
+    },
+    {
+      "path": "apps\\server\\internal\\store\\workbench_folders.go",
+      "sha256": "0fd35288df4e28014302c2fe984034cca660938084b9fc4bcc40e5cc1677aa0d"
+    },
+    {
+      "path": "apps\\server\\internal\\task\\active_submission_test.go",
+      "sha256": "4bcf04bb5103d11fea546482f9bd8ad2034a3688914400a6335f1eb2c18f6ba5"
+    },
+    {
+      "path": "apps\\server\\internal\\task\\http_adapter.go",
+      "sha256": "83b9ebd0f3167b08bb37a178c75bf016489910142236665f28dee545bfc96774"
+    },
+    {
+      "path": "apps\\server\\internal\\task\\runner_acceptance_test.go",
+      "sha256": "d3ea0bbd2f9fdadebaeee41a75142ccacbbfedaf3817efb11f6418a760371c46"
+    },
+    {
+      "path": "apps\\server\\internal\\task\\runner_heartbeat_test.go",
+      "sha256": "35f1d1078c7667bd78996fb0076b537008085071cad7a824005c4a16a29aea5d"
+    },
+    {
+      "path": "apps\\server\\internal\\task\\task_test.go",
+      "sha256": "43caa55c6b7b1e5641344d6a52d585284a062c5a0e6a6163065dd025577bf984"
+    },
+    {
+      "path": "apps\\server\\internal\\task\\task.go",
+      "sha256": "0ebfe6002a8ce0cea5c141c51f7b271bccc556a57fa3061335f0a3a5b53683e9"
+    },
+    {
+      "path": "apps\\server\\internal\\task\\worker.go",
+      "sha256": "5e8590aea8d4c378e0553c29a195bc741f022ca766d0e3d969407cf2b1b5a7c7"
+    }
+  ],
+  "scope": "Full server source gates, including real SQLite journal recovery and imported Unicode path alias rejection. No shared migration, real pack acceptance or performance validation."
+}

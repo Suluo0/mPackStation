@@ -1,0 +1,70 @@
+[
+  {
+    "path": "apps/server/internal/service/api.go",
+    "sha256": "6903e0ed2227d960e459100938735dc266523fa9a21bb0e0caf0d1c8694144bc"
+  },
+  {
+    "path": "apps/server/internal/service/publish.go",
+    "sha256": "5c4adba005b1a2a916f3cc1c93012f70409e30f7abf53ff802f295d9846d4973"
+  },
+  {
+    "path": "apps/server/internal/service/publish_task.go",
+    "sha256": "19cf8abed5e99299a28c343cdf8e3e9b4914a6d37580910c49ff6b0a245541e0"
+  },
+  {
+    "path": "apps/server/internal/service/launcher_task.go",
+    "sha256": "73bbbfc30955a92780b1e869f55c952229ec0fabd4971ed4fb527efca12298f3"
+  },
+  {
+    "path": "apps/server/internal/service/launcher_admission.go",
+    "sha256": "c7e92e87d285adc4c18cc71c8cf1c73d9dcc54a5b9f84e2be431d4edf2ace267"
+  },
+  {
+    "path": "apps/server/internal/service/launcher/launcher.go",
+    "sha256": "5cb18f5d4f4b22e3d54bcfdefff7a1bbad5d5f6c65caeb569e0bb280fbebce7f"
+  },
+  {
+    "path": "apps/server/internal/store/launcher_operation_repo.go",
+    "sha256": "22457bfe5b36de53a40686d06d4a597e700789319f6138ae5b95969edd2d9a07"
+  },
+  {
+    "path": "apps/server/internal/store/migrations/0051_launcher_operation_admission.sql",
+    "sha256": "0258e4086289a11bcff8d50c3bce8d13ce6e3e3a48baee0924132b52e5461c01"
+  },
+  {
+    "path": "apps/server/internal/store/store.go",
+    "sha256": "4432db3283df20f6ac144c87ec2cb64cb25a098ef50c9d551bb3bddf8c72694d"
+  },
+  {
+    "path": "apps/server/internal/service/commit_scope_test.go",
+    "sha256": "22332a1312086db5cf1ac89e6eb2d07bf68be73ca40ecbf0b05fc97181d482ee"
+  },
+  {
+    "path": "apps/server/internal/service/launcher_admission_test.go",
+    "sha256": "0e2360bbc87567043b438559d3d103bda75e6c537ebb7bb944d24e76fdd37ddf"
+  },
+  {
+    "path": "apps/server/internal/store/launcher_operation_migration_test.go",
+    "sha256": "183a753670b98609498d35df9d9acbeadd298f1ebae11ed6c7dc76fe5163b8ef"
+  },
+  {
+    "path": "apps/server/internal/service/mod_content_performance_test.go",
+    "sha256": "1b84a8af4badefb858de77fd2f85b40555c23de36cd7ea225717b76f4a103116"
+  },
+  {
+    "path": "apps/server/internal/service/item_catalog.go",
+    "sha256": "d7e6f3c5af3de3034f06a7ffe28a207b243989db5236dee301df2619d30e40ad"
+  },
+  {
+    "path": "apps/server/internal/service/mod_content_task.go",
+    "sha256": "751c5f796f230c5043236f578a959a8e1d666146354fd78e602cb9b07149d466"
+  },
+  {
+    "path": "apps/server/internal/service/mod_content_extract.go",
+    "sha256": "64fdf49e0590720d3cd61f4a4180bea466964aa2accbad58f826fb266cacb596"
+  },
+  {
+    "path": "apps/server/internal/store/catalog_generation_repo.go",
+    "sha256": "445b95c7487579755189610051cea7447a78ce7cc877452faf2c76bba28096bd"
+  }
+]

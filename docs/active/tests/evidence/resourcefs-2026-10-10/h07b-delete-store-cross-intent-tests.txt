@@ -1,0 +1,4 @@
+=== RUN   TestProjectFileUnfinishedMutationsBlockEveryIntentOnThePath
+--- PASS: TestProjectFileUnfinishedMutationsBlockEveryIntentOnThePath (0.16s)
+PASS
+ok  	mpackstation/internal/store	0.243s

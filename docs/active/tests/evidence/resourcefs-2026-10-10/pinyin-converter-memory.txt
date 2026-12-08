@@ -1,0 +1,1 @@
+{"converted":["yue","ling","shua","guai","dan"],"forced_gc":false,"go_version":"go1.27.0","heap_alloc_after_one_name":15168960,"heap_alloc_at_main":15167576,"heap_inuse_at_main":15794176,"profile":false,"scope":"single standalone converter process; not app/frontend memory or net dependency overhead","sys_at_main":33181696}

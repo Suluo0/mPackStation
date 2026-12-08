@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"sort"
 	"sync"
 )
@@ -71,7 +72,7 @@ type File struct {
 	// SHA512 只有 Modrinth 提供（GET /v2/project/{id}/version 的 files[].hashes
 	// 实测返回 {sha1, sha512}）。它是 .mrpack manifest 的必填哈希，此前被解析器
 	// 直接丢掉，导致装配出来的 manifest 里 sha512 恒为空串，Prism 一类严格读方会拒。
-	SHA512  string `json:"sha512"`
+	SHA512 string `json:"sha512"`
 	// MD5 单独放：CurseForge 的 hashAlgo 里 2 是 MD5（1=Sha1、2=Md5），
 	// 它**不是** SHA-256。以前把它塞进 SHA256 字段，于是每个 CF 模组都带着
 	// 一个 32 位的假 SHA-256 —— 下载后按 SHA-256 复核必然不等，
@@ -192,6 +193,12 @@ type Dependency struct {
 	ProjectID, VersionID, Constraint, Kind, Reason string
 }
 type DownloadRequest struct{ ProjectID, VersionID string }
+
+// DownloadReceipt describes bytes streamed to caller-owned staging storage.
+type DownloadReceipt struct {
+	FileName, URL, SHA1, SHA256 string
+	Size                        int64
+}
 type DownloadResult struct {
 	ProjectID, VersionID, FileName, DownloadURL, SHA1, SHA256 string
 	Size                                                      int64
@@ -220,6 +227,12 @@ type Adapter interface {
 	Download(context.Context, DownloadRequest) (DownloadResult, error)
 	Publish(context.Context, PublishRequest) (PublishResult, error)
 	RemoteStatus(context.Context, string) (RemoteStatus, error)
+}
+
+// StreamingDownloader is implemented by adapters that can write downloaded
+// bytes directly into caller-owned bounded staging storage.
+type StreamingDownloader interface {
+	DownloadTo(context.Context, DownloadRequest, io.Writer) (DownloadReceipt, error)
 }
 
 // Registry resolves adapters without exposing platform SDK types.

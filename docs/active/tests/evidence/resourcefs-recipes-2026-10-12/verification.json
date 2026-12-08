@@ -1,0 +1,109 @@
+{
+  "recorded_at": "2026-10-12T08:52:12+08:00",
+  "branch": "DEV_2610-WK2",
+  "head": "e683b07db64bce838964451e31f8267a0db4f3db",
+  "scope": "H02 recipe display facts, H05 quick view and R/U page migration; full FS-00 to FS-07 remains incomplete",
+  "gates": [
+    {
+      "command": "go test -p 1 ./...",
+      "cwd": "apps/server",
+      "exit_code": 0,
+      "tested_packages": 13,
+      "some_cached": true,
+      "log": "backend-tests.txt"
+    },
+    {
+      "command": "go vet ./...",
+      "cwd": "apps/server",
+      "exit_code": 0,
+      "log": "backend-vet.txt"
+    },
+    {
+      "command": "go test -p 1 ./...",
+      "cwd": "modules/resourcefs",
+      "exit_code": 0,
+      "tested_packages": 2,
+      "log": "module-tests.txt"
+    },
+    {
+      "command": "node --test --test-concurrency=1 tests/*.test.mjs",
+      "cwd": "apps/web3",
+      "exit_code": 0,
+      "tests": 157,
+      "passed": 157,
+      "failed": 0,
+      "skipped": 0,
+      "log": "frontend-tests.txt"
+    },
+    {
+      "command": "npm run build",
+      "cwd": "apps/web3",
+      "exit_code": 0,
+      "log": "frontend-build.txt"
+    }
+  ],
+  "source_sha256": {
+    "modules/resourcefs/project.go": "7eb848e1fe23e7b10cfb259c2aad427e16d6ea8c2a2c4ada70f7002e04d69d97",
+    "apps/server/internal/store/migrations/0045_catalog_recipe_presentation.sql": "a6660f5bee1f5468b2ff541a5e78a22fad0075cae532c371044d1c809690b60f",
+    "apps/server/internal/store/store.go": "1bc34691ef93d121c1cd53eb3ba9c9f6b0f96264363dc910c6c6955a0d5b828e",
+    "apps/server/internal/store/catalog_recipe_presentation.go": "00560220e3d84469e015192ebfc3e27c167f9503cd26606c4c8448264f9d40df",
+    "apps/server/internal/store/catalog_recipe_presentation_test.go": "65d165bb563f8e3b8202d03d6ead1ce68cc784360b3e73499f0f0a49053a7f8a",
+    "apps/server/internal/store/catalog_generation_repo.go": "9c79e6822634c42bc487fd24a845545ed729f7c06e4c9ecdf4623af5b13b2f41",
+    "apps/server/internal/store/catalog_query_detail.go": "0a085e05efa74e9b6cc7d0721ebf2d5a22b554a97fadfb689cd4780e31aeed5e",
+    "apps/server/internal/store/catalog_query_read.go": "c20723a7d74b07542f04cab2b5a7809f840d8863364dac6b5ea1eca155cd6602",
+    "apps/server/internal/service/catalog_resource_detail.go": "fa4b68033f5a876e3bc744affe6a8b0a42bd4ed5ae8fef84c3f3d009dc864397",
+    "apps/server/internal/httpapi/routes_catalog.go": "5a20bafb86e693a6457a13cc3d1b3079b690777b2a0b9e62e142c7a086a287b0",
+    "apps/web3/src/api/catalogDetail.ts": "cf8eb33747056b67f4d5744cde333f23a4d26e9a90e602d6ebd05d7e321a57b9",
+    "apps/web3/src/api/catalogQuery.ts": "291f9309fe397b3fea566a55097c180c5a2c4042794992854bb6352155482244",
+    "apps/web3/src/api/fixtures/catalog-resource-detail.json": "1e065f264eafd4e432607783248790fe3cad4058317840657535efcfacb1cdde",
+    "apps/web3/src/app/catalogResourceClient.ts": "67c817c1366a66e5d5616521ec628ec29b6f2eda8c432881375988f579eae21d",
+    "apps/web3/src/app/catalogRecipeRead.ts": "3415f74d71dcfddd4c0f937dbdc58bed4919b1e058bd22f3f9576d90a1d10c84",
+    "apps/web3/src/app/catalogItemWindow.ts": "d388cdf623c94f4a7f737fdee38da940c61dcc360b75cfb30c38e7c81cf7e505",
+    "apps/web3/src/app/useRecipeWindow.ts": "9c60d90470c219d73a4e0c0bfd12d1a69759fbe5bea88835b4b2cab3c435f30b",
+    "apps/web3/src/app/useCatalogRead.ts": "75145c037022e600594f52a5c481548a459108c0ad34b1d96f2856d97a035408",
+    "apps/web3/src/editor/ItemGrid.tsx": "d1867903aa09c5ab790978c7224e668aeed885557a8a3f2fce8b9ff1aeb53b41",
+    "apps/web3/src/editor/PublishedItemQuickView.tsx": "965d9e30a4ed945cb5b92d28ca75604ba1e03297ac4cc8962370801cf46a4daf",
+    "apps/web3/src/editor/RecipeCard.tsx": "c425a6cb7e9205f43e1e585dcb4b47aace148b60950da0d1894fe0ab7965f68d",
+    "apps/web3/src/editor/PublishedRecipeCard.tsx": "a682387abe4197efd987f93f122e880f676a3b02aefb30bb1111769ff391f853",
+    "apps/web3/src/editor/ModeGraph.tsx": "949931b638112f5444e30fe2801400663ff9be6997784b1c323fc7e007f6e382",
+    "apps/web3/src/editor/PublishedModeGraph.tsx": "4f56b6bd10b92c00822605a04d52cd0b65218d67d3dfc1042dee24c46eba3101",
+    "apps/web3/tests/catalog-recipe-read.test.mjs": "07a33fe9f50759e98116b3d4b99759220754483aa1adf15b87c476fbdd7cceed",
+    "apps/web3/tests/catalog-resource-client.test.mjs": "de683f9923ac8bafed9a1b72edd798cd1858d2a5bd6030430d701677fae6fc5e",
+    "apps/web3/tests/catalog-item-window.test.mjs": "3da345e3f31e95f8b502aef8d6c2316d7dc9c6a307d701d3541aa4ec1681ca1d",
+    "apps/web3/tests/catalog-detail-contract.test.mjs": "d88c146d6da1c83f4483f383cc161adcf69e918df1d2df5647c7dc3aee1d0b3d"
+  },
+  "log_sha256": {
+    "backend-tests.txt": "8c36c3bdafb02034ebccfa15fe8f98a583e81661d2380a63fb1c26097327902a",
+    "backend-vet.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "frontend-build.txt": "2563d11f1a36b61f0ea5fafa4d6589d9b26dc0e97682ad4ed7ebe106fdac3986",
+    "frontend-tests.txt": "1b415858d08ab0c1e40d7d5cb00cf2987ad8d8d37ae25d44d1dd0fcfe1d2bdd4",
+    "module-tests.txt": "b6978b2068e78317ee808fc6166a7c864161b9dc1e0df247591824288c68697d"
+  },
+  "specific_evidence": [
+    "old presentation stays pinned after publication",
+    "selected parser runtime state is independent from availability",
+    "mentions cannot leak into ingredient/output results",
+    "historical absent mention index fails rather than returning zero",
+    "unparsed whole-result count and filter-bound cursor",
+    "one 20-recipe page for 50000 matches",
+    "one 32-member page for 1000 candidates",
+    "group concurrency/cancellation and sibling failure cleanup",
+    "retained recipe pages navigated without extra edge requests"
+  ],
+  "not_verified": [
+    "browser timing/keyboard/scroll",
+    "real pack performance/memory",
+    "shared data migration/rebuild",
+    "new pack import",
+    "all legacy callers/full snapshot removal",
+    "file edits to index publication/Git/build closure",
+    "distant legacy recipe ordinal URL restoration"
+  ],
+  "environment_observed": {
+    "frontend": "127.0.0.1:5271 listening, PID 22944, existing web3 Vite",
+    "backend": "18872 not listening",
+    "services_started_or_stopped": false,
+    "shared_data_opened_or_migrated": false
+  },
+  "delivery": "working_tree"
+}

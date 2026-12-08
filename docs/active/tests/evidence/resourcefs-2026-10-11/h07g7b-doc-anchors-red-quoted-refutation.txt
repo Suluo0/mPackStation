@@ -1,0 +1,51 @@
+PASS  0044: nullable entry_id on the delete intent — apps/server/internal/store/migrations/0044_project_file_delete_entry_identity.sql:7 contains "ADD COLUMN entry_id TEXT CONSTRAINT project_file_delete_entry_id"
+PASS  0044: lookup index is deliberately not unique — apps/server/internal/store/migrations/0044_project_file_delete_entry_identity.sql:12 contains "CREATE INDEX project_file_delete_entry_lookup ON project_file_deletes(pack_id,root_id,entry_id,created_at,id)"
+PASS  0044: index is partial over the filled column — apps/server/internal/store/migrations/0044_project_file_delete_entry_identity.sql:12 contains "WHERE entry_id IS NOT NULL"
+PASS  0044: write-once trigger — apps/server/internal/store/migrations/0044_project_file_delete_entry_identity.sql:15 contains "CREATE TRIGGER project_file_delete_entry_id_immutable"
+PASS  0044: the NULL-to-value exception — apps/server/internal/store/migrations/0044_project_file_delete_entry_identity.sql:16 contains "WHEN OLD.entry_id IS NOT NULL AND NEW.entry_id IS NOT OLD.entry_id"
+PASS  0044: abort text the store test asserts on — apps/server/internal/store/migrations/0044_project_file_delete_entry_identity.sql:17 contains "RAISE(ABORT,'project file delete entry id immutable')"
+PASS  0043: the column-shape precedent — apps/server/internal/store/migrations/0043_project_file_directory_identity.sql:48 contains "ADD COLUMN entry_id TEXT"
+PASS  0043: the trigger-shape precedent — apps/server/internal/store/migrations/0043_project_file_directory_identity.sql:53 contains "CREATE TRIGGER project_file_entry_id_immutable"
+PASS  0043: same exception, same reason — apps/server/internal/store/migrations/0043_project_file_directory_identity.sql:54 contains "WHEN OLD.entry_id IS NOT NULL"
+PASS  0041: the intent row is never deleted — apps/server/internal/store/migrations/0041_project_file_deletes.sql:7 contains "tombstone"
+PASS  delete: the prepare-time identity read — apps/server/internal/store/project_file_delete.go:85 contains "j.entryAt(ctx, tx, op.Path)"
+PASS  delete: the finish-time identity read — apps/server/internal/store/project_file_delete.go:128 contains "j.entryAt(ctx, tx, op.Path)"
+PASS  delete: change rows are retired, not deleted — apps/server/internal/store/project_file_delete.go:139 contains "UPDATE project_file_changes SET status='superseded'"
+PASS  delete: the entry row goes away — apps/server/internal/store/project_file_delete.go:147 contains "DELETE FROM project_file_entries"
+PASS  delete: tombstone keeps an id already recorded — apps/server/internal/store/project_file_delete.go:161 contains "entry_id=COALESCE(entry_id,?)"
+PASS  delete: an anonymous entry stays anonymous — apps/server/internal/store/project_file_delete.go:161 contains "nilIfEmpty(source.entryID)"
+PASS  identity: the tombstone record type — apps/server/internal/store/project_file_identity.go:304 contains "type ProjectFileGoneRecord struct"
+PASS  identity: the read port — apps/server/internal/store/project_file_identity.go:314 contains "func (r *Repository) ProjectFileGoneByEntryID("
+PASS  schema constant moved to 44 — apps/server/internal/store/store.go:41 contains "const CurrentSchemaVersion = 44"
+PASS  journal: minting upsert — apps/server/internal/store/project_file_journal.go:236 contains "entry_id=COALESCE(project_file_entries.entry_id,excluded.entry_id)"
+PASS  rename: reads the row id — apps/server/internal/store/project_file_rename.go:58 contains "IFNULL(e.entry_id,'')"
+PASS  rename: reinsert — apps/server/internal/store/project_file_rename.go:210 contains "INSERT INTO project_file_entries("
+PASS  parse: fourth outbox writer — apps/server/internal/store/project_file_parse.go:129 contains "tx.AddOutbox("
+PASS  scoped id generator — apps/server/internal/store/pack_scoped_repo.go:553 contains "func NewScopedID(prefix, packID, value string) string {"
+PASS  tombstone query is completed-only, newest-first, single-row — missing=none
+PASS  migration continuity — files=44 first=0001_legacy_baseline.sql last=0044_project_file_delete_entry_identity.sql highest=44 gaps=[] constant=44 this_round_added=1
+PASS  routes_project_files.go exists — exists=false want=false
+PASS  web3 projectFiles.ts exists — exists=false want=false
+PASS  the tombstone port has zero production callers — files=0 want=0 excluded=project_file_identity.go hit=
+PASS  no production Go emits the 410 project_file_gone code — quoted_literals=0 want=0
+PASS  no project-files literal in httpapi Go — files=0 want=0
+PASS  slice 7a identity ports still have zero production callers — files=0 want=0 excluded=project_file_identity.go
+PASS  one production INSERT into the directory table — sites=1 want=1
+PASS  two production entry-row writers — sites=2 want=2
+PASS  one production tombstone completion writer — sites=1 want=1
+PASS  one production tombstone insert (the prepared intent) — sites=1 want=1
+PASS  no change row is ever marked indexed — lines=0 want=0
+PASS  four outbox writers in this domain — sites=4 want=4 files=6
+PASS  tombstone test file declares 4 tests — count=4 want=4
+PASS  slice 7a identity test file still declares 12 tests — count=12 want=12
+PASS  live doc speaks this round: project-files.md — missing=none
+PASS  live doc speaks this round: resourcefs-agent-playbook.md — missing=none
+PASS  live doc speaks this round: backend-project-filesystem-progress.md — missing=none
+PASS  live doc speaks this round: HANDOFF.md — missing=none
+FAIL  the live handoff window does not call 43 current — window_lines=10 sections=35 leftover=仍是43
+PASS  this round history report exists — docs/active/project-state/history/2026-10-11-h07-delete-entry-tombstone-session-summary.md exists=true
+PASS  history report carries the settled judgement — missing=none
+PASS  contract gap 8 is settled in prose, not deferred — leftover_deferrals=0
+PASS  contract cites the landing — missing=none
+total=49 pass=48 fail=1
+exit=1

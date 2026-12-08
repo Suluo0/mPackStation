@@ -2,19 +2,22 @@
 
 > 本文是最终后端架构 v7 的执行规范草案，供评审。未评审通过前，不作为强制变更门禁。
 
+2026-10-13口径校正依据：[架构治理ADR](../decisions/ADR-2026-10-13-architecture-governance-alignment.md)。AGENTS.md的用户定稿优先；本文描述目标要求，不证明全部遗留实现已符合。
+
 ## 1. 适用范围与基本原则
 
-- 产品是本机单实例应用；不引入 tenant/workspace 之间的数据隔离模型。前期只做本机 token，预留未来 GitHub OAuth/API identity 入口，不做本地账号管理。
+- 产品是本机单用户应用；两端仅监听回环，后端18872、前端5271，不使用写令牌；不引入tenant/workspace隔离和本地账号管理。
 - 整合包是唯一业务作用域；`pack_mods` 是包内模组选择的唯一权威来源。
 - 前端页面先遵循页面规格，组件只依赖 API 适配层和 zod 类型，不直接读取数据库字段。
 - 业务规则只存在于 service；HTTP handler 不写 SQL、不调用 Provider、不直接操作业务文件。
 - 任何会影响数据、任务、文件或 API 语义的修改，都必须留下可复核的测试或决策记录。
-- 所有资源授权必须在后端完成；前端隐藏按钮、路由限制和本机部署形态都不能替代账号/成员权限检查。
+- 资源范围和操作校验必须在后端完成；前端隐藏按钮不能替代服务校验。当前不要求账号/成员权限模型。
 
 ## 2. 目录职责
 
 ```text
 apps/server/cmd/server/             进程装配；禁止业务逻辑
+apps/server/internal/application/   服务、Provider、队列装配与handler注册
 apps/server/internal/config/        配置来源、默认值、校验
 apps/server/internal/httpapi/       路由、解码、HTTP 错误、安全中间件
 apps/server/internal/service/       领域规则、授权、事务编排、任务 handler
@@ -22,10 +25,11 @@ apps/server/internal/store/         migration、repository；唯一直接写 SQL
 apps/server/internal/task/          队列、worker、lease、恢复；不依赖领域 service
 apps/server/internal/provider/      CurseForge/Modrinth 适配器和外部 HTTP
 apps/server/internal/blobstore/     temp、blob、校验、rename、GC
+modules/resourcefs/                 受控项目根、文件身份访问与Journal协议
 apps/server/internal/platform/      时钟、ID、路径策略、密钥保护
 apps/server/internal/obs/           日志、审计、指标、request-id
-apps/web/src/api/                   fetch、错误处理、zod 适配
-apps/web/src/features/              页面业务组件
+apps/web3/src/api/                  fetch、错误处理、zod 适配
+apps/web3/src/                      当前工作台组件
 docs/                               架构、契约、页面规格、决策记录
 scripts/                            开发、构建、验证、打包脚本
 ```
@@ -33,7 +37,9 @@ scripts/                            开发、构建、验证、打包脚本
 依赖方向固定为：
 
 ```text
-cmd → httpapi → service → {store, task, provider, blobstore}
+cmd → application → {httpapi, service, task, provider}
+httpapi → service
+service → {store, task, provider, blobstore, resourcefs适配器}
 service → {platform, obs}
 task → store
 ```
@@ -49,12 +55,12 @@ docs/active/architecture/backend-architecture-v7.md
 docs/active/specs/**
 apps/server/internal/store/migrations/*.sql
 apps/server/internal/store/schema.sql
-apps/web/src/api/**/types.ts
-apps/web/src/api/http.ts
+apps/web3/src/api/**/types.ts
+apps/web3/src/api/http.ts
 apps/server/go.mod
 apps/server/go.sum
-apps/web/package.json
-apps/web/package-lock.json
+apps/web3/package.json
+apps/web3/package-lock.json
 scripts/build.ps1
 scripts/verify.ps1
 ```
@@ -94,7 +100,7 @@ scripts/verify.ps1
 - schema 只由 migration 演进；migration 编号单调、不可复用、已应用文件不可改。
 - 每张表必须声明主键、外键、唯一约束、CHECK 约束和保留/清理策略。
 - 所有需要被看板感知的业务写入，必须在同一事务写入 outbox。
-- 任务表的 INSERT/UPDATE/DELETE 只能位于 `internal/task`。
+- task拥有任务状态迁移规则；任务表SQL由store执行，任务/领域提交在store事务中核对执行身份。
 - `pack_mods.sha1` 与 `jar_index` 登记必须在同一事务完成。
 - 删除包只做数据库级联和清理清单登记；不得在数据库事务中递归删除磁盘文件。
 - 数据库字段不能为了迎合 UI 文案而改变领域语义。
@@ -103,7 +109,7 @@ scripts/verify.ps1
 
 - API 全部使用 `/api` 前缀；破坏性变化才引入新版本。
 - 成功响应、列表分页、错误信封、request-id 和 HTTP 状态码必须有固定契约。
-- 写请求统一使用 token、Origin 和 Host 校验。
+- 写请求使用Origin和Host校验；当前回环单用户部署不使用写令牌，详见[安全契约](../api/auth.md)。
 - API 对外可以使用前端展示字段，但必须由 adapter 映射到领域模型。
 - 任务内部 `kind/status` 与前端 `type/status` 的映射必须集中定义，禁止组件自行转换。
 - 新增端点必须同时补：请求/响应 schema、错误用例、权限/安全测试和前端适配测试。
@@ -122,9 +128,9 @@ scripts/verify.ps1
 
 ## 8. 身份入口纪律
 
-- 当前版本只支持本机启动 token；不得为了“未来协作”提前引入本地账号、成员表或角色管理。
+- 当前版本仅支持回环单用户访问且无启动写令牌；不得为了“未来协作”提前引入本地账号、成员表或角色管理。
 - `Principal` 保持可替换接口；未来 GitHub OAuth/device-flow/API identity 适配器放在独立 identity/provider 边界，不改变现有 pack 数据模型。
-- 启动 token、未来 GitHub 凭据、Provider API Key 均不得写入日志、任务 payload 或普通 API 响应。
+- 未来GitHub凭据、Minecraft账号凭据及Provider API Key均不得写入日志、任务payload或普通API响应。
 - 未来引入身份后，资源授权必须在 service 层完成；身份、协作和权限变化沿用 audit 入口。
 
 ## 9. 测试门禁
@@ -136,7 +142,7 @@ scripts/verify.ps1
 - service 测试：授权、跨表事务、outbox、幂等。
 - 集成测试：真实 SQLite、任务恢复、文件巡检、启动/退出。
 - 契约测试：前端 zod、API fixture、Provider fixture、错误信封。
-- 安全测试：token、Origin/Host、路径、SSRF、导入限制、敏感信息脱敏。
+- 安全测试：回环绑定、Origin/Host、路径、SSRF、导入限制、敏感信息脱敏。
 
 以下任一情况不得标记完成：
 
@@ -152,7 +158,7 @@ scripts/verify.ps1
 3. 先写失败测试或 fixture，再实现代码。
 4. 完成 `gofmt`、`go test`、`go vet`、前端 build 和契约测试。
 5. 检查受保护文件是否有相应证据。
-6. 在干净数据目录执行启动、迁移、健康检查和关闭验证。
+6. 依AGENTS共享环境规则执行启动、迁移、健康检查和关闭验证；不得未经授权另起数据目录或实例。fixture测试不得误算运行环境验收。
 7. 更新项目状态与交接文档。
 
 ## 11. 固定验证命令

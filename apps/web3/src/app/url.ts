@@ -1,5 +1,6 @@
-import {useCallback, useMemo} from 'react';
+import {useCallback, useContext, useMemo} from 'react';
 import {useSearchParams} from 'react-router-dom';
+import {UrlPatchContext} from './urlPatchContext';
 
 /* URL 是状态的单一事实源（V3 §2）。这里收口全部查询参数的读写，
    组件不许自己 new URLSearchParams 拼同义参数。 */
@@ -15,21 +16,22 @@ export const MODES = [
 export type Mode = typeof MODES[number]['mode'] | 'chain';
 
 /* tool 名沿用老的（改名字要动 URL 与一堆调用点），只有展示文案按新职责改。
-   第 2 区（图标轨）四个按钮 = 项目管理 / 新增模组 / 任务书 / Get Version；
-   自建内容 / 构建 / 运行 是顶边栏右侧的动作按钮，不占图标轨（04-align-pack-root.md §7）。 */
+   图标轨 = 项目管理 / 新增模组 / 版本管理 / 构建。
+   releases保留旧链接兼容，在版本管理中打开包版本视图。 */
 export const TOOLS = [
   {tool: 'sources', label: '项目管理'},
   {tool: 'store', label: '新增模组'},
   {tool: 'quest', label: '任务书'},
-  {tool: 'releases', label: 'Get Version'},
+  {tool: 'releases', label: '包版本'},
   {tool: 'content', label: '自建内容'},
   {tool: 'build', label: '构建'},
   {tool: 'run', label: '运行'},
+  {tool: 'vcs', label: '版本管理'},
 ] as const;
 
 /* 图标轨 = 第 2 区：一个按钮一件事。顺序即轨道从上到下的顺序。 */
 export const RAIL_TOOLS = [
-  'sources', 'store', 'quest', 'releases',
+  'sources', 'store', 'vcs', 'build',
 ] as const;
 
 export type Tool = typeof TOOLS[number]['tool'];
@@ -52,14 +54,15 @@ export function useUrlState() {
     return {
       packId: pack || null,
       mode: isMode(mode) ? mode : 'index',
-      tool: isTool(tool) ? tool : 'focus',
+      tool: isTool(tool) ? tool : 'sources',
+      panel: params.get('panel') === '0' ? '0' : params.get('panel') === '1' ? '1' : 'auto',
       dock: params.get('dock') === '1',
       /* 底部 dock 的页签：log / problems / run（B5 运行栏）。徽标与状态条点击时用
          patch({dock:'1', dtab:...}) 直接落到对应页签，不再弹窗。 */
       dtab: (params.get('dtab') === 'problems' ? 'problems'
         : params.get('dtab') === 'run' ? 'run' : 'log') as 'log' | 'problems' | 'run',
       item: params.get('item'),
-      focusKind: params.get('f') as string | null,
+      focusKind: params.get('focus') ?? (params.has('fid') && !params.get('f')?.includes(':') ? params.get('f') : null),
       focusId: params.get('fid'),
       ns: params.get('ns'),
       /* ?ns= 是目录命名空间（jei/minecraft，物品 id 前缀）；?src= 是内部模组 id
@@ -100,21 +103,15 @@ export function useUrlState() {
   }, [params]);
 }
 
-/** 参数补丁写法：一次 setState 改若干键，其余保留（默认 replace 不刷历史栈）。 */
+/** 连续参数补丁共享最新搜索条件，其余保留（默认 replace 不刷历史栈）。 */
 export function useUrlPatch() {
-  const [, setParams] = useSearchParams();
-  return useCallback((patch: Record<string, string | null>, opts?: {push?: boolean}) => {
-    setParams(prev => {
-      const p = new URLSearchParams(prev);
-      for (const [k, v] of Object.entries(patch)) {
-        if (v === null || v === '') p.delete(k); else p.set(k, v);
-      }
-      return p;
-    }, {replace: !opts?.push});
-  }, [setParams]);
+  const patch=useContext(UrlPatchContext);
+  if(!patch)throw new Error('useUrlPatch requires UrlPatchProvider');
+  return patch;
 }
 
-/** 焦点的读写（与 web2 useFocus 同一契约：物品 ?item=，其余 ?f=&fid=）。
+/** 焦点的读写：物品 ?item=，其余 ?focus=&fid=。旧 ?f=&fid= 焦点链接可读。
+    ?f= 保留给高级过滤器，选择物品不能清掉过滤条件。
     opts.patch 用来把「换焦点的同时要改的其它参数」并进同一次写入 ——
     例如关系态下钻要同时写 rpath。分两次写会多一次导航。 */
 export function useFocus(): [
@@ -130,14 +127,15 @@ export function useFocus(): [
   }, [state.item, state.focusKind, state.focusId]);
   const setFocus = useCallback(
     (next: {kind: string; id: string} | null, opts?: {mode?: Mode; patch?: Record<string, string | null>}) => {
-      const p: Record<string, string | null> = {item: null, f: null, fid: null};
+      const p: Record<string, string | null> = {item: null, focus: null, fid: null};
+      if (state.focusId && state.f && !state.f.includes(':')) p.f = null;
       if (next) {
         if (next.kind === 'item') p.item = next.id;
-        else { p.f = next.kind; p.fid = next.id; }
+        else { p.focus = next.kind; p.fid = next.id; }
       }
       if (opts?.mode) p.mode = opts.mode;
       if (opts?.patch) Object.assign(p, opts.patch);
       patch(p);
-    }, [patch]);
+    }, [patch, state.focusId, state.f]);
   return [focus, setFocus];
 }

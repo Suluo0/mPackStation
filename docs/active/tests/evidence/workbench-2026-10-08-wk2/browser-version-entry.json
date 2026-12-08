@@ -1,0 +1,45 @@
+[
+  {
+    "check": "single-entry",
+    "iconPath": "M4.5 2.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zM4.5 10.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zM11.5 2.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zM4.5 5.5v5M11.5 5.5v1c0 1.7-1.3 3-3 3H6",
+    "iconViewBox": "0 0 16 16",
+    "rail": [
+      "项目管理",
+      "新增模组",
+      "版本管理",
+      "构建"
+    ],
+    "tabs": "改动历史包版本"
+  },
+  {
+    "check": "history",
+    "content": "版本管理\n刷新\n检查文件冲突\n内容备份\nfixture\n改动\n历史\n包版本\n提交历史\n1\naaaaaaaa\n新增配方\n2026-10-07T00:00:00Z\n1 个文件\n预览恢复"
+  },
+  {
+    "check": "pack-version",
+    "content": "版本管理\n改动\n历史\n包版本\n包版本\n1\n0.2.0\nrelease\n新建版本…"
+  },
+  {
+    "check": "legacy-link",
+    "content": "版本管理\n改动\n历史\n包版本\n包版本\n1\n0.2.0\nrelease\n新建版本…",
+    "rail": [
+      {
+        "expanded": "false",
+        "label": "项目管理"
+      },
+      {
+        "expanded": "false",
+        "label": "新增模组"
+      },
+      {
+        "expanded": "true",
+        "label": "版本管理"
+      },
+      {
+        "expanded": "false",
+        "label": "构建"
+      }
+    ],
+    "requests": "GET /api/packs/fixture-a/mods?includeBuiltin=true\nGET /api/packs/fixture-a/mods?includeBuiltin=true\nGET /api/activities?limit=10\nGET /api/packs/fixture-a/vcs/status\nGET /api/packs/fixture-a/vcs/history?limit=30\nGET /api/packs/fixture-a/versions\nGET /api/packs/fixture-a/versions"
+  }
+]

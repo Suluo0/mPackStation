@@ -1,0 +1,144 @@
+{
+  "recorded_at_local": "2026-10-08 11:21:25",
+  "before": {
+    "sourceRevision": 285836,
+    "builtRevision": 285836,
+    "status": "succeeded",
+    "builtAt": 1791429543723,
+    "lastError": "",
+    "warnings": [
+      "目录来自已验证的 Minecraft 与模组解析批次；运行时脚本注册需要运行时快照才能补齐。",
+      "[Moonsu] Better GUI for T.B. 2.0 1.21.X 尚无已验证的精确版本选择，未纳入目录。",
+      "animal_feeding_trough-1.1.2+1.21-neoforge 尚无已验证的精确版本选择，未纳入目录。",
+      "anvilcraft-neoforge-1.21.1-1.6.0+snapshot.2151 尚无已验证的精确版本选择，未纳入目录。",
+      "atmospheric-1.21.1-7.0.1 尚无已验证的精确版本选择，未纳入目录。",
+      "autumnity-1.21.1-6.0.1 尚无已验证的精确版本选择，未纳入目录。",
+      "bettercombat-neoforge-2.4.0+1.21.1 尚无已验证的精确版本选择，未纳入目录。",
+      "BiomesOPlenty-neoforge-1.21.1-21.1.0.14 尚无已验证的精确版本选择，未纳入目录。",
+      "createdeco-2.1.3 尚无已验证的精确版本选择，未纳入目录。",
+      "epic-fight-21.17.3.1-mc1.21.1-neoforge 尚无已验证的精确版本选择，未纳入目录。",
+      "epicfightcompat-1.1.0-mc1.21.1-neoforge 尚无已验证的精确版本选择，未纳入目录。",
+      "goety-3.1.2 尚无已验证的精确版本选择，未纳入目录。",
+      "guardvillagers-2.4.10-1.21.1 尚无已验证的精确版本选择，未纳入目录。",
+      "immersive_aircraft-1.4.6+1.21.1-neoforge 尚无已验证的精确版本选择，未纳入目录。",
+      "ironfurnaces-neoforge-1.21.1-4.3.2 尚无已验证的精确版本选择，未纳入目录。",
+      "jdttimeaccelerators-neoforge-1.21.1-2.2.0 尚无已验证的精确版本选择，未纳入目录。",
+      "logistics-0.8.6+mc1.21.1.neoforge 尚无已验证的精确版本选择，未纳入目录。",
+      "Modern-Dynamics-0.9.6 尚无已验证的精确版本选择，未纳入目录。",
+      "occultism-1.21.1-neoforge-1.224.2 尚无已验证的精确版本选择，未纳入目录。",
+      "Oh-The-Biomes-Weve-Gone-NeoForge-2.6.0 尚无已验证的精确版本选择，未纳入目录。",
+      "refinedstorage-neoforge-2.0.9 尚无已验证的精确版本选择，未纳入目录。",
+      "tectonic-3.0.26-neoforge-21.1 尚无已验证的精确版本选择，未纳入目录。",
+      "Terralith_1.21.x_v2.5.8 尚无已验证的精确版本选择，未纳入目录。",
+      "YungsCaveBiomes-1.21.1-NeoForge-3.1.1 尚无已验证的精确版本选择，未纳入目录。"
+    ],
+    "stale": false
+  },
+  "after": {
+    "sourceRevision": 285836,
+    "builtRevision": 285836,
+    "status": "succeeded",
+    "builtAt": 1791429543723,
+    "lastError": "",
+    "warnings": [
+      "目录来自已验证的 Minecraft 与模组解析批次；运行时脚本注册需要运行时快照才能补齐。",
+      "[Moonsu] Better GUI for T.B. 2.0 1.21.X 尚无已验证的精确版本选择，未纳入目录。",
+      "animal_feeding_trough-1.1.2+1.21-neoforge 尚无已验证的精确版本选择，未纳入目录。",
+      "anvilcraft-neoforge-1.21.1-1.6.0+snapshot.2151 尚无已验证的精确版本选择，未纳入目录。",
+      "atmospheric-1.21.1-7.0.1 尚无已验证的精确版本选择，未纳入目录。",
+      "autumnity-1.21.1-6.0.1 尚无已验证的精确版本选择，未纳入目录。",
+      "bettercombat-neoforge-2.4.0+1.21.1 尚无已验证的精确版本选择，未纳入目录。",
+      "BiomesOPlenty-neoforge-1.21.1-21.1.0.14 尚无已验证的精确版本选择，未纳入目录。",
+      "createdeco-2.1.3 尚无已验证的精确版本选择，未纳入目录。",
+      "epic-fight-21.17.3.1-mc1.21.1-neoforge 尚无已验证的精确版本选择，未纳入目录。",
+      "epicfightcompat-1.1.0-mc1.21.1-neoforge 尚无已验证的精确版本选择，未纳入目录。",
+      "goety-3.1.2 尚无已验证的精确版本选择，未纳入目录。",
+      "guardvillagers-2.4.10-1.21.1 尚无已验证的精确版本选择，未纳入目录。",
+      "immersive_aircraft-1.4.6+1.21.1-neoforge 尚无已验证的精确版本选择，未纳入目录。",
+      "ironfurnaces-neoforge-1.21.1-4.3.2 尚无已验证的精确版本选择，未纳入目录。",
+      "jdttimeaccelerators-neoforge-1.21.1-2.2.0 尚无已验证的精确版本选择，未纳入目录。",
+      "logistics-0.8.6+mc1.21.1.neoforge 尚无已验证的精确版本选择，未纳入目录。",
+      "Modern-Dynamics-0.9.6 尚无已验证的精确版本选择，未纳入目录。",
+      "occultism-1.21.1-neoforge-1.224.2 尚无已验证的精确版本选择，未纳入目录。",
+      "Oh-The-Biomes-Weve-Gone-NeoForge-2.6.0 尚无已验证的精确版本选择，未纳入目录。",
+      "refinedstorage-neoforge-2.0.9 尚无已验证的精确版本选择，未纳入目录。",
+      "tectonic-3.0.26-neoforge-21.1 尚无已验证的精确版本选择，未纳入目录。",
+      "Terralith_1.21.x_v2.5.8 尚无已验证的精确版本选择，未纳入目录。",
+      "YungsCaveBiomes-1.21.1-NeoForge-3.1.1 尚无已验证的精确版本选择，未纳入目录。"
+    ],
+    "stale": false
+  },
+  "catalog_http_success": true,
+  "item_count": 33241,
+  "recipe_count": 34647,
+  "kotlin": {
+    "items": [
+      {
+        "id": "mc-mod-64369ab80d28347e78c81e8a-000000",
+        "kind": "metadata",
+        "path": "META-INF/jarjar/thedarkcolour.kffmod-5.12.0.jar!META-INF/neoforge.mods.toml",
+        "key": "neoforge:metadata",
+        "payload": {
+          "loader": "neoforge",
+          "modid": "kotlinforforge",
+          "version": "5.12.0"
+        },
+        "isDynamic": false
+      }
+    ],
+    "next_cursor": null,
+    "run": {
+      "status": "succeeded",
+      "parsedCount": 2,
+      "dynamicCount": 0,
+      "errorCount": 0,
+      "totalFiles": 2,
+      "parsedAt": "2026-10-08T03:18:48Z"
+    },
+    "total": 1
+  },
+  "batch": {
+    "id": "t-1791429671686132200-22",
+    "type": "parse_mod_content",
+    "title": "解析包内全部模组内容",
+    "packId": "pack-44a01868d84cd1248352802b",
+    "packName": null,
+    "status": "failed",
+    "progress": 100,
+    "error": "解析结束：新解析 0，跳过 167，失败 23；请查看任务日志",
+    "startedAt": "2026-10-08T11:21:11.958+08:00",
+    "finishedAt": "2026-10-08T11:21:12.086+08:00"
+  },
+  "catalog_http_status": 200,
+  "catalog_count_recorded_at_local": "2026-10-08 11:22:25",
+  "internal_tasks": [
+    {
+      "id": "t-1791427419605215200-1",
+      "status": "failed",
+      "recover_count": 0,
+      "started_at": 1791427422103,
+      "finished_at": 1791427436126
+    },
+    {
+      "id": "t-1791429528360419500-8",
+      "status": "succeeded",
+      "recover_count": 0,
+      "started_at": 1791429528361,
+      "finished_at": 1791429670456
+    },
+    {
+      "id": "t-1791429671686132200-22",
+      "status": "failed",
+      "recover_count": 0,
+      "started_at": 1791429671958,
+      "finished_at": 1791429672086
+    }
+  ],
+  "catalog_counts": {
+    "pack_catalog_items": 33241,
+    "pack_catalog_blocks": 25706,
+    "pack_catalog_tags": 5784,
+    "pack_catalog_recipes": 34647
+  },
+  "schema_version": 33
+}

@@ -1,0 +1,9 @@
+[dev] proxy: http://127.0.0.1:7897  (NO_PROXY=127.0.0.1,localhost)
+[dev] launcher: D:\workIn\mPackStation\.tools\launcher\mpack-launcher.exe
+[dev] starting backend  (go run, 127.0.0.1:18872, data C:\Users\suluo\AppData\Local\Temp\mpack-data)
+[dev] starting frontend (vite, 127.0.0.1:5271)
+Started mPackStation development processes.
+  server pid=29528  http://127.0.0.1:18872  ready=True
+  web    pid=2556  http://127.0.0.1:5271  ready=True
+Logs: D:\workIn\mPackStation\.tmp\dev
+Stop with: scripts/dev-stop.ps1

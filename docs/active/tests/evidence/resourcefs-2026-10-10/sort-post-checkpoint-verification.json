@@ -1,0 +1,32 @@
+{
+  "timestamp": "2026-10-10 12:21:23",
+  "timezone": "Asia/Hong_Kong",
+  "head": "e683b07db64bce838964451e31f8267a0db4f3db",
+  "proofs": [
+    {
+      "artifact": "sort-final-verification.json",
+      "source_count": 2348,
+      "gates_passed": true
+    },
+    {
+      "artifact": "sort-frontend-verification.json",
+      "source_count": 219,
+      "gates_passed": true
+    }
+  ],
+  "source_hashes_rechecked": true,
+  "checkpoint": "cp-2026-10-10-resourcefs-ordering",
+  "state_validated_and_rendered": true,
+  "full_plan_complete": false,
+  "goal_status": "active",
+  "user_acceptance": "pending",
+  "state_sha256": "16143bda9780c1352707ce9435df595fbe9a574db9e177b87e47ef56bdc74dcb",
+  "document_hashes": {
+    "docs/active/api/catalog-resources.md": "e7c396d1cf2efb9a913390ebda92d4d6a8ffa0c82949d137811bd6763e61d6a6",
+    "docs/active/decisions/ADR-2026-10-10-catalog-ordering.md": "b0a163ddadd5bb1649e79780b6918bef6172d4af34f18178ea8dcb4f20433bd2",
+    "docs/active/architecture/backend-project-filesystem.md": "ee0386c9fcf60d4789084ce866b4c9370eee9a2110184bb37fc2343fcc060c4b",
+    "docs/active/issues/backend-project-filesystem-progress.md": "25740be484deb6ac1db9aba5273e7c1c84b9e9b67e865aba5202e8dbcc02bd2a",
+    "docs/active/project-state/HANDOFF.md": "03b302984b6ea872dd825f8199c0ec88710d069fee06be6e57c1f60160f1e6dc",
+    "docs/active/project-state/history/2026-10-10-resourcefs-ordering-session-summary.md": "2a7e0acd32c9720ea696e6a4f07b47ea7f4f3fd8424b2ce0ba180a429eec1526"
+  }
+}

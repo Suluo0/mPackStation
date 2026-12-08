@@ -1,0 +1,1 @@
+export {useCatalogItemWindow} from './useCatalogWindow';

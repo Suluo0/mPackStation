@@ -5,7 +5,7 @@ import {browseDirectories, type FsBrowse} from '../api/fs';
 import {Modal} from '../ui/Modal';
 import {confirmImport, inspectImport, type ImportPreview, type ImportSource} from '../api/imports';
 import {fetchMcVersions} from '../api/system';
-import {CHECKLIST, useOnboarding} from '../app/OnboardingContext';
+import {CHECKLIST, useOnboarding} from '../app/OnboardingState';
 import {useUrlPatch} from '../app/url';
 
 /* 迎新（无包态，V3 §2）：占据整个编辑区。四步与侧栏清单同源（useOnboarding），
@@ -234,15 +234,20 @@ function ImportPackForm({onImported}: {onImported: (id: string) => void}) {
 function ImportFileBrowser({onPick, onClose}: {onPick: (path: string) => void; onClose: () => void}) {
   const [browse, setBrowse] = useState<FsBrowse | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const go = (path?: string) => browseDirectories(path).then(setBrowse).catch(e => setError(String(e)));
+  const [pathInput, setPathInput] = useState('');
+  const go = (path?: string) => browseDirectories(path).then(value => {
+    setBrowse(value); setPathInput(value.path); setError(null);
+  }).catch(e => setError(String(e)));
   useEffect(() => { go(); }, []);
   const ext = (name: string) => { const n = name.toLowerCase(); return n.endsWith('.zip') || n.endsWith('.mrpack'); };
   return (
     <>
-      <div className="dm-path">
-        <span className="mono grow">{browse?.path ?? '…'}</span>
+      <form className="dm-path" onSubmit={e => {e.preventDefault(); if (pathInput.trim()) void go(pathInput.trim());}}>
+        <input className="mono grow" aria-label="目录路径" value={pathInput}
+          onChange={e => setPathInput(e.target.value)} placeholder="输入目录路径"/>
+        <button type="submit" className="p-btn" disabled={!pathInput.trim()}>前往</button>
         <button type="button" className="p-btn" onClick={() => browse?.parent && go(browse.parent)}>上一级</button>
-      </div>
+      </form>
       {error && <div className="p-empty">{error}</div>}
       <div className="dm-list">
         {(browse?.directories ?? []).map(d => (

@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"sort"
 )
 
 // CatalogName is one locale-specific display name with traceable provenance.
@@ -16,15 +17,20 @@ type CatalogName struct {
 	Source string `json:"source"`
 }
 type CatalogItem struct {
-	ID, Evidence, Source, ModelPath, IconStatus string
-	IconReason                                  string
-	Names                                       []CatalogName
-	Tags                                        []string
+	ID, KeyID, Evidence, Source, ModelPath, IconStatus string
+	IconReason                                         string
+	Names                                              []CatalogName
+	Tags                                               []string
 }
 type CatalogIcon struct {
 	ItemID, Mime, Source string
 	Data                 []byte
 	Width, Height        int
+	// SHA1 is the content address the caller obtained for Data and Location is where
+	// those bytes live. The publisher only records them for icons whose bytes it was
+	// told are already durable, so an empty pair means "this generation recorded no
+	// address" rather than "this key has no icon".
+	SHA1, Location string
 }
 type CatalogBlock struct {
 	ID, Evidence, Source, BlockstatePath string
@@ -44,6 +50,7 @@ type CatalogTagEntry struct {
 }
 type CatalogTag struct {
 	Registry, ID, Status string
+	MemberCertainty      string
 	Diagnostics          []string
 	Names                []CatalogName
 	Definitions          []CatalogDefinition
@@ -67,18 +74,24 @@ type CatalogRecipe struct {
 type Catalog struct {
 	Revision, BuiltAt int64
 	Warnings          []string
+	AvailableLocales  []string
 	Items             []CatalogItem
 	Icons             []CatalogIcon
 	Blocks            []CatalogBlock
 	Tags              []CatalogTag
 	Recipes           []CatalogRecipe
+	Unresolved        []CatalogUnresolvedResource
+}
+type CatalogUnresolvedResource struct {
+	Kind, Registry, ResourceKey, Qualifier, Reason string
 }
 type CatalogSource struct {
-	Pack     PackRecord
-	Revision int64
-	Mods     []PackModRecord
-	Runs     []ModContentRunRecord
-	Content  []ModContentRecord
+	Pack           PackRecord
+	Revision       int64
+	ConfigRevision int64
+	Mods           []PackModRecord
+	Runs           []ModContentRunRecord
+	Content        []ModContentRecord
 }
 
 type CatalogState struct {
@@ -112,13 +125,17 @@ func (r *Repository) SetCatalogBuildState(ctx context.Context, packID, status, m
 
 // CatalogSourceSnapshot reads all inputs at one revision before archive parsing begins.
 func (r *Repository) CatalogSourceSnapshot(ctx context.Context, packID string) (s CatalogSource, err error) {
-	err = r.WithTx(ctx, func(tx *Repository) error {
+	err = r.WithReadTx(ctx, func(tx *Repository) error {
 		var e error
 		s.Pack, e = tx.GetPack(ctx, packID)
 		if e != nil {
 			return e
 		}
 		if e = tx.db.QueryRowContext(ctx, `SELECT source_revision FROM pack_catalog_state WHERE pack_id=?`, packID).Scan(&s.Revision); e != nil {
+			return e
+		}
+		s.ConfigRevision, e = tx.GetPackConfigRevision(ctx, packID)
+		if e != nil {
 			return e
 		}
 		s.Mods, e = tx.ListPackMembers(ctx, packID)
@@ -131,120 +148,182 @@ func (r *Repository) CatalogSourceSnapshot(ctx context.Context, packID string) (
 				return runErr
 			}
 			s.Runs = append(s.Runs, run)
-			cursor := ""
-			for {
-				rows, next, _, listErr := tx.ListModContent(ctx, packID, m.ID, "", 500, cursor)
-				if listErr != nil {
-					return listErr
-				}
-				for _, row := range rows {
-					if row.Kind == "item_model" || row.Kind == "texture" || row.Kind == "lang" || row.Kind == "tag" || row.Kind == "recipe" {
-						s.Content = append(s.Content, row)
-					}
-				}
-				if next == "" {
-					break
-				}
-				cursor = next
-			}
 		}
+		// A catalog needs all supported input rows, not paginated API counts.
+		// Read them once at this revision instead of recounting and sorting each
+		// mod's content on every page while retaining the sole DB connection.
+		rows, e := tx.db.QueryContext(ctx, `SELECT c.id,c.pack_id,c.mod_id,c.modid,c.version,c.kind,c.path,c.key,c.payload,c.is_dynamic,c.parse_error,c.parsed_at FROM mod_content c WHERE c.pack_id=? AND c.kind IN('item_model','texture','lang','tag','recipe') AND EXISTS(SELECT 1 FROM pack_mods m WHERE m.pack_id=c.pack_id AND m.id=c.mod_id AND m.status<>'removed')`, packID)
+		if e != nil {
+			return e
+		}
+		defer rows.Close()
+		for rows.Next() {
+			var row ModContentRecord
+			if e := rows.Scan(&row.ID, &row.PackID, &row.ModID, &row.Modid, &row.Version, &row.Kind, &row.Path, &row.Key, &row.Payload, &row.IsDynamic, &row.ParseError, &row.ParsedAt); e != nil {
+				return e
+			}
+			s.Content = append(s.Content, row)
+		}
+		if e := rows.Err(); e != nil {
+			return e
+		}
+
 		return nil
 	})
 	return
 }
 
-// ReplaceCatalog atomically swaps a derived catalog if its source revision is still current.
+// ReplaceCatalog prepares compatibility rows in private temporary tables using
+// bounded transactions, then atomically replaces the published pack catalog.
 func (r *Repository) ReplaceCatalog(ctx context.Context, packID string, c Catalog, requestID string) error {
-	return r.WithTx(ctx, func(tx *Repository) error {
-		var revision int64
-		if err := tx.db.QueryRowContext(ctx, `SELECT source_revision FROM pack_catalog_state WHERE pack_id=?`, packID).Scan(&revision); err != nil {
+	configRevision, err := r.GetPackConfigRevision(ctx, packID)
+	if err != nil {
+		return err
+	}
+	return r.ReplaceCatalogWithAuthority(ctx, packID, configRevision, c, requestID, DirectCatalogPublication(packID, configRevision))
+}
+
+// ReplaceCatalogWithAuthority performs the compatibility projection swap only
+// while the explicit direct or current task authority remains valid.
+func (r *Repository) ReplaceCatalogWithAuthority(ctx context.Context, packID string, configRevision int64, c Catalog, requestID string, authority CatalogPublicationAuthority) error {
+	db := r.writerDatabase()
+	if db == nil || db.Stats().MaxOpenConnections != 1 {
+		return fmt.Errorf("catalog staging requires the single-connection repository: %w", ErrInvalidArgument)
+	}
+	if err := authority.validate(packID, configRevision); err != nil {
+		return err
+	}
+	if err := r.checkCompatibilityRevision(ctx, packID, c.Revision); err != nil {
+		return err
+	}
+	stage := newCompatibilityCatalogStage(r, ctx)
+	defer stage.cleanup()
+	if err := stage.create(); err != nil {
+		return err
+	}
+	if err := stage.populate(packID, c); err != nil {
+		return err
+	}
+	return stage.publish(packID, configRevision, c, requestID, authority)
+}
+
+func (stage *compatibilityCatalogStage) populate(packID string, c Catalog) error {
+	for _, it := range c.Items {
+		if err := stage.exec(`INSERT INTO pack_catalog_items(pack_id,item_id,evidence,source,model_path,icon_status,icon_reason) VALUES(?,?,?,?,?,?,?)`, packID, it.ID, it.Evidence, it.Source, it.ModelPath, it.IconStatus, it.IconReason); err != nil {
 			return err
 		}
-		if revision != c.Revision {
-			return ErrConflict
-		}
-		for _, q := range []string{`DELETE FROM pack_catalog_recipes WHERE pack_id=?`, `DELETE FROM pack_catalog_tags WHERE pack_id=?`, `DELETE FROM pack_catalog_items WHERE pack_id=?`, `DELETE FROM pack_catalog_blocks WHERE pack_id=?`} {
-			if _, err := tx.db.ExecContext(ctx, q, packID); err != nil {
+		for _, n := range it.Names {
+			if err := stage.exec(`INSERT INTO pack_catalog_item_names VALUES(?,?,?,?,?,?)`, packID, it.ID, n.Locale, n.Name, n.Key, n.Source); err != nil {
 				return err
 			}
 		}
-		for _, it := range c.Items {
-			if _, err := tx.db.ExecContext(ctx, `INSERT INTO pack_catalog_items(pack_id,item_id,evidence,source,model_path,icon_status,icon_reason) VALUES(?,?,?,?,?,?,?)`, packID, it.ID, it.Evidence, it.Source, it.ModelPath, it.IconStatus, it.IconReason); err != nil {
+	}
+	for _, icon := range c.Icons {
+		if err := stage.exec(`INSERT INTO pack_catalog_item_icons VALUES(?,?,?,?,?,?,?)`, packID, icon.ItemID, icon.Mime, icon.Data, icon.Width, icon.Height, icon.Source); err != nil {
+			return err
+		}
+	}
+	for _, block := range c.Blocks {
+		if err := stage.exec(`INSERT INTO pack_catalog_blocks VALUES(?,?,?,?,?)`, packID, block.ID, block.Evidence, block.Source, block.BlockstatePath); err != nil {
+			return err
+		}
+		for _, n := range block.Names {
+			if err := stage.exec(`INSERT INTO pack_catalog_block_names VALUES(?,?,?,?,?,?)`, packID, block.ID, n.Locale, n.Name, n.Key, n.Source); err != nil {
 				return err
-			}
-			for _, n := range it.Names {
-				if _, err := tx.db.ExecContext(ctx, `INSERT INTO pack_catalog_item_names VALUES(?,?,?,?,?,?)`, packID, it.ID, n.Locale, n.Name, n.Key, n.Source); err != nil {
-					return err
-				}
 			}
 		}
-		for _, icon := range c.Icons {
-			if _, err := tx.db.ExecContext(ctx, `INSERT INTO pack_catalog_item_icons VALUES(?,?,?,?,?,?,?)`, packID, icon.ItemID, icon.Mime, icon.Data, icon.Width, icon.Height, icon.Source); err != nil {
+		for _, itemID := range block.ItemIDs {
+			if err := stage.exec(`INSERT INTO pack_catalog_item_blocks VALUES(?,?,?)`, packID, itemID, block.ID); err != nil {
 				return err
 			}
 		}
-		for _, block := range c.Blocks {
-			if _, err := tx.db.ExecContext(ctx, `INSERT INTO pack_catalog_blocks VALUES(?,?,?,?,?)`, packID, block.ID, block.Evidence, block.Source, block.BlockstatePath); err != nil {
+	}
+	for _, tag := range c.Tags {
+		diagnostics, _ := json.Marshal(tag.Diagnostics)
+		if err := stage.exec(`INSERT INTO pack_catalog_tags VALUES(?,?,?,?,?)`, packID, tag.Registry, tag.ID, tag.Status, string(diagnostics)); err != nil {
+			return err
+		}
+		for _, n := range tag.Names {
+			if err := stage.exec(`INSERT INTO pack_catalog_tag_names VALUES(?,?,?,?,?,?,?)`, packID, tag.Registry, tag.ID, n.Locale, n.Name, n.Key, n.Source); err != nil {
 				return err
-			}
-			for _, n := range block.Names {
-				if _, err := tx.db.ExecContext(ctx, `INSERT INTO pack_catalog_block_names VALUES(?,?,?,?,?,?)`, packID, block.ID, n.Locale, n.Name, n.Key, n.Source); err != nil {
-					return err
-				}
-			}
-			for _, itemID := range block.ItemIDs {
-				if _, err := tx.db.ExecContext(ctx, `INSERT INTO pack_catalog_item_blocks VALUES(?,?,?)`, packID, itemID, block.ID); err != nil {
-					return err
-				}
 			}
 		}
-		for _, tag := range c.Tags {
-			diagnostics, _ := json.Marshal(tag.Diagnostics)
-			if _, err := tx.db.ExecContext(ctx, `INSERT INTO pack_catalog_tags VALUES(?,?,?,?,?)`, packID, tag.Registry, tag.ID, tag.Status, string(diagnostics)); err != nil {
+		for i, d := range tag.Definitions {
+			conditions := d.Conditions
+			if len(conditions) == 0 {
+				conditions = json.RawMessage(`[]`)
+			}
+			if err := stage.exec(`INSERT INTO pack_catalog_tag_definitions VALUES(?,?,?,?,?,?,?,?,?)`, packID, tag.Registry, tag.ID, i, d.Source, d.Path, string(d.Payload), boolInt(d.Replace), string(conditions)); err != nil {
 				return err
-			}
-			for _, n := range tag.Names {
-				if _, err := tx.db.ExecContext(ctx, `INSERT INTO pack_catalog_tag_names VALUES(?,?,?,?,?,?,?)`, packID, tag.Registry, tag.ID, n.Locale, n.Name, n.Key, n.Source); err != nil {
-					return err
-				}
-			}
-			for i, d := range tag.Definitions {
-				conditions := d.Conditions
-				if len(conditions) == 0 {
-					conditions = json.RawMessage(`[]`)
-				}
-				if _, err := tx.db.ExecContext(ctx, `INSERT INTO pack_catalog_tag_definitions VALUES(?,?,?,?,?,?,?,?,?)`, packID, tag.Registry, tag.ID, i, d.Source, d.Path, string(d.Payload), boolInt(d.Replace), string(conditions)); err != nil {
-					return err
-				}
-			}
-			for _, entry := range tag.Entries {
-				if _, err := tx.db.ExecContext(ctx, `INSERT INTO pack_catalog_tag_entries VALUES(?,?,?,?,?,?,?,?,?)`, packID, tag.Registry, tag.ID, entry.Definition, entry.Position, entry.TargetKind, entry.TargetID, catalogBool(entry.Required), entry.Operation); err != nil {
-					return err
-				}
-			}
-			for _, member := range tag.Members {
-				if _, err := tx.db.ExecContext(ctx, `INSERT INTO pack_catalog_tag_members VALUES(?,?,?,?)`, packID, tag.Registry, tag.ID, member); err != nil {
-					return err
-				}
 			}
 		}
-		for _, recipe := range c.Recipes {
-			diagnostics, _ := json.Marshal(recipe.Diagnostics)
-			if _, err := tx.db.ExecContext(ctx, `INSERT INTO pack_catalog_recipes VALUES(?,?,?,?,?,?,?,?)`, packID, recipe.ID, recipe.Type, recipe.Source, recipe.Path, string(recipe.Payload), recipe.Status, string(diagnostics)); err != nil {
+		for _, entry := range tag.Entries {
+			if err := stage.exec(`INSERT INTO pack_catalog_tag_entries VALUES(?,?,?,?,?,?,?,?,?)`, packID, tag.Registry, tag.ID, entry.Definition, entry.Position, entry.TargetKind, entry.TargetID, catalogBool(entry.Required), entry.Operation); err != nil {
 				return err
 			}
-			for _, ref := range recipe.Refs {
-				if _, err := tx.db.ExecContext(ctx, `INSERT INTO pack_catalog_recipe_refs VALUES(?,?,?,?,?,?,?,?)`, packID, recipe.ID, ref.Role, ref.Slot, ref.Alternative, ref.Kind, ref.ID, ref.Count); err != nil {
-					return err
-				}
+		}
+		for _, member := range tag.Members {
+			if err := stage.exec(`INSERT INTO pack_catalog_tag_members VALUES(?,?,?,?)`, packID, tag.Registry, tag.ID, member); err != nil {
+				return err
+			}
+		}
+	}
+	for _, recipe := range c.Recipes {
+		diagnostics, _ := json.Marshal(recipe.Diagnostics)
+		if err := stage.exec(`INSERT INTO pack_catalog_recipes VALUES(?,?,?,?,?,?,?,?)`, packID, recipe.ID, recipe.Type, recipe.Source, recipe.Path, string(recipe.Payload), recipe.Status, string(diagnostics)); err != nil {
+			return err
+		}
+		for _, ref := range recipe.Refs {
+			if err := stage.exec(`INSERT INTO pack_catalog_recipe_refs VALUES(?,?,?,?,?,?,?,?)`, packID, recipe.ID, ref.Role, ref.Slot, ref.Alternative, ref.Kind, ref.ID, ref.Count); err != nil {
+				return err
+			}
+		}
+	}
+
+	if err := stage.writer.flush(); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (stage *compatibilityCatalogStage) publish(packID string, configRevision int64, c Catalog, requestID string, authority CatalogPublicationAuthority) error {
+	return stage.repo.WithTx(stage.ctx, func(tx *Repository) error {
+		if err := tx.checkCatalogPublicationAuthority(stage.ctx, packID, configRevision, authority); err != nil {
+			return err
+		}
+		if err := tx.checkCompatibilityRevision(stage.ctx, packID, c.Revision); err != nil {
+			return err
+		}
+		// Remove children in bulk before their parents. Retain all FK/unique/check
+		// constraints and roll back the entire swap if any staged row is invalid.
+		for i := len(compatibilityCatalogTables) - 1; i >= 0; i-- {
+			table := compatibilityCatalogTables[i]
+			if _, err := tx.db.ExecContext(stage.ctx, "DELETE FROM main."+table+" WHERE pack_id=?", packID); err != nil {
+				return err
+			}
+		}
+		for _, table := range compatibilityCatalogTables {
+			if _, err := tx.db.ExecContext(stage.ctx, "INSERT INTO main."+table+" SELECT * FROM temp."+stage.prefix+table); err != nil {
+				return err
 			}
 		}
 		warnings, _ := json.Marshal(c.Warnings)
-		if _, err := tx.db.ExecContext(ctx, `UPDATE pack_catalog_state SET built_revision=?,build_status='succeeded',built_at=?,last_error='',warnings=? WHERE pack_id=?`, c.Revision, c.BuiltAt, string(warnings), packID); err != nil {
+		if _, err := tx.db.ExecContext(stage.ctx, `UPDATE pack_catalog_state SET built_revision=?,build_status='succeeded',built_at=?,last_error='',warnings=? WHERE pack_id=?`, c.Revision, c.BuiltAt, string(warnings), packID); err != nil {
 			return err
 		}
-		return addP6Evidence(ctx, tx, packID, requestID, c.BuiltAt, "content", "catalog.rebuild", "pack", packID, "catalog.rebuilt", map[string]any{"revision": c.Revision, "items": len(c.Items), "blocks": len(c.Blocks), "tags": len(c.Tags), "recipes": len(c.Recipes)})
+		return addP6Evidence(stage.ctx, tx, packID, requestID, c.BuiltAt, "content", "catalog.rebuild", "pack", packID, "catalog.rebuilt", map[string]any{"revision": c.Revision, "items": len(c.Items), "blocks": len(c.Blocks), "tags": len(c.Tags), "recipes": len(c.Recipes)})
 	})
+}
+
+func (r *Repository) checkCompatibilityRevision(ctx context.Context, packID string, expected int64) error {
+	var actual int64
+	if err := r.db.QueryRowContext(ctx, `SELECT source_revision FROM pack_catalog_state WHERE pack_id=?`, packID).Scan(&actual); err != nil {
+		return err
+	}
+	if actual != expected {
+		return ErrConflict
+	}
+	return nil
 }
 
 // ReadCatalogIcon returns one generated icon only when the containing catalog is current.
@@ -280,8 +359,18 @@ func catalogBool(v bool) int {
 
 // ReadCatalog returns only a fully built current revision and reconstructs both tag directions.
 func (r *Repository) ReadCatalog(ctx context.Context, packID string) (c Catalog, err error) {
+	return r.readCatalog(ctx, packID, "")
+}
+
+// ReadWorkbenchCatalog reads the item workspace without unused block rows or every translation.
+// Recipe payloads and refs remain complete; current-generation checks use the same read transaction.
+func (r *Repository) ReadWorkbenchCatalog(ctx context.Context, packID, locale string) (Catalog, error) {
+	return r.readCatalog(ctx, packID, locale)
+}
+
+func (r *Repository) readCatalog(ctx context.Context, packID, workbenchLocale string) (c Catalog, err error) {
 	c.Items, c.Blocks, c.Tags, c.Recipes, c.Warnings = []CatalogItem{}, []CatalogBlock{}, []CatalogTag{}, []CatalogRecipe{}, []string{}
-	err = r.WithTx(ctx, func(tx *Repository) error {
+	err = r.WithReadTx(ctx, func(tx *Repository) error {
 		current, e := tx.currentCatalogGeneration(ctx, packID)
 		if e != nil {
 			return e
@@ -304,8 +393,9 @@ func (r *Repository) ReadCatalog(ctx context.Context, packID string) (c Catalog,
 		if e = json.Unmarshal([]byte(warnings), &c.Warnings); e != nil {
 			return e
 		}
-		read := func(q string, visit func(*sql.Rows) error) error {
-			rows, x := tx.db.QueryContext(ctx, q, packID)
+		read := func(q string, visit func(*sql.Rows) error, extraArgs ...any) error {
+			args := append([]any{packID}, extraArgs...)
+			rows, x := tx.db.QueryContext(ctx, q, args...)
 			if x != nil {
 				return x
 			}
@@ -316,6 +406,46 @@ func (r *Repository) ReadCatalog(ctx context.Context, packID string) (c Catalog,
 				}
 			}
 			return rows.Err()
+		}
+		blockWhere, tagWhere, namesWhere, definitionWhere := "", "", "", ""
+		namesOrder := "item_id,locale"
+		var namesArgs []any
+		if workbenchLocale != "" {
+			blockWhere, definitionWhere = " AND 0", " AND 0"
+			tagWhere = " AND registry='item'"
+			namesWhere, namesArgs = " AND locale IN (?, 'en_us')", []any{workbenchLocale}
+			// The locale-first order lets SQLite use the existing language index.
+			// Each item's own name list still has the same locale order.
+			namesOrder = "locale,item_id"
+			// Jump to each next indexed locale instead of scanning every translated
+			// name merely to enumerate languages. The table names are static.
+			locales := map[string]bool{}
+			visitLocale := func(rows *sql.Rows) error {
+				var locale string
+				if x := rows.Scan(&locale); x != nil {
+					return x
+				}
+				locales[locale] = true
+				return nil
+			}
+			for _, table := range []string{"pack_catalog_item_names", "pack_catalog_block_names"} {
+				q := `WITH RECURSIVE locales(locale) AS (
+					SELECT MIN(locale) FROM ` + table + ` WHERE pack_id=?
+					UNION ALL SELECT (SELECT MIN(n.locale) FROM ` + table + ` n
+						WHERE n.pack_id=? AND n.locale>locales.locale)
+					FROM locales WHERE locales.locale IS NOT NULL)
+					SELECT locale FROM locales WHERE locale IS NOT NULL`
+				if e = read(q, visitLocale, packID); e != nil {
+					return e
+				}
+			}
+			if e = read(`SELECT DISTINCT locale FROM pack_catalog_tag_names WHERE pack_id=?`, visitLocale); e != nil {
+				return e
+			}
+			for locale := range locales {
+				c.AvailableLocales = append(c.AvailableLocales, locale)
+			}
+			sort.Strings(c.AvailableLocales)
 		}
 		items, blocks, tags, recipes := map[string]int{}, map[string]int{}, map[string]int{}, map[string]int{}
 		if e = read(`SELECT item_id,evidence,source,model_path,icon_status,icon_reason FROM pack_catalog_items WHERE pack_id=? ORDER BY item_id`, func(rows *sql.Rows) error {
@@ -331,7 +461,7 @@ func (r *Repository) ReadCatalog(ctx context.Context, packID string) (c Catalog,
 		}); e != nil {
 			return e
 		}
-		if e = read(`SELECT block_id,evidence,source,blockstate_path FROM pack_catalog_blocks WHERE pack_id=? ORDER BY block_id`, func(rows *sql.Rows) error {
+		if e = read(`SELECT block_id,evidence,source,blockstate_path FROM pack_catalog_blocks WHERE pack_id=?`+blockWhere+` ORDER BY block_id`, func(rows *sql.Rows) error {
 			var v CatalogBlock
 			v.Names = []CatalogName{}
 			v.Tags = []string{}
@@ -345,7 +475,7 @@ func (r *Repository) ReadCatalog(ctx context.Context, packID string) (c Catalog,
 		}); e != nil {
 			return e
 		}
-		if e = read(`SELECT registry,tag_id,status,diagnostics FROM pack_catalog_tags WHERE pack_id=? ORDER BY registry,tag_id`, func(rows *sql.Rows) error {
+		if e = read(`SELECT registry,tag_id,status,diagnostics FROM pack_catalog_tags WHERE pack_id=?`+tagWhere+` ORDER BY registry,tag_id`, func(rows *sql.Rows) error {
 			var v CatalogTag
 			var d string
 			v.Names = []CatalogName{}
@@ -381,7 +511,7 @@ func (r *Repository) ReadCatalog(ctx context.Context, packID string) (c Catalog,
 		}); e != nil {
 			return e
 		}
-		if e = read(`SELECT item_id,locale,name,translation_key,source FROM pack_catalog_item_names WHERE pack_id=? ORDER BY item_id,locale`, func(rows *sql.Rows) error {
+		if e = read(`SELECT item_id,locale,name,translation_key,source FROM pack_catalog_item_names WHERE pack_id=?`+namesWhere+` ORDER BY `+namesOrder, func(rows *sql.Rows) error {
 			var id string
 			var n CatalogName
 			if x := rows.Scan(&id, &n.Locale, &n.Name, &n.Key, &n.Source); x != nil {
@@ -389,10 +519,10 @@ func (r *Repository) ReadCatalog(ctx context.Context, packID string) (c Catalog,
 			}
 			c.Items[items[id]].Names = append(c.Items[items[id]].Names, n)
 			return nil
-		}); e != nil {
+		}, namesArgs...); e != nil {
 			return e
 		}
-		if e = read(`SELECT block_id,locale,name,translation_key,source FROM pack_catalog_block_names WHERE pack_id=? ORDER BY block_id,locale`, func(rows *sql.Rows) error {
+		if e = read(`SELECT block_id,locale,name,translation_key,source FROM pack_catalog_block_names WHERE pack_id=?`+blockWhere+` ORDER BY block_id,locale`, func(rows *sql.Rows) error {
 			var id string
 			var n CatalogName
 			if x := rows.Scan(&id, &n.Locale, &n.Name, &n.Key, &n.Source); x != nil {
@@ -403,7 +533,7 @@ func (r *Repository) ReadCatalog(ctx context.Context, packID string) (c Catalog,
 		}); e != nil {
 			return e
 		}
-		if e = read(`SELECT item_id,block_id FROM pack_catalog_item_blocks WHERE pack_id=? ORDER BY item_id,block_id`, func(rows *sql.Rows) error {
+		if e = read(`SELECT item_id,block_id FROM pack_catalog_item_blocks WHERE pack_id=?`+blockWhere+` ORDER BY item_id,block_id`, func(rows *sql.Rows) error {
 			var itemID, blockID string
 			if x := rows.Scan(&itemID, &blockID); x != nil {
 				return x
@@ -413,7 +543,7 @@ func (r *Repository) ReadCatalog(ctx context.Context, packID string) (c Catalog,
 		}); e != nil {
 			return e
 		}
-		if e = read(`SELECT registry,tag_id,locale,name,translation_key,source FROM pack_catalog_tag_names WHERE pack_id=? ORDER BY registry,tag_id,locale`, func(rows *sql.Rows) error {
+		if e = read(`SELECT registry,tag_id,locale,name,translation_key,source FROM pack_catalog_tag_names WHERE pack_id=?`+tagWhere+namesWhere+` ORDER BY registry,tag_id,locale`, func(rows *sql.Rows) error {
 			var reg, id string
 			var n CatalogName
 			if x := rows.Scan(&reg, &id, &n.Locale, &n.Name, &n.Key, &n.Source); x != nil {
@@ -422,10 +552,10 @@ func (r *Repository) ReadCatalog(ctx context.Context, packID string) (c Catalog,
 			key := reg + "\x00" + id
 			c.Tags[tags[key]].Names = append(c.Tags[tags[key]].Names, n)
 			return nil
-		}); e != nil {
+		}, namesArgs...); e != nil {
 			return e
 		}
-		if e = read(`SELECT registry,tag_id,source,path,payload FROM pack_catalog_tag_definitions WHERE pack_id=? ORDER BY registry,tag_id,ordinal`, func(rows *sql.Rows) error {
+		if e = read(`SELECT registry,tag_id,source,path,payload FROM pack_catalog_tag_definitions WHERE pack_id=?`+definitionWhere+` ORDER BY registry,tag_id,ordinal`, func(rows *sql.Rows) error {
 			var reg, id, p string
 			var d CatalogDefinition
 			if x := rows.Scan(&reg, &id, &d.Source, &d.Path, &p); x != nil {
@@ -438,7 +568,7 @@ func (r *Repository) ReadCatalog(ctx context.Context, packID string) (c Catalog,
 		}); e != nil {
 			return e
 		}
-		if e = read(`SELECT registry,tag_id,member_id FROM pack_catalog_tag_members WHERE pack_id=? ORDER BY registry,tag_id,member_id`, func(rows *sql.Rows) error {
+		if e = read(`SELECT registry,tag_id,member_id FROM pack_catalog_tag_members WHERE pack_id=?`+tagWhere+` ORDER BY registry,tag_id,member_id`, func(rows *sql.Rows) error {
 			var reg, id, member string
 			if x := rows.Scan(&reg, &id, &member); x != nil {
 				return x
@@ -482,7 +612,7 @@ func (r *Repository) catalogGenerationProblem(ctx context.Context, packID string
 		return ErrNotFound
 	}
 	var built int
-	if err := r.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM pack_catalog_state WHERE pack_id=? AND built_revision>0`, packID).Scan(&built); err != nil {
+	if err := r.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM catalog_generations WHERE pack_id=? AND status IN('ready','superseded')`, packID).Scan(&built); err != nil {
 		return fmt.Errorf("check catalog build state: %w", err)
 	}
 	if built == 0 {

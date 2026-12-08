@@ -1,0 +1,24 @@
+✔ a cache key separates every part the server answers differently (1.59ms)
+✔ concurrent reads of one key merge and a settled key is served from cache (3.1211ms)
+✔ one caller cancelling does not take the answer away from the others (0.757ms)
+✔ the last waiter leaving cancels the request and frees the in-flight slot (3.5979ms)
+✔ a failed load is not cached and frees its slot (0.5674ms)
+✔ a superseded scope refuses its late answer while other readers keep theirs (0.4409ms)
+✔ an entry over the entry budget evicts the least recently used answer (0.4453ms)
+✔ the byte budget binds before the entry budget and an oversized answer is only returned (0.4054ms)
+✔ age expires an answer even when the entry count never moved (0.242ms)
+✔ evict drops cached answers by scope prefix and leaves running requests alone (0.4046ms)
+✔ observe keeps pending apart from an empty result (2.8247ms)
+✔ observe delivers errors and releases its slot on unsubscribe (0.7135ms)
+✔ a group that observed two generations is re-read pinned to one and never spliced (0.4468ms)
+✔ a group that agrees on one generation is read exactly once per key (0.1717ms)
+✔ a group that stays inconsistent reports a conflict instead of mixing versions (0.3172ms)
+✔ the shipped budget is the documented one and nonsense is refused (0.2183ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 190.2035

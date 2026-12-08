@@ -1,0 +1,106 @@
+{
+  "catalogIncludingVanillaMs": 506249,
+  "mods": 194,
+  "parseAndPersistMs": 155378,
+  "scope": "real selected mod+vanilla inputs in fresh disposable DB; no network; excludes shared DB history and server queue wait; OS file cache uncontrolled",
+  "totalMs": 661628,
+  "phases": [
+    {
+      "phase": "fingerprint",
+      "elapsed_ms": 1316,
+      "operations": 0,
+      "statements": 0,
+      "transactions": 0,
+      "write_ms": 0,
+      "writer_wait_and_finalize_ms": 0
+    },
+    {
+      "phase": "inputs_and_winners",
+      "elapsed_ms": 2915,
+      "operations": 0,
+      "statements": 0,
+      "transactions": 0,
+      "write_ms": 0,
+      "writer_wait_and_finalize_ms": 0
+    },
+    {
+      "phase": "project_recipes",
+      "elapsed_ms": 31201,
+      "operations": 217377,
+      "statements": 3480,
+      "transactions": 145,
+      "write_ms": 8611,
+      "writer_wait_and_finalize_ms": 21109
+    },
+    {
+      "phase": "items",
+      "elapsed_ms": 70931,
+      "operations": 836614,
+      "statements": 55168,
+      "transactions": 558,
+      "write_ms": 28876,
+      "writer_wait_and_finalize_ms": 37977
+    },
+    {
+      "phase": "blocks",
+      "elapsed_ms": 46200,
+      "operations": 374742,
+      "statements": 34164,
+      "transactions": 250,
+      "write_ms": 20110,
+      "writer_wait_and_finalize_ms": 23172
+    },
+    {
+      "phase": "recipes",
+      "elapsed_ms": 55931,
+      "operations": 445517,
+      "statements": 7907,
+      "transactions": 298,
+      "write_ms": 17859,
+      "writer_wait_and_finalize_ms": 36574
+    },
+    {
+      "phase": "tags",
+      "elapsed_ms": 78440,
+      "operations": 478190,
+      "statements": 26117,
+      "transactions": 319,
+      "write_ms": 20374,
+      "writer_wait_and_finalize_ms": 57533
+    },
+    {
+      "phase": "icons",
+      "elapsed_ms": 7416,
+      "operations": 97490,
+      "statements": 97490,
+      "transactions": 65,
+      "write_ms": 2616,
+      "writer_wait_and_finalize_ms": 4723
+    },
+    {
+      "phase": "name_orders",
+      "elapsed_ms": 141298,
+      "operations": 1236148,
+      "statements": 11098,
+      "transactions": 1622,
+      "write_ms": 78927,
+      "writer_wait_and_finalize_ms": 51106
+    },
+    {
+      "phase": "final_input_fence",
+      "elapsed_ms": 512,
+      "operations": 0,
+      "statements": 0,
+      "transactions": 0,
+      "write_ms": 0,
+      "writer_wait_and_finalize_ms": 0
+    }
+  ],
+  "totals": {
+    "operations": 3686078,
+    "statements": 235424,
+    "transactions": 3257,
+    "write_ms": 177373,
+    "writer_wait_and_finalize_ms": 232194
+  }
+}

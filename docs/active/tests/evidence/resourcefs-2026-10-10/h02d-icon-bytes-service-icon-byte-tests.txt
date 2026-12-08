@@ -1,0 +1,26 @@
+=== RUN   TestRecordIconBlobsAddressesTheBytesItWrites
+--- PASS: TestRecordIconBlobsAddressesTheBytesItWrites (0.21s)
+=== RUN   TestRecordIconBlobsRefusesToAddressOversizedIcons
+--- PASS: TestRecordIconBlobsRefusesToAddressOversizedIcons (0.20s)
+=== RUN   TestReadCatalogIconBytesServesWhatTheGenerationAddressed
+--- PASS: TestReadCatalogIconBytesServesWhatTheGenerationAddressed (0.22s)
+=== RUN   TestReadCatalogIconBytesKeepsTheFourNoByteFactsApart
+--- PASS: TestReadCatalogIconBytesKeepsTheFourNoByteFactsApart (0.21s)
+=== RUN   TestCatalogTagMemberViewReportsAbsentEvidenceAndIcon
+--- PASS: TestCatalogTagMemberViewReportsAbsentEvidenceAndIcon (0.00s)
+=== RUN   TestCatalogIconStatusReportsOnlyPublishedFacts
+--- PASS: TestCatalogIconStatusReportsOnlyPublishedFacts (0.00s)
+=== RUN   TestEntityIconsRenderFromClientJar
+--- PASS: TestEntityIconsRenderFromClientJar (0.08s)
+=== RUN   TestCubeIconUpright
+--- PASS: TestCubeIconUpright (0.00s)
+=== RUN   TestIconModelInheritanceAndNamespace
+--- PASS: TestIconModelInheritanceAndNamespace (0.00s)
+=== RUN   TestCubeIconUsesCorrectFaces
+--- PASS: TestCubeIconUsesCorrectFaces (0.00s)
+=== RUN   TestVanillaIconsCachedAndPackScoped
+--- PASS: TestVanillaIconsCachedAndPackScoped (0.20s)
+=== RUN   TestIconTagRepresentativesAndCycles
+--- PASS: TestIconTagRepresentativesAndCycles (0.00s)
+PASS
+ok  	mpackstation/internal/service	1.223s

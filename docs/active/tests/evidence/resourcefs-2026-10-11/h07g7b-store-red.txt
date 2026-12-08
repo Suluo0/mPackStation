@@ -1,0 +1,10 @@
+# mpackstation/internal/store [mpackstation/internal/store.test]
+internal\store\project_file_delete_identity_test.go:40:29: f.repo.ProjectFileGoneByEntryID undefined (type *Repository has no field or method ProjectFileGoneByEntryID)
+internal\store\project_file_delete_identity_test.go:94:8: undefined: found
+internal\store\project_file_delete_identity_test.go:94:28: f.repo.ProjectFileGoneByEntryID undefined (type *Repository has no field or method ProjectFileGoneByEntryID)
+internal\store\project_file_delete_identity_test.go:95:68: undefined: found
+internal\store\project_file_delete_identity_test.go:161:29: f.repo.ProjectFileGoneByEntryID undefined (type *Repository has no field or method ProjectFileGoneByEntryID)
+internal\store\project_file_delete_identity_test.go:187:29: f.repo.ProjectFileGoneByEntryID undefined (type *Repository has no field or method ProjectFileGoneByEntryID)
+FAIL	mpackstation/internal/store [build failed]
+FAIL
+exit=1

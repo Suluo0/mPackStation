@@ -1,0 +1,190 @@
+{
+  "timestamp": "2026-10-11 09:29:46",
+  "assertions": [
+    {
+      "pass": true,
+      "name": "backend fingerprint record re-verifies file by file",
+      "detail": "paths=2391 missing=0 hash_mismatches=0"
+    },
+    {
+      "pass": true,
+      "name": "frontend fingerprint record re-verifies file by file",
+      "detail": "paths=233 missing=0 hash_mismatches=0"
+    },
+    {
+      "pass": true,
+      "name": "backend tree still selects the same number of files",
+      "detail": "live=2391 recorded=2391"
+    },
+    {
+      "pass": true,
+      "name": "frontend tree still selects the same number of files",
+      "detail": "live=233 recorded=233"
+    },
+    {
+      "pass": true,
+      "name": "backend delta vs the previous segment is exactly the five declared files",
+      "detail": "added=2 changed=3 unexplained=0"
+    },
+    {
+      "pass": true,
+      "name": "frontend untouched against the previous segment record",
+      "detail": "differing=0 count=233"
+    },
+    {
+      "pass": true,
+      "name": "long-baseline leftovers each resolve to a named earlier round that both declared the file and holds its hash",
+      "detail": "changed_leftovers=8 added_leftovers=20 candidate_records=10 unattributed=0"
+    },
+    {
+      "pass": true,
+      "name": "ledger still classifies 25 rows as 16 gates + 2 snapshots + 4 kept failures + 3 assertions",
+      "detail": "rows=25 gates=16 snapshots=2 preserved=4 assertions=3"
+    },
+    {
+      "pass": true,
+      "name": "all sixteen pass/fail gates carry exit=0 in their own log",
+      "detail": "nonzero=0"
+    },
+    {
+      "pass": true,
+      "name": "the four kept failures carry their real nonzero exits",
+      "detail": "exits=1/1/1/1"
+    },
+    {
+      "pass": true,
+      "name": "every logged row names a file that is on disk",
+      "detail": "missing=0"
+    },
+    {
+      "pass": true,
+      "name": "each row exit re-read from its log matches the ledger",
+      "detail": "drifted=0"
+    },
+    {
+      "pass": true,
+      "name": "no text log in this round is unclaimed by the ledger or the close",
+      "detail": "unclaimed=none"
+    },
+    {
+      "pass": true,
+      "name": "the four tombstone cases re-counted from their own log",
+      "detail": "pass=4 fail=0 skip=0"
+    },
+    {
+      "pass": true,
+      "name": "backend full regression re-counted from its own log",
+      "detail": "ok_packages=13 FAIL=0"
+    },
+    {
+      "pass": true,
+      "name": "web3 contract suite re-counted from its own log",
+      "detail": "pass=130 fail=0"
+    },
+    {
+      "pass": true,
+      "name": "migration continuity snapshot still says 44 and one added",
+      "detail": "const=44 this_round_added_migrations=1"
+    },
+    {
+      "pass": true,
+      "name": "documentation-truth gate re-run here passes with all 49 anchors",
+      "detail": "exit=0 total=49 pass=49 fail=0"
+    },
+    {
+      "pass": true,
+      "name": "the two files this segment says do not exist still do not",
+      "detail": "routes_project_files.go and src/api/projectFiles.ts absent"
+    },
+    {
+      "pass": true,
+      "name": "no httpapi Go file mentions project-files",
+      "detail": "httpapi_go_files=41 with_literal=0"
+    },
+    {
+      "pass": true,
+      "name": "the tombstone port has exactly its own definition and zero production callers",
+      "detail": "files=apps/server/internal/store/project_file_identity.go callers=0"
+    },
+    {
+      "pass": true,
+      "name": "the nine applied migrations match every earlier record that holds them and none is unheld",
+      "detail": "files=9 drifted=0 min_records_holding_one=2"
+    },
+    {
+      "pass": true,
+      "name": "every applied migration predates 0044 (epoch comparison, not ISO string)",
+      "detail": "newest_applied_utc=2026-10-10T21:34:17.607Z mtime_0044_utc=2026-10-11T00:41:55.981Z"
+    },
+    {
+      "pass": true,
+      "name": "each claimed code landing minute is the file mtimes real value",
+      "detail": "mismatched=none"
+    },
+    {
+      "pass": true,
+      "name": "the test-first red predates every declared code file, and no code file was touched after the first green gate",
+      "detail": "first_green_capture=2026-10-11 08:43:22 late=0"
+    },
+    {
+      "pass": true,
+      "name": "shared development database unchanged (stat only, never opened)",
+      "detail": "size=9453961216 mtime=2026-10-08T11:08:05.468Z recorded_before=9453961216/2026-10-08T11:08:05.468Z"
+    },
+    {
+      "pass": true,
+      "name": "the four relay documents this segment wrote are all newer than its declared clock reading",
+      "detail": "stamp=2026-10-11 08:57:56 oldest_relay_mtime=2026-10-11 09:13:48"
+    },
+    {
+      "pass": true,
+      "name": "the API contract landed between the code it documents and the relay stamp",
+      "detail": "contract_mtime=2026-10-11 08:51:42 last_code_mtime=2026-10-11 08:42:31 stamp=2026-10-11 08:57:56"
+    },
+    {
+      "pass": true,
+      "name": "the documentation chain names this segment in all four places",
+      "detail": "progress=true playbook=true handoff=true report=true"
+    },
+    {
+      "pass": true,
+      "name": "each of the four documents states the ledger arithmetic inside its own this-round paragraph, and none still says 24/21",
+      "detail": "missing=none stale=none"
+    },
+    {
+      "pass": true,
+      "name": "every relative link this segment wrote resolves",
+      "detail": "report_unresolved=none"
+    },
+    {
+      "pass": true,
+      "name": "worktree discipline holds",
+      "detail": "staged=0 head=e683b07 branch=DEV_2610-WK2"
+    },
+    {
+      "pass": true,
+      "name": "state.json round-trips byte exactly under its declared format",
+      "detail": "chars=530926"
+    },
+    {
+      "pass": true,
+      "name": "the previously registered worktree fingerprint is reproducible from the registered porcelain list",
+      "detail": "registered=sha256:f1eb41ed23c porcelain_lines=3156"
+    },
+    {
+      "pass": false,
+      "name": "every path added since the registered snapshot belongs to this segment and none disappeared",
+      "detail": "porcelain=3196 registered=3156 added=40 foreign=4 gone=0 :: ?? apps/server/internal/store/migrations/0044_project_file_delete_entry_identity.sql,?? apps/server/internal/store/project_file_delete_identity_test.go,?? docs/active/project-state/history/2026-10-11-h07-delete-entry-tombstone-session-summary.md,?? docs/active/tests/evidence/resourcefs-2026-10-11/h07g7a-post-checkpoint-verification.json"
+    },
+    {
+      "pass": true,
+      "name": "the two structure sentences this write is about to correct are still the registered ones",
+      "detail": "struct=true db=true"
+    },
+    {
+      "pass": true,
+      "name": "the carrier task stays partial, this write promotes no acceptance status",
+      "detail": "verification=\"partial\" evidence_before=65"
+    }
+  ]
+}

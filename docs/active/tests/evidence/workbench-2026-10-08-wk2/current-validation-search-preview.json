@@ -1,0 +1,23 @@
+{
+  "recorded_at_local": "2026-10-09 01:23:47",
+  "source_fingerprints": {
+    "backend": "sha256:cdc667921b498180c214a0da806603cba8e1cb8c815a622c61d22554244adc4a",
+    "frontend": "sha256:7623e8d06fdbc3f99cf5698729609a5a47f8c26a338859f3b08246e55236244f"
+  },
+  "pack_id": "pack-c29379abbc4a7914c61475ba",
+  "branch": "DEV_2610-WK2",
+  "head": "e683b07db64bce838964451e31f8267a0db4f3db",
+  "frontend_build": "frontend-build-search-preview.txt",
+  "frontend_tests": "frontend-tests-search-preview.txt",
+  "frontend_test_count": 32,
+  "backend_gates": "Reused prior complete Go/vet evidence: source fingerprint unchanged",
+  "backend_gate_binding": "current-validation-compact.json",
+  "browser": "browser-search-preview.json",
+  "screenshot": "real-tag-search-bounded.png",
+  "verification": "partial",
+  "acceptance": "pending",
+  "browser_memory": "not measured",
+  "interaction_latency": "not measured",
+  "service_restart": false,
+  "project_data_writes": false
+}
