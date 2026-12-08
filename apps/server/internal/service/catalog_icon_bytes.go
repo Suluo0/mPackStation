@@ -31,6 +31,7 @@ const catalogIconMaxBytes = 1 << 20
 // a SHA-1 content address, which the store turns into blobs/<2>/<40> under the data
 // directory. Anything else is refused rather than path-resolved.
 var catalogIconAddressPattern = regexp.MustCompile(`^[0-9a-f]{40}$`)
+var errCatalogIconUnavailable = errors.New("open addressed catalog icon")
 
 // iconBlobStore opens the content-addressed store rooted at the data directory.
 func (a *API) iconBlobStore() (*blobstore.Store, error) {
@@ -157,7 +158,7 @@ func (a *API) ReadCatalogIconBytes(ctx context.Context, packID, generation, keyI
 		return result, err
 	}
 	body, err := readCatalogIconBlob(blobs, file)
-	if errors.Is(err, os.ErrNotExist) {
+	if errors.Is(err, errCatalogIconUnavailable) || errors.Is(err, os.ErrNotExist) {
 		return result, &DomainError{Status: 409, Code: "icon_blob_unavailable", Message: "图标记录的字节已不在本机"}
 	}
 	if errors.Is(err, blobstore.ErrInvalidIconPack) {
@@ -184,7 +185,7 @@ func readCatalogIconBlob(blobs *blobstore.Store, file store.CatalogIconFile) ([]
 	}
 	handle, err := blobs.Open(file.SHA1)
 	if err != nil {
-		return nil, err
+		return nil, errors.Join(errCatalogIconUnavailable, err)
 	}
 	defer handle.Close()
 	return io.ReadAll(io.LimitReader(handle, int64(catalogIconMaxBytes)+1))
