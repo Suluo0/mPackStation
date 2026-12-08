@@ -13,7 +13,6 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
-	"sync"
 	"time"
 )
 
@@ -417,91 +416,102 @@ func (r *Runner) LaunchManaged(ctx context.Context, spec LaunchSpec, h ManagedHa
 
 // run executes the binary and parses JSON Lines from stdout.
 func (r *Runner) run(ctx context.Context, args []string, phaseFn PhaseHandler) (json.RawMessage, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
 	cmd := exec.Command(r.BinPath, args...)
-	// 取消/异常时兜底：启动器会派生 java 子进程并让它继承 stdout 管道，
-	// 只杀启动器不会让管道 EOF，Wait 于是永远阻塞、任务卡在「启动中」。
-	// WaitDelay 保证进程退出后最多再等 3 秒就强制关闭描述符。
-	cmd.WaitDelay = 3 * time.Second // 必须早于 Start 设置
-	stdout, err := cmd.StdoutPipe()
+	cmd.WaitDelay = 3 * time.Second
+	// Own the stdout pipe independently from cmd.Wait so a fast process exit
+	// cannot close the read end before the terminal JSON is consumed.
+	stdout, childStdout, err := os.Pipe()
 	if err != nil {
 		return nil, fmt.Errorf("create stdout pipe: %w", err)
 	}
-	// stderr goes to the server log for debugging.
-	stderr, err := cmd.StderrPipe()
-	if err != nil {
-		return nil, fmt.Errorf("create stderr pipe: %w", err)
-	}
+	cmd.Stdout = childStdout
+	stderr := &diagnosticTail{bytes: make([]byte, 0, maxLauncherDiagnostic)}
+	cmd.Stderr = stderr
 
 	processes, err := startProcessTree(cmd)
+	_ = childStdout.Close()
 	if err != nil {
+		_ = stdout.Close()
 		return nil, fmt.Errorf("start mpack-launcher: %w", err)
 	}
 
-	// Read stderr in background (tracing logs go there).
-	var stderrMu sync.Mutex
-	var stderrBuf []byte
-	go func() {
-		b, _ := io.ReadAll(stderr)
-		stderrMu.Lock()
-		stderrBuf = b
-		stderrMu.Unlock()
-	}()
-
-	// 扫描协程只负责「交付结果」：解析到 result 立刻投递并返回，**不等 stdout EOF**。
-	// detach 启动的游戏是启动器的孙进程，整套句柄表继承下来，stdout 管道的写端被
-	// 游戏攥着 —— 等 EOF 就等于把任务的生命周期绑在游戏进程上：游戏不退，任务不结束，
-	// 30s 租约一过期就被 Recover 重新排队，于是「关掉一个窗口，马上又冒出一个」。
-	// 2026-10-06 在真实实例上实证（见记录文档 G-013）。
 	delivered := make(chan scanResult, 1)
-	go scanStdout(stdout, phaseFn, delivered)
-
-	// 进程回收与结果交付并行等待：任务只以「拿到 result」或「进程退出」为终点。
-	exited := make(chan error, 1)
+	scanned := make(chan struct{})
 	go func() {
-		err := cmd.Wait()
-		processes.close()
-		exited <- err
+		defer close(scanned)
+		defer stdout.Close()
+		scanStdout(stdout, phaseFn, delivered)
 	}()
 
-	reportExit := func(waitErr error) (json.RawMessage, error) {
-		stderrMu.Lock()
-		msg := string(stderrBuf)
-		stderrMu.Unlock()
-		if waitErr != nil {
-			return nil, fmt.Errorf("mpack-launcher exited: %w (stderr: %s)", waitErr, msg)
+	reaped := make(chan struct{})
+	var waitErr error
+	go func() {
+		waitErr = cmd.Wait()
+		processes.close()
+		close(reaped)
+		// A detached game can inherit stdout. Keep a brief window for buffered
+		// protocol events, then release the scanner if the pipe stays open.
+		select {
+		case <-scanned:
+		case <-time.After(cmd.WaitDelay):
+			_ = stdout.Close()
 		}
-		return nil, fmt.Errorf("mpack-launcher 退出但没有返回 result (stderr: %s)", msg)
-	}
+	}()
 
 	select {
 	case ev := <-delivered:
 		if ev.err != nil {
+			processes.terminate()
+			<-reaped
 			return nil, ev.err
 		}
 		if len(ev.data) > 0 {
 			return ev.data, nil
 		}
-		// 干净 EOF 且没有 result：拿退出码 + stderr 定性（崩溃必须报错，不能报成功）。
-		return reportExit(<-exited)
-	case waitErr := <-exited:
-		// 进程先退出：result 可能仍躺在管道缓冲里，给扫描协程一个很短的窗口。
+		// EOF without a result is a protocol failure. A launcher that closed
+		// stdout but kept running must not pin this invocation indefinitely.
 		select {
-		case ev := <-delivered:
-			if ev.err != nil {
-				return nil, ev.err
-			}
-			if len(ev.data) > 0 {
-				return ev.data, nil
-			}
-		case <-time.After(500 * time.Millisecond):
+		case <-reaped:
+		case <-ctx.Done():
+			processes.terminate()
+			<-reaped
+			return nil, fmt.Errorf("mpack-launcher 已取消: %w", ctx.Err())
+		case <-time.After(cmd.WaitDelay):
+			processes.terminate()
+			<-reaped
 		}
-		return reportExit(waitErr)
+		if waitErr != nil {
+			return nil, fmt.Errorf("mpack-launcher exited: %w (stderr: %s)", waitErr, stderr.bytes)
+		}
+		return nil, fmt.Errorf("mpack-launcher 退出但没有返回 result (stderr: %s)", stderr.bytes)
 	case <-ctx.Done():
-		// Stop the whole child tree and reap the launcher before returning.
 		processes.terminate()
-		<-exited
+		<-reaped
+		_ = stdout.Close()
 		return nil, fmt.Errorf("mpack-launcher 已取消: %w", ctx.Err())
 	}
+}
+
+const maxLauncherDiagnostic = 16 * 1024
+
+type diagnosticTail struct {
+	bytes []byte
+}
+
+func (d *diagnosticTail) Write(p []byte) (int, error) {
+	n := len(p)
+	if n >= maxLauncherDiagnostic {
+		d.bytes = append(d.bytes[:0], p[n-maxLauncherDiagnostic:]...)
+		return n, nil
+	}
+	if excess := len(d.bytes) + n - maxLauncherDiagnostic; excess > 0 {
+		d.bytes = d.bytes[:copy(d.bytes, d.bytes[excess:])]
+	}
+	d.bytes = append(d.bytes, p...)
+	return n, nil
 }
 
 type scanResult struct {

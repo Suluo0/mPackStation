@@ -10,6 +10,7 @@ package launcher_test
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"os/exec"
@@ -25,6 +26,23 @@ import (
 
 func init() {
 	switch os.Getenv("MPACK_LAUNCHER_TEST_HELPER") {
+	case "install-fast-result":
+		fmt.Println(`{"type":"result","success":true,"data":{"version_id":"fixture"}}`)
+		os.Exit(0)
+	case "install-stderr-flood":
+		fmt.Fprint(os.Stderr, "discarded-header"+strings.Repeat("x", 1024*1024)+"retained-tail")
+		os.Exit(23)
+	case "install-oversized-line":
+		fmt.Println(strings.Repeat("x", 2*1024*1024))
+		time.Sleep(2 * time.Second)
+		_ = os.WriteFile(os.Getenv("MPACK_LAUNCHER_HELPER_DONE_FILE"), []byte("escaped"), 0o600)
+		os.Exit(0)
+	case "install-closed-stdout":
+		fmt.Println(`{"type":"phase","phase":"installing","message":"fixture closes stdout"}`)
+		_ = os.Stdout.Close()
+		time.Sleep(2 * time.Second)
+		_ = os.WriteFile(os.Getenv("MPACK_LAUNCHER_HELPER_DONE_FILE"), []byte("escaped"), 0o600)
+		os.Exit(0)
 	case "blocked":
 		for {
 			time.Sleep(time.Second)
@@ -313,6 +331,55 @@ func TestLaunch_OptionalArgsOmitted(t *testing.T) {
 		if strings.Contains(string(data), unwanted) {
 			t.Fatalf("argv = %s, want no %s when unset", data, unwanted)
 		}
+	}
+}
+
+func TestInstallHelperFastExitPreservesResult(t *testing.T) {
+	t.Setenv("MPACK_LAUNCHER_TEST_HELPER", "install-fast-result")
+	runner := &launcher.Runner{BinPath: os.Args[0], Available: true}
+	for i := 0; i < 12; i++ {
+		data, err := runner.Install(context.Background(), "fixture", t.TempDir(), "", "", "", "", nil)
+		if err != nil || string(data) != `{"version_id":"fixture"}` {
+			t.Fatalf("iteration %d: %s, %v", i, data, err)
+		}
+	}
+}
+
+func TestInstallHelperKeepsBoundedStderrTail(t *testing.T) {
+	t.Setenv("MPACK_LAUNCHER_TEST_HELPER", "install-stderr-flood")
+	runner := &launcher.Runner{BinPath: os.Args[0], Available: true}
+	_, err := runner.Install(context.Background(), "fixture", t.TempDir(), "", "", "", "", nil)
+	if err == nil || !strings.Contains(err.Error(), "exit status 23") ||
+		!strings.Contains(err.Error(), "retained-tail") ||
+		strings.Contains(err.Error(), "discarded-header") || len(err.Error()) > 17*1024 {
+		t.Fatalf("expected bounded stderr tail and exit code, got an error of length %d", len(fmt.Sprint(err)))
+	}
+}
+
+func TestInstallHelperReapsAfterOversizedOutputOrCancellation(t *testing.T) {
+	for _, mode := range []string{"install-oversized-line", "install-closed-stdout"} {
+		t.Run(mode, func(t *testing.T) {
+			t.Setenv("MPACK_LAUNCHER_TEST_HELPER", mode)
+			marker := filepath.Join(t.TempDir(), "done")
+			t.Setenv("MPACK_LAUNCHER_HELPER_DONE_FILE", marker)
+			runner := &launcher.Runner{BinPath: os.Args[0], Available: true}
+			ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+			defer cancel()
+			_, err := runner.Install(ctx, "fixture", t.TempDir(), "", "", "", "", nil)
+			switch mode {
+			case "install-oversized-line":
+				if err == nil || !strings.Contains(err.Error(), "token too long") {
+					t.Fatalf("expected output size rejection, got %v", err)
+				}
+			case "install-closed-stdout":
+				if !errors.Is(err, context.DeadlineExceeded) {
+					t.Fatalf("expected cancellation after premature stdout EOF, got %v", err)
+				}
+			}
+			if _, err := os.Stat(marker); !os.IsNotExist(err) {
+				t.Fatalf("fixture outlived the invocation: %v", err)
+			}
+		})
 	}
 }
 
