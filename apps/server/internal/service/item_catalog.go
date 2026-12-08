@@ -22,7 +22,7 @@ var catalogLocalePattern = regexp.MustCompile(`^[a-z]{2,3}_[a-z0-9]{2,8}$`)
 // catalogResolverVersion 标记目录是哪一版解析规则产出的。v3 把物品条目从
 // 「models/item 下有这个文件」改成「语言键/被引用/方块的物品形态」；v4 再加一道收口：
 // 光有语言键不算物品，必须同时有模型资产或被配方/标签引用。
-const catalogResolverVersion = "catalog-v5"
+const catalogResolverVersion = "catalog-v6"
 
 func catalogLocale(value string) string {
 	if value == "" {
