@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "test": "tsc --noEmit"
+    "test": "tsc --noEmit",
+    "test:run-workbench": "node tests/run-workbench-browser.mjs"
   },
   "dependencies": {
     "@ant-design/icons": "^6.3.2",
