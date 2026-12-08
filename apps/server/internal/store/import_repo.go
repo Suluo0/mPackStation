@@ -99,3 +99,19 @@ func nullInt64Arg(v sql.NullInt64) any {
 	}
 	return nil
 }
+
+// HasOriginalImportDigest decides only whether the stored operation binds
+// this exact archive to this pack. A legacy path-and-size hash cannot match
+// the SHA-256 of newly read archive bytes.
+func (r *Repository) HasOriginalImportDigest(ctx context.Context, packID, digest string) (bool, error) {
+	var matched bool
+	err := r.db.QueryRowContext(ctx, `SELECT EXISTS (
+		SELECT 1 FROM import_previews p WHERE p.source='local_zip' AND p.input_hash=?
+		AND p.consumed_task_id<>'' AND (
+			p.result_pack_id=? OR (p.result_pack_id='' AND EXISTS (
+				SELECT 1 FROM audit_events a WHERE a.pack_id=? AND a.action='pack.create'
+				AND a.request_id='task:'||p.consumed_task_id))
+		)
+	)`, digest, packID, packID).Scan(&matched)
+	return matched, err
+}

@@ -97,6 +97,8 @@ type Query struct {
 	OutputText        string
 	Sort, Order, Seek string
 	WithTotal         bool
+	Position          *int   `json:",omitempty"`
+	AtKey             string `json:",omitempty"`
 	Limit             int
 }
 
@@ -106,6 +108,7 @@ type Page struct {
 	Resources                              []Resource
 	Generation, NextCursor, PreviousCursor string
 	Total                                  *int64
+	Start, SelectionIndex                  *int
 	Stale                                  bool
 	Completeness                           string
 }

@@ -99,6 +99,7 @@ export function useUrlState() {
       rd: params.get('rd') === 'in' ? 'in' : 'out',
       rv: params.get('rv') === 'list' ? 'list' : 'canvas',
       r: Math.max(0, Number(params.get('r') ?? 0) || 0),
+      rkey: params.get('rkey') ?? '',
       rpath: params.get('rpath') ?? '',
     };
   }, [params]);
@@ -130,6 +131,10 @@ export function useFocus(): [
     (next: {kind: string; id: string} | null, opts?: {mode?: Mode; patch?: Record<string, string | null>}) => {
       const p: Record<string, string | null> = {item: null, focus: null, fid: null};
       if (state.focusId && state.f && !state.f.includes(':')) p.f = null;
+      if (next?.id !== (state.item || state.focusId)) {
+        p.r = null;
+        p.rkey = null;
+      }
       if (next) {
         if (next.kind === 'item') p.item = next.id;
         else { p.focus = next.kind; p.fid = next.id; }
@@ -137,6 +142,6 @@ export function useFocus(): [
       if (opts?.mode) p.mode = opts.mode;
       if (opts?.patch) Object.assign(p, opts.patch);
       patch(p);
-    }, [patch, state.focusId, state.f]);
+    }, [patch, state.item, state.focusId, state.f]);
   return [focus, setFocus];
 }

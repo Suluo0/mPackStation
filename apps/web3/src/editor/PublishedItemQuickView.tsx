@@ -8,7 +8,7 @@ import {useCatalog} from '../app/CatalogState';
 
 export function ItemQuickView({packId, itemId, anchor, onClose, onOpenGraph}: {
   packId: string; itemId: string; anchor: {x: number; y: number};
-  onClose: () => void; onOpenGraph: (id: string, rd: 'out' | 'in') => void;
+  onClose: () => void; onOpenGraph: (id: string, rd: 'out' | 'in', recipeKey?: string) => void;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const close = useRef(onClose); close.current = onClose;
@@ -49,7 +49,7 @@ export function ItemQuickView({packId, itemId, anchor, onClose, onOpenGraph}: {
 }
 
 function QuickRecipes({packId, itemId, generation, role, onOpenGraph}: {packId: string; itemId: string; generation: string;
-  role: 'input' | 'output'; onOpenGraph: (id: string, rd: 'out' | 'in') => void}) {
+  role: 'input' | 'output'; onOpenGraph: (id: string, rd: 'out' | 'in', recipeKey?: string) => void}) {
   const {reload} = useCatalog();
   const page = useCatalogRead(['quick-page', generation, itemId, role], (client, signal) => readRecipePage(client, generation, itemId, role, '', signal), true, 0);
   const rows = page.value?.resources;
@@ -62,18 +62,18 @@ function QuickRecipes({packId, itemId, generation, role, onOpenGraph}: {packId: 
     {(page.error || cards.error) && <div className="p-empty" role="alert">{page.error ?? cards.error} <button className="p-btn" onClick={() => void reload()}>重试</button></div>}
     {page.value?.stale && <div className="p-empty">内容已更新。<button className="p-btn" onClick={() => void reload()}>刷新配方</button></div>}
     {page.value?.total === 0 && <div className="p-empty">此目录没有以它为{role === 'input' ? '原料' : '产物'}的配方。</div>}
-    {cards.value && <QuickRows packId={packId} data={cards.value} onOpen={() => onOpenGraph(itemId, direction)}/>}
+    {cards.value && <QuickRows packId={packId} data={cards.value} onOpen={recipeKey => onOpenGraph(itemId, direction, recipeKey)}/>}
     {!!page.value?.nextCursor && <button className="p-btn" onClick={() => onOpenGraph(itemId, direction)}>查看全部 {page.value.total} 条{role === 'input' ? '用途' : '合成'}</button>}
   </>;
 }
 
-function QuickRows({packId, data, onOpen}: {packId: string; data: RecipeRenderData; onOpen: () => void}) {
+function QuickRows({packId, data, onOpen}: {packId: string; data: RecipeRenderData; onOpen: (recipeKey: string) => void}) {
   const views = useMemo(() => data.recipes.map(recipe => buildRecipeView(recipe, data)), [data]);
-  return <>{views.map(view => {
+  return <>{views.map((view, index) => {
     const outputId = view.output?.candidates[0];
     const output = outputId ? data.names.get(outputId) : undefined;
     const inputs = view.kind === 'grid' ? view.grid.filter((s): s is IngredientSlot => !!s) : view.inputs;
-    return <button type="button" className="qv-row" key={view.id} onClick={onOpen} title={`${view.machine}\n${view.id}\n点击查看材料与产物`}>
+    return <button type="button" className="qv-row" key={view.id} onClick={() => onOpen(data.details[index].keyId)} title={`${view.machine}\n${view.id}\n点击查看材料与产物`}>
       <span className="qv-out">{output && <PublishedItemIcon pack={packId} generation={data.generation} item={output} className=""/>}</span>
       <span className="qv-text"><span className="qv-name">{output?.displayName ?? outputId?.split(':').pop() ?? view.outputNote ?? '暂无法预览产物'}{view.output && view.output.count > 1 ? ` ×${view.output.count}` : ''}</span>
         <span className="qv-sub">{view.machine}{view.unparsed ? ' · 暂无完整预览' : ''}</span></span>
