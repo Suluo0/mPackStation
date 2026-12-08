@@ -799,9 +799,3 @@ func (h *HTTPAdapter) downloadToURL(ctx context.Context, q DownloadRequest, file
 	receipt.FileName = file.Name
 	return receipt, nil
 }
-func (h *HTTPAdapter) Publish(context.Context, PublishRequest) (PublishResult, error) {
-	return PublishResult{}, ErrUnavailable
-}
-func (h *HTTPAdapter) RemoteStatus(context.Context, string) (RemoteStatus, error) {
-	return RemoteStatus{Status: "unknown"}, nil
-}
