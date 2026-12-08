@@ -217,11 +217,12 @@
   "historical_resolution_2026_12_08": {
     "date": "2026-12-08",
     "branch": "DEV_2612-WK2",
-    "verified_head": "b0f6edc",
+    "verified_head": "460e4eb",
     "report": "docs/active/issues/historical-resolution-2026-12-08.md",
     "launcher_audit": "docs/active/tests/launcher-workbench-audit-2026-12-08.md",
-    "evidence": "docs/active/tests/evidence/historical-resolution-2026-12-08/integrated-b0f6edc.json",
-    "scope": "独立数据目录与离屏浏览器。Go、resourcefs、前端及锁定 Rust 通过，验证了分发 ZIP 与生产静态资源路由。原生资源管理器和真实游戏未在独立 Windows 子会话验收。共享库暂缓重建。",
+    "evidence": "docs/active/tests/evidence/historical-resolution-2026-12-08/integrated-460e4eb.json",
+    "prior_integrated_evidence": "docs/active/tests/evidence/historical-resolution-2026-12-08/integrated-b0f6edc.json",
+    "scope": "一次性测试夹具与离屏浏览器。Go、resourcefs、前端及锁定 Rust 通过，验证了分发 ZIP 与生产静态资源路由。Windows 子会话连接超时，原生资源管理器与真实游戏待验。共享开发库暂缓重建。",
     "verified_defect_slices": [
       "F-12",
       "F-13",
@@ -8385,8 +8386,8 @@
       "id": "issue-pack-delete-slow",
       "kind": "issue",
       "title": "[O5] 删除空包同步耗时 ≈9.6-9.8s",
-      "status": "open",
-      "summary": "实测 9.61/9.79/9.82 秒（257MB 库，疑缺 FK 覆盖索引）。未改行为，属 UX 决策：入队异步+任务进度 vs 建索引。chain-test [29] 已把耗时写入 note。",
+      "status": "verification_pending",
+      "summary": "原 257 MB 库三次删除耗时 9.61、9.79、9.82 秒。迁移 53 补上索引后，隔离夹具 15 次删除的中位数从 10.82 毫秒降到 2.49 毫秒。原库缺失，历史现场耗时仍待复验。",
       "evidence": [
         {
           "type": "command",

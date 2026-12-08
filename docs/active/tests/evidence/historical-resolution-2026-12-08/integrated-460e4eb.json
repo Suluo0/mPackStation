@@ -1,0 +1,292 @@
+{
+  "sourceCommit": "460e4ebf619d7a0c88f44fdb221109e73e8b391a",
+  "localGateLogs": ".tmp/acceptance-2026-12-08/integrated-native-offscreen/gate-460e4eb",
+  "go": {
+    "test": "pass",
+    "vet": "pass",
+    "packagesWithTests": 18,
+    "resourcefsTest": "pass",
+    "resourcefsVet": "pass"
+  },
+  "frontend": {
+    "productionBuild": "pass",
+    "nodeTests": 201,
+    "launchWorkbench": "pass",
+    "historicalFixtures": [
+      "contextMenu",
+      "workbenchFolders",
+      "indexedChain",
+      "projectFiles",
+      "itemRecipeEdit",
+      "objectPanels"
+    ],
+    "deepLinkCases": 5,
+    "recipeProvenanceCases": 5,
+    "browserPageErrors": 0,
+    "browserMode": "headless with intercepted requests"
+  },
+  "rust": {
+    "lockedAllTargetsPassed": 161,
+    "normallyIgnored": 1,
+    "nativeCredentialFixture": "windows-credential-fixture.json"
+  },
+  "windowsDistribution": {
+    "source": "460e4ebf619d7a0c88f44fdb221109e73e8b391a",
+    "sha256": "c65cb54b3da1ccac7c92931820e034abcc25006b688d76b4019e3866aebd8d09",
+    "size": 17872287,
+    "webAssets": [
+      "assets/index-Dq34eaHO.js",
+      "assets/index-BdoSSmAQ.css"
+    ],
+    "entries": [
+      "BUILD.txt",
+      "LICENSE",
+      "mpack-launcher.exe",
+      "mpackstation.exe",
+      "README.txt",
+      "VERSION",
+      "web/index.html",
+      "web/paper-noise.svg",
+      "web/assets/index-BdoSSmAQ.css",
+      "web/assets/index-Dq34eaHO.js"
+    ],
+    "archive": ".tmp/acceptance-2026-12-08/integrated-native-offscreen/mpackstation-460e4eb.zip",
+    "inProcessWebRoutes": 11,
+    "adjacentLauncherFound": true,
+    "unpackedLauncher": {
+      "name": "mpack-launcher",
+      "version": "0.1.0"
+    }
+  },
+  "originalArchive": {
+    "embedded_downloads": 194,
+    "export_bytes": 1079945529,
+    "export_sha256": "1a974103664edc4e3b9cd4cab03b275b67adeb85252f851624321e770c597fbf",
+    "input_downloads": 195,
+    "input_sha256": "c9a0d0f55049dd7705cc04187f064ae96393865888500f1dfb3f301518236f61",
+    "network_calls": 0,
+    "out_entries": 573,
+    "target_overrides": 1,
+    "verified_common_overrides": 377,
+    "verified_downloads": 195,
+    "verified_target_overrides": 1
+  },
+  "originalGitRestore": {
+    "asset_digest_verified": true,
+    "commit": "eaeaba328352e115e2ac08708fd547e8848d8c7f",
+    "foreign_staged_file_preserved": true,
+    "head_and_index_preserved": true,
+    "network_calls": 0,
+    "original_local_inputs": 17,
+    "original_member_count": 194,
+    "original_modrinth_inputs": 177,
+    "restored_import_members": 194,
+    "source_archive_modified": false
+  },
+  "windowsDesktop": {
+    "priorEvidence": "windows-child-session-acceptance.json",
+    "featureEnabled": true,
+    "consoleSession": 1,
+    "newChildSession": null,
+    "rdpControlsTried": [
+      10,
+      12
+    ],
+    "lastAttemptLocal": "2026-12-08T05:44:54-08:00",
+    "rdpClientDisconnect": 516,
+    "rdpClientTransport": "timeout",
+    "consoleDeniedEvenWithMatchingReceipt": true,
+    "nativeExplorer": "pending",
+    "gameLaunchSaveExitReopen": "pending",
+    "physicalInputUsed": false
+  },
+  "sharedDirectory": {
+    "checkedAt": "2026-12-08T06:00:04.1801459-08:00",
+    "filesCompared": 6,
+    "changed": [],
+    "listeningDevelopmentPorts": []
+  },
+  "recipeRuntimeWitness": "archived-ae2-recipe-manager.json",
+  "ae2ModelAudit": "ae2-item-model-audit.json",
+  "sortOnlyRealPackComparison": {
+    "baseline": "7916dd2 with opt-in output probe",
+    "optimized": "044588b stage with opt-in output probe",
+    "readPoolFix": "ef771cc verified with repeated store/HTTP tests, not rerun at full scale",
+    "manifestSha256": "D2885DF03EE276289202BA72CF61A1687DAF4A0F3A8A4B9F4C9E4FC05B1DA0A8",
+    "baselineRun": {
+      "totals": {
+        "catalogIncludingVanillaMs": 515419,
+        "mods": 194,
+        "parseAndPersistMs": 254876,
+        "scope": "real selected mod+vanilla inputs in fresh disposable DB; no network; excludes shared DB history and server queue wait; OS file cache uncontrolled",
+        "totalMs": 770296
+      },
+      "nameOrders": {
+        "elapsedMs": 163960,
+        "operations": 1235352,
+        "statements": 10185,
+        "transactions": 714
+      },
+      "output": {
+        "blocks": 29621,
+        "catalogSha256": "0773cd90ed6ff27202000a8f28fe35abd377ddcfbf281198794d260a2676ef75",
+        "completeness": "partial",
+        "coverageGroups": 20,
+        "coverageSha256": "bb4f5e75f66c90129f7b9ed6eba4607306b32da26d433c505fb6656b497409bd",
+        "items": 37446,
+        "locales": 126,
+        "nameOrderRows": 617676,
+        "nameOrderSha256": "cb8099467090fdd559fb92308ca67deaa91c688666a89f666c3070d880ca34f5",
+        "recipes": 34287,
+        "tags": 6684
+      },
+      "binarySha256": "BF7F70EF011E09085A5978A68227D28657528C6245FA9741BCD876BEE77E32B2",
+      "startedUtc": "2026-12-08T13:42:08.5569220Z",
+      "endedUtc": "2026-12-08T13:55:32.7768432Z",
+      "testExitCode": 0,
+      "rawLog": "D:\\workIn\\.mpack-weekly\\2612-wk2\\core\\.tmp\\semantic-f08-rowid\\baseline.log",
+      "timingLog": "D:\\workIn\\.mpack-weekly\\2612-wk2\\core\\.tmp\\semantic-f08-rowid\\baseline-times.txt"
+    },
+    "optimizedRun": {
+      "totals": {
+        "catalogIncludingVanillaMs": 508168,
+        "mods": 194,
+        "parseAndPersistMs": 212863,
+        "scope": "real selected mod+vanilla inputs in fresh disposable DB; no network; excludes shared DB history and server queue wait; OS file cache uncontrolled",
+        "totalMs": 721032
+      },
+      "nameOrders": {
+        "elapsedMs": 159155,
+        "operations": 1235352,
+        "statements": 10185,
+        "transactions": 714
+      },
+      "output": {
+        "blocks": 29621,
+        "catalogSha256": "0773cd90ed6ff27202000a8f28fe35abd377ddcfbf281198794d260a2676ef75",
+        "completeness": "partial",
+        "coverageGroups": 20,
+        "coverageSha256": "bb4f5e75f66c90129f7b9ed6eba4607306b32da26d433c505fb6656b497409bd",
+        "items": 37446,
+        "locales": 126,
+        "nameOrderRows": 617676,
+        "nameOrderSha256": "cb8099467090fdd559fb92308ca67deaa91c688666a89f666c3070d880ca34f5",
+        "recipes": 34287,
+        "tags": 6684
+      },
+      "binarySha256": "77C431510248B1B699065B0ED4362A078582ADD89837D78C4A08110C173A249B",
+      "startedUtc": "2026-12-08T13:29:12.0893410Z",
+      "endedUtc": "2026-12-08T13:41:22.8526332Z",
+      "testExitCode": 0,
+      "rawLog": "D:\\workIn\\.mpack-weekly\\2612-wk2\\core\\.tmp\\semantic-f08-rowid\\optimized.log",
+      "timingLog": "D:\\workIn\\.mpack-weekly\\2612-wk2\\core\\.tmp\\semantic-f08-rowid\\times.txt"
+    },
+    "catalogIdentical": true,
+    "nameOrderIdentical": true,
+    "coverageIdentical": true,
+    "comparability": "Sequential single measurements on the same semantic fixture. Uncontrolled OS file cache and machine load. The baseline overlapped the independent integration gate.",
+    "sample": "194 selected mod archives and original Minecraft 1.21.1 client/official zh_cn asset",
+    "zhCnSha1": "F87510F4509890EAF176E0DE1430F6BB326A6800",
+    "fixValidation": {
+      "commit": "ef771cc",
+      "scope": "Three repeated targeted store and httpapi checks for shared single writer with separate WAL read pool, deterministic three-connection pool churn, short transaction failure/cancellation; file-backed benchmark timings are from the preceding sorting commit."
+    }
+  },
+  "gitForWindows": {
+    "versionTested": "2.48.1",
+    "longWorkingFileUTF16Units": 291,
+    "longFileStagingAndRecoveryPassed": true,
+    "unavailableObjectDirectory": "vcs_git_path_unavailable",
+    "setting": "process-local core.longpaths=true"
+  },
+  "currentRealChineseCatalog": {
+    "measuredCommit": "61c1f6fed5729be119d1fe01a5a555ed5eb1a73c",
+    "scopeAtFinalHead": "Catalog parser, publishing, resolver and store sources match the verified code head. Subsequent code changes affect Windows Git handling.",
+    "manifestSha256": "D2885DF03EE276289202BA72CF61A1687DAF4A0F3A8A4B9F4C9E4FC05B1DA0A8",
+    "budgetSeconds": 60,
+    "budgetMet": false,
+    "inputMods": 194,
+    "gameVersion": "1.21.1",
+    "language": "zh_cn",
+    "timing": {
+      "catalogIncludingVanillaMs": 546214,
+      "mods": 194,
+      "parseAndPersistMs": 221054,
+      "scope": "real selected mod+vanilla inputs in fresh disposable DB; no network; excludes shared DB history and server queue wait; OS file cache uncontrolled",
+      "totalMs": 767268
+    },
+    "publicationPhaseMs": 520317,
+    "nameOrderPhaseMs": 154321,
+    "catalog": {
+      "blocks": 29621,
+      "catalogSha256": "233b7e82e78c4093cbd5b66845a389ced676191b49be84905f0f332c665e052b",
+      "completeness": "partial",
+      "coverageGroups": 20,
+      "coverageSha256": "020a054cab8d60d1d419c79aafabe5b8d7c87ae563d76f4e5bc95834aebe6803",
+      "items": 37446,
+      "locales": 126,
+      "nameOrderRows": 617693,
+      "nameOrderSha256": "061d492960dc56573a1c0deecd08c95b88fa8e9e132ef070e9b028bb748d8e86",
+      "recipes": 34287,
+      "tags": 6684
+    },
+    "iconCandidates": 35020,
+    "drawableIcons": 31247,
+    "v2DrawableIcons": 31219,
+    "newAuxiliaryModelsFromCentralDirectories": 549,
+    "newDrawableByNamespace": {
+      "ae2/restored": 1,
+      "born_in_chaos_v1/restored": 2,
+      "modern_industrialization/restored": 8,
+      "quark/restored": 1,
+      "stellaris/restored": 16
+    },
+    "iconsLostOrChanged": 0,
+    "logSha256": "6713c81c7edcde4be9002f4182fe6ee5890ceac28d61cd26d8d28aa39cb3409a",
+    "iconAuditLogSha256": "ac741dfd5720e557e369fc2bb4d010fa45fc254faa7250ae95365cb28f29ef92",
+    "localTimingLog": "D:/workIn/.mpack-weekly/2612-wk2/core/.tmp/semantic-ae2-v3/semantic-cold-zh.log",
+    "localIconAuditLog": "D:/workIn/.mpack-weekly/2612-wk2/core/.tmp/semantic-ae2-v3/icon-delta-audit.log",
+    "binarySha256": "BD20F1D34539786344B5F7E60269FE259D731D1E8610E9EBB8F0DEFC8B5DE560",
+    "startedUtc": "2026-12-08T14:03:29.4973938Z",
+    "endedUtc": "2026-12-08T14:16:23.7709642Z",
+    "officialZhCnSha1": "F87510F4509890EAF176E0DE1430F6BB326A6800",
+    "newDrawableItemIds": [
+      "ae2:cable_anchor",
+      "born_in_chaos_v1:nightmare_stalker_skull",
+      "born_in_chaos_v1:soulbane",
+      "modern_industrialization:aluminum_tank",
+      "modern_industrialization:bronze_tank",
+      "modern_industrialization:creative_tank",
+      "modern_industrialization:iron_tank",
+      "modern_industrialization:quantum_tank",
+      "modern_industrialization:stainless_steel_tank",
+      "modern_industrialization:steel_tank",
+      "modern_industrialization:titanium_tank",
+      "quark:tiny_potato",
+      "stellaris:flag",
+      "stellaris:pumpjack",
+      "stellaris:rocket_launch_pad",
+      "stellaris:solar_panel",
+      "stellaris:upgrade_station",
+      "stellaris:vertical_desh_plating_slab",
+      "stellaris:vertical_desh_slab",
+      "stellaris:vertical_heavy_metal_plate_slab",
+      "stellaris:vertical_iron_plating_slab",
+      "stellaris:vertical_mars_slab",
+      "stellaris:vertical_mercury_slab",
+      "stellaris:vertical_moon_slab",
+      "stellaris:vertical_steel_plating_slab",
+      "stellaris:vertical_steel_slab",
+      "stellaris:vertical_venus_slab",
+      "stellaris:water_pump"
+    ],
+    "sortRowsAddedSinceV2": 17,
+    "sortDeltaVerification": {
+      "individualRowsIdentified": false,
+      "inMemoryUnresolvedCandidatesBefore": 9031,
+      "inMemoryUnresolvedCandidatesAfter": 9031,
+      "scope": "The published SQLite projection grew by 17 rows. Replaying the selector on the original archives did not identify those rows.",
+      "localLog": "D:/workIn/.mpack-weekly/2612-wk2/core/.tmp/semantic-ae2-v3/sort-delta-audit.log"
+    }
+  }
+}
