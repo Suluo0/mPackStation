@@ -72,7 +72,7 @@ export function ItemRecipeEditor({packId,itemId}:{packId:string;itemId:string}) 
         mutation.current=null;
         if(alive.current){
           setEditing(old=>old?.key===captured.key?{...old,override,savedText:captured.text}:old);
-          setNotice('项目配方已保存。');
+          setNotice('项目配方已保存，目录将自动更新。');
         }
         return;
       }
@@ -90,7 +90,7 @@ export function ItemRecipeEditor({packId,itemId}:{packId:string;itemId:string}) 
     try{
       await deleteProjectFile(packId,entry.entryId,entry.revision,{idempotencyKey:mutationKey(JSON.stringify(['remove',entry.entryId,entry.revision]))});
       mutation.current=null;
-      if(alive.current){setEditing(null);setRemoveConfirm(false);setNotice('项目配方覆盖已移除。');}
+      if(alive.current){setEditing(null);setRemoveConfirm(false);setNotice('项目配方覆盖已移除，目录将自动更新。');}
     }catch(e){if(alive.current)setError(e instanceof Error?e.message:String(e));}
     finally{saving.current=false;if(alive.current)setBusy(false);}
   };
