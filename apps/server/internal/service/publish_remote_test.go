@@ -2,6 +2,8 @@ package service
 
 import (
 	"context"
+	"crypto/sha512"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -45,10 +47,12 @@ func TestP7RecoversRealHTTPUploadWithoutRepeatingIt(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			sha512, err := publicationSHA512(path)
+			archiveBytes, err := os.ReadFile(path)
 			if err != nil {
 				t.Fatal(err)
 			}
+			hash := sha512.Sum512(archiveBytes)
+			archiveSHA512 := hex.EncodeToString(hash[:])
 			_, err = store.NewRepository(db).RegisterArtifact(ctx, store.ArtifactRecord{
 				ID: "artifact-test", PackID: packID, PackVersionID: versionID, Path: path,
 				FileName: "export.mrpack", Kind: "mrpack", SHA256: sha256, SizeBytes: size,
@@ -59,19 +63,37 @@ func TestP7RecoversRealHTTPUploadWithoutRepeatingIt(t *testing.T) {
 			}
 
 			var posts atomic.Int64
-			version := fmt.Sprintf(`{"id":"remote1","version_number":"v1","status":"listed","files":[{"hashes":{"sha512":%q}}]}`, sha512)
+			version := fmt.Sprintf(`{"id":"remote1","version_number":"v1","status":"listed","files":[{"hashes":{"sha512":%q}}]}`, archiveSHA512)
 			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				switch r.Method + " " + r.URL.Path {
 				case "GET /v2/project/my-pack", "GET /v2/project/canonical":
 					_, _ = io.WriteString(w, `{"id":"canonical","slug":"my-pack","title":"Test pack","project_type":"modpack"}`)
 				case "GET /v2/project/canonical/version":
 					if posts.Load() == 0 {
+						// Swap the mutable export while the upload performs its
+						// preflight. The previously verified staged bytes must win.
+						if err := os.WriteFile(path, []byte("replaced"), 0600); err != nil {
+							t.Error(err)
+						}
 						_, _ = io.WriteString(w, "[]")
 					} else {
 						_, _ = io.WriteString(w, "["+version+"]")
 					}
 				case "POST /v2/version":
-					_, _ = io.Copy(io.Discard, r.Body)
+					if err := r.ParseMultipartForm(1 << 20); err != nil {
+						t.Error(err)
+						return
+					}
+					body, _, err := r.FormFile("pack")
+					if err != nil {
+						t.Error(err)
+						return
+					}
+					defer body.Close()
+					got, err := io.ReadAll(body)
+					if err != nil || string(got) != string(archiveBytes) {
+						t.Errorf("upload did not use the staged artifact: %v", err)
+					}
 					posts.Add(1)
 					w.WriteHeader(status)
 					// A successful request can still have a missing/truncated receipt.
@@ -91,6 +113,9 @@ func TestP7RecoversRealHTTPUploadWithoutRepeatingIt(t *testing.T) {
 			rel, err := p7.PublishPack(ctx, input)
 			if err != nil || rel.Status != "publishing" || rel.ErrorCode != "publish_outcome_unknown" {
 				t.Fatalf("upload = %+v, %v", rel, err)
+			}
+			if err := os.WriteFile(path, archiveBytes, 0600); err != nil {
+				t.Fatal(err)
 			}
 			input.IdempotencyKey, input.ProjectID = "second", "canonical"
 			duplicate, err := p7.PublishPack(ctx, input)

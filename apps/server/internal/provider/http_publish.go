@@ -9,7 +9,6 @@ import (
 	"mime/multipart"
 	"net/http"
 	"net/url"
-	"os"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -35,6 +34,18 @@ type modrinthPublication struct {
 	} `json:"files"`
 }
 
+func (v modrinthPublication) hasSHA512(want string) bool {
+	if len(want) != 128 {
+		return false
+	}
+	for _, file := range v.Files {
+		if strings.EqualFold(file.Hashes.SHA512, want) {
+			return true
+		}
+	}
+	return false
+}
+
 func (v modrinthPublication) remoteStatus() (RemoteStatus, error) {
 	if !modrinthPublishID.MatchString(v.ID) {
 		return RemoteStatus{}, ErrUnavailable
@@ -50,7 +61,7 @@ func (v modrinthPublication) remoteStatus() (RemoteStatus, error) {
 }
 
 func (h *HTTPAdapter) Publish(ctx context.Context, in PublishRequest) (PublishResult, error) {
-	if h.name != Modrinth || strings.ToLower(filepath.Ext(in.FilePath)) != ".mrpack" {
+	if h.name != Modrinth || strings.ToLower(filepath.Ext(in.FileName)) != ".mrpack" {
 		return PublishResult{}, ErrPublishUnsupported
 	}
 	if h.token == "" {
@@ -87,13 +98,7 @@ func (h *HTTPAdapter) Publish(ctx context.Context, in PublishRequest) (PublishRe
 	if err != nil {
 		return PublishResult{}, ErrPublishRejected
 	}
-	file, err := os.Open(in.FilePath)
-	if err != nil {
-		return PublishResult{}, ErrPublishRejected
-	}
-	defer file.Close()
-	info, err := file.Stat()
-	if err != nil || !info.Mode().IsRegular() {
+	if in.FileBody == nil || in.FileSize <= 0 || len(in.SHA512) != 128 {
 		return PublishResult{}, ErrPublishRejected
 	}
 
@@ -102,7 +107,7 @@ func (h *HTTPAdapter) Publish(ctx context.Context, in PublishRequest) (PublishRe
 	if err := multipartWriter.WriteField("data", string(data)); err != nil {
 		return PublishResult{}, ErrPublishRejected
 	}
-	if _, err := multipartWriter.CreateFormFile("pack", filepath.Base(in.FilePath)); err != nil {
+	if _, err := multipartWriter.CreateFormFile("pack", filepath.Base(in.FileName)); err != nil {
 		return PublishResult{}, ErrPublishRejected
 	}
 	prefix := bytes.NewReader(bytes.Clone(envelope.Bytes()))
@@ -115,11 +120,11 @@ func (h *HTTPAdapter) Publish(ctx context.Context, in PublishRequest) (PublishRe
 	u := *h.base
 	u.Path = strings.TrimRight(u.Path, "/") + "/v2/version"
 	u.RawQuery = ""
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, u.String(), io.MultiReader(prefix, file, suffix))
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, u.String(), io.MultiReader(prefix, in.FileBody, suffix))
 	if err != nil {
 		return PublishResult{}, ErrPublishRejected
 	}
-	req.ContentLength = prefix.Size() + info.Size() + suffix.Size()
+	req.ContentLength = prefix.Size() + in.FileSize + suffix.Size()
 	req.Header.Set("Authorization", h.token)
 	req.Header.Set("Content-Type", multipartWriter.FormDataContentType())
 	req.Header.Set("User-Agent", "mPackStation/mPackStation")
@@ -146,7 +151,7 @@ func (h *HTTPAdapter) Publish(ctx context.Context, in PublishRequest) (PublishRe
 		return PublishResult{}, ErrPublishUnknown
 	}
 	remote, err := version.remoteStatus()
-	if err != nil || version.VersionNumber != in.VersionID {
+	if err != nil || version.VersionNumber != in.VersionID || !version.hasSHA512(in.SHA512) {
 		return PublishResult{}, ErrPublishUnknown
 	}
 	return PublishResult{RemoteID: remote.ID, Status: remote.Status}, nil
@@ -188,15 +193,17 @@ func (h *HTTPAdapter) FindPublication(ctx context.Context, in PublishRequest) (R
 		}
 		return RemoteStatus{}, err
 	}
+	var foundVersion bool
 	for _, version := range versions {
 		if version.VersionNumber != in.VersionID {
 			continue
 		}
-		for _, file := range version.Files {
-			if strings.EqualFold(file.Hashes.SHA512, in.SHA512) {
-				return version.remoteStatus()
-			}
+		foundVersion = true
+		if version.hasSHA512(in.SHA512) {
+			return version.remoteStatus()
 		}
+	}
+	if foundVersion {
 		return RemoteStatus{}, ErrPublishTargetConflict
 	}
 	return RemoteStatus{}, ErrNotFound
