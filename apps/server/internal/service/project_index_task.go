@@ -36,10 +36,18 @@ func (a *API) RegisterProjectIndexHandler(q *task.Queue) error {
 // Callers retain the returned sequence to avoid starvation behind failed jobs.
 // Idempotency is tied to event and parser semantics, not a whole-pack refresh.
 func (a *API) DispatchProjectChanges(ctx context.Context, after int64) (int64, int, error) {
+	return a.dispatchProjectChanges(ctx, after, false)
+}
+
+func (a *API) dispatchProjectChanges(ctx context.Context, after int64, recoverOnly bool) (int64, int, error) {
 	if a == nil || a.repo == nil || a.queue == nil {
 		return after, 0, ErrUnavailable
 	}
-	events, err := a.repo.ListUnparsedProjectChanges(ctx, after, 40)
+	list := a.repo.ListUnparsedProjectChanges
+	if recoverOnly {
+		list = a.repo.ListProjectIndexRecovery
+	}
+	events, err := list(ctx, after, 40)
 	if err != nil {
 		return after, 0, err
 	}
@@ -81,9 +89,18 @@ func (a *API) submitProjectIndex(ctx context.Context, change store.UnparsedProje
 func (a *API) RunProjectFileDispatcher(ctx context.Context) {
 	ticker := time.NewTicker(5 * time.Second)
 	defer ticker.Stop()
+	var recoveryAfter int64
 	for {
 		if _, err := a.DispatchProjectIndexOutbox(ctx); err != nil && ctx.Err() == nil {
 			slog.Warn("project index outbox dispatch failed", "component", "project_index", "error", err)
+		}
+		next, count, err := a.dispatchProjectChanges(ctx, recoveryAfter, true)
+		if err != nil && ctx.Err() == nil {
+			slog.Warn("project index recovery dispatch failed", "component", "project_index", "error", err)
+		}
+		recoveryAfter = next
+		if err == nil && count == 0 {
+			recoveryAfter = 0
 		}
 		if _, err := a.DispatchRecipeCatalogPublications(ctx); err != nil && ctx.Err() == nil {
 			slog.Warn("project recipe catalog dispatch failed", "component", "project_index", "error", err)
