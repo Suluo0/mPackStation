@@ -4,6 +4,7 @@ import {
   type Artifact, type DeliveryCheck, type PackVersion, type Release,
 } from '../api/releases';
 import {listExportDirs, browseDirectories, registerExportDir, type ExportDir, type FsBrowse} from '../api/fs';
+import {registerExistingImportOverrides} from '../api/imports';
 import {usePackSummary} from '../app/PackSummaryState';
 import {useCatalog} from '../app/CatalogState';
 import {useUrlState} from '../app/url';
@@ -46,6 +47,7 @@ export function BuildPanel() {
   const [selectedVersion, setSelectedVersion] = useState<PackVersion | null>(null);
   const [publishArtifactId, setPublishArtifactId] = useState('');
   const [modrinthProject, setModrinthProject] = useState('');
+  const [originalArchive, setOriginalArchive] = useState('');
   const [dirs, setDirs] = useState<ExportDir[]>([]);
   const [dirName, setDirName] = useState<string>(() => localStorage.getItem(DIR_KEY) ?? '');
   const [picking, setPicking] = useState(false);
@@ -64,6 +66,7 @@ export function BuildPanel() {
     }).catch(() => setDirs([]));
   }, [packId]);
   useEffect(load, [load]);
+  useEffect(() => { setOriginalArchive(''); }, [packId]);
   useEffect(() => { if (dirName) localStorage.setItem(DIR_KEY, dirName); }, [dirName]);
 
   const target = versions.find(v => v.id === selectedVersion?.id) ?? versions.find(v => v.channel === 'release') ?? versions[0];
@@ -176,6 +179,22 @@ export function BuildPanel() {
     }));
   };
 
+  const registerOriginalFiles = async () => {
+    const archive = originalArchive.trim().replace(/^"(.*)"$/, '$1');
+    if (!archive) return;
+    setBusy('import-files'); setError(null); setMsg(null);
+    try {
+      const result = await registerExistingImportOverrides(packId, archive);
+      setMsg(`补登记 ${result.registered} 项，已有 ${result.unchanged} 项，未匹配 ${result.unmatched} 项。`);
+      setCheckRefresh(value => value + 1);
+      refresh();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(null);
+    }
+  };
+
   const doRebuildCatalog = async () => {
     setBusy('catalog'); setError(null); setMsg(null);
     try {
@@ -226,6 +245,15 @@ export function BuildPanel() {
               {busy === 'catalog' ? '重建中…' : '工作台内容重建'}
             </button>
           </div>
+          <details>
+            <summary className="p-btn">补登记原包文件</summary>
+            <div className="p-row">
+              <input className="p-input grow" aria-label="原整合包路径" placeholder="输入原 ZIP 或 MRPACK 的完整路径"
+                value={originalArchive} onChange={e => setOriginalArchive(e.target.value)} disabled={!!busy}/>
+              <button type="button" className="p-btn" disabled={!!busy || !originalArchive.trim()}
+                onClick={() => void registerOriginalFiles()}>核对并登记</button>
+            </div>
+          </details>
           {error && <div className="p-empty">{error}</div>}
           {msg && <div className="p-empty" style={{color: 'var(--mc-success)'}}>{msg}</div>}
         </div>
