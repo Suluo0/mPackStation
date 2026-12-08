@@ -47,6 +47,8 @@ type CatalogResourcePage struct {
 	NextCursor     string                   `json:"nextCursor"`
 	PreviousCursor string                   `json:"previousCursor"`
 	Total          *int64                   `json:"total,omitempty"`
+	Start          *int                     `json:"start,omitempty"`
+	SelectionIndex *int                     `json:"selectionIndex,omitempty"`
 	Resources      []CatalogResourceSummary `json:"resources"`
 }
 
@@ -138,7 +140,7 @@ func (a *API) QueryCatalogResources(ctx context.Context, packID string, q resour
 	if err != nil {
 		return result, catalogQueryFailure(err)
 	}
-	result = CatalogResourcePage{Generation: page.Generation, Stale: page.Stale, Completeness: page.Completeness, Locale: q.Locale, NextCursor: page.NextCursor, PreviousCursor: page.PreviousCursor, Total: page.Total, Resources: []CatalogResourceSummary{}}
+	result = CatalogResourcePage{Generation: page.Generation, Stale: page.Stale, Completeness: page.Completeness, Locale: q.Locale, NextCursor: page.NextCursor, PreviousCursor: page.PreviousCursor, Total: page.Total, Start: page.Start, SelectionIndex: page.SelectionIndex, Resources: []CatalogResourceSummary{}}
 	for _, res := range page.Resources {
 		result.Resources = append(result.Resources, catalogResourceSummary(res))
 	}

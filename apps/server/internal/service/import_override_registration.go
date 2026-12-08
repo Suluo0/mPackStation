@@ -14,10 +14,11 @@ import (
 )
 
 type ImportOverrideRegistration struct {
-	Registered int `json:"registered"`
-	Unchanged  int `json:"unchanged"`
-	Unmatched  int `json:"unmatched"`
-	Variants   int `json:"variants"`
+	Registered         int `json:"registered"`
+	Unchanged          int `json:"unchanged"`
+	Unmatched          int `json:"unmatched"`
+	Variants           int `json:"variants"`
+	UnverifiedVariants int `json:"unverifiedVariants"`
 }
 
 // RegisterExistingImportOverrides repairs older imports whose archive files
@@ -70,8 +71,8 @@ func (s *ImportService) RegisterExistingImportOverrides(ctx context.Context, pac
 	if err != nil {
 		return result, ErrImportUnsafeArchive
 	}
-	if manifest.MCVersion != pack.MCVersion || manifest.Loader != pack.Loader {
-		return result, &DomainError{Status: 422, Code: "import_override_pack_mismatch", Message: "归档的游戏版本或加载器与整合包不同"}
+	if manifest.MCVersion != pack.MCVersion || manifest.Loader != pack.Loader || manifest.LoaderVersion != pack.LoaderVersion {
+		return result, &DomainError{Status: 422, Code: "import_override_pack_mismatch", Message: "归档的游戏版本或加载器版本与整合包不同"}
 	}
 	plan, err := planImportOverrides(archive, manifest)
 	if err != nil {
@@ -101,8 +102,16 @@ func (s *ImportService) RegisterExistingImportOverrides(ctx context.Context, pac
 	if len(prepared) == 0 {
 		return result, &DomainError{Status: 422, Code: "import_override_no_match", Message: "归档随包文件与该实例没有可核对的匹配项"}
 	}
+	provenArchive, err := s.repo.HasOriginalImportDigest(ctx, packID, digest)
+	if err != nil {
+		return result, err
+	}
 	variants := make([]store.PackImportOverride, 0, len(plan.variants))
 	for _, entry := range plan.variants {
+		if !provenArchive && entry.group != "client-overrides" {
+			result.UnverifiedVariants++
+			continue
+		}
 		if entry.group != "server-overrides" && !matched[entry.path] {
 			continue
 		}

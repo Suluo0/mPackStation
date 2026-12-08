@@ -14,6 +14,11 @@ function fixture(count = 2517) {
   const page = query => {
     let start = query.seek === 'last' ? Math.max(0, count - query.limit) : 0;
     let length = query.limit;
+    const selectionIndex = query.position ?? (query.atKey ? Number(query.atKey.replace(/^key-/, '')) : undefined);
+    if (selectionIndex !== undefined) {
+      if (!Number.isInteger(selectionIndex) || selectionIndex >= count) throw new Error('No such recipe key in this published generation');
+      start = selectionIndex - selectionIndex % query.limit;
+    }
     if (query.cursor) {
       const [direction, anchor] = query.cursor.split(':');
       const at = Number(anchor);
@@ -22,6 +27,7 @@ function fixture(count = 2517) {
     }
     const end = Math.min(count, start + length);
     return {generation: 'g1', stale: false, completeness: 'complete', locale: 'zh_cn', total: count,
+      ...(selectionIndex === undefined ? {} : {start, selectionIndex}),
       nextCursor: end < count ? `next:${end}` : '', previousCursor: start > 0 ? `previous:${start}` : '',
       items: Array.from({length: end - start}, (_, i) => row(start + i))};
   };
@@ -174,4 +180,23 @@ test('empty, unresolved and invalid pagination remain explicit', async () => {
     assert.equal(invalid.getSnapshot().items.length, 0);
     assert.ok(invalid.getSnapshot().error);
   }
+});
+
+test('distant recipe links use one bounded query for an ordinal or exact key', async () => {
+  const f = fixture(50017);
+  const window = new CatalogItemWindow(f.reader, {kind: 'recipe', role: 'input', relatedTo: 'mc:item_1'}, 20);
+  await window.open();
+  assert.equal((await window.itemAt(42000)).keyId, 'key-42000');
+  assert.equal(f.calls.filter(call => call.query?.position === 42000).length, 1);
+  assert.equal(window.getSnapshot().retainedPages, 1);
+  assert.equal((await window.itemByKey('key-38017')).keyId, 'key-38017');
+  assert.equal(f.calls.filter(call => call.query?.atKey === 'key-38017').length, 1);
+  assert.equal(window.getSnapshot().start, 38000);
+  await window.previous();
+  assert.equal(window.getSnapshot().start, 37980);
+  await assert.rejects(window.itemByKey('missing'), /No such recipe key/);
+  assert.equal(window.getSnapshot().generation, 'g1');
+  assert.equal(window.getSnapshot().items[0].keyId, 'key-37980');
+  assert.ok(f.calls.every(call => !call.query || call.query.generation === 'g1' && call.query.limit === 20));
+  window.dispose();
 });

@@ -120,9 +120,9 @@ function CatalogTable({q, ns, view}: {q: string; ns: string | null; view: 'grid'
         {quick && (
           <ItemQuickView packId={packId ?? ''} itemId={quick.id} anchor={quick}
             onClose={() => setQuick(null)}
-            onOpenGraph={(id, rd) => {
+            onOpenGraph={(id, rd, recipeKey) => {
               /* 焦点 + 透镜 + 方向一次写完，别分两次导航。 */
-              setFocus({kind: 'item', id}, {patch: {mode: 'graph', rd: rd === 'in' ? 'in' : null, r: null, rpath: null}});
+              setFocus({kind: 'item', id}, {patch: {mode: 'graph', rd: rd === 'in' ? 'in' : null, r: null, rkey: recipeKey ?? null, rpath: null}});
               setQuick(null);
             }}/>
         )}
