@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"errors"
 	"testing"
 	"time"
 
@@ -61,4 +62,68 @@ WHEN NEW.event_type='project.file.changed' BEGIN SELECT RAISE(ABORT,'outbox ack 
 	f.run(t, task.StatusSucceeded)
 	projectIndexCount(t, f.db, `SELECT count(*) FROM project_file_parses`, 1)
 	projectIndexCount(t, f.db, `SELECT count(*) FROM outbox_events WHERE event_type='project_file_parsed' AND delivered_at IS NULL`, 1)
+}
+
+func TestProjectIndexOutboxQuarantinesInvalidPayloadAndRecoversJournal(t *testing.T) {
+	f := newProjectIndexFixture(t)
+	ctx := t.Context()
+	f.save(t, "poisoned-outbox", "", projectTestRecipe)
+	mustExec(t, f.db, `UPDATE outbox_events SET payload=json_set(payload,'$.rootId','invalid-root') WHERE event_type='project.file.changed'`)
+	if count, err := f.app.DispatchProjectIndexOutbox(ctx); count != 0 || !errors.Is(err, errInvalidProjectIndexEvent) {
+		t.Fatalf("invalid event result: %d %v", count, err)
+	}
+	projectIndexCount(t, f.db, `SELECT count(*) FROM outbox_events WHERE event_type='project.file.changed' AND delivered_at IS NULL AND attempts=1 AND last_error_code='project_index_event_invalid'`, 1)
+	if count, err := f.app.DispatchProjectIndexOutbox(ctx); count != 0 || err != nil {
+		t.Fatalf("invalid event dispatched twice: %d %v", count, err)
+	}
+	if _, count, err := f.app.dispatchProjectChanges(ctx, 0, true); count != 1 || err != nil {
+		t.Fatalf("valid change starved behind invalid event: %d %v", count, err)
+	}
+	f.run(t, task.StatusSucceeded)
+	projectIndexCount(t, f.db, `SELECT count(*) FROM project_file_parses`, 1)
+}
+
+func TestProjectIndexOutboxRetryCannotOverwriteNewerAttempt(t *testing.T) {
+	f := newProjectIndexFixture(t)
+	ctx := t.Context()
+	f.save(t, "retry-race", "", projectTestRecipe)
+	now := time.Now().Add(time.Second).UnixMilli()
+	events, err := f.app.repo.PendingProjectIndexOutbox(ctx, now, 1)
+	if err != nil || len(events) != 1 {
+		t.Fatalf("initial event: %+v %v", events, err)
+	}
+	event := events[0]
+	const retryCode = "project_index_enqueue_failed"
+	const recordedDelay = 60_000
+	start := make(chan struct{})
+	errs := make(chan error, 2)
+	for range 2 {
+		go func() {
+			<-start
+			errs <- f.app.repo.DelayProjectIndexOutbox(ctx, event.ID, event.Attempts, now, now+recordedDelay, retryCode)
+		}()
+	}
+	close(start)
+	for range 2 {
+		if err := <-errs; err != nil {
+			t.Fatal(err)
+		}
+	}
+	projectIndexCount(t, f.db, `SELECT count(*) FROM outbox_events WHERE id=? AND attempts=1 AND next_attempt_at=?`, 1, event.ID, now+recordedDelay)
+	if err := f.app.repo.QuarantineProjectIndexOutbox(ctx, event.ID, event.Attempts, now+1); err != nil {
+		t.Fatal(err)
+	}
+	projectIndexCount(t, f.db, `SELECT count(*) FROM outbox_events WHERE id=? AND attempts=1 AND last_error_code=?`, 1, event.ID, retryCode)
+}
+
+func TestProjectIndexOutboxAcknowledgesRemovedJournalEntryWithoutQueueing(t *testing.T) {
+	f := newProjectIndexFixture(t)
+	ctx := t.Context()
+	f.save(t, "removed-journal", "", projectTestRecipe)
+	mustExec(t, f.db, `DELETE FROM project_file_changes`)
+	if count, err := f.app.DispatchProjectIndexOutbox(ctx); count != 1 || err != nil {
+		t.Fatalf("retire obsolete event: %d %v", count, err)
+	}
+	projectIndexCount(t, f.db, `SELECT count(*) FROM outbox_events WHERE event_type='project.file.changed' AND delivered_at IS NOT NULL AND attempts=1`, 1)
+	projectIndexCount(t, f.db, `SELECT count(*) FROM tasks WHERE kind='index'`, 0)
 }

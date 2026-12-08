@@ -4,7 +4,10 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"math"
 )
+
+const projectIndexInvalidOutbox = "project_index_event_invalid"
 
 type ProjectIndexOutboxEvent struct {
 	ID, PackID string
@@ -20,9 +23,9 @@ func (r *Repository) PendingProjectIndexOutbox(ctx context.Context, now int64, l
 	}
 	rows, err := r.db.QueryContext(ctx, `
 SELECT id,COALESCE(pack_id,''),payload,attempts FROM outbox_events
-WHERE delivered_at IS NULL AND next_attempt_at<=?
+WHERE delivered_at IS NULL AND next_attempt_at<=? AND last_error_code<>?
   AND aggregate_type='project-file' AND event_type IN ('project.file.changed','project.file.moved','project.file.observed')
-ORDER BY next_attempt_at,json_extract(payload,'$.sequence'),id LIMIT ?`, now, limit)
+ORDER BY next_attempt_at,json_extract(payload,'$.sequence'),id LIMIT ?`, now, projectIndexInvalidOutbox, limit)
 	if err != nil {
 		return nil, err
 	}
@@ -38,13 +41,13 @@ ORDER BY next_attempt_at,json_extract(payload,'$.sequence'),id LIMIT ?`, now, li
 	return events, rows.Err()
 }
 
-func (r *Repository) ProjectIndexOutboxChange(ctx context.Context, packID, rootID string, sequence int64) (UnparsedProjectChange, bool, error) {
+func (r *Repository) ProjectIndexOutboxChange(ctx context.Context, packID string, sequence int64) (UnparsedProjectChange, bool, error) {
 	var c UnparsedProjectChange
 	var pending bool
 	err := r.db.QueryRowContext(ctx, `
 SELECT c.pack_id,c.root_id,c.path,f.sha256,c.sequence,c.status='pending' AND c.parse_run_id IS NULL
 FROM project_file_changes c JOIN file_objects f ON f.id=c.file_id
-WHERE c.pack_id=? AND c.root_id=? AND c.sequence=?`, packID, rootID, sequence).
+WHERE c.pack_id=? AND c.sequence=?`, packID, sequence).
 		Scan(&c.PackID, &c.RootID, &c.Path, &c.Revision, &c.Sequence, &pending)
 	if errors.Is(err, sql.ErrNoRows) {
 		return c, false, ErrNotFound
@@ -59,11 +62,18 @@ WHERE id=? AND delivered_at IS NULL`, now, now, id)
 	return err
 }
 
-func (r *Repository) DelayProjectIndexOutbox(ctx context.Context, id string, now, retryAt int64, code string) error {
+func (r *Repository) DelayProjectIndexOutbox(ctx context.Context, id string, attempts int, now, retryAt int64, code string) error {
 	_, err := r.db.ExecContext(ctx, `UPDATE outbox_events
 SET last_attempt_at=?,next_attempt_at=?,attempts=attempts+1,last_error_code=?
-WHERE id=? AND delivered_at IS NULL`, now, retryAt, code, id)
+WHERE id=? AND delivered_at IS NULL AND attempts=?`, now, retryAt, code, id, attempts)
 	return err
+}
+
+// QuarantineProjectIndexOutbox retains a permanently invalid event as
+// evidence while allowing the corresponding change to recover from its own
+// journal. Retry and quarantine both compare the observed attempt.
+func (r *Repository) QuarantineProjectIndexOutbox(ctx context.Context, id string, attempts int, now int64) error {
+	return r.DelayProjectIndexOutbox(ctx, id, attempts, now, math.MaxInt64, projectIndexInvalidOutbox)
 }
 
 func (r *Repository) PruneDeliveredOutbox(ctx context.Context, cutoff int64) (int64, error) {
