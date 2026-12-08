@@ -31,6 +31,8 @@ func catalogInputSet(snapshot store.CatalogHostSnapshot) store.CatalogInputSet {
 		case "mod":
 			_, expectation.EnvironmentSHA256 = catalogresolver.ModContentEnvironment(snapshot.Pack.MCVersion, snapshot.Pack.Loader, snapshot.Pack.LoaderVersion)
 			expectation.ParserVersion = catalogresolver.ModContentParserVersion
+			_, expectation.CompatibleEnvironmentSHA256 = catalogresolver.PriorModContentEnvironment(snapshot.Pack.MCVersion, snapshot.Pack.Loader, snapshot.Pack.LoaderVersion)
+			expectation.CompatibleParserVersion = catalogresolver.PriorModContentParserVersion
 		case "document":
 			expectation.ParserVersion, _, expectation.EnvironmentSHA256 = catalogresolver.ProjectJSONEnvironment(snapshot.Pack.MCVersion, snapshot.Pack.Loader, snapshot.Pack.LoaderVersion)
 		default:
