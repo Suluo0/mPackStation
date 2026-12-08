@@ -173,7 +173,11 @@ func (s *P7Service) PublishPack(ctx context.Context, in PublishInput) (Release, 
 		return Release{}, &DomainError{Status: 422, Code: "release_artifact_not_ready", Message: "artifact is not ready for publication"}
 	}
 	now := s.nowMillis()
-	requestState, _ := json.Marshal(map[string]any{"request": map[string]string{"projectId": in.ProjectID, "versionId": in.VersionID}})
+	target, realUpload, err := s.prepareHTTPRelease(ctx, artifact, in)
+	if err != nil {
+		return Release{}, err
+	}
+	requestState, _ := json.Marshal(map[string]releaseRequest{"request": target})
 	created := store.ReleaseRecord{ID: newID("release"), PackID: in.PackID, PackVersionID: in.PackVersionID, Provider: in.Provider, Status: "pending", IdempotencyKey: in.IdempotencyKey, RemoteState: string(requestState), ArtifactID: in.ArtifactID, CreatedAt: now, UpdatedAt: now}
 	// The release row is the durable admission of the publication and the
 	// idempotency record that prevents a second external call. It is written
@@ -190,21 +194,14 @@ func (s *P7Service) PublishPack(ctx context.Context, in PublishInput) (Release, 
 	if rel.PackID != in.PackID || rel.PackVersionID != in.PackVersionID || rel.ArtifactID != in.ArtifactID {
 		return Release{}, ErrPublishIdempotencyConflict
 	}
-	var prior struct {
-		Request struct {
-			ProjectID string `json:"projectId"`
-			VersionID string `json:"versionId"`
-		} `json:"request"`
-	}
-	if json.Unmarshal([]byte(rel.RemoteState), &prior) == nil && (prior.Request.ProjectID != "" || prior.Request.VersionID != "") && (prior.Request.ProjectID != in.ProjectID || prior.Request.VersionID != in.VersionID) {
+	prior := publicationRequest(rel)
+	if (prior.ProjectID != "" || prior.VersionID != "") && (prior.ProjectID != target.ProjectID || prior.VersionID != target.VersionID) {
 		return Release{}, ErrPublishIdempotencyConflict
 	}
-	// A durable terminal/publishing row is authoritative. This guard is what
-	// prevents duplicate external side effects on repeated HTTP requests.
-	if rel.ID != created.ID || rel.Status != "pending" {
+	if rel.Status != "pending" || (rel.ID != created.ID && !realUpload) {
 		return releaseDTO(rel), nil
 	}
-	return s.publishOnce(ctx, rel, artifact, in.ProjectID, in.VersionID)
+	return s.publishOnce(ctx, rel, artifact, target.ProjectID, target.VersionID)
 }
 
 // RetryPublish is the only way to retry a failed non-idempotent publication.
@@ -220,6 +217,9 @@ func (s *P7Service) RetryPublish(ctx context.Context, releaseID, projectID, vers
 		}
 		return Release{}, err
 	}
+	if rel.Status == "publishing" && publicationRequest(rel).SHA512 != "" {
+		return s.PollRelease(ctx, releaseID)
+	}
 	if rel.Status != "failed" {
 		return Release{}, &DomainError{Status: 409, Code: "release_not_retryable", Message: "only a failed release can be retried"}
 	}
@@ -227,22 +227,27 @@ func (s *P7Service) RetryPublish(ctx context.Context, releaseID, projectID, vers
 	if err != nil {
 		return Release{}, err
 	}
-	return s.publishOnce(ctx, rel, artifact, projectID, versionID)
+	target := publicationRequest(rel)
+	if (projectID != "" && projectID != target.ProjectID) || (versionID != "" && versionID != target.VersionID) {
+		return Release{}, ErrPublishIdempotencyConflict
+	}
+	return s.publishOnce(ctx, rel, artifact, target.ProjectID, target.VersionID)
 }
 
 func (s *P7Service) publishOnce(ctx context.Context, rel store.ReleaseRecord, artifact store.ArtifactRecord, projectID, versionID string) (Release, error) {
-	if err := verifyArtifactFile(artifact.Path, artifact.SHA256, artifact.SizeBytes); err != nil {
-		_ = s.repo.SetReleasePublishing(ctx, rel.ID, s.nowMillis())
-		_ = s.repo.FinishRelease(ctx, rel.ID, "failed", "", `{}`, "artifact_missing", "artifact is unavailable", s.nowMillis())
-		latest, _ := s.repo.GetRelease(ctx, rel.ID)
-		return releaseDTO(latest), ErrPublishFailed
-	}
-	if err := s.repo.SetReleasePublishing(ctx, rel.ID, s.nowMillis()); err != nil {
-		latest, getErr := s.repo.GetRelease(ctx, rel.ID)
-		if getErr == nil {
-			return releaseDTO(latest), nil
+	if err := s.commitRepo(ctx, func(ctx context.Context, repo *store.Repository) error {
+		return repo.SetReleasePublishing(ctx, rel.ID, s.nowMillis())
+	}); err != nil {
+		if !errors.Is(err, store.ErrConflict) {
+			return Release{}, err
 		}
-		return Release{}, err
+		latest, getErr := s.repo.GetRelease(ctx, rel.ID)
+		return releaseDTO(latest), getErr
+	}
+	// Once admitted, persist the outcome even if the HTTP caller disconnected.
+	finishCtx := context.WithoutCancel(ctx)
+	if err := verifyArtifactFile(artifact.Path, artifact.SHA256, artifact.SizeBytes); err != nil {
+		return s.finishPublishFailure(finishCtx, rel.ID, "artifact_missing")
 	}
 	if rel.Provider == "local" {
 		state, _ := mergeRemoteState(rel.RemoteState, map[string]string{"provider": "local", "status": "succeeded"})
@@ -259,16 +264,52 @@ func (s *P7Service) publishOnce(ctx context.Context, rel store.ReleaseRecord, ar
 	if err != nil {
 		return s.finishPublishFailure(ctx, rel.ID, "provider_unavailable")
 	}
-	result, err := adapter.Publish(ctx, provider.PublishRequest{ProjectID: projectID, VersionID: versionID, FilePath: artifact.Path})
+	request := provider.PublishRequest{ProjectID: projectID, VersionID: versionID, FilePath: artifact.Path}
+	target := publicationRequest(rel)
+	if target.SHA512 != "" {
+		version, err := s.repo.GetPackVersion(ctx, rel.PackID, rel.PackVersionID)
+		if err != nil {
+			return s.finishPublishFailure(finishCtx, rel.ID, "publish_failed")
+		}
+		request.Changelog = version.Changelog
+		request.SHA512 = target.SHA512
+		request, err = modrinthArtifactRequest(artifact, request)
+		if err != nil {
+			return s.finishPublishFailure(finishCtx, rel.ID, "publish_unsupported")
+		}
+		lookup, ok := adapter.(provider.PublicationLookup)
+		if !ok {
+			return s.finishPublishFailure(finishCtx, rel.ID, "provider_unavailable")
+		}
+		remote, err := lookup.FindPublication(ctx, request)
+		if err == nil {
+			return s.finishRemotePublication(finishCtx, rel, remote)
+		}
+		if errors.Is(err, provider.ErrPublishTargetConflict) {
+			return s.finishPublishFailure(finishCtx, rel.ID, "publish_target_conflict")
+		}
+		if !errors.Is(err, provider.ErrNotFound) {
+			return s.finishPublishFailure(finishCtx, rel.ID, "provider_unavailable")
+		}
+	}
+	result, err := adapter.Publish(ctx, request)
+	if errors.Is(err, provider.ErrPublishUnknown) {
+		state, _ := mergeRemoteState(rel.RemoteState, map[string]string{"status": "unknown"})
+		if err := s.repo.FinishRelease(finishCtx, rel.ID, "publishing", "", string(state), "publish_outcome_unknown", "remote publication needs verification", s.nowMillis()); err != nil && !errors.Is(err, store.ErrConflict) {
+			return Release{}, err
+		}
+		latest, err := s.repo.GetRelease(finishCtx, rel.ID)
+		return releaseDTO(latest), err
+	}
 	if err != nil {
-		return s.finishPublishFailure(ctx, rel.ID, "publish_failed")
+		return s.finishPublishFailure(finishCtx, rel.ID, "publish_failed")
 	}
 	state, _ := mergeRemoteState(rel.RemoteState, map[string]string{"status": result.Status, "url": result.URL})
 	status := normalizeRemoteStatus(result.Status)
 	if status == "failed" {
-		return s.finishPublishFailureWithState(ctx, rel.ID, string(state), "publish_failed")
+		return s.finishPublishFailureWithState(finishCtx, rel.ID, string(state), "publish_failed")
 	}
-	if err := s.repo.FinishRelease(ctx, rel.ID, status, result.RemoteID, string(state), "", "", s.nowMillis()); err != nil {
+	if err := s.repo.FinishRelease(finishCtx, rel.ID, status, result.RemoteID, string(state), "", "", s.nowMillis()); err != nil {
 		return Release{}, err
 	}
 	latest, err := s.repo.GetRelease(ctx, rel.ID)
@@ -294,7 +335,9 @@ func (s *P7Service) finishPublishFailureWithState(ctx context.Context, id, state
 			}
 		}
 	}
-	_ = s.repo.FinishRelease(ctx, id, "failed", "", state, code, "provider publication failed", s.nowMillis())
+	if err := s.repo.FinishRelease(ctx, id, "failed", "", state, code, "provider publication failed", s.nowMillis()); err != nil {
+		return Release{}, err
+	}
 	latest, err := s.repo.GetRelease(ctx, id)
 	if err != nil {
 		return Release{}, err
@@ -333,17 +376,18 @@ func (s *P7Service) PollRelease(ctx context.Context, releaseID string) (Release,
 	if err != nil {
 		return releaseDTO(rel), ErrProviderStatusUnavailable
 	}
-	remote, err := adapter.RemoteStatus(ctx, rel.RemoteID)
+	var remote provider.RemoteStatus
+	if rel.RemoteID != "" {
+		remote, err = adapter.RemoteStatus(ctx, rel.RemoteID)
+	} else if lookup, ok := adapter.(provider.PublicationLookup); ok {
+		remote, err = lookup.FindPublication(ctx, publicationRequest(rel).providerRequest())
+	} else {
+		err = ErrProviderStatusUnavailable
+	}
 	if err != nil {
 		return releaseDTO(rel), ErrProviderStatusUnavailable
 	}
-	state, _ := json.Marshal(map[string]string{"status": remote.Status, "url": remote.URL, "detail": remote.Detail})
-	status := normalizeRemoteStatus(remote.Status)
-	if err := s.repo.FinishRelease(ctx, rel.ID, status, remote.ID, string(state), "", "", s.nowMillis()); err != nil {
-		return Release{}, err
-	}
-	latest, err := s.repo.GetRelease(ctx, releaseID)
-	return releaseDTO(latest), err
+	return s.finishRemotePublication(ctx, rel, remote)
 }
 
 // GetRelease returns the credential-free durable release state.

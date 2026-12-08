@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"strings"
 )
@@ -335,10 +336,32 @@ func (r *Repository) CreateRelease(ctx context.Context, rel ReleaseRecord) (Rele
 	if rel.RemoteState == "" {
 		rel.RemoteState = `{}`
 	}
-	if _, err := r.db.ExecContext(ctx, `INSERT INTO releases(id,pack_id,pack_version_id,provider,status,remote_id,idempotency_key,remote_state,artifact_id,error_code,error_message,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(provider,idempotency_key) DO NOTHING`, rel.ID, rel.PackID, nullIfEmpty(rel.PackVersionID), rel.Provider, rel.Status, rel.RemoteID, rel.IdempotencyKey, rel.RemoteState, nullIfEmpty(rel.ArtifactID), rel.ErrorCode, rel.ErrorMessage, rel.CreatedAt, rel.UpdatedAt); err != nil {
+	// A different key cannot bypass an existing remote target reservation. The
+	// check lives in the same write statement, so concurrent inserts serialize.
+	if _, err := r.db.ExecContext(ctx, `INSERT INTO releases(id,pack_id,pack_version_id,provider,status,remote_id,idempotency_key,remote_state,artifact_id,error_code,error_message,created_at,updated_at)
+		SELECT ?,?,?,?,?,?,?,?,?,?,?,?,?
+		WHERE NOT EXISTS (
+			SELECT 1 FROM releases WHERE provider=?
+			AND json_extract(?, '$.request.sha512') IS NOT NULL
+			AND json_extract(remote_state, '$.request.projectId')=json_extract(?, '$.request.projectId')
+			AND json_extract(remote_state, '$.request.versionId')=json_extract(?, '$.request.versionId')
+		)
+		ON CONFLICT(provider,idempotency_key) DO NOTHING`, rel.ID, rel.PackID, nullIfEmpty(rel.PackVersionID), rel.Provider, rel.Status, rel.RemoteID, rel.IdempotencyKey, rel.RemoteState, nullIfEmpty(rel.ArtifactID), rel.ErrorCode, rel.ErrorMessage, rel.CreatedAt, rel.UpdatedAt, rel.Provider, rel.RemoteState, rel.RemoteState, rel.RemoteState); err != nil {
 		return ReleaseRecord{}, fmt.Errorf("create release: %w", err)
 	}
-	return r.GetReleaseByKey(ctx, rel.Provider, rel.IdempotencyKey)
+	created, err := r.GetReleaseByKey(ctx, rel.Provider, rel.IdempotencyKey)
+	if !errors.Is(err, ErrNotFound) {
+		return created, err
+	}
+	var priorKey string
+	err = r.db.QueryRowContext(ctx, `SELECT idempotency_key FROM releases WHERE provider=?
+		AND json_extract(remote_state, '$.request.projectId')=json_extract(?, '$.request.projectId')
+		AND json_extract(remote_state, '$.request.versionId')=json_extract(?, '$.request.versionId')
+		ORDER BY created_at,id LIMIT 1`, rel.Provider, rel.RemoteState, rel.RemoteState).Scan(&priorKey)
+	if err != nil {
+		return ReleaseRecord{}, err
+	}
+	return r.GetReleaseByKey(ctx, rel.Provider, priorKey)
 }
 
 // GetReleaseByKey returns the unique publication record for a provider key.
