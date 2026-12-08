@@ -54,9 +54,9 @@ pub(crate) async fn install_vanilla_unlocked(
         let _owner = _instance_owner;
         write_version_json(&minecraft_dir_owned, &version_clone)
     })
-        .await
-        .map_err(|e| LauncherError::Internal(format!("写入版本 JSON 任务失败: {}", e)))?
-        .map_err(|e| LauncherError::Internal(format!("写入版本 JSON 失败: {}", e)))?;
+    .await
+    .map_err(|e| LauncherError::Internal(format!("写入版本 JSON 任务失败: {}", e)))?
+    .map_err(|e| LauncherError::Internal(format!("写入版本 JSON 失败: {}", e)))?;
 
     // 5. 下载所有文件 + 解压 natives
     complete_version_files(minecraft_dir, &version, version_id, mirror, context).await?;
@@ -147,6 +147,32 @@ pub enum LaunchOutcome {
     Attached(StreamedGame),
 }
 
+/// Determine the working directory used by Minecraft and the AI bridge.
+pub fn instance_game_directory(minecraft_dir: &Path, version_id: &str) -> Result<PathBuf> {
+    if version_id.is_empty()
+        || version_id.contains(['/', '\\', ':'])
+        || matches!(version_id, "." | "..")
+    {
+        return Err(LauncherError::InvalidArgument(
+            "Invalid Minecraft version ID".into(),
+        ));
+    }
+    let version_root = minecraft_dir.join("versions").join(version_id);
+    let has_instance_content = |dir: &Path| {
+        ["mods", "config", "defaultconfigs", "saves"]
+            .iter()
+            .any(|name| dir.join(name).is_dir())
+    };
+    if version_root
+        .join(crate::mrpack::ISOLATED_INSTANCE_MARKER)
+        .is_file()
+        || (has_instance_content(&version_root) && !has_instance_content(minecraft_dir))
+    {
+        return Ok(version_root);
+    }
+    Ok(minecraft_dir.to_path_buf())
+}
+
 pub fn launch_game(
     minecraft_dir: &Path,
     version_id: &str,
@@ -156,6 +182,7 @@ pub fn launch_game(
     detach: bool,
     log_file: Option<PathBuf>,
 ) -> Result<LaunchOutcome> {
+    let game_directory = instance_game_directory(minecraft_dir, version_id)?;
     // 1. 加载版本 JSON
     Protocol::phase(protocol::phase::PREPARING, "正在准备启动");
     let version = load_version_json(minecraft_dir, version_id)
@@ -170,7 +197,9 @@ pub fn launch_game(
             path
         }
         None => {
-            let declared_java = version.java_version.as_ref()
+            let declared_java = version
+                .java_version
+                .as_ref()
                 .and_then(|java| u32::try_from(java.major_version).ok())
                 .filter(|major| *major > 0);
             let required_java = match declared_java {
@@ -200,6 +229,7 @@ pub fn launch_game(
     // 3. 构建启动命令
     Protocol::phase(protocol::phase::LAUNCHING, "正在启动游戏");
     let mut params = LaunchParams::offline(username, java_executable);
+    params.game_directory = Some(game_directory);
     params.tuning = tuning;
     let command = build_command(&version, minecraft_dir, &params)?;
     // log_file 只在 detach 分支有意义（前台模式下游戏输出本来就接着终端）；
@@ -320,5 +350,27 @@ mod tests {
         let versions = list_installed_versions(&dir).unwrap();
         assert!(versions.is_empty());
         let _ = std::fs::remove_dir_all(&dir);
+    }
+}
+
+#[cfg(test)]
+mod instance_directory_tests {
+    use super::*;
+
+    #[test]
+    fn launch_resolves_root_imports_and_version_isolated_installs() {
+        let path =
+            std::env::temp_dir().join(format!("mpack-instance-layout-{}", uuid::Uuid::new_v4()));
+        let version = "neoforge-21.1.247";
+        let isolated = path.join("versions").join(version);
+        std::fs::create_dir_all(isolated.join("mods")).unwrap();
+        assert_eq!(instance_game_directory(&path, version).unwrap(), isolated);
+
+        std::fs::create_dir_all(path.join("mods")).unwrap();
+        assert_eq!(instance_game_directory(&path, version).unwrap(), path);
+        std::fs::write(isolated.join(crate::mrpack::ISOLATED_INSTANCE_MARKER), b"1").unwrap();
+        assert_eq!(instance_game_directory(&path, version).unwrap(), isolated);
+        assert!(instance_game_directory(&path, "../escape").is_err());
+        std::fs::remove_dir_all(path).unwrap();
     }
 }

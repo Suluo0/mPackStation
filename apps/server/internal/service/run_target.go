@@ -17,7 +17,7 @@ import (
 // 运行面板打开时先问这个端点，把目录、安装记录、可装产物一次拿齐。
 type PackRunTarget struct {
 	MinecraftDir string           `json:"minecraftDir"`
-	Source       string           `json:"source"` // bound | install | project | default
+	Source       string           `json:"source"` // bound | install | project | default | selected
 	Install      *LauncherInstall `json:"install,omitempty"`
 	// ArtifactID 是该包最新的 ready mrpack 构建产物。没有安装记录时，
 	// 「安装游戏文件」带它走整合包导入安装（LauncherInstallPayload.ArtifactID），
@@ -37,7 +37,9 @@ type PackRunTarget struct {
 	// （如 neoforge-21.1.247）。项目实例是用户自己在外面装好的，库里没有
 	// launcher_installs 记录，但启动/修复都需要这个 ID（O2：不能拿包的
 	// mc_version 去撞）。
-	InstalledVersionID string `json:"installedVersionId,omitempty"`
+	InstalledVersionID   string `json:"installedVersionId,omitempty"`
+	InstallPending       bool   `json:"installPending,omitempty"`
+	RecoverInstallTaskID string `json:"recoverInstallTaskId,omitempty"`
 }
 
 // PackRunTarget 解析顺序：
@@ -49,6 +51,12 @@ type PackRunTarget struct {
 //     换个地方重装一遍（实测漏了这一档，导致从一个空目录从零下载 900MB）；
 //  3. 兜底 <dataDir>/instances/<包名清洗>：真的全新、哪都没有时的安装落点。
 func (a *API) PackRunTarget(ctx context.Context, packID string) (*PackRunTarget, error) {
+	return a.PackRunTargetForDirectory(ctx, packID, "")
+}
+
+// PackRunTargetForDirectory probes an explicitly selected instance without
+// changing the pack's persistent binding.
+func (a *API) PackRunTargetForDirectory(ctx context.Context, packID, directory string) (*PackRunTarget, error) {
 	if err := a.ready(); err != nil {
 		return nil, err
 	}
@@ -118,6 +126,22 @@ func (a *API) PackRunTarget(ctx context.Context, packID string) (*PackRunTarget,
 		out.MinecraftDir = filepath.Join(a.dataDir, "instances", config.SanitizeDirName(pack.Name))
 		out.Source = "default"
 	}
+	if directory = strings.TrimSpace(directory); directory != "" {
+		if !sameInstanceDirectory(directory, out.MinecraftDir) {
+			out.Source = "selected"
+			out.Install = nil
+			out.InstalledVersionID = instanceVersionID(directory, pack.Loader)
+		}
+		out.MinecraftDir = directory
+	}
+	if out.Install == nil {
+		for i := range installs {
+			if sameInstanceDirectory(installs[i].MinecraftDir, out.MinecraftDir) {
+				out.Install = &installs[i]
+				break
+			}
+		}
+	}
 	arts, err := a.repo.ListArtifacts(ctx, packID, "")
 	if err != nil {
 		return nil, err
@@ -127,6 +151,9 @@ func (a *API) PackRunTarget(ctx context.Context, packID string) (*PackRunTarget,
 			out.ArtifactID = art.ID
 			break
 		}
+	}
+	if err := a.addInstallRecovery(ctx, packID, out); err != nil {
+		return nil, err
 	}
 	return out, nil
 }
