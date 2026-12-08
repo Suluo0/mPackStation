@@ -26,7 +26,9 @@ func (a *API) SubmitCatalogInit(ctx context.Context, packID, locale string) (*ta
 		return nil, err
 	}
 	payload, _ := json.Marshal(catalogInitPayload{PackID: packID, Locale: catalogLocale(locale)})
-	item, _, err := a.queue.Submit(ctx, task.SubmitRequest{PackID: strPtr(packID), Kind: task.KindCatalogInit, Title: "初始化 Minecraft 内容目录", Payload: payload, MaxAttempts: 3})
+	// The worker reads current config and contributions after claiming the task.
+	// Once claimed, leave room for a successor to publish any newer inputs.
+	item, _, err := a.queue.SubmitUnclaimed(ctx, task.SubmitRequest{PackID: strPtr(packID), Kind: task.KindCatalogInit, Title: "初始化 Minecraft 内容目录", Payload: payload, MaxAttempts: 3})
 	return item, err
 }
 

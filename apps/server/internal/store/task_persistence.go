@@ -215,9 +215,18 @@ func (w *TaskWrite) Idempotency(ctx context.Context, key string) (TaskIdempotenc
 	return row, missingTaskRow(err)
 }
 
-func (w *TaskWrite) ActiveID(ctx context.Context, packID *string, kind, payload string) (string, error) {
+// MatchingTaskID finds identical active work in the submission transaction.
+// The unclaimed mode excludes recovered leases and queued retries.
+func (w *TaskWrite) MatchingTaskID(ctx context.Context, packID *string, kind, payload string, unclaimedOnly bool) (string, error) {
+	query := `SELECT id FROM tasks
+ WHERE COALESCE(pack_id,'')=COALESCE(?,'') AND kind=? AND payload=?`
+	if unclaimedOnly {
+		query += ` AND status='queued' AND lease_sequence=0`
+	} else {
+		query += ` AND status IN ('queued','leased','running','paused')`
+	}
 	var id string
-	err := w.tx.QueryRowContext(ctx, `SELECT id FROM tasks WHERE COALESCE(pack_id,'')=COALESCE(?,'') AND kind=? AND payload=? AND status IN ('queued','leased','running','paused') ORDER BY created_at DESC,id DESC LIMIT 1`, packID, kind, payload).Scan(&id)
+	err := w.tx.QueryRowContext(ctx, query+` ORDER BY created_at DESC,id DESC LIMIT 1`, packID, kind, payload).Scan(&id)
 	return id, missingTaskRow(err)
 }
 

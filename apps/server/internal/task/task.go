@@ -350,17 +350,25 @@ func NewQueue(persistence *store.TaskStore, options ...Option) (*Queue, error) {
 	return q, nil
 }
 
+type submissionReuse uint8
+
+const (
+	reuseNone submissionReuse = iota
+	reuseActive
+	reuseUnclaimed
+)
+
 // Submit persists a queued task and its first event. Idempotency keys are
 // retained forever and bind an endpoint/kind to the canonical payload hash.
 func (q *Queue) Submit(ctx context.Context, request SubmitRequest) (*Task, bool, error) {
-	return q.submit(ctx, request, false, nil)
+	return q.submit(ctx, request, reuseNone, nil)
 }
 
 // SubmitWithEffect runs effect after the task and initial event are durable
 // within the submission transaction. It runs for a new task and an
 // idempotency replay. It must return promptly and perform no external I/O.
 func (q *Queue) SubmitWithEffect(ctx context.Context, request SubmitRequest, effect func(context.Context, *store.Repository, *Task, bool) error) (*Task, bool, error) {
-	return q.submit(ctx, request, false, effect)
+	return q.submit(ctx, request, reuseNone, effect)
 }
 
 // SubmitActive coalesces identical in-flight work inside the submission transaction.
@@ -368,13 +376,17 @@ func (q *Queue) SubmitWithEffect(ctx context.Context, request SubmitRequest, eff
 // The returned bool is true when an existing task was reused.
 // An explicit permanent key retains Submit's permanent idempotency semantics.
 func (q *Queue) SubmitActive(ctx context.Context, request SubmitRequest) (*Task, bool, error) {
-	if request.IdempotencyKey != "" {
-		return q.Submit(ctx, request)
-	}
-	return q.submit(ctx, request, true, nil)
+	return q.submit(ctx, request, reuseActive, nil)
 }
 
-func (q *Queue) submit(ctx context.Context, request SubmitRequest, reuseActive bool, effect func(context.Context, *store.Repository, *Task, bool) error) (*Task, bool, error) {
+// SubmitUnclaimed coalesces identical queued work only before its first lease.
+// Once a worker may have read its inputs, a new request can queue a successor.
+// Explicit idempotency keys keep Submit's permanent replay semantics.
+func (q *Queue) SubmitUnclaimed(ctx context.Context, request SubmitRequest) (*Task, bool, error) {
+	return q.submit(ctx, request, reuseUnclaimed, nil)
+}
+
+func (q *Queue) submit(ctx context.Context, request SubmitRequest, reuse submissionReuse, effect func(context.Context, *store.Repository, *Task, bool) error) (*Task, bool, error) {
 	if err := validateSubmit(request); err != nil {
 		return nil, false, err
 	}
@@ -418,17 +430,17 @@ func (q *Queue) submit(ctx context.Context, request SubmitRequest, reuseActive b
 			return nil, false, fmt.Errorf("read idempotency key: %w", err)
 		}
 	}
-	if reuseActive {
-		activeID, err := tx.ActiveID(ctx, request.PackID, string(request.Kind), string(payload))
+	if request.IdempotencyKey == "" && reuse != reuseNone {
+		existingID, err := tx.MatchingTaskID(ctx, request.PackID, string(request.Kind), string(payload), reuse == reuseUnclaimed)
 		if err == nil {
-			existing, loadErr := readTask(tx.Read(ctx, activeID))
+			existing, loadErr := readTask(tx.Read(ctx, existingID))
 			if loadErr != nil {
 				return nil, false, loadErr
 			}
 			return commitSubmission(ctx, tx, existing, true, effect)
 		}
 		if !errors.Is(err, store.ErrTaskRowMissing) {
-			return nil, false, fmt.Errorf("read active task: %w", err)
+			return nil, false, fmt.Errorf("find reusable task: %w", err)
 		}
 	}
 	id := q.id()

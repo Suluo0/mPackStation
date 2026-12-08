@@ -158,6 +158,55 @@ func TestCreatePackQueuesCatalogInitialization(t *testing.T) {
 	}
 }
 
+func TestUnclaimedCatalogTaskPublishesConfigChangedAfterSubmission(t *testing.T) {
+	ctx := t.Context()
+	dir := t.TempDir()
+	db, err := store.Open(filepath.Join(dir, "queue.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	queue, err := task.NewQueue(store.NewTaskStore(db))
+	if err != nil {
+		t.Fatal(err)
+	}
+	api := New(db)
+	api.SetTaskQueue(queue)
+	if err := queue.RegisterHandler(task.KindCatalogInit, task.HandlerFunc(api.HandleCatalogInitTask)); err != nil {
+		t.Fatal(err)
+	}
+	pack, err := api.CreatePack(ctx, CreatePackInput{Name: "Catalog input after submit", MCVersion: "1.20.1", Loader: "neoforge", LoaderVersion: "21.1"}, "create")
+	if err != nil {
+		t.Fatal(err)
+	}
+	initial, err := queue.List(ctx, 10)
+	if err != nil || len(initial) != 1 {
+		t.Fatalf("initial catalog tasks = %v, %v", initial, err)
+	}
+
+	writeCatalogFixture(t, dir) // Only the 1.21.1 input exists.
+	mcVersion := "1.21.1"
+	if _, err := api.UpdatePack(ctx, pack.ID, UpdatePackInput{MCVersion: &mcVersion}, "change"); err != nil {
+		t.Fatal(err)
+	}
+	run, err := queue.RunOnce(ctx, "catalog-test")
+	if err != nil || run == nil || run.ID != initial[0].ID {
+		t.Fatalf("the worker should claim the original task: %v, %v", run, err)
+	}
+	finished, err := queue.Get(ctx, run.ID)
+	if err != nil || finished.Status != task.StatusSucceeded {
+		t.Fatalf("the original task should publish the updated pack: %v, %v", finished, err)
+	}
+	tasks, err := queue.List(ctx, 10)
+	if err != nil || len(tasks) != 1 {
+		t.Fatalf("catalog tasks after config change = %v, %v", tasks, err)
+	}
+	status, err := api.GetCatalogStatus(ctx, pack.ID)
+	if err != nil || status.Stale || status.Status != "succeeded" {
+		t.Fatalf("latest catalog status = %+v, %v", status, err)
+	}
+}
+
 func TestFullVanillaCatalogCoverage(t *testing.T) {
 	source := os.Getenv("MPACKSTATION_TEST_VANILLA_JAR")
 	if source == "" {
