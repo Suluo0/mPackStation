@@ -21,7 +21,7 @@ func TestDeliveryCheckInvalidatesOnAppliedRecipeAndDependencyChange(t *testing.T
 	mustExec(t, db, `INSERT INTO content_documents(id,pack_id,kind,slug,title,active_revision_id,created_at,updated_at)
 		VALUES('recipe-doc',?,'recipe','recipe','Recipe','recipe-v1',?,?)`, packID, now, now)
 	mustExec(t, db, `INSERT INTO content_revisions(id,document_id,revision,state,payload,created_at)
-		VALUES('recipe-v1','recipe-doc',1,'applied','{"value":1}',?)`, now)
+		VALUES('recipe-v1','recipe-doc',1,'applied','{"schema_version":1,"type":"shapeless","input":[{"item":"minecraft:stone"}],"output":{"item":"minecraft:gravel","count":1}}',?)`, now)
 
 	checks, err := app.RunDeliveryChecks(ctx, packID, versionID, nil)
 	if err != nil || len(checks) != 6 {
@@ -50,7 +50,7 @@ func TestDeliveryCheckInvalidatesOnAppliedRecipeAndDependencyChange(t *testing.T
 
 	mustExec(t, db, `UPDATE content_revisions SET state='archived' WHERE id='recipe-v1'`)
 	mustExec(t, db, `INSERT INTO content_revisions(id,document_id,revision,state,payload,created_at)
-		VALUES('recipe-v2','recipe-doc',2,'applied','{"value":2}',?)`, now)
+		VALUES('recipe-v2','recipe-doc',2,'applied','{"schema_version":1,"type":"shapeless","input":[{"item":"minecraft:stone"}],"output":{"item":"minecraft:gravel","count":2}}',?)`, now)
 	mustExec(t, db, `UPDATE content_documents SET active_revision_id='recipe-v2' WHERE id='recipe-doc'`)
 	assertStale := func() {
 		t.Helper()

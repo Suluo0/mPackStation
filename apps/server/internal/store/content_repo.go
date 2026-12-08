@@ -216,11 +216,17 @@ func (r *Repository) ValidateContentRevision(ctx context.Context, packID, docume
 func (r *Repository) ApplyContent(ctx context.Context, packID, documentID, revisionID, requestID string, at int64) error {
 	return r.WithTx(ctx, func(tx *Repository) error {
 		var state string
-		if err := tx.db.QueryRowContext(ctx, `SELECT r.state FROM content_revisions r JOIN content_documents d ON d.id=r.document_id WHERE d.pack_id=? AND d.id=? AND r.id=?`, packID, documentID, revisionID).Scan(&state); err != nil {
+		var latest bool
+		if err := tx.db.QueryRowContext(ctx, `SELECT r.state,r.revision=(SELECT MAX(revision) FROM content_revisions WHERE document_id=d.id)
+			FROM content_revisions r JOIN content_documents d ON d.id=r.document_id
+			WHERE d.pack_id=? AND d.id=? AND r.id=?`, packID, documentID, revisionID).Scan(&state, &latest); err != nil {
 			if errors.Is(err, sql.ErrNoRows) {
 				return ErrNotFound
 			}
 			return err
+		}
+		if !latest {
+			return fmt.Errorf("%w: only the latest content revision can be applied", ErrConflict)
 		}
 		if state != "draft" {
 			return fmt.Errorf("%w: revision is %s", ErrConflict, state)
@@ -467,11 +473,17 @@ func (r *Repository) ApplyQuest(ctx context.Context, packID, revisionID, request
 	return r.WithTx(ctx, func(tx *Repository) error {
 		var bookID string
 		var state string
-		if e := tx.db.QueryRowContext(ctx, `SELECT q.quest_book_id,q.state FROM quest_revisions q JOIN quest_books b ON b.id=q.quest_book_id WHERE b.pack_id=? AND q.id=?`, packID, revisionID).Scan(&bookID, &state); e != nil {
+		var latest bool
+		if e := tx.db.QueryRowContext(ctx, `SELECT q.quest_book_id,q.state,q.revision=(SELECT MAX(revision) FROM quest_revisions WHERE quest_book_id=b.id)
+			FROM quest_revisions q JOIN quest_books b ON b.id=q.quest_book_id WHERE b.pack_id=? AND q.id=?`,
+			packID, revisionID).Scan(&bookID, &state, &latest); e != nil {
 			if errors.Is(e, sql.ErrNoRows) {
 				return ErrNotFound
 			}
 			return e
+		}
+		if !latest {
+			return fmt.Errorf("%w: only the latest quest revision can be applied", ErrConflict)
 		}
 		if state != "draft" {
 			return fmt.Errorf("%w: revision is %s", ErrConflict, state)
