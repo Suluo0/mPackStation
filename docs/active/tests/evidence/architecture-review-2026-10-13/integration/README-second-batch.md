@@ -9,19 +9,19 @@
 | Go服务端全仓，无缓存 | `go-second-test.log` | 17个包通过；cmd无测试 |
 | Go服务端静态检查 | `go-second-vet.log` | exit 0 |
 | 独立resourcefs模块，无缓存 | `resourcefs-second-test.log` | 模块及smallhost示例2包通过 |
-| Rust全部targets | `cargo-second-test-after-fixture-fix.log` | 130通过、0失败、1既有忽略 |
-| web3全部Node契约 | `frontend-second-contracts-final.log` | 191通过、0失败、0跳过 |
-| web3构建 | `frontend-second-build-final.log` | exit 0；保留既有bundle警告 |
+| Rust全部targets | `cargo-second-test-after-fixture-fix.reviewed.log` | 130通过、0失败、1既有忽略 |
+| web3全部Node契约 | `frontend-second-contracts-final.reviewed.log` | 191通过、0失败、0跳过 |
+| web3构建 | `frontend-second-build-final.reviewed.log` | exit 0；保留既有bundle警告 |
 | 工作区diff检查 | `second-diff-check.log` | exit 0 |
 
 Go验证覆盖composition、blobstore staging/import、generation兼容接口、pure resolver/projector当前切片和Go启动器桥接。Rust验证覆盖实际下载调用、Range、校验、竞速和阻塞磁盘取消fixture。前端验证覆盖可选generation/并行itemKeyIds兼容解码及图标pin URL。上述范围之外不作通过结论。
 
 ## 失败及修正原件
 
-- `cargo-second-test.log`、`cargo-second-test-final.log`：新增取消fixture用`unwrap_err`要求生产`StagedFile`实现Debug。修正测试分支断言，未给生产类型增加无关实现。
-- `cargo-second-test-verified.log`：92通过、1失败、1忽略；新增reuse fixture的`new`字节SHA-1硬编码错误，首次校验拒绝后重试显示HTTP502。最终由主Agent按实际字节计算摘要修正，未放宽生产摘要或代理规则。
-- `frontend-second-contracts.log`：190通过、1失败；旧wire缺generation时解码器额外输出`generation: undefined`，破坏原完整对象断言。修正可选字段的条件输出，保留旧fixture及完整断言。
-- `frontend-second-build.log`为decoder修正前的成功构建；后续变更已由final构建再次验证。
+- `cargo-second-test.reviewed.log`、`cargo-second-test-final.reviewed.log`：新增取消fixture用`unwrap_err`要求生产`StagedFile`实现Debug。修正测试分支断言，未给生产类型增加无关实现。
+- `cargo-second-test-verified.reviewed.log`：92通过、1失败、1忽略；新增reuse fixture的`new`字节SHA-1硬编码错误，首次校验拒绝后重试显示HTTP502。最终由主Agent按实际字节计算摘要修正，未放宽生产摘要或代理规则。
+- `frontend-second-contracts.reviewed.log`：190通过、1失败；旧wire缺generation时解码器额外输出`generation: undefined`，破坏原完整对象断言。修正可选字段的条件输出，保留旧fixture及完整断言。
+- `frontend-second-build.reviewed.log`为decoder修正前的成功构建；后续变更已由final构建再次验证。
 
 ## 源码与边界
 

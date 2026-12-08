@@ -1,0 +1,515 @@
+{
+  "checked_local_logs": 134,
+  "linked_existing_logs": 50,
+  "reviewed_copies_with_local_path_redactions": 12,
+  "absent_originals": [
+    "chain-run15-2026-09-30.log",
+    "terminal-run-2026-09-30.log"
+  ],
+  "files": [
+    {
+      "original": "architecture-review-2026-10-13/integration/cargo-second-test-after-fixture-fix.log",
+      "original_sha256": "8828688ae1006eb83ef3208c1219bb4cc1bebff1c37052df5b52aeed080aea96",
+      "available_in_git": "architecture-review-2026-10-13/integration/cargo-second-test-after-fixture-fix.reviewed.log",
+      "local_path_prefixes_replaced": true,
+      "references": [
+        "tests/evidence/architecture-review-2026-10-13/integration/README-second-batch.md"
+      ],
+      "git_contents_sha256": "b23c7e49bef110fbbbc33b356131ac29d5aa4cae5a71c521791010a568d57785"
+    },
+    {
+      "original": "architecture-review-2026-10-13/integration/cargo-second-test-final.log",
+      "original_sha256": "c51cfd8abf204ee71bf1ff291db0b6df142ea03abfcadb441cff72c9a9cc5e25",
+      "available_in_git": "architecture-review-2026-10-13/integration/cargo-second-test-final.reviewed.log",
+      "local_path_prefixes_replaced": true,
+      "references": [
+        "tests/evidence/architecture-review-2026-10-13/integration/README-second-batch.md"
+      ],
+      "git_contents_sha256": "ecc13a72b92127b5d5ebf6b81cca70fb943de6414d0a91efdd355a610146685f"
+    },
+    {
+      "original": "architecture-review-2026-10-13/integration/cargo-second-test-verified.log",
+      "original_sha256": "d62bd0128760b3df901a73173b48b29d60558d6c58dacb1cf0b6cd2bc1f124ac",
+      "available_in_git": "architecture-review-2026-10-13/integration/cargo-second-test-verified.reviewed.log",
+      "local_path_prefixes_replaced": true,
+      "references": [
+        "tests/evidence/architecture-review-2026-10-13/integration/README-second-batch.md"
+      ],
+      "git_contents_sha256": "6c58685bd36b1b0f4ac28f7c0e6e3d7149cdd52213a76cebd437e9077285c6f9"
+    },
+    {
+      "original": "architecture-review-2026-10-13/integration/cargo-second-test.log",
+      "original_sha256": "13d409d610021dac6d873045d331f80594601fbf57fb22b97a872dfa56619123",
+      "available_in_git": "architecture-review-2026-10-13/integration/cargo-second-test.reviewed.log",
+      "local_path_prefixes_replaced": true,
+      "references": [
+        "tests/evidence/architecture-review-2026-10-13/integration/README-second-batch.md"
+      ],
+      "git_contents_sha256": "6bd50f2954a9c14e2e2b8e54c2ad66532fe76c0282b62dada6aae90bf08978dd"
+    },
+    {
+      "original": "architecture-review-2026-10-13/integration/frontend-second-build-final.log",
+      "original_sha256": "c202dd3072ea2deaeecaf5cb4ae8d4b861a33f5a747477c80eabb0950cd53753",
+      "available_in_git": "architecture-review-2026-10-13/integration/frontend-second-build-final.reviewed.log",
+      "local_path_prefixes_replaced": true,
+      "references": [
+        "tests/evidence/architecture-review-2026-10-13/integration/README-second-batch.md"
+      ],
+      "git_contents_sha256": "021b0cd11c4674938338b94b4be914b625b85d426e7cd7232cc95b9e943c5949"
+    },
+    {
+      "original": "architecture-review-2026-10-13/integration/frontend-second-build.log",
+      "original_sha256": "ca51fd00f8d4b963a564a605754da6e7cabd5d1aa05fb52401103053ef2393ee",
+      "available_in_git": "architecture-review-2026-10-13/integration/frontend-second-build.reviewed.log",
+      "local_path_prefixes_replaced": true,
+      "references": [
+        "tests/evidence/architecture-review-2026-10-13/integration/README-second-batch.md"
+      ],
+      "git_contents_sha256": "f6ed0e2701eb07ee2588177c12ad3516aa7eb0cf027610dd9323f6ce8b36fcd9"
+    },
+    {
+      "original": "architecture-review-2026-10-13/integration/frontend-second-contracts-final.log",
+      "original_sha256": "8e36eb152e2822a5a30fbf7d6eec1aa6cfa2f96f5160ba2448e4260b25156eff",
+      "available_in_git": "architecture-review-2026-10-13/integration/frontend-second-contracts-final.reviewed.log",
+      "local_path_prefixes_replaced": true,
+      "references": [
+        "tests/evidence/architecture-review-2026-10-13/integration/README-second-batch.md"
+      ],
+      "git_contents_sha256": "737b1c4218921f692b6a37ccab584b82ca20d7804948da452e4a630919984273"
+    },
+    {
+      "original": "architecture-review-2026-10-13/integration/frontend-second-contracts.log",
+      "original_sha256": "a96634564d1c2fed649343e1a0a359f392ba8f059776ed9676276bf5f26d6aed",
+      "available_in_git": "architecture-review-2026-10-13/integration/frontend-second-contracts.reviewed.log",
+      "local_path_prefixes_replaced": true,
+      "references": [
+        "tests/evidence/architecture-review-2026-10-13/integration/README-second-batch.md"
+      ],
+      "git_contents_sha256": "c260a8d82d5038d7703d777bae5bfab1518084e441526e3b6a9eef89de1cc3b0"
+    },
+    {
+      "original": "architecture-review-2026-10-13/integration/go-second-test.log",
+      "original_sha256": "d376240372e5cef3027cea2cea18a77c26f2d24f085421380246868efb067a79",
+      "available_in_git": "architecture-review-2026-10-13/integration/go-second-test.log",
+      "local_path_prefixes_replaced": false,
+      "references": [
+        "tests/evidence/architecture-review-2026-10-13/integration/README-second-batch.md"
+      ],
+      "git_contents_sha256": "d2d74ae5f615a5c93a3d1bc6babd5c653fb51639a2214a2b31a683631704b3e2"
+    },
+    {
+      "original": "architecture-review-2026-10-13/integration/go-second-vet.log",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "available_in_git": "architecture-review-2026-10-13/integration/go-second-vet.log",
+      "local_path_prefixes_replaced": false,
+      "references": [
+        "tests/evidence/architecture-review-2026-10-13/integration/README-second-batch.md"
+      ],
+      "git_contents_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "original": "architecture-review-2026-10-13/integration/resourcefs-second-test.log",
+      "original_sha256": "05b2d1bac8c27d5e137de6885bfe23a6098b2baad6529bf7afe9cf7edb003ade",
+      "available_in_git": "architecture-review-2026-10-13/integration/resourcefs-second-test.log",
+      "local_path_prefixes_replaced": false,
+      "references": [
+        "tests/evidence/architecture-review-2026-10-13/integration/README-second-batch.md"
+      ],
+      "git_contents_sha256": "3ddf42ca0e39ce23b2352182f884aeb21651b74e727923dbc34b0fcdf4ffe9f2"
+    },
+    {
+      "original": "architecture-review-2026-10-13/integration/second-diff-check.log",
+      "original_sha256": "f7deb4e46b7da92dd3bca49868ac9857bf299163acca46479b1d28d9a14918a8",
+      "available_in_git": "architecture-review-2026-10-13/integration/second-diff-check.log",
+      "local_path_prefixes_replaced": false,
+      "references": [
+        "tests/evidence/architecture-review-2026-10-13/integration/README-second-batch.md"
+      ],
+      "git_contents_sha256": "34cdf03937a85c65b32a3b959ac4fc38c77d8123ca62227cd09ad6688d63f293"
+    },
+    {
+      "original": "architecture-review-2026-10-13/resource-second-batch/resource-focused-go-test.log",
+      "original_sha256": "be404b0b4fba5597ef37638ef18c7cb675b94adf1c8c5d867154f43ffbc46f4f",
+      "available_in_git": "architecture-review-2026-10-13/resource-second-batch/resource-focused-go-test.log",
+      "local_path_prefixes_replaced": false,
+      "references": [
+        "architecture/architecture-judgments-2026-10-13.md"
+      ],
+      "git_contents_sha256": "162c1fb68460ebacb5afac99da76fe8e52d469d6be1169f74f5ff4e3ec4d23c0"
+    },
+    {
+      "original": "archive-index-production-2026-10-26/frontend-build.log",
+      "original_sha256": "5241a921d4d6dbea174c3cca0ad822daee5c904537d0c3c2f1bc0262a054b8a8",
+      "available_in_git": "archive-index-production-2026-10-26/frontend-build.reviewed.log",
+      "local_path_prefixes_replaced": true,
+      "references": [
+        "tests/evidence/archive-index-production-2026-10-26/README.md"
+      ],
+      "git_contents_sha256": "4a68d11352316e763e748f98318ed9a3c71b2c1199fa1b290d138fb77a8f6e43"
+    },
+    {
+      "original": "archive-index-production-2026-10-26/frontend-contracts.log",
+      "original_sha256": "ede6813891309476c4be559e8654b3144c3d0051d3c080758a2187c274c41703",
+      "available_in_git": "archive-index-production-2026-10-26/frontend-contracts.reviewed.log",
+      "local_path_prefixes_replaced": true,
+      "references": [
+        "tests/evidence/archive-index-production-2026-10-26/README.md"
+      ],
+      "git_contents_sha256": "bf64355b8fedd2b3522044b47bf95f3030ae4c79a909a6fc41f7c9509cb79b1c"
+    },
+    {
+      "original": "archive-index-production-2026-10-26/go-all.log",
+      "original_sha256": "f4ff8a6034758b9df5e04ecc61cb1818977e374253266b73690f9c6358b883ce",
+      "available_in_git": "archive-index-production-2026-10-26/go-all.log",
+      "local_path_prefixes_replaced": false,
+      "references": [
+        "tests/evidence/archive-index-production-2026-10-26/README.md"
+      ],
+      "git_contents_sha256": "da5cb0feb922dbb7786323161b9db5bb70c45e3faa63cc09f2e9db1deafff119"
+    },
+    {
+      "original": "archive-index-production-2026-10-26/go-vet.log",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "available_in_git": "archive-index-production-2026-10-26/go-vet.log",
+      "local_path_prefixes_replaced": false,
+      "references": [
+        "tests/evidence/archive-index-production-2026-10-26/README.md"
+      ],
+      "git_contents_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "original": "archive-index-production-2026-10-26/task-before.log",
+      "original_sha256": "42cfcc1c9caa4240cfc620f6adf976f86039d32aa5d6e761f40aa4af73a979bd",
+      "available_in_git": "archive-index-production-2026-10-26/task-before.log",
+      "local_path_prefixes_replaced": false,
+      "references": [
+        "tests/evidence/archive-index-production-2026-10-26/README.md"
+      ],
+      "git_contents_sha256": "8614302e2ed59fbfd51734544a914b67ff2da0bca9859191f8c3be29699fc33f"
+    },
+    {
+      "original": "archive-index-production-2026-10-26/task-regressions.log",
+      "original_sha256": "2ce9aec72937f9b934244cfd288eeb4422f189c906606483d8a9092f9fc32993",
+      "available_in_git": "archive-index-production-2026-10-26/task-regressions.log",
+      "local_path_prefixes_replaced": false,
+      "references": [
+        "tests/evidence/archive-index-production-2026-10-26/README.md"
+      ],
+      "git_contents_sha256": "9f85f3035403e7a7f8d217b00e1e900f1ad3efe70c818f2b79ee93523406408f"
+    },
+    {
+      "original": "batch2-independent-review-2026-10-13/authority-regressions.log",
+      "original_sha256": "957d3ed9ceb7757f85d83df4453389004ca3fdc0db864b0b6e89ca181db57c21",
+      "available_in_git": "batch2-independent-review-2026-10-13/authority-regressions.log",
+      "local_path_prefixes_replaced": false,
+      "references": [
+        "tests/batch2-independent-review-2026-10-13.md",
+        "tests/evidence/batch3-2026-10-13/README.md"
+      ],
+      "git_contents_sha256": "460b8e4ebfbe5b676b8b5b3ab7fb0ec839c378a2d438d153e24fd11dd558ae8b"
+    },
+    {
+      "original": "batch2-independent-review-2026-10-13/prior-five-regressions.log",
+      "original_sha256": "fafe6835eac5c65f56c400926120e38231ee9923db038e353adc8a02e1c4ff5c",
+      "available_in_git": "batch2-independent-review-2026-10-13/prior-five-regressions.log",
+      "local_path_prefixes_replaced": false,
+      "references": [
+        "tests/batch2-independent-review-2026-10-13.md"
+      ],
+      "git_contents_sha256": "59d7f2ec28498614db3f612ed9b81b38ac6ad4a251ba6eee6f4b43aaf7330275"
+    },
+    {
+      "original": "batch3-2026-10-13/authority-regressions-after.log",
+      "original_sha256": "d6043d94cb2229d682633c92dfb6d2bb0c158f027be6511ab24626a168af2b8e",
+      "available_in_git": "batch3-2026-10-13/authority-regressions-after.log",
+      "local_path_prefixes_replaced": false,
+      "references": [
+        "decisions/ADR-2026-10-13-business-commit-boundary.md",
+        "issues/architecture-defects-2026-10-13.md",
+        "tests/evidence/batch3-2026-10-13/README.md"
+      ],
+      "git_contents_sha256": "d6043d94cb2229d682633c92dfb6d2bb0c158f027be6511ab24626a168af2b8e"
+    },
+    {
+      "original": "batch3-2026-10-13/prior-five-regressions.log",
+      "original_sha256": "a2766f5919079364fed859d550b240bbbee7c1df63b6cd3d534511612b49821b",
+      "available_in_git": "batch3-2026-10-13/prior-five-regressions.log",
+      "local_path_prefixes_replaced": false,
+      "references": [
+        "tests/evidence/batch3-2026-10-13/README.md"
+      ],
+      "git_contents_sha256": "a2766f5919079364fed859d550b240bbbee7c1df63b6cd3d534511612b49821b"
+    },
+    {
+      "original": "catalog-performance-investigation-2026-10-14/batching-after.log",
+      "original_sha256": "12c22dc20a2fd8f0a5ad71cd78de20f10d7813570397ffd621312291eee95385",
+      "available_in_git": "catalog-performance-investigation-2026-10-14/batching-after.log",
+      "local_path_prefixes_replaced": false,
+      "references": [
+        "tests/evidence/catalog-performance-investigation-2026-10-14/README.md"
+      ],
+      "git_contents_sha256": "783487911347d361fc3584dd7906a6e16b63dd2664ebb3cd6ffdcb63883fa5a3"
+    },
+    {
+      "original": "catalog-performance-investigation-2026-10-14/batching-before.log",
+      "original_sha256": "255fa9a7ad1f2fd7461855ae11fef7efab7f75a3dea66271a10d28db7660220d",
+      "available_in_git": "catalog-performance-investigation-2026-10-14/batching-before.log",
+      "local_path_prefixes_replaced": false,
+      "references": [
+        "tests/evidence/catalog-performance-investigation-2026-10-14/README.md"
+      ],
+      "git_contents_sha256": "cd6a628999e504aeac231c57e59a5c28c87422c6c2d38f512a892d420ab4ab12"
+    },
+    {
+      "original": "catalog-performance-investigation-2026-10-14/batching-final.log",
+      "original_sha256": "0c2883f51aaca2a4745b3af5c47b17b96af28006ff6c7ead7972d5c71972aace",
+      "available_in_git": "catalog-performance-investigation-2026-10-14/batching-final.log",
+      "local_path_prefixes_replaced": false,
+      "references": [
+        "tests/evidence/catalog-performance-investigation-2026-10-14/README.md"
+      ],
+      "git_contents_sha256": "0dc7d437c3a35fdf294adfa3d6fcb1bdd919687a203650a70c46f4f7490cf17f"
+    },
+    {
+      "original": "catalog-performance-investigation-2026-10-14/diff-check.log",
+      "original_sha256": "0525570765f6887cb3253db81320b92941245feca9833294ab7cfaaa344777e1",
+      "available_in_git": "catalog-performance-investigation-2026-10-14/diff-check.log",
+      "local_path_prefixes_replaced": false,
+      "references": [
+        "tests/evidence/catalog-performance-investigation-2026-10-14/README.md"
+      ],
+      "git_contents_sha256": "619b03e542e1f747a18310d46551918f8252e067006dd09a05771e9a79833397"
+    },
+    {
+      "original": "catalog-performance-investigation-2026-10-14/frontend-build.log",
+      "original_sha256": "96dc311f91e7a7efcc7cd8a4573d106578d07795b1cbb0f37e48931e8e545e30",
+      "available_in_git": "catalog-performance-investigation-2026-10-14/frontend-build.reviewed.log",
+      "local_path_prefixes_replaced": true,
+      "references": [
+        "tests/evidence/catalog-performance-investigation-2026-10-14/README.md"
+      ],
+      "git_contents_sha256": "bae222df246d9086efe4a0f444580be31005bec67ba82ac5d205e40ac6a1c956"
+    },
+    {
+      "original": "catalog-performance-investigation-2026-10-14/full-pipeline-after.log",
+      "original_sha256": "1ad240575ed6ee9eb5b32bde3e6652224877df5b8d72f4f8e2cebe10e99af964",
+      "available_in_git": "catalog-performance-investigation-2026-10-14/full-pipeline-after.log",
+      "local_path_prefixes_replaced": false,
+      "references": [
+        "tests/evidence/catalog-performance-investigation-2026-10-14/README.md"
+      ],
+      "git_contents_sha256": "d770eb9dd216cc1e000b500b8c92bf02772c23e265a45d359bb9fcad2c6e092b"
+    },
+    {
+      "original": "catalog-performance-investigation-2026-10-14/go-all.log",
+      "original_sha256": "58a0cc2336830176e5fcf360b0ce10f22153690eb628d0a1b0c738037d9f0ae8",
+      "available_in_git": "catalog-performance-investigation-2026-10-14/go-all.log",
+      "local_path_prefixes_replaced": false,
+      "references": [
+        "tests/evidence/catalog-performance-investigation-2026-10-14/README.md"
+      ],
+      "git_contents_sha256": "2a68da89ed3f8ec9f88d141d75b804be9cf4d7a2e534e7e298a7c37722367d02"
+    },
+    {
+      "original": "catalog-performance-investigation-2026-10-14/go-vet.log",
+      "original_sha256": "2ab4bfa2c902f3947feeec600d5d33f6d84aa4d1f899ee3deb094637a8d4d746",
+      "available_in_git": "catalog-performance-investigation-2026-10-14/go-vet.log",
+      "local_path_prefixes_replaced": false,
+      "references": [
+        "tests/evidence/catalog-performance-investigation-2026-10-14/README.md"
+      ],
+      "git_contents_sha256": "c488cf82b3ddecad12dcc1290a7f5cb1574f9fd403bdb1affb9d3e7509cecc67"
+    },
+    {
+      "original": "catalog-performance-investigation-2026-10-14/index-demo-tests-final.log",
+      "original_sha256": "1bf3ac030bd422a69f1b57c2bf26839d026acca9d27d63426db2be8414dc246e",
+      "available_in_git": "catalog-performance-investigation-2026-10-14/index-demo-tests-final.log",
+      "local_path_prefixes_replaced": false,
+      "references": [
+        "tests/evidence/catalog-performance-investigation-2026-10-14/README.md",
+        "tests/index-mount-demo-2026-10-14.md"
+      ],
+      "git_contents_sha256": "a4292b48f1e7b9a7d96aa0587cf2481dc938c3682b556871516202c0bfe9e39b"
+    },
+    {
+      "original": "catalog-performance-investigation-2026-10-14/parse-after.log",
+      "original_sha256": "575c3d7180e0c24ea87d10c80a8d38de854a24bf09618c05fb65ace5c5e19f55",
+      "available_in_git": "catalog-performance-investigation-2026-10-14/parse-after.log",
+      "local_path_prefixes_replaced": false,
+      "references": [
+        "tests/evidence/catalog-performance-investigation-2026-10-14/README.md"
+      ],
+      "git_contents_sha256": "736e57a8cd35a13d49db3bdf1ae9bc5eccbc8d3918cd49fed9f2b521e3095f59"
+    },
+    {
+      "original": "catalog-performance-investigation-2026-10-14/parse-before.log",
+      "original_sha256": "b85a321562cea9aa4ebffe1ee45c046ecd924db6b3858613b389bfbf64a9c64e",
+      "available_in_git": "catalog-performance-investigation-2026-10-14/parse-before.log",
+      "local_path_prefixes_replaced": false,
+      "references": [
+        "tests/evidence/catalog-performance-investigation-2026-10-14/README.md"
+      ],
+      "git_contents_sha256": "f5a5eb8f7da5ab672f26541a1b5097f175f2f3108fe03280b2c8aa32d985abee"
+    },
+    {
+      "original": "catalog-performance-investigation-2026-10-14/parse-cache-regressions.log",
+      "original_sha256": "1dab3449d86e1cc53ce34ea96d4297522a8a1758df3d0a4b5ae30ecc205f474d",
+      "available_in_git": "catalog-performance-investigation-2026-10-14/parse-cache-regressions.log",
+      "local_path_prefixes_replaced": false,
+      "references": [
+        "tests/evidence/catalog-performance-investigation-2026-10-14/README.md"
+      ],
+      "git_contents_sha256": "3f35adb401e5ccb96da5d2ab3cf39b43e564e067cb379d6ae5ccc4bf9cea246c"
+    },
+    {
+      "original": "catalog-performance-investigation-2026-10-14/row-invalidation-ablation.log",
+      "original_sha256": "38a66ac0033ddaf7200505e0b337340f3c78383f82e90a60f2d7062ecd71d315",
+      "available_in_git": "catalog-performance-investigation-2026-10-14/row-invalidation-ablation.log",
+      "local_path_prefixes_replaced": false,
+      "references": [
+        "tests/evidence/catalog-performance-investigation-2026-10-14/README.md"
+      ],
+      "git_contents_sha256": "9cd406939eba80d8004309868c4b7721b7e0897c899b71c1b70b09568640ab6c"
+    },
+    {
+      "original": "demo-workspace-2026-10-15/attempt1-smoke.log",
+      "original_sha256": "bb6ac90c50f45023a00c47fe7bc3aa7d06a8a15e5fa91c8c9bd11c7263aefb0a",
+      "available_in_git": "demo-workspace-2026-10-15/attempt1-smoke.log",
+      "local_path_prefixes_replaced": false,
+      "references": [
+        "tests/evidence/demo-workspace-2026-10-15/README.md"
+      ],
+      "git_contents_sha256": "be9d4194976593f4d368599a356397d516b8d3b9d413fe720a64745c6509ffff"
+    },
+    {
+      "original": "demo-workspace-2026-10-15/diff-check.log",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "available_in_git": "demo-workspace-2026-10-15/diff-check.log",
+      "local_path_prefixes_replaced": false,
+      "references": [
+        "tests/evidence/demo-workspace-2026-10-15/README.md"
+      ],
+      "git_contents_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "original": "demo-workspace-2026-10-15/fixture-and-prior-real-tests-final.log",
+      "original_sha256": "ac8bf0b13b9f054517da031feda35cfc77f0ab9c213b78d6b3b1aa5eddaed50c",
+      "available_in_git": "demo-workspace-2026-10-15/fixture-and-prior-real-tests-final.log",
+      "local_path_prefixes_replaced": false,
+      "references": [
+        "tests/evidence/demo-workspace-2026-10-15/README.md"
+      ],
+      "git_contents_sha256": "b451f0ce2fa26fc621d5795f5085b1a7d65f0ef6bbc28ad88bf54af88b3c3cc9"
+    },
+    {
+      "original": "demo-workspace-2026-10-15/fixture-tests.log",
+      "original_sha256": "b040427bf4332435c23c88498fcaf85a70dd7f48acf1873818d2f1e92b04f7c3",
+      "available_in_git": "demo-workspace-2026-10-15/fixture-tests.log",
+      "local_path_prefixes_replaced": false,
+      "references": [
+        "tests/evidence/demo-workspace-2026-10-15/README.md"
+      ],
+      "git_contents_sha256": "9bf906cae65b9f2c9153adcb2d1b3b739160f4de0412ffccef721b91f2d4e32e"
+    },
+    {
+      "original": "demo-workspace-2026-10-15/frontend-build.log",
+      "original_sha256": "01b3a179e84df32d36e971c02fa118e96511377fb2a422f1f96bd28db148f095",
+      "available_in_git": "demo-workspace-2026-10-15/frontend-build.reviewed.log",
+      "local_path_prefixes_replaced": true,
+      "references": [
+        "tests/evidence/demo-workspace-2026-10-15/README.md"
+      ],
+      "git_contents_sha256": "fb9e0d403f0935be32d4003498b1f7a8886bf411a3cede6aa70e3d0a05102903"
+    },
+    {
+      "original": "demo-workspace-2026-10-15/go-all-final.log",
+      "original_sha256": "2a55ae5a925db624e0eb21120b2e21d70917e94a29293a211ea77d646a0a1519",
+      "available_in_git": "demo-workspace-2026-10-15/go-all-final.log",
+      "local_path_prefixes_replaced": false,
+      "references": [
+        "tests/evidence/demo-workspace-2026-10-15/README.md"
+      ],
+      "git_contents_sha256": "4a576702fec14cd7ff35e0307a9aab1325da2b203e8bccd3ee0166a67a6d279c"
+    },
+    {
+      "original": "demo-workspace-2026-10-15/go-all-rerun.log",
+      "original_sha256": "4027bfafb9e89d7298fe187fde4ad04f8d4af53c91e71d27668aa99dcec545f1",
+      "available_in_git": "demo-workspace-2026-10-15/go-all-rerun.log",
+      "local_path_prefixes_replaced": false,
+      "references": [
+        "tests/evidence/demo-workspace-2026-10-15/README.md"
+      ],
+      "git_contents_sha256": "3e8ca5ae6a5eba4c59ae656bd7f469fc181936ff8c08530a7bcca149f74baee4"
+    },
+    {
+      "original": "demo-workspace-2026-10-15/go-all.log",
+      "original_sha256": "6c58dcb548d23d178b6bb4ef2956e801c889eba75333720edf678965b24440b9",
+      "available_in_git": "demo-workspace-2026-10-15/go-all.log",
+      "local_path_prefixes_replaced": false,
+      "references": [
+        "tests/evidence/demo-workspace-2026-10-15/README.md"
+      ],
+      "git_contents_sha256": "7750f9dc39550342142526323e89b7e159ccbf9dd6c030468f039e3adf6f3c92"
+    },
+    {
+      "original": "demo-workspace-2026-10-15/go-vet.log",
+      "original_sha256": "fd7cfebaabe2516b1a85936ffa7f73d3cbf2655705e4e34572d16ceb42774f7e",
+      "available_in_git": "demo-workspace-2026-10-15/go-vet.log",
+      "local_path_prefixes_replaced": false,
+      "references": [
+        "tests/evidence/demo-workspace-2026-10-15/README.md"
+      ],
+      "git_contents_sha256": "214ec1375798ed764ef68773610665a8eef01a871cf8f20d29058ec86fa93192"
+    },
+    {
+      "original": "demo-workspace-2026-10-15/priority-edit-regression-before.log",
+      "original_sha256": "c2eacaaf8909b55b315e59ea9100e4f84175353c87aa3df60d3c7d3a1b5e3f9d",
+      "available_in_git": "demo-workspace-2026-10-15/priority-edit-regression-before.log",
+      "local_path_prefixes_replaced": false,
+      "references": [
+        "tests/evidence/demo-workspace-2026-10-15/README.md"
+      ],
+      "git_contents_sha256": "87b005ffea1c6af92a5784744a937c056c03cef69c3c27e2a6fb6458d333d80f"
+    },
+    {
+      "original": "demo-workspace-2026-10-15/unrelated-task-regression.log",
+      "original_sha256": "d902a02a415550063c6050f0e6320fbcd35163152fa6ff2dd073d6ad9a860118",
+      "available_in_git": "demo-workspace-2026-10-15/unrelated-task-regression.log",
+      "local_path_prefixes_replaced": false,
+      "references": [
+        "tests/evidence/demo-workspace-2026-10-15/README.md"
+      ],
+      "git_contents_sha256": "84a7cf85e90b32382331cabd3151e77bee053e929f623e8837188f35444ceb0b"
+    },
+    {
+      "original": "launcher-second-batch-2026-10-13/r11-stream-end-before-reap-baseline.log",
+      "original_sha256": "6825f5cc5f9fb6f2c1f170850508352931e92e8ba65cbcdef3c5cffc5e6f443f",
+      "available_in_git": "launcher-second-batch-2026-10-13/r11-stream-end-before-reap-baseline.log",
+      "local_path_prefixes_replaced": false,
+      "references": [
+        "tests/evidence/launcher-second-batch-2026-10-13/README.md"
+      ],
+      "git_contents_sha256": "27700b586eb45956cbc4ec063e81df94b62db28cf53962ac0e44a97c2b04e786"
+    },
+    {
+      "original": "launcher-second-batch-2026-10-13/r11-stream-end-before-reap-fixed.log",
+      "original_sha256": "16dbc2b941bb1df12925111519fc38ba5b2e8e5eeb85315ab2a8c1885d43a9ba",
+      "available_in_git": "launcher-second-batch-2026-10-13/r11-stream-end-before-reap-fixed.log",
+      "local_path_prefixes_replaced": false,
+      "references": [
+        "tests/evidence/launcher-second-batch-2026-10-13/README.md"
+      ],
+      "git_contents_sha256": "d63617daf2e29fb3cbcaa356b74304bd41264125f542eede1ff6e4df231435b8"
+    },
+    {
+      "original": "repair-completion-check-2026-10-13/independent-regressions.log",
+      "original_sha256": "c420448eda3ab42040269683efb676fb201a8a6672fafbe80663c588a7f9ce7e",
+      "available_in_git": "repair-completion-check-2026-10-13/independent-regressions.log",
+      "local_path_prefixes_replaced": false,
+      "references": [
+        "tests/evidence/batch2-2026-10-13/README.md"
+      ],
+      "git_contents_sha256": "033da19f9c213ff4e367d0fb27d7bb431cadbca86b191d1126f665fbb5b39ee3"
+    }
+  ]
+}

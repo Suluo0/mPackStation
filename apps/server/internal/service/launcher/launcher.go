@@ -139,8 +139,9 @@ type LaunchSpec struct {
 	// XmsMB 初始堆；0 表示不注入。内核会把大于 Xmx 的值压到 Xmx。
 	XmsMB int
 	// JVMArgs 额外 JVM 参数（GC 调优等）。
-	JVMArgs []string
-	AIDebug bool
+	JVMArgs      []string
+	AIDebug      bool
+	IdentityFile string
 }
 
 // Launch runs `mpack-launcher launch --version <v> --dir <d> --username <u>
@@ -174,6 +175,12 @@ func (r *Runner) Launch(ctx context.Context, spec LaunchSpec, phaseFn PhaseHandl
 
 // LaunchStart is the outcome of LaunchManaged: the pid of the game and whether
 // the kernel is still holding the process (managed) or already let it go.
+// LaunchRejected proves that the kernel refused to start the game.
+type LaunchRejected struct{ Cause error }
+
+func (e *LaunchRejected) Error() string { return e.Cause.Error() }
+func (e *LaunchRejected) Unwrap() error { return e.Cause }
+
 type LaunchStart struct {
 	PID            int
 	Managed        bool
@@ -227,6 +234,9 @@ func (r *Runner) LaunchManaged(ctx context.Context, spec LaunchSpec, h ManagedHa
 	}
 
 	cmd := exec.Command(r.BinPath, args...)
+	if spec.IdentityFile != "" {
+		cmd.Env = append(cmd.Environ(), "MPACK_LAUNCH_IDENTITY="+spec.IdentityFile)
+	}
 	cmd.WaitDelay = 3 * time.Second
 	stdout, err := cmd.StdoutPipe()
 	if err != nil {
@@ -268,14 +278,20 @@ func (r *Runner) LaunchManaged(ctx context.Context, spec LaunchSpec, h ManagedHa
 					h.OnLog(ev.Stream, ev.Line)
 				}
 			case "exit":
+				if startedPID == 0 || exitSeen {
+					continue
+				}
 				exitSeen = true
 				if h.OnExit != nil {
 					h.OnExit(ev.Code)
 				}
 			case "result":
+				if resultSeen {
+					continue
+				}
 				if !ev.Success {
 					select {
-					case failed <- fmt.Errorf("%s: %s", ev.Error, ev.Message):
+					case failed <- &LaunchRejected{Cause: fmt.Errorf("%s: %s", ev.Error, ev.Message)}:
 					default:
 					}
 					resultSeen = true
@@ -349,7 +365,7 @@ func (r *Runner) LaunchManaged(ctx context.Context, spec LaunchSpec, h ManagedHa
 		case <-finished:
 			return cause
 		case <-time.After(3 * time.Second):
-			return fmt.Errorf("%w (process cleanup not confirmed after 3s)", cause)
+			return fmt.Errorf("%v (process cleanup not confirmed after 3s)", cause)
 		}
 	}
 

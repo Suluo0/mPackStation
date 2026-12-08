@@ -132,6 +132,9 @@ func (a *API) assembleFromPackAuthority(ctx context.Context, pack store.PackReco
 		return nil, err
 	}
 	for _, asset := range assets {
+		if isTrackedRecipeAsset(asset) {
+			continue
+		}
 		if !validPackAssetPath(asset.LogicalPath) || importFileKind(asset.LogicalPath) == "mod" {
 			return nil, ErrInvalidBuildInput
 		}
@@ -155,6 +158,23 @@ func (a *API) assembleFromPackAuthority(ctx context.Context, pack store.PackReco
 			return nil, &DomainError{Status: 422, Code: "build_asset_unavailable", Message: "项目文件缺失或与登记内容不一致：" + asset.LogicalPath}
 		}
 		overrides = append(overrides, BuildFile{Path: "overrides/" + asset.LogicalPath, Content: data})
+	}
+	recipeFiles, err := a.buildRecipeOverrides(ctx, pack)
+	if err != nil {
+		return nil, err
+	}
+	knownPaths := make(map[string]bool, len(files)+len(overrides))
+	for _, file := range files {
+		knownPaths["overrides/"+file.Path] = true
+	}
+	for _, file := range overrides {
+		knownPaths[file.Path] = true
+	}
+	for _, file := range recipeFiles {
+		if knownPaths[file.Path] {
+			return nil, &DomainError{Status: 409, Code: "build_recipe_override_collision", Message: "存在同路径的项目资产和配方覆盖：" + file.Path}
+		}
+		overrides = append(overrides, file)
 	}
 	if len(files) == 0 && len(overrides) == 0 {
 		return nil, &DomainError{Status: 422, Code: "build_no_mods", Message: "整合包里没有任何模组，装配结果为空"}

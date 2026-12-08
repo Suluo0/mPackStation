@@ -27,7 +27,7 @@ func TestImportInputAndResultRemainBoundAcrossFailureAndRetry(t *testing.T) {
 	service.SetStager(stager)
 	root := t.TempDir()
 	service.projectRoot = func() (string, error) { return root, nil }
-	queue, err := task.NewQueue(db)
+	queue, err := task.NewQueue(store.NewTaskStore(db))
 	if err != nil {
 		t.Fatal(err)
 	}

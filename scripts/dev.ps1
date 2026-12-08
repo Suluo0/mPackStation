@@ -8,19 +8,39 @@ param(
 
 # mPackStation dev（Windows）：一键启动唯一标准服务（后端 18872 + 前端 5271，AGENTS.md 定稿）。
 # 与 scripts/dev.sh 对齐：同一套端口、同一条数据目录口径、同样的代理存活检测。
+if ($WebPort -ne 5271 -or $ServerPort -ne 18872) {
+    throw 'Development requires frontend 5271 and backend 18872 on loopback.'
+}
 . (Join-Path $PSScriptRoot 'common.ps1')
 $go = Get-GoCommand
 $npm = Get-NpmCommand
 
 if (-not $DataDir) { $DataDir = Get-DevDataDir }
+if ((Test-Path -LiteralPath $DataDir -PathType Container) -and
+    -not (Test-Path -LiteralPath (Join-Path $DataDir "mpackstation.db") -PathType Leaf) -and
+    (Get-ChildItem -LiteralPath $DataDir -Force | Select-Object -First 1)) {
+    throw "mpackstation.db is missing from a nonempty data directory. Existing files were preserved."
+}
 if (-not (Test-Path -LiteralPath $DataDir)) {
     New-Item -ItemType Directory -Force -Path $DataDir | Out-Null
 }
 $dataPath = (Resolve-Path -LiteralPath $DataDir).Path
 
+$logDir = Join-Path $script:RepoRoot '.tmp/dev'
+# A backend doing an integrity check may have no listener yet. Check ownership
+# before spawning a second copy, including a backend from another worktree.
+foreach ($ownerPath in @((Join-Path $dataPath 'server.lock'), (Join-Path $logDir 'server.pid'), (Join-Path $logDir 'web.pid'))) {
+    if (-not (Test-Path -LiteralPath $ownerPath -PathType Leaf)) { continue }
+    $ownerId = 0
+    $recorded = ([string](Get-Content -LiteralPath $ownerPath -Raw -ErrorAction SilentlyContinue)).Trim()
+    if ([int]::TryParse($recorded, [ref]$ownerId) -and $ownerId -gt 0 -and
+        (Get-Process -Id $ownerId -ErrorAction SilentlyContinue)) {
+        Write-Host "[dev] 当前开发实例正在启动或运行（PID $ownerId）。查看 $logDir 中的日志。"
+        exit 0
+    }
+}
 Assert-PortFree $WebPort
 Assert-PortFree $ServerPort
-$logDir = Join-Path $script:RepoRoot '.tmp/dev'
 New-Item -ItemType Directory -Force -Path $logDir | Out-Null
 
 # ── 代理透传（带存活检测）──────────────────────────────────────────────
@@ -68,12 +88,12 @@ if (Test-Path -LiteralPath $launcherExe) {
 }
 
 Write-Host "[dev] starting backend  (go run, 127.0.0.1:$ServerPort, data $dataPath)"
-$serverArgs = @('run', './cmd/server', '-addr', "127.0.0.1:$ServerPort", '-data', $dataPath)
+$serverArgs = @('run', './cmd/server', '-addr', "127.0.0.1:$ServerPort", '-data', "`"$dataPath`"")
 
 # 无鉴权模式（2026-10-03 定调）：本机单用户 IDE，前后端都只监听回环。
 # 不传 --host：交给 vite.config.ts 的 server.host，命令行会覆盖它。
 Write-Host "[dev] starting frontend (vite, 127.0.0.1:$WebPort)"
-$webArgs = @('run', 'dev', '--', '--port', "$WebPort")
+$webArgs = @('run', 'dev')
 
 $server = Start-Process -FilePath $go -ArgumentList $serverArgs -WorkingDirectory $script:ServerDir -RedirectStandardOutput $serverLog -RedirectStandardError $serverError -WindowStyle Hidden -PassThru
 $web = Start-Process -FilePath $npm -ArgumentList $webArgs -WorkingDirectory $script:WebDir -RedirectStandardOutput $webLog -RedirectStandardError $webError -WindowStyle Hidden -PassThru
@@ -86,6 +106,7 @@ $serverReady = $false
 $webReady = $false
 $deadline = (Get-Date).AddSeconds(90)
 while ((Get-Date) -lt $deadline -and -not ($serverReady -and $webReady)) {
+    if ($server.HasExited -or $web.HasExited) { break }
     if (-not $serverReady) {
         try {
             $resp = Invoke-WebRequest -Uri "http://127.0.0.1:$ServerPort/api/health" -TimeoutSec 2 -UseBasicParsing
@@ -98,12 +119,22 @@ while ((Get-Date) -lt $deadline -and -not ($serverReady -and $webReady)) {
     if (-not ($serverReady -and $webReady)) { Start-Sleep -Seconds 2 }
 }
 
-Write-Host "Started mPackStation development processes."
+if ($server.HasExited -or $web.HasExited) {
+    Write-Error "开发进程已退出。请检查 $serverError 和 $webError。"
+    exit 1
+}
+if ($serverReady -and $webReady) {
+    Write-Host "[dev] 前后端已就绪。"
+} else {
+    $phase = Get-Content -LiteralPath $serverLog -Tail 50 -ErrorAction SilentlyContinue |
+        Select-String 'startup_phase=' | Select-Object -Last 1
+    if ($phase -match 'startup_phase=database_check\b') {
+        Write-Host "[dev] 数据库迁移或完整性检查仍在进行。"
+    } else {
+        Write-Host "[dev] 前后端仍在启动。"
+    }
+}
 Write-Host "  server pid=$($server.Id)  http://127.0.0.1:$ServerPort  ready=$serverReady"
 Write-Host "  web    pid=$($web.Id)  http://127.0.0.1:$WebPort  ready=$webReady"
 Write-Host "Logs: $logDir"
 Write-Host "Stop with: scripts/dev-stop.ps1"
-if (-not ($serverReady -and $webReady)) {
-    Write-Host "WARNING: not all processes became ready within 90s; check logs above." -ForegroundColor Yellow
-    exit 1
-}

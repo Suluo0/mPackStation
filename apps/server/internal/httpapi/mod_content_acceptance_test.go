@@ -38,7 +38,7 @@ func modContentHTTPFixture(t *testing.T) (*service.API, *task.Queue, string, str
 		db.Close()
 		t.Fatal(err)
 	}
-	q, err := task.NewQueue(db)
+	q, err := task.NewQueue(store.NewTaskStore(db))
 	if err != nil {
 		db.Close()
 		t.Fatal(err)

@@ -13,7 +13,7 @@
 - `go-all-final.log`：最后检查再次复现同一task锁等待用例失败；16包通过、task失败，全仓门禁未通过，不能只引用中间17包PASS。
 - `priority-edit-regression-before.log`：先索引文件再编辑时，组合索引名称元数据丢失的FAIL；最终修复及实包组合验证通过。
 - `dependency-scope.json`：独立Demo不依赖生产task/store；`summary.json`绑定11个Go文件、输入及运行二进制摘要。
-- `go-vet.log`、`frontend-build.log`、`http-boundary.log`、`diff-check.log`：其他门禁。
+- `go-vet.log`、`frontend-build.reviewed.log`、`http-boundary.log`、`diff-check.log`：其他门禁。
 - `summary.json`：最终结果、范围、门禁和源码/输入/二进制摘要。
 - `attempt1-smoke.log`：初始实包因重复许可证ZIP条目被整包拒绝的失败。
 - `mod-only-cold-smoke.json`、`mod-only-resume-smoke.json`：补单文件段前的中间窗口；不是最终性能记录。

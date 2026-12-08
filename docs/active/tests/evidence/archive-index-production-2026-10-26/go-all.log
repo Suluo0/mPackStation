@@ -1,0 +1,19 @@
+?   	mpackstation/cmd/server	[no test files]
+ok  	mpackstation/internal/application/composition	2.734s
+ok  	mpackstation/internal/blobstore	3.689s
+ok  	mpackstation/internal/catalogrecipe	1.508s
+ok  	mpackstation/internal/catalogresolver	4.001s
+ok  	mpackstation/internal/catalogtext	4.909s
+ok  	mpackstation/internal/config	2.183s
+ok  	mpackstation/internal/httpapi	63.100s
+ok  	mpackstation/internal/instlock	6.395s
+ok  	mpackstation/internal/logging	5.583s
+ok  	mpackstation/internal/mountedindex	5.854s
+ok  	mpackstation/internal/obs	4.878s
+ok  	mpackstation/internal/platform	5.119s
+ok  	mpackstation/internal/provider	7.348s
+ok  	mpackstation/internal/service	86.237s
+ok  	mpackstation/internal/service/launcher	4.296s
+ok  	mpackstation/internal/store	58.789s
+ok  	mpackstation/internal/task	13.474s
+?   	mpackstation/tools/index-mount-demo	[no test files]

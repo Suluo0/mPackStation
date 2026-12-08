@@ -43,7 +43,7 @@ func admissionFixture(t *testing.T, kind task.Kind, runner *admissionRunner) (*A
 	if err := reg.Register(kind, task.HandlerFunc(handler)); err != nil {
 		t.Fatal(err)
 	}
-	q, err := task.NewQueue(db, task.WithRegistry(reg))
+	q, err := task.NewQueue(store.NewTaskStore(db), task.WithRegistry(reg))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -165,7 +165,7 @@ func TestLauncherAdmissionRejectsCancelAfterAuthorization(t *testing.T) {
 				t.Fatal(err)
 			}
 			var err error
-			q, err = task.NewQueue(db, task.WithRegistry(reg))
+			q, err = task.NewQueue(store.NewTaskStore(db), task.WithRegistry(reg))
 			if err != nil {
 				t.Fatal(err)
 			}

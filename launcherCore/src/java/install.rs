@@ -8,11 +8,15 @@ use std::path::{Path, PathBuf};
 use futures_util::stream::{FuturesUnordered, StreamExt};
 use serde::Deserialize;
 
-use crate::download::cache::download_file_with_owner;
-use crate::download::item::DownloadItem;
+use crate::download::cache::{download_file_with_owner, fetch_metadata, MAX_METADATA_BYTES};
+use crate::download::item::{verify_sha1_bytes, DownloadItem};
 use crate::download::mirror::Mirror;
 use crate::error::LauncherError;
 use crate::lock::InstallContext;
+use crate::mrpack::{
+    archive::{checked_target, target_key},
+    safe_join_relative, valid_digest, validate_version_component,
+};
 use crate::Result;
 /// Mojang Java runtime 清单（all.json）
 #[derive(Deserialize)]
@@ -31,9 +35,7 @@ struct RuntimeComponent {
 
 #[derive(Deserialize)]
 struct ManifestRef {
-    #[allow(dead_code)]
     sha1: String,
-    #[allow(dead_code)]
     size: u64,
     url: String,
 }
@@ -112,21 +114,30 @@ async fn download_java_unlocked(
     );
 
     // 3. 下载 manifest
-    let manifest = fetch_manifest(&component.manifest.url, mirror).await?;
+    let manifest = fetch_manifest(&component.manifest, mirror).await?;
 
     // 4. 收集所有需要下载的文件
-    let component_dir = runtime_dir.join(&component_name);
-    std::fs::create_dir_all(&component_dir)?;
-
+    validate_version_component(component_name)?;
+    let component_dir = checked_target(runtime_dir, Path::new(component_name), true)?;
+    let mut targets = std::collections::HashSet::new();
     let mut items: Vec<DownloadItem> = Vec::new();
     for (rel_path, file_info) in &manifest.files {
+        let relative = safe_join_relative(Path::new(""), rel_path)?;
+        if !targets.insert(target_key(&relative)) {
+            return Err(LauncherError::InvalidArgument(
+                "Duplicate Java runtime destination".into(),
+            ));
+        }
         if file_info.file_type != "file" {
             continue;
         }
-        let downloads = match &file_info.downloads {
-            Some(d) => d,
-            None => continue,
-        };
+        let downloads = file_info
+            .downloads
+            .as_ref()
+            .filter(|item| valid_digest(&item.raw.sha1, 40))
+            .ok_or_else(|| {
+                LauncherError::InvalidArgument("Java runtime file has no download digest".into())
+            })?;
 
         // PCL2 #3827: 跳过 3 个无意义大量重复文件（LICENSE 等），BMCLAPI 对这些文件限流严重
         const SKIP_SHA1S: &[&str] = &[
@@ -139,10 +150,7 @@ async fn download_java_unlocked(
             continue;
         }
 
-        let dest = component_dir.join(rel_path);
-        if let Some(parent) = dest.parent() {
-            std::fs::create_dir_all(parent)?;
-        }
+        let dest = checked_target(&component_dir, &relative, false)?;
 
         let item = DownloadItem::new(
             downloads.raw.url.clone(),
@@ -154,7 +162,9 @@ async fn download_java_unlocked(
         items.push(item);
     }
 
-    // 5. 并发下载（限制 8 并发）
+    std::fs::create_dir_all(&component_dir)?;
+
+    // 5. 并发下载
     let file_count = items.len();
     tracing::info!("开始下载 {} 个 Java 文件", file_count);
     let mut pending = items.into_iter();
@@ -206,6 +216,16 @@ async fn download_java_unlocked(
         )));
     }
 
+    let installed =
+        crate::java::JavaRuntime::detect_from(&java_exe).ok_or(LauncherError::JavaNotFound {
+            required: major_version,
+        })?;
+    if installed.major_version < major_version {
+        return Err(LauncherError::JavaVersionIncompatible {
+            found: installed.version_string,
+            required: major_version,
+        });
+    }
     Ok(java_exe)
 }
 
@@ -220,32 +240,34 @@ async fn fetch_runtime_index(mirror: Mirror) -> Result<JavaRuntimeIndex> {
         }
     };
 
-    let resp = reqwest::get(url).await?;
-
-    let index: JavaRuntimeIndex = resp
-        .json()
-        .await
-        .map_err(|e| LauncherError::Internal(format!("解析 Java runtime 清单失败: {e}")))?;
-
-    Ok(index)
+    serde_json::from_slice(&fetch_metadata(url).await?).map_err(|error| {
+        LauncherError::InvalidArgument(format!("Invalid Java runtime catalog: {error}"))
+    })
 }
 
-/// 获取 component 的 manifest
-async fn fetch_manifest(url: &str, mirror: Mirror) -> Result<JavaManifest> {
-    // BMCLAPI 镜像重写
+async fn fetch_manifest(source: &ManifestRef, mirror: Mirror) -> Result<JavaManifest> {
+    if source.size == 0 || source.size > MAX_METADATA_BYTES as u64 {
+        return Err(LauncherError::InvalidArgument(
+            "Invalid Java manifest size".into(),
+        ));
+    }
     let actual_url = match mirror {
-        Mirror::Bmclapi => url.replace("piston-meta.mojang.com", "bmclapi2.bangbang93.com"),
-        _ => url.to_string(),
+        Mirror::Bmclapi => source.url.replace(
+            "https://piston-meta.mojang.com/",
+            "https://bmclapi2.bangbang93.com/",
+        ),
+        _ => source.url.clone(),
     };
-
-    let resp = reqwest::get(&actual_url).await?;
-
-    let manifest: JavaManifest = resp
-        .json()
-        .await
-        .map_err(|e| LauncherError::Internal(format!("解析 Java manifest 失败: {e}")))?;
-
-    Ok(manifest)
+    let bytes = fetch_metadata(&actual_url).await?;
+    if bytes.len() as u64 != source.size {
+        return Err(LauncherError::InvalidArgument(
+            "Java manifest size does not match the catalog".into(),
+        ));
+    }
+    verify_sha1_bytes(&bytes, &source.sha1, "Java runtime manifest")?;
+    serde_json::from_slice(&bytes).map_err(|error| {
+        LauncherError::InvalidArgument(format!("Invalid Java runtime manifest: {error}"))
+    })
 }
 
 /// 从平台 components 中找到主版本匹配的 component

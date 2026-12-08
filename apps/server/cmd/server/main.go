@@ -27,8 +27,8 @@ import (
 var version = "dev"
 
 func main() {
-	addr := flag.String("addr", "127.0.0.1:18871", "listen address")
-	dataDir := flag.String("data", "../../data", "data directory (db, cache, jars)")
+	addr := flag.String("addr", config.ListenAddr, "local listen address")
+	dataDir := flag.String("data", config.Default().DataDir, "data directory (db, cache, jars)")
 	configPath := flag.String("config", "", "config file path (default: the per-OS user config dir, see config.DefaultPath)")
 	flag.Parse()
 
@@ -40,32 +40,39 @@ func main() {
 	if path == "" {
 		path = config.DefaultPath()
 	}
-	cfg, err := config.Load(path)
+	overrides := config.Overrides{}
+	flag.Visit(func(f *flag.Flag) {
+		switch f.Name {
+		case "addr":
+			overrides.ListenAddr = addr
+		case "data":
+			overrides.DataDir = dataDir
+		case "config":
+			overrides.RequireFile = true
+		}
+	})
+	cfg, err := config.Load(path, overrides)
 	if err != nil {
 		log.Fatalf("load config: %v", err)
 	}
-	// 只有显式传的 flag 才覆盖配置文件 —— flag 变量自带默认值，直接覆盖会把
-	// 配置文件里的设定静默冲掉。
-	explicit := map[string]bool{}
-	flag.Visit(func(f *flag.Flag) { explicit[f.Name] = true })
-	if explicit["addr"] {
-		cfg.ListenAddr = *addr
-	}
-	if explicit["data"] {
-		cfg.DataDir = *dataDir
-	}
-	if v := os.Getenv("MPACK_DATA"); v != "" {
-		cfg.DataDir = v
-	}
-	if abs, err := filepath.Abs(cfg.DataDir); err == nil {
-		cfg.DataDir = abs
-	} else {
-		log.Fatalf("resolve data directory: %v", err)
-	}
 
+	if err := config.VerifyDataDirectory(cfg.DataDir); err != nil {
+		log.Fatalf("inspect data directory: %v", err)
+	}
 	if err := os.MkdirAll(cfg.DataDir, 0o755); err != nil {
 		log.Fatalf("create data dir: %v", err)
 	}
+
+	// 单实例锁：避免两个进程同时写同一个 SQLite 数据库。
+	lock, err := instlock.Acquire(cfg.DataDir)
+	if err != nil {
+		log.Fatalf("acquire instance lock: %v", err)
+	}
+	defer func() {
+		if err := lock.Release(); err != nil {
+			log.Printf("release instance lock: %v", err)
+		}
+	}()
 
 	// 日志底座（B1）：分级 + 按天落文件 + stdout + 环形缓冲供 /api/logs/tail。
 	// 放在数据目录建好之后、其余装配之前，这样从 provider 探测到任务执行
@@ -86,42 +93,32 @@ func main() {
 		"version", version, "data_dir", cfg.DataDir,
 		"log_level", logger.Level().String(), "listen", cfg.ListenAddr)
 
-	// 单实例锁：避免两个进程同时写同一个 SQLite 数据库。
-	lock, err := instlock.Acquire(cfg.DataDir)
-	if err != nil {
-		log.Fatalf("acquire instance lock: %v", err)
-	}
-	defer func() {
-		if err := lock.Release(); err != nil {
-			log.Printf("release instance lock: %v", err)
-		}
-	}()
-
 	databaseStarted := time.Now()
-	log.Printf("database upgrade and integrity verification starting (schema target: %d)", store.CurrentSchemaVersion)
+	log.Printf("startup_phase=%s database upgrade and integrity verification starting (schema target: %d)", (databaseStartupObservation{}).phase(), store.CurrentSchemaVersion)
 	db, err := store.Open(filepath.Join(cfg.DataDir, "mpackstation.db"))
+	observed := databaseStartupObservation{Finished: true, Duration: time.Since(databaseStarted), Err: err}
 	if err != nil {
-		log.Fatalf("open db: %v", err)
+		log.Fatalf("startup_phase=%s open db: %v", observed.phase(), err)
 	}
 	defer db.Close()
-	log.Printf("database upgrade and integrity verification complete (schema: %d, elapsed: %s)", store.CurrentSchemaVersion, time.Since(databaseStarted).Round(time.Millisecond))
+	log.Printf("startup_phase=%s database upgrade and integrity verification complete (schema: %d, elapsed: %s)", observed.phase(), store.CurrentSchemaVersion, observed.Duration.Round(time.Millisecond))
 	reader, err := store.OpenReadOnly(filepath.Join(cfg.DataDir, "mpackstation.db"))
 	if err != nil {
 		log.Fatalf("open database readers: %v", err)
 	}
 	defer reader.Close()
-	queue, err := task.NewQueue(db, task.WithReadDatabase(reader))
+	queue, err := task.NewQueue(store.NewTaskStore(db, reader))
 	if err != nil {
 		log.Fatalf("open task queue: %v", err)
 	}
 	// provider 适配器要在导入服务建好之前装配：导入任务的下载走这条既有管道，
 	// 且与 API 共用同一份实例（设置页热注册 key 时导入同步生效）。
-	registry, err := composition.ProviderRegistry(db)
+	registry, err := composition.ProviderRegistry(db, cfg.ReadOnlySideEffectQPS)
 	if err != nil {
 		log.Fatalf("configure providers: %v", err)
 	}
 
-	services, err := composition.HTTP(db, reader, registry, queue)
+	services, err := composition.HTTP(db, reader, registry, queue, cfg)
 	if err != nil {
 		log.Fatalf("assemble application: %v", err)
 	}
@@ -159,6 +156,23 @@ func main() {
 		projectFiles.RunProjectFileDispatcher(ctx)
 	}()
 	defer func() { stop(); <-projectDispatchDone }()
+	recoverDone := make(chan struct{})
+	go func() {
+		defer close(recoverDone)
+		ticker := time.NewTicker(cfg.TaskRecoverInterval)
+		defer ticker.Stop()
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case <-ticker.C:
+				if _, err := queue.Recover(ctx); err != nil && ctx.Err() == nil {
+					log.Printf("recover expired tasks: %v", err)
+				}
+			}
+		}
+	}()
+	defer func() { stop(); <-recoverDone }()
 	go func() {
 		if err := worker.Run(ctx); err != nil && ctx.Err() == nil {
 			log.Printf("task worker stopped: %v", err)
@@ -178,7 +192,7 @@ func main() {
 	log.Printf("mpackstation server listening on http://%s (data: %s)", cfg.ListenAddr, cfg.DataDir)
 	server := &http.Server{
 		Addr: cfg.ListenAddr, Handler: httpapi.NewRouterWithServices(services, version),
-		ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 30 * time.Second,
+		ReadHeaderTimeout: cfg.HTTPReadHeaderTimeout, ReadTimeout: cfg.HTTPReadTimeout,
 		// 写超时必须盖得住「一次请求里同步下载一个 jar」这类慢操作。
 		// 原来是 60s：添加模组要在请求内把文件整个拉下来再算哈希，
 		// 慢网下 2MB 就要 60s+，连接被服务端掐断 —— 前端只看到 502

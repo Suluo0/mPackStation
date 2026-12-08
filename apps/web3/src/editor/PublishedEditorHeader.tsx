@@ -1,3 +1,4 @@
+import {commandShortcutLabel} from '../app/shortcutLabels';
 import {useState} from 'react';
 import {useCatalogRead} from '../app/useCatalogRead';
 import {PublishedItemIcon} from '../app/PublishedItemIcon';
@@ -22,7 +23,7 @@ export function EditorHeader(){
         {!item&&<span className="ctx-glyph">◎</span>}<span className="eh-name">{name}</span><span className="eh-kind">{id?'物品':'资源'}</span>
         <span className="eh-caret"><Icon name={open?'caretDown':'caretRight'} size={13}/></span>
         <button type="button" className="ctx-clear" aria-label="清除焦点" onClick={e=>{e.stopPropagation();setFocus(null);setOpen(false);}}>✕</button>
-      </span>:<span className="eh-ctx" style={{opacity:.55}}><span className="sub">未选中物品 —— 点索引或 Ctrl/⌘K 选一个</span></span>}
+      </span>:<span className="eh-ctx" style={{opacity:.55}}><span className="sub">未选中物品 —— 点索引或按 {commandShortcutLabel} 选一个</span></span>}
       <span style={{flex:1}}/><nav className="eh-lenses">{MODES.map(m=>{const disabled=(m.mode==='graph'||m.mode==='chain')&&!id;return <button type="button" key={m.mode} className={`eh-lens${m.mode===mode?' on':''}`} disabled={disabled} title={disabled?'先在索引中选中一个物品':undefined} onClick={()=>patch({mode:m.mode,...(m.mode==='edit'&&id?{doc:null}:{})})}>{m.label}{HOTKEYS[m.mode]&&<sup className="eh-key">{HOTKEYS[m.mode]}</sup>}</button>;})}</nav>
     </div>
     {focus&&open&&<div className="ed-header-detail">

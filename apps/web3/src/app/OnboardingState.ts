@@ -11,8 +11,12 @@ type OnboardingState = {
 
 export const Ctx = createContext<OnboardingState | null>(null);
 
+export function useOnboardingOptional(): OnboardingState | null {
+  return useContext(Ctx);
+}
+
 export function useOnboarding(): OnboardingState {
-  const v = useContext(Ctx);
+  const v = useOnboardingOptional();
   if (!v) throw new Error('useOnboarding 必须在 OnboardingProvider 之内');
   return v;
 }
@@ -23,5 +27,5 @@ export const CHECKLIST = [
   {key: 'firstPack', label: '新建 / 导入整合包'},
   {key: 'firstMod', label: '添加第一个模组'},
   {key: 'curseforgeKey', label: '配置 CurseForge Key'},
-  {key: 'launcherReady', label: '启动器就绪并起窗'},
+  {key: 'launcherReady', label: '确认启动配置'},
 ] as const satisfies readonly {key: keyof Onboarding['steps']; label: string}[];

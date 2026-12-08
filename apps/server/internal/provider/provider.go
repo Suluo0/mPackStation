@@ -252,14 +252,22 @@ type StreamingDownloader interface {
 type Registry struct {
 	mu       sync.RWMutex
 	adapters map[Name]Adapter
+	metadata *metadataPacer
 }
 
 func NewRegistry(adapters ...Adapter) *Registry {
+	return NewRegistryWithMetadataQPS(0, adapters...)
+}
+
+// NewRegistryWithMetadataQPS shares a GET pacing budget across the HTTP adapters,
+// including adapters replaced after a credentials update.
+func NewRegistryWithMetadataQPS(qps int, adapters ...Adapter) *Registry {
 	r := &Registry{adapters: make(map[Name]Adapter, len(adapters))}
+	if qps > 0 {
+		r.metadata = newMetadataPacer(qps)
+	}
 	for _, a := range adapters {
-		if a != nil {
-			r.adapters[a.Name()] = a
-		}
+		r.Set(a)
 	}
 	return r
 }
@@ -281,6 +289,11 @@ func (r *Registry) Get(name string) (Adapter, error) {
 func (r *Registry) Set(a Adapter) {
 	if r == nil || a == nil {
 		return
+	}
+	if httpAdapter, ok := a.(*HTTPAdapter); ok && r.metadata != nil {
+		copy := *httpAdapter
+		copy.metadataPacer = r.metadata
+		a = &copy
 	}
 	r.mu.Lock()
 	r.adapters[a.Name()] = a

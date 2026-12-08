@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"mpackstation/internal/blobstore"
+	"mpackstation/internal/config"
 	"mpackstation/internal/httpapi"
 	"mpackstation/internal/provider"
 	"mpackstation/internal/service"
@@ -18,7 +19,7 @@ import (
 // HTTP constructs the application services consumed by the HTTP router and
 // installs every task handler required by those services. A registration
 // failure aborts startup before the server can accept requests.
-func HTTP(db, reader *sql.DB, providers *provider.Registry, queue *task.Queue) (httpapi.Services, error) {
+func HTTP(db, reader *sql.DB, providers *provider.Registry, queue *task.Queue, settings config.Config) (httpapi.Services, error) {
 	// Credential sealing is installed before any repository is built, so every
 	// view of the data — including the read-only reader — shares one box (B-13).
 	installSecretBox()
@@ -32,6 +33,7 @@ func HTTP(db, reader *sql.DB, providers *provider.Registry, queue *task.Queue) (
 	publish.SetTaskQueue(queue)
 	importer := service.NewImportService(db, reader)
 	importer.SetProviderRegistry(providers)
+	importer.SetDownloadConcurrency(settings.DownloadConcurrency)
 	importer.SetTaskQueue(queue)
 	importer.SetDirectDownloader(directDownloads)
 	if db != nil {
@@ -114,6 +116,6 @@ func stagingOwner(ctx context.Context, db *sql.DB) (*blobstore.Stager, error) {
 
 // ProviderRegistry is the production provider composition point. Secrets and
 // adapter selection stay outside both HTTP handlers and service constructors.
-func ProviderRegistry(db *sql.DB) (*provider.Registry, error) {
-	return providerRegistry(db)
+func ProviderRegistry(db *sql.DB, metadataQPS int) (*provider.Registry, error) {
+	return providerRegistry(db, metadataQPS)
 }

@@ -1,0 +1,118 @@
+{
+  "cases": [
+    {
+      "name": "returning-user-home",
+      "homeRecentEntry": false,
+      "packSelected": "qa"
+    },
+    {
+      "name": "recorded-bound-response",
+      "dirResolved": false,
+      "showsContractError": true,
+      "canLaunch": false,
+      "canAi": false
+    },
+    {
+      "name": "collapsed-desktop",
+      "visible": false,
+      "url": "?pack=qa&panel=0&tool=run"
+    },
+    {
+      "name": "narrow-screen",
+      "visible": false,
+      "primaryInsideViewport": false,
+      "debugButtonFits": false
+    },
+    {
+      "name": "fresh",
+      "ordinaryEnabled": true,
+      "aiEnabled": false,
+      "installEnabled": true,
+      "context": [
+        "该目录还没装过 —— 点「安装游戏文件」按包版本安装（1.21.1 · neoforge）",
+        "安装游戏文件",
+        "还没有安装/启动任务。"
+      ]
+    },
+    {
+      "name": "missing",
+      "ordinaryEnabled": true,
+      "aiEnabled": true,
+      "installEnabled": true,
+      "context": [
+        "启动器内核不可用（找不到 mpack-launcher），安装与启动都会失败。当前查找路径：（空）",
+        "还没有安装/启动任务。"
+      ]
+    },
+    {
+      "name": "changed-directory",
+      "oldVersionAdvertised": true,
+      "aiEnabled": true
+    },
+    {
+      "name": "launch-log-close-reopen",
+      "ordinary": {
+        "path": "/api/launcher/launch",
+        "payload": {
+          "version": "",
+          "username": "Player",
+          "minecraft_dir": "C:/QA/Test",
+          "java_path": "",
+          "xmx_mb": 0,
+          "pack_id": "qa"
+        }
+      },
+      "debug": {
+        "path": "/api/launcher/launch-ai-debug",
+        "payload": {
+          "version": "neoforge-21.1.247",
+          "username": "Player",
+          "minecraft_dir": "C:/QA/Test",
+          "java_path": "",
+          "xmx_mb": 0,
+          "pack_id": "qa"
+        }
+      },
+      "closeAndReopen": true,
+      "autoFollowedNew": false,
+      "followDelayMs": null,
+      "showsEarlier": true
+    }
+  ],
+  "assertions": {
+    "boundResolves": false,
+    "reopensPanel": false,
+    "smallScreen": false,
+    "debugButtonFits": false,
+    "freshBlocksLaunch": false,
+    "missingBlocksLaunch": false,
+    "directoryClearsOldVersion": false,
+    "logFlow": true
+  },
+  "requests": [
+    {
+      "path": "/api/launcher/launch",
+      "payload": {
+        "version": "",
+        "username": "Player",
+        "minecraft_dir": "C:/QA/Test",
+        "java_path": "",
+        "xmx_mb": 0,
+        "pack_id": "qa"
+      }
+    },
+    {
+      "path": "/api/launcher/launch-ai-debug",
+      "payload": {
+        "version": "neoforge-21.1.247",
+        "username": "Player",
+        "minecraft_dir": "C:/QA/Test",
+        "java_path": "",
+        "xmx_mb": 0,
+        "pack_id": "qa"
+      }
+    }
+  ],
+  "pageErrors": [],
+  "auxiliaryUnmocked": []
+}

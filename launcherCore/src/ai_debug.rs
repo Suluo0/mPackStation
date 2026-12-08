@@ -77,7 +77,8 @@ impl DebugSession {
         let instance = instance.canonicalize().map_err(|error| {
             LauncherError::LaunchFailed(format!("Resolve AI debug instance: {error}"))
         })?;
-        let mods = instance.join("mods");
+        let game_directory = mpack_launcher::install::instance_game_directory(&instance, version)?;
+        let mods = game_directory.join("mods");
         fs::create_dir_all(&mods).map_err(|error| {
             LauncherError::LaunchFailed(format!("Create AI debug mods directory: {error}"))
         })?;

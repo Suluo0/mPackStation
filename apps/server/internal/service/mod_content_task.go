@@ -542,7 +542,7 @@ func (a *API) parseAndPersistModContentOpts(ctx context.Context, packID, modID, 
 		TotalFiles: extracted.Stats.TotalFiles, ParsedCount: extracted.Stats.ParsedCount,
 		DynamicCount: extracted.Stats.DynamicCount, ErrorCount: extracted.Stats.ErrorCount,
 		StartedAt: now, FinishedAt: finishedAt,
-	}); err != nil {
+	}, scoped.Definitions...); err != nil {
 		a.finishModContentRun(ctx, runID, mod.PackID, mod.ID, mod.SHA1, "failed", 0, 0, 0, 0, "database write failed", now)
 		return nil, &task.TaskError{Code: "db_error", Message: "failed to persist extracted content"}
 	}

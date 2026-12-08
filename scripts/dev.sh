@@ -5,7 +5,24 @@ set -u
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DATA=/tmp/mpack-data          # 唯一开发数据目录（空库可直接跑，迎新流程会引导建包）
+if [ -d "$DATA" ] && [ ! -f "$DATA/mpackstation.db" ] && [ -n "$(find "$DATA" -mindepth 1 -maxdepth 1 -print -quit)" ]; then
+  echo "[dev] mpackstation.db is missing from a nonempty data directory. Existing files were preserved." >&2
+  exit 1
+fi
 LOGDIR="$ROOT/.tmp/dev"
+for owner_file in "$DATA/server.lock" "$LOGDIR/server.pid" "$LOGDIR/web.pid"; do
+  if [ -f "$owner_file" ]; then
+    owner_pid=""
+    read -r owner_pid < "$owner_file" || :
+    case "$owner_pid" in
+      ''|*[!0-9]*) ;;
+      *) if [ "$owner_pid" -gt 0 ] && kill -0 "$owner_pid" 2>/dev/null; then
+           echo "[dev] 当前开发实例正在启动或运行（PID $owner_pid）。查看 $LOGDIR 中的日志。"
+           exit 0
+         fi ;;
+    esac
+  fi
+done
 mkdir -p "$LOGDIR"
 
 port_busy() { lsof -t -nP -iTCP:"$1" -sTCP:LISTEN >/dev/null 2>&1; }
@@ -41,41 +58,40 @@ if [ -n "$sys_proxy" ]; then
 fi
 
 echo "[dev] starting backend  (go run, 127.0.0.1:18872, data $DATA)"
-(cd "$ROOT/apps/server" && go run ./cmd/server -addr 127.0.0.1:18872 -data "$DATA" \
+(cd "$ROOT/apps/server" && exec go run ./cmd/server -addr 127.0.0.1:18872 -data "$DATA" \
   > "$LOGDIR/server.log" 2>&1) &
+server_pid=$!
+printf "%s\n" "$server_pid" > "$LOGDIR/server.pid"
 
 # 无鉴权模式（用户 2026-10-03 定调）：本机单用户 IDE，前后端都只监听回环，
 # 不再需要写令牌 —— 曾经那条「前端怎么拿到令牌」的链路本身就是 401 的根源。
 echo "[dev] starting frontend (vite, 127.0.0.1:5271)"
 # 唯一前端入口 = apps/web3（IDE 式单页，docs/active/design/web3-ide-shell-v3.md）。
 # 不传 --host：交给 vite.config.ts 的 server.host（回环），命令行会覆盖它。
-(cd "$ROOT/apps/web3" && npm run dev -- --port 5271 \
+(cd "$ROOT/apps/web3" && exec npm run dev \
   > "$LOGDIR/web.log" 2>&1) &
+web_pid=$!
+printf "%s\n" "$web_pid" > "$LOGDIR/web.pid"
 
 for i in $(seq 1 45); do
+  if ! kill -0 "$server_pid" 2>/dev/null || ! kill -0 "$web_pid" 2>/dev/null; then break; fi
   srv="$(curl -s -m 2 -o /dev/null -w '%{http_code}' --noproxy '*' http://127.0.0.1:18872/api/health 2>/dev/null)"
   if [ "$srv" = "200" ] && port_busy 5271; then
     echo "[dev] backend  ready  http://127.0.0.1:18872"
     echo "[dev] frontend ready  http://127.0.0.1:5271"
-    # ── 外部访问（EasyTier mesh）────────────────────────────────────────
-    # 人在外面时，mesh 内的设备（手机/其他机器）直接开 http://<虚拟IP>:5271。
-    # 应用本体仍只监听 127.0.0.1：这里只把 mesh 虚拟 IP 上的 5271 转发到回环，
-    # 不开 0.0.0.0（vite.config.ts 头注的安全约束不破）。EasyTier 不在线就跳过。
-    et_ip=""
-    if command -v easytier-cli >/dev/null 2>&1; then
-      et_ip="$(easytier-cli node 2>/dev/null | grep -oE '[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+' | head -1)"
-    fi
-    if [ -n "$et_ip" ]; then
-      EXT_HOST="$et_ip" node "$ROOT/scripts/ext-proxy.mjs" > "$LOGDIR/ext-proxy.log" 2>&1 &
-      echo "[dev] 外部访问: http://$et_ip:5271  （EasyTier mesh 内可用；日志 $LOGDIR/ext-proxy.log）"
-    else
-      echo "[dev] EasyTier 不在线，跳过外部访问代理（scripts/ext-proxy.mjs 可手动起）"
-    fi
     echo "[dev] logs: $LOGDIR"
     echo "[dev] stop: scripts/dev-stop.sh"
     exit 0
   fi
   sleep 2
 done
-echo "[dev] WARNING: 90s 未就绪，查 $LOGDIR/server.log 与 web.log"
-exit 1
+if ! kill -0 "$server_pid" 2>/dev/null || ! kill -0 "$web_pid" 2>/dev/null; then
+  echo "[dev] 开发进程已退出。请检查 $LOGDIR/server.log 和 web.log。" >&2
+  exit 1
+fi
+phase=$(grep 'startup_phase=' "$LOGDIR/server.log" | tail -1)
+case "$phase" in
+  *startup_phase=database_check\ *) echo "[dev] 数据库迁移或完整性检查仍在进行。" ;;
+  *) echo "[dev] 前后端仍在启动。" ;;
+esac
+echo "[dev] logs: $LOGDIR"

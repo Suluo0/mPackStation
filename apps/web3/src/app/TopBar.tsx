@@ -1,3 +1,4 @@
+import {commandShortcutLabel} from './shortcutLabels';
 import {useState} from 'react';
 import {useUrlPatch, useUrlState} from './url';
 import {usePackSummary} from './PackSummaryState';
@@ -90,12 +91,12 @@ export function TopBar({onOpenPalette}: {onOpenPalette: () => void}) {
         {packId && ACTIONS.map(a => (
           <button key={a.tool} type="button"
             className={`tb-btn tb-act${tool === a.tool ? ' on' : ''}`}
-            onClick={() => patch({tool: a.tool})}>
+            onClick={() => patch({tool: a.tool, panel: '1'})}>
             <Icon name={a.icon} size={12}/> {a.label}
           </button>
         ))}
         <button type="button" className="tb-btn" onClick={onOpenPalette}>
-          <Icon name="search" size={12}/> <span style={{marginLeft: 4}}>⌘K</span>
+          <Icon name="search" size={12}/> <span style={{marginLeft: 4}}>{commandShortcutLabel}</span>
         </button>
       </div>
     </header>

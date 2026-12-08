@@ -84,16 +84,22 @@ type ImportService struct {
 	directDownloader *provider.DirectDownloadExecutor
 	stager           *blobstore.Stager
 	projectRoot      func() (string, error)
+	downloadWorkers  int
 }
 
 func NewImportService(db *sql.DB, readers ...*sql.DB) *ImportService {
-	s := &ImportService{now: time.Now, projectRoot: config.ResolveProjectRoot, directDownloader: provider.NewDirectDownloadExecutor(provider.URLPolicy{}, nil)}
+	s := &ImportService{now: time.Now, projectRoot: config.ResolveProjectRoot, downloadWorkers: config.Default().DownloadConcurrency, directDownloader: provider.NewDirectDownloadExecutor(provider.URLPolicy{}, nil)}
 	if db == nil {
 		return s
 	}
 	s.repo = repositoryWithReaders(db, readers)
 	s.dataDir, _ = s.repo.DatabaseDir(context.Background())
 	return s
+}
+
+// SetDownloadConcurrency sets the import worker budget at process composition.
+func (s *ImportService) SetDownloadConcurrency(workers int) {
+	s.downloadWorkers = workers
 }
 
 // SetTaskQueue injects the process queue used for import submissions.
@@ -243,8 +249,8 @@ func (s *ImportService) Confirm(ctx context.Context, in ImportConfirmInput) (*ta
 	payload, _ := json.Marshal(map[string]string{"previewId": p.ID})
 	t, reused, err := s.queue.SubmitWithEffect(ctx, task.SubmitRequest{
 		Kind: task.KindImport, Title: "Import pack", Payload: payload, IdempotencyKey: in.IdempotencyKey,
-	}, func(ctx context.Context, tx task.SubmitTransaction, persisted *task.Task, _ bool) error {
-		return s.repo.WithExecutor(tx).BindImportPreviewTask(ctx, p.ID, p.TokenHash, p.InputHash, persisted.ID, s.now().UnixMilli())
+	}, func(ctx context.Context, tx *store.Repository, persisted *task.Task, _ bool) error {
+		return s.repo.OnTaskTransaction(tx).BindImportPreviewTask(ctx, p.ID, p.TokenHash, p.InputHash, persisted.ID, s.now().UnixMilli())
 	})
 	if errors.Is(err, store.ErrConflict) {
 		current, loadErr := s.repo.GetImportPreview(ctx, p.ID)
@@ -367,8 +373,8 @@ func (s *ImportService) handleImportTask(ctx context.Context, ex *task.Execution
 	// 于是这里不会留下包，也不会留下审计（B-14）。
 	var pack store.PackRecord
 	var projDir string
-	commitErr := ex.CommitEffect(ctx, auth, inputVersion, func(ctx context.Context, tx *sql.Tx) error {
-		repo := s.repo.WithExecutor(tx)
+	commitErr := ex.CommitEffect(ctx, auth, inputVersion, func(ctx context.Context, tx *store.Repository) error {
+		repo := s.repo.OnTaskTransaction(tx)
 		current, err := repo.GetImportPreview(ctx, p.ID)
 		if err != nil {
 			return err
@@ -481,7 +487,7 @@ func (s *ImportService) handleImportTask(ctx context.Context, ex *task.Execution
 	// 「所有条目之和」（实测 1.1GB / 171 个模组的包，单连接约 100KB/s，
 	// 串行要 3 小时以上），并发把每个文件的建连与慢启动开销重叠掉。
 	total := len(mft.Files)
-	workers := min(importDownloadWorkers, max(1, total))
+	workers := min(max(1, s.downloadWorkers), max(1, total))
 	dlCtx, cancelDownload := context.WithCancel(ctx)
 	defer cancelDownload()
 
@@ -656,8 +662,8 @@ func (s *ImportService) handleImportTask(ctx context.Context, ex *task.Execution
 	// C4：导入收尾只写**一条汇总**。以前是「每登记一个模组写一条 Added local xxx」，
 	// 一次导入就是 189 条，占掉 activities 九成，真正的动作全被淹掉。
 	// 导入本身是一条动作 —— 用户看到的是「导入了 189 个模组」，不是 189 条记录。
-	if err := ex.CommitEffect(ctx, auth, inputVersion, func(ctx context.Context, tx *sql.Tx) error {
-		repo := s.repo.WithExecutor(tx)
+	if err := ex.CommitEffect(ctx, auth, inputVersion, func(ctx context.Context, tx *store.Repository) error {
+		repo := s.repo.OnTaskTransaction(tx)
 		now := s.now().UnixMilli()
 		if err := repo.CompleteImportResult(ctx, p.ID, ex.Task.ID, pack.ID, now); err != nil {
 			return err
@@ -976,11 +982,6 @@ func isStagedTemp(path, dataDir string) bool {
 	}
 	return !strings.HasPrefix(rel, "..")
 }
-
-// importDownloadWorkers 是导入下载的并发度。取值是「把建连与慢启动开销重叠掉」
-// 与「别把模组 CDN 打急」之间的折中：单连接实测约 100KB/s，6 路能把本机到 CDN
-// 的吞吐抬到数倍，同时远低于任何平台会判定为滥用的请求密度。
-const importDownloadWorkers = 6
 
 // importDownloadAttempts / importDownloadRetryDelay 控制单个文件的取回重试。
 //

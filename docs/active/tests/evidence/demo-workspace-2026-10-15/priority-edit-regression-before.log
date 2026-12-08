@@ -1,0 +1,6 @@
+=== RUN   TestWorkspaceSingleFileBecomesMainDependencyWithoutDuplicateBuild
+    workspace_test.go:361: editing priority file lost name metadata from its dependency segment {3 true [demo] [] [] map[] 1 [{demo demo:diamond_block models/item assets/demo/models/item/diamond_block.json Diamond Block 钻石块}]}
+--- FAIL: TestWorkspaceSingleFileBecomesMainDependencyWithoutDuplicateBuild (0.01s)
+FAIL
+FAIL	mpackstation/tools/index-mount-demo	0.668s
+FAIL

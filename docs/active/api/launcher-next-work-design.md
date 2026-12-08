@@ -114,6 +114,28 @@ entries, oversized manifest, per-file and total expansion limits, and malformed
 metadata. No version JSON or partial counts as `installed` before the complete
 verified commit.
 
+Implementation note (2026-12-08). Workbench installation copies the registered
+artifact into a private file while rechecking SHA-256 and size. The kernel
+plans the manifest and selected overrides from the same open archive. Before
+unpacking it bounds ZIP index allocation, entry count, manifest bytes, per-file
+expanded bytes and aggregate expansion. It rejects link and special entries,
+destination links, normalized target collisions and missing download digests.
+Overrides are staged and read to completion (including CRC) before renaming
+any override target. Download stages verify SHA-1 and/or SHA-512 from the plan
+and use all eligible download sources.
+
+Resume scratch names bind the full target filename and source URL. Range
+responses must describe the complete requested suffix and agree with its
+length. HTTP 416 uses an existing prefix only when the server's total matches
+and content verification can be performed. Reuse of existing cache contents
+needs recorded size or a digest. The worker enforces the declared size and an
+upper download limit while streaming.
+
+Full-instance transactional rollback, crash scratch collection, handle-relative
+filesystem operations across platforms and an independent platform capability
+run remain pending. Staging prevents incomplete override data from publishing;
+an interrupted series of renames still uses workbench recovery.
+
 ## R-09: one source of Java requirements and one resolver
 
 The install plan carries a typed `JavaRequirement` from trusted Minecraft
@@ -136,6 +158,22 @@ snapshot/prerelease identifiers, missing or malformed requirement data, no
 compatible local Java, explicit too-old Java, and matching Forge/NeoForge
 installer requirements. The selected executable's detected major is recorded
 in diagnostics without exposing credentials.
+
+Implementation note (2026-12-08). Game launch and installer selection share a
+typed requirement from the installed version profile, and the same resolver
+validates an explicit executable or chooses the lowest compatible runtime.
+Version catalogs and Java runtime manifests use bounded HTTPS responses.
+Minecraft profiles are checked against their catalog digest and expected ID,
+and Java manifests against size and digest. Loader API responses use the same
+bounded metadata client. Forge and NeoForge installers require a checksum
+from their original Maven repository.
+
+Java probes and installers use owned child trees with deadlines and bounded
+output. Windows creates each child suspended, confirms Job assignment, then
+resumes its initial thread. Installer and managed game log readers cap
+individual line allocations. The long-lived game stream can still be delayed by
+descendants retaining inherited pipes, and whole-platform lifecycle acceptance
+remains pending.
 
 ## Windows process-tree ownership proposal
 

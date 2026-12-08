@@ -145,7 +145,7 @@ func registerSystemRoutes(mux *http.ServeMux, app *service.API, version string) 
 	// 最近安装的目录 > <dataDir>/instances/<包名> 兜底，同时带回最新 ready
 	// mrpack 产物让「安装游戏文件」可以零参数起步。
 	mux.HandleFunc("GET /api/packs/{packId}/run-target", func(w http.ResponseWriter, r *http.Request) {
-		t, err := app.PackRunTarget(r.Context(), r.PathValue("packId"))
+		t, err := app.PackRunTargetForDirectory(r.Context(), r.PathValue("packId"), r.URL.Query().Get("minecraftDir"))
 		if err != nil {
 			writeError(w, r, err)
 			return
@@ -182,6 +182,14 @@ func registerSystemRoutes(mux *http.ServeMux, app *service.API, version string) 
 		}
 		WriteJSON(w, http.StatusAccepted, map[string]any{"taskId": t.ID})
 	})
+	mux.HandleFunc("POST /api/launcher/install/{taskId}/recover", func(w http.ResponseWriter, r *http.Request) {
+		item, err := app.RecoverLauncherInstall(r.Context(), r.PathValue("taskId"))
+		if err != nil {
+			writeError(w, r, err)
+			return
+		}
+		WriteJSON(w, http.StatusAccepted, map[string]any{"taskId": item.ID})
+	})
 	launch := func(aiDebug bool) http.HandlerFunc {
 		return func(w http.ResponseWriter, r *http.Request) {
 			var p service.LauncherLaunchPayload
@@ -213,7 +221,7 @@ func registerSystemRoutes(mux *http.ServeMux, app *service.API, version string) 
 	// 内存推荐：按物理内存 + mods/ 里的模组数给出堆区间与 JVM 调优参数。
 	// 启动任务在缺参时也走同一套算法兜底，避免前端与服务端两个口径。
 	mux.HandleFunc("GET /api/launcher/memory", func(w http.ResponseWriter, r *http.Request) {
-		plan, err := app.LauncherMemoryPlan(r.Context(), r.URL.Query().Get("minecraftDir"))
+		plan, err := app.LauncherMemoryPlan(r.Context(), r.URL.Query().Get("minecraftDir"), r.URL.Query().Get("version"))
 		if err != nil {
 			writeError(w, r, err)
 			return

@@ -39,7 +39,7 @@ func newProjectIndexFixture(t *testing.T) *projectIndexFixture {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = files.Close() })
-	q, err := task.NewQueue(db)
+	q, err := task.NewQueue(store.NewTaskStore(db))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -240,7 +240,7 @@ func TestProjectIndexPendingFileIsDispatchedAfterDatabaseReopen(t *testing.T) {
 	}
 	defer db.Close()
 	a := New(db)
-	q, err := task.NewQueue(db)
+	q, err := task.NewQueue(store.NewTaskStore(db))
 	if err != nil {
 		t.Fatal(err)
 	}

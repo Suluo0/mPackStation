@@ -240,3 +240,13 @@
 | web3 | `apps/web3/src/api/http.ts:7-16,29-51`、`src/api/folders.ts:22-25`、`tests/folder-contract.test.mjs:13,18,41-45` | `ApiError{status,code}` 与信封解析、一个真实 mutation 模块的写法、契约测试的断言形状 |
 
 本文**写下时**不带运行时证据：那时八个端点还不存在，没有任何请求打过它们，所以本轮的回归入口是文档与事实核对本身。**这一句从第 6 条落地起作废了一半**：现在每条端点都有真实请求经 `httptest` 打进去（`apps/server/internal/httpapi/routes_project_files_test.go` 的 10 条），本文的错误表因此第一次有了逐条对应的传输层用例；仍**不**成立的是浏览器级证据——前端调用者要到第 7 条才存在，共享栈也未起停。实现段的验收以本文的错误表为准，每条都要有真实用例，包括「同键不同载荷」与「名字已占用 vs 在途意图」这两组极易混为一谈的情形。
+
+## 保存物品配方的项目覆盖
+
+`GET /api/packs/{packId}/catalog/recipe-override?id={recipeId}` 返回 `{path, canSave, entry, definition}`。未登记覆盖时 `entry` 为 null，`definition` 为空字符串。已有覆盖使用项目文件端点的条目结构与内容指纹。路径保留配方命名空间和子路径。
+
+`PUT` 使用相同地址与 `Idempotency-Key`。JSON 请求的 `definition` 是完整原生 JSON 字符串，最多 256 KiB UTF-8。新建替换需提供 `generation`、`keyId` 和 `definitionId`，服务端核对当前选中的原生定义。新配方使用 `mpackstation:custom/` 开头的独立 ID。再次保存已有覆盖时带 `revision`，使用项目文件服务的并发冲突和恢复语义。成功返回保存后的同结构响应。使用项目文件 DELETE 接口及该条目的修订删除覆盖，目录重新发布后读回原静态配方。
+
+当前实现支持 Minecraft 1.21.1、NeoForge 21.1、已启用且已选定的 KubeJS 2101 组合，以及有形和无形工作台配方。1.21.1 的数据包格式为 48，原生配方目录为单数 `recipe`。KubeJS 负责将 `kubejs/data` 挂载为运行时数据源，无需创建独立 `pack.mcmeta`。[KubeJS 数据目录文档](https://kubejs.com/wiki/folder-structure/data) · [KubeJS 2101 加载顺序](https://github.com/KubeJS-Mods/KubeJS/blob/2101/src/main/java/dev/latvian/mods/kubejs/server/ServerScriptManager.java#L58-L74)。
+
+保存复用项目文件日志并创建可导航目录身份。文件解析完成后自动排队刷新目录。移除覆盖也会自动排队。可通过已有刷新入口重新提交失败的刷新。静态发布只证明项目覆盖相对于模组归档的顺序，同层模组之间仍可未决，也不能预判世界专属数据包和运行时脚本。双端导出的 `.mrpack` 从现有文件修订读取同一字节至 `overrides/kubejs/data/…`，删除后新版本导出不再携带该文件。

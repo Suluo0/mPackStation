@@ -2,18 +2,25 @@ package service
 
 import (
 	"encoding/json"
+	"strings"
 
 	"mpackstation/internal/catalogresolver"
 	"mpackstation/internal/store"
 )
 
 const (
-	catalogSourceRulesVersion    = "source-adapter-v1"
+	catalogSourceRulesVersion    = "source-adapter-v2"
 	catalogConditionRulesVersion = "mc-condition-evidence-v1"
 )
 
 func catalogInputSet(snapshot store.CatalogHostSnapshot) store.CatalogInputSet {
 	input := store.CatalogInputSet{PackID: snapshot.Pack.ID, ConfigRevision: snapshot.ConfigRevision, ManifestFingerprint: snapshot.ManifestFingerprint, Sources: make([]store.CatalogSourceExpectation, 0, len(snapshot.Sources))}
+	kubeJS := false
+	if recipeOverrideEnvironment(snapshot.Pack) {
+		for _, member := range snapshot.Sources {
+			kubeJS = kubeJS || member.KubeJS2101 && member.EnabledResult == "true"
+		}
+	}
 	for _, member := range snapshot.Sources {
 		expectation := store.CatalogSourceExpectation{
 			SourceID: member.SourceID, InputFingerprint: member.InputFingerprint,
@@ -30,10 +37,25 @@ func catalogInputSet(snapshot store.CatalogHostSnapshot) store.CatalogInputSet {
 			expectation.SourceRulesVersion = ""
 			expectation.ConditionRulesVersion = ""
 		}
+		order := map[string]any{"known": false, "reason": "no verified order adapter"}
+		if kubeJS {
+			switch {
+			case member.Kind == "mod":
+				order = map[string]any{"known": true, "scheme": "neoforge-2101-static", "rank": 0}
+			case member.Kind == "document":
+				kind, _, id, ok := projectResourceIdentity(member.ProjectPath)
+				canonical, err := recipeOverridePath(id)
+				if ok && kind == "recipe" && err == nil && canonical == member.ProjectPath &&
+					strings.HasPrefix(member.ProjectPath, recipeOverridePrefix) && member.EnabledResult != "false" {
+					expectation.EnabledResult, expectation.ConditionResult = "true", "true"
+					order = map[string]any{"known": true, "scheme": "neoforge-2101-static", "rank": 1}
+				}
+			}
+		}
 		expectation.OrderEvidence, _ = json.Marshal(map[string]any{
 			"enabled_result":   expectation.EnabledResult,
 			"condition_result": expectation.ConditionResult,
-			"order":            map[string]any{"known": false, "reason": "no verified order adapter"},
+			"order":            order,
 		})
 		input.Sources = append(input.Sources, expectation)
 	}

@@ -1,0 +1,9 @@
+=== RUN   TestRealPackParseAndCatalogPerformance
+    mod_content_performance_test.go:160: persisted=25/75 elapsed=17.5894417s
+    mod_content_performance_test.go:160: persisted=50/75 elapsed=44.1396256s
+    mod_content_performance_test.go:160: persisted=75/75 elapsed=1m9.3387323s
+    mod_content_performance_test.go:164: parse_and_persist_completed mods=75 elapsed_ms=69338
+    mod_content_performance_test.go:166: diagnostic parse-only completion; excludes catalog; total_ms=69338
+--- PASS: TestRealPackParseAndCatalogPerformance (69.69s)
+PASS
+ok  	mpackstation/internal/service	70.618s

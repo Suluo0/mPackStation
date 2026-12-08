@@ -4,6 +4,26 @@ This contract describes the current Rust CLI and Go service boundary while the
 launcher recovery work is in progress. It does not declare an OS/loader/account
 combination supported without separate evidence.
 
+## Workbench browser regression
+
+Run `npm run build` and `npm run test:run-workbench` from `apps/web3`.
+Set `MPACK_CHROME_PATH` to a Chromium executable if the browser is outside the
+standard platform locations. The test serves the production bundle and
+intercepts HTTP in Chromium. It runs without a listening service, developer
+database, game, or private QA artifacts. It exercises both launch routes,
+directory selection and pending states, historical log switching, interrupted
+installation, recovered-session controls, onboarding actions and narrow layout.
+
+## Supported entry points and evidence
+
+| Entry point | Behavior | Evidence for this change |
+| --- | --- | --- |
+| Workbench offline launch | Normal and AI entries resolve the selected instance profile. The AI bridge currently supports Minecraft 1.21.1 with NeoForge 21.1.x. | Production UI fixtures and Windows process lifecycle fixtures. Actual gameplay through the current workbench and the AE2 bridge is pending. |
+| Fabric, Quilt, Forge and NeoForge | CLI setup and installation paths exist. Vendor metadata is fetched within a deadline and byte limit. Forge and NeoForge verify the vendor installer checksum before executing it. | Planner, Java selection and file verification regressions. Each loader/platform pairing requires its own end-to-end acceptance. |
+| Java | A declared major version takes precedence. A default or explicitly chosen executable must meet that requirement. The fallback table is limited to known releases missing Java metadata. | Tests for pre-release metadata, missing metadata, incompatible Java and child deadlines. |
+| Windows game session recovery | An owned process can be reclaimed and verified for force-close. Older sessions without proof require manual confirmation. | Windows child fixture with PID identity mismatch, verified recovery and process close. |
+| Microsoft CLI credentials | Windows Credential Manager and macOS Keychain are configured. The optional CLI flow takes an owned registration via `MPACK_MICROSOFT_CLIENT_ID`. `auth status` and `auth logout` take a specific username. Offline operations need no credentials. | Platform build and pure local CLI tests. System credential and remote sign-in acceptance require an explicit fixture. Workbench launching remains offline. |
+
 ## Command and session ownership
 
 The Rust executable owns one command invocation. Go owns that process only until
@@ -16,9 +36,14 @@ For a managed launch, the CLI emits its existing successful `result` containing
 Go launch task. The Rust CLI remains alive to forward game output and the final
 `exit` event. Canceling or completing the Go task after `result` must not kill
 the CLI or game. The session observer, rather than the task, owns this remaining
-stream. A server restart may lose observation; it must report an unknown/lost
-session state rather than inventing a game exit. An explicit stop operation is
-separate and is not introduced by this contract.
+stream. A server restart may lose the live log stream. Windows launcher kernels
+persist the PID and exact process creation identity from their owned game handle
+before reporting a managed start. Go can reclaim a verified game after a restart
+and uses the same verified OS handle when stopping it. If only historical output
+is available, the run bar replays those lines and shows the verified game state.
+Legacy or interrupted sessions without proof stay unknown until the operator
+checks that the game has closed. Process observation never substitutes for a
+recorded exit code.
 
 Detached launch emits its existing `result` with `pid` and releases the CLI's
 ownership immediately. A PID is evidence that a process was started, not proof
@@ -50,6 +75,23 @@ the known PID, and leaves `exit_code` empty. The same observer may later refine
 overwrites an observed terminal result. A managed `result` is accepted only
 when it contains a positive PID and `managed: true`.
 
+## Instance ownership and session controls
+
+Admission refuses installation or another launch while a session for the same
+instance is starting, running, or still requires verification. This applies to
+normal and AI-debug entry points, including differing usernames and payloads.
+The launcher holds the instance filesystem lock while its managed game runs.
+
+`POST /api/run-sessions/{id}/stop` requests a verified Windows session to end
+and returns a session DTO. A later status read confirms process exit.
+`POST /api/run-sessions/{id}/confirm-closed` releases an unverifiable legacy
+session after the user confirms the game is closed. It never signals a process.
+An unverified stop or inappropriate confirmation returns 409. An already
+closed session can be returned unchanged on repeated requests. The optional
+response fields `observing`, `canStop`, and `canConfirmClosed` describe the
+available controls. Both actions accept an empty object and obtain identity
+from the session ID, not from client-supplied process information.
+
 ## Session replay and reconnect
 
 The log endpoint keeps its `{lines}` field and adds `replayGap`, `earliestSeq`,
@@ -70,6 +112,17 @@ they must not reacquire the same OS lock. A version JSON, loader profile, or
 downloaded partial is not an installed result. The `installed` result is emitted
 only after all required files are complete and verified. Interrupted work stays
 repairable and is not recorded by Go as a successful install.
+
+An interrupted workbench installation blocks launch for that directory until
+the operator resumes it. The recovery task is a separate, idempotent request
+using the same directory, source and verified input fingerprint. Successful
+recovery records one completed installation and clears same-input outstanding
+operations. mrpack override files are copied to same-directory stages and
+renamed only after the file was read and flushed. This supports replay of the
+original install and prevents publishing a truncated override. It does not
+provide all-file rollback or resolve historical failures whose sources have
+changed. A launcher-owned version-isolated layout keeps mods, AI bridge and
+the game working directory aligned. Existing imported root layouts remain usable.
 
 Downloads write to identity-scoped partial files. A partial becomes the target
 only after HTTP range semantics, expected size when available, and expected hash

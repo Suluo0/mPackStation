@@ -5,8 +5,10 @@ import {browseDirectories, type FsBrowse} from '../api/fs';
 import {Modal} from '../ui/Modal';
 import {confirmImport, inspectImport, type ImportPreview, type ImportSource} from '../api/imports';
 import {fetchMcVersions} from '../api/system';
-import {CHECKLIST, useOnboarding} from '../app/OnboardingState';
+import {useOnboarding} from '../app/OnboardingState';
+import {OnboardingChecklist} from '../app/OnboardingChecklist';
 import {useUrlPatch} from '../app/url';
+import {usePackSummaryOptional} from '../app/PackSummaryState';
 
 /* 迎新（无包态，V3 §2）：占据整个编辑区。四步与侧栏清单同源（useOnboarding），
    建包/导包成功后打勾并自动切进新包。表单迁自 web2 PacksPage（零改动逻辑）。 */
@@ -18,14 +20,17 @@ const SOURCES: {value: ImportSource; label: string}[] = [
 ];
 
 export function Welcome() {
-  const {steps} = useOnboarding();
+  const recent = usePackSummaryOptional()?.recentPack;
   const patch = useUrlPatch();
 
   return (
     <div className="welcome">
       <div className="wl-hero">
         <h1>◆ mPackStation</h1>
-        <p>从搜索到打包，不启动游戏，完成你的整合包。先建一个新包，或从 CurseForge / Modrinth 导入现成的包。</p>
+        <p>创建、导入、调整和运行 Minecraft 整合包。</p>
+        {recent && <Button type="primary" onClick={() => patch({
+          pack: recent.id, mode: null, tool: null, panel: null, task: null,
+        }, {push: true})}>继续 {recent.name}</Button>}
       </div>
 
       <div className="wl-card">
@@ -38,16 +43,7 @@ export function Welcome() {
         <ImportPackForm onImported={id => patch({pack: id, mode: null, tool: 'focus'}, {push: true})}/>
       </div>
 
-      <div className="wl-steps">
-        {CHECKLIST.map(s => {
-          const done = !!steps?.[s.key];
-          return (
-            <div key={s.key} className={`wl-step${done ? ' done' : ' next'}`}>
-              <span>{done ? '✓' : '○'}</span> {s.label}
-            </div>
-          );
-        })}
-      </div>
+      <OnboardingChecklist home/>
     </div>
   );
 }
@@ -83,7 +79,7 @@ function CreatePackForm({onCreated}: {onCreated: (id: string) => void}) {
 
   return (
     <div style={{display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center'}}>
-      <Input placeholder="包名" value={name} onChange={e => setName(e.target.value)} style={{width: 180}}/>
+      <Input id="welcome-pack-name" aria-label="包名" placeholder="包名" value={name} onChange={e => setName(e.target.value)} style={{width: 180}}/>
       <Select placeholder="MC 版本" value={mc || undefined} onChange={setMc} style={{width: 140}}
         options={(mcVersions.length ? mcVersions : ['1.21.1']).map(v => ({value: v, label: v}))}/>
       <Select value={loader} onChange={setLoader} style={{width: 120}} options={LOADERS.map(l => ({value: l, label: l}))}/>

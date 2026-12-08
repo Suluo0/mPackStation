@@ -1,0 +1,13 @@
+{
+  "embedded_downloads": 194,
+  "export_bytes": 1079945529,
+  "export_sha256": "1a974103664edc4e3b9cd4cab03b275b67adeb85252f851624321e770c597fbf",
+  "input_downloads": 195,
+  "input_sha256": "c9a0d0f55049dd7705cc04187f064ae96393865888500f1dfb3f301518236f61",
+  "network_calls": 0,
+  "out_entries": 573,
+  "target_overrides": 1,
+  "verified_common_overrides": 377,
+  "verified_downloads": 195,
+  "verified_target_overrides": 1
+}

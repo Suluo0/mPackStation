@@ -2,6 +2,7 @@ package mountedindex
 
 import (
 	"bytes"
+	"compress/zlib"
 	"crypto/sha256"
 	"encoding/binary"
 	"encoding/gob"
@@ -18,6 +19,7 @@ const containerMagic = "MPACK-DEMO-IDX3\n"
 const segmentCommit = "COMMIT3\n"
 const maxSegmentBytes = 128 << 20
 const maxContainerBytes = 512 << 20
+const compressedSegmentFlag uint64 = 1 << 63
 
 type segmentInfo struct {
 	Key           string
@@ -54,6 +56,8 @@ type indexContainer struct {
 	indexes       map[string]*Index
 	segments      map[string]segmentInfo
 	end           int64
+	decodedBytes  int64
+	compressor    *zlib.Writer
 	recoveredTail int64
 }
 
@@ -106,7 +110,8 @@ func (s *indexContainer) recover() error {
 		if _, err := s.file.ReadAt(header, offset); err != nil {
 			return err
 		}
-		n := binary.LittleEndian.Uint64(header[:8])
+		size := binary.LittleEndian.Uint64(header[:8])
+		n := size &^ compressedSegmentFlag
 		if n == 0 || n > maxSegmentBytes {
 			return errors.New("invalid index segment length")
 		}
@@ -127,6 +132,16 @@ func (s *indexContainer) recover() error {
 		digest := sha256.Sum256(payload)
 		if !bytes.Equal(digest[:], header[8:]) {
 			return errors.New("index segment checksum mismatch")
+		}
+		if size&compressedSegmentFlag != 0 {
+			payload, err = inflateSegment(payload, min(maxSegmentBytes, maxContainerBytes-s.decodedBytes))
+			if err != nil {
+				return err
+			}
+		}
+		s.decodedBytes += int64(len(payload))
+		if s.decodedBytes > maxContainerBytes {
+			return errors.New("decoded index exceeds resident budget")
 		}
 		var record segmentRecord
 		if err := gob.NewDecoder(bytes.NewReader(payload)).Decode(&record); err != nil {
@@ -178,12 +193,20 @@ func (s *indexContainer) Append(key string, idx *Index) (segmentInfo, bool, erro
 	if buffer.Len() == 0 || buffer.Len() > maxSegmentBytes {
 		return segmentInfo{}, false, errors.New("index segment exceeds budget")
 	}
-	if s.end+int64(buffer.Len())+48 > maxContainerBytes {
+	decodedSize := int64(buffer.Len())
+	if s.decodedBytes+decodedSize > maxContainerBytes {
+		return segmentInfo{}, false, errors.New("decoded index exceeds resident budget")
+	}
+	payload, flag, err := compressSegment(buffer.Bytes(), &s.compressor)
+	if err != nil {
+		return segmentInfo{}, false, err
+	}
+	if s.end+int64(len(payload))+48 > maxContainerBytes {
 		return segmentInfo{}, false, errors.New("index container exceeds resident budget")
 	}
 	header := make([]byte, 40)
-	binary.LittleEndian.PutUint64(header[:8], uint64(buffer.Len()))
-	digest := sha256.Sum256(buffer.Bytes())
+	binary.LittleEndian.PutUint64(header[:8], uint64(len(payload))|flag)
+	digest := sha256.Sum256(payload)
 	copy(header[8:], digest[:])
 	at := s.end
 	rollback := func(err error) (segmentInfo, bool, error) {
@@ -195,7 +218,7 @@ func (s *indexContainer) Append(key string, idx *Index) (segmentInfo, bool, erro
 	if _, err := s.file.Seek(at, io.SeekStart); err != nil {
 		return segmentInfo{}, false, err
 	}
-	for _, part := range [][]byte{header, buffer.Bytes(), []byte(segmentCommit)} {
+	for _, part := range [][]byte{header, payload, []byte(segmentCommit)} {
 		if _, err := s.file.Write(part); err != nil {
 			return rollback(err)
 		}
@@ -203,8 +226,9 @@ func (s *indexContainer) Append(key string, idx *Index) (segmentInfo, bool, erro
 	if err := s.file.Sync(); err != nil {
 		return rollback(err)
 	}
-	info := segmentInfo{key, at, int64(buffer.Len() + 48)}
+	info := segmentInfo{key, at, int64(len(payload) + 48)}
 	s.end += info.Bytes
+	s.decodedBytes += decodedSize
 	s.indexes[key] = idx
 	s.segments[key] = info
 	return info, true, nil
@@ -223,4 +247,49 @@ func (s *indexContainer) Close() error {
 	err := s.file.Close()
 	s.file = nil
 	return err
+}
+
+// Compression is signalled per frame. A warm v3 index remains readable and
+// new segments can append without rewriting or revalidating the legacy frames.
+func compressSegment(payload []byte, cached **zlib.Writer) ([]byte, uint64, error) {
+	var out bytes.Buffer
+	writer := *cached
+	if writer == nil {
+		var err error
+		writer, err = zlib.NewWriterLevel(&out, zlib.BestSpeed)
+		if err != nil {
+			return nil, 0, err
+		}
+		*cached = writer
+	} else {
+		writer.Reset(&out)
+	}
+	// The writer otherwise retains the last frame's output buffer.
+	defer writer.Reset(io.Discard)
+	if _, writeErr := writer.Write(payload); writeErr != nil {
+		return nil, 0, errors.Join(writeErr, writer.Close())
+	}
+	if err := writer.Close(); err != nil {
+		return nil, 0, err
+	}
+	if out.Len() >= len(payload) {
+		return payload, 0, nil
+	}
+	return out.Bytes(), compressedSegmentFlag, nil
+}
+
+func inflateSegment(payload []byte, limit int64) ([]byte, error) {
+	reader, err := zlib.NewReader(bytes.NewReader(payload))
+	if err != nil {
+		return nil, err
+	}
+	var out bytes.Buffer
+	_, err = io.Copy(&out, io.LimitReader(reader, limit+1))
+	if err = errors.Join(err, reader.Close()); err != nil {
+		return nil, err
+	}
+	if int64(out.Len()) > limit {
+		return nil, errors.New("decoded index segment exceeds budget")
+	}
+	return out.Bytes(), nil
 }

@@ -5,6 +5,8 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"os"
+	"path/filepath"
 	"testing"
 
 	"mpackstation/internal/store"
@@ -53,11 +55,47 @@ func TestResolveLaunchVersionUsesInstalledDirectoryVersion(t *testing.T) {
 	}
 }
 
+func TestResolveLaunchVersionUsesBoundInstanceForBothModes(t *testing.T) {
+	db, app, packID, _ := newP7Fixture(t)
+	defer db.Close()
+	seedPack(t, db, packID, false)
+	ctx := context.Background()
+	dir := t.TempDir()
+	const installed = "neoforge-21.1.247"
+	for _, id := range []string{"1.21.1", "neoforge-21.1.100", installed} {
+		profileDir := filepath.Join(dir, "versions", id)
+		if err := os.MkdirAll(profileDir, 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if id == "neoforge-21.1.100" {
+			continue // Incomplete directory from an interrupted install.
+		}
+		if err := os.WriteFile(filepath.Join(profileDir, id+".json"), []byte("{}"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	mustExec(t, db, "UPDATE packs SET loader='neoforge' WHERE id=?", packID)
+	if _, err := app.BindPackInstanceDir(ctx, packID, dir); err != nil {
+		t.Fatal(err)
+	}
+	for _, debug := range []bool{false, true} {
+		p := LauncherLaunchPayload{MinecraftDir: dir, PackID: packID, Username: "dev", AIDebug: debug}
+		if err := app.resolveLaunchVersion(ctx, &p); err != nil || p.Version != installed {
+			t.Fatalf("ai_debug=%v version=%q err=%v", debug, p.Version, err)
+		}
+	}
+	other := LauncherLaunchPayload{MinecraftDir: t.TempDir(), PackID: packID}
+	if err := app.resolveLaunchVersion(ctx, &other); err == nil || other.Version != "" {
+		t.Fatalf("reused bound version for unrelated directory: %+v, %v", other, err)
+	}
+}
+
 func TestResolveLaunchVersionRejectsEmptyDirectory(t *testing.T) {
 	db, app, packID, _ := newP7Fixture(t)
 	defer db.Close()
 
-	p := LauncherLaunchPayload{MinecraftDir: "/tmp/mc-empty", PackID: packID, Username: "dev"}
+	seedPack(t, db, packID, false)
+	p := LauncherLaunchPayload{MinecraftDir: t.TempDir(), PackID: packID, Username: "dev"}
 	err := app.resolveLaunchVersion(context.Background(), &p)
 	var de *DomainError
 	if !errors.As(err, &de) || de.Status != 409 || de.Code != "launcher_not_installed" {

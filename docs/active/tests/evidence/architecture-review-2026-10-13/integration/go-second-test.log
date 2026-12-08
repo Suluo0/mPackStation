@@ -1,0 +1,17 @@
+?   	mpackstation/cmd/server	[no test files]
+ok  	mpackstation/internal/application/composition	1.549s
+ok  	mpackstation/internal/blobstore	0.538s
+ok  	mpackstation/internal/catalogrecipe	0.114s
+ok  	mpackstation/internal/catalogresolver	0.169s
+ok  	mpackstation/internal/catalogtext	0.648s
+ok  	mpackstation/internal/config	0.127s
+ok  	mpackstation/internal/httpapi	32.413s
+ok  	mpackstation/internal/instlock	0.069s
+ok  	mpackstation/internal/logging	0.103s
+ok  	mpackstation/internal/obs	0.044s
+ok  	mpackstation/internal/platform	0.281s
+ok  	mpackstation/internal/provider	0.208s
+ok  	mpackstation/internal/service	66.627s
+ok  	mpackstation/internal/service/launcher	1.802s
+ok  	mpackstation/internal/store	38.523s
+ok  	mpackstation/internal/task	4.562s
