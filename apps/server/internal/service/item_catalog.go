@@ -12,7 +12,6 @@ import (
 	"time"
 
 	"mpackstation/internal/catalogrecipe"
-	"mpackstation/internal/catalogresolver"
 	"mpackstation/internal/store"
 )
 
@@ -83,8 +82,6 @@ func isCatalogResourcePath(name string) bool {
 type catalogResource struct {
 	source, path string
 	payload      json.RawMessage
-	artifact     catalogresolver.ArtifactContribution
-	bound        catalogresolver.BoundContribution
 }
 type catalogLanguage struct{ value, source string }
 type catalogBuilder struct {
@@ -715,9 +712,8 @@ func (a *API) rebuildItemCatalog(ctx context.Context, packID, locale, requestID 
 	}
 	modResources := &ExtractedContent{}
 	for _, row := range selected {
-		resource := catalogContribution(row)
-		builder.add(resource)
-		content := ContentItem{Kind: row.Kind, Path: row.Path, Key: row.ResourceKey, Payload: []byte(row.Payload)}
+		builder.add(catalogResource{source: row.SourceID, path: row.Path, payload: row.Payload})
+		content := ContentItem{Kind: row.Kind, Path: row.Path, Key: row.ResourceKey, Payload: row.Payload}
 		switch row.Kind {
 		case "item_model":
 			modResources.Items = append(modResources.Items, content)
