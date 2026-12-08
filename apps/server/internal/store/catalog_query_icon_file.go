@@ -61,7 +61,7 @@ func (r *Repository) ReadCatalogIconFile(ctx context.Context, packID, requested,
 			`COALESCE(ic.file_id,''),COALESCE(fo.sha256,''),COALESCE(fo.sha1,''),COALESCE(fo.size_bytes,0),COALESCE(fl.location,''),COALESCE(fl.availability,'')`+
 			` FROM catalog_icons ic LEFT JOIN file_objects fo ON fo.id=ic.file_id LEFT JOIN file_locations fl ON fl.file_id=ic.file_id`+
 			` WHERE ic.pack_id=? AND ic.generation_id=? AND ic.key_id=? AND ic.view_kind='inventory'`+
-			` ORDER BY CASE fl.availability WHEN 'available' THEN 0 WHEN 'missing' THEN 1 ELSE 2 END,CASE WHEN fl.location GLOB 'blobs/*' THEN 0 ELSE 1 END,fl.location LIMIT 1`, packID, g.id, keyID)
+			` ORDER BY CASE fl.availability WHEN 'available' THEN 0 WHEN 'missing' THEN 1 ELSE 2 END,CASE WHEN fl.location GLOB 'blobs/*' THEN 0 ELSE 1 END,fl.verified_at DESC,fl.location LIMIT 1`, packID, g.id, keyID)
 		if err = row.Scan(&result.Status, &result.Mime, &result.Width, &result.Height, &result.RendererVersion, &result.InputSHA256, &result.Reason,
 			&result.FileID, &result.SHA256, &result.SHA1, &result.SizeBytes, &result.Location, &result.Availability); errors.Is(err, sql.ErrNoRows) {
 			return nil
