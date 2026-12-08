@@ -1,0 +1,200 @@
+package provider
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"errors"
+	"io"
+	"mime/multipart"
+	"net/http"
+	"net/url"
+	"os"
+	"path/filepath"
+	"regexp"
+	"strings"
+)
+
+var (
+	ErrPublishUnsupported    = errors.New("provider does not support publishing this artifact")
+	ErrPublishRejected       = errors.New("provider rejected publication")
+	ErrPublishUnknown        = errors.New("provider publication outcome is unknown")
+	ErrPublishTargetConflict = errors.New("remote project already has a version with this number")
+)
+
+var modrinthPublishID = regexp.MustCompile(`^[A-Za-z0-9_-]{1,64}$`)
+
+type modrinthPublication struct {
+	ID            string `json:"id"`
+	VersionNumber string `json:"version_number"`
+	Status        string `json:"status"`
+	Files         []struct {
+		Hashes struct {
+			SHA512 string `json:"sha512"`
+		} `json:"hashes"`
+	} `json:"files"`
+}
+
+func (v modrinthPublication) remoteStatus() (RemoteStatus, error) {
+	if !modrinthPublishID.MatchString(v.ID) {
+		return RemoteStatus{}, ErrUnavailable
+	}
+	status := "publishing"
+	switch v.Status {
+	case "listed", "unlisted", "archived":
+		status = "succeeded"
+	case "rejected":
+		status = "failed"
+	}
+	return RemoteStatus{ID: v.ID, Status: status}, nil
+}
+
+func (h *HTTPAdapter) Publish(ctx context.Context, in PublishRequest) (PublishResult, error) {
+	if h.name != Modrinth || strings.ToLower(filepath.Ext(in.FilePath)) != ".mrpack" {
+		return PublishResult{}, ErrPublishUnsupported
+	}
+	if h.token == "" {
+		return PublishResult{}, ErrUnauthorized
+	}
+	if !modrinthPublishID.MatchString(in.ProjectID) || strings.TrimSpace(in.VersionID) == "" || in.GameVersion == "" || in.Loader == "" {
+		return PublishResult{}, ErrPublishRejected
+	}
+	metadata := struct {
+		ProjectID    string   `json:"project_id"`
+		Name         string   `json:"name"`
+		Version      string   `json:"version_number"`
+		Changelog    string   `json:"changelog"`
+		VersionType  string   `json:"version_type"`
+		GameVersions []string `json:"game_versions"`
+		Loaders      []string `json:"loaders"`
+		Dependencies []any    `json:"dependencies"`
+		FileParts    []string `json:"file_parts"`
+		PrimaryFile  string   `json:"primary_file"`
+		Featured     bool     `json:"featured"`
+		Status       string   `json:"status"`
+	}{
+		ProjectID: in.ProjectID, Name: in.VersionID, Version: in.VersionID, Changelog: in.Changelog,
+		VersionType: in.ReleaseType, GameVersions: []string{in.GameVersion},
+		Loaders: []string{in.Loader}, Dependencies: []any{}, FileParts: []string{"pack"},
+		PrimaryFile: "pack", Status: "listed",
+	}
+	switch metadata.VersionType {
+	case "alpha", "beta", "release":
+	default:
+		metadata.VersionType = "release"
+	}
+	data, err := json.Marshal(metadata)
+	if err != nil {
+		return PublishResult{}, ErrPublishRejected
+	}
+	file, err := os.Open(in.FilePath)
+	if err != nil {
+		return PublishResult{}, ErrPublishRejected
+	}
+	defer file.Close()
+	info, err := file.Stat()
+	if err != nil || !info.Mode().IsRegular() {
+		return PublishResult{}, ErrPublishRejected
+	}
+
+	var envelope bytes.Buffer
+	multipartWriter := multipart.NewWriter(&envelope)
+	if err := multipartWriter.WriteField("data", string(data)); err != nil {
+		return PublishResult{}, ErrPublishRejected
+	}
+	if _, err := multipartWriter.CreateFormFile("pack", filepath.Base(in.FilePath)); err != nil {
+		return PublishResult{}, ErrPublishRejected
+	}
+	prefix := bytes.NewReader(bytes.Clone(envelope.Bytes()))
+	envelope.Reset()
+	if err := multipartWriter.Close(); err != nil {
+		return PublishResult{}, ErrPublishRejected
+	}
+	suffix := bytes.NewReader(envelope.Bytes())
+
+	u := *h.base
+	u.Path = strings.TrimRight(u.Path, "/") + "/v2/version"
+	u.RawQuery = ""
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, u.String(), io.MultiReader(prefix, file, suffix))
+	if err != nil {
+		return PublishResult{}, ErrPublishRejected
+	}
+	req.ContentLength = prefix.Size() + info.Size() + suffix.Size()
+	req.Header.Set("Authorization", h.token)
+	req.Header.Set("Content-Type", multipartWriter.FormDataContentType())
+	req.Header.Set("User-Agent", "mPackStation/mPackStation")
+	client := *h.client
+	client.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
+	resp, err := client.Do(req)
+	if err != nil {
+		return PublishResult{}, ErrPublishUnknown
+	}
+	defer resp.Body.Close()
+	switch resp.StatusCode {
+	case http.StatusBadRequest, http.StatusNotFound, http.StatusConflict, http.StatusRequestEntityTooLarge, http.StatusUnsupportedMediaType, http.StatusUnprocessableEntity:
+		return PublishResult{}, ErrPublishRejected
+	case http.StatusUnauthorized, http.StatusForbidden:
+		return PublishResult{}, ErrUnauthorized
+	case http.StatusTooManyRequests:
+		return PublishResult{}, ErrRateLimited
+	}
+	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		return PublishResult{}, ErrPublishUnknown
+	}
+	var version modrinthPublication
+	if err := json.NewDecoder(io.LimitReader(resp.Body, 1<<20)).Decode(&version); err != nil {
+		return PublishResult{}, ErrPublishUnknown
+	}
+	remote, err := version.remoteStatus()
+	if err != nil || version.VersionNumber != in.VersionID {
+		return PublishResult{}, ErrPublishUnknown
+	}
+	return PublishResult{RemoteID: remote.ID, Status: remote.Status}, nil
+}
+
+func (h *HTTPAdapter) RemoteStatus(ctx context.Context, id string) (RemoteStatus, error) {
+	if h.name != Modrinth {
+		return RemoteStatus{}, ErrPublishUnsupported
+	}
+	if !modrinthPublishID.MatchString(id) {
+		return RemoteStatus{}, ErrNotFound
+	}
+	var version modrinthPublication
+	if err := h.call(ctx, http.MethodGet, "/v2/version/"+url.PathEscape(id), nil, &version); err != nil {
+		return RemoteStatus{}, err
+	}
+	if version.ID != id {
+		return RemoteStatus{}, ErrUnavailable
+	}
+	return version.remoteStatus()
+}
+
+// FindPublication matches both the version number and artifact bytes under the
+// requested project. A negative lookup after a write does not prove rejection.
+func (h *HTTPAdapter) FindPublication(ctx context.Context, in PublishRequest) (RemoteStatus, error) {
+	if h.name != Modrinth {
+		return RemoteStatus{}, ErrPublishUnsupported
+	}
+	if h.token == "" {
+		return RemoteStatus{}, ErrUnauthorized
+	}
+	if !modrinthPublishID.MatchString(in.ProjectID) || len(in.SHA512) != 128 {
+		return RemoteStatus{}, ErrPublishRejected
+	}
+	var versions []modrinthPublication
+	if err := h.call(ctx, http.MethodGet, "/v2/project/"+url.PathEscape(in.ProjectID)+"/version", nil, &versions); err != nil {
+		return RemoteStatus{}, err
+	}
+	for _, version := range versions {
+		if version.VersionNumber != in.VersionID {
+			continue
+		}
+		for _, file := range version.Files {
+			if strings.EqualFold(file.Hashes.SHA512, in.SHA512) {
+				return version.remoteStatus()
+			}
+		}
+		return RemoteStatus{}, ErrPublishTargetConflict
+	}
+	return RemoteStatus{}, ErrNotFound
+}
