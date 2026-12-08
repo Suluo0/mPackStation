@@ -13,6 +13,23 @@ use crate::download::{cache, item::DownloadItem, Mirror};
 use crate::error::{LauncherError, Result};
 use crate::java::JavaRegistry;
 
+pub(super) async fn resolve_latest(mc_version: &str) -> Result<String> {
+    let source = super::metadata_text(
+        "https://maven.neoforged.net/releases/net/neoforged/neoforge/maven-metadata.xml",
+    )
+    .await?;
+    let versions = neoforge::parse_maven_metadata(&source)
+        .map_err(|error| {
+            LauncherError::LoaderInstallFailed(format!("Invalid loader metadata: {error}"))
+        })?
+        .versions;
+    let mc = mc_version.to_string();
+    let latest = neoforge::latest_for_minecraft(&versions, &mc).map_err(|e| {
+        LauncherError::LoaderInstallFailed(format!("neoforge: 获取最新版失败: {e}"))
+    })?;
+    Ok(latest.to_string())
+}
+
 /// 安装 NeoForge，返回版本 ID
 pub async fn install_neoforge(
     minecraft_dir: &Path,
@@ -31,22 +48,7 @@ pub async fn install_neoforge(
 
     let neoforge_ver = match loader_version {
         Some(version) => version.to_owned(),
-        None => {
-            let source = super::metadata_text(
-                "https://maven.neoforged.net/releases/net/neoforged/neoforge/maven-metadata.xml",
-            )
-            .await?;
-            let versions = neoforge::parse_maven_metadata(&source)
-                .map_err(|error| {
-                    LauncherError::LoaderInstallFailed(format!("Invalid loader metadata: {error}"))
-                })?
-                .versions;
-            let mc = mc_version.to_string();
-            let latest = neoforge::latest_for_minecraft(&versions, &mc).map_err(|e| {
-                LauncherError::LoaderInstallFailed(format!("neoforge: 获取最新版失败: {e}"))
-            })?;
-            latest.to_string()
-        }
+        None => resolve_latest(mc_version).await?,
     };
 
     super::validate_version_component(&neoforge_ver)?;

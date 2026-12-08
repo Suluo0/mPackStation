@@ -11,6 +11,16 @@ use mc_launcher_core::loader::quilt;
 use crate::download::Mirror;
 use crate::error::{LauncherError, Result};
 
+const META: &str = "https://meta.quiltmc.org/v3";
+
+pub(super) async fn resolve_latest() -> Result<String> {
+    let versions: Vec<quilt::QuiltLoaderVersion> =
+        super::metadata_json(&format!("{META}/versions/loader")).await?;
+    let latest = quilt::latest_loader(&versions)
+        .map_err(|e| LauncherError::LoaderInstallFailed(format!("quilt: 获取最新版失败: {e}")))?;
+    Ok(latest.version.clone())
+}
+
 /// 安装 Quilt，返回版本 ID
 pub async fn install_quilt(
     minecraft_dir: &Path,
@@ -23,17 +33,9 @@ pub async fn install_quilt(
     //    指向不存在的文件，后面的 load_version/下载层直接崩。
     super::ensure_vanilla_installed(minecraft_dir, mc_version, mirror, context).await?;
 
-    const META: &str = "https://meta.quiltmc.org/v3";
     let loader_ver = match loader_version {
         Some(version) => version.to_owned(),
-        None => {
-            let versions: Vec<quilt::QuiltLoaderVersion> =
-                super::metadata_json(&format!("{META}/versions/loader")).await?;
-            let latest = quilt::latest_loader(&versions).map_err(|e| {
-                LauncherError::LoaderInstallFailed(format!("quilt: 获取最新版失败: {e}"))
-            })?;
-            latest.version.clone()
-        }
+        None => resolve_latest().await?,
     };
 
     super::validate_version_component(&loader_ver)?;
@@ -64,8 +66,6 @@ pub async fn install_quilt(
 
 #[cfg(test)]
 mod tests {
-    use super::*;
-
     #[test]
     fn test_quilt_version_id_format() {
         let id = "quilt-loader-0.26.0-1.20.1";

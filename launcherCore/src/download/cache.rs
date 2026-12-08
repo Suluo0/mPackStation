@@ -45,6 +45,19 @@ pub(crate) async fn download_file_with_owner(
         return Ok(());
     }
 
+    let cached = item.clone();
+    let target_guard = target_permit.clone();
+    let instance_guard = instance_owner.clone();
+    let reused = tokio::task::spawn_blocking(move || {
+        let (_target, _instance) = (target_guard, instance_guard);
+        crate::install::journal::seed_cached_download(&cached)
+    })
+    .await
+    .map_err(|error| LauncherError::Internal(format!("install cache worker: {error}")))??;
+    if reused {
+        return Ok(());
+    }
+
     let mut sources = HashSet::new();
     let urls: Vec<_> = std::iter::once(&item.url)
         .chain(&item.alternate_urls)
@@ -281,9 +294,10 @@ async fn download_source_stage_with_client(
         });
     }
     let append = existing_bytes > 0 && status != StatusCode::OK;
-    let stage = item
-        .destination
-        .with_extension(format!("verified.{}", uuid::Uuid::new_v4().simple()));
+    let stage = item.destination.with_file_name(format!(
+        ".mpack-download-stage-{}",
+        uuid::Uuid::new_v4().simple()
+    ));
     let writer = DiskWriter::start(
         stage,
         resume_path.clone(),

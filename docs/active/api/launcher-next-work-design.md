@@ -131,10 +131,13 @@ and content verification can be performed. Reuse of existing cache contents
 needs recorded size or a digest. The worker enforces the declared size and an
 upper download limit while streaming.
 
-Full-instance transactional rollback, crash scratch collection, handle-relative
-filesystem operations across platforms and an independent platform capability
-run remain pending. Staging prevents incomplete override data from publishing;
-an interrupted series of renames still uses workbench recovery.
+The launcher stages managed files per instance before publishing. It records
+both the incoming and previous digests, preserves originals until a durable
+completion record exists, and rolls back interrupted publication under the
+instance lock before list, launch, or install can proceed. Recovery refuses
+a conflicting external edit. Verified download cache files may seed a fresh install.
+Independent cross-platform capability testing and Unix handle-relative
+filesystem operations remain pending.
 
 ## R-09: one source of Java requirements and one resolver
 

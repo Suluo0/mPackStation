@@ -111,9 +111,49 @@ impl LoaderInstaller {
         loader_version: Option<&str>,
         java_registry: &JavaRegistry,
     ) -> Result<String> {
-        let context = InstallContext::acquire(&self.minecraft_dir)?;
-        self.install_unlocked(mc_version, loader, loader_version, java_registry, &context)
-            .await
+        use crate::install::journal::{source_identity, InstallTransaction};
+        let identity = source_identity(&[
+            "loader",
+            loader.as_str(),
+            mc_version,
+            loader_version.unwrap_or("latest"),
+            &format!("{:?}", self.mirror),
+        ]);
+        let transaction = InstallTransaction::begin(&self.minecraft_dir, identity)?;
+        if let Some(receipt) = transaction.completed()? {
+            return Ok(receipt);
+        }
+        let pinned;
+        let loader_version = match loader_version {
+            Some(version) => version,
+            None => {
+                pinned = match transaction.loader_version()? {
+                    Some(version) => version,
+                    None => {
+                        let version = match loader {
+                            LoaderType::Fabric => fabric::resolve_latest().await?,
+                            LoaderType::Quilt => quilt::resolve_latest().await?,
+                            LoaderType::Forge => forge::resolve_latest(mc_version).await?,
+                            LoaderType::NeoForge => neoforge::resolve_latest(mc_version).await?,
+                        };
+                        transaction.pin_loader_version(&version)?;
+                        version
+                    }
+                };
+                &pinned
+            }
+        };
+        let version = LoaderInstaller::new(transaction.stage(), self.mirror)
+            .install_unlocked(
+                mc_version,
+                loader,
+                Some(loader_version),
+                java_registry,
+                &transaction.context,
+            )
+            .await?;
+        transaction.commit(&version)?;
+        Ok(version)
     }
 
     /// Loader plan implementation for the coordinator or mrpack transaction
