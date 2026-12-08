@@ -56,6 +56,9 @@ func (a *API) collectVCSFiles(ctx context.Context, pack store.PackRecord) (map[s
 	}
 	log.Folders = &folders
 	for _, asset := range assets {
+		if isTrackedRecipeAsset(asset) {
+			continue
+		}
 		log.Assets = append(log.Assets, packLogAsset(asset))
 	}
 	for _, m := range mods {
