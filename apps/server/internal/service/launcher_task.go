@@ -9,6 +9,7 @@ import (
 	"log/slog"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"time"
 
@@ -350,6 +351,7 @@ func (a *API) HandleLauncherLaunchTask(ctx context.Context, ex *task.Execution) 
 		XmsMB:        p.XmsMB,
 		JVMArgs:      p.JvmArgs,
 		AIDebug:      p.AIDebug,
+		IdentityFile: hub.identityPath(sessionID),
 	}, launcher.ManagedHandlers{
 		OnPhase: func(phase, message string) {
 			if pct, ok := phaseProgress[phase]; ok {
@@ -400,7 +402,12 @@ func (a *API) HandleLauncherLaunchTask(ctx context.Context, ex *task.Execution) 
 		a.observeLauncherEffect(ex.Task.ID, "unknown")
 		slog.Error("launch failed", "task_id", ex.Task.ID, "dir", p.MinecraftDir,
 			"version", p.Version, "xmx_mb", p.XmxMB, "err", err.Error())
-		if sessionID != "" {
+		var rejected *launcher.LaunchRejected
+		if errors.As(err, &rejected) {
+			now := a.nowMillis()
+			_, _ = a.repo.TransitionRunSessionStatus(context.Background(), sessionID, []string{"starting"}, "failed", 0, nil, &now, err.Error())
+			hub.CloseSession(sessionID)
+		} else {
 			_ = a.MarkRunSessionLost(context.Background(), sessionID, 0, err.Error())
 		}
 		return &task.TaskError{Code: "launch_failed", Message: err.Error()}
@@ -461,7 +468,14 @@ func (a *API) SubmitLauncherInstall(ctx context.Context, p LauncherInstallPayloa
 	if a.queue == nil {
 		return nil, false, &DomainError{Status: 503, Code: "task_queue_unavailable", Message: "task queue not configured"}
 	}
+	p.MinecraftDir = strings.TrimSpace(p.MinecraftDir)
 	if err := a.launcherPreflight(p.MinecraftDir); err != nil {
+		return nil, false, err
+	}
+	if err := a.refreshOpenInstanceSessions(ctx, p.MinecraftDir); err != nil {
+		return nil, false, err
+	}
+	if err := checkOpenInstanceSession(ctx, a.repo, p.MinecraftDir); err != nil {
 		return nil, false, err
 	}
 	if strings.TrimSpace(p.Version) == "" && strings.TrimSpace(p.ArtifactID) == "" {
@@ -503,7 +517,14 @@ func (a *API) SubmitLauncherLaunch(ctx context.Context, p LauncherLaunchPayload)
 	if a.queue == nil {
 		return nil, false, &DomainError{Status: 503, Code: "task_queue_unavailable", Message: "task queue not configured"}
 	}
+	p.MinecraftDir = strings.TrimSpace(p.MinecraftDir)
 	if err := a.launcherPreflight(p.MinecraftDir); err != nil {
+		return nil, false, err
+	}
+	if err := a.refreshOpenInstanceSessions(ctx, p.MinecraftDir); err != nil {
+		return nil, false, err
+	}
+	if err := checkOpenInstanceSession(ctx, a.repo, p.MinecraftDir); err != nil {
 		return nil, false, err
 	}
 	if strings.TrimSpace(p.Username) == "" {
@@ -577,8 +598,15 @@ func launcherInputVersion(version, artifactID, artifactPath, minecraftDir string
 
 // sameInstanceDirectory also recognizes symlink/junction aliases to an existing instance.
 func sameInstanceDirectory(first, second string) bool {
-	if filepath.Clean(first) == filepath.Clean(second) {
-		return true
+	firstPath, firstErr := filepath.Abs(first)
+	secondPath, secondErr := filepath.Abs(second)
+	if firstErr == nil && secondErr == nil {
+		if firstPath == secondPath {
+			return true
+		}
+		if runtime.GOOS == "windows" && strings.EqualFold(firstPath, secondPath) {
+			return true
+		}
 	}
 	a, aerr := os.Stat(first)
 	b, berr := os.Stat(second)

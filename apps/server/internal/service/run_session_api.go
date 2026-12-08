@@ -3,7 +3,6 @@ package service
 import (
 	"context"
 	"fmt"
-	"time"
 
 	"mpackstation/internal/store"
 )
@@ -137,12 +136,11 @@ func (a *API) ListRunSessions(ctx context.Context, packID string, limit int) ([]
 	}
 	out := make([]RunSessionState, 0, len(recs))
 	for _, r := range recs {
-		out = append(out, RunSessionState{
-			ID: r.ID, PackID: r.PackID, MinecraftDir: r.MinecraftDir, VersionID: r.VersionID,
-			PID: r.PID, Status: r.Status, StartedAt: r.StartedAt, EndedAt: r.EndedAt,
-			ExitCode: r.ExitCode, Error: r.Error,
-			LineCount: a.RunSessions().LineCount(r.ID),
-		})
+		state, err := a.refreshRunSession(ctx, r)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, state)
 	}
 	return out, nil
 }
@@ -156,12 +154,7 @@ func (a *API) GetRunSession(ctx context.Context, id string) (RunSessionState, er
 	if err != nil {
 		return RunSessionState{}, err
 	}
-	return RunSessionState{
-		ID: rec.ID, PackID: rec.PackID, MinecraftDir: rec.MinecraftDir, VersionID: rec.VersionID,
-		PID: rec.PID, Status: rec.Status, StartedAt: rec.StartedAt, EndedAt: rec.EndedAt,
-		ExitCode: rec.ExitCode, Error: rec.Error,
-		LineCount: a.RunSessions().LineCount(rec.ID),
-	}, nil
+	return a.refreshRunSession(ctx, rec)
 }
 
 // RunSessionLines replays output, optionally after a sequence number so the run
@@ -186,39 +179,4 @@ func (a *API) RunSessionReplay(ctx context.Context, id string, since int64, limi
 		return RunSessionReplay{}, err
 	}
 	return a.RunSessions().ReadReplay(id, since, limit)
-}
-
-// StaleRunSessions sweeps sessions that are still marked running but whose
-// process is gone (server restarted mid-game, kernel killed by hand). Without
-// this the run bar would show a permanently live session.
-func (a *API) StaleRunSessions(ctx context.Context, packID string) error {
-	if err := a.ready(); err != nil {
-		return err
-	}
-	recs, err := a.repo.ListRunSessions(ctx, packID, 50)
-	if err != nil {
-		return err
-	}
-	now := time.Now().UnixMilli()
-	for _, r := range recs {
-		if r.Status != "running" && r.Status != "starting" {
-			continue
-		}
-		if r.StartedAt > now-60_000 {
-			continue
-		}
-		if a.RunSessions().LineCount(r.ID) == 0 && r.PID == 0 {
-			continue
-		}
-		// The hub only tracks sessions created in this process; anything else
-		// with a started_at in the past cannot still be streaming.
-		if a.RunSessions().IsLive(r.ID) {
-			continue
-		}
-		ended := now
-		// The server lost its observer; that does not prove the game exited.
-		// Keep the PID as evidence and leave exit_code empty.
-		_, _ = a.repo.TransitionRunSessionStatus(ctx, r.ID, []string{"starting", "running"}, "lost", r.PID, nil, &ended, "server 重启后会话观察已丢失")
-	}
-	return nil
 }
