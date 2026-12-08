@@ -12,7 +12,6 @@ import (
 	"net"
 	"net/http"
 	"net/url"
-	"os"
 	"runtime/debug"
 	"slices"
 	"strconv"
@@ -504,72 +503,38 @@ func securityMiddleware(next http.Handler) http.Handler {
 // 域名而不是地址。这层不能因为「只监听回环」而删 —— 浏览器里任意网页都能向
 // 127.0.0.1 发请求,同源策略挡不住「发出去」,只挡得住「读到响应」。
 func validHost(host string) bool {
-	h := hostName(host)
-	if h == "" {
-		return false
-	}
-	if strings.EqualFold(h, "localhost") {
-		return true
-	}
-	if ip := net.ParseIP(h); ip != nil {
-		return ip.IsLoopback() || ip.IsPrivate()
-	}
-	return inList(h, csvEnv("MPACK_ALLOWED_HOSTS"))
+	return isLoopbackName(hostName(host))
 }
 
-// Origin 校验防的是跨站请求:同源即合法(含从另一台设备用局域网地址打开),
-// 回环别名 localhost/127.0.0.1/::1 视为同一台机器,其余靠 MPACK_FRONTEND_ORIGIN 显式放行。
+// The local frontend and backend may use different ports or loopback aliases.
+// No environment setting can grant network origins access to the local API.
 func validOrigin(raw, requestHost string) bool {
 	u, err := url.Parse(raw)
-	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
+	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.User != nil ||
+		u.Path != "" || u.RawQuery != "" || u.ForceQuery || u.Fragment != "" {
 		return false
 	}
-	oh, rh := hostName(u.Host), hostName(requestHost)
-	if oh != "" && strings.EqualFold(oh, rh) {
-		return true
-	}
-	if isLoopbackName(oh) && isLoopbackName(rh) {
-		return true
-	}
-	for _, allowed := range csvEnv("MPACK_FRONTEND_ORIGIN") {
-		if strings.EqualFold(raw, allowed) {
-			return true
-		}
-	}
-	return false
+	return validHost(u.Host) && validHost(requestHost)
 }
 
-func hostName(host string) string {
-	h := host
-	if i := strings.LastIndex(h, ":"); i > 0 && !strings.Contains(h[i+1:], "]") {
-		h = h[:i]
+func hostName(raw string) string {
+	if host, _, err := net.SplitHostPort(raw); err == nil {
+		return host
 	}
-	return strings.Trim(h, "[]")
+	if strings.HasPrefix(raw, "[") && strings.HasSuffix(raw, "]") {
+		return raw[1 : len(raw)-1]
+	}
+	return raw
 }
 
-func isLoopbackName(h string) bool {
-	if strings.EqualFold(h, "localhost") {
+func isLoopbackName(host string) bool {
+	if strings.EqualFold(host, "localhost") {
 		return true
 	}
-	ip := net.ParseIP(h)
+	ip := net.ParseIP(host)
 	return ip != nil && ip.IsLoopback()
 }
 
-func csvEnv(key string) []string {
-	var out []string
-	for _, item := range strings.Split(os.Getenv(key), ",") {
-		if item = strings.TrimSpace(item); item != "" {
-			out = append(out, item)
-		}
-	}
-	return out
-}
-
-func inList(h string, list []string) bool {
-	return slices.ContainsFunc(list, func(item string) bool {
-		return strings.EqualFold(h, item)
-	})
-}
 func fallbackEnvelopeMiddleware(mux *http.ServeMux) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if _, pattern := mux.Handler(r); pattern != "" {

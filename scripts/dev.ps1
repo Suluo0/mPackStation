@@ -8,11 +8,19 @@ param(
 
 # mPackStation dev（Windows）：一键启动唯一标准服务（后端 18872 + 前端 5271，AGENTS.md 定稿）。
 # 与 scripts/dev.sh 对齐：同一套端口、同一条数据目录口径、同样的代理存活检测。
+if ($WebPort -ne 5271 -or $ServerPort -ne 18872) {
+    throw 'Development requires frontend 5271 and backend 18872 on loopback.'
+}
 . (Join-Path $PSScriptRoot 'common.ps1')
 $go = Get-GoCommand
 $npm = Get-NpmCommand
 
 if (-not $DataDir) { $DataDir = Get-DevDataDir }
+if ((Test-Path -LiteralPath $DataDir -PathType Container) -and
+    -not (Test-Path -LiteralPath (Join-Path $DataDir "mpackstation.db") -PathType Leaf) -and
+    (Get-ChildItem -LiteralPath $DataDir -Force | Select-Object -First 1)) {
+    throw "mpackstation.db is missing from a nonempty data directory. Existing files were preserved."
+}
 if (-not (Test-Path -LiteralPath $DataDir)) {
     New-Item -ItemType Directory -Force -Path $DataDir | Out-Null
 }
@@ -73,7 +81,7 @@ $serverArgs = @('run', './cmd/server', '-addr', "127.0.0.1:$ServerPort", '-data'
 # 无鉴权模式（2026-10-03 定调）：本机单用户 IDE，前后端都只监听回环。
 # 不传 --host：交给 vite.config.ts 的 server.host，命令行会覆盖它。
 Write-Host "[dev] starting frontend (vite, 127.0.0.1:$WebPort)"
-$webArgs = @('run', 'dev', '--', '--port', "$WebPort")
+$webArgs = @('run', 'dev')
 
 $server = Start-Process -FilePath $go -ArgumentList $serverArgs -WorkingDirectory $script:ServerDir -RedirectStandardOutput $serverLog -RedirectStandardError $serverError -WindowStyle Hidden -PassThru
 $web = Start-Process -FilePath $npm -ArgumentList $webArgs -WorkingDirectory $script:WebDir -RedirectStandardOutput $webLog -RedirectStandardError $webError -WindowStyle Hidden -PassThru

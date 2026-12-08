@@ -26,6 +26,7 @@ type HTTPAdapter struct {
 	token          string
 	apiPolicy      URLPolicy
 	downloadPolicy URLPolicy
+	metadataPacer  *metadataPacer
 }
 
 func NewHTTPAdapter(name Name, baseURL, token string, client *http.Client) (*HTTPAdapter, error) {
@@ -65,6 +66,11 @@ func NewHTTPAdapterWithPolicies(name Name, baseURL, token string, client *http.C
 }
 func (h *HTTPAdapter) Name() Name { return h.name }
 func (h *HTTPAdapter) call(ctx context.Context, method, path string, q url.Values, out any) error {
+	if method == http.MethodGet && h.metadataPacer != nil {
+		if err := h.metadataPacer.wait(ctx); err != nil {
+			return err
+		}
+	}
 	u := *h.base
 	u.Path = strings.TrimRight(h.base.Path, "/") + "/" + strings.TrimLeft(path, "/")
 	u.RawQuery = q.Encode()

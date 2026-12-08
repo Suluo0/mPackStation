@@ -84,16 +84,22 @@ type ImportService struct {
 	directDownloader *provider.DirectDownloadExecutor
 	stager           *blobstore.Stager
 	projectRoot      func() (string, error)
+	downloadWorkers  int
 }
 
 func NewImportService(db *sql.DB, readers ...*sql.DB) *ImportService {
-	s := &ImportService{now: time.Now, projectRoot: config.ResolveProjectRoot, directDownloader: provider.NewDirectDownloadExecutor(provider.URLPolicy{}, nil)}
+	s := &ImportService{now: time.Now, projectRoot: config.ResolveProjectRoot, downloadWorkers: config.Default().DownloadConcurrency, directDownloader: provider.NewDirectDownloadExecutor(provider.URLPolicy{}, nil)}
 	if db == nil {
 		return s
 	}
 	s.repo = repositoryWithReaders(db, readers)
 	s.dataDir, _ = s.repo.DatabaseDir(context.Background())
 	return s
+}
+
+// SetDownloadConcurrency sets the import worker budget at process composition.
+func (s *ImportService) SetDownloadConcurrency(workers int) {
+	s.downloadWorkers = workers
 }
 
 // SetTaskQueue injects the process queue used for import submissions.
@@ -481,7 +487,7 @@ func (s *ImportService) handleImportTask(ctx context.Context, ex *task.Execution
 	// 「所有条目之和」（实测 1.1GB / 171 个模组的包，单连接约 100KB/s，
 	// 串行要 3 小时以上），并发把每个文件的建连与慢启动开销重叠掉。
 	total := len(mft.Files)
-	workers := min(importDownloadWorkers, max(1, total))
+	workers := min(max(1, s.downloadWorkers), max(1, total))
 	dlCtx, cancelDownload := context.WithCancel(ctx)
 	defer cancelDownload()
 
@@ -976,11 +982,6 @@ func isStagedTemp(path, dataDir string) bool {
 	}
 	return !strings.HasPrefix(rel, "..")
 }
-
-// importDownloadWorkers 是导入下载的并发度。取值是「把建连与慢启动开销重叠掉」
-// 与「别把模组 CDN 打急」之间的折中：单连接实测约 100KB/s，6 路能把本机到 CDN
-// 的吞吐抬到数倍，同时远低于任何平台会判定为滥用的请求密度。
-const importDownloadWorkers = 6
 
 // importDownloadAttempts / importDownloadRetryDelay 控制单个文件的取回重试。
 //
