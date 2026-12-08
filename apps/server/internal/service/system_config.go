@@ -98,7 +98,7 @@ func (a *API) ProbeProviderStatus(ctx context.Context) {
 	for _, ad := range reg.List() {
 		reachable := "true"
 		pctx, cancel := context.WithTimeout(ctx, 10*time.Second)
-		if _, err := ad.Search(pctx, provider.SearchRequest{Query: "a", Limit: 1}); err != nil {
+		if _, err := ad.Search(provider.FreshMetadata(pctx), provider.SearchRequest{Query: "a", Limit: 1}); err != nil {
 			reachable = "false"
 		}
 		cancel()

@@ -578,6 +578,8 @@ import 支持 `source=curseforge_url|modrinth_url|local_zip`；inspect/preview �
 
 Provider 接口至少覆盖 search、project、versions、metadata、download、publish、remote-status；使用领域 DTO，禁止泄漏 CF/MR SDK 类型。每个 provider 自带分页 fixture、限流/熔断、404、鉴权失败、离线缓存和文件指纹测试。CF/MR 的 loader、MC version、依赖类型映射在适配器内部完成，service 只看到统一模型。
 
+CF/MR 元数据 GET 共用配置的请求速率，每个平台当前最多四个进行中的请求。429 按 `Retry-After` 记录冷却，三秒内可重试一次；更长冷却在调用方返回限流。连续五个连接或服务端错误会开放十秒熔断。成功的元数据在同一凭据实例内最多缓存 30 秒、64 条、8 MiB，遵循上游 `no-store`、`no-cache` 与较短 `max-age`。发布核对和连接探测强制读取上游，发布 POST 每次只发送一次。该实现的本机缓存随进程结束过期，持久化及离线缓存仍待实现。
+
 ### 7.3 文件和 GC
 
 ```text
