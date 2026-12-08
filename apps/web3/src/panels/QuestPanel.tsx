@@ -1,4 +1,4 @@
-import {useCallback, useEffect, useMemo, useState} from 'react';
+import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {getQuest, saveQuestDraft, type QuestBook} from '../api/content';
 import {ApiError} from '../api/http';
 import {useUrlPatch, useUrlState} from '../app/url';
@@ -6,7 +6,11 @@ import {Icon} from '../ui/Icon';
 import {
   emptyQuestDraft, makeChapter, moveChapter, removeChapter, renameChapter, type QuestDraft,
 } from '../editor/questDraft';
-import {useContextMenu, type MenuItem} from '../ui/ContextMenu';
+import {useContextMenu} from '../ui/useContextMenu';
+import type {MenuItem} from '../ui/ContextMenu';
+import {useCopyText} from '../ui/useCopyText';
+import {ContentDeleteDialog} from './ContentDeleteDialog';
+import {contentChangedEvent, type DeletedContent} from '../app/contentEvents';
 
 /* 章节面板（左栏 tool=quest）：任务书的章节入口 + 管理。
    此前这里是一个纯只读列表 —— 零按钮、无右键，空态还写着「画布（3D 落地）里可以建」，
@@ -25,44 +29,63 @@ export function QuestPanel() {
   const [hasBook, setHasBook] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const request = useRef(0), currentPack = useRef(packId);
+  if (currentPack.current !== packId) { currentPack.current = packId; ++request.current; }
   const menu = useContextMenu();
+  const clipboard = useCopyText();
   const chapterItems = (id: string): MenuItem[] => [
     {label: '在编排态打开', icon: 'quest', action: () => open(id)},
+    {label: '复制章节名称', icon: 'copy', action: () => { void clipboard.copy(chapters.find(c => c.id === id)?.title ?? id); }},
+    {label: '复制章节 ID', icon: 'copy', action: () => { void clipboard.copy(id); }},
     {separator: true},
     {
       label: '重命名', icon: 'wrench',
+      disabled: busy,
       action: () => {
         const c = chapters.find(x => x.id === id);
         setRenameValue(c?.title ?? '');
         setRenaming(id);
       },
     },
-    {label: '上移', icon: 'caretUp', action: () => save({...draft, chapters: moveChapter(draft.chapters, id, -1)})},
-    {label: '下移', icon: 'caretDown', action: () => save({...draft, chapters: moveChapter(draft.chapters, id, 1)})},
+    {label: '上移', icon: 'caretUp', disabled: busy || chapters[0]?.id === id, action: () => save({...draft, chapters: moveChapter(draft.chapters, id, -1)})},
+    {label: '下移', icon: 'caretDown', disabled: busy || chapters.at(-1)?.id === id, action: () => save({...draft, chapters: moveChapter(draft.chapters, id, 1)})},
     {separator: true},
-    {label: '删除章节（连同它的节点）', icon: 'trash', danger: true, action: () => save(removeChapter(draft, id))},
+    {label: '删除章节（连同它的节点）', icon: 'trash', danger: true, disabled: busy, action: () => save(removeChapter(draft, id))},
   ];
   const [renaming, setRenaming] = useState<string | null>(null);
   const [renameValue, setRenameValue] = useState('');
 
   const load = useCallback(() => {
-    if (!packId) return;
+    if (!packId || currentPack.current !== packId) return;
+    const seq = ++request.current;
     getQuest(packId)
       .then(b => {
+        if (seq !== request.current) return;
         setBook(b); setHasBook(true);
         const d = b.revision.draft;
         setDraft({chapters: d.chapters, nodes: d.nodes, edges: d.edges});
         setError(null);
       })
       .catch(e => {
+        if (seq !== request.current) return;
         /* 「还没有任务书」是 404，属于正常空态而不是错误 —— 以前把它当错误显示，
            结果空态只剩一行红字，连「创建」按钮都不给。 */
         setHasBook(false);
+        setBook(null); setDraft(emptyQuestDraft());
         if (e instanceof ApiError && e.status === 404) { setError(null); return; }
         setError(e instanceof Error ? e.message : String(e));
       });
   }, [packId]);
-  useEffect(load, [load]);
+  useEffect(() => { setBook(null); setHasBook(false); setDraft(emptyQuestDraft()); setDeleting(false); load(); return () => { ++request.current; }; }, [load]);
+  useEffect(() => {
+    const changed = (e: Event) => {
+      const detail = (e as CustomEvent<DeletedContent>).detail;
+      if (detail.packId === packId && detail.quest) { load(); patch({chap: null, node: null}); }
+    };
+    window.addEventListener(contentChangedEvent, changed);
+    return () => window.removeEventListener(contentChangedEvent, changed);
+  }, [packId, load, patch]);
 
   /* 直接写库。next 是改完的整份草稿，book 元信息原样带回去。 */
   const commit = async (next: QuestDraft, rev: number) => {
@@ -123,11 +146,13 @@ export function QuestPanel() {
             disabled={!hasBook} onClick={() => patch({mode: 'quest'})}><Icon name="quest" size={14}/></button>
           <button type="button" className="tp-icon-btn" title="新建章节"
             disabled={!hasBook || busy} onClick={addChapter}><Icon name="plus" size={14}/></button>
+          <button type="button" className="tp-icon-btn" title="删除整本任务书" aria-label="删除整本任务书"
+            disabled={!hasBook || busy} onClick={() => setDeleting(true)}><Icon name="trash" size={14}/></button>
         </div>
       </div>
 
       <div className="tp-body">
-        {error && <div className="p-empty">{error}</div>}
+        {(error || clipboard.error) && <div className="p-empty" role="alert">{error || clipboard.error}</div>}
 
         {!hasBook && !error && (
           <div className="p-empty">
@@ -174,6 +199,7 @@ export function QuestPanel() {
       </div>
 
       {menu.menu}
+      {deleting && book && <ContentDeleteDialog key={`${packId}:${book.id}`} packId={packId} id={book.id} quest onClose={() => setDeleting(false)}/>}
     </>
   );
 }

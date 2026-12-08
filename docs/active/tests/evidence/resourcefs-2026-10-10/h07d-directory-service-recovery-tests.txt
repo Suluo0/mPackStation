@@ -1,0 +1,12 @@
+=== RUN   TestRecoverProjectFilesReplaysCrashedWriteMoveAndRemoval
+--- PASS: TestRecoverProjectFilesReplaysCrashedWriteMoveAndRemoval (0.22s)
+=== RUN   TestRecoverProjectFilesBlockedOnExternalConflictUntilResolved
+--- PASS: TestRecoverProjectFilesBlockedOnExternalConflictUntilResolved (0.19s)
+=== RUN   TestRecoverProjectFilesRevisitsRootsStillUnderAVerdict
+--- PASS: TestRecoverProjectFilesRevisitsRootsStillUnderAVerdict (0.20s)
+=== RUN   TestRecoverProjectFilesLeavesQuietRootsUnreported
+--- PASS: TestRecoverProjectFilesLeavesQuietRootsUnreported (0.20s)
+=== RUN   TestRecoverProjectFilesContinuesPastARootItCannotOpen
+--- PASS: TestRecoverProjectFilesContinuesPastARootItCannotOpen (0.22s)
+PASS
+ok  	mpackstation/internal/service	1.096s

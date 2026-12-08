@@ -1,0 +1,74 @@
+=== RUN   TestProjectFileDeleteRemovesEntryRetiresPendingWorkAndKeepsContent
+--- PASS: TestProjectFileDeleteRemovesEntryRetiresPendingWorkAndKeepsContent (0.20s)
+=== RUN   TestProjectFileDeleteFailedCommitStagesBytesAndRecoversOnce
+--- PASS: TestProjectFileDeleteFailedCommitStagesBytesAndRecoversOnce (0.22s)
+=== RUN   TestProjectFileDeletePreparedIntentReplaysWithoutCaller
+--- PASS: TestProjectFileDeletePreparedIntentReplaysWithoutCaller (0.19s)
+=== RUN   TestProjectFileDeleteRejectsConflictsAliasesAndUnfitIntents
+--- PASS: TestProjectFileDeleteRejectsConflictsAliasesAndUnfitIntents (0.23s)
+=== RUN   TestProjectFileDeleteReadOnlyRootRefusesIntent
+--- PASS: TestProjectFileDeleteReadOnlyRootRefusesIntent (0.19s)
+=== RUN   TestProjectFileDeletePendingIntentBlocksDeletionAndMutation
+--- PASS: TestProjectFileDeletePendingIntentBlocksDeletionAndMutation (0.19s)
+=== RUN   TestProjectFileUnfinishedMutationsBlockEveryIntentOnThePath
+--- PASS: TestProjectFileUnfinishedMutationsBlockEveryIntentOnThePath (0.21s)
+=== RUN   TestProjectFileDeleteThenSaveRebindsTheSameSource
+--- PASS: TestProjectFileDeleteThenSaveRebindsTheSameSource (0.20s)
+=== RUN   TestProjectFileDeleteOfAnUnjournaledFileStaysOnDisk
+--- PASS: TestProjectFileDeleteOfAnUnjournaledFileStaysOnDisk (0.19s)
+=== RUN   TestProjectFileDeleteMakesLateIndexingWorkFailRatherThanReappear
+--- PASS: TestProjectFileDeleteMakesLateIndexingWorkFailRatherThanReappear (0.20s)
+=== RUN   TestProjectFileDeleteUpgradeFrom40PreservesJournalAndEnablesDeletion
+--- PASS: TestProjectFileDeleteUpgradeFrom40PreservesJournalAndEnablesDeletion (0.23s)
+=== RUN   TestProjectFileJournalPersistsPreparedIntentAndRecoversAfterReopen
+--- PASS: TestProjectFileJournalPersistsPreparedIntentAndRecoversAfterReopen (0.23s)
+=== RUN   TestProjectFileJournalAtomicFailurePreservesAppliedBytesAndRecovers
+--- PASS: TestProjectFileJournalAtomicFailurePreservesAppliedBytesAndRecovers (0.23s)
+=== RUN   TestProjectFileJournalExternalConflictRetainsRecoveryAndBlocksDeletion
+--- PASS: TestProjectFileJournalExternalConflictRetainsRecoveryAndBlocksDeletion (0.20s)
+=== RUN   TestProjectFileJournalIdempotencyAndSameContentAvoidReindexing
+--- PASS: TestProjectFileJournalIdempotencyAndSameContentAvoidReindexing (0.21s)
+=== RUN   TestProjectFileJournalRejectsWrongScopeReadOnlyAndForgedRecords
+--- PASS: TestProjectFileJournalRejectsWrongScopeReadOnlyAndForgedRecords (0.22s)
+=== RUN   TestProjectFileJournalReusesImportedSourceAndImmutableFileObject
+--- PASS: TestProjectFileJournalReusesImportedSourceAndImmutableFileObject (0.25s)
+=== RUN   TestProjectFileJournalRejectsPathCaseAlias
+--- PASS: TestProjectFileJournalRejectsPathCaseAlias (0.22s)
+=== RUN   TestProjectFileJournalRejectsImportedCaseAliasBeforeReplacement
+=== RUN   TestProjectFileJournalRejectsImportedCaseAliasBeforeReplacement/A.json
+=== RUN   TestProjectFileJournalRejectsImportedCaseAliasBeforeReplacement/Ä.json
+--- PASS: TestProjectFileJournalRejectsImportedCaseAliasBeforeReplacement (0.43s)
+    --- PASS: TestProjectFileJournalRejectsImportedCaseAliasBeforeReplacement/A.json (0.21s)
+    --- PASS: TestProjectFileJournalRejectsImportedCaseAliasBeforeReplacement/Ä.json (0.21s)
+=== RUN   TestProjectFileJournalUpgradeFrom34PreservesExistingInputs
+--- PASS: TestProjectFileJournalUpgradeFrom34PreservesExistingInputs (0.24s)
+=== RUN   TestUnfinishedProjectFileRootsCountsEachIntentKind
+--- PASS: TestUnfinishedProjectFileRootsCountsEachIntentKind (0.24s)
+=== RUN   TestProjectFileRecoveryStatusGatesEveryPrepareKind
+--- PASS: TestProjectFileRecoveryStatusGatesEveryPrepareKind (0.25s)
+=== RUN   TestProjectFileRecoveryTableRejectsImpossibleStates
+--- PASS: TestProjectFileRecoveryTableRejectsImpossibleStates (0.22s)
+=== RUN   TestProjectFileRecoveryBlockedRowCannotVanishWhileIntentsPend
+--- PASS: TestProjectFileRecoveryBlockedRowCannotVanishWhileIntentsPend (0.24s)
+=== RUN   TestUnresolvedProjectFileRecoveriesListsEveryVerdictThatStillRefusesItsRoot
+--- PASS: TestUnresolvedProjectFileRecoveriesListsEveryVerdictThatStillRefusesItsRoot (0.20s)
+=== RUN   TestProjectFileRecoveryUpgradeFrom41LeavesSavesAdmissible
+--- PASS: TestProjectFileRecoveryUpgradeFrom41LeavesSavesAdmissible (0.23s)
+=== RUN   TestProjectFileRenameReKeysEntrySourceAndParseCache
+--- PASS: TestProjectFileRenameReKeysEntrySourceAndParseCache (0.23s)
+=== RUN   TestProjectFileRenameFailedCommitRollsBackAndRecoversOnce
+--- PASS: TestProjectFileRenameFailedCommitRollsBackAndRecoversOnce (0.24s)
+=== RUN   TestProjectFileRenamePreparedIntentReplaysWithoutCaller
+--- PASS: TestProjectFileRenamePreparedIntentReplaysWithoutCaller (0.23s)
+=== RUN   TestProjectFileRenameRejectsConflictsAliasesAndUnfinishedWrites
+--- PASS: TestProjectFileRenameRejectsConflictsAliasesAndUnfinishedWrites (0.24s)
+=== RUN   TestProjectFileRenameReadOnlyRootRefusesIntent
+--- PASS: TestProjectFileRenameReadOnlyRootRefusesIntent (0.20s)
+=== RUN   TestProjectFileRenameRePointsPendingIndexingWork
+--- PASS: TestProjectFileRenameRePointsPendingIndexingWork (0.21s)
+=== RUN   TestProjectFileRenamePendingIntentBlocksDeletionAndMutation
+--- PASS: TestProjectFileRenamePendingIntentBlocksDeletionAndMutation (0.22s)
+=== RUN   TestProjectFileRenameUpgradeFrom39PreservesJournalAndEnablesMoves
+--- PASS: TestProjectFileRenameUpgradeFrom39PreservesJournalAndEnablesMoves (0.23s)
+PASS
+ok  	mpackstation/internal/store	7.740s

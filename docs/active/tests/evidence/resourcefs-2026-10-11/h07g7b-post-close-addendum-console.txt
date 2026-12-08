@@ -1,0 +1,2 @@
+assertions=20 failed=0 evidence=69->70 ledger=25/16/2/4/3 gate=49/49 added_since_close=4 foreign=0
+exit=0

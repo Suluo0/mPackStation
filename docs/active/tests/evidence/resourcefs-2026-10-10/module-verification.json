@@ -1,0 +1,91 @@
+{
+  "started_at": "2026-10-10 00:24:36",
+  "finished_at": "2026-10-10 00:24:37",
+  "timezone": "Asia/Hong_Kong",
+  "working_directory": "D:\\workIn\\mPackStation\\modules\\resourcefs",
+  "gowork": "off",
+  "go_version": "go version go1.27.0 windows/amd64",
+  "commands": [
+    {
+      "command": "go test -count=1 -p 1 ./...",
+      "exit_code": 0,
+      "output": [
+        "ok  \tmpackstation/resourcefs\t0.268s",
+        "ok  \tmpackstation/resourcefs/examples/smallhost\t0.056s"
+      ]
+    },
+    {
+      "command": "go vet ./...",
+      "exit_code": 0,
+      "output": []
+    }
+  ],
+  "sources_unchanged": true,
+  "source_hashes": [
+    {
+      "path": "archive.go",
+      "sha256": "d6b9a4e8f976e1ec2c51a29a8f2abeb60b49e881e56c5d73da1e1b43908e4bb5"
+    },
+    {
+      "path": "doc.go",
+      "sha256": "a30f453b73fab4e04a070fb4a766f0928c85d605cfe71ccada287ffdfe44bda3"
+    },
+    {
+      "path": "errors.go",
+      "sha256": "4bedd40428375f7ee85d81dba7212636db128bae3435bf0affb5f6c82e0a5f4b"
+    },
+    {
+      "path": "examples\\smallhost\\main_test.go",
+      "sha256": "bc3b0951b8253a045917d6c09eef6d1157a2ffdfe2d3b3e085a462eceea5a4aa"
+    },
+    {
+      "path": "examples\\smallhost\\main.go",
+      "sha256": "a4eedfbbfde39f38ab9f4deb3d227dcc382e372832ae6a309e3fe5a266b632c6"
+    },
+    {
+      "path": "files_test.go",
+      "sha256": "6c6727a8d7f69a36648d1035e807c14242133b070a8c6969c4cb2035a84340cb"
+    },
+    {
+      "path": "files.go",
+      "sha256": "adcb0ef8db2cac42755bae9aa90b0f13144711bec801413fcb08c244ce67a044"
+    },
+    {
+      "path": "go.mod",
+      "sha256": "b0c5cc9b3cb0540d208b8c98cd199c67c66815d8a79c9e55e264d2781a453bfc"
+    },
+    {
+      "path": "link_unix_test.go",
+      "sha256": "c8ca0e3d3ac85430fa4f18a91ec8dd62ff1431a31f2955320f6d54851673e187"
+    },
+    {
+      "path": "link_unix.go",
+      "sha256": "34a78d93caf7f44b53c6d5b8af0a7a102d9cd99187db06fe90dd970a9f3f0ad5"
+    },
+    {
+      "path": "link_windows_test.go",
+      "sha256": "ab8cc4754f148aef70e33e2ccdcf7432de23a4de295e8f44586c190a8c605cda"
+    },
+    {
+      "path": "link_windows.go",
+      "sha256": "cfc86a526346e2a377a081c58992747c7fb25fa6c22435b8b6ed3e384e7843b8"
+    },
+    {
+      "path": "mutation_test.go",
+      "sha256": "f72b58f3319c750ae0939cd6c3f811c6e2c06bdc56e33b2d524dbbe58956817a"
+    },
+    {
+      "path": "mutation.go",
+      "sha256": "a7bc8407683959dcabbfdb54c09469f2c43c8012c8e0cf818a18c8c0d3fea1d6"
+    },
+    {
+      "path": "path.go",
+      "sha256": "f1159ba85eebdade785e4a74fb0d8b0b64e201d8746881e1b01a366e8c492acd"
+    },
+    {
+      "path": "project.go",
+      "sha256": "83813adb3adafe6120506f523788c642b509529dd27be230455b957d99f7eafb"
+    }
+  ],
+  "scope": "Standalone module and non-Minecraft example only; no host service or real pack acceptance."
+}

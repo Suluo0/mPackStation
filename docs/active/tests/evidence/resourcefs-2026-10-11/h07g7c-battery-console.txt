@@ -1,0 +1,25 @@
+test-first red reproduced in a temp copy	h07g7c-service-red.txt	exit=1 expected=nonzero
+store focused regression (5 service-support ports)	h07g7c-store-focus.txt	exit=0
+service focused regression (-run ProjectFile, whole family)	h07g7c-service-focus.txt	exit=0
+store full-package regression, no cache	h07g7c-store-full.txt	exit=0
+service full-package regression, no cache	h07g7c-service-full.txt	exit=0
+httpapi full-package regression, no cache	h07g7c-httpapi-full.txt	exit=0
+backend full regression, no cache (-p 1)	h07g7c-backend.txt	exit=0
+go build ./... (apps/server)	h07g7c-server-build.txt	exit=0
+go vet ./... (apps/server)	h07g7c-server-vet.txt	exit=0
+gofmt -l over the five Go files this round touched	h07g7c-gofmt.txt	exit=0
+resourcefs module tests (GOWORK=off)	h07g7c-module-tests.txt	exit=0
+resourcefs module vet (GOWORK=off)	h07g7c-module-vet.txt	exit=0
+go mod verify (apps/server)	h07g7c-server-modverify.txt	exit=0
+go mod verify (modules/resourcefs)	h07g7c-module-modverify.txt	exit=0
+regexp2 native tests	h07g7c-native.txt	exit=0
+regexp2 native vet	h07g7c-native-vet.txt	exit=0
+web3 contract suite (node --test, explicit file list)	h07g7c-web3-suite.txt	exit=0
+web3 typecheck (tsc --noEmit)	h07g7c-web3-tsc.txt	exit=0
+web3 build typecheck (tsc -b)	h07g7c-web3-tsc-build.txt	exit=0
+web3 production build (vite build)	h07g7c-web3-build.txt	exit=0
+worktree discipline snapshot	h07g7c-worktree.txt	exit=0
+migration continuity snapshot	h07g7c-migration-continuity.txt	exit=0
+shared development database, stat only	h07g7c-shared-db-stat.txt	exit=0
+
+unexpected_failures=0

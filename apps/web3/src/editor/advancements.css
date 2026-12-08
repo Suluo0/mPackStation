@@ -1,0 +1,46 @@
+/* Dense inspector in the existing warm-paper workbench. No animation or canvas
+   required to read dependencies; independent panes keep navigation available. */
+.av-toolbar { flex-wrap: wrap; }
+.av-toolbar input { width: min(260px,100%); }
+.av-toolbar select { width: auto; }
+.av-notice { padding: var(--mc-sp-sm) var(--mc-sp); border-bottom: 1px solid var(--mc-line); }
+.av-workspace { display: grid; grid-template-columns: minmax(220px,30%) minmax(0,1fr); flex: 1; min-height: 0; }
+.av-list { overflow: auto; min-width: 0; border-right: 1px solid var(--mc-line); }
+.av-row { display: flex; align-items: center; gap: var(--mc-sp-sm); width: 100%; padding: var(--mc-sp-sm) var(--mc-sp); border: 0; border-bottom: 1px solid var(--mc-line); color: var(--mc-text); background: transparent; text-align: left; cursor: pointer; }
+.av-row:hover,.av-row.on { background: var(--mc-hover); }
+.av-row.on { box-shadow: inset 3px 0 var(--mc-primary); }
+.av-row>span:last-child { min-width: 0; }
+.av-row strong,.av-row small { display: block; overflow-wrap: anywhere; }
+.av-row small { color: var(--mc-text-2); margin-top: 4px; font-size: 12px; }
+.av-icon { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 36px; height: 36px; border: 1px solid var(--mc-line); border-radius: var(--mc-radius); background: var(--mc-bg); }
+.av-icon img { width: 30px; height: 30px; object-fit: contain; image-rendering: pixelated; }
+.av-goal { border-color: var(--mc-primary); }
+.av-challenge { border-style: double; border-width: 3px; }
+.av-more { margin: var(--mc-sp); }
+.av-pages { display: flex; align-items: center; justify-content: space-between; gap: var(--mc-sp-sm); padding: var(--mc-sp); }
+.av-detail { overflow: auto; min-width: 0; padding: var(--mc-sp-lg); }
+.av-heading { display: flex; gap: var(--mc-sp); align-items: flex-start; }
+.av-heading h1 { margin: 0; font-size: 20px; font-weight: 600; overflow-wrap: anywhere; }
+.av-heading p { margin: var(--mc-sp-sm) 0; line-height: 1.6; }
+.av-section { margin-top: var(--mc-sp-lg); border-top: 1px solid var(--mc-line); padding-top: var(--mc-sp); }
+.av-section h2 { font-size: 14px; margin: 0 0 var(--mc-sp-sm); }
+.av-section h3 { font-size: 13px; margin: var(--mc-sp-sm) 0; }
+.av-trail,.av-children { display: flex; flex-wrap: wrap; gap: var(--mc-sp-xs); }
+.av-condition { padding: var(--mc-sp-sm) 0; border-bottom: 1px solid var(--mc-line); }
+.av-alternative { padding: var(--mc-sp-sm); background: var(--mc-bg); margin-top: var(--mc-sp-xs); }
+.av-values { margin: var(--mc-sp-xs) 0; padding-left: var(--mc-sp-lg); overflow-wrap: anywhere; }
+dl.av-values { padding-left: 0; }
+.av-values>div { display: grid; grid-template-columns: minmax(70px,110px) minmax(0,1fr); gap: var(--mc-sp-sm); padding: 3px 0; }
+.av-values dt { color: var(--mc-text-2); }
+.av-values dd { margin: 0; min-width: 0; }
+.av-warning { color: var(--mc-fail); }
+.av-section summary { cursor: pointer; }
+.av-section pre { overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--mc-font-mono); }
+.av-row:focus-visible,.av-section summary:focus-visible { outline: 2px solid var(--mc-primary); outline-offset: -2px; }
+@media(max-width:699px) {
+  .av-workspace { grid-template-columns: minmax(0,1fr); grid-template-rows: minmax(120px,30%) minmax(0,1fr); }
+  .av-list { border-right: 0; border-bottom: 1px solid var(--mc-line); }
+  .av-detail { padding: var(--mc-sp); }
+  .av-toolbar input { width: 100%; }
+  .av-values>div { grid-template-columns: minmax(60px,90px) minmax(0,1fr); }
+}

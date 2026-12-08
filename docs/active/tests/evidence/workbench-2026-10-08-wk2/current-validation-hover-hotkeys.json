@@ -1,0 +1,58 @@
+{
+  "recorded_at_local": "2026-10-09 02:56:46",
+  "branch": "DEV_2610-WK2",
+  "head": "e683b07db64bce838964451e31f8267a0db4f3db",
+  "source_fingerprints": {
+    "backend": "sha256:2b7d39773aa71a801661061e8555494c07359f26c328605440b25a21ea71fa01",
+    "frontend": "sha256:3e26dfb95e48c99a9a1bdfe604a9fac1be610736372cfe77ada321cdd64ead3b"
+  },
+  "frontend_gates": {
+    "build": "frontend-build-hover-hotkeys.txt",
+    "tests": "frontend-test-hover-hotkeys.txt",
+    "test_count": 34,
+    "result": "passed"
+  },
+  "backend_gates": {
+    "reused_from": "current-validation-folder-ui.json",
+    "source_fingerprint_matches": true,
+    "go_test": "go-test-folder-ui.txt",
+    "go_vet": "go-vet-folder-ui.txt",
+    "result": "passed"
+  },
+  "browser": "browser-hover-hotkeys.json",
+  "real_browser": "browser-hover-real.json",
+  "screenshot": "hover-hotkeys-real.png",
+  "observations": {
+    "catalog_direct": {
+      "status": 200,
+      "bytes": 27082214,
+      "seconds": 0.986285
+    },
+    "catalog_via_frontend": {
+      "status": 200,
+      "bytes": 27082214,
+      "seconds": 0.934299
+    },
+    "mods_via_frontend": {
+      "status": 200,
+      "bytes": 148363,
+      "seconds": 0.790557
+    },
+    "timing_scope": "single warm read each; not a latency distribution or input-to-paint measurement",
+    "catalog_reload": "succeeded after one deliberate reload; prior abort cause not established",
+    "cached_recipe_scan": "recipe-hotspots.json; largest referenced tag 571 members; Node measurements do not describe browser memory"
+  },
+  "service_restart": false,
+  "migration_loaded": false,
+  "project_data_writes": false,
+  "source_schema": 34,
+  "runtime_schema_last_observed": 33,
+  "verification": "partial",
+  "acceptance": "pending",
+  "remaining": [
+    "browser memory",
+    "long-session interaction",
+    "precise R/U input-to-paint latency",
+    "service migration34 loading approval and real directory validation"
+  ]
+}

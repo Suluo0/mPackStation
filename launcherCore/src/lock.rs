@@ -1,5 +1,6 @@
 use std::fs::{File, OpenOptions};
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
 use fs2::FileExt;
 
@@ -12,6 +13,26 @@ use crate::error::{LauncherError, Result};
 pub struct DirectoryLock {
     _file: File,
     path: PathBuf,
+}
+
+/// Shared owner for every asynchronous child of one installation attempt.
+/// Download workers clone the directory lock so dropping the coordinator
+/// future cannot admit another install while its disk worker is still draining.
+#[derive(Clone)]
+pub struct InstallContext {
+    directory: Arc<DirectoryLock>,
+}
+
+impl InstallContext {
+    pub fn acquire(dir: &Path) -> Result<Self> {
+        Ok(Self {
+            directory: Arc::new(DirectoryLock::acquire(dir)?),
+        })
+    }
+
+    pub(crate) fn owner(&self) -> Arc<DirectoryLock> {
+        self.directory.clone()
+    }
 }
 
 impl DirectoryLock {
@@ -29,9 +50,8 @@ impl DirectoryLock {
             .open(&lock_path)?;
 
         // 尝试非阻塞排他锁
-        file.try_lock_exclusive().map_err(|_| {
-            LauncherError::DirectoryLocked(dir.to_string_lossy().to_string())
-        })?;
+        file.try_lock_exclusive()
+            .map_err(|_| LauncherError::DirectoryLocked(dir.to_string_lossy().to_string()))?;
 
         Ok(DirectoryLock {
             _file: file,

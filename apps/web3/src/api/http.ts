@@ -51,14 +51,30 @@ async function readError(response: Response): Promise<ApiError> {
 }
 
 export async function get<T>(url: string, schema: ZodType<T>, options: RequestOptions = {}): Promise<T> {
+  return getDecoded(url,response=>parseResponse(response,schema),options);
+}
+
+/** Share the read deadline and cancellation with a specialized body decoder. */
+export async function getDecoded<T>(url:string,decode:(response:Response,signal:AbortSignal)=>Promise<T>,options:RequestOptions={}):Promise<T> {
   const controller = new AbortController();
-  const timeout = window.setTimeout(() => controller.abort(), 8000);
+  const abort = () => controller.abort(options.signal?.reason);
+  if (options.signal?.aborted) abort();
+  else options.signal?.addEventListener('abort', abort, {once: true});
+  const timeout = window.setTimeout(() => controller.abort(new DOMException('读取超时，请重试。', 'TimeoutError')), 8000);
   try {
     // 少数读接口(/api/fs/browse 会列出服务器绝对目录)在后端被列为需令牌读取,
     // 这里按需带上与写请求同一枚令牌;不带就是 401,错误照实抛给界面。
-    return await parseResponse(await fetch(url, {signal: controller.signal, headers: options.headers}), schema);
+    const response=await fetch(url,{signal:controller.signal,headers:options.headers,cache:options.cache});
+    if(!response.ok && !(options.acceptNotModified && response.status===304))throw await readError(response);
+    return await decode(response,controller.signal);
+  } catch (error) {
+    // A body read may reject with AbortError even when the deadline supplied a
+    // more useful reason. Scope cancellation still retains its own meaning.
+    if (controller.signal.reason instanceof DOMException && controller.signal.reason.name === 'TimeoutError') throw controller.signal.reason;
+    throw error;
   } finally {
     window.clearTimeout(timeout);
+    options.signal?.removeEventListener('abort', abort);
   }
 }
 
@@ -70,13 +86,14 @@ function writeHeaders(): Record<string, string> {
   return {'content-type': 'application/json'};
 }
 
-export type RequestOptions = {headers?: Record<string, string>};
+export type RequestOptions = {headers?: Record<string, string>; signal?: AbortSignal; cache?: RequestCache; acceptNotModified?: boolean};
 
-async function send<T>(method: 'POST' | 'PUT' | 'PATCH', url: string, body: unknown, schema: ZodType<T>, options: RequestOptions = {}): Promise<T> {
+async function send<T>(method: 'POST' | 'PUT' | 'PATCH' | 'DELETE', url: string, body: unknown, schema: ZodType<T>, options: RequestOptions = {}): Promise<T> {
   const response = await fetch(url, {
     method,
     headers: {...writeHeaders(), ...options.headers},
     body: JSON.stringify(body),
+    signal: options.signal,
   });
   return parseResponse(response, schema);
 }
@@ -93,10 +110,25 @@ export function patch<T>(url: string, body: unknown, schema: ZodType<T>, options
   return send('PATCH', url, body, schema, options);
 }
 
+/** DELETE variant with a validated acknowledgement and optimistic headers. */
+export function deleteResult<T>(url: string, schema: ZodType<T>, options?: RequestOptions): Promise<T> {
+	return send('DELETE', url, undefined, schema, options);
+}
+
 /* DELETE 返回 204 No Content，没有响应体，不能走 parseResponse。 */
-export async function del(url: string): Promise<void> {
-  const response = await fetch(url, {method: 'DELETE', headers: writeHeaders()});
+export async function del(url: string, options: RequestOptions = {}): Promise<void> {
+  await deleteResponse(url, options);
+}
+
+async function deleteResponse(url: string, options: RequestOptions): Promise<Response> {
+  const response = await fetch(url, {method: 'DELETE', headers: {...writeHeaders(), ...options.headers}, signal: options.signal});
   if (!response.ok) throw await readError(response);
+  return response;
+}
+
+export async function deleteNoContent(url: string, options: RequestOptions = {}): Promise<void> {
+  const response = await deleteResponse(url, options);
+  if (response.status !== 204) throw new Error('删除操作没有返回有效确认。');
 }
 
 /* PUT 204 No Content 变体(如设置类端点,无响应体)。 */

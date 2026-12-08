@@ -1,0 +1,22 @@
+=== RUN   TestProjectFileDeleteRemovesEntryRetiresPendingWorkAndKeepsContent
+--- PASS: TestProjectFileDeleteRemovesEntryRetiresPendingWorkAndKeepsContent (0.16s)
+=== RUN   TestProjectFileDeleteFailedCommitStagesBytesAndRecoversOnce
+--- PASS: TestProjectFileDeleteFailedCommitStagesBytesAndRecoversOnce (0.16s)
+=== RUN   TestProjectFileDeletePreparedIntentReplaysWithoutCaller
+--- PASS: TestProjectFileDeletePreparedIntentReplaysWithoutCaller (0.16s)
+=== RUN   TestProjectFileDeleteRejectsConflictsAliasesAndUnfitIntents
+--- PASS: TestProjectFileDeleteRejectsConflictsAliasesAndUnfitIntents (0.15s)
+=== RUN   TestProjectFileDeleteReadOnlyRootRefusesIntent
+--- PASS: TestProjectFileDeleteReadOnlyRootRefusesIntent (0.14s)
+=== RUN   TestProjectFileDeletePendingIntentBlocksDeletionAndMutation
+--- PASS: TestProjectFileDeletePendingIntentBlocksDeletionAndMutation (0.15s)
+=== RUN   TestProjectFileDeleteThenSaveRebindsTheSameSource
+--- PASS: TestProjectFileDeleteThenSaveRebindsTheSameSource (0.17s)
+=== RUN   TestProjectFileDeleteOfAnUnjournaledFileStaysOnDisk
+--- PASS: TestProjectFileDeleteOfAnUnjournaledFileStaysOnDisk (0.14s)
+=== RUN   TestProjectFileDeleteMakesLateIndexingWorkFailRatherThanReappear
+--- PASS: TestProjectFileDeleteMakesLateIndexingWorkFailRatherThanReappear (0.15s)
+=== RUN   TestProjectFileDeleteUpgradeFrom40PreservesJournalAndEnablesDeletion
+--- PASS: TestProjectFileDeleteUpgradeFrom40PreservesJournalAndEnablesDeletion (0.16s)
+PASS
+ok  	mpackstation/internal/store	1.623s

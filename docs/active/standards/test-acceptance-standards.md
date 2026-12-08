@@ -105,7 +105,7 @@
 
 凡涉及 HTTP、路径、上传、导入、密钥或外部请求，必须验证：
 
-- 缺失或错误 token 的受保护请求被拒绝。
+- 当前回环单用户部署不要求写令牌；验证无令牌的合法本机请求和非法Host/Origin拒绝，依据[安全契约](../api/auth.md)与[架构治理ADR](../decisions/ADR-2026-10-13-architecture-governance-alignment.md)。扩大监听需先落实新的鉴权契约。
 - 非法 Host、Origin、Content-Type 和请求体大小被拒绝。
 - 路径穿越、绝对路径越界、符号链接/junction 逃逸被拒绝。
 - 归档穿越、压缩炸弹、超大条目、超多条目和危险链接被拒绝。

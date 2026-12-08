@@ -1,0 +1,194 @@
+{
+  "checks": [
+    {
+      "action": "loaded",
+      "alerts": [],
+      "category": "game",
+      "detail": "原原料入门从收集材料开始普通进度进度关系连线表示目录关系；达成条件见下方。原料入门后续分支（131）来硬的测试进度 0测试进度 1测试进度 2测试进度 3测试进度 4测试进度 5测试进度 6测试进度 7测试进度 8测试进度 9测试进度 10测试进度 11测试进度 12测试进度 13测试进度 14测试进度 15测试进度 16测试进度 17测试进度 18测试进度 19测试进度 20测试进度 21测试进度 22测试进度 23测试进度 24测试进度 25测试进度 26测试进度 27测试进度 28测试进度 29测试进度 30测试进度 31测试进度 32测试进度 33测试进度 34测试进度 35测试进度 36测试进度 37测试进度 38测试进度 39测试进度 40测试进度 41测试进度 42测试进度 43测试进度 44测试进度 45测试进度 46测试进度 47测试进度 48测试进度 49测试进度 50测试进度 51测试进度 52测试进度 53测试进度 54测试进度 55测试进度 56测试进度 57测试进度 58显示更多分支达成条件同时满足以下 2 组；每组中满足任意一项即可。第 1 组背包发生变化物品物品铁锭第 2 组模组条件：demo:customcustom_value17完整定义与来源",
+      "heading": "原料入门",
+      "rows": 60,
+      "total": "进度demo游戏进度配方解锁隐藏条件全部进度135 条 / 全部 137 条重新读取物品目录"
+    },
+    {
+      "action": "localized-condition",
+      "alerts": [],
+      "category": "game",
+      "detail": "来来硬的获得铁锭或满足模组条件目标进度关系连线表示目录关系；达成条件见下方。原料入门 → 来硬的达成条件同时满足以下 1 组；每组中满足任意一项即可。第 1 组 · 满足任意一项背包发生变化物品物品铁锭模组条件：demo:customcustom_value17完成奖励经验10完整定义与来源",
+      "heading": "来硬的",
+      "rows": 60,
+      "total": "进度demo游戏进度配方解锁隐藏条件全部进度135 条 / 全部 137 条重新读取物品目录"
+    },
+    {
+      "action": "last-search",
+      "alerts": [],
+      "category": "game",
+      "detail": "测测试进度 129达成条件保留普通进度进度关系连线表示目录关系；达成条件见下方。原料入门 → 测试进度 129达成条件同时满足以下 1 组；每组中满足任意一项即可。第 1 组背包发生变化物品物品铁锭完整定义与来源",
+      "heading": "测试进度 129",
+      "rows": 1,
+      "total": "进度demo游戏进度配方解锁隐藏条件全部进度1 条 / 全部 137 条重新读取物品目录"
+    },
+    {
+      "action": "ancestor-navigation",
+      "alerts": [],
+      "category": "game",
+      "detail": "原原料入门从收集材料开始普通进度进度关系连线表示目录关系；达成条件见下方。原料入门后续分支（131）来硬的测试进度 0测试进度 1测试进度 2测试进度 3测试进度 4测试进度 5测试进度 6测试进度 7测试进度 8测试进度 9测试进度 10测试进度 11测试进度 12测试进度 13测试进度 14测试进度 15测试进度 16测试进度 17测试进度 18测试进度 19测试进度 20测试进度 21测试进度 22测试进度 23测试进度 24测试进度 25测试进度 26测试进度 27测试进度 28测试进度 29测试进度 30测试进度 31测试进度 32测试进度 33测试进度 34测试进度 35测试进度 36测试进度 37测试进度 38测试进度 39测试进度 40测试进度 41测试进度 42测试进度 43测试进度 44测试进度 45测试进度 46测试进度 47测试进度 48测试进度 49测试进度 50测试进度 51测试进度 52测试进度 53测试进度 54测试进度 55测试进度 56测试进度 57测试进度 58显示更多分支达成条件同时满足以下 2 组；每组中满足任意一项即可。第 1 组背包发生变化物品物品铁锭第 2 组模组条件：demo:customcustom_value17完整定义与来源",
+      "heading": "原料入门",
+      "rows": 60,
+      "total": "进度demo游戏进度配方解锁隐藏条件全部进度135 条 / 全部 137 条重新读取物品目录"
+    },
+    {
+      "action": "recipe-unlock",
+      "alerts": [],
+      "category": "recipe",
+      "detail": "配配方解锁 · tool这条进度没有提供说明。配方解锁进度关系连线表示目录关系；达成条件见下方。配方解锁 · tool达成条件同时满足以下 1 组；每组中满足任意一项即可。第 1 组背包发生变化物品物品铁锭完成奖励解锁配方demo:tool完整定义与来源",
+      "heading": "配方解锁 · tool",
+      "rows": 1,
+      "total": "进度demo游戏进度配方解锁隐藏条件全部进度1 条 / 全部 137 条重新读取物品目录"
+    },
+    {
+      "action": "external-parent",
+      "alerts": [],
+      "category": "hidden",
+      "detail": "隐隐藏进度这条进度没有提供说明。隐藏条件进度关系连线表示目录关系；达成条件见下方。上级 outside:root 不在当前来源，暂时无法展示完整关系。隐藏进度达成条件同时满足以下 1 组；每组中满足任意一项即可。第 1 组背包发生变化物品物品铁锭完整定义与来源",
+      "heading": "隐藏进度",
+      "rows": 1,
+      "total": "进度demo游戏进度配方解锁隐藏条件全部进度1 条 / 全部 137 条重新读取物品目录"
+    },
+    {
+      "action": "cycle",
+      "alerts": [
+        "上级关系存在循环，请检查完整定义。"
+      ],
+      "category": "game",
+      "detail": "循循环进度甲这条进度没有提供说明。普通进度进度关系连线表示目录关系；达成条件见下方。上级关系存在循环，请检查完整定义。循环进度乙 → 循环进度甲后续分支（1）循环进度乙达成条件同时满足以下 2 组；每组中满足任意一项即可。第 1 组背包发生变化物品物品铁锭第 2 组模组条件：demo:customcustom_value17完整定义与来源",
+      "heading": "循环进度甲",
+      "rows": 2,
+      "total": "进度demo游戏进度配方解锁隐藏条件全部进度2 条 / 全部 137 条重新读取物品目录"
+    },
+    {
+      "action": "missing-criterion",
+      "alerts": [
+        "条件组引用了未定义的条件。"
+      ],
+      "category": "game",
+      "detail": "定定义有误这条进度没有提供说明。普通进度进度关系连线表示目录关系；达成条件见下方。定义有误达成条件同时满足以下 1 组；每组中满足任意一项即可。条件组引用了未定义的条件。第 1 组缺少条件：missing完整定义与来源",
+      "heading": "定义有误",
+      "rows": 1,
+      "total": "进度demo游戏进度配方解锁隐藏条件全部进度1 条 / 全部 137 条重新读取物品目录"
+    },
+    {
+      "action": "failure-keeps-current",
+      "alerts": [
+        "测试读取失败 仍可浏览已载入的进度。"
+      ],
+      "category": "game",
+      "detail": "来来硬的获得铁锭或满足模组条件目标进度关系连线表示目录关系；达成条件见下方。原料入门 → 来硬的达成条件同时满足以下 1 组；每组中满足任意一项即可。第 1 组 · 满足任意一项背包发生变化物品物品铁锭模组条件：demo:customcustom_value17完成奖励经验10完整定义与来源",
+      "heading": "来硬的",
+      "rows": 1,
+      "total": "进度demo游戏进度配方解锁隐藏条件全部进度1 条 / 全部 137 条重新读取物品目录"
+    },
+    {
+      "action": "recovered",
+      "alerts": [],
+      "category": "game",
+      "detail": "来来硬的获得铁锭或满足模组条件目标进度关系连线表示目录关系；达成条件见下方。原料入门 → 来硬的达成条件同时满足以下 1 组；每组中满足任意一项即可。第 1 组 · 满足任意一项背包发生变化物品物品铁锭模组条件：demo:customcustom_value17完成奖励经验10完整定义与来源",
+      "heading": "来硬的",
+      "rows": 1,
+      "total": "进度demo游戏进度配方解锁隐藏条件全部进度1 条 / 全部 137 条重新读取物品目录"
+    },
+    {
+      "action": "held",
+      "alerts": [],
+      "category": "game",
+      "detail": "来来硬的获得铁锭或满足模组条件目标进度关系连线表示目录关系；达成条件见下方。原料入门 → 来硬的达成条件同时满足以下 1 组；每组中满足任意一项即可。第 1 组 · 满足任意一项背包发生变化物品物品铁锭模组条件：demo:customcustom_value17完成奖励经验10完整定义与来源",
+      "heading": "来硬的",
+      "rows": 1,
+      "total": "进度demo游戏进度配方解锁隐藏条件全部进度1 条 / 全部 137 条重新读取物品目录"
+    },
+    {
+      "action": "scope-switch",
+      "alerts": [],
+      "category": "game",
+      "detail": "另另一个项目这条进度没有提供说明。普通进度进度关系连线表示目录关系；达成条件见下方。另一个项目达成条件同时满足以下 2 组；每组中满足任意一项即可。第 1 组背包发生变化物品物品铁锭第 2 组模组条件：demo:customcustom_value17完整定义与来源",
+      "heading": "另一个项目",
+      "rows": 1,
+      "total": "进度other游戏进度配方解锁隐藏条件全部进度1 条 / 全部 1 条重新读取物品目录"
+    }
+  ],
+  "scopeReads": {
+    "version": 3,
+    "reads": [
+      {
+        "method": "GET",
+        "path": "/api/packs/fixture/mods/source/content?kind=advancement&limit=200",
+        "aborted": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/packs/fixture/mods?includeBuiltin=true",
+        "aborted": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/packs/fixture/mods/source/content?kind=advancement&limit=200",
+        "aborted": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/packs/fixture/mods?includeBuiltin=true",
+        "aborted": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/packs/fixture/mods/source/content?kind=advancement&limit=200&cursor=70",
+        "aborted": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/packs/fixture/mods/source/content?kind=lang&limit=20",
+        "aborted": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/packs/fixture/mods/source/content?kind=advancement&limit=200",
+        "aborted": true
+      },
+      {
+        "method": "GET",
+        "path": "/api/packs/fixture/mods?includeBuiltin=true",
+        "aborted": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/packs/fixture/mods/source/content?kind=lang&limit=20",
+        "aborted": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/packs/other/mods/other/content?kind=advancement&limit=200",
+        "aborted": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/packs/other/mods?includeBuiltin=true",
+        "aborted": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/packs/other/mods/source/content?kind=lang&limit=20",
+        "aborted": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/packs/other/mods/other/content?kind=lang&limit=20",
+        "aborted": false
+      }
+    ]
+  },
+  "narrow": {
+    "width": 390,
+    "height": 844,
+    "scrollWidth": 390,
+    "scrollHeight": 844
+  }
+}

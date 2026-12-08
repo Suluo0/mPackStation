@@ -9,9 +9,15 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"regexp"
 
 	"mpackstation/internal/platform"
 )
+
+// sha1HexPattern is the only content address shape this store addresses files with. It is
+// checked before a digest becomes a path so a value read back from a database cannot carry
+// separators that walk out of the root.
+var sha1HexPattern = regexp.MustCompile(`^[0-9a-f]{40}$`)
 
 // Store is a content-addressed local filesystem store.
 type Store struct {
@@ -28,6 +34,25 @@ func New(root string) (*Store, error) {
 		return nil, fmt.Errorf("create blob root: %w", err)
 	}
 	return &Store{root: root, temp: filepath.Join(root, "tmp"), policy: platform.PathPolicy{Root: root}}, nil
+}
+
+// Location is where this store keeps one digest, relative to its root and
+// slash-separated so a caller can record it verbatim in a database. Put writes this
+// path and Open reads it back; taking it to the filesystem needs filepath.FromSlash.
+func (s *Store) Location(digest string) (string, error) {
+	if !sha1HexPattern.MatchString(digest) {
+		return "", errors.New("invalid sha1 digest")
+	}
+	return "blobs/" + digest[:2] + "/" + digest, nil
+}
+
+// resolve turns a content address into the absolute path this store uses for it.
+func (s *Store) resolve(digest string) (string, error) {
+	rel, err := s.Location(digest)
+	if err != nil {
+		return "", err
+	}
+	return s.policy.Resolve(filepath.FromSlash(rel))
 }
 
 // Put writes data atomically and returns its SHA-1 content address.
@@ -52,8 +77,7 @@ func (s *Store) Put(r io.Reader) (string, int64, error) {
 		return "", 0, err
 	}
 	digest := hex.EncodeToString(h.Sum(nil))
-	rel := filepath.Join("blobs", digest[:2], digest)
-	dest, err := s.policy.Resolve(rel)
+	dest, err := s.resolve(digest)
 	if err != nil {
 		return "", 0, err
 	}
@@ -76,10 +100,7 @@ func (s *Store) Put(r io.Reader) (string, int64, error) {
 
 // Open opens an addressed blob for reading.
 func (s *Store) Open(digest string) (*os.File, error) {
-	if len(digest) != 40 {
-		return nil, errors.New("invalid sha1 digest")
-	}
-	p, err := s.policy.Resolve(filepath.Join("blobs", digest[:2], digest))
+	p, err := s.resolve(digest)
 	if err != nil {
 		return nil, err
 	}
@@ -88,10 +109,7 @@ func (s *Store) Open(digest string) (*os.File, error) {
 
 // Remove deletes a blob after the caller has completed reference checks.
 func (s *Store) Remove(digest string) error {
-	if len(digest) != 40 {
-		return errors.New("invalid sha1 digest")
-	}
-	p, err := s.policy.Resolve(filepath.Join("blobs", digest[:2], digest))
+	p, err := s.resolve(digest)
 	if err != nil {
 		return err
 	}

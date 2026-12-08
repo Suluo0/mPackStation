@@ -1,0 +1,32 @@
+{
+  "recorded_at": "2026-10-13T22:32:26+08:00",
+  "reviewer": "primary agent only",
+  "verdict": "prior_three_specific_blockers_improved_b14_not_accepted",
+  "prior_regressions": {
+    "exit_code": 0,
+    "passed": 5,
+    "tests": [
+      "TestPrimaryReviewSecretProductionReader",
+      "TestPrimaryReviewSecretWriteTransaction",
+      "TestPrimaryReviewSecretReadTransaction",
+      "TestPrimaryReviewTimedOutHandlerCannotOverlapRetry",
+      "TestPrimaryReviewTerminalCommitSurvivesHeartbeat"
+    ],
+    "log": "prior-five-regressions.log"
+  },
+  "new_authority_regressions": {
+    "exit_code": 1,
+    "failed": 4,
+    "tests": [
+      "TestIndependentCommitRejectsExpiredLease",
+      "TestIndependentCommitRechecksFenceInsideWriteTransaction",
+      "TestIndependentBuildVersionBindsSnapshotBytes",
+      "TestIndependentBuildVersionBindsPackVersion"
+    ],
+    "log": "authority-regressions.log"
+  },
+  "source_changed_during_review": [],
+  "checks_not_rerun": "full Go/Rust/Web gates; shared runtime migration/game/remote publication",
+  "report": "docs/active/tests/batch2-independent-review-2026-10-13.md",
+  "source_actions": "no production or original test edits; overlay adds review fixtures under docs/active only"
+}

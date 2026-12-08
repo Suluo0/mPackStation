@@ -1,0 +1,2578 @@
+[
+  {
+    "recordedAtLocal": "2026-10-12 23:07:21",
+    "processId": 35380,
+    "cpuSeconds": 19.21875,
+    "workingSetBytes": 164728832,
+    "peakWorkingSetBytes": 166486016,
+    "privateBytes": 220041216
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:07:26",
+    "processId": 35380,
+    "cpuSeconds": 20.5625,
+    "workingSetBytes": 164732928,
+    "peakWorkingSetBytes": 166486016,
+    "privateBytes": 220041216
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:07:31",
+    "processId": 35380,
+    "cpuSeconds": 21.578125,
+    "workingSetBytes": 164732928,
+    "peakWorkingSetBytes": 166486016,
+    "privateBytes": 220041216
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:07:36",
+    "processId": 35380,
+    "cpuSeconds": 22.59375,
+    "workingSetBytes": 164732928,
+    "peakWorkingSetBytes": 166486016,
+    "privateBytes": 220041216
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:07:41",
+    "processId": 35380,
+    "cpuSeconds": 23.515625,
+    "workingSetBytes": 164732928,
+    "peakWorkingSetBytes": 166486016,
+    "privateBytes": 220041216
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:07:46",
+    "processId": 35380,
+    "cpuSeconds": 24.859375,
+    "workingSetBytes": 164732928,
+    "peakWorkingSetBytes": 166486016,
+    "privateBytes": 220041216
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:07:51",
+    "processId": 35380,
+    "cpuSeconds": 26.515625,
+    "workingSetBytes": 164732928,
+    "peakWorkingSetBytes": 166486016,
+    "privateBytes": 220041216
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:07:56",
+    "processId": 35380,
+    "cpuSeconds": 27.21875,
+    "workingSetBytes": 164732928,
+    "peakWorkingSetBytes": 166486016,
+    "privateBytes": 220041216
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:08:01",
+    "processId": 35380,
+    "cpuSeconds": 28.203125,
+    "workingSetBytes": 164732928,
+    "peakWorkingSetBytes": 166486016,
+    "privateBytes": 220041216
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:08:06",
+    "processId": 35380,
+    "cpuSeconds": 28.5625,
+    "workingSetBytes": 164741120,
+    "peakWorkingSetBytes": 166486016,
+    "privateBytes": 220041216
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:08:11",
+    "processId": 35380,
+    "cpuSeconds": 29.3125,
+    "workingSetBytes": 164741120,
+    "peakWorkingSetBytes": 166486016,
+    "privateBytes": 220041216
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:08:16",
+    "processId": 35380,
+    "cpuSeconds": 30.046875,
+    "workingSetBytes": 164757504,
+    "peakWorkingSetBytes": 166486016,
+    "privateBytes": 220057600
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:08:21",
+    "processId": 35380,
+    "cpuSeconds": 30.796875,
+    "workingSetBytes": 164864000,
+    "peakWorkingSetBytes": 166486016,
+    "privateBytes": 220164096
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:08:26",
+    "processId": 35380,
+    "cpuSeconds": 31.390625,
+    "workingSetBytes": 164864000,
+    "peakWorkingSetBytes": 166486016,
+    "privateBytes": 220164096
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:08:32",
+    "processId": 35380,
+    "cpuSeconds": 32.375,
+    "workingSetBytes": 164864000,
+    "peakWorkingSetBytes": 166486016,
+    "privateBytes": 220164096
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:08:37",
+    "processId": 35380,
+    "cpuSeconds": 33.296875,
+    "workingSetBytes": 164864000,
+    "peakWorkingSetBytes": 166486016,
+    "privateBytes": 220164096
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:08:42",
+    "processId": 35380,
+    "cpuSeconds": 34.109375,
+    "workingSetBytes": 164864000,
+    "peakWorkingSetBytes": 166486016,
+    "privateBytes": 220164096
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:08:47",
+    "processId": 35380,
+    "cpuSeconds": 35.171875,
+    "workingSetBytes": 164868096,
+    "peakWorkingSetBytes": 166486016,
+    "privateBytes": 220229632
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:08:52",
+    "processId": 35380,
+    "cpuSeconds": 36.375,
+    "workingSetBytes": 165163008,
+    "peakWorkingSetBytes": 166486016,
+    "privateBytes": 220524544
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:08:57",
+    "processId": 35380,
+    "cpuSeconds": 37.296875,
+    "workingSetBytes": 165163008,
+    "peakWorkingSetBytes": 166486016,
+    "privateBytes": 220524544
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:09:02",
+    "processId": 35380,
+    "cpuSeconds": 38.28125,
+    "workingSetBytes": 165175296,
+    "peakWorkingSetBytes": 166486016,
+    "privateBytes": 220524544
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:09:07",
+    "processId": 35380,
+    "cpuSeconds": 38.9375,
+    "workingSetBytes": 165179392,
+    "peakWorkingSetBytes": 166486016,
+    "privateBytes": 220590080
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:09:12",
+    "processId": 35380,
+    "cpuSeconds": 39.796875,
+    "workingSetBytes": 165179392,
+    "peakWorkingSetBytes": 166486016,
+    "privateBytes": 220590080
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:09:17",
+    "processId": 35380,
+    "cpuSeconds": 40.53125,
+    "workingSetBytes": 165179392,
+    "peakWorkingSetBytes": 166486016,
+    "privateBytes": 220590080
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:09:22",
+    "processId": 35380,
+    "cpuSeconds": 41.59375,
+    "workingSetBytes": 165179392,
+    "peakWorkingSetBytes": 166486016,
+    "privateBytes": 220590080
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:09:27",
+    "processId": 35380,
+    "cpuSeconds": 42.59375,
+    "workingSetBytes": 165179392,
+    "peakWorkingSetBytes": 166486016,
+    "privateBytes": 220590080
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:09:32",
+    "processId": 35380,
+    "cpuSeconds": 43.53125,
+    "workingSetBytes": 165179392,
+    "peakWorkingSetBytes": 166486016,
+    "privateBytes": 220590080
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:09:37",
+    "processId": 35380,
+    "cpuSeconds": 44.3125,
+    "workingSetBytes": 165244928,
+    "peakWorkingSetBytes": 166486016,
+    "privateBytes": 220655616
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:09:42",
+    "processId": 35380,
+    "cpuSeconds": 45.375,
+    "workingSetBytes": 165249024,
+    "peakWorkingSetBytes": 166486016,
+    "privateBytes": 220655616
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:09:47",
+    "processId": 35380,
+    "cpuSeconds": 46.34375,
+    "workingSetBytes": 165249024,
+    "peakWorkingSetBytes": 166486016,
+    "privateBytes": 220655616
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:09:52",
+    "processId": 35380,
+    "cpuSeconds": 47.3125,
+    "workingSetBytes": 165253120,
+    "peakWorkingSetBytes": 166486016,
+    "privateBytes": 220655616
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:09:57",
+    "processId": 35380,
+    "cpuSeconds": 48.28125,
+    "workingSetBytes": 165253120,
+    "peakWorkingSetBytes": 166486016,
+    "privateBytes": 220655616
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:10:02",
+    "processId": 35380,
+    "cpuSeconds": 49.046875,
+    "workingSetBytes": 165253120,
+    "peakWorkingSetBytes": 166486016,
+    "privateBytes": 220655616
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:10:07",
+    "processId": 35380,
+    "cpuSeconds": 49.984375,
+    "workingSetBytes": 165646336,
+    "peakWorkingSetBytes": 166486016,
+    "privateBytes": 221040640
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:10:12",
+    "processId": 35380,
+    "cpuSeconds": 51.046875,
+    "workingSetBytes": 166404096,
+    "peakWorkingSetBytes": 166486016,
+    "privateBytes": 221753344
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:10:17",
+    "processId": 35380,
+    "cpuSeconds": 52.234375,
+    "workingSetBytes": 166404096,
+    "peakWorkingSetBytes": 166486016,
+    "privateBytes": 221753344
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:10:22",
+    "processId": 35380,
+    "cpuSeconds": 53.046875,
+    "workingSetBytes": 166404096,
+    "peakWorkingSetBytes": 166486016,
+    "privateBytes": 221753344
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:10:27",
+    "processId": 35380,
+    "cpuSeconds": 54.171875,
+    "workingSetBytes": 166404096,
+    "peakWorkingSetBytes": 166486016,
+    "privateBytes": 221753344
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:10:32",
+    "processId": 35380,
+    "cpuSeconds": 55.15625,
+    "workingSetBytes": 166404096,
+    "peakWorkingSetBytes": 166486016,
+    "privateBytes": 221753344
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:10:37",
+    "processId": 35380,
+    "cpuSeconds": 56.109375,
+    "workingSetBytes": 166404096,
+    "peakWorkingSetBytes": 166486016,
+    "privateBytes": 221753344
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:10:42",
+    "processId": 35380,
+    "cpuSeconds": 56.96875,
+    "workingSetBytes": 166567936,
+    "peakWorkingSetBytes": 166567936,
+    "privateBytes": 221790208
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:10:47",
+    "processId": 35380,
+    "cpuSeconds": 58.296875,
+    "workingSetBytes": 166973440,
+    "peakWorkingSetBytes": 166973440,
+    "privateBytes": 222191616
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:10:52",
+    "processId": 35380,
+    "cpuSeconds": 59.546875,
+    "workingSetBytes": 166977536,
+    "peakWorkingSetBytes": 166977536,
+    "privateBytes": 222191616
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:10:57",
+    "processId": 35380,
+    "cpuSeconds": 60.703125,
+    "workingSetBytes": 166985728,
+    "peakWorkingSetBytes": 166985728,
+    "privateBytes": 222191616
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:11:02",
+    "processId": 35380,
+    "cpuSeconds": 61.84375,
+    "workingSetBytes": 166985728,
+    "peakWorkingSetBytes": 166985728,
+    "privateBytes": 222191616
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:11:07",
+    "processId": 35380,
+    "cpuSeconds": 63.15625,
+    "workingSetBytes": 167002112,
+    "peakWorkingSetBytes": 167002112,
+    "privateBytes": 222191616
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:11:12",
+    "processId": 35380,
+    "cpuSeconds": 64.640625,
+    "workingSetBytes": 167006208,
+    "peakWorkingSetBytes": 167006208,
+    "privateBytes": 222191616
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:11:17",
+    "processId": 35380,
+    "cpuSeconds": 65.796875,
+    "workingSetBytes": 167010304,
+    "peakWorkingSetBytes": 167010304,
+    "privateBytes": 222191616
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:11:22",
+    "processId": 35380,
+    "cpuSeconds": 66.71875,
+    "workingSetBytes": 167010304,
+    "peakWorkingSetBytes": 167010304,
+    "privateBytes": 222191616
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:11:27",
+    "processId": 35380,
+    "cpuSeconds": 68.09375,
+    "workingSetBytes": 167018496,
+    "peakWorkingSetBytes": 167018496,
+    "privateBytes": 222199808
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:11:32",
+    "processId": 35380,
+    "cpuSeconds": 69.5,
+    "workingSetBytes": 167018496,
+    "peakWorkingSetBytes": 167018496,
+    "privateBytes": 222199808
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:11:37",
+    "processId": 35380,
+    "cpuSeconds": 70.5625,
+    "workingSetBytes": 167018496,
+    "peakWorkingSetBytes": 167018496,
+    "privateBytes": 222199808
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:11:42",
+    "processId": 35380,
+    "cpuSeconds": 71.5625,
+    "workingSetBytes": 167026688,
+    "peakWorkingSetBytes": 167026688,
+    "privateBytes": 222199808
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:11:47",
+    "processId": 35380,
+    "cpuSeconds": 72.65625,
+    "workingSetBytes": 167034880,
+    "peakWorkingSetBytes": 167034880,
+    "privateBytes": 222199808
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:11:52",
+    "processId": 35380,
+    "cpuSeconds": 73.609375,
+    "workingSetBytes": 167034880,
+    "peakWorkingSetBytes": 167034880,
+    "privateBytes": 222199808
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:11:57",
+    "processId": 35380,
+    "cpuSeconds": 74.421875,
+    "workingSetBytes": 167038976,
+    "peakWorkingSetBytes": 167038976,
+    "privateBytes": 222199808
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:12:02",
+    "processId": 35380,
+    "cpuSeconds": 75.515625,
+    "workingSetBytes": 167153664,
+    "peakWorkingSetBytes": 167153664,
+    "privateBytes": 222314496
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:12:07",
+    "processId": 35380,
+    "cpuSeconds": 76.515625,
+    "workingSetBytes": 167153664,
+    "peakWorkingSetBytes": 167153664,
+    "privateBytes": 222314496
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:12:12",
+    "processId": 35380,
+    "cpuSeconds": 77.96875,
+    "workingSetBytes": 167153664,
+    "peakWorkingSetBytes": 167153664,
+    "privateBytes": 222314496
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:12:17",
+    "processId": 35380,
+    "cpuSeconds": 79.15625,
+    "workingSetBytes": 167190528,
+    "peakWorkingSetBytes": 167190528,
+    "privateBytes": 222601216
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:12:22",
+    "processId": 35380,
+    "cpuSeconds": 80.484375,
+    "workingSetBytes": 167206912,
+    "peakWorkingSetBytes": 167206912,
+    "privateBytes": 222601216
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:12:27",
+    "processId": 35380,
+    "cpuSeconds": 82.015625,
+    "workingSetBytes": 167206912,
+    "peakWorkingSetBytes": 167219200,
+    "privateBytes": 222572544
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:12:32",
+    "processId": 35380,
+    "cpuSeconds": 83.203125,
+    "workingSetBytes": 167206912,
+    "peakWorkingSetBytes": 167219200,
+    "privateBytes": 222572544
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:12:37",
+    "processId": 35380,
+    "cpuSeconds": 84.609375,
+    "workingSetBytes": 167215104,
+    "peakWorkingSetBytes": 167219200,
+    "privateBytes": 222572544
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:12:42",
+    "processId": 35380,
+    "cpuSeconds": 85.703125,
+    "workingSetBytes": 167215104,
+    "peakWorkingSetBytes": 167219200,
+    "privateBytes": 222572544
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:12:47",
+    "processId": 35380,
+    "cpuSeconds": 86.671875,
+    "workingSetBytes": 167219200,
+    "peakWorkingSetBytes": 167219200,
+    "privateBytes": 222572544
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:12:52",
+    "processId": 35380,
+    "cpuSeconds": 87.640625,
+    "workingSetBytes": 167219200,
+    "peakWorkingSetBytes": 167219200,
+    "privateBytes": 222572544
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:12:57",
+    "processId": 35380,
+    "cpuSeconds": 88.28125,
+    "workingSetBytes": 167219200,
+    "peakWorkingSetBytes": 167219200,
+    "privateBytes": 222572544
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:13:02",
+    "processId": 35380,
+    "cpuSeconds": 89.390625,
+    "workingSetBytes": 167223296,
+    "peakWorkingSetBytes": 167223296,
+    "privateBytes": 222572544
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:13:07",
+    "processId": 35380,
+    "cpuSeconds": 90.578125,
+    "workingSetBytes": 167223296,
+    "peakWorkingSetBytes": 167223296,
+    "privateBytes": 222572544
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:13:12",
+    "processId": 35380,
+    "cpuSeconds": 91.71875,
+    "workingSetBytes": 167223296,
+    "peakWorkingSetBytes": 167223296,
+    "privateBytes": 222572544
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:13:17",
+    "processId": 35380,
+    "cpuSeconds": 93.21875,
+    "workingSetBytes": 167223296,
+    "peakWorkingSetBytes": 167223296,
+    "privateBytes": 222572544
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:13:22",
+    "processId": 35380,
+    "cpuSeconds": 93.734375,
+    "workingSetBytes": 167223296,
+    "peakWorkingSetBytes": 167223296,
+    "privateBytes": 222572544
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:13:27",
+    "processId": 35380,
+    "cpuSeconds": 94.765625,
+    "workingSetBytes": 167223296,
+    "peakWorkingSetBytes": 167223296,
+    "privateBytes": 222572544
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:13:32",
+    "processId": 35380,
+    "cpuSeconds": 95.453125,
+    "workingSetBytes": 167223296,
+    "peakWorkingSetBytes": 167223296,
+    "privateBytes": 222572544
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:13:37",
+    "processId": 35380,
+    "cpuSeconds": 96.296875,
+    "workingSetBytes": 167223296,
+    "peakWorkingSetBytes": 167223296,
+    "privateBytes": 222572544
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:13:42",
+    "processId": 35380,
+    "cpuSeconds": 97.484375,
+    "workingSetBytes": 167227392,
+    "peakWorkingSetBytes": 167227392,
+    "privateBytes": 222572544
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:13:47",
+    "processId": 35380,
+    "cpuSeconds": 98.71875,
+    "workingSetBytes": 167227392,
+    "peakWorkingSetBytes": 167227392,
+    "privateBytes": 222572544
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:13:52",
+    "processId": 35380,
+    "cpuSeconds": 99.109375,
+    "workingSetBytes": 167231488,
+    "peakWorkingSetBytes": 167231488,
+    "privateBytes": 222572544
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:13:57",
+    "processId": 35380,
+    "cpuSeconds": 100.046875,
+    "workingSetBytes": 167231488,
+    "peakWorkingSetBytes": 167231488,
+    "privateBytes": 222572544
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:14:02",
+    "processId": 35380,
+    "cpuSeconds": 100.984375,
+    "workingSetBytes": 167231488,
+    "peakWorkingSetBytes": 167231488,
+    "privateBytes": 222572544
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:14:07",
+    "processId": 35380,
+    "cpuSeconds": 101.953125,
+    "workingSetBytes": 167231488,
+    "peakWorkingSetBytes": 167231488,
+    "privateBytes": 222572544
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:14:12",
+    "processId": 35380,
+    "cpuSeconds": 102.75,
+    "workingSetBytes": 167231488,
+    "peakWorkingSetBytes": 167231488,
+    "privateBytes": 222572544
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:14:17",
+    "processId": 35380,
+    "cpuSeconds": 103.625,
+    "workingSetBytes": 167231488,
+    "peakWorkingSetBytes": 167231488,
+    "privateBytes": 222572544
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:14:22",
+    "processId": 35380,
+    "cpuSeconds": 103.9375,
+    "workingSetBytes": 167231488,
+    "peakWorkingSetBytes": 167231488,
+    "privateBytes": 222572544
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:14:27",
+    "processId": 35380,
+    "cpuSeconds": 104.890625,
+    "workingSetBytes": 167231488,
+    "peakWorkingSetBytes": 167231488,
+    "privateBytes": 222572544
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:14:32",
+    "processId": 35380,
+    "cpuSeconds": 106.046875,
+    "workingSetBytes": 167231488,
+    "peakWorkingSetBytes": 167231488,
+    "privateBytes": 222572544
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:14:37",
+    "processId": 35380,
+    "cpuSeconds": 107.203125,
+    "workingSetBytes": 167231488,
+    "peakWorkingSetBytes": 167231488,
+    "privateBytes": 222572544
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:14:42",
+    "processId": 35380,
+    "cpuSeconds": 108.25,
+    "workingSetBytes": 167231488,
+    "peakWorkingSetBytes": 167231488,
+    "privateBytes": 222572544
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:14:47",
+    "processId": 35380,
+    "cpuSeconds": 109.234375,
+    "workingSetBytes": 167231488,
+    "peakWorkingSetBytes": 167231488,
+    "privateBytes": 222572544
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:14:52",
+    "processId": 35380,
+    "cpuSeconds": 110.53125,
+    "workingSetBytes": 167235584,
+    "peakWorkingSetBytes": 167235584,
+    "privateBytes": 222572544
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:14:57",
+    "processId": 35380,
+    "cpuSeconds": 111.421875,
+    "workingSetBytes": 167235584,
+    "peakWorkingSetBytes": 167235584,
+    "privateBytes": 222572544
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:15:02",
+    "processId": 35380,
+    "cpuSeconds": 112.484375,
+    "workingSetBytes": 167235584,
+    "peakWorkingSetBytes": 167235584,
+    "privateBytes": 222572544
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:15:07",
+    "processId": 35380,
+    "cpuSeconds": 113.546875,
+    "workingSetBytes": 167235584,
+    "peakWorkingSetBytes": 167235584,
+    "privateBytes": 222572544
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:15:12",
+    "processId": 35380,
+    "cpuSeconds": 114.640625,
+    "workingSetBytes": 167272448,
+    "peakWorkingSetBytes": 167272448,
+    "privateBytes": 222605312
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:15:17",
+    "processId": 35380,
+    "cpuSeconds": 115.8125,
+    "workingSetBytes": 167690240,
+    "peakWorkingSetBytes": 167690240,
+    "privateBytes": 223023104
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:15:22",
+    "processId": 35380,
+    "cpuSeconds": 117.109375,
+    "workingSetBytes": 167723008,
+    "peakWorkingSetBytes": 167723008,
+    "privateBytes": 223055872
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:15:27",
+    "processId": 35380,
+    "cpuSeconds": 118.453125,
+    "workingSetBytes": 167723008,
+    "peakWorkingSetBytes": 167723008,
+    "privateBytes": 223055872
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:15:32",
+    "processId": 35380,
+    "cpuSeconds": 119.640625,
+    "workingSetBytes": 167723008,
+    "peakWorkingSetBytes": 167723008,
+    "privateBytes": 223055872
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:15:37",
+    "processId": 35380,
+    "cpuSeconds": 120.9375,
+    "workingSetBytes": 167723008,
+    "peakWorkingSetBytes": 167723008,
+    "privateBytes": 223055872
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:15:42",
+    "processId": 35380,
+    "cpuSeconds": 122.125,
+    "workingSetBytes": 167612416,
+    "peakWorkingSetBytes": 167723008,
+    "privateBytes": 222961664
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:15:47",
+    "processId": 35380,
+    "cpuSeconds": 123.234375,
+    "workingSetBytes": 167612416,
+    "peakWorkingSetBytes": 167723008,
+    "privateBytes": 222961664
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:15:52",
+    "processId": 35380,
+    "cpuSeconds": 124.21875,
+    "workingSetBytes": 167612416,
+    "peakWorkingSetBytes": 167723008,
+    "privateBytes": 222961664
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:15:57",
+    "processId": 35380,
+    "cpuSeconds": 125.125,
+    "workingSetBytes": 167612416,
+    "peakWorkingSetBytes": 167723008,
+    "privateBytes": 222961664
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:16:02",
+    "processId": 35380,
+    "cpuSeconds": 126.375,
+    "workingSetBytes": 167612416,
+    "peakWorkingSetBytes": 167723008,
+    "privateBytes": 222961664
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:16:07",
+    "processId": 35380,
+    "cpuSeconds": 127.46875,
+    "workingSetBytes": 167616512,
+    "peakWorkingSetBytes": 167723008,
+    "privateBytes": 222961664
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:16:12",
+    "processId": 35380,
+    "cpuSeconds": 128.4375,
+    "workingSetBytes": 167616512,
+    "peakWorkingSetBytes": 167723008,
+    "privateBytes": 222961664
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:16:17",
+    "processId": 35380,
+    "cpuSeconds": 129.28125,
+    "workingSetBytes": 167620608,
+    "peakWorkingSetBytes": 167723008,
+    "privateBytes": 222961664
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:16:22",
+    "processId": 35380,
+    "cpuSeconds": 130.09375,
+    "workingSetBytes": 167624704,
+    "peakWorkingSetBytes": 167723008,
+    "privateBytes": 222961664
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:16:27",
+    "processId": 35380,
+    "cpuSeconds": 131.28125,
+    "workingSetBytes": 167624704,
+    "peakWorkingSetBytes": 167723008,
+    "privateBytes": 222961664
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:16:32",
+    "processId": 35380,
+    "cpuSeconds": 132.546875,
+    "workingSetBytes": 167624704,
+    "peakWorkingSetBytes": 167723008,
+    "privateBytes": 222961664
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:16:37",
+    "processId": 35380,
+    "cpuSeconds": 133.953125,
+    "workingSetBytes": 167628800,
+    "peakWorkingSetBytes": 167723008,
+    "privateBytes": 222961664
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:16:42",
+    "processId": 35380,
+    "cpuSeconds": 135.203125,
+    "workingSetBytes": 167694336,
+    "peakWorkingSetBytes": 167723008,
+    "privateBytes": 223027200
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:16:47",
+    "processId": 35380,
+    "cpuSeconds": 136.453125,
+    "workingSetBytes": 167694336,
+    "peakWorkingSetBytes": 167723008,
+    "privateBytes": 223027200
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:16:52",
+    "processId": 35380,
+    "cpuSeconds": 137.59375,
+    "workingSetBytes": 167673856,
+    "peakWorkingSetBytes": 167723008,
+    "privateBytes": 222990336
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:16:57",
+    "processId": 35380,
+    "cpuSeconds": 138.46875,
+    "workingSetBytes": 167673856,
+    "peakWorkingSetBytes": 167723008,
+    "privateBytes": 222990336
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:17:02",
+    "processId": 35380,
+    "cpuSeconds": 139.859375,
+    "workingSetBytes": 167673856,
+    "peakWorkingSetBytes": 167723008,
+    "privateBytes": 222990336
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:17:07",
+    "processId": 35380,
+    "cpuSeconds": 141.015625,
+    "workingSetBytes": 167677952,
+    "peakWorkingSetBytes": 167723008,
+    "privateBytes": 222990336
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:17:12",
+    "processId": 35380,
+    "cpuSeconds": 142.078125,
+    "workingSetBytes": 167677952,
+    "peakWorkingSetBytes": 167723008,
+    "privateBytes": 222990336
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:17:17",
+    "processId": 35380,
+    "cpuSeconds": 143.1875,
+    "workingSetBytes": 167673856,
+    "peakWorkingSetBytes": 167723008,
+    "privateBytes": 222990336
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:17:22",
+    "processId": 35380,
+    "cpuSeconds": 144.28125,
+    "workingSetBytes": 167673856,
+    "peakWorkingSetBytes": 167723008,
+    "privateBytes": 222990336
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:17:27",
+    "processId": 35380,
+    "cpuSeconds": 145.359375,
+    "workingSetBytes": 167673856,
+    "peakWorkingSetBytes": 167723008,
+    "privateBytes": 222990336
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:17:32",
+    "processId": 35380,
+    "cpuSeconds": 146.3125,
+    "workingSetBytes": 167673856,
+    "peakWorkingSetBytes": 167723008,
+    "privateBytes": 222990336
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:17:37",
+    "processId": 35380,
+    "cpuSeconds": 147.28125,
+    "workingSetBytes": 167686144,
+    "peakWorkingSetBytes": 167723008,
+    "privateBytes": 222990336
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:17:42",
+    "processId": 35380,
+    "cpuSeconds": 148.171875,
+    "workingSetBytes": 167686144,
+    "peakWorkingSetBytes": 167723008,
+    "privateBytes": 222990336
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:17:47",
+    "processId": 35380,
+    "cpuSeconds": 149.078125,
+    "workingSetBytes": 167698432,
+    "peakWorkingSetBytes": 167723008,
+    "privateBytes": 222990336
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:17:52",
+    "processId": 35380,
+    "cpuSeconds": 150.25,
+    "workingSetBytes": 167698432,
+    "peakWorkingSetBytes": 167723008,
+    "privateBytes": 222990336
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:17:57",
+    "processId": 35380,
+    "cpuSeconds": 151.40625,
+    "workingSetBytes": 167698432,
+    "peakWorkingSetBytes": 167723008,
+    "privateBytes": 222990336
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:18:02",
+    "processId": 35380,
+    "cpuSeconds": 152.390625,
+    "workingSetBytes": 167698432,
+    "peakWorkingSetBytes": 167723008,
+    "privateBytes": 222990336
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:18:07",
+    "processId": 35380,
+    "cpuSeconds": 153.453125,
+    "workingSetBytes": 167698432,
+    "peakWorkingSetBytes": 167723008,
+    "privateBytes": 222990336
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:18:12",
+    "processId": 35380,
+    "cpuSeconds": 154.546875,
+    "workingSetBytes": 167796736,
+    "peakWorkingSetBytes": 167796736,
+    "privateBytes": 223088640
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:18:17",
+    "processId": 35380,
+    "cpuSeconds": 155.875,
+    "workingSetBytes": 167796736,
+    "peakWorkingSetBytes": 167796736,
+    "privateBytes": 223088640
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:18:22",
+    "processId": 35380,
+    "cpuSeconds": 156.953125,
+    "workingSetBytes": 167796736,
+    "peakWorkingSetBytes": 167796736,
+    "privateBytes": 223088640
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:18:27",
+    "processId": 35380,
+    "cpuSeconds": 158.078125,
+    "workingSetBytes": 167796736,
+    "peakWorkingSetBytes": 167796736,
+    "privateBytes": 223088640
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:18:32",
+    "processId": 35380,
+    "cpuSeconds": 159.21875,
+    "workingSetBytes": 167796736,
+    "peakWorkingSetBytes": 167796736,
+    "privateBytes": 223088640
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:18:37",
+    "processId": 35380,
+    "cpuSeconds": 160.3125,
+    "workingSetBytes": 167665664,
+    "peakWorkingSetBytes": 167796736,
+    "privateBytes": 222957568
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:18:42",
+    "processId": 35380,
+    "cpuSeconds": 161.640625,
+    "workingSetBytes": 167665664,
+    "peakWorkingSetBytes": 167796736,
+    "privateBytes": 222957568
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:18:47",
+    "processId": 35380,
+    "cpuSeconds": 162.71875,
+    "workingSetBytes": 167665664,
+    "peakWorkingSetBytes": 167796736,
+    "privateBytes": 222957568
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:18:52",
+    "processId": 35380,
+    "cpuSeconds": 163.5625,
+    "workingSetBytes": 167665664,
+    "peakWorkingSetBytes": 167796736,
+    "privateBytes": 222957568
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:18:57",
+    "processId": 35380,
+    "cpuSeconds": 164.578125,
+    "workingSetBytes": 167669760,
+    "peakWorkingSetBytes": 167796736,
+    "privateBytes": 222957568
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:19:02",
+    "processId": 35380,
+    "cpuSeconds": 165.734375,
+    "workingSetBytes": 167702528,
+    "peakWorkingSetBytes": 167796736,
+    "privateBytes": 222990336
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:19:07",
+    "processId": 35380,
+    "cpuSeconds": 166.890625,
+    "workingSetBytes": 167702528,
+    "peakWorkingSetBytes": 167796736,
+    "privateBytes": 222990336
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:19:12",
+    "processId": 35380,
+    "cpuSeconds": 167.984375,
+    "workingSetBytes": 167702528,
+    "peakWorkingSetBytes": 167796736,
+    "privateBytes": 222990336
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:19:17",
+    "processId": 35380,
+    "cpuSeconds": 169.34375,
+    "workingSetBytes": 167702528,
+    "peakWorkingSetBytes": 167796736,
+    "privateBytes": 222990336
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:19:22",
+    "processId": 35380,
+    "cpuSeconds": 170.265625,
+    "workingSetBytes": 167170048,
+    "peakWorkingSetBytes": 167796736,
+    "privateBytes": 222334976
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:19:27",
+    "processId": 35380,
+    "cpuSeconds": 171.234375,
+    "workingSetBytes": 167190528,
+    "peakWorkingSetBytes": 167796736,
+    "privateBytes": 222334976
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:19:32",
+    "processId": 35380,
+    "cpuSeconds": 172.078125,
+    "workingSetBytes": 167215104,
+    "peakWorkingSetBytes": 167796736,
+    "privateBytes": 222334976
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:19:37",
+    "processId": 35380,
+    "cpuSeconds": 173.375,
+    "workingSetBytes": 167215104,
+    "peakWorkingSetBytes": 167796736,
+    "privateBytes": 222334976
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:19:42",
+    "processId": 35380,
+    "cpuSeconds": 174.4375,
+    "workingSetBytes": 167215104,
+    "peakWorkingSetBytes": 167796736,
+    "privateBytes": 222334976
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:19:47",
+    "processId": 35380,
+    "cpuSeconds": 175.515625,
+    "workingSetBytes": 167215104,
+    "peakWorkingSetBytes": 167796736,
+    "privateBytes": 222334976
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:19:53",
+    "processId": 35380,
+    "cpuSeconds": 176.453125,
+    "workingSetBytes": 167219200,
+    "peakWorkingSetBytes": 167796736,
+    "privateBytes": 222334976
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:19:58",
+    "processId": 35380,
+    "cpuSeconds": 177.171875,
+    "workingSetBytes": 167219200,
+    "peakWorkingSetBytes": 167796736,
+    "privateBytes": 222334976
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:20:03",
+    "processId": 35380,
+    "cpuSeconds": 178.546875,
+    "workingSetBytes": 167219200,
+    "peakWorkingSetBytes": 167796736,
+    "privateBytes": 222334976
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:20:08",
+    "processId": 35380,
+    "cpuSeconds": 180.296875,
+    "workingSetBytes": 167329792,
+    "peakWorkingSetBytes": 167796736,
+    "privateBytes": 222400512
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:20:13",
+    "processId": 35380,
+    "cpuSeconds": 182.4375,
+    "workingSetBytes": 167329792,
+    "peakWorkingSetBytes": 167796736,
+    "privateBytes": 222400512
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:20:18",
+    "processId": 35380,
+    "cpuSeconds": 183.953125,
+    "workingSetBytes": 167489536,
+    "peakWorkingSetBytes": 167796736,
+    "privateBytes": 222531584
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:20:23",
+    "processId": 35380,
+    "cpuSeconds": 185.140625,
+    "workingSetBytes": 167489536,
+    "peakWorkingSetBytes": 167796736,
+    "privateBytes": 222531584
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:20:28",
+    "processId": 35380,
+    "cpuSeconds": 186.25,
+    "workingSetBytes": 167493632,
+    "peakWorkingSetBytes": 167796736,
+    "privateBytes": 222531584
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:20:33",
+    "processId": 35380,
+    "cpuSeconds": 187.21875,
+    "workingSetBytes": 167493632,
+    "peakWorkingSetBytes": 167796736,
+    "privateBytes": 222531584
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:20:38",
+    "processId": 35380,
+    "cpuSeconds": 188.296875,
+    "workingSetBytes": 167493632,
+    "peakWorkingSetBytes": 167796736,
+    "privateBytes": 222531584
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:20:43",
+    "processId": 35380,
+    "cpuSeconds": 189.734375,
+    "workingSetBytes": 167493632,
+    "peakWorkingSetBytes": 167796736,
+    "privateBytes": 222531584
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:20:48",
+    "processId": 35380,
+    "cpuSeconds": 190.921875,
+    "workingSetBytes": 167501824,
+    "peakWorkingSetBytes": 167796736,
+    "privateBytes": 222531584
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:20:53",
+    "processId": 35380,
+    "cpuSeconds": 191.46875,
+    "workingSetBytes": 167501824,
+    "peakWorkingSetBytes": 167796736,
+    "privateBytes": 222531584
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:20:58",
+    "processId": 35380,
+    "cpuSeconds": 192.5,
+    "workingSetBytes": 167501824,
+    "peakWorkingSetBytes": 167796736,
+    "privateBytes": 222531584
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:21:03",
+    "processId": 35380,
+    "cpuSeconds": 193.75,
+    "workingSetBytes": 167505920,
+    "peakWorkingSetBytes": 167796736,
+    "privateBytes": 222531584
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:21:08",
+    "processId": 35380,
+    "cpuSeconds": 195.359375,
+    "workingSetBytes": 167698432,
+    "peakWorkingSetBytes": 167809024,
+    "privateBytes": 222793728
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:21:13",
+    "processId": 35380,
+    "cpuSeconds": 196.828125,
+    "workingSetBytes": 167702528,
+    "peakWorkingSetBytes": 167809024,
+    "privateBytes": 222793728
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:21:18",
+    "processId": 35380,
+    "cpuSeconds": 198.703125,
+    "workingSetBytes": 167718912,
+    "peakWorkingSetBytes": 167809024,
+    "privateBytes": 222793728
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:21:23",
+    "processId": 35380,
+    "cpuSeconds": 200.390625,
+    "workingSetBytes": 167731200,
+    "peakWorkingSetBytes": 167809024,
+    "privateBytes": 222793728
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:21:28",
+    "processId": 35380,
+    "cpuSeconds": 201.484375,
+    "workingSetBytes": 167927808,
+    "peakWorkingSetBytes": 167927808,
+    "privateBytes": 223055872
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:21:33",
+    "processId": 35380,
+    "cpuSeconds": 202.40625,
+    "workingSetBytes": 167927808,
+    "peakWorkingSetBytes": 167927808,
+    "privateBytes": 223055872
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:21:38",
+    "processId": 35380,
+    "cpuSeconds": 205.40625,
+    "workingSetBytes": 168108032,
+    "peakWorkingSetBytes": 178905088,
+    "privateBytes": 223125504
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:21:43",
+    "processId": 35380,
+    "cpuSeconds": 208.40625,
+    "workingSetBytes": 168402944,
+    "peakWorkingSetBytes": 178905088,
+    "privateBytes": 223649792
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:21:48",
+    "processId": 35380,
+    "cpuSeconds": 210.65625,
+    "workingSetBytes": 168349696,
+    "peakWorkingSetBytes": 178905088,
+    "privateBytes": 223387648
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:21:53",
+    "processId": 35380,
+    "cpuSeconds": 211.578125,
+    "workingSetBytes": 168370176,
+    "peakWorkingSetBytes": 178905088,
+    "privateBytes": 223453184
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:21:58",
+    "processId": 35380,
+    "cpuSeconds": 212.4375,
+    "workingSetBytes": 168476672,
+    "peakWorkingSetBytes": 178905088,
+    "privateBytes": 223518720
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:22:03",
+    "processId": 35380,
+    "cpuSeconds": 213.84375,
+    "workingSetBytes": 168480768,
+    "peakWorkingSetBytes": 178905088,
+    "privateBytes": 223518720
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:22:08",
+    "processId": 35380,
+    "cpuSeconds": 215.0625,
+    "workingSetBytes": 168480768,
+    "peakWorkingSetBytes": 178905088,
+    "privateBytes": 223518720
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:22:13",
+    "processId": 35380,
+    "cpuSeconds": 216.578125,
+    "workingSetBytes": 168480768,
+    "peakWorkingSetBytes": 178905088,
+    "privateBytes": 223518720
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:22:18",
+    "processId": 35380,
+    "cpuSeconds": 217.84375,
+    "workingSetBytes": 168484864,
+    "peakWorkingSetBytes": 178905088,
+    "privateBytes": 223518720
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:22:23",
+    "processId": 35380,
+    "cpuSeconds": 219.125,
+    "workingSetBytes": 168484864,
+    "peakWorkingSetBytes": 178905088,
+    "privateBytes": 223518720
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:22:28",
+    "processId": 35380,
+    "cpuSeconds": 220.46875,
+    "workingSetBytes": 168484864,
+    "peakWorkingSetBytes": 178905088,
+    "privateBytes": 223518720
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:22:33",
+    "processId": 35380,
+    "cpuSeconds": 221.65625,
+    "workingSetBytes": 168484864,
+    "peakWorkingSetBytes": 178905088,
+    "privateBytes": 223518720
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:22:38",
+    "processId": 35380,
+    "cpuSeconds": 223.0,
+    "workingSetBytes": 168484864,
+    "peakWorkingSetBytes": 178905088,
+    "privateBytes": 223518720
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:22:43",
+    "processId": 35380,
+    "cpuSeconds": 225.859375,
+    "workingSetBytes": 168669184,
+    "peakWorkingSetBytes": 178905088,
+    "privateBytes": 223780864
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:22:48",
+    "processId": 35380,
+    "cpuSeconds": 230.984375,
+    "workingSetBytes": 168972288,
+    "peakWorkingSetBytes": 178905088,
+    "privateBytes": 224108544
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:22:53",
+    "processId": 35380,
+    "cpuSeconds": 235.96875,
+    "workingSetBytes": 169213952,
+    "peakWorkingSetBytes": 178905088,
+    "privateBytes": 224239616
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:22:58",
+    "processId": 35380,
+    "cpuSeconds": 240.953125,
+    "workingSetBytes": 169246720,
+    "peakWorkingSetBytes": 178905088,
+    "privateBytes": 224239616
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:23:03",
+    "processId": 35380,
+    "cpuSeconds": 245.359375,
+    "workingSetBytes": 167292928,
+    "peakWorkingSetBytes": 178905088,
+    "privateBytes": 221745152
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:23:08",
+    "processId": 35380,
+    "cpuSeconds": 247.734375,
+    "workingSetBytes": 167297024,
+    "peakWorkingSetBytes": 178905088,
+    "privateBytes": 221745152
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:23:13",
+    "processId": 35380,
+    "cpuSeconds": 249.359375,
+    "workingSetBytes": 167297024,
+    "peakWorkingSetBytes": 178905088,
+    "privateBytes": 221745152
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:23:18",
+    "processId": 35380,
+    "cpuSeconds": 252.71875,
+    "workingSetBytes": 167301120,
+    "peakWorkingSetBytes": 178905088,
+    "privateBytes": 221745152
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:23:23",
+    "processId": 35380,
+    "cpuSeconds": 257.515625,
+    "workingSetBytes": 167301120,
+    "peakWorkingSetBytes": 178905088,
+    "privateBytes": 221745152
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:23:28",
+    "processId": 35380,
+    "cpuSeconds": 259.390625,
+    "workingSetBytes": 167301120,
+    "peakWorkingSetBytes": 178905088,
+    "privateBytes": 221745152
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:23:33",
+    "processId": 35380,
+    "cpuSeconds": 263.15625,
+    "workingSetBytes": 167301120,
+    "peakWorkingSetBytes": 178905088,
+    "privateBytes": 221745152
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:23:38",
+    "processId": 35380,
+    "cpuSeconds": 267.109375,
+    "workingSetBytes": 167309312,
+    "peakWorkingSetBytes": 178905088,
+    "privateBytes": 221745152
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:23:43",
+    "processId": 35380,
+    "cpuSeconds": 272.015625,
+    "workingSetBytes": 167321600,
+    "peakWorkingSetBytes": 178905088,
+    "privateBytes": 221745152
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:23:48",
+    "processId": 35380,
+    "cpuSeconds": 276.796875,
+    "workingSetBytes": 167333888,
+    "peakWorkingSetBytes": 178905088,
+    "privateBytes": 221753344
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:23:53",
+    "processId": 35380,
+    "cpuSeconds": 281.78125,
+    "workingSetBytes": 167337984,
+    "peakWorkingSetBytes": 178905088,
+    "privateBytes": 221753344
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:23:58",
+    "processId": 35380,
+    "cpuSeconds": 286.796875,
+    "workingSetBytes": 167337984,
+    "peakWorkingSetBytes": 178905088,
+    "privateBytes": 221753344
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:24:03",
+    "processId": 35380,
+    "cpuSeconds": 291.828125,
+    "workingSetBytes": 167362560,
+    "peakWorkingSetBytes": 178905088,
+    "privateBytes": 221777920
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:24:08",
+    "processId": 35380,
+    "cpuSeconds": 296.828125,
+    "workingSetBytes": 167362560,
+    "peakWorkingSetBytes": 178905088,
+    "privateBytes": 221777920
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:24:13",
+    "processId": 35380,
+    "cpuSeconds": 301.859375,
+    "workingSetBytes": 167362560,
+    "peakWorkingSetBytes": 178905088,
+    "privateBytes": 221777920
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:24:18",
+    "processId": 35380,
+    "cpuSeconds": 307.0,
+    "workingSetBytes": 167362560,
+    "peakWorkingSetBytes": 178905088,
+    "privateBytes": 221777920
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:24:23",
+    "processId": 35380,
+    "cpuSeconds": 312.015625,
+    "workingSetBytes": 167362560,
+    "peakWorkingSetBytes": 178905088,
+    "privateBytes": 221777920
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:24:28",
+    "processId": 35380,
+    "cpuSeconds": 317.03125,
+    "workingSetBytes": 167366656,
+    "peakWorkingSetBytes": 178905088,
+    "privateBytes": 221777920
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:24:33",
+    "processId": 35380,
+    "cpuSeconds": 320.796875,
+    "workingSetBytes": 167366656,
+    "peakWorkingSetBytes": 178905088,
+    "privateBytes": 221777920
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:24:38",
+    "processId": 35380,
+    "cpuSeconds": 322.125,
+    "workingSetBytes": 177041408,
+    "peakWorkingSetBytes": 178905088,
+    "privateBytes": 225067008
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:24:43",
+    "processId": 35380,
+    "cpuSeconds": 323.65625,
+    "workingSetBytes": 48836608,
+    "peakWorkingSetBytes": 184569856,
+    "privateBytes": 77123584
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:24:48",
+    "processId": 35380,
+    "cpuSeconds": 325.921875,
+    "workingSetBytes": 694267904,
+    "peakWorkingSetBytes": 694267904,
+    "privateBytes": 726339584
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:24:53",
+    "processId": 35380,
+    "cpuSeconds": 335.390625,
+    "workingSetBytes": 2456240128,
+    "peakWorkingSetBytes": 2475249664,
+    "privateBytes": 2501877760
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:24:58",
+    "processId": 35380,
+    "cpuSeconds": 349.34375,
+    "workingSetBytes": 2416259072,
+    "peakWorkingSetBytes": 2480648192,
+    "privateBytes": 2451808256
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:25:03",
+    "processId": 35380,
+    "cpuSeconds": 352.671875,
+    "workingSetBytes": 2416267264,
+    "peakWorkingSetBytes": 2480648192,
+    "privateBytes": 2451808256
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:25:08",
+    "processId": 35380,
+    "cpuSeconds": 356.234375,
+    "workingSetBytes": 2420285440,
+    "peakWorkingSetBytes": 2480648192,
+    "privateBytes": 2456604672
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:25:13",
+    "processId": 35380,
+    "cpuSeconds": 364.0625,
+    "workingSetBytes": 2463240192,
+    "peakWorkingSetBytes": 2480648192,
+    "privateBytes": 2505293824
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:25:18",
+    "processId": 35380,
+    "cpuSeconds": 368.1875,
+    "workingSetBytes": 2416898048,
+    "peakWorkingSetBytes": 2480648192,
+    "privateBytes": 2452189184
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:25:23",
+    "processId": 35380,
+    "cpuSeconds": 371.328125,
+    "workingSetBytes": 2416906240,
+    "peakWorkingSetBytes": 2480648192,
+    "privateBytes": 2452189184
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:25:28",
+    "processId": 35380,
+    "cpuSeconds": 375.578125,
+    "workingSetBytes": 2420744192,
+    "peakWorkingSetBytes": 2480648192,
+    "privateBytes": 2456584192
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:25:33",
+    "processId": 35380,
+    "cpuSeconds": 379.0625,
+    "workingSetBytes": 2416738304,
+    "peakWorkingSetBytes": 2480648192,
+    "privateBytes": 2451984384
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:25:38",
+    "processId": 35380,
+    "cpuSeconds": 382.796875,
+    "workingSetBytes": 2489966592,
+    "peakWorkingSetBytes": 2489966592,
+    "privateBytes": 2526072832
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:25:43",
+    "processId": 35380,
+    "cpuSeconds": 389.6875,
+    "workingSetBytes": 2382901248,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 2438123520
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:25:48",
+    "processId": 35380,
+    "cpuSeconds": 392.046875,
+    "workingSetBytes": 2133139456,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 2191241216
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:25:53",
+    "processId": 35380,
+    "cpuSeconds": 394.640625,
+    "workingSetBytes": 1849004032,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 1905991680
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:25:58",
+    "processId": 35380,
+    "cpuSeconds": 398.21875,
+    "workingSetBytes": 1564463104,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 1620914176
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:26:03",
+    "processId": 35380,
+    "cpuSeconds": 403.15625,
+    "workingSetBytes": 1284050944,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 1340198912
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:26:08",
+    "processId": 35380,
+    "cpuSeconds": 408.03125,
+    "workingSetBytes": 1005641728,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 1060208640
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:26:13",
+    "processId": 35380,
+    "cpuSeconds": 412.96875,
+    "workingSetBytes": 877092864,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 930861056
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:26:18",
+    "processId": 35380,
+    "cpuSeconds": 417.828125,
+    "workingSetBytes": 881164288,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 934989824
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:26:23",
+    "processId": 35380,
+    "cpuSeconds": 423.0,
+    "workingSetBytes": 881262592,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 934989824
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:26:28",
+    "processId": 35380,
+    "cpuSeconds": 428.46875,
+    "workingSetBytes": 881344512,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 935186432
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:26:33",
+    "processId": 35380,
+    "cpuSeconds": 433.625,
+    "workingSetBytes": 917393408,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 966254592
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:26:38",
+    "processId": 35380,
+    "cpuSeconds": 438.15625,
+    "workingSetBytes": 952471552,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 1001279488
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:26:43",
+    "processId": 35380,
+    "cpuSeconds": 442.25,
+    "workingSetBytes": 952750080,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 1001541632
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:26:48",
+    "processId": 35380,
+    "cpuSeconds": 447.015625,
+    "workingSetBytes": 952852480,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 1001467904
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:26:53",
+    "processId": 35380,
+    "cpuSeconds": 451.0,
+    "workingSetBytes": 952811520,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 1001394176
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:26:58",
+    "processId": 35380,
+    "cpuSeconds": 455.625,
+    "workingSetBytes": 954003456,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 1002532864
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:27:03",
+    "processId": 35380,
+    "cpuSeconds": 460.578125,
+    "workingSetBytes": 961208320,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 1009713152
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:27:08",
+    "processId": 35380,
+    "cpuSeconds": 464.953125,
+    "workingSetBytes": 961331200,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 1009844224
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:27:13",
+    "processId": 35380,
+    "cpuSeconds": 472.203125,
+    "workingSetBytes": 967827456,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 1017376768
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:27:18",
+    "processId": 35380,
+    "cpuSeconds": 476.953125,
+    "workingSetBytes": 984891392,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 1036840960
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:27:23",
+    "processId": 35380,
+    "cpuSeconds": 481.453125,
+    "workingSetBytes": 984928256,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 1036840960
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:27:28",
+    "processId": 35380,
+    "cpuSeconds": 485.828125,
+    "workingSetBytes": 984932352,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 1037103104
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:27:33",
+    "processId": 35380,
+    "cpuSeconds": 490.5625,
+    "workingSetBytes": 984915968,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 1037037568
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:27:38",
+    "processId": 35380,
+    "cpuSeconds": 494.84375,
+    "workingSetBytes": 984956928,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 1037103104
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:27:43",
+    "processId": 35380,
+    "cpuSeconds": 499.28125,
+    "workingSetBytes": 985419776,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 1037537280
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:27:48",
+    "processId": 35380,
+    "cpuSeconds": 503.9375,
+    "workingSetBytes": 985403392,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 1037471744
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:27:53",
+    "processId": 35380,
+    "cpuSeconds": 508.34375,
+    "workingSetBytes": 985755648,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 1037807616
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:27:58",
+    "processId": 35380,
+    "cpuSeconds": 512.703125,
+    "workingSetBytes": 985976832,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 1038069760
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:28:03",
+    "processId": 35380,
+    "cpuSeconds": 517.828125,
+    "workingSetBytes": 985964544,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 1038004224
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:28:08",
+    "processId": 35380,
+    "cpuSeconds": 522.5625,
+    "workingSetBytes": 986025984,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 1038028800
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:28:13",
+    "processId": 35380,
+    "cpuSeconds": 526.671875,
+    "workingSetBytes": 985899008,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 1037897728
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:28:18",
+    "processId": 35380,
+    "cpuSeconds": 531.640625,
+    "workingSetBytes": 985907200,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 1037897728
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:28:23",
+    "processId": 35380,
+    "cpuSeconds": 536.09375,
+    "workingSetBytes": 985935872,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 1037971456
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:28:28",
+    "processId": 35380,
+    "cpuSeconds": 540.640625,
+    "workingSetBytes": 988606464,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 1040814080
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:28:33",
+    "processId": 35380,
+    "cpuSeconds": 545.65625,
+    "workingSetBytes": 989122560,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 1041108992
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:28:38",
+    "processId": 35380,
+    "cpuSeconds": 550.125,
+    "workingSetBytes": 988008448,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 1039798272
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:28:43",
+    "processId": 35380,
+    "cpuSeconds": 554.265625,
+    "workingSetBytes": 987959296,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 1039798272
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:28:48",
+    "processId": 35380,
+    "cpuSeconds": 559.375,
+    "workingSetBytes": 989024256,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 1040977920
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:28:53",
+    "processId": 35380,
+    "cpuSeconds": 563.640625,
+    "workingSetBytes": 990384128,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 1042100224
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:28:58",
+    "processId": 35380,
+    "cpuSeconds": 568.09375,
+    "workingSetBytes": 993107968,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 1044885504
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:29:03",
+    "processId": 35380,
+    "cpuSeconds": 572.546875,
+    "workingSetBytes": 993017856,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 1044819968
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:29:09",
+    "processId": 35380,
+    "cpuSeconds": 576.953125,
+    "workingSetBytes": 993095680,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 1044819968
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:29:14",
+    "processId": 35380,
+    "cpuSeconds": 580.9375,
+    "workingSetBytes": 993091584,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 1044754432
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:29:19",
+    "processId": 35380,
+    "cpuSeconds": 585.203125,
+    "workingSetBytes": 993198080,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 1044885504
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:29:24",
+    "processId": 35380,
+    "cpuSeconds": 589.359375,
+    "workingSetBytes": 984633344,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 1035186176
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:29:29",
+    "processId": 35380,
+    "cpuSeconds": 593.703125,
+    "workingSetBytes": 984666112,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 1035120640
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:29:34",
+    "processId": 35380,
+    "cpuSeconds": 597.59375,
+    "workingSetBytes": 984670208,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 1035120640
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:29:39",
+    "processId": 35380,
+    "cpuSeconds": 602.265625,
+    "workingSetBytes": 995090432,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 1047019520
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:29:44",
+    "processId": 35380,
+    "cpuSeconds": 606.265625,
+    "workingSetBytes": 995008512,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 1046888448
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:29:49",
+    "processId": 35380,
+    "cpuSeconds": 610.40625,
+    "workingSetBytes": 995008512,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 1046888448
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:29:54",
+    "processId": 35380,
+    "cpuSeconds": 615.03125,
+    "workingSetBytes": 995020800,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 1046888448
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:29:59",
+    "processId": 35380,
+    "cpuSeconds": 619.078125,
+    "workingSetBytes": 995061760,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 1046953984
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:30:04",
+    "processId": 35380,
+    "cpuSeconds": 623.34375,
+    "workingSetBytes": 995041280,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 1046888448
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:30:09",
+    "processId": 35380,
+    "cpuSeconds": 628.09375,
+    "workingSetBytes": 995057664,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 1046888448
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:30:14",
+    "processId": 35380,
+    "cpuSeconds": 631.71875,
+    "workingSetBytes": 995196928,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 1047085056
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:30:19",
+    "processId": 35380,
+    "cpuSeconds": 635.5625,
+    "workingSetBytes": 995098624,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 1046953984
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:30:24",
+    "processId": 35380,
+    "cpuSeconds": 640.078125,
+    "workingSetBytes": 995119104,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 1046953984
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:30:29",
+    "processId": 35380,
+    "cpuSeconds": 644.21875,
+    "workingSetBytes": 994975744,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 1046822912
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:30:34",
+    "processId": 35380,
+    "cpuSeconds": 648.09375,
+    "workingSetBytes": 995061760,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 1046831104
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:30:39",
+    "processId": 35380,
+    "cpuSeconds": 652.46875,
+    "workingSetBytes": 995172352,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 1047027712
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:30:44",
+    "processId": 35380,
+    "cpuSeconds": 655.8125,
+    "workingSetBytes": 993345536,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 1044865024
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:30:49",
+    "processId": 35380,
+    "cpuSeconds": 659.15625,
+    "workingSetBytes": 993144832,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 1044537344
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:30:54",
+    "processId": 35380,
+    "cpuSeconds": 663.15625,
+    "workingSetBytes": 995311616,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 1047027712
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:30:59",
+    "processId": 35380,
+    "cpuSeconds": 666.859375,
+    "workingSetBytes": 1012760576,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 1064452096
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:31:04",
+    "processId": 35380,
+    "cpuSeconds": 670.484375,
+    "workingSetBytes": 1018183680,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 1069834240
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:31:09",
+    "processId": 35380,
+    "cpuSeconds": 674.75,
+    "workingSetBytes": 1018544128,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 1070227456
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:31:14",
+    "processId": 35380,
+    "cpuSeconds": 678.078125,
+    "workingSetBytes": 1014845440,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 1066033152
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:31:19",
+    "processId": 35380,
+    "cpuSeconds": 681.25,
+    "workingSetBytes": 1014849536,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 1066033152
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:31:24",
+    "processId": 35380,
+    "cpuSeconds": 684.71875,
+    "workingSetBytes": 1018675200,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 1070452736
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:31:29",
+    "processId": 35380,
+    "cpuSeconds": 689.046875,
+    "workingSetBytes": 1016324096,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 1067642880
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:31:34",
+    "processId": 35380,
+    "cpuSeconds": 692.515625,
+    "workingSetBytes": 1016528896,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 1067970560
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:31:39",
+    "processId": 35380,
+    "cpuSeconds": 695.953125,
+    "workingSetBytes": 1016381440,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 1067708416
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:31:44",
+    "processId": 35380,
+    "cpuSeconds": 700.265625,
+    "workingSetBytes": 1019023360,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 1070723072
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:31:49",
+    "processId": 35380,
+    "cpuSeconds": 703.671875,
+    "workingSetBytes": 1018904576,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 1070460928
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:31:54",
+    "processId": 35380,
+    "cpuSeconds": 708.609375,
+    "workingSetBytes": 996065280,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 1047580672
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:31:59",
+    "processId": 35380,
+    "cpuSeconds": 715.375,
+    "workingSetBytes": 913768448,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 964005888
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:32:04",
+    "processId": 35380,
+    "cpuSeconds": 721.5,
+    "workingSetBytes": 980881408,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 1031315456
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:32:09",
+    "processId": 35380,
+    "cpuSeconds": 726.109375,
+    "workingSetBytes": 913801216,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 964071424
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:32:14",
+    "processId": 35380,
+    "cpuSeconds": 731.09375,
+    "workingSetBytes": 924069888,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 975802368
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:32:19",
+    "processId": 35380,
+    "cpuSeconds": 735.625,
+    "workingSetBytes": 924065792,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 975802368
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:32:24",
+    "processId": 35380,
+    "cpuSeconds": 739.96875,
+    "workingSetBytes": 846118912,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 897806336
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:32:29",
+    "processId": 35380,
+    "cpuSeconds": 744.375,
+    "workingSetBytes": 846151680,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 897871872
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:32:34",
+    "processId": 35380,
+    "cpuSeconds": 747.9375,
+    "workingSetBytes": 846151680,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 897871872
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:32:39",
+    "processId": 35380,
+    "cpuSeconds": 751.3125,
+    "workingSetBytes": 846123008,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 897806336
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:32:44",
+    "processId": 35380,
+    "cpuSeconds": 756.09375,
+    "workingSetBytes": 846131200,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 897806336
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:32:49",
+    "processId": 35380,
+    "cpuSeconds": 760.390625,
+    "workingSetBytes": 846159872,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 897871872
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:32:54",
+    "processId": 35380,
+    "cpuSeconds": 764.5625,
+    "workingSetBytes": 846159872,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 897871872
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:32:59",
+    "processId": 35380,
+    "cpuSeconds": 769.46875,
+    "workingSetBytes": 846131200,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 897806336
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:33:04",
+    "processId": 35380,
+    "cpuSeconds": 773.6875,
+    "workingSetBytes": 846131200,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 897806336
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:33:09",
+    "processId": 35380,
+    "cpuSeconds": 777.90625,
+    "workingSetBytes": 846131200,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 897806336
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:33:14",
+    "processId": 35380,
+    "cpuSeconds": 782.71875,
+    "workingSetBytes": 846196736,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 897871872
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:33:19",
+    "processId": 35380,
+    "cpuSeconds": 786.8125,
+    "workingSetBytes": 845803520,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 897413120
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:33:24",
+    "processId": 35380,
+    "cpuSeconds": 791.125,
+    "workingSetBytes": 845803520,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 897413120
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:33:29",
+    "processId": 35380,
+    "cpuSeconds": 795.359375,
+    "workingSetBytes": 845856768,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 897544192
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:33:34",
+    "processId": 35380,
+    "cpuSeconds": 799.546875,
+    "workingSetBytes": 841932800,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 893022208
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:33:39",
+    "processId": 35380,
+    "cpuSeconds": 803.28125,
+    "workingSetBytes": 841904128,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 892956672
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:33:44",
+    "processId": 35380,
+    "cpuSeconds": 807.1875,
+    "workingSetBytes": 841932800,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 893022208
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:33:49",
+    "processId": 35380,
+    "cpuSeconds": 811.671875,
+    "workingSetBytes": 846151680,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 897806336
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:33:54",
+    "processId": 35380,
+    "cpuSeconds": 815.484375,
+    "workingSetBytes": 846180352,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 897871872
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:33:59",
+    "processId": 35380,
+    "cpuSeconds": 819.484375,
+    "workingSetBytes": 846151680,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 897806336
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:34:04",
+    "processId": 35380,
+    "cpuSeconds": 821.84375,
+    "workingSetBytes": 895193088,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 946929664
+  },
+  {
+    "recordedAtLocal": "2026-10-12 23:34:09",
+    "processId": 35380,
+    "cpuSeconds": 823.609375,
+    "workingSetBytes": 895213568,
+    "peakWorkingSetBytes": 2511454208,
+    "privateBytes": 946929664
+  }
+]

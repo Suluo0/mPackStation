@@ -1,0 +1,36 @@
+{
+  "recorded_at": "2026-10-28T00:03:17+08:00",
+  "branch": "DEV_2610-WK2",
+  "delivery": "working_tree",
+  "go_test": "passed",
+  "go_vet": "passed",
+  "frontend_contracts": {
+    "passed": 195,
+    "failed": 0
+  },
+  "frontend_build": "passed",
+  "browser_fixture_smoke": "passed",
+  "live_original_directory_and_file": "passed_GET_only",
+  "real_archive_metrics": {
+    "archives": 195,
+    "basicIndexMS": 9460.709,
+    "exactHTTPReads": 196,
+    "firstDirectoryMS": 19.228,
+    "indexBytes": 227370269,
+    "legacyParseRuns": 0,
+    "originalFiles": 496021,
+    "pass": true,
+    "reopenAppendedBytes": 0,
+    "reopenDirectoryMS": 15.509,
+    "reopenIndexMS": 3450.666,
+    "sampleJSON": "computercraft.forge.mixins.json",
+    "scope": "production service and HTTP handlers; original JARs read-only; all unique ZIP file entries independently counted; OS caches uncontrolled"
+  },
+  "limitations": [
+    "semantic recipe/tag/runtime/icon migration remains separate",
+    "production compaction/GC and strict total-heap budget incomplete"
+  ],
+  "shared_service_restarted_by_session": false,
+  "database_migration_added": false,
+  "committed_or_pushed": false
+}

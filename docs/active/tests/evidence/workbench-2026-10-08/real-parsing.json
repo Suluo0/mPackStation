@@ -1,0 +1,253 @@
+{
+  "recorded_at_local": "2026-10-08 01:03:27",
+  "health": {
+    "db": true,
+    "status": "ready",
+    "storageWritable": true,
+    "time": 1791392608166,
+    "version": "dev"
+  },
+  "apple_task": {
+    "id": "t-1791390710313761500-1",
+    "type": "parse_mod_content",
+    "title": "解析模组内容：appleskin-neoforge-mc1.21-3.0.9",
+    "packId": "pack-44a01868d84cd1248352802b",
+    "packName": null,
+    "status": "success",
+    "progress": 100,
+    "error": null,
+    "startedAt": "2026-10-08T00:31:52.452+08:00",
+    "finishedAt": "2026-10-08T00:31:52.676+08:00"
+  },
+  "ars_task": {
+    "id": "t-1791392383339002800-17",
+    "type": "parse_mod_content",
+    "title": "解析模组内容：ars_nouveau-1.21.1-5.13.0",
+    "packId": "pack-44a01868d84cd1248352802b",
+    "packName": null,
+    "status": "success",
+    "progress": 100,
+    "error": null,
+    "startedAt": "2026-10-08T00:59:44.05+08:00",
+    "finishedAt": "2026-10-08T00:59:50.647+08:00"
+  },
+  "batch_task": {
+    "id": "t-1791392420404805300-33",
+    "type": "parse_mod_content",
+    "title": "解析包内全部模组内容",
+    "packId": "pack-44a01868d84cd1248352802b",
+    "packName": null,
+    "status": "running",
+    "progress": 18,
+    "error": null,
+    "startedAt": "2026-10-08T01:00:22.033+08:00",
+    "finishedAt": null
+  },
+  "apple_content": {
+    "items": [
+      {
+        "id": "mc-mod-408d2aaf7970fab953138547-000000",
+        "kind": "metadata",
+        "path": "META-INF/neoforge.mods.toml",
+        "key": "neoforge:metadata",
+        "payload": {
+          "loader": "neoforge",
+          "modid": "appleskin",
+          "version": "${file.jarVersion}"
+        },
+        "isDynamic": false
+      },
+      {
+        "id": "mc-mod-408d2aaf7970fab953138547-000001",
+        "kind": "lang",
+        "path": "assets/appleskin/lang/zh_tw.json",
+        "key": "appleskin:zh_tw",
+        "payload": {
+          "appleskin.configuration.client": "AppleSkin",
+          "appleskin.configuration.showFoodValuesInTooltip": "在物品提示中顯示食物飽食度",
+          "appleskin.configuration.showFoodValuesInTooltip.tooltip": "若啟用，在按住 SHIFT 鍵時顯示食物的飢餓值和飽和度",
+          "appleskin.configuration.showFoodValuesInTooltipAlways": "總是在物品提示中顯示食物飽食度",
+          "appleskin.configuration.showFoodValuesInTooltipAlways.tooltip": "若啟用，自動在物品提示中顯示食物的飢餓值和飽和度（不需要按住 SHIFT 鍵）",
+          "appleskin.configuration.showFoodValuesHudOverlay": "手持食物時顯示可回復的飢餓值",
+          "appleskin.configuration.showFoodValuesHudOverlay.tooltip": "若啟用，顯示你目前手持的食物預計恢復的飢餓值（在開啟「顯示飽和度」後將同時顯示飽和度）",
+          "appleskin.configuration.showFoodValuesHudOverlayWhenOffhand": "食物在副手時顯示飢餓值重疊",
+          "appleskin.configuration.showFoodValuesHudOverlayWhenOffhand.tooltip": "若啟用，顯示副手手持的食物預計恢復的飢餓值／飽和度／生命值",
+          "appleskin.configuration.showFoodHealthHudOverlay": "顯示估計恢復的生命值覆蓋層",
+          "appleskin.configuration.showFoodHealthHudOverlay.tooltip": "若啟用，顯示食物食用後預計恢復的生命值",
+          "appleskin.configuration.showFoodExhaustionHudUnderlay.tooltip": "若啟用，在飢餓條後顯示消耗度",
+          "appleskin.configuration.showFoodExhaustionHudUnderlay": "顯示飽食度消耗值",
+          "appleskin.configuration.showSaturationHudOverlay.tooltip": "若啟用，在飢餓條上顯示飽和度",
+          "appleskin.configuration.showSaturationHudOverlay": "顯示飽食度消耗重疊",
+          "appleskin.configuration.showFoodStatsInDebugOverlay": "在除錯介面中顯示食物數值",
+          "appleskin.configuration.showFoodStatsInDebugOverlay.tooltip": "若開啟，在除錯畫面中顯示你的飢餓值、飽和度和消耗度",
+          "appleskin.configuration.showVanillaAnimationsOverlay": "顯示動畫 HUD 圖示來與 Minecraft 相符",
+          "appleskin.configuration.showVanillaAnimationsOverlay.tooltip": "若開啟，生命條／飢餓條將抖動以與 Minecraft 圖示動畫匹配",
+          "appleskin.configuration.maxHudOverlayFlashAlpha": "最大 HUD 圖示閃爍的不透明度",
+          "appleskin.configuration.maxHudOverlayFlashAlpha.tooltip": "HUD 閃爍圖示在其最可見點的不透明度值（1.0=完全不透明，0.0=完全透明）",
+          "fml.menu.mods.info.description.appleskin": "新增多種食物顯示相關的 HUD 改進"
+        },
+        "isDynamic": false
+      }
+    ],
+    "next_cursor": "mc-mod-408d2aaf7970fab953138547-000001",
+    "run": {
+      "status": "succeeded",
+      "parsedCount": 24,
+      "dynamicCount": 0,
+      "errorCount": 0,
+      "totalFiles": 24,
+      "parsedAt": "2026-10-07T16:31:52Z"
+    },
+    "total": 24
+  },
+  "ars_content": {
+    "items": [
+      {
+        "id": "mc-mod-9fef7fbbe8c796c876b2010e-000000",
+        "kind": "metadata",
+        "path": "META-INF/neoforge.mods.toml",
+        "key": "neoforge:metadata",
+        "payload": {
+          "loader": "neoforge",
+          "modid": "ars_nouveau",
+          "version": "${file.jarVersion}"
+        },
+        "isDynamic": false
+      },
+      {
+        "id": "mc-mod-9fef7fbbe8c796c876b2010e-000001",
+        "kind": "recipe",
+        "path": "data/ars_nouveau/recipe/power_1.json",
+        "key": "ars_nouveau:power_1",
+        "payload": {
+          "type": "ars_nouveau:enchantment",
+          "enchantment": "minecraft:power",
+          "level": 1,
+          "pedestalItems": [
+            {
+              "tag": "c:gems/diamond"
+            },
+            {
+              "item": "ars_nouveau:air_essence"
+            },
+            {
+              "tag": "c:storage_blocks/source"
+            }
+          ],
+          "sourceCost": 2000
+        },
+        "isDynamic": true
+      }
+    ],
+    "next_cursor": "mc-mod-9fef7fbbe8c796c876b2010e-000001",
+    "run": {
+      "status": "succeeded",
+      "parsedCount": 3474,
+      "dynamicCount": 169,
+      "errorCount": 0,
+      "totalFiles": 3474,
+      "parsedAt": "2026-10-07T16:59:44Z"
+    },
+    "total": 3802
+  },
+  "sample_mods": [
+    {
+      "id": "mod-408d2aaf7970fab953138547",
+      "displayName": "appleskin-neoforge-mc1.21-3.0.9",
+      "source": "local",
+      "description": null,
+      "contentKinds": {
+        "lang": 21,
+        "metadata": 1,
+        "texture": 2
+      }
+    },
+    {
+      "id": "mod-9fef7fbbe8c796c876b2010e",
+      "displayName": "ars_nouveau-1.21.1-5.13.0",
+      "source": "local",
+      "description": null,
+      "contentKinds": {
+        "advancement": 344,
+        "item_icon": 328,
+        "item_model": 1070,
+        "lang": 30,
+        "loot_table": 188,
+        "metadata": 1,
+        "recipe": 708,
+        "structure": 3,
+        "tag": 215,
+        "texture": 886,
+        "worldgen": 29
+      }
+    },
+    {
+      "id": "mod-4376f241c91c0b4b504ef5e4",
+      "displayName": "Bookshelf",
+      "source": "modrinth",
+      "description": "An open source library for other mods!",
+      "contentKinds": {
+        "lang": 5,
+        "metadata": 1,
+        "tag": 12
+      }
+    }
+  ],
+  "batch_latest_events": [
+    {
+      "id": "t-1791392441682939600-65",
+      "taskId": "t-1791392420404805300-33",
+      "sequence": 32,
+      "status": "running",
+      "message": "解析 BrewinAndChewin-neoforge-4.5.0+1.21.1",
+      "detail": {
+        "progress": 16.308900523560208
+      },
+      "createdAt": "2026-10-08T01:00:41.682+08:00"
+    },
+    {
+      "id": "t-1791392442394747800-66",
+      "taskId": "t-1791392420404805300-33",
+      "sequence": 33,
+      "status": "running",
+      "message": "解析 c2me-neoforge-mc1.21.1-0.4.0-alpha.0.120",
+      "detail": {
+        "progress": 16.780104712041883
+      },
+      "createdAt": "2026-10-08T01:00:42.394+08:00"
+    },
+    {
+      "id": "t-1791392442421713700-67",
+      "taskId": "t-1791392420404805300-33",
+      "sequence": 34,
+      "status": "running",
+      "message": "解析 cc-tweaked-1.21.1-forge-1.120.2",
+      "detail": {
+        "progress": 17.25130890052356
+      },
+      "createdAt": "2026-10-08T01:00:42.421+08:00"
+    },
+    {
+      "id": "t-1791392443167233700-68",
+      "taskId": "t-1791392420404805300-33",
+      "sequence": 35,
+      "status": "running",
+      "message": "解析 CerbonsAPI-NeoForge-1.21-1.3.0",
+      "detail": {
+        "progress": 17.722513089005236
+      },
+      "createdAt": "2026-10-08T01:00:43.167+08:00"
+    },
+    {
+      "id": "t-1791392443175741200-69",
+      "taskId": "t-1791392420404805300-33",
+      "sequence": 36,
+      "status": "running",
+      "message": "解析 chipped-neoforge-1.21.1-4.0.2",
+      "detail": {
+        "progress": 18.19371727748691
+      },
+      "createdAt": "2026-10-08T01:00:43.175+08:00"
+    }
+  ]
+}

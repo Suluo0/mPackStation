@@ -21,7 +21,7 @@ fn test_install_command_basic() {
     ]);
     match cli.command {
         Command::Install(args) => {
-            assert_eq!(args.mc, "1.20.1");
+            assert_eq!(args.mc.as_deref(), Some("1.20.1"));
             assert_eq!(args.loader, "vanilla");
             assert_eq!(args.loader_version, "latest");
             assert_eq!(args.mirror, "auto");
@@ -94,10 +94,7 @@ fn test_auth_login_offline() {
     ]);
     match cli.command {
         Command::Auth { action } => match action {
-            mpack_launcher::cli::AuthCommand::Login {
-                provider,
-                username,
-            } => {
+            mpack_launcher::cli::AuthCommand::Login { provider, username } => {
                 assert_eq!(provider, "offline");
                 assert_eq!(username.as_deref(), Some("Steve"));
             }

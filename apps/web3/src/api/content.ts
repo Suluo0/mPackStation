@@ -1,5 +1,5 @@
 import {z} from 'zod';
-import {get, post, put} from './http';
+import {deleteResult, get, post, put} from './http';
 
 /* 内容域:内容文档(配方/结构等)与任务书,共用一个域文件。
    后端已修 D-4(B6): activeRevisionId/sourceRevisionId 恒在、无值发 null。 */
@@ -67,6 +67,13 @@ export const createContent = (packId: string, body: {kind: string; slug: string;
     z.object({document: contentDocumentSchema, revision: revisionSchema.nullable()})).then(v => v.document);
 export const getContent = (packId: string, documentId: string) =>
   get(`/api/packs/${encodeURIComponent(packId)}/content/${encodeURIComponent(documentId)}`, z.object({document: contentDocumentSchema, revision: revisionSchema.nullable()}));
+const deletionSchema = z.object({deletedId: z.string(), exportPending: z.boolean()});
+export const deleteContent = (packId: string, documentId: string, revision: number, revisionId: string) =>
+  deleteResult(`/api/packs/${encodeURIComponent(packId)}/content/${encodeURIComponent(documentId)}?revisionId=${encodeURIComponent(revisionId)}`,
+    deletionSchema, {headers: {'If-Match': `"${revision}"`}});
+export const deleteQuest = (packId: string, bookId: string, revision: number, revisionId: string) =>
+  deleteResult(`/api/packs/${encodeURIComponent(packId)}/quests/${encodeURIComponent(bookId)}?revisionId=${encodeURIComponent(revisionId)}`,
+    deletionSchema, {headers: {'If-Match': `"${revision}"`}});
 export const contentHistory = (packId: string, documentId: string) =>
   get(`/api/packs/${encodeURIComponent(packId)}/content/${encodeURIComponent(documentId)}/history`, listEnvelope(revisionSchema)).then(v => v.items);
 export const saveContentDraft = (packId: string, documentId: string, ifMatch: number, payload: unknown) =>

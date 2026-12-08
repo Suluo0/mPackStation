@@ -1,0 +1,4 @@
+=== RUN   TestCatalogIconStatusReportsOnlyPublishedFacts
+--- PASS: TestCatalogIconStatusReportsOnlyPublishedFacts (0.00s)
+PASS
+ok  	mpackstation/internal/service	0.094s

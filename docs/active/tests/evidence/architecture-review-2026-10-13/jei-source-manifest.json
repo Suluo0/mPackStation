@@ -1,0 +1,51 @@
+[
+  {
+    "path": "Gui/src/main/java/mezz/jei/gui/search/ElementSearch.java",
+    "url": "https://raw.githubusercontent.com/mezz/JustEnoughItems/553f54dc7d71f16d2d8aec33b4a3f74cbcebab79/Gui/src/main/java/mezz/jei/gui/search/ElementSearch.java",
+    "commit": "553f54dc7d71f16d2d8aec33b4a3f74cbcebab79",
+    "sha256": "b46817af4d03819952dd2cdfee2063e4764705aa2c1588e36ee44b4c567f65b6",
+    "lines": 184
+  },
+  {
+    "path": "Gui/src/main/java/mezz/jei/gui/search/ElementSearchLowMem.java",
+    "url": "https://raw.githubusercontent.com/mezz/JustEnoughItems/553f54dc7d71f16d2d8aec33b4a3f74cbcebab79/Gui/src/main/java/mezz/jei/gui/search/ElementSearchLowMem.java",
+    "commit": "553f54dc7d71f16d2d8aec33b4a3f74cbcebab79",
+    "sha256": "26d7577b7cd020367decab0b3be74f1ffc4401f360fa629f0e779b09c44ab57b",
+    "lines": 139
+  },
+  {
+    "path": "Gui/src/main/java/mezz/jei/gui/ingredients/IngredientFilter.java",
+    "url": "https://raw.githubusercontent.com/mezz/JustEnoughItems/553f54dc7d71f16d2d8aec33b4a3f74cbcebab79/Gui/src/main/java/mezz/jei/gui/ingredients/IngredientFilter.java",
+    "commit": "553f54dc7d71f16d2d8aec33b4a3f74cbcebab79",
+    "sha256": "a739505744341c8f443d0f22bb091e04cef85e59e6173c9044f639fc2c330e14",
+    "lines": 486
+  },
+  {
+    "path": "Common/src/main/java/mezz/jei/common/search/GeneralizedSuffixTreeSearchStorage.java",
+    "url": "https://raw.githubusercontent.com/mezz/JustEnoughItems/553f54dc7d71f16d2d8aec33b4a3f74cbcebab79/Common/src/main/java/mezz/jei/common/search/GeneralizedSuffixTreeSearchStorage.java",
+    "commit": "553f54dc7d71f16d2d8aec33b4a3f74cbcebab79",
+    "sha256": "b39e1f509eb1ca6eecd27d4e0d9c71ea8eaf7ba34bd6c6da9fd8e012f6195828",
+    "lines": 31
+  },
+  {
+    "path": "Library/src/main/java/mezz/jei/library/recipes/collect/RecipeMap.java",
+    "url": "https://raw.githubusercontent.com/mezz/JustEnoughItems/553f54dc7d71f16d2d8aec33b4a3f74cbcebab79/Library/src/main/java/mezz/jei/library/recipes/collect/RecipeMap.java",
+    "commit": "553f54dc7d71f16d2d8aec33b4a3f74cbcebab79",
+    "sha256": "319eb2d680cce5424886a88330fee93a6195434ca1d64cded84613ad08fa1322",
+    "lines": 116
+  },
+  {
+    "path": "Library/src/main/java/mezz/jei/library/plugins/vanilla/ingredients/ItemStackListFactory.java",
+    "url": "https://raw.githubusercontent.com/mezz/JustEnoughItems/553f54dc7d71f16d2d8aec33b4a3f74cbcebab79/Library/src/main/java/mezz/jei/library/plugins/vanilla/ingredients/ItemStackListFactory.java",
+    "commit": "553f54dc7d71f16d2d8aec33b4a3f74cbcebab79",
+    "sha256": "b84d1e5e7c284510149d8d17a9845e2b2abaaff2c328671c337b4c3ec73a0803",
+    "lines": 354
+  },
+  {
+    "path": "Library/src/main/java/mezz/jei/library/startup/JeiStarter.java",
+    "url": "https://raw.githubusercontent.com/mezz/JustEnoughItems/553f54dc7d71f16d2d8aec33b4a3f74cbcebab79/Library/src/main/java/mezz/jei/library/startup/JeiStarter.java",
+    "commit": "553f54dc7d71f16d2d8aec33b4a3f74cbcebab79",
+    "sha256": "3e9788ade0892a8246bba56539648ea57fb49055280e1c035d7f8fae85d180d2",
+    "lines": 276
+  }
+]

@@ -1,0 +1,19 @@
+# go test -count=1 ./...
+?   	mpackstation/cmd/server	[no test files]
+ok  	mpackstation/internal/application/composition	3.451s
+ok  	mpackstation/internal/blobstore	11.370s
+ok  	mpackstation/internal/catalogrecipe	0.459s
+ok  	mpackstation/internal/catalogresolver	0.363s
+ok  	mpackstation/internal/catalogtext	0.986s
+ok  	mpackstation/internal/config	1.243s
+ok  	mpackstation/internal/httpapi	84.775s
+ok  	mpackstation/internal/instlock	0.902s
+ok  	mpackstation/internal/logging	4.511s
+ok  	mpackstation/internal/obs	0.348s
+ok  	mpackstation/internal/platform	4.067s
+ok  	mpackstation/internal/provider	0.575s
+ok  	mpackstation/internal/service	245.141s
+ok  	mpackstation/internal/service/launcher	7.655s
+ok  	mpackstation/internal/store	114.149s
+ok  	mpackstation/internal/task	28.562s
+EXIT=0

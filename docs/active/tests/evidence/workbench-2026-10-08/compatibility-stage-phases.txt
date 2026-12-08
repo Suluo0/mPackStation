@@ -1,0 +1,11 @@
+2026-10-08T09:32:09.872+08:00 INFO catalog stage completed pack_id=pack-44a01868d84cd1248352802b request_id=task:t-1791423127171093400-1 stage=minecraft_input elapsed_ms=0
+2026-10-08T09:32:09.872+08:00 INFO catalog stage started pack_id=pack-44a01868d84cd1248352802b request_id=task:t-1791423127171093400-1 stage=source_snapshot
+2026-10-08T09:32:11.239+08:00 INFO catalog stage completed pack_id=pack-44a01868d84cd1248352802b request_id=task:t-1791423127171093400-1 stage=source_snapshot elapsed_ms=1366
+2026-10-08T09:32:11.239+08:00 INFO catalog stage started pack_id=pack-44a01868d84cd1248352802b request_id=task:t-1791423127171093400-1 stage=resolve_content
+2026-10-08T09:32:13.864+08:00 INFO catalog stage completed pack_id=pack-44a01868d84cd1248352802b request_id=task:t-1791423127171093400-1 stage=resolve_content elapsed_ms=2625
+2026-10-08T09:32:13.864+08:00 INFO catalog stage started pack_id=pack-44a01868d84cd1248352802b request_id=task:t-1791423127171093400-1 stage=render_icons
+2026-10-08T09:32:24.053+08:00 INFO catalog stage completed pack_id=pack-44a01868d84cd1248352802b request_id=task:t-1791423127171093400-1 stage=render_icons elapsed_ms=10188
+2026-10-08T09:32:24.053+08:00 INFO catalog stage started pack_id=pack-44a01868d84cd1248352802b request_id=task:t-1791423127171093400-1 stage=compatibility_publish
+2026-10-08T09:32:54.027+08:00 INFO catalog stage completed pack_id=pack-44a01868d84cd1248352802b request_id=task:t-1791423127171093400-1 stage=compatibility_publish elapsed_ms=29973
+2026-10-08T09:32:54.027+08:00 INFO catalog stage started pack_id=pack-44a01868d84cd1248352802b request_id=task:t-1791423127171093400-1 stage=generation_publish
+2026-10-08T09:34:40.163+08:00 INFO catalog stage exited pack_id=pack-44a01868d84cd1248352802b request_id=task:t-1791423127171093400-1 stage=generation_publish elapsed_ms=106136

@@ -4,9 +4,14 @@ import type {IngredientSlot} from './recipeView';
    普通函数，React Fast Refresh 就失去「同构导出」前提，只能放弃热替换并把整棵树
    invalidate 重建 —— 表现是改样式把全站状态清空、Context 分叉报假错误。 */
 
-/** 物品图标的唯一 URL 拼法（README/契约：图标端点只吃目录里已渲染出来的那些）。 */
-export function iconUrl(packId: string, itemId: string): string {
-  return `/api/packs/${encodeURIComponent(packId)}/catalog/icon?itemId=${encodeURIComponent(itemId)}`;
+/**
+ * 物品图标的唯一 URL 拼法。传 generation 时绑定不可变目录代次；缺少
+ * generation 仅为旧调用保留兼容，此时图标可能跟随当前目录变化。
+ */
+export function iconUrl(packId: string, itemId: string, generation?: string): string {
+	const query = new URLSearchParams({itemId});
+	if (generation) query.set('generation', generation);
+	return `/api/packs/${encodeURIComponent(packId)}/catalog/icon?${query}`;
 }
 
 /** 槽位当前应显示的候选（标签槽轮换的就是它）。 */

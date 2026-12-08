@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"sort"
 	"sync"
 )
@@ -71,7 +72,12 @@ type File struct {
 	// SHA512 只有 Modrinth 提供（GET /v2/project/{id}/version 的 files[].hashes
 	// 实测返回 {sha1, sha512}）。它是 .mrpack manifest 的必填哈希，此前被解析器
 	// 直接丢掉，导致装配出来的 manifest 里 sha512 恒为空串，Prism 一类严格读方会拒。
-	SHA512  string `json:"sha512"`
+	SHA512 string `json:"sha512"`
+	// MD5 单独放：CurseForge 的 hashAlgo 里 2 是 MD5（1=Sha1、2=Md5），
+	// 它**不是** SHA-256。以前把它塞进 SHA256 字段，于是每个 CF 模组都带着
+	// 一个 32 位的假 SHA-256 —— 下载后按 SHA-256 复核必然不等，
+	// 添加一律以 invalid_sha1 收场（表现为「CF 模组全都装不上」）。
+	MD5     string `json:"md5"`
 	Size    int64  `json:"size"`
 	Primary bool   `json:"primary"`
 }
@@ -89,6 +95,7 @@ func (f *File) UnmarshalJSON(data []byte) error {
 		SHA1        string          `json:"sha1"`
 		SHA256      string          `json:"sha256"`
 		SHA512      string          `json:"sha512"`
+		MD5         string          `json:"md5"`
 		Size        int64           `json:"size"`
 		FileLength  int64           `json:"fileLength"`
 		Primary     bool            `json:"primary"`
@@ -116,8 +123,10 @@ func (f *File) UnmarshalJSON(data []byte) error {
 	if size == 0 {
 		size = raw.FileLength
 	}
-	sha1, sha256, sha512 := raw.SHA1, raw.SHA256, raw.SHA512
+	sha1, sha256, sha512, md5 := raw.SHA1, raw.SHA256, raw.SHA512, raw.MD5
 	// CurseForge: hashes is [{value, algo}]; Modrinth: {"sha1": ..., "sha512": ...}.
+	// CF 的 algo 枚举是 1=Sha1、2=Md5 —— 没有 SHA-256。algo 2 必须落进 MD5，
+	// 不能借道 SHA256，否则下游按 SHA-256 复核时用的是错的算法。
 	var cfHashes []struct {
 		Value string `json:"value"`
 		Algo  int    `json:"algo"`
@@ -130,8 +139,8 @@ func (f *File) UnmarshalJSON(data []byte) error {
 					sha1 = h.Value
 				}
 			case 2:
-				if sha256 == "" {
-					sha256 = h.Value
+				if md5 == "" {
+					md5 = h.Value
 				}
 			}
 		}
@@ -153,7 +162,7 @@ func (f *File) UnmarshalJSON(data []byte) error {
 			}
 		}
 	}
-	f.ID, f.Name, f.DownloadURL, f.SHA1, f.SHA256, f.SHA512, f.Size, f.Primary = id, name, url, sha1, sha256, sha512, size, raw.Primary
+	f.ID, f.Name, f.DownloadURL, f.SHA1, f.SHA256, f.SHA512, f.MD5, f.Size, f.Primary = id, name, url, sha1, sha256, sha512, md5, size, raw.Primary
 	return nil
 }
 
@@ -184,6 +193,12 @@ type Dependency struct {
 	ProjectID, VersionID, Constraint, Kind, Reason string
 }
 type DownloadRequest struct{ ProjectID, VersionID string }
+
+// DownloadReceipt describes bytes streamed to caller-owned staging storage.
+type DownloadReceipt struct {
+	FileName, URL, SHA1, SHA256 string
+	Size                        int64
+}
 type DownloadResult struct {
 	ProjectID, VersionID, FileName, DownloadURL, SHA1, SHA256 string
 	Size                                                      int64
@@ -200,9 +215,24 @@ type Adapter interface {
 	Project(context.Context, string) (Project, error)
 	Versions(context.Context, string) ([]Version, error)
 	Metadata(context.Context, string, string) (Metadata, error)
+	// VersionByFileHash 按文件哈希反查版本 —— 存量修复的命脉。
+	//
+	// 导入链路曾经不落来源身份（source 一律写 local、file_locations 一条不写），
+	// 于是库里躺着 189 个「有 SHA-1 但既没有下载地址也没有平台身份」的模组：
+	// 批量解析报 Failed to fetch content、构建报 188 个模组无下载地址。
+	// 重导一遍能修，但要重新下 1.1GB。按哈希反查则一次 API 就能拿回
+	// project / version / 下载直链，存量数据无需重导即可自愈。
+	// 平台不支持按哈希反查时返回 ErrNotFound（CurseForge 只认 murmur 指纹）。
+	VersionByFileHash(context.Context, string) (Version, error)
 	Download(context.Context, DownloadRequest) (DownloadResult, error)
 	Publish(context.Context, PublishRequest) (PublishResult, error)
 	RemoteStatus(context.Context, string) (RemoteStatus, error)
+}
+
+// StreamingDownloader is implemented by adapters that can write downloaded
+// bytes directly into caller-owned bounded staging storage.
+type StreamingDownloader interface {
+	DownloadTo(context.Context, DownloadRequest, io.Writer) (DownloadReceipt, error)
 }
 
 // Registry resolves adapters without exposing platform SDK types.

@@ -1,0 +1,322 @@
+[
+  {
+    "action": "initial",
+    "catalog": {
+      "canonicalItem": true,
+      "canonicalRecipe": true,
+      "error": null,
+      "inputCopies": 1,
+      "items": 100,
+      "pack": "fixture-a",
+      "payload": {
+        "custom": {
+          "preserved": true
+        },
+        "pattern": [
+          "##"
+        ]
+      },
+      "rawRefs": 3,
+      "refreshing": false
+    },
+    "worker": {
+      "active": 0,
+      "created": 1,
+      "terminated": 1,
+      "transfers": [
+        {
+          "after": 0,
+          "before": 5517
+        }
+      ]
+    }
+  },
+  {
+    "action": "recipe",
+    "catalog": {
+      "canonicalItem": true,
+      "canonicalRecipe": true,
+      "error": null,
+      "inputCopies": 1,
+      "items": 100,
+      "pack": "fixture-a",
+      "payload": {
+        "custom": {
+          "preserved": true
+        },
+        "pattern": [
+          "##"
+        ]
+      },
+      "rawRefs": 3,
+      "refreshing": false
+    },
+    "worker": {
+      "active": 0,
+      "created": 1,
+      "terminated": 1,
+      "transfers": [
+        {
+          "after": 0,
+          "before": 5517
+        }
+      ]
+    }
+  },
+  {
+    "action": "invalid",
+    "catalog": {
+      "canonicalItem": true,
+      "canonicalRecipe": true,
+      "error": "接口数据结构不符合约定：Invalid input: expected 1",
+      "inputCopies": 1,
+      "items": 100,
+      "pack": "fixture-a",
+      "payload": {
+        "custom": {
+          "preserved": true
+        },
+        "pattern": [
+          "##"
+        ]
+      },
+      "rawRefs": 3,
+      "refreshing": false
+    },
+    "worker": {
+      "active": 0,
+      "created": 2,
+      "terminated": 2,
+      "transfers": [
+        {
+          "after": 0,
+          "before": 5517
+        },
+        {
+          "after": 0,
+          "before": 5517
+        }
+      ]
+    }
+  },
+  {
+    "action": "retry",
+    "catalog": {
+      "canonicalItem": true,
+      "canonicalRecipe": true,
+      "error": null,
+      "inputCopies": 1,
+      "items": 100,
+      "pack": "fixture-a",
+      "payload": {
+        "custom": {
+          "preserved": true
+        },
+        "pattern": [
+          "##"
+        ]
+      },
+      "rawRefs": 3,
+      "refreshing": false
+    },
+    "worker": {
+      "active": 0,
+      "created": 3,
+      "terminated": 3,
+      "transfers": [
+        {
+          "after": 0,
+          "before": 5517
+        },
+        {
+          "after": 0,
+          "before": 5517
+        },
+        {
+          "after": 0,
+          "before": 5517
+        }
+      ]
+    }
+  },
+  {
+    "action": "held",
+    "catalog": {
+      "canonicalItem": true,
+      "canonicalRecipe": true,
+      "error": null,
+      "inputCopies": 1,
+      "items": 100,
+      "pack": "fixture-a",
+      "payload": {
+        "custom": {
+          "preserved": true
+        },
+        "pattern": [
+          "##"
+        ]
+      },
+      "rawRefs": 3,
+      "refreshing": true
+    },
+    "worker": {
+      "active": 1,
+      "created": 4,
+      "terminated": 3,
+      "transfers": [
+        {
+          "after": 0,
+          "before": 5517
+        },
+        {
+          "after": 0,
+          "before": 5517
+        },
+        {
+          "after": 0,
+          "before": 5517
+        },
+        {
+          "after": 0,
+          "before": 5517
+        }
+      ]
+    }
+  },
+  {
+    "action": "released",
+    "catalog": {
+      "canonicalItem": true,
+      "canonicalRecipe": true,
+      "error": null,
+      "inputCopies": 1,
+      "items": 100,
+      "pack": "fixture-a",
+      "payload": {
+        "custom": {
+          "preserved": true
+        },
+        "pattern": [
+          "##"
+        ]
+      },
+      "rawRefs": 3,
+      "refreshing": false
+    },
+    "worker": {
+      "active": 0,
+      "created": 4,
+      "terminated": 4,
+      "transfers": [
+        {
+          "after": 0,
+          "before": 5517
+        },
+        {
+          "after": 0,
+          "before": 5517
+        },
+        {
+          "after": 0,
+          "before": 5517
+        },
+        {
+          "after": 0,
+          "before": 5517
+        }
+      ]
+    }
+  },
+  {
+    "action": "held-scope",
+    "catalog": {
+      "canonicalItem": true,
+      "canonicalRecipe": true,
+      "error": null,
+      "inputCopies": 1,
+      "items": 100,
+      "pack": "fixture-a",
+      "payload": {
+        "custom": {
+          "preserved": true
+        },
+        "pattern": [
+          "##"
+        ]
+      },
+      "rawRefs": 3,
+      "refreshing": true
+    },
+    "worker": {
+      "active": 1,
+      "created": 5,
+      "terminated": 4,
+      "transfers": [
+        {
+          "after": 0,
+          "before": 5517
+        },
+        {
+          "after": 0,
+          "before": 5517
+        },
+        {
+          "after": 0,
+          "before": 5517
+        },
+        {
+          "after": 0,
+          "before": 5517
+        },
+        {
+          "after": 0,
+          "before": 5517
+        }
+      ]
+    }
+  },
+  {
+    "action": "scope-switch",
+    "catalog": {
+      "canonicalItem": true,
+      "canonicalRecipe": false,
+      "error": null,
+      "inputCopies": 0,
+      "items": 1,
+      "pack": "fixture-b",
+      "rawRefs": 0,
+      "refreshing": false
+    },
+    "worker": {
+      "active": 0,
+      "created": 6,
+      "terminated": 6,
+      "transfers": [
+        {
+          "after": 0,
+          "before": 5517
+        },
+        {
+          "after": 0,
+          "before": 5517
+        },
+        {
+          "after": 0,
+          "before": 5517
+        },
+        {
+          "after": 0,
+          "before": 5517
+        },
+        {
+          "after": 0,
+          "before": 5517
+        },
+        {
+          "after": 0,
+          "before": 228
+        }
+      ]
+    }
+  }
+]

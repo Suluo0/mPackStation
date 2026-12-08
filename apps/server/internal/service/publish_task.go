@@ -2,7 +2,10 @@ package service
 
 import (
 	"context"
+	"crypto/sha256"
 	"encoding/base64"
+	"encoding/binary"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"strings"
@@ -122,10 +125,22 @@ func (s *P7Service) handleBuildTask(ctx context.Context, ex *task.Execution) err
 		}
 		in.Files = append(in.Files, BuildFile{Path: f.Path, Content: b})
 	}
+	// 构建会写导出目录与产物：提交授权先证明这一轮执行仍拥有该操作，并把输入
+	// 版本（包与版本身份 + 快照与文件字节）绑定进来（B-14）。真正的 fenced 事务
+	// 包在 BuildPack 的两次落库写入上（构建输入登记、产物登记），外部磁盘写入
+	// 留在事务之外。
+	version := buildInputVersion(&p)
+	auth, cerr := ex.Authorize(ctx, task.Operation{
+		Kind: task.KindBuild, PackID: ex.Task.PackID, Key: p.PackVersionID,
+	}, task.StatusRunning, version)
+	if cerr != nil {
+		return cerr
+	}
 	if err := ex.Progress(ctx, 5, "building"); err != nil {
 		return err
 	}
-	result, err := s.BuildPack(ctx, in)
+	api := (&API{repo: s.repo, now: s.now}).withFencedCommit(ex, auth, version)
+	result, err := api.BuildPack(ctx, in)
 	if err != nil {
 		return err
 	}
@@ -141,7 +156,19 @@ func (s *P7Service) handlePublishTask(ctx context.Context, ex *task.Execution) e
 	if p.PackID == "" {
 		p.PackID = valueOrEmpty(ex.Task.PackID)
 	}
-	_, err := s.PublishPack(ctx, PublishInput{PackID: p.PackID, PackVersionID: p.PackVersionID, Provider: p.Provider, ArtifactID: p.ArtifactID, IdempotencyKey: ex.Task.IdempotencyKey, ProjectID: p.ProjectID, VersionID: p.VersionID})
+	// 发布是「远端已接受就无法撤回」的副作用：授权 + 输入版本（包版本/制品/远端
+	// 项目/远端版本 ID）核对通过才提交，取消或旧 epoch 不得发布（B-14）。
+	// 发布的持久化准入是 release 行：它在同一个 fenced 事务里写入，成为
+	// 「这次发布已经开始了」的唯一权威记录；远端调用发生在事务之后。
+	version := publishInputVersion(&p)
+	auth, cerr := ex.Authorize(ctx, task.Operation{
+		Kind: task.KindPublish, PackID: ex.Task.PackID, Key: p.PackVersionID,
+	}, task.StatusRunning, version)
+	if cerr != nil {
+		return cerr
+	}
+	invocation := s.withFencedCommit(ex, auth, version)
+	_, err := invocation.PublishPack(ctx, PublishInput{PackID: p.PackID, PackVersionID: p.PackVersionID, Provider: p.Provider, ArtifactID: p.ArtifactID, IdempotencyKey: ex.Task.IdempotencyKey, ProjectID: p.ProjectID, VersionID: p.VersionID})
 	if err != nil {
 		if errors.Is(err, ErrPublishFailed) {
 			return &task.TaskError{Code: "publish_failed", Message: "provider publication failed", Retryable: false}
@@ -162,4 +189,41 @@ func valueOrEmpty(v *string) string {
 		return ""
 	}
 	return *v
+}
+
+// buildInputVersion 指纹化构建输入：包与包版本身份、导出目录、三份快照、构建配置
+// 以及每个待写入文件的**字节**。长度是形状不是身份——等长的 `{"v":1}` 与 `{"v":2}`
+// 会塌成同一个版本号，于是「执行中被换掉的输入」照样能以旧授权提交（B-14）。
+func buildInputVersion(p *BuildTaskPayload) string {
+	parts := [][]byte{
+		[]byte(p.PackID), []byte(p.PackVersionID), []byte(p.ExportDirName),
+		p.LockSnapshot, p.ContentSnapshot, p.QuestSnapshot, p.BuildConfig,
+	}
+	for _, f := range p.Files {
+		parts = append(parts, []byte(f.Path), []byte(f.Content))
+	}
+	return digestFields(parts...)
+}
+
+// publishInputVersion 指纹化发布输入：包/版本身份、制品、远端项目与**版本 ID**。
+// 发布是「远端已接受就无法撤回」的副作用，少任何一段身份都可能让一次发布顶替
+// 另一次发布的目标（B-14）。
+func publishInputVersion(p *PublishTaskPayload) string {
+	return digestFields(
+		[]byte(p.PackID), []byte(p.PackVersionID), []byte(p.Provider),
+		[]byte(p.ArtifactID), []byte(p.ProjectID), []byte(p.VersionID),
+	)
+}
+
+// digestFields length-prefixes each part before hashing, so no two different
+// field groupings can produce the same digest by concatenation.
+func digestFields(parts ...[]byte) string {
+	h := sha256.New()
+	var size [8]byte
+	for _, part := range parts {
+		binary.BigEndian.PutUint64(size[:], uint64(len(part)))
+		h.Write(size[:])
+		h.Write(part)
+	}
+	return "sha256:" + hex.EncodeToString(h.Sum(nil))
 }

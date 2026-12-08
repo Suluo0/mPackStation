@@ -1,0 +1,14 @@
+=== RUN   TestEntryLookupReportsSizeAlongsideRevision
+--- PASS: TestEntryLookupReportsSizeAlongsideRevision (0.17s)
+=== RUN   TestChangeSequenceReaderReportsCreatedAt
+--- PASS: TestChangeSequenceReaderReportsCreatedAt (0.16s)
+=== RUN   TestUnfinishedPathsOnCountsEitherEndOfAPath
+--- PASS: TestUnfinishedPathsOnCountsEitherEndOfAPath (0.17s)
+=== RUN   TestUnfinishedPathsOnRefusesAScopeItWasNotGiven
+--- PASS: TestUnfinishedPathsOnRefusesAScopeItWasNotGiven (0.15s)
+=== RUN   TestDirectoryByOriginReadsTheRowAKeyAlreadyProduced
+--- PASS: TestDirectoryByOriginReadsTheRowAKeyAlreadyProduced (0.16s)
+PASS
+ok  	mpackstation/internal/store	0.894s
+
+exit=0

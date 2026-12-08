@@ -236,11 +236,9 @@ pub fn read_manifest(path: &Path) -> Result<MrpackManifest> {
         .map_err(|e| LauncherError::Internal(format!("打开 .mrpack 失败: {e}")))?;
     let mut zip = ZipArchive::new(file)
         .map_err(|e| LauncherError::Internal(format!("打开 .mrpack zip 失败: {e}")))?;
-    let mut reader = zip
-        .by_name(MANIFEST_NAME)
-        .map_err(|_| LauncherError::InvalidArgument(format!(
-            "{MANIFEST_NAME} 不在包内（不是有效的 .mrpack）"
-        )))?;
+    let mut reader = zip.by_name(MANIFEST_NAME).map_err(|_| {
+        LauncherError::InvalidArgument(format!("{MANIFEST_NAME} 不在包内（不是有效的 .mrpack）"))
+    })?;
     let mut buf = Vec::new();
     reader
         .read_to_end(&mut buf)
@@ -305,7 +303,6 @@ fn write_override_group<R: Read + std::io::Seek>(
     Ok(written)
 }
 
-
 /// 导入结果（由调用方按 JSON Lines 协议输出，模块自身不决定协议形状）
 #[derive(Debug, Clone)]
 pub struct ImportReport {
@@ -325,6 +322,19 @@ pub async fn install_from_mrpack(
     zip_path: &Path,
     mirror: Mirror,
     java_registry: &JavaRegistry,
+) -> Result<ImportReport> {
+    let context = crate::lock::InstallContext::acquire(minecraft_dir)?;
+    install_from_mrpack_unlocked(minecraft_dir, zip_path, mirror, java_registry, &context).await
+}
+
+/// Implementation for the install coordinator that already holds the
+/// instance lock from planning through the final file verification.
+pub(crate) async fn install_from_mrpack_unlocked(
+    minecraft_dir: &Path,
+    zip_path: &Path,
+    mirror: Mirror,
+    java_registry: &JavaRegistry,
+    context: &crate::lock::InstallContext,
 ) -> Result<ImportReport> {
     Protocol::phase(protocol::phase::RESOLVING_VERSION, "正在解析 .mrpack");
     let zip = zip_path.to_path_buf();
@@ -347,17 +357,26 @@ pub async fn install_from_mrpack(
     let version_id = match plan.loader {
         Some(kind) => {
             LoaderInstaller::new(minecraft_dir, mirror)
-                .install(
+                .install_unlocked(
                     &plan.mc_version,
                     kind,
                     plan.loader_version.as_deref(),
                     java_registry,
+                    context,
                 )
                 .await?
         }
         // 原版包：install_vanilla 只发 phase，result 由 main.rs 统一打一条
         //（协议规定整场只有一条 result）。
-        None => crate::install::install_vanilla(minecraft_dir, &plan.mc_version, mirror).await?,
+        None => {
+            crate::install::install_vanilla_unlocked(
+                minecraft_dir,
+                &plan.mc_version,
+                mirror,
+                context,
+            )
+            .await?
+        }
     };
 
     // 2. overrides（版本隔离实例根目录）
@@ -367,11 +386,14 @@ pub async fn install_from_mrpack(
     Protocol::phase(protocol::phase::PREPARING, "正在写入 overrides");
     let zip_for_overrides = zip_path.to_path_buf();
     let target = instance_dir.clone();
-    let override_count = tokio::task::spawn_blocking(move || {
-        extract_overrides(&zip_for_overrides, &target)
-    })
-    .await
-    .map_err(|e| LauncherError::Internal(format!("overrides 任务失败: {e}")))??;
+    let _instance_owner = context.owner();
+    let override_count =
+        tokio::task::spawn_blocking(move || {
+            let _owner = _instance_owner;
+            extract_overrides(&zip_for_overrides, &target)
+        })
+            .await
+            .map_err(|e| LauncherError::Internal(format!("overrides 任务失败: {e}")))??;
 
     // 3. files[]
     if !plan.mods.is_empty() {
@@ -381,11 +403,8 @@ pub async fn install_from_mrpack(
             .iter()
             .map(|m| {
                 let dest = instance_dir.join(&m.relative_path);
-                let mut item = DownloadItem::new(
-                    m.url.clone(),
-                    dest,
-                    format!("mod {}", m.relative_path),
-                );
+                let mut item =
+                    DownloadItem::new(m.url.clone(), dest, format!("mod {}", m.relative_path));
                 if !m.sha1.is_empty() {
                     item = item.with_sha1(m.sha1.clone());
                 }
@@ -395,7 +414,11 @@ pub async fn install_from_mrpack(
                 (item, DownloadGroup::Other)
             })
             .collect();
-        ConcurrentDownloader::new(mirror).download_all(items).await?;
+        let owner: std::sync::Arc<dyn Send + Sync> = context.owner();
+        ConcurrentDownloader::new(mirror)
+            .with_instance_owner(owner)
+            .download_all(items)
+            .await?;
     }
 
     Ok(ImportReport {
@@ -441,8 +464,14 @@ mod tests {
         assert_eq!(plan.loader, Some(LoaderType::Fabric));
         assert_eq!(plan.loader_version.as_deref(), Some("0.16.14"));
         assert_eq!(plan.mods.len(), 1);
-        assert_eq!(plan.mods[0].relative_path, "mods/jei-1.21.1-fabric-19.57.0.450.jar");
-        assert_eq!(plan.mods[0].sha1, "853deece496debf2c04941db954fc881ee786d10");
+        assert_eq!(
+            plan.mods[0].relative_path,
+            "mods/jei-1.21.1-fabric-19.57.0.450.jar"
+        );
+        assert_eq!(
+            plan.mods[0].sha1,
+            "853deece496debf2c04941db954fc881ee786d10"
+        );
         assert_eq!(plan.mods[0].size, 2293143);
     }
 
@@ -473,8 +502,13 @@ mod tests {
         }"#;
         let plan = plan_from_manifest(&parse(raw)).unwrap();
         // 只有 a 进下载计划；b 客户端不需要，c 是可选项（不询问用户的确定性口径）
-        assert_eq!(plan.mods.iter().map(|m| m.relative_path.as_str()).collect::<Vec<_>>(),
-                   vec!["mods/a.jar"]);
+        assert_eq!(
+            plan.mods
+                .iter()
+                .map(|m| m.relative_path.as_str())
+                .collect::<Vec<_>>(),
+            vec!["mods/a.jar"]
+        );
         assert_eq!(plan.loader, None);
     }
 
@@ -499,7 +533,10 @@ mod tests {
         assert!(plan_from_manifest(&parse(&other)).is_err());
         let nomc = OUR_MANIFEST
             .replace("\"fabric-loader\": \"0.16.14\", ", "")
-            .replace("\"minecraft\": \"1.21.1\"", "\"fabric-loader\": \"0.16.14\"");
+            .replace(
+                "\"minecraft\": \"1.21.1\"",
+                "\"fabric-loader\": \"0.16.14\"",
+            );
         assert!(plan_from_manifest(&parse(&nomc)).is_err());
     }
 
@@ -514,38 +551,42 @@ mod tests {
             safe_join_relative(root, "config/../options.txt").unwrap(),
             PathBuf::from("/tmp/instance/options.txt")
         );
-        for bad in ["../evil.jar", "/etc/passwd", "mods/../../x", "C:\\Windows\\x", ""] {
+        for bad in [
+            "../evil.jar",
+            "/etc/passwd",
+            "mods/../../x",
+            "C:\\Windows\\x",
+            "",
+        ] {
             assert!(
-                matches!(safe_join_relative(root, bad), Err(LauncherError::UnsafePath(_))),
+                matches!(
+                    safe_join_relative(root, bad),
+                    Err(LauncherError::UnsafePath(_))
+                ),
                 "{bad} 必须被拒绝"
             );
         }
     }
-
 
     /// 造一个真 zip：manifest + overrides/config/a.txt + client-overrides/config/a.txt
     /// + overrides/options.txt，验证读得出、解得开、冲突时 client-overrides 胜出。
     #[test]
     fn reads_and_extracts_a_real_mrpack_zip() {
         use std::io::Write;
-        let dir = std::env::temp_dir().join(format!(
-            "mpack-mrpack-test-{}-{}",
-            std::process::id(),
-            "fixture"
-        ));
-        let _ = std::fs::remove_dir_all(&dir);
-        std::fs::create_dir_all(&dir).unwrap();
+        let dir = crate::test_temp_dir("mrpack-fixture").expect("create launcher test directory");
         let zip_path = dir.join("pack.mrpack");
         {
             let file = std::fs::File::create(&zip_path).unwrap();
             let mut writer = zip::ZipWriter::new(file);
-            let opts: zip::write::FileOptions<'_, ()> =
-                zip::write::FileOptions::default().compression_method(zip::CompressionMethod::Stored);
+            let opts: zip::write::FileOptions<'_, ()> = zip::write::FileOptions::default()
+                .compression_method(zip::CompressionMethod::Stored);
             writer.start_file(MANIFEST_NAME, opts).unwrap();
             writer.write_all(OUR_MANIFEST.as_bytes()).unwrap();
             writer.start_file("overrides/config/a.txt", opts).unwrap();
             writer.write_all(b"from-overrides").unwrap();
-            writer.start_file("client-overrides/config/a.txt", opts).unwrap();
+            writer
+                .start_file("client-overrides/config/a.txt", opts)
+                .unwrap();
             writer.write_all(b"from-client-overrides").unwrap();
             writer.start_file("overrides/options.txt", opts).unwrap();
             writer.write_all(b"gameOptions").unwrap();
@@ -575,15 +616,14 @@ mod tests {
     #[test]
     fn manifest_missing_is_clear_error() {
         use std::io::Write;
-        let dir = std::env::temp_dir().join(format!("mpack-mrpack-bad-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&dir);
-        std::fs::create_dir_all(&dir).unwrap();
+        let dir = crate::test_temp_dir("mrpack-missing-manifest")
+            .expect("create launcher test directory");
         let zip_path = dir.join("not-a-pack.mrpack");
         {
             let file = std::fs::File::create(&zip_path).unwrap();
             let mut writer = zip::ZipWriter::new(file);
-            let opts: zip::write::FileOptions<'_, ()> =
-                zip::write::FileOptions::default().compression_method(zip::CompressionMethod::Stored);
+            let opts: zip::write::FileOptions<'_, ()> = zip::write::FileOptions::default()
+                .compression_method(zip::CompressionMethod::Stored);
             writer.start_file("readme.txt", opts).unwrap();
             writer.write_all(b"hello").unwrap();
             writer.finish().unwrap();

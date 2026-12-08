@@ -168,6 +168,29 @@ func (f *FixtureAdapter) Download(ctx context.Context, q DownloadRequest) (Downl
 	}
 	return DownloadResult{}, ErrNotFound
 }
+
+// VersionByFileHash 在 fixture 里按版本文件的 SHA-1 匹配，语义与线上一致：
+// 查不到就是 ErrNotFound，调用侧据此把该模组标成「无法反查」。
+func (f *FixtureAdapter) VersionByFileHash(ctx context.Context, hash string) (Version, error) {
+	if err := ctx.Err(); err != nil {
+		return Version{}, err
+	}
+	if err := f.fault("hash", hash); err != nil {
+		return Version{}, err
+	}
+	hash = strings.ToLower(strings.TrimSpace(hash))
+	if hash == "" {
+		return Version{}, ErrNotFound
+	}
+	for _, v := range f.catalog.Versions {
+		for _, x := range v.Files {
+			if strings.EqualFold(x.SHA1, hash) {
+				return v, nil
+			}
+		}
+	}
+	return Version{}, ErrNotFound
+}
 func (f *FixtureAdapter) Publish(context.Context, PublishRequest) (PublishResult, error) {
 	return PublishResult{Status: "accepted"}, nil
 }

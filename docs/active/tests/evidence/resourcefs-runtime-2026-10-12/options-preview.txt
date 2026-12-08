@@ -1,0 +1,612 @@
+Browser tab: 2, Title: "mPackStation", URL: "http://127.0.0.1:5271/?pack=pack-c29379abbc4a7914c61475ba".
+0 AXWebArea mPackStation, URL: 127.0.0.1:5271/?pack=pack-c29379abbc4a7914c61475ba
+	1 container
+		2 container root
+			3 container
+				4 button Project Kindling NeoForge All Candidates Test · 1.21.1 · NeoForge
+					5 text Project Kindling NeoForge All Candidates Test
+					6 text ·
+					7 text 1.21.1
+					8 text ·
+					9 text NeoForge
+				10 button ✓, Help: 没有待解决问题
+				11 text v 0.1.0
+				12 button 包模组解析, Help: 解析包内全部模组的内容（已解析过的自动跳过）；进度看底部「日志」
+				13 button 运行
+				14 button ⌘K
+			15 container
+				16 button (expanded) Description: 项目管理, Secondary Actions: Collapse
+				17 button (collapsed) Description: 新增模组, Secondary Actions: Expand
+				18 button (collapsed) Description: 版本管理, Secondary Actions: Expand
+				19 button (collapsed) Description: 构建, Secondary Actions: Expand
+				20 container
+					21 text Project Kindling NeoForge All Candidates Test 1.21.1  ·  NeoForge
+					22 button Description: 目录, Help: 目录管理（0 个）
+					23 button Description: 解析依赖, Help: 解析全部模组依赖，锁定版本并检测冲突
+					24 button Description: 解析全部模组内容, Help: 解析包内全部模组的内容（已解析过的会自动跳过）；进度看底部「日志」
+					25 button Description: 搜索物品, Help: 搜索包内物品（本地目录，支持中英文名 / ID / 来源缩写）
+				26 container
+					27 button (expanded) 内容管理, Secondary Actions: Collapse
+					28 button (collapsed) 模组管理 194/194, Secondary Actions: Expand
+						29 text 模组管理
+						30 text 194/194
+					31 button (collapsed) 物品管理, Secondary Actions: Expand
+					32 button (collapsed) 配方管理, Secondary Actions: Expand
+					33 button (expanded) 资源包与项目文件, Secondary Actions: Collapse
+					34 checkbox 项目目录, Value: 1
+					35 checkbox 导入资源, Value: 0
+					36 container 项目目录
+						37 button (disabled) 上一级
+						38 button 刷新
+						39 button 新建目录
+						40 text 项目目录
+						41 button .git 目录, Help: .git
+							42 text .git
+							43 text 目录
+						44 button .gitignore 文件, Help: .gitignore
+							45 text .gitignore
+							46 text 文件
+						47 button PCL 目录, Help: PCL
+							48 text PCL
+							49 text 目录
+						50 button config 目录, Help: config
+							51 text config
+							52 text 目录
+						53 button defaultconfigs 目录, Help: defaultconfigs
+							54 text defaultconfigs
+							55 text 目录
+						56 button kubejs 目录, Help: kubejs
+							57 text kubejs
+							58 text 目录
+						59 button metadata.json 文件, Help: metadata.json
+							60 text metadata.json
+							61 text 文件
+						62 button mods 目录, Help: mods
+							63 text mods
+							64 text 目录
+						65 button options.txt 文件, Help: options.txt
+							66 text options.txt
+							67 text 文件
+						68 button pack-log.json 文件, Help: pack-log.json
+							69 text pack-log.json
+							70 text 文件
+						71 button resourcepacks 目录, Help: resourcepacks
+							72 text resourcepacks
+							73 text 目录
+						74 button (disabled) 上一页
+						75 text 共  11  个条目
+						76 button (disabled) 下一页
+					77 button (collapsed) 任务书管理, Secondary Actions: Expand
+					78 button (collapsed) 自建内容管理 0, Secondary Actions: Expand
+						79 text 自建内容管理
+						80 text 0
+				81 text 编辑了整合包「Project Kindling NeoForge All Candidates Test」
+				82 text 编辑了整合包「Project Kindling NeoForge All Candidates Test · 展示保存回归」
+				83 text catalog.rebuild
+				84 splitter Description: 调整侧边栏宽度, Value: 320
+				85 text 未选中物品 —— 点索引或 Ctrl/⌘K 选一个
+				86 container
+					87 button 索引
+					88 button (disabled) 关系 ↵, Help: 先在索引中选中一个物品
+						89 text 关系
+						90 text ↵
+					91 button (disabled) 链路 C, Help: 先在索引中选中一个物品
+						92 text 链路
+						93 text C
+					94 button 魔改 E
+						95 text 魔改
+						96 text E
+					97 button 编排 Q
+						98 text 编排
+						99 text Q
+				100 text 索引
+				101 text field (settable)
+				102 checkbox Description: 高级搜索（多条件组合）, Value: 0
+				103 pop up button (collapsed, settable) Description: 排序, Value: 默认排序, Secondary Actions: Expand
+					104 menu
+						105 (selected) 默认排序
+						106 按名称
+						107 按 ID
+						108 按类型
+				109 button Description: 当前升序，点击切到降序, Help: 当前：升序，点击切到降序
+				110 container 物品 = 目录全部物品（含不可合成）；可合成 = 有配方输出的物品种数；配方 = 配方条目数（同一物品可能有多条）
+					111 text 物品  …
+				112 button 网格
+				113 button 表格
+				114 container
+					115 text 目录查询索引尚未准备好，请重建目录
+					116 button 重试
+					117 button 重新解析
+				118 table 物品网格
+			119 container
+				120 button 健康 100, Help: 没有任何扣分项
+					121 text 健康 100
+				122 text Project Kindling NeoForge All Candidates Test  · v 0.1.0  ·  1.21.1  ·  NeoForge 模组  194 / 194
+				123 button 运行栏
+				124 button 日志
+			125 container
+				126 text 上手  2 / 4
+				127 button ✓ 新建 / 导入整合包
+					128 text ✓
+					129 text 新建 / 导入整合包
+				130 button ✓ 添加第一个模组
+					131 text ✓
+					132 text 添加第一个模组
+				133 button ○ 配置 CurseForge Key
+					134 text ○
+					135 text 配置 CurseForge Key
+				136 button ○ 启动器就绪并起窗
+					137 text ○
+					138 text 启动器就绪并起窗
+		139 container
+			140 heading options.txt, Value: 3
+				141 text options.txt
+			142 text options.txt
+			143 text entry area Description: 文件内容, Value: version:3955
+ao:true
+biomeBlendRadius:2
+enableVsync:true
+entityDistanceScaling:1.0
+entityShadows:true
+forceUnicodeFont:false
+japaneseGlyphVariants:false
+fov:0.0
+fovEffectScale:1.0
+darknessEffectScale:1.0
+glintSpeed:0.5
+glintStrength:0.75
+prioritizeChunkUpdates:0
+fullscreen:false
+gamma:0.5
+graphicsMode:1
+guiScale:0
+maxFps:120
+mipmapLevels:4
+narrator:0
+particles:0
+reducedDebugInfo:false
+renderClouds:"true"
+renderDistance:12
+simulationDistance:12
+screenEffectScale:1.0
+soundDevice:""
+autoJump:false
+operatorItemsTab:false
+autoSuggestions:true
+chatColors:true
+chatLinks:true
+chatLinksPrompt:true
+discrete_mouse_scroll:false
+invertYMouse:false
+realmsNotifications:true
+showSubtitles:false
+directionalAudio:false
+touchscreen:false
+bobView:true
+toggleCrouch:false
+toggleSprint:false
+darkMojangStudiosBackground:false
+hideLightningFlashes:false
+hideSplashTexts:false
+mouseSensitivity:0.5
+damageTiltStrength:1.0
+highContrast:false
+narratorHotkey:true
+resourcePacks:[]
+incompatibleResourcePacks:[]
+lastServer:
+lang:zh_cn
+chatVisibility:0
+chatOpacity:1.0
+chatLineSpacing:0.0
+textBackgroundOpacity:0.5
+backgroundForChatOnly:true
+hideServerAddress:false
+advancedItemTooltips:false
+pauseOnLostFocus:true
+overrideWidth:0
+overrideHeight:0
+chatHeightFocused:1.0
+chatDelay:0.0
+chatHeightUnfocused:0.4375
+chatScale:1.0
+chatWidth:1.0
+notificationDisplayTime:1.0
+useNativeTransport:true
+mainHand:"right"
+attackIndicator:1
+tutorialStep:none
+mouseWheelSensitivity:1.0
+rawMouseInput:true
+glDebugVerbosity:1
+skipMultiplayerWarning:false
+hideMatchedNames:true
+joinedFirstServer:false
+hideBundleTutorial:false
+syncChunkWrites:true
+showAutosaveIndicator:true
+allowServerListing:true
+onlyShowSecureChat:false
+panoramaScrollSpeed:1.0
+telemetryOptInExtra:false
+onboardAccessibility:false
+menuBackgroundBlurriness:5
+key_key.attack:key.mouse.left
+key_key.use:key.mouse.right
+key_key.forward:key.keyboard.w
+key_key.left:key.keyboard.a
+key_key.back:key.keyboard.s
+key_key.right:key.keyboard.d
+key_key.jump:key.keyboard.space
+key_key.sneak:key.keyboard.left.shift
+key_key.sprint:key.keyboard.left.control
+key_key.drop:key.keyboard.q
+key_key.inventory:key.keyboard.e
+key_key.chat:key.keyboard.t
+key_key.playerlist:key.keyboard.tab
+key_key.pickItem:key.mouse.middle
+key_key.command:key.keyboard.slash
+key_key.socialInteractions:key.keyboard.p
+key_key.screenshot:key.keyboard.f2
+key_key.togglePerspective:key.keyboard.f5
+key_key.smoothCamera:key.keyboard.unknown
+key_key.fullscreen:key.keyboard.f11
+key_key.spectatorOutlines:key.keyboard.unknown
+key_key.swapOffhand:key.keyboard.f
+key_key.saveToolbarActivator:key.keyboard.c
+key_key.loadToolbarActivator:key.keyboard.x
+key_key.advancements:key.keyboard.l
+key_key.hotbar.1:key.keyboard.1
+key_key.hotbar.2:key.keyboard.2
+key_key.hotbar.3:key.keyboard.3
+key_key.hotbar.4:key.keyboard.4
+key_key.hotbar.5:key.keyboard.5
+key_key.hotbar.6:key.keyboard.6
+key_key.hotbar.7:key.keyboard.7
+key_key.hotbar.8:key.keyboard.8
+key_key.hotbar.9:key.keyboard.9
+key_key.energizedpower.teleporter.use:key.keyboard.v
+key_key.goety.wand:key.keyboard.z
+key_key.goety.focusCircle:key.keyboard.x
+key_key.goety.bag:key.keyboard.c
+key_key.goety.witch.robe:key.keyboard.v
+key_key.goety.ceaseFire:key.keyboard.b
+key_key.goety.lich.magnet:key.keyboard.r
+key_key.goety.lich.nightVision:key.keyboard.m
+key_key.goety.witch.extractPotions:key.keyboard.g
+key_key.goety.witch.brewBag:key.keyboard.h
+key_key.goety.witch.brewCircle:key.keyboard.j
+key_key.goety.mount.roar:key.keyboard.r
+key_key.goety.mount.freeRoam:key.keyboard.h
+key_key.goety.lich.lichForm:key.keyboard.n
+key_key.goety.lich.laugh:key.keyboard.k
+key_key.goety.activate_curio:key.keyboard.g
+key_key.goety.dismiss:key.keyboard.keypad.decimal
+key_key.ageratum.more_info:key.keyboard.w
+key_key.ageratum.structure_projection.layer_up:key.keyboard.page.up
+key_key.ageratum.structure_projection.layer_down:key.keyboard.page.down
+key_key.ageratum.structure_projection.remove:key.keyboard.end
+key_key.evilcraft.fart:key.keyboard.p
+key_key.evilcraft.exaltedCrafting:key.keyboard.c
+key_quark.keybind.autorun:key.keyboard.unknown
+key_quark.keybind.back:key.mouse.4
+key_quark.keybind.camera_mode:key.keyboard.f12
+key_quark.keybind.transfer_insert:key.keyboard.unknown
+key_quark.keybind.transfer_extract:key.keyboard.unknown
+key_quark.keybind.shift_lock:key.keyboard.unknown
+key_quark.emote.no:key.keyboard.unknown
+key_quark.emote.yes:key.keyboard.unknown
+key_quark.emote.wave:key.keyboard.unknown
+key_quark.emote.salute:key.keyboard.unknown
+key_quark.emote.cheer:key.keyboard.unknown
+key_quark.emote.clap:key.keyboard.unknown
+key_quark.emote.think:key.keyboard.unknown
+key_quark.emote.point:key.keyboard.unknown
+key_quark.emote.shrug:key.keyboard.unknown
+key_quark.emote.headbang:key.keyboard.unknown
+key_quark.emote.weep:key.keyboard.unknown
+key_quark.emote.facepalm:key.keyboard.unknown
+key_quark.keybind.patreon_emote.dance:key.keyboard.unknown
+key_quark.keybind.patreon_emote.tpose:key.keyboard.unknown
+key_quark.keybind.patreon_emote.dab:key.keyboard.unknown
+key_quark.keybind.patreon_emote.jet:key.keyboard.unknown
+key_quark.keybind.patreon_emote.exorcist:key.keyboard.unknown
+key_quark.keybind.patreon_emote.zombie:key.keyboard.unknown
+key_quark.keybind.change_hotbar:key.keyboard.z
+key_quark.keybind.sort_player:key.keyboard.unknown
+key_quark.keybind.sort_container:key.keyboard.unknown
+key_quark.keybind.lock_rotation:key.keyboard.k
+key_quark.keybind.narrator_readout:key.keyboard.unknown
+key_quark.keybind.narrator_full_readout:key.keyboard.unknown
+key_quark.keybind.variant_selector:key.keyboard.r
+key_supplementaries.keybind.quiver:key.keyboard.v
+key_key.refinedstorage.focus_search_bar:key.keyboard.tab
+key_key.refinedstorage.clear_crafting_grid_matrix_to_network:key.keyboard.x:CONTROL
+key_key.refinedstorage.clear_crafting_grid_matrix_to_inventory:key.keyboard.unknown
+key_key.refinedstorage.open_wireless_grid:key.keyboard.unknown
+key_key.refinedstorage.open_portable_grid:key.keyboard.unknown
+key_key.refinedstorage.open_wireless_autocrafting_monitor:key.keyboard.unknown
+key_key.industrialforegoing.backpack.desc:key.keyboard.unknown
+key_key.curios.open.desc:key.keyboard.g
+key_key.cobblemon.hideparty:key.keyboard.o
+key_key.cobblemon.summary:key.keyboard.m
+key_key.cobblemon.downshiftparty:key.keyboard.down
+key_key.cobblemon.upshiftparty:key.keyboard.up
+key_key.cobblemon.throwpartypokemon:key.keyboard.r
+key_key.cobblemon.ridingfreelook:key.keyboard.left.alt
+key_key.the_bumblezone.beehemoth_up:key.keyboard.space
+key_key.the_bumblezone.beehemoth_down:key.keyboard.caps.lock
+key_key.sfm.more_info:key.keyboard.left.shift
+key_key.sfm.container_inspector.activation_key:key.keyboard.i:CONTROL
+key_key.sfm.item_inspector.activation_key:key.keyboard.unknown
+key_key.sfm.toggle_label_view_key:key.keyboard.left.alt
+key_key.sfm.label_gun.open_gui:key.keyboard.unknown
+key_key.sfm.label_gun.pick_block_modifier:key.keyboard.left.alt
+key_key.sfm.label_gun.contiguous_modifier:key.keyboard.left.control
+key_key.sfm.label_gun.clear_modifier:key.keyboard.left.shift
+key_key.sfm.label_gun.scroll_modifier:key.keyboard.left.shift
+key_key.sfm.label_gun.next_label:key.keyboard.unknown
+key_key.sfm.label_gun.previous_label:key.keyboard.unknown
+key_key.sfm.label_gun.pull_modifier:key.keyboard.left.shift
+key_key.sfm.label_gun.target_manager_modifier:key.keyboard.right.alt
+key_key.sfm.text_editor.accept_intellisense:key.keyboard.backslash
+key_key.sfm.manager.text_editor:key.keyboard.e:CONTROL
+key_key.sfm.title_screen.text_editor:key.keyboard.e:CONTROL
+key_key.sfm.toggle_network_tool_overlay:key.keyboard.left.alt
+key_key.ae2.mouse_wheel_item_modifier:key.keyboard.left.shift
+key_key.ae2.part_placement_opposite:key.keyboard.left.control
+key_key.ae2.portable_item_cell:key.keyboard.unknown
+key_key.ae2.portable_fluid_cell:key.keyboard.unknown
+key_key.ae2.wireless_terminal:key.keyboard.unknown
+key_key.mekanism.mode:key.keyboard.n
+key_key.mekanism.head_mode:key.keyboard.v
+key_key.mekanism.chest_mode:key.keyboard.g
+key_key.mekanism.legs_mode:key.keyboard.j
+key_key.mekanism.feet_mode:key.keyboard.b
+key_key.mekanism.details:key.keyboard.left.shift
+key_key.mekanism.description:key.keyboard.n:SHIFT
+key_key.mekanism.module_tweaker:key.keyboard.backslash
+key_key.mekanism.key_boost:key.keyboard.left.control
+key_key.mekanism.key_hud:key.keyboard.h
+key_key.epicfight.show_tooltip:key.keyboard.left.shift
+key_key.epicfight.skill_gui:key.keyboard.k
+key_key.epicfight.config:key.keyboard.unknown
+key_key.epicfight.emote:key.keyboard.y
+key_key.epicfight.dodge:key.keyboard.left.alt
+key_key.epicfight.guard:key.mouse.right
+key_key.epicfight.attack:key.mouse.left
+key_key.epicfight.weapon_innate_skill:key.mouse.left
+key_key.epicfight.mover_skill:key.keyboard.space
+key_key.epicfight.switch_mode:key.keyboard.r
+key_key.epicfight.lock_on:key.keyboard.g
+key_key.epicfight.lock_on_shift_left:key.keyboard.left
+key_key.epicfight.lock_on_shift_right:key.keyboard.right
+key_key.epicfight.lock_on_shift_freely:key.mouse.middle
+key_key.epicfight.switch_vanilla_model_debug:key.keyboard.unknown
+key_key.mapping.compactmachines.exit_room:key.keyboard.unknown
+key_key.mapping.compactmachines.open_upgrade_screen:key.keyboard.unknown
+key_pneumaticcraft.armor.options:key.keyboard.u
+key_pneumaticcraft.helmet.hack:key.keyboard.h
+key_pneumaticcraft.helmet.debugging.drone:key.keyboard.y
+key_pneumaticcraft.boots.kick:key.keyboard.x:CONTROL
+key_pneumaticcraft.chestplate.launcher:key.keyboard.c:CONTROL
+key_pneumaticcraft.boots.jet_boots:key.keyboard.space
+key_keybinds.bettercombat.feint:key.keyboard.unknown
+key_keybinds.bettercombat.toggle_mine_with_weapons:key.keyboard.unknown
+key_key.immersiveengineering.magnetEquip:key.keyboard.s
+key_key.immersiveengineering.railgunZoom:key.mouse.middle
+key_key.immersiveengineering.chemthrowerSwitch:key.keyboard.unknown
+key_key.nuclear_radiation.toggle_debug_vectors:key.keyboard.f8
+key_key.ponder.ponder:key.keyboard.w
+key_key.securitycraft.cameraZoomIn:key.keyboard.equal
+key_key.securitycraft.cameraZoomOut:key.keyboard.minus
+key_key.securitycraft.cameraEmitRedstone:key.keyboard.r
+key_key.securitycraft.cameraActivateNightVision:key.keyboard.n
+key_key.securitycraft.setDefaultViewingDirection:key.keyboard.u
+key_key.occultism.backpack:key.keyboard.b
+key_key.occultism.ender_bag:key.keyboard.v
+key_key.occultism.storage_remote:key.keyboard.n
+key_key.occultism.familiar.greedy_familiar:key.keyboard.unknown
+key_key.occultism.familiar.otherworld_bird:key.keyboard.unknown
+key_key.occultism.familiar.bat_familiar:key.keyboard.unknown
+key_key.occultism.familiar.deer_familiar:key.keyboard.unknown
+key_key.occultism.familiar.cthulhu_familiar:key.keyboard.unknown
+key_key.occultism.familiar.devil_familiar:key.keyboard.unknown
+key_key.occultism.familiar.dragon_familiar:key.keyboard.unknown
+key_key.occultism.familiar.blacksmith_familiar:key.keyboard.unknown
+key_key.occultism.familiar.guardian_familiar:key.keyboard.unknown
+key_key.occultism.familiar.headless_familiar:key.keyboard.unknown
+key_key.occultism.familiar.chimera_familiar:key.keyboard.unknown
+key_key.occultism.familiar.goat_familiar:key.keyboard.unknown
+key_key.occultism.familiar.shub_niggurath_familiar:key.keyboard.unknown
+key_key.occultism.familiar.beholder_familiar:key.keyboard.unknown
+key_key.occultism.familiar.fairy_familiar:key.keyboard.unknown
+key_key.occultism.familiar.mummy_familiar:key.keyboard.unknown
+key_key.occultism.familiar.beaver_familiar:key.keyboard.unknown
+key_key.ars_nouveau.open_book:key.keyboard.c
+key_key.ars_nouveau.selection_hud:key.keyboard.v
+key_key.ars_nouveau.next_slot:key.keyboard.x
+key_key.ars_nouveau.previous_slot:key.keyboard.z
+key_key.ars_nouveau.head_curio_hotkey:key.keyboard.g
+key_key.ars_nouveau.open_documentation:key.keyboard.left.control
+key_key.ars_nouveau.qc1:key.keyboard.unknown
+key_key.ars_nouveau.qc2:key.keyboard.unknown
+key_key.ars_nouveau.qc3:key.keyboard.unknown
+key_key.ars_nouveau.qc4:key.keyboard.unknown
+key_key.ars_nouveau.qc5:key.keyboard.unknown
+key_key.ars_nouveau.qc6:key.keyboard.unknown
+key_key.ars_nouveau.qc7:key.keyboard.unknown
+key_key.ars_nouveau.qc8:key.keyboard.unknown
+key_key.ars_nouveau.qc9:key.keyboard.unknown
+key_key.ars_nouveau.qc10:key.keyboard.unknown
+key_key.ars_nouveau.familiar_toggle:key.keyboard.unknown
+key_key.immersive_aircraft.fallback_control_left:key.keyboard.unknown
+key_key.immersive_aircraft.fallback_control_right:key.keyboard.unknown
+key_key.immersive_aircraft.fallback_control_forward:key.keyboard.unknown
+key_key.immersive_aircraft.fallback_control_backward:key.keyboard.unknown
+key_key.immersive_aircraft.fallback_control_up:key.keyboard.unknown
+key_key.immersive_aircraft.fallback_control_down:key.keyboard.unknown
+key_key.immersive_aircraft.fallback_control_pull:key.keyboard.unknown
+key_key.immersive_aircraft.fallback_control_push:key.keyboard.unknown
+key_key.immersive_aircraft.fallback_use:key.keyboard.unknown
+key_key.immersive_aircraft.dismount:key.keyboard.r
+key_key.immersive_aircraft.boost:key.keyboard.b
+key_key.sophisticatedcore.sort:key.mouse.middle
+key_key.sophisticatedcore.transfer_to_storage:key.keyboard.left.bracket
+key_key.sophisticatedcore.transfer_to_inventory:key.keyboard.right.bracket
+key_placebo.toggleTrails:key.keyboard.keypad.9
+key_placebo.toggleWings:key.keyboard.keypad.8
+key_key.sophisticatedbackpacks.open_backpack:key.keyboard.b
+key_key.sophisticatedbackpacks.inventory_interaction:key.keyboard.c
+key_key.sophisticatedbackpacks.tool_swap:key.keyboard.unknown
+key_key.sophisticatedbackpacks.toggle_upgrade_4:key.keyboard.unknown
+key_key.sophisticatedbackpacks.toggle_upgrade_5:key.keyboard.unknown
+key_key.sophisticatedbackpacks.toggle_upgrade_1:key.keyboard.z:ALT
+key_key.sophisticatedbackpacks.toggle_upgrade_2:key.keyboard.x:ALT
+key_key.sophisticatedbackpacks.toggle_upgrade_3:key.keyboard.unknown
+key_key.relics.research_relic:key.keyboard.left.shift
+key_key.relics.active_abilities_list:key.keyboard.left.alt
+key_key.twilightforest.red_thread_vision:key.keyboard.unknown
+key_key.twilightforest.swap_hotbar:key.keyboard.v
+key_key.twilightforest.item_display_map_cycle:key.keyboard.c
+key_key.twilightforest.zoom:key.keyboard.z
+key_key.hostilenetworks.open_deep_learner:key.keyboard.u
+key_key.actualladditions.crafting_stick_open.desc:key.keyboard.unknown
+key_key.touhou_little_maid.stt_chat.desc:key.keyboard.x
+key_key.touhou_little_maid.dismount.desc:key.keyboard.c
+key_key.cataclysm.ability:key.keyboard.v
+key_key.cataclysm.helmet_ability:key.keyboard.c
+key_key.cataclysm.chestplate_ability:key.keyboard.y
+key_key.cataclysm.boots_ability:key.keyboard.v
+key_key.structurize.teleport:key.keyboard.unknown
+key_key.structurize.move_forward:key.keyboard.up
+key_key.structurize.move_back:key.keyboard.down
+key_key.structurize.move_left:key.keyboard.left
+key_key.structurize.move_right:key.keyboard.right
+key_key.structurize.move_up:key.keyboard.keypad.add
+key_key.structurize.move_down:key.keyboard.keypad.subtract
+key_key.structurize.rotate_cw:key.keyboard.right:SHIFT
+key_key.structurize.rotate_ccw:key.keyboard.left:SHIFT
+key_key.structurize.mirror:key.keyboard.m
+key_key.structurize.place:key.keyboard.enter
+key_key.deeperdarker.boost:key.keyboard.b
+key_key.deeperdarker.transmit:key.keyboard.v
+key_key.oritech.augment_screen:key.keyboard.g
+key_justdirethings.key.toggle_tool:key.keyboard.v
+key_justdirethings.key.toolUI:key.keyboard.unknown
+key_key.mca.skin_library:key.keyboard.u
+key_create.keyinfo.toolmenu:key.keyboard.left.alt
+key_create.keyinfo.toolbelt:key.keyboard.left.alt
+key_create.keyinfo.rotate_menu:key.keyboard.unknown
+key_create.keyinfo.shift_modifier:key.keyboard.left.shift
+key_create.keyinfo.ctrl_modifier:key.keyboard.left.control
+key_create.keyinfo.alt_modifier:key.keyboard.left.alt
+key_framedblocks.key.update_cull:key.keyboard.f9
+key_framedblocks.key.wipe_cache:key.keyboard.unknown
+key_artifacts.key.helium_flamingo.activate:key.keyboard.unknown
+key_artifacts.key.charm_of_shrinking.toggle:key.keyboard.unknown
+key_artifacts.key.charm_of_sinking.toggle:key.keyboard.unknown
+key_artifacts.key.night_vision_goggles.toggle:key.keyboard.unknown
+key_artifacts.key.scarf_of_invisibility.toggle:key.keyboard.unknown
+key_artifacts.key.universal_attractor.toggle:key.keyboard.unknown
+key_key.modern_industrialization.toggle_3x3:key.keyboard.y
+key_key.modern_industrialization.toggle_flight:key.keyboard.v
+key_key.openManual:key.keyboard.f1
+key_key.nextDestination:key.keyboard.right.bracket
+key_key.prevDestination:key.keyboard.left.bracket
+key_key.guideme.guide:key.keyboard.g
+key_key.drawMahoujin:key.keyboard.m
+key_key.changeMysticCode:key.keyboard.y
+key_key.settingsGUI:key.keyboard.period
+key_key.selectiveDisplacement:key.keyboard.h
+key_key.gunUp:key.keyboard.up
+key_key.gunDown:key.keyboard.down
+key_key.fireNobu:key.mouse.left
+key_key.stellaris.jetsuit_mode:key.keyboard.v
+key_key.stellaris.freeze_planet_menu:key.keyboard.x
+key_key.stellaris.tablet_info:key.keyboard.n
+key_key.anvilcraft.switch_phase:key.keyboard.x
+key_key.anvilcraft.toggle_goggle:key.keyboard.unknown
+key_key.anvilcraft.switch_tool_mode:key.keyboard.left.alt
+key_key.anvilcraft.use_pill_box:key.keyboard.v
+key_key.avaritia.filter:key.keyboard.h
+key_key.avaritia.neutron_ring:key.keyboard.n
+key_key.avaritia.config:key.keyboard.o
+key_key.enderio.travel_staff:key.keyboard.g
+key_key.enderio.toggle_magnet:key.keyboard.m
+key_key.legendary_monsters.fiery_boots_ability:key.keyboard.x
+key_key.legendary_monsters.mossy_chestplate_ability:key.keyboard.r
+key_key.legendary_monsters.roar_ability:key.keyboard.r
+key_key.legendary_monsters.helmet_ability:key.keyboard.c
+key_key.irons_spellbooks.spell_wheel:key.keyboard.r
+key_key.irons_spellbooks.spell_wheel_toggle:key.keyboard.unknown
+key_key.irons_spellbooks.spellbook_cast:key.keyboard.v
+key_key.irons_spellbooks.spell_bar_modifier:key.keyboard.left.alt
+key_key.irons_spellbooks.spell_quick_cast_1:key.keyboard.unknown
+key_key.irons_spellbooks.spell_quick_cast_2:key.keyboard.unknown
+key_key.irons_spellbooks.spell_quick_cast_3:key.keyboard.unknown
+key_key.irons_spellbooks.spell_quick_cast_4:key.keyboard.unknown
+key_key.irons_spellbooks.spell_quick_cast_5:key.keyboard.unknown
+key_key.irons_spellbooks.spell_quick_cast_6:key.keyboard.unknown
+key_key.irons_spellbooks.spell_quick_cast_7:key.keyboard.unknown
+key_key.irons_spellbooks.spell_quick_cast_8:key.keyboard.unknown
+key_key.irons_spellbooks.spell_quick_cast_9:key.keyboard.unknown
+key_key.irons_spellbooks.spell_quick_cast_10:key.keyboard.unknown
+key_key.irons_spellbooks.spell_quick_cast_11:key.keyboard.unknown
+key_key.irons_spellbooks.spell_quick_cast_12:key.keyboard.unknown
+key_key.irons_spellbooks.spell_quick_cast_13:key.keyboard.unknown
+key_key.irons_spellbooks.spell_quick_cast_14:key.keyboard.unknown
+key_key.irons_spellbooks.spell_quick_cast_15:key.keyboard.unknown
+key_key.modularrouters.configure:key.keyboard.c
+key_key.modularrouters.moduleInfo:key.keyboard.i
+key_pneumaticcraft.armor.upgrade.fall_protection:key.keyboard.unknown
+key_pneumaticcraft.armor.upgrade.jet_boots.module.hover:key.keyboard.unknown
+key_pneumaticcraft.armor.upgrade.air_conditioning:key.keyboard.unknown
+key_pneumaticcraft.armor.upgrade.stomp:key.keyboard.unknown
+key_pneumaticcraft.armor.upgrade.jet_boots.module.flight_stabilizers:key.keyboard.unknown
+key_pneumaticcraft.armor.upgrade.block_tracker:key.keyboard.unknown
+key_pneumaticcraft.armor.upgrade.jump_boost:key.keyboard.unknown
+key_pneumaticcraft.armor.upgrade.charging:key.keyboard.unknown
+key_pneumaticcraft.armor.upgrade.step_assist:key.keyboard.unknown
+key_pneumaticcraft.armor.upgrade.coordinate_tracker:key.keyboard.unknown
+key_pneumaticcraft.armor.upgrade.entity_tracker:key.keyboard.unknown
+key_pneumaticcraft.armor.upgrade.run_speed:key.keyboard.unknown
+key_pneumaticcraft.armor.upgrade.block_tracker.module.spawner:key.keyboard.unknown
+key_pneumaticcraft.armor.upgrade.ender_visor:key.keyboard.unknown
+key_pneumaticcraft.armor.upgrade.night_vision:key.keyboard.unknown
+key_pneumaticcraft.armor.upgrade.reach_distance:key.keyboard.unknown
+key_pneumaticcraft.armor.upgrade.magnet:key.keyboard.unknown
+key_pneumaticcraft.armor.upgrade.jet_boots:key.keyboard.unknown
+key_pneumaticcraft.armor.upgrade.block_tracker.module.energy:key.keyboard.unknown
+key_pneumaticcraft.armor.upgrade.block_tracker.module.fluids:key.keyboard.unknown
+key_pneumaticcraft.armor.upgrade.block_tracker.module.inventories:key.keyboard.unknown
+key_pneumaticcraft.armor.upgrade.core_components:key.keyboard.unknown
+key_pneumaticcraft.armor.upgrade.elytra:key.keyboard.unknown
+key_pneumaticcraft.armor.upgrade.search:key.keyboard.unknown
+key_pneumaticcraft.armor.upgrade.block_tracker.module.misc:key.keyboard.unknown
+key_pneumaticcraft.armor.upgrade.jet_boots.module.smart_hover:key.keyboard.unknown
+key_pneumaticcraft.armor.upgrade.block_tracker.module.hackables:key.keyboard.unknown
+key_pneumaticcraft.armor.upgrade.scuba:key.keyboard.unknown
+key_pneumaticcraft.armor.upgrade.jet_boots.module.builder_mode:key.keyboard.unknown
+key_pneumaticcraft.armor.upgrade.block_tracker.module.end_portal:key.keyboard.unknown
+soundCategory_master:1.0
+soundCategory_music:1.0
+soundCategory_record:1.0
+soundCategory_weather:1.0
+soundCategory_block:1.0
+soundCategory_hostile:1.0
+soundCategory_neutral:1.0
+soundCategory_player:1.0
+soundCategory_ambient:1.0
+soundCategory_voice:1.0
+modelPart_cape:true
+modelPart_jacket:true
+modelPart_left_sleeve:true
+modelPart_right_sleeve:true
+modelPart_left_pants_leg:true
+modelPart_right_pants_leg:true
+modelPart_hat:true
+
+			144 button 关闭
+
+The focused UI element is 0 AXWebArea mPackStation, URL: 127.0.0.1:5271/?pack=pack-c29379abbc4a7914c61475ba

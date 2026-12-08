@@ -1,0 +1,13 @@
+?   	mpackstation/cmd/server	[no test files]
+ok  	mpackstation/internal/blobstore	0.200s
+ok  	mpackstation/internal/config	0.027s
+ok  	mpackstation/internal/httpapi	18.831s
+?   	mpackstation/internal/instlock	[no test files]
+ok  	mpackstation/internal/logging	0.063s
+ok  	mpackstation/internal/obs	0.028s
+ok  	mpackstation/internal/platform	0.204s
+ok  	mpackstation/internal/provider	0.173s
+ok  	mpackstation/internal/service	45.202s
+ok  	mpackstation/internal/service/launcher	0.047s
+ok  	mpackstation/internal/store	5.410s
+ok  	mpackstation/internal/task	3.928s

@@ -13,8 +13,9 @@ export const taskSchema = z.object({
   status: z.enum(['queued', 'running', 'success', 'failed', 'cancelled', 'paused']),
   progress: z.number().int().min(0).max(100),
   error: z.string().nullable(),
-  startedAt: z.iso.datetime().nullable(),
-  finishedAt: z.iso.datetime().nullable(),
+  // Go task details carry RFC 3339 local offsets; list timestamps may be UTC.
+  startedAt: z.iso.datetime({offset: true}).nullable(),
+  finishedAt: z.iso.datetime({offset: true}).nullable(),
 });
 export type Task = z.infer<typeof taskSchema>;
 
@@ -27,6 +28,8 @@ export const taskListSchema = z.object({
 export function fetchTasks(): Promise<Task[]> {
   return get('/api/tasks?recent=20', taskListSchema).then(v => v.items);
 }
+
+export const getTask = (taskId: string) => get(`/api/tasks/${encodeURIComponent(taskId)}`, taskSchema);
 
 function taskAction(taskId: string, action: 'pause' | 'resume' | 'cancel' | 'retry'): Promise<Task> {
   return post(`/api/tasks/${encodeURIComponent(taskId)}/${action}`, {}, taskSchema);

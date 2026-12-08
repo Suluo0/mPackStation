@@ -1,0 +1,47 @@
+{
+  "recorded_at_local": "2026-10-09 09:14:49",
+  "branch": "DEV_2610-WK2",
+  "head": "e683b07db64bce838964451e31f8267a0db4f3db",
+  "source_fingerprints": {
+    "backend": "sha256:2b7d39773aa71a801661061e8555494c07359f26c328605440b25a21ea71fa01",
+    "frontend": "sha256:df049e6928675b9861ff8ee600d1fea98eb7b47f9f4947a5b30b9f784074190b"
+  },
+  "frontend_gates": {
+    "build": "frontend-build-catalog-background.txt",
+    "tests": "frontend-test-catalog-background.txt",
+    "count": 60,
+    "result": "passed",
+    "warnings": "existing bundle-size and mods mixed static/dynamic import warnings"
+  },
+  "backend_gates": {
+    "reused_from": "current-validation-folder-ui.json",
+    "source_fingerprint_matches": true,
+    "result": "passed"
+  },
+  "browser_fixture": "browser-catalog-background.json",
+  "browser_real": "browser-catalog-background-real.json",
+  "screenshot": "catalog-background-real.png",
+  "heap": {
+    "count": 40,
+    "min_bytes": 126553065,
+    "max_bytes": 156135642,
+    "first_at": "2026-10-09T01:07:24.457Z",
+    "last_at": "2026-10-09T01:10:39.458Z",
+    "scope": "optional coarse JS heap only, excludes worker/transient process/GPU/image totals; not a matched before/after memory comparison"
+  },
+  "summary": "目录读取已改为一次性后台线程：转移响应缓冲区，在后台执行解码、现有校验、格式转换及索引构建，再一次发布目录和关联索引；完成、错误、取消及8秒期限都会退出线程。索引同一配方/检索键去重，原始refs、payload不改。平台无Worker时保留相同内联校验。",
+  "validation": "小夹具验证实际缓冲区脱离、对象关联、无效目录保留现有内容、只读重试、挂起释放及项目切换终止旧线程；最终6个线程全部退出。真实包27082214字节转移，38235物品/43216配方/4262标签交付、索引对象关联成立且线程退出。单次后台处理至交付920.2毫秒（含线程启动/交付，不含此前网络读取）；竹门R/U内容更新92.7/87.0毫秒，下一帧100.0/97.2毫秒，非精确绘制。前端构建60项回归通过；后端源码匹配复用完整Go/vet。",
+  "limitations": "本轮40个可选JS堆样本覆盖约3分15秒，约121～149MiB；旧阶段短测约93～125MiB，阶段及环境未配对，不能据此定量推断改进，当前没有内存下降证据。统计不含全部线程/图像/GPU及进程总内存；结果交付仍有结构化克隆成本，未实现分页或按焦点读取。较长实际使用、1.7GB总占用与初次读取偶发超时原因仍未验收。目录管理读取提示属于未加载schema34的既有C01问题。",
+  "service_restart": false,
+  "migration_loaded": false,
+  "project_data_writes": false,
+  "verification": "partial",
+  "acceptance": "pending",
+  "remaining": [
+    "reduce resident catalog data / on-demand reads",
+    "whole browser process memory and longer usage",
+    "intermittent first-read root cause",
+    "migration34 current loading approval and real folder/Git acceptance",
+    "other WK2 and old unresolved requirements"
+  ]
+}

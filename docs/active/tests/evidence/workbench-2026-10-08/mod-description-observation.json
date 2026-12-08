@@ -1,0 +1,28 @@
+{
+  "recorded_at_local": "2026-10-08 15:25:03",
+  "pack_id": "pack-44a01868d84cd1248352802b",
+  "counts": [
+    {
+      "source": "local",
+      "total": 166,
+      "custom_descriptions": 0
+    },
+    {
+      "source": "modrinth",
+      "total": 24,
+      "custom_descriptions": 0
+    }
+  ],
+  "sample": {
+    "id": "mod-5df8f914def4d87f519b2eec",
+    "display_name": "Mekanism-1.21.1-10.7.19.85",
+    "file_name": "Mekanism-1.21.1-10.7.19.85.jar",
+    "source": "local",
+    "description": ""
+  },
+  "inference": "Local source rows do not enter enrichModDTOs platform description fallback; extraction currently retains loader/modid/version only.",
+  "sample_metadata": {
+    "path": "META-INF/neoforge.mods.toml",
+    "text": "modLoader=\"javafml\"\nloaderVersion=\"[4,)\"\nissueTrackerURL=\"https://github.com/mekanism/Mekanism/issues\"\nlicense=\"MIT\"\n\n[[mods]]\n    modId=\"mekanism\"\n    version=\"10.7.19\"\n    displayName=\"Mekanism\"\n    displayURL=\"https://aidancbrady.com/mekanism/\"\n    authors=\"Aidancbrady, Thommy101, Thiakil, pupnewfster, dizzyd\"\n    credits=\"unpairedbracket, CyanideX, Ridanisaurus and many others\"\n    logoFile=\"logo.png\"\n    description='''Mekanism is a Minecraft add-on featuring high-tech machinery that can be used to create powerful tools, armor, and weapons.'''\n\n[[dependencies.mekanism]]\n    modId=\"minecraft\"\n    type=\"required\"\n    versionRange=\"[1.21.1]\"\n    side=\"BOTH\"\n[[dependencies.mekanism]]\n    modId=\"neoforge\"\n    type=\"required\"\n    versionRange=\"[21.1.194,)\"\n    side=\"BOTH\"\n[[dependencies.mekanism]]\n    modId=\"jei\"\n    type=\"optional\"\n    versionRange=\"[19.19.0.219,)\"\n    ordering=\"NONE\"\n    side=\"BOTH\"\n\n[[dependencies.mekanism]]\n    modId=\"appmek\"\n    type=\"incompatible\"\n    reason=\"Requires an update to support changes to Mekanism's Chemical API\"\n    versionRange=\"[,1.6.0-alpha.2]\"\n    side=\"BOTH\"\n[[dependencies.mekanism]]\n    modId=\"enderio_conduits_modded\"\n    type=\"incompatible\"\n    reason=\"Requires an update to support changes to Mekanism's Chemical API\"\n    versionRange=\"[,6.0.24.351-nightly+d8261275]\"\n    side=\"BOTH\"\n[[dependencies.mekanism]]\n    modId=\"laserio\"\n    type=\"incompatible\"\n    reason=\"Requires an update to support changes to Mekanism's Chemical API\"\n    versionRange=\"[,1.9.9]\"\n    side=\"BOTH\"\n[[dependencies.mekanism]]\n    modId=\"jaopca\"\n    type=\"incompatible\"\n    reason=\"Requires an update to support changes to Mekanism's Chemical API\"\n    versionRange=\"[,5.0.1.2]\"\n    side=\"BOTH\"\n[[dependencies.mekanism]]\nmodId = \"fissionrecipe\"\ntype = \"incompatible\"\nreason = \"Requires an update to support changes to Mekanism's Chemical API\"\nversionRange = \"[,3.0.7]\"\nside = \"BOTH\""
+  }
+}

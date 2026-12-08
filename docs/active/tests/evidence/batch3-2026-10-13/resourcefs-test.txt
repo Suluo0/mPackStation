@@ -1,0 +1,6 @@
+# modules/resourcefs: go test ./...
+ok  	github.com/Suluo0/mPackStation/modules/resourcefs	7.082s
+ok  	github.com/Suluo0/mPackStation/modules/resourcefs/examples/smallhost	0.851s
+EXIT=0
+# go vet ./...
+VET_EXIT=0

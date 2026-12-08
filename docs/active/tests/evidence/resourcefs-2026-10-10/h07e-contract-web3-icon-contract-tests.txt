@@ -1,0 +1,22 @@
+✔ the recorded live HTTP bodies pass the zod boundary unchanged (7.2086ms)
+✔ the detail boundary reuses the page summary fields instead of a second copy (0.2308ms)
+✔ zod keeps the server budgets and rejects impossible numbers (2.2836ms)
+✔ detail and name calls hit the registered routes once with the pinned version (39.4214ms)
+✔ a version conflict or a pinned-generation miss is one error, never a fallback read (2.6939ms)
+✔ a late detail or name response is cancelled when the scope changes (0.545ms)
+✔ these reads never borrow the whole-catalog snapshot (2.8448ms)
+✔ the recorded live HTTP bodies pass the zod boundary unchanged (5.5694ms)
+✔ a member row reuses the page summary fields and drops only relations (0.2222ms)
+✔ zod keeps the member, evidence and page budgets and fails closed (10.9565ms)
+✔ the member page hits the registered route once with the pinned version (22.92ms)
+✔ a conflict, an absent tag or an oversized page is one error, never a fallback read (2.4211ms)
+✔ a late member page is cancelled when the scope changes (0.4626ms)
+✔ this read never borrows the whole-catalog snapshot (5.5034ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 855.4676

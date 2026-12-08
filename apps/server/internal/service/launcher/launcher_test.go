@@ -10,7 +10,9 @@ package launcher_test
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"runtime"
 	"strconv"
@@ -20,6 +22,76 @@ import (
 
 	"mpackstation/internal/service/launcher"
 )
+
+func init() {
+	switch os.Getenv("MPACK_LAUNCHER_TEST_HELPER") {
+	case "blocked":
+		for {
+			time.Sleep(time.Second)
+		}
+	case "started":
+		fmt.Println(`{"type":"result","success":true,"data":{"pid":4242,"managed":true}}`)
+		time.Sleep(80 * time.Millisecond)
+		fmt.Println(`{"type":"log","stream":"stdout","line":"still alive"}`)
+		fmt.Println(`{"type":"exit","code":0}`)
+		os.Exit(0)
+	case "lost":
+		fmt.Println(`{"type":"result","success":true,"data":{"pid":4343,"managed":true}}`)
+		os.Exit(0)
+	case "ai-debug":
+		if !strings.Contains(" "+strings.Join(os.Args[1:], " ")+" ", " --ai-debug ") ||
+			!strings.Contains(" "+strings.Join(os.Args[1:], " ")+" ", " --wait ") {
+			os.Exit(33)
+		}
+		fmt.Println(`{"type":"result","success":true,"data":{"pid":4242,"managed":true,"debugSessionId":"12345678-1234-1234-1234-123456789abc"}}`)
+		fmt.Println(`{"type":"exit","code":0}`)
+		os.Exit(0)
+	case "invalid-started":
+		fmt.Println(`{"type":"result","success":true,"data":{"managed":true}}`)
+		os.Exit(0)
+	case "tree-root":
+		child := exec.Command(os.Args[0], "-test.run=^TestLauncherWindowsTreeChildHelper$")
+		child.Env = append(os.Environ(), "MPACK_LAUNCHER_TEST_HELPER=tree-child")
+		if err := child.Start(); err != nil {
+			os.Exit(31)
+		}
+		// Publish the marker atomically: the parent polls the file and used to
+		// observe the zero-byte file created by a non-atomic write, which made
+		// this Windows job assignment test fail intermittently.
+		if err := writePIDMarker(os.Getenv("MPACK_CHILD_PID_FILE"), child.Process.Pid); err != nil {
+			os.Exit(32)
+		}
+		for {
+			time.Sleep(time.Second)
+		}
+	case "tree-child":
+		for {
+			time.Sleep(time.Second)
+		}
+	case "started-close-stdout":
+		fmt.Println(`{"type":"result","success":true,"data":{"pid":4455,"managed":true}}`)
+		_ = os.WriteFile(os.Getenv("MPACK_LAUNCHER_HELPER_PID_FILE"), []byte(strconv.Itoa(os.Getpid())), 0o600)
+		_ = os.Stdout.Close()
+		for {
+			if _, err := os.Stat(os.Getenv("MPACK_LAUNCHER_HELPER_RELEASE_FILE")); err == nil {
+				break
+			}
+			time.Sleep(10 * time.Millisecond)
+		}
+		_ = os.WriteFile(os.Getenv("MPACK_LAUNCHER_HELPER_DONE_FILE"), []byte("done"), 0o600)
+		os.Exit(0)
+	}
+}
+
+// writePIDMarker publishes a PID through temp-write + rename so a concurrent
+// reader never observes a partially written file.
+func writePIDMarker(path string, pid int) error {
+	temp := path + ".tmp"
+	if err := os.WriteFile(temp, []byte(strconv.Itoa(pid)), 0o600); err != nil {
+		return err
+	}
+	return os.Rename(temp, path)
+}
 
 const scriptTmpl = `#!/bin/sh
 %s
@@ -119,7 +191,9 @@ func TestRun_NonZeroExitWithoutResult(t *testing.T) {
 		[]string{"panic: java not found"}, 2)
 	r := &launcher.Runner{BinPath: bin, Available: true}
 
-	_, err := r.Launch(context.Background(), "1.20.1", t.TempDir(), "Player", "", 0, nil)
+	_, err := r.Launch(context.Background(), launcher.LaunchSpec{
+		Version: "1.20.1", MinecraftDir: t.TempDir(), Username: "Player",
+	}, nil)
 	if err == nil {
 		t.Fatal("want error when the binary exits non-zero without a result")
 	}
@@ -180,7 +254,15 @@ func TestLaunch_ForwardsArgs(t *testing.T) {
 	r := &launcher.Runner{BinPath: bin, Available: true}
 
 	dir := t.TempDir()
-	data, err := r.Launch(context.Background(), "1.20.1", dir, "Player", "/usr/bin/java", 4096, nil)
+	data, err := r.Launch(context.Background(), launcher.LaunchSpec{
+		Version:      "1.20.1",
+		MinecraftDir: dir,
+		Username:     "Player",
+		JavaPath:     "/usr/bin/java",
+		XmxMB:        4096,
+		XmsMB:        1024,
+		JVMArgs:      []string{"-XX:+UseG1GC", "-XX:MaxGCPauseMillis=200"},
+	}, nil)
 	if err != nil {
 		t.Fatalf("Launch: %v", err)
 	}
@@ -190,11 +272,201 @@ func TestLaunch_ForwardsArgs(t *testing.T) {
 	if err := json.Unmarshal(data, &out); err != nil {
 		t.Fatalf("result data %s: %v", data, err)
 	}
+	// --xms / --jvm-args 是内核 cli.rs 早就声明、main.rs 却长期丢弃的两个旗标（G-014）；
+	// 另外 --jvm-args 必须用等号形式 —— 值是 `-XX:` 开头的，分离形式要靠 clap 的
+	// allow_hyphen_values 才能活下来。这里把形式和内容一起锁住。
 	for _, want := range []string{"launch", "--version", "1.20.1", "--dir", dir,
-		"--username", "Player", "--java", "/usr/bin/java", "--xmx", "4096"} {
+		"--username", "Player", "--java", "/usr/bin/java", "--xmx", "4096",
+		"--xms", "1024", "--jvm-args=-XX:+UseG1GC -XX:MaxGCPauseMillis=200"} {
 		if !strings.Contains(out.Args, want) {
 			t.Fatalf("argv = %q, missing %q", out.Args, want)
 		}
+	}
+}
+
+// TestLaunch_OptionalArgsOmitted: 缺省的内存/JVM 参数不能变成空旗标 ——
+// 空的 --xmx "" 会让 clap 解析失败，整次启动挂在参数校验上。
+func TestLaunch_OptionalArgsOmitted(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("fake launcher uses /bin/sh")
+	}
+	joined := `printf '{"type":"result","success":true,"data":{"args":"%s"}}\n' "$*"`
+	bin := filepath.Join(t.TempDir(), "mpack-launcher")
+	if err := os.WriteFile(bin, []byte("#!/bin/sh\n"+joined+"\n"), 0o755); err != nil {
+		t.Fatalf("write fake launcher: %v", err)
+	}
+	r := &launcher.Runner{BinPath: bin, Available: true}
+
+	data, err := r.Launch(context.Background(), launcher.LaunchSpec{
+		Version: "1.20.1", MinecraftDir: "/tmp/mc", Username: "Player",
+	}, nil)
+	if err != nil {
+		t.Fatalf("Launch: %v", err)
+	}
+	for _, unwanted := range []string{"--xmx", "--xms", "--jvm-args"} {
+		if strings.Contains(string(data), unwanted) {
+			t.Fatalf("argv = %s, want no %s when unset", data, unwanted)
+		}
+	}
+}
+
+func TestLaunchManaged_CancelBeforeStartedReapsProcessTree(t *testing.T) {
+	t.Setenv("MPACK_LAUNCHER_TEST_HELPER", "blocked")
+	r := &launcher.Runner{BinPath: os.Args[0], Available: true}
+	ctx, cancel := context.WithCancel(context.Background())
+	time.AfterFunc(75*time.Millisecond, cancel)
+	started := time.Now()
+	_, err := r.LaunchManaged(ctx, launcher.LaunchSpec{Version: "1.20.1", MinecraftDir: t.TempDir(), Username: "Player"}, launcher.ManagedHandlers{})
+	if err == nil {
+		t.Fatal("canceled launch should fail before started")
+	}
+	if time.Since(started) > 4*time.Second {
+		t.Fatalf("cancel took too long: %s", time.Since(started))
+	}
+}
+
+func TestLaunchManaged_CancelAfterStartedKeepsSessionStream(t *testing.T) {
+	t.Setenv("MPACK_LAUNCHER_TEST_HELPER", "started")
+	r := &launcher.Runner{BinPath: os.Args[0], Available: true}
+	ctx, cancel := context.WithCancel(context.Background())
+	logs := make(chan string, 1)
+	exits := make(chan int, 1)
+	start, err := r.LaunchManaged(ctx, launcher.LaunchSpec{Version: "1.20.1", MinecraftDir: t.TempDir(), Username: "Player"}, launcher.ManagedHandlers{
+		OnLog:  func(_, line string) { logs <- line },
+		OnExit: func(code int) { exits <- code },
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if start.PID != 4242 || !start.Managed {
+		t.Fatalf("start = %+v", start)
+	}
+	cancel()
+	select {
+	case line := <-logs:
+		if line != "still alive" {
+			t.Fatalf("log = %q", line)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("session observer stopped after task cancellation")
+	}
+	select {
+	case code := <-exits:
+		if code != 0 {
+			t.Fatalf("exit code = %d", code)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("missing managed session exit")
+	}
+}
+
+func TestLaunchManaged_ObserverEndAfterStartedReportsLostNotExit(t *testing.T) {
+	t.Setenv("MPACK_LAUNCHER_TEST_HELPER", "lost")
+	r := &launcher.Runner{BinPath: os.Args[0], Available: true}
+	lost := make(chan struct {
+		pid int
+		err error
+	}, 1)
+	exits := make(chan int, 1)
+	start, err := r.LaunchManaged(context.Background(), launcher.LaunchSpec{Version: "1.20.1", MinecraftDir: t.TempDir(), Username: "Player"}, launcher.ManagedHandlers{
+		OnExit: func(code int) { exits <- code },
+		OnLost: func(pid int, err error) {
+			lost <- struct {
+				pid int
+				err error
+			}{pid, err}
+		},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if start.PID != 4343 {
+		t.Fatalf("start pid=%d, want 4343", start.PID)
+	}
+	select {
+	case event := <-lost:
+		if event.pid != 4343 || event.err == nil || !strings.Contains(event.err.Error(), "without an exit event") {
+			t.Fatalf("lost event = %+v", event)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("observer EOF did not report lost")
+	}
+	select {
+	case code := <-exits:
+		t.Fatalf("observer EOF fabricated exit code %d", code)
+	default:
+	}
+}
+
+func TestLaunchManaged_ForwardsAIDebugAndReturnsSession(t *testing.T) {
+	t.Setenv("MPACK_LAUNCHER_TEST_HELPER", "ai-debug")
+	runner := &launcher.Runner{BinPath: os.Args[0]}
+	start, err := runner.LaunchManaged(context.Background(), launcher.LaunchSpec{AIDebug: true}, launcher.ManagedHandlers{})
+	if err != nil || start.DebugSessionID != "12345678-1234-1234-1234-123456789abc" {
+		t.Fatalf("managed debug launch = %+v, %v", start, err)
+	}
+}
+
+func TestLaunchManaged_RejectsStartedResultWithoutPID(t *testing.T) {
+	t.Setenv("MPACK_LAUNCHER_TEST_HELPER", "invalid-started")
+	r := &launcher.Runner{BinPath: os.Args[0], Available: true}
+	_, err := r.LaunchManaged(context.Background(), launcher.LaunchSpec{Version: "1.20.1", MinecraftDir: t.TempDir(), Username: "Player"}, launcher.ManagedHandlers{})
+	if err == nil || !strings.Contains(err.Error(), "positive pid") {
+		t.Fatalf("invalid started result error = %v, want positive-pid rejection", err)
+	}
+}
+
+func TestLaunchManaged_ReportsLostAtStreamEndBeforeCLIExit(t *testing.T) {
+	t.Setenv("MPACK_LAUNCHER_TEST_HELPER", "started-close-stdout")
+	pidFile := filepath.Join(t.TempDir(), "pid")
+	releaseFile := filepath.Join(t.TempDir(), "release")
+	doneFile := filepath.Join(t.TempDir(), "done")
+	t.Setenv("MPACK_LAUNCHER_HELPER_PID_FILE", pidFile)
+	t.Setenv("MPACK_LAUNCHER_HELPER_RELEASE_FILE", releaseFile)
+	t.Setenv("MPACK_LAUNCHER_HELPER_DONE_FILE", doneFile)
+	t.Cleanup(func() {
+		_ = os.WriteFile(releaseFile, []byte("release"), 0o600)
+		deadline := time.Now().Add(2 * time.Second)
+		for time.Now().Before(deadline) {
+			if _, err := os.Stat(doneFile); err == nil {
+				return
+			}
+			time.Sleep(10 * time.Millisecond)
+		}
+	})
+
+	r := &launcher.Runner{BinPath: os.Args[0], Available: true}
+	lost := make(chan struct {
+		pid int
+		err error
+	}, 1)
+	start, err := r.LaunchManaged(context.Background(), launcher.LaunchSpec{Version: "1.20.1", MinecraftDir: t.TempDir(), Username: "Player"}, launcher.ManagedHandlers{
+		OnLost: func(pid int, err error) {
+			lost <- struct {
+				pid int
+				err error
+			}{pid, err}
+		},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if start.PID != 4455 {
+		t.Fatalf("started pid=%d, want 4455", start.PID)
+	}
+	select {
+	case event := <-lost:
+		if event.pid != 4455 || event.err == nil {
+			t.Fatalf("lost event = %+v", event)
+		}
+		if _, err := os.Stat(doneFile); err == nil {
+			t.Fatal("lost was reported only after the launcher helper exited")
+		}
+	case <-time.After(300 * time.Millisecond):
+		t.Fatal("stream EOF did not report lost while the launcher process remained alive")
+	}
+	if _, err := os.Stat(pidFile); err != nil {
+		t.Fatalf("launcher helper did not reach its post-start gate: %v", err)
 	}
 }
 

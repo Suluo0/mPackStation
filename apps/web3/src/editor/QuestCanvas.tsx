@@ -2,7 +2,8 @@ import {useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState} from
 import type {PointerEvent as RPointerEvent} from 'react';
 import type {QuestEdge, QuestNode} from '../api/content';
 import {Icon} from '../ui/Icon';
-import {useContextMenu} from '../ui/ContextMenu';
+import {useContextMenu} from '../ui/useContextMenu';
+import {useCopyText} from '../ui/useCopyText';
 
 /* 任务书画布 —— 与 FTB Quests 同一套交互：
    网格背景 / 节点自由摆放 / 拖拽移动 / 前置依赖连线（带箭头）/ 缩放平移 /
@@ -64,6 +65,7 @@ export function QuestCanvas({nodes, edges, selectedId, scopeKey, colorOf, iconOf
   const [pan, setPan] = useState<{sx: number; sy: number; vx: number; vy: number} | null>(null);
   /* 右键菜单走 ui/ContextMenu：坐标、Esc、出视口翻转都在组件里，这里只给条目。 */
   const menu = useContextMenu();
+  const clipboard = useCopyText();
 
   const byId = useMemo(() => new Map(nodes.map(n => [n.id, n])), [nodes]);
 
@@ -311,6 +313,8 @@ export function QuestCanvas({nodes, edges, selectedId, scopeKey, colorOf, iconOf
               onPointerCancel={endDrag}
               onContextMenu={e => menu.open(e, [
                 {label: '编辑这个任务', icon: 'wrench', action: () => onSelect(n.id)},
+                {label: '复制任务名称', icon: 'copy', action: () => { void clipboard.copy(n.title || n.id); }},
+                {label: '复制任务 ID', icon: 'copy', action: () => { void clipboard.copy(n.id); }},
                 {separator: true},
                 {label: '删除任务', icon: 'trash', danger: true, action: () => onDelete(n.id)},
               ])}>
@@ -353,6 +357,7 @@ export function QuestCanvas({nodes, edges, selectedId, scopeKey, colorOf, iconOf
         </div>
       )}
 
+      {clipboard.error && <div className="qc-hud" role="alert">{clipboard.error}</div>}
       {menu.menu}
     </div>
   );

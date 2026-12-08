@@ -1,0 +1,35 @@
+=== RUN   TestDeleteOfADirectoryIsRefused
+--- PASS: TestDeleteOfADirectoryIsRefused (0.00s)
+=== RUN   TestCreateDirectoryMakesOneRealDirectory
+--- PASS: TestCreateDirectoryMakesOneRealDirectory (0.01s)
+=== RUN   TestCreateDirectoryRootLevelAndNestedParents
+--- PASS: TestCreateDirectoryRootLevelAndNestedParents (0.00s)
+=== RUN   TestCreateDirectoryRefusesExistingEntries
+--- PASS: TestCreateDirectoryRefusesExistingEntries (0.00s)
+=== RUN   TestCreateDirectoryRefusesUnusableNames
+--- PASS: TestCreateDirectoryRefusesUnusableNames (0.00s)
+=== RUN   TestCreateDirectoryRespectsWritePermission
+--- PASS: TestCreateDirectoryRespectsWritePermission (0.00s)
+=== RUN   TestCreateDirectoryAfterClose
+--- PASS: TestCreateDirectoryAfterClose (0.00s)
+=== RUN   TestCreateDirectoryRefusesASymlinkedParent
+--- PASS: TestCreateDirectoryRefusesASymlinkedParent (0.21s)
+=== RUN   TestMkdirAndCreateDirectoryShareOneRule
+--- PASS: TestMkdirAndCreateDirectoryShareOneRule (0.00s)
+=== RUN   TestListDirectoryPagesWithoutGapsOrRepeats
+--- PASS: TestListDirectoryPagesWithoutGapsOrRepeats (0.01s)
+=== RUN   TestListDirectorySkipsStagedNames
+--- PASS: TestListDirectorySkipsStagedNames (0.00s)
+=== RUN   TestListDirectoryRejectsBadLimitsAndCursors
+--- PASS: TestListDirectoryRejectsBadLimitsAndCursors (0.00s)
+=== RUN   TestListDirectoryRequiresARealParent
+--- PASS: TestListDirectoryRequiresARealParent (0.00s)
+=== RUN   TestListDirectoryAfterClose
+--- PASS: TestListDirectoryAfterClose (0.00s)
+=== RUN   TestRenameRecoveryRefusesADestinationDirectoryThatVanished
+--- PASS: TestRenameRecoveryRefusesADestinationDirectoryThatVanished (0.01s)
+PASS
+ok  	github.com/Suluo0/mPackStation/modules/resourcefs	0.298s
+testing: warning: no tests to run
+PASS
+ok  	github.com/Suluo0/mPackStation/modules/resourcefs/examples/smallhost	0.047s [no tests to run]

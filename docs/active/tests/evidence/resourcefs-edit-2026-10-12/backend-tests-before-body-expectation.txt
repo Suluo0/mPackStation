@@ -1,0 +1,18 @@
+?   	mpackstation/cmd/server	[no test files]
+ok  	mpackstation/internal/blobstore	(cached)
+ok  	mpackstation/internal/catalogtext	(cached)
+ok  	mpackstation/internal/config	(cached)
+ok  	mpackstation/internal/httpapi	32.135s
+ok  	mpackstation/internal/instlock	(cached)
+ok  	mpackstation/internal/logging	(cached)
+ok  	mpackstation/internal/obs	(cached)
+ok  	mpackstation/internal/platform	(cached)
+ok  	mpackstation/internal/provider	(cached)
+ok  	mpackstation/internal/service	69.391s
+ok  	mpackstation/internal/service/launcher	(cached)
+--- FAIL: TestCatalogQueryRecipesDirectTagsDedupMentionAndDetails (0.23s)
+    catalog_query_read_test.go:410: <nil>
+FAIL
+FAIL	mpackstation/internal/store	41.442s
+ok  	mpackstation/internal/task	4.614s
+FAIL

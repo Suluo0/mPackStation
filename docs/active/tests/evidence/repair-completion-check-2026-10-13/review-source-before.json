@@ -1,0 +1,46 @@
+{
+  "recorded_at": "2026-10-13T12:26:24.243898+00:00",
+  "files": [
+    {
+      "path": "apps/server/internal/task/task.go",
+      "sha256": "8be7feb6520f647cbe8f18f8e8c635e319358bedd1e3e81ad150608a6207b837"
+    },
+    {
+      "path": "apps/server/internal/store/pack_repo.go",
+      "sha256": "5c56ade6a2e5bf2dc095241a277c2ba4a9b4bd92a51d662beed7ec2795b3cbc9"
+    },
+    {
+      "path": "apps/server/internal/store/read_pool.go",
+      "sha256": "830b3f04cbad878e233dd86bf7da279dd4ba021322b52b864a94a3054c9c2328"
+    },
+    {
+      "path": "apps/server/internal/platform/secretbox.go",
+      "sha256": "7cfa3a76fdfa8e8a0e847d0e3576f355c448fe8edeb4718ff2c5b54326de8a5e"
+    },
+    {
+      "path": "apps/server/internal/service/api.go",
+      "sha256": "bc9611f5f3e9afb5245978ea56cd20a871a161ce7618eb093c6393022db16b6f"
+    },
+    {
+      "path": "apps/server/internal/application/composition/composition.go",
+      "sha256": "d9af3029d483ed5ea3f934d47ae0cae9f91526dbf2fa9b2f417e285ff92c2e9e"
+    },
+    {
+      "path": "launcherCore/Cargo.toml",
+      "sha256": "d1bd813ae19e5d390c11b0fc3a2c2a20ceb110454895afe6f2a7359c9fe6ce64"
+    },
+    {
+      "path": "launcherCore/Cargo.lock",
+      "sha256": "bf198323ab01e9b1a38f511a0c7db2db92284ffe2a8ee9faf6010190cf4ce522"
+    },
+    {
+      "path": "apps/web3/tests/catalog-regex-parity.test.mjs",
+      "sha256": "89d29ab93c1c623e2292e35c870dbc2be08e9407b5c0fe732339a51cf95c1ed2"
+    },
+    {
+      "path": "apps/server/internal/store/testdata/frontend-regex.json",
+      "sha256": "240327db5f9414cd2a83f750d030a3fabaa905aecda74ca768ca8fb1e6a04bb3"
+    }
+  ],
+  "scope": "read-only completion review; overlay adds tests only in tool view, no production/test source replaced"
+}

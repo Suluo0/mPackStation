@@ -1,0 +1,2 @@
+ok  	mpackstation/internal/service	1.529s
+ok  	mpackstation/internal/store	2.412s

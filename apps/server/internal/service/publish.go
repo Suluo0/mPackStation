@@ -54,15 +54,27 @@ type P7Service struct {
 	registry *provider.Registry
 	queue    *task.Queue
 	now      func() time.Time
+	// Only invocation-local copies carry a commit authority. The shared HTTP
+	// and task registration object is never mutated by a running handler.
+	commitFn func(ctx context.Context, fn func(ctx context.Context, repo *store.Repository) error) error
+}
+
+func (s *P7Service) commitRepo(ctx context.Context, fn func(ctx context.Context, repo *store.Repository) error) error {
+	return runCommit(ctx, s.repo, s.commitFn, fn)
+}
+
+func (s *P7Service) withFencedCommit(ex *task.Execution, auth *task.CommitAuthority, inputVersion string) *P7Service {
+	view := *s
+	view.commitFn = fencedCommit(s.repo, ex, auth, inputVersion)
+	return &view
 }
 
 // NewP7Service creates the P7 service over a migrated database.
-func NewP7Service(db *sql.DB) *P7Service {
+func NewP7Service(db *sql.DB, readers ...*sql.DB) *P7Service {
 	if db == nil {
 		return &P7Service{now: time.Now}
 	}
-	q, _ := task.NewQueue(db)
-	return &P7Service{repo: store.NewRepository(db), now: time.Now, queue: q}
+	return &P7Service{repo: repositoryWithReaders(db, readers), now: time.Now}
 }
 
 // RegisterExportDirectory forwards the explicit destination approval through
@@ -139,13 +151,18 @@ func (s *P7Service) PublishPack(ctx context.Context, in PublishInput) (Release, 
 	if err := validatePublishInput(in); err != nil {
 		return Release{}, err
 	}
-	if _, err := s.repo.GetPackVersion(ctx, in.PackID, in.PackVersionID); err != nil {
+	// Reads that decide admission run on their own bounded context: after a
+	// cancel the invocation context is dead, and "may I commit?" must still be
+	// answerable, otherwise the refusal reads as `context canceled` (B-14).
+	admitCtx, cancelAdmit := admissionContext(ctx)
+	defer cancelAdmit()
+	if _, err := s.repo.GetPackVersion(admitCtx, in.PackID, in.PackVersionID); err != nil {
 		if IsNotFound(err) {
 			return Release{}, NotFoundError("pack_version_not_found", "pack version not found")
 		}
 		return Release{}, err
 	}
-	artifact, err := s.repo.GetArtifact(ctx, in.ArtifactID)
+	artifact, err := s.repo.GetArtifact(admitCtx, in.ArtifactID)
 	if err != nil {
 		if IsNotFound(err) {
 			return Release{}, NotFoundError("artifact_not_found", "artifact not found")
@@ -158,8 +175,16 @@ func (s *P7Service) PublishPack(ctx context.Context, in PublishInput) (Release, 
 	now := s.nowMillis()
 	requestState, _ := json.Marshal(map[string]any{"request": map[string]string{"projectId": in.ProjectID, "versionId": in.VersionID}})
 	created := store.ReleaseRecord{ID: newID("release"), PackID: in.PackID, PackVersionID: in.PackVersionID, Provider: in.Provider, Status: "pending", IdempotencyKey: in.IdempotencyKey, RemoteState: string(requestState), ArtifactID: in.ArtifactID, CreatedAt: now, UpdatedAt: now}
-	rel, err := s.repo.CreateRelease(ctx, created)
-	if err != nil {
+	// The release row is the durable admission of the publication and the
+	// idempotency record that prevents a second external call. It is written
+	// under the caller's fenced commit transaction when a task handler drives
+	// the publish, so admission and authority cannot be separated (B-14).
+	var rel store.ReleaseRecord
+	if err := s.commitRepo(admitCtx, func(ctx context.Context, repo *store.Repository) error {
+		var rerr error
+		rel, rerr = repo.CreateRelease(ctx, created)
+		return rerr
+	}); err != nil {
 		return Release{}, err
 	}
 	if rel.PackID != in.PackID || rel.PackVersionID != in.PackVersionID || rel.ArtifactID != in.ArtifactID {

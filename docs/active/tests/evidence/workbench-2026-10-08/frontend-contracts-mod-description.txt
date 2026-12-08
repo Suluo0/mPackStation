@@ -1,0 +1,30 @@
+✔ historical completions establish a baseline without triggering refresh (0.7459ms)
+✔ success, failed batches and cancellations refresh their durable partial results once (0.1732ms)
+✔ fast tasks completed entirely between polls still refresh (0.1076ms)
+✔ another pack, unrelated tasks and nonterminal progress do not refresh content (0.0934ms)
+✔ a catalog completion is observed even when a parse finished in the same poll (0.1161ms)
+✔ trace survives a document restart, bounds count and includes actual signal details (2.9057ms)
+✔ oversized payloads, corrupt storage and quota errors cannot disrupt the app (13.5383ms)
+✔ development signals are distinguished and every listener is removed on dispose (1.0476ms)
+✔ description accepts a declared summary or explicit absence and rejects an unknown source (1.974ms)
+✔ expanded member read is scoped and preserves unreadable-file errors (15.9812ms)
+✔ asset schema accepts real file roles and rejects synthetic mods or malformed hashes (1.6279ms)
+✔ reclassification adapts the real response and refreshes only the affected pack (12.692ms)
+✔ asset listing uses the backend API path and validates its envelope (0.7988ms)
+✔ a saved classification still refreshes when queuing the catalog fails (0.6965ms)
+✔ tail windows widen from the same cursor and retain early output (3.9583ms)
+✔ exact window boundary and incremental replay do not skip output (0.5105ms)
+✔ live output received before history stays present and duplicates merge once (1.0925ms)
+✔ late response after switching sessions never publishes (0.1705ms)
+✔ read errors and non-advancing responses are rejected (0.5996ms)
+✔ all levels including unknown and RAW are on by default; search combines with exclusions (0.2268ms)
+✔ task detail accepts the actual Windows local-offset completion response (12.7629ms)
+✔ task times accept UTC, positive/negative offsets and null, but reject unzoned or malformed values (0.3169ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 300.5304

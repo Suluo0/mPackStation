@@ -1,0 +1,8 @@
+{
+  "documents": 4,
+  "broken_links": [],
+  "source_fingerprints_valid": 17,
+  "functional_validation": "passed",
+  "performance_threshold": "failed",
+  "shared_environment_actions": false
+}

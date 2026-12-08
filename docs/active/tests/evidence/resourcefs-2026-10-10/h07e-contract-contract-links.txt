@@ -1,0 +1,36 @@
+markdown files scanned: 153
+relative links checked: 646
+unresolved in the files this round touched: 0
+unresolved inherited from earlier docs (recorded, not fixed this round): 22
+UNRESOLVED(pre-existing)	docs/active/api/README.md -> ./audit/
+UNRESOLVED(pre-existing)	docs/active/architecture/launcher-core-architecture.md -> launcher-core-spec.md
+UNRESOLVED(pre-existing)	docs/active/architecture/整合包与模组相关-表结构设计.md -> ../../apps/server/internal/store/migrations/0002_v7_core.sql
+UNRESOLVED(pre-existing)	docs/active/architecture/整合包与模组相关-表结构设计.md -> ../../apps/server/internal/store/migrations/0005_mod_identity.sql
+UNRESOLVED(pre-existing)	docs/active/architecture/整合包与模组相关-表结构设计.md -> ../../apps/server/internal/store/migrations/0008_mod_content.sql
+UNRESOLVED(pre-existing)	docs/active/architecture/整合包与模组相关-表结构设计.md -> ../../apps/server/internal/store/migrations/0013_item_catalog.sql
+UNRESOLVED(pre-existing)	docs/active/architecture/整合包与模组相关-表结构设计.md -> ../../apps/server/internal/store/mod_repo.go
+UNRESOLVED(pre-existing)	docs/active/architecture/整合包与模组相关-表结构设计.md -> ../../apps/server/internal/store/mod_content_repo.go
+UNRESOLVED(pre-existing)	docs/active/architecture/整合包与模组相关-表结构设计.md -> ../../apps/server/internal/service/mod_content_task.go
+UNRESOLVED(pre-existing)	docs/active/architecture/整合包与模组相关-表结构设计.md -> ../../apps/server/internal/store/catalog_repo.go
+UNRESOLVED(pre-existing)	docs/active/architecture/整合包与模组相关-表结构设计.md -> ../../apps/server/internal/service/item_catalog.go
+UNRESOLVED(pre-existing)	docs/active/design/workbench-interaction-design.md -> ./web2-step1-framework.md
+UNRESOLVED(pre-existing)	docs/active/design/workbench-interaction-design.md -> ./web2-step2-shell-and-pages.md
+UNRESOLVED(pre-existing)	docs/active/design/workbench-interaction-design.md -> ./web2-step3-domain-widgets.md
+UNRESOLVED(pre-existing)	docs/active/design/workbench-interaction-design.md -> ./workbench-v2-implementation-plan.md
+UNRESOLVED(pre-existing)	docs/active/issues/workbench-iteration-2026-10-07.md -> ../tests/evidence/workbench-2026-10-08/go-vet-vcs-assets.txt
+UNRESOLVED(pre-existing)	docs/active/project-state/HANDOFF.md -> ../tests/evidence/workbench-2026-10-08/go-vet-vcs-assets.txt
+UNRESOLVED(pre-existing)	docs/active/project-state/history/2026-10-08-session-summary.md -> ../../tests/evidence/workbench-2026-10-08/go-vet-vcs-assets.txt
+UNRESOLVED(pre-existing)	docs/active/standards/build-and-deploy.md -> ../deploy/smoke-test.md
+UNRESOLVED(pre-existing)	docs/active/standards/development-priority.md -> backend-architecture-v7.md
+UNRESOLVED(pre-existing)	docs/active/tests/workbench-iteration-2026-10-07.md -> evidence/workbench-2026-10-08/go-vet-generation.txt
+UNRESOLVED(pre-existing)	docs/active/tests/workbench-iteration-2026-10-07.md -> evidence/workbench-2026-10-08/go-vet-vcs-assets.txt
+PASS	contract links standards	actual=true
+PASS	contract links errors table	actual=true
+PASS	contract links auth	actual=true
+PASS	contract links the architecture plan	actual=true
+PASS	contract links the playbook	actual=true
+PASS	contract links the progress doc	actual=true
+PASS	contract links the tag-member contract	actual=true
+PASS	registry points at the contract	actual=true
+PASS	playbook points at the contract	actual=true
+links gate: files=153 links=646 owned_unresolved=0 inherited_unresolved=22 failed=0

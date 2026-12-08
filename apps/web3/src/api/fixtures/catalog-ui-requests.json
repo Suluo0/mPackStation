@@ -1,0 +1,5 @@
+[
+  {"path":"/api/packs/p/catalog/stats","query":{}},
+  {"path":"/api/packs/p/catalog/resources","query":{"generation":"generation-1","kind":"item_model","limit":"8","q":"bamboo","registry":"item","locale":"zh_cn"}},
+  {"path":"/api/packs/p/catalog/names","query":{"generation":"generation-1","locale":"zh_cn","kind":"item_model","registry":"item","ids":"minecraft:bamboo"}}
+]

@@ -1,0 +1,25 @@
+2026-10-12T18:14:55.432+08:00 INFO task started task_id=t-1791800093502168300-1 worker=server-worker epoch=1 kind=catalog_init
+2026-10-12T18:14:55.434+08:00 INFO catalog stage completed pack_id=pack-c29379abbc4a7914c61475ba request_id=task:t-1791800093502168300-1 stage=minecraft_input elapsed_ms=1
+2026-10-12T18:14:55.434+08:00 INFO catalog stage started pack_id=pack-c29379abbc4a7914c61475ba request_id=task:t-1791800093502168300-1 stage=source_snapshot
+2026-10-12T18:14:57.165+08:00 INFO catalog stage completed pack_id=pack-c29379abbc4a7914c61475ba request_id=task:t-1791800093502168300-1 stage=source_snapshot elapsed_ms=1730
+2026-10-12T18:14:57.165+08:00 INFO catalog stage started pack_id=pack-c29379abbc4a7914c61475ba request_id=task:t-1791800093502168300-1 stage=resolve_content
+2026-10-12T18:15:00.772+08:00 INFO catalog stage completed pack_id=pack-c29379abbc4a7914c61475ba request_id=task:t-1791800093502168300-1 stage=resolve_content elapsed_ms=3606
+2026-10-12T18:15:00.772+08:00 INFO catalog stage started pack_id=pack-c29379abbc4a7914c61475ba request_id=task:t-1791800093502168300-1 stage=render_icons
+2026-10-12T18:15:50.716+08:00 INFO catalog stage completed pack_id=pack-c29379abbc4a7914c61475ba request_id=task:t-1791800093502168300-1 stage=render_icons elapsed_ms=49943
+2026-10-12T18:15:50.716+08:00 INFO catalog stage started pack_id=pack-c29379abbc4a7914c61475ba request_id=task:t-1791800093502168300-1 stage=compatibility_publish
+2026-10-12T18:16:27.622+08:00 INFO catalog stage completed pack_id=pack-c29379abbc4a7914c61475ba request_id=task:t-1791800093502168300-1 stage=compatibility_publish elapsed_ms=36906
+2026-10-12T18:16:27.622+08:00 INFO catalog stage started pack_id=pack-c29379abbc4a7914c61475ba request_id=task:t-1791800093502168300-1 stage=generation_publish
+2026-10-12T18:16:27.622+08:00 INFO catalog stage exited pack_id=pack-c29379abbc4a7914c61475ba request_id=task:t-1791800093502168300-1 stage=generation_publish elapsed_ms=0
+2026-10-12T18:16:32.624+08:00 WARN expired task leases recovered count=1
+2026-10-12T18:16:32.625+08:00 INFO task started task_id=t-1791800093502168300-1 worker=server-worker epoch=1 kind=catalog_init
+2026-10-12T18:16:32.625+08:00 INFO catalog stage completed pack_id=pack-c29379abbc4a7914c61475ba request_id=task:t-1791800093502168300-1 stage=minecraft_input elapsed_ms=0
+2026-10-12T18:16:32.625+08:00 INFO catalog stage started pack_id=pack-c29379abbc4a7914c61475ba request_id=task:t-1791800093502168300-1 stage=source_snapshot
+2026-10-12T18:16:34.362+08:00 INFO catalog stage completed pack_id=pack-c29379abbc4a7914c61475ba request_id=task:t-1791800093502168300-1 stage=source_snapshot elapsed_ms=1736
+2026-10-12T18:16:34.362+08:00 INFO catalog stage started pack_id=pack-c29379abbc4a7914c61475ba request_id=task:t-1791800093502168300-1 stage=resolve_content
+2026-10-12T18:16:37.844+08:00 INFO catalog stage completed pack_id=pack-c29379abbc4a7914c61475ba request_id=task:t-1791800093502168300-1 stage=resolve_content elapsed_ms=3482
+2026-10-12T18:16:37.844+08:00 INFO catalog stage started pack_id=pack-c29379abbc4a7914c61475ba request_id=task:t-1791800093502168300-1 stage=render_icons
+2026-10-12T18:17:26.964+08:00 INFO catalog stage completed pack_id=pack-c29379abbc4a7914c61475ba request_id=task:t-1791800093502168300-1 stage=render_icons elapsed_ms=49119
+2026-10-12T18:17:26.964+08:00 INFO catalog stage started pack_id=pack-c29379abbc4a7914c61475ba request_id=task:t-1791800093502168300-1 stage=compatibility_publish
+2026-10-12T18:17:53.006+08:00 INFO catalog stage completed pack_id=pack-c29379abbc4a7914c61475ba request_id=task:t-1791800093502168300-1 stage=compatibility_publish elapsed_ms=26042
+2026-10-12T18:17:53.006+08:00 INFO catalog stage started pack_id=pack-c29379abbc4a7914c61475ba request_id=task:t-1791800093502168300-1 stage=generation_publish
+2026-10-12T18:32:19.217+08:00 INFO catalog stage exited pack_id=pack-c29379abbc4a7914c61475ba request_id=task:t-1791800093502168300-1 stage=generation_publish elapsed_ms=866210

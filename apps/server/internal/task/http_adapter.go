@@ -2,7 +2,6 @@ package task
 
 import (
 	"context"
-	"database/sql"
 	"errors"
 	"fmt"
 )
@@ -16,14 +15,14 @@ type HTTPAdapter struct {
 	queue *Queue
 }
 
-// NewHTTPAdapter creates a task facade over an explicit database handle.
-// A nil db or a queue construction failure yields an unavailable adapter.
-func NewHTTPAdapter(db *sql.DB) *HTTPAdapter {
-	if db == nil {
-		return &HTTPAdapter{}
-	}
-	queue, err := NewQueue(db)
-	if err != nil {
+// NewHTTPAdapter exposes the queue owned by process composition.
+//
+// The adapter deliberately cannot build a queue from a database handle: a
+// second queue would not share the worker's running-execution map, so pause
+// and cancel could not stop the handler that is actually executing (B-01).
+// A nil queue yields an unavailable adapter.
+func NewHTTPAdapter(queue *Queue) *HTTPAdapter {
+	if queue == nil {
 		return &HTTPAdapter{}
 	}
 	return &HTTPAdapter{queue: queue}

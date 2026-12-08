@@ -1,0 +1,2125 @@
+{
+  "recorded_at_local": "2026-10-12 19:15:42",
+  "generation": "generation-19fa949b25daacdfc05c79b8",
+  "requests": [
+    {
+      "path": "/names",
+      "query": {
+        "generation": "generation-19fa949b25daacdfc05c79b8",
+        "ids": "minecraft:bamboo_door",
+        "kind": "item_model",
+        "registry": "item",
+        "locale": "zh_cn"
+      },
+      "status": 200,
+      "bytes": 485,
+      "elapsed_ms": 109.0,
+      "mime": "application/json; charset=utf-8",
+      "response": {
+        "generation": "generation-19fa949b25daacdfc05c79b8",
+        "stale": false,
+        "completeness": "partial",
+        "locale": "zh_cn",
+        "kind": "item_model",
+        "registry": "item",
+        "resolved": [
+          {
+            "id": "minecraft:bamboo_door",
+            "keyId": "key-ce0e5abe9b022fef6383a53e",
+            "displayName": "竹门",
+            "resolvedLocale": "zh_cn",
+            "icon": {
+              "status": "ready",
+              "mime": "image/png",
+              "width": 32,
+              "height": 32,
+              "rendererVersion": "item-icon-v3",
+              "inputSha256": "aae02ed86794718fb10508a05c1fd9a01222665a646ea2cf7e847301e490403c",
+              "reason": ""
+            }
+          }
+        ],
+        "missing": []
+      }
+    },
+    {
+      "path": "/resources/key-ce0e5abe9b022fef6383a53e/icon",
+      "query": {
+        "generation": "generation-19fa949b25daacdfc05c79b8"
+      },
+      "status": 200,
+      "bytes": 492,
+      "elapsed_ms": 0.0,
+      "mime": "image/png"
+    },
+    {
+      "path": "/resources",
+      "query": {
+        "generation": "generation-19fa949b25daacdfc05c79b8",
+        "kind": "recipe",
+        "registry": "recipe",
+        "relatedTo": "minecraft:bamboo_door",
+        "relatedRegistry": "item",
+        "role": "output",
+        "limit": 20,
+        "total": 1,
+        "sort": "def",
+        "locale": "zh_cn"
+      },
+      "status": 200,
+      "bytes": 1466,
+      "elapsed_ms": 110.0,
+      "mime": "application/json; charset=utf-8",
+      "response": {
+        "generation": "generation-19fa949b25daacdfc05c79b8",
+        "stale": false,
+        "completeness": "partial",
+        "locale": "zh_cn",
+        "nextCursor": "",
+        "previousCursor": "",
+        "total": 1,
+        "resources": [
+          {
+            "keyId": "key-fcceb1634ce688e31dbb99af",
+            "id": "minecraft:bamboo_door",
+            "kind": "recipe",
+            "registry": "recipe",
+            "displayName": "minecraft:bamboo_door",
+            "resolvedLocale": "",
+            "type": "minecraft:crafting_shaped",
+            "availability": "available",
+            "sourceId": "source-e62cd01bc9dd2c638cf2ebcd",
+            "sourceName": "minecraft-pack-c29379abbc4a7914c61475ba",
+            "definitionId": "definition-5696b20427502a47d4df1bb4",
+            "definitionPath": "data/minecraft/recipe/bamboo_door.json",
+            "relations": [
+              {
+                "role": "input",
+                "kind": "item",
+                "id": "minecraft:bamboo_planks",
+                "slot": 0,
+                "alternative": 0,
+                "count": 1,
+                "certainty": "confirmed"
+              },
+              {
+                "role": "input",
+                "kind": "item",
+                "id": "minecraft:bamboo_planks",
+                "slot": 1,
+                "alternative": 0,
+                "count": 1,
+                "certainty": "confirmed"
+              },
+              {
+                "role": "input",
+                "kind": "item",
+                "id": "minecraft:bamboo_planks",
+                "slot": 3,
+                "alternative": 0,
+                "count": 1,
+                "certainty": "confirmed"
+              },
+              {
+                "role": "input",
+                "kind": "item",
+                "id": "minecraft:bamboo_planks",
+                "slot": 4,
+                "alternative": 0,
+                "count": 1,
+                "certainty": "confirmed"
+              },
+              {
+                "role": "input",
+                "kind": "item",
+                "id": "minecraft:bamboo_planks",
+                "slot": 6,
+                "alternative": 0,
+                "count": 1,
+                "certainty": "confirmed"
+              },
+              {
+                "role": "input",
+                "kind": "item",
+                "id": "minecraft:bamboo_planks",
+                "slot": 7,
+                "alternative": 0,
+                "count": 1,
+                "certainty": "confirmed"
+              },
+              {
+                "role": "output",
+                "kind": "item",
+                "id": "minecraft:bamboo_door",
+                "slot": 0,
+                "alternative": 0,
+                "count": 3,
+                "certainty": "confirmed"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "path": "/definition",
+      "query": {
+        "generation": "generation-19fa949b25daacdfc05c79b8",
+        "keyId": "key-fcceb1634ce688e31dbb99af"
+      },
+      "status": 200,
+      "bytes": 787,
+      "elapsed_ms": 0.0,
+      "mime": "application/json; charset=utf-8",
+      "response": {
+        "generation": "generation-19fa949b25daacdfc05c79b8",
+        "stale": false,
+        "keyId": "key-fcceb1634ce688e31dbb99af",
+        "id": "minecraft:bamboo_door",
+        "kind": "recipe",
+        "registry": "recipe",
+        "definitionId": "definition-5696b20427502a47d4df1bb4",
+        "definitionPath": "data/minecraft/recipe/bamboo_door.json",
+        "sourceId": "source-e62cd01bc9dd2c638cf2ebcd",
+        "revision": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+        "origin": "selected_definition",
+        "rawText": "{\n  \"type\": \"minecraft:crafting_shaped\",\n  \"category\": \"redstone\",\n  \"group\": \"wooden_door\",\n  \"key\": {\n    \"#\": {\n      \"item\": \"minecraft:bamboo_planks\"\n    }\n  },\n  \"pattern\": [\n    \"##\",\n    \"##\",\n    \"##\"\n  ],\n  \"result\": {\n    \"count\": 3,\n    \"id\": \"minecraft:bamboo_door\"\n  }\n}"
+      }
+    },
+    {
+      "path": "/resources",
+      "query": {
+        "generation": "generation-19fa949b25daacdfc05c79b8",
+        "kind": "recipe",
+        "registry": "recipe",
+        "relatedTo": "minecraft:bamboo_door",
+        "relatedRegistry": "item",
+        "role": "input",
+        "limit": 20,
+        "total": 1,
+        "sort": "def",
+        "locale": "zh_cn"
+      },
+      "status": 200,
+      "bytes": 4429,
+      "elapsed_ms": 109.0,
+      "mime": "application/json; charset=utf-8",
+      "response": {
+        "generation": "generation-19fa949b25daacdfc05c79b8",
+        "stale": false,
+        "completeness": "partial",
+        "locale": "zh_cn",
+        "nextCursor": "",
+        "previousCursor": "",
+        "total": 5,
+        "resources": [
+          {
+            "keyId": "key-e642ea5608c4260c4c84009e",
+            "id": "create:crafting/kinetics/andesite_door",
+            "kind": "recipe",
+            "registry": "recipe",
+            "displayName": "create:crafting/kinetics/andesite_door",
+            "resolvedLocale": "",
+            "type": "minecraft:crafting_shapeless",
+            "availability": "available",
+            "sourceId": "source-77bc7f285f90335933124ac2",
+            "sourceName": "mod-3ab20254dc5f2b81d9526cff",
+            "definitionId": "definition-352d202a305fc69154acdf5e",
+            "definitionPath": "data/create/recipe/crafting/kinetics/andesite_door.json",
+            "relations": [
+              {
+                "role": "input",
+                "kind": "item_tag",
+                "id": "minecraft:wooden_doors",
+                "slot": 0,
+                "alternative": 0,
+                "count": 1,
+                "certainty": "confirmed"
+              },
+              {
+                "role": "input",
+                "kind": "item",
+                "id": "create:andesite_casing",
+                "slot": 1,
+                "alternative": 0,
+                "count": 1,
+                "certainty": "confirmed"
+              },
+              {
+                "role": "output",
+                "kind": "item",
+                "id": "create:andesite_door",
+                "slot": 0,
+                "alternative": 0,
+                "count": 1,
+                "certainty": "confirmed"
+              }
+            ]
+          },
+          {
+            "keyId": "key-f6bfc2356b8101966dbd4bde",
+            "id": "create:crafting/kinetics/brass_door",
+            "kind": "recipe",
+            "registry": "recipe",
+            "displayName": "create:crafting/kinetics/brass_door",
+            "resolvedLocale": "",
+            "type": "minecraft:crafting_shapeless",
+            "availability": "available",
+            "sourceId": "source-77bc7f285f90335933124ac2",
+            "sourceName": "mod-3ab20254dc5f2b81d9526cff",
+            "definitionId": "definition-5354f1597eca4f04758c4db8",
+            "definitionPath": "data/create/recipe/crafting/kinetics/brass_door.json",
+            "relations": [
+              {
+                "role": "input",
+                "kind": "item_tag",
+                "id": "minecraft:wooden_doors",
+                "slot": 0,
+                "alternative": 0,
+                "count": 1,
+                "certainty": "confirmed"
+              },
+              {
+                "role": "input",
+                "kind": "item",
+                "id": "create:brass_casing",
+                "slot": 1,
+                "alternative": 0,
+                "count": 1,
+                "certainty": "confirmed"
+              },
+              {
+                "role": "output",
+                "kind": "item",
+                "id": "create:brass_door",
+                "slot": 0,
+                "alternative": 0,
+                "count": 1,
+                "certainty": "confirmed"
+              }
+            ]
+          },
+          {
+            "keyId": "key-ff6ae1b037a1d6daaf7ebe66",
+            "id": "create:crafting/kinetics/copper_door",
+            "kind": "recipe",
+            "registry": "recipe",
+            "displayName": "create:crafting/kinetics/copper_door",
+            "resolvedLocale": "",
+            "type": "minecraft:crafting_shapeless",
+            "availability": "available",
+            "sourceId": "source-77bc7f285f90335933124ac2",
+            "sourceName": "mod-3ab20254dc5f2b81d9526cff",
+            "definitionId": "definition-1cb7f01e02485755375880a0",
+            "definitionPath": "data/create/recipe/crafting/kinetics/copper_door.json",
+            "relations": [
+              {
+                "role": "input",
+                "kind": "item_tag",
+                "id": "minecraft:wooden_doors",
+                "slot": 0,
+                "alternative": 0,
+                "count": 1,
+                "certainty": "confirmed"
+              },
+              {
+                "role": "input",
+                "kind": "item",
+                "id": "create:copper_casing",
+                "slot": 1,
+                "alternative": 0,
+                "count": 1,
+                "certainty": "confirmed"
+              },
+              {
+                "role": "output",
+                "kind": "item",
+                "id": "create:copper_door",
+                "slot": 0,
+                "alternative": 0,
+                "count": 1,
+                "certainty": "confirmed"
+              }
+            ]
+          },
+          {
+            "keyId": "key-88b5495761b654502c30cfc5",
+            "id": "create:crafting/kinetics/framed_glass_door",
+            "kind": "recipe",
+            "registry": "recipe",
+            "displayName": "create:crafting/kinetics/framed_glass_door",
+            "resolvedLocale": "",
+            "type": "minecraft:crafting_shapeless",
+            "availability": "available",
+            "sourceId": "source-77bc7f285f90335933124ac2",
+            "sourceName": "mod-3ab20254dc5f2b81d9526cff",
+            "definitionId": "definition-9a5381107b7f557e50910858",
+            "definitionPath": "data/create/recipe/crafting/kinetics/framed_glass_door.json",
+            "relations": [
+              {
+                "role": "input",
+                "kind": "item_tag",
+                "id": "minecraft:wooden_doors",
+                "slot": 0,
+                "alternative": 0,
+                "count": 1,
+                "certainty": "confirmed"
+              },
+              {
+                "role": "input",
+                "kind": "item",
+                "id": "create:framed_glass",
+                "slot": 1,
+                "alternative": 0,
+                "count": 1,
+                "certainty": "confirmed"
+              },
+              {
+                "role": "output",
+                "kind": "item",
+                "id": "create:framed_glass_door",
+                "slot": 0,
+                "alternative": 0,
+                "count": 1,
+                "certainty": "confirmed"
+              }
+            ]
+          },
+          {
+            "keyId": "key-cdb94eba314f82469a25449d",
+            "id": "create:crafting/kinetics/train_door",
+            "kind": "recipe",
+            "registry": "recipe",
+            "displayName": "create:crafting/kinetics/train_door",
+            "resolvedLocale": "",
+            "type": "minecraft:crafting_shapeless",
+            "availability": "available",
+            "sourceId": "source-77bc7f285f90335933124ac2",
+            "sourceName": "mod-3ab20254dc5f2b81d9526cff",
+            "definitionId": "definition-4f5c57108eba46b8dd0d801b",
+            "definitionPath": "data/create/recipe/crafting/kinetics/train_door.json",
+            "relations": [
+              {
+                "role": "input",
+                "kind": "item_tag",
+                "id": "minecraft:wooden_doors",
+                "slot": 0,
+                "alternative": 0,
+                "count": 1,
+                "certainty": "confirmed"
+              },
+              {
+                "role": "input",
+                "kind": "item",
+                "id": "create:railway_casing",
+                "slot": 1,
+                "alternative": 0,
+                "count": 1,
+                "certainty": "confirmed"
+              },
+              {
+                "role": "output",
+                "kind": "item",
+                "id": "create:train_door",
+                "slot": 0,
+                "alternative": 0,
+                "count": 1,
+                "certainty": "confirmed"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "path": "/resources",
+      "query": {
+        "generation": "generation-19fa949b25daacdfc05c79b8",
+        "kind": "recipe",
+        "registry": "recipe",
+        "relatedTo": "minecraft:bamboo_door",
+        "relatedRegistry": "item",
+        "role": "mention",
+        "limit": 20,
+        "total": 1,
+        "sort": "def",
+        "locale": "zh_cn"
+      },
+      "status": 200,
+      "bytes": 6178,
+      "elapsed_ms": 109.0,
+      "mime": "application/json; charset=utf-8",
+      "response": {
+        "generation": "generation-19fa949b25daacdfc05c79b8",
+        "stale": false,
+        "completeness": "partial",
+        "locale": "zh_cn",
+        "nextCursor": "",
+        "previousCursor": "",
+        "total": 5,
+        "resources": [
+          {
+            "keyId": "key-97f86e41a94884b19d335c57",
+            "id": "energizedpower:sawmill/bamboo_planks_from_sawing_bamboo_door",
+            "kind": "recipe",
+            "registry": "recipe",
+            "displayName": "energizedpower:sawmill/bamboo_planks_from_sawing_bamboo_door",
+            "resolvedLocale": "",
+            "type": "energizedpower:sawmill",
+            "availability": "unsupported",
+            "sourceId": "source-cbda519fdc6d73c2b7ae223c",
+            "sourceName": "mod-5fef3bdfae949c76209bf55d",
+            "definitionId": "definition-9fd42ce809d4fb720ad6ab42",
+            "definitionPath": "data/energizedpower/recipe/sawmill/bamboo_planks_from_sawing_bamboo_door.json",
+            "relations": [
+              {
+                "role": "mention",
+                "kind": "item",
+                "id": "energizedpower:sawmill",
+                "slot": 0,
+                "alternative": 0,
+                "count": 0,
+                "certainty": "mentioned"
+              },
+              {
+                "role": "mention",
+                "kind": "item",
+                "id": "minecraft:bamboo_door",
+                "slot": 0,
+                "alternative": 0,
+                "count": 0,
+                "certainty": "mentioned"
+              },
+              {
+                "role": "mention",
+                "kind": "item",
+                "id": "minecraft:bamboo_planks",
+                "slot": 0,
+                "alternative": 0,
+                "count": 0,
+                "certainty": "mentioned"
+              }
+            ]
+          },
+          {
+            "keyId": "key-22bc349506f63f95f07e7cb5",
+            "id": "farmersdelight:salvaging/bamboo_furniture",
+            "kind": "recipe",
+            "registry": "recipe",
+            "displayName": "farmersdelight:salvaging/bamboo_furniture",
+            "resolvedLocale": "",
+            "type": "farmersdelight:cutting",
+            "availability": "unsupported",
+            "sourceId": "source-7beea520a7baa3ff1657931e",
+            "sourceName": "mod-59d4e5ac96c5df7311f8f69c",
+            "definitionId": "definition-29ef764980ea57094fcc9e5f",
+            "definitionPath": "data/farmersdelight/recipe/salvaging/bamboo_furniture.json",
+            "relations": [
+              {
+                "role": "mention",
+                "kind": "item",
+                "id": "farmersdelight:bamboo_cabinet",
+                "slot": 0,
+                "alternative": 0,
+                "count": 0,
+                "certainty": "mentioned"
+              },
+              {
+                "role": "mention",
+                "kind": "item",
+                "id": "farmersdelight:cutting",
+                "slot": 0,
+                "alternative": 0,
+                "count": 0,
+                "certainty": "mentioned"
+              },
+              {
+                "role": "mention",
+                "kind": "item",
+                "id": "farmersdelight:item_ability",
+                "slot": 0,
+                "alternative": 0,
+                "count": 0,
+                "certainty": "mentioned"
+              },
+              {
+                "role": "mention",
+                "kind": "item",
+                "id": "minecraft:axes",
+                "slot": 0,
+                "alternative": 0,
+                "count": 0,
+                "certainty": "mentioned"
+              },
+              {
+                "role": "mention",
+                "kind": "item",
+                "id": "minecraft:bamboo_button",
+                "slot": 0,
+                "alternative": 0,
+                "count": 0,
+                "certainty": "mentioned"
+              },
+              {
+                "role": "mention",
+                "kind": "item",
+                "id": "minecraft:bamboo_door",
+                "slot": 0,
+                "alternative": 0,
+                "count": 0,
+                "certainty": "mentioned"
+              },
+              {
+                "role": "mention",
+                "kind": "item",
+                "id": "minecraft:bamboo_fence",
+                "slot": 0,
+                "alternative": 0,
+                "count": 0,
+                "certainty": "mentioned"
+              },
+              {
+                "role": "mention",
+                "kind": "item",
+                "id": "minecraft:bamboo_fence_gate",
+                "slot": 0,
+                "alternative": 0,
+                "count": 0,
+                "certainty": "mentioned"
+              },
+              {
+                "role": "mention",
+                "kind": "item",
+                "id": "minecraft:bamboo_hanging_sign",
+                "slot": 0,
+                "alternative": 0,
+                "count": 0,
+                "certainty": "mentioned"
+              },
+              {
+                "role": "mention",
+                "kind": "item",
+                "id": "minecraft:bamboo_planks",
+                "slot": 0,
+                "alternative": 0,
+                "count": 0,
+                "certainty": "mentioned"
+              },
+              {
+                "role": "mention",
+                "kind": "item",
+                "id": "minecraft:bamboo_pressure_plate",
+                "slot": 0,
+                "alternative": 0,
+                "count": 0,
+                "certainty": "mentioned"
+              },
+              {
+                "role": "mention",
+                "kind": "item",
+                "id": "minecraft:bamboo_raft",
+                "slot": 0,
+                "alternative": 0,
+                "count": 0,
+                "certainty": "mentioned"
+              },
+              {
+                "role": "mention",
+                "kind": "item",
+                "id": "minecraft:bamboo_sign",
+                "slot": 0,
+                "alternative": 0,
+                "count": 0,
+                "certainty": "mentioned"
+              },
+              {
+                "role": "mention",
+                "kind": "item",
+                "id": "minecraft:bamboo_trapdoor",
+                "slot": 0,
+                "alternative": 0,
+                "count": 0,
+                "certainty": "mentioned"
+              },
+              {
+                "role": "mention",
+                "kind": "item",
+                "id": "neoforge:compound",
+                "slot": 0,
+                "alternative": 0,
+                "count": 0,
+                "certainty": "mentioned"
+              }
+            ]
+          },
+          {
+            "keyId": "key-61ca10593195555b8aa2e1b8",
+            "id": "immersiveengineering:sawmill/bamboo_door",
+            "kind": "recipe",
+            "registry": "recipe",
+            "displayName": "immersiveengineering:sawmill/bamboo_door",
+            "resolvedLocale": "",
+            "type": "immersiveengineering:sawmill",
+            "availability": "unsupported",
+            "sourceId": "source-22d9c5dad0ea3780091ffefc",
+            "sourceName": "mod-6f6d140c2b4f9cca36e49eea",
+            "definitionId": "definition-a8ead062bc2cd342105004ee",
+            "definitionPath": "data/immersiveengineering/recipe/sawmill/bamboo_door.json",
+            "relations": [
+              {
+                "role": "mention",
+                "kind": "item",
+                "id": "c:dusts/wood",
+                "slot": 0,
+                "alternative": 0,
+                "count": 0,
+                "certainty": "mentioned"
+              },
+              {
+                "role": "mention",
+                "kind": "item",
+                "id": "immersiveengineering:sawmill",
+                "slot": 0,
+                "alternative": 0,
+                "count": 0,
+                "certainty": "mentioned"
+              },
+              {
+                "role": "mention",
+                "kind": "item",
+                "id": "minecraft:bamboo_door",
+                "slot": 0,
+                "alternative": 0,
+                "count": 0,
+                "certainty": "mentioned"
+              },
+              {
+                "role": "mention",
+                "kind": "item",
+                "id": "minecraft:bamboo_planks",
+                "slot": 0,
+                "alternative": 0,
+                "count": 0,
+                "certainty": "mentioned"
+              }
+            ]
+          },
+          {
+            "keyId": "key-c6349c4c3f965d5a0854f7f8",
+            "id": "logistics:sawmill/bamboo_door",
+            "kind": "recipe",
+            "registry": "recipe",
+            "displayName": "logistics:sawmill/bamboo_door",
+            "resolvedLocale": "",
+            "type": "logistics:sawmill",
+            "availability": "unsupported",
+            "sourceId": "source-c1e3dcd50790e084dab7bdc8",
+            "sourceName": "mod-1579f3b792cc7652fb9fb10e",
+            "definitionId": "definition-7b9e669562f58f09387e4c33",
+            "definitionPath": "data/logistics/recipe/sawmill/bamboo_door.json",
+            "relations": [
+              {
+                "role": "mention",
+                "kind": "item",
+                "id": "logistics:core/sawdust",
+                "slot": 0,
+                "alternative": 0,
+                "count": 0,
+                "certainty": "mentioned"
+              },
+              {
+                "role": "mention",
+                "kind": "item",
+                "id": "logistics:sawmill",
+                "slot": 0,
+                "alternative": 0,
+                "count": 0,
+                "certainty": "mentioned"
+              },
+              {
+                "role": "mention",
+                "kind": "item",
+                "id": "minecraft:bamboo_door",
+                "slot": 0,
+                "alternative": 0,
+                "count": 0,
+                "certainty": "mentioned"
+              },
+              {
+                "role": "mention",
+                "kind": "item",
+                "id": "minecraft:bamboo_planks",
+                "slot": 0,
+                "alternative": 0,
+                "count": 0,
+                "certainty": "mentioned"
+              }
+            ]
+          },
+          {
+            "keyId": "key-bf973bbe87c3e8451eb0552e",
+            "id": "mekanism:sawing/door/bamboo",
+            "kind": "recipe",
+            "registry": "recipe",
+            "displayName": "mekanism:sawing/door/bamboo",
+            "resolvedLocale": "",
+            "type": "mekanism:sawing",
+            "availability": "unsupported",
+            "sourceId": "source-044ce9cdac6644391ac27f2b",
+            "sourceName": "mod-075e871b389bd46c13d7f6f8",
+            "definitionId": "definition-0babf2139bf00496495d1812",
+            "definitionPath": "data/mekanism/recipe/sawing/door/bamboo.json",
+            "relations": [
+              {
+                "role": "mention",
+                "kind": "item",
+                "id": "mekanism:sawing",
+                "slot": 0,
+                "alternative": 0,
+                "count": 0,
+                "certainty": "mentioned"
+              },
+              {
+                "role": "mention",
+                "kind": "item",
+                "id": "minecraft:bamboo_door",
+                "slot": 0,
+                "alternative": 0,
+                "count": 0,
+                "certainty": "mentioned"
+              },
+              {
+                "role": "mention",
+                "kind": "item",
+                "id": "minecraft:bamboo_planks",
+                "slot": 0,
+                "alternative": 0,
+                "count": 0,
+                "certainty": "mentioned"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "path": "/resources",
+      "query": {
+        "generation": "generation-19fa949b25daacdfc05c79b8",
+        "kind": "recipe",
+        "registry": "recipe",
+        "relatedTo": "minecraft:bamboo_door",
+        "relatedRegistry": "item",
+        "role": "all",
+        "limit": 20,
+        "total": 1,
+        "sort": "def",
+        "locale": "zh_cn"
+      },
+      "status": 200,
+      "bytes": 11736,
+      "elapsed_ms": 110.0,
+      "mime": "application/json; charset=utf-8",
+      "response": {
+        "generation": "generation-19fa949b25daacdfc05c79b8",
+        "stale": false,
+        "completeness": "partial",
+        "locale": "zh_cn",
+        "nextCursor": "",
+        "previousCursor": "",
+        "total": 11,
+        "resources": [
+          {
+            "keyId": "key-e642ea5608c4260c4c84009e",
+            "id": "create:crafting/kinetics/andesite_door",
+            "kind": "recipe",
+            "registry": "recipe",
+            "displayName": "create:crafting/kinetics/andesite_door",
+            "resolvedLocale": "",
+            "type": "minecraft:crafting_shapeless",
+            "availability": "available",
+            "sourceId": "source-77bc7f285f90335933124ac2",
+            "sourceName": "mod-3ab20254dc5f2b81d9526cff",
+            "definitionId": "definition-352d202a305fc69154acdf5e",
+            "definitionPath": "data/create/recipe/crafting/kinetics/andesite_door.json",
+            "relations": [
+              {
+                "role": "input",
+                "kind": "item_tag",
+                "id": "minecraft:wooden_doors",
+                "slot": 0,
+                "alternative": 0,
+                "count": 1,
+                "certainty": "confirmed"
+              },
+              {
+                "role": "input",
+                "kind": "item",
+                "id": "create:andesite_casing",
+                "slot": 1,
+                "alternative": 0,
+                "count": 1,
+                "certainty": "confirmed"
+              },
+              {
+                "role": "output",
+                "kind": "item",
+                "id": "create:andesite_door",
+                "slot": 0,
+                "alternative": 0,
+                "count": 1,
+                "certainty": "confirmed"
+              }
+            ]
+          },
+          {
+            "keyId": "key-f6bfc2356b8101966dbd4bde",
+            "id": "create:crafting/kinetics/brass_door",
+            "kind": "recipe",
+            "registry": "recipe",
+            "displayName": "create:crafting/kinetics/brass_door",
+            "resolvedLocale": "",
+            "type": "minecraft:crafting_shapeless",
+            "availability": "available",
+            "sourceId": "source-77bc7f285f90335933124ac2",
+            "sourceName": "mod-3ab20254dc5f2b81d9526cff",
+            "definitionId": "definition-5354f1597eca4f04758c4db8",
+            "definitionPath": "data/create/recipe/crafting/kinetics/brass_door.json",
+            "relations": [
+              {
+                "role": "input",
+                "kind": "item_tag",
+                "id": "minecraft:wooden_doors",
+                "slot": 0,
+                "alternative": 0,
+                "count": 1,
+                "certainty": "confirmed"
+              },
+              {
+                "role": "input",
+                "kind": "item",
+                "id": "create:brass_casing",
+                "slot": 1,
+                "alternative": 0,
+                "count": 1,
+                "certainty": "confirmed"
+              },
+              {
+                "role": "output",
+                "kind": "item",
+                "id": "create:brass_door",
+                "slot": 0,
+                "alternative": 0,
+                "count": 1,
+                "certainty": "confirmed"
+              }
+            ]
+          },
+          {
+            "keyId": "key-ff6ae1b037a1d6daaf7ebe66",
+            "id": "create:crafting/kinetics/copper_door",
+            "kind": "recipe",
+            "registry": "recipe",
+            "displayName": "create:crafting/kinetics/copper_door",
+            "resolvedLocale": "",
+            "type": "minecraft:crafting_shapeless",
+            "availability": "available",
+            "sourceId": "source-77bc7f285f90335933124ac2",
+            "sourceName": "mod-3ab20254dc5f2b81d9526cff",
+            "definitionId": "definition-1cb7f01e02485755375880a0",
+            "definitionPath": "data/create/recipe/crafting/kinetics/copper_door.json",
+            "relations": [
+              {
+                "role": "input",
+                "kind": "item_tag",
+                "id": "minecraft:wooden_doors",
+                "slot": 0,
+                "alternative": 0,
+                "count": 1,
+                "certainty": "confirmed"
+              },
+              {
+                "role": "input",
+                "kind": "item",
+                "id": "create:copper_casing",
+                "slot": 1,
+                "alternative": 0,
+                "count": 1,
+                "certainty": "confirmed"
+              },
+              {
+                "role": "output",
+                "kind": "item",
+                "id": "create:copper_door",
+                "slot": 0,
+                "alternative": 0,
+                "count": 1,
+                "certainty": "confirmed"
+              }
+            ]
+          },
+          {
+            "keyId": "key-88b5495761b654502c30cfc5",
+            "id": "create:crafting/kinetics/framed_glass_door",
+            "kind": "recipe",
+            "registry": "recipe",
+            "displayName": "create:crafting/kinetics/framed_glass_door",
+            "resolvedLocale": "",
+            "type": "minecraft:crafting_shapeless",
+            "availability": "available",
+            "sourceId": "source-77bc7f285f90335933124ac2",
+            "sourceName": "mod-3ab20254dc5f2b81d9526cff",
+            "definitionId": "definition-9a5381107b7f557e50910858",
+            "definitionPath": "data/create/recipe/crafting/kinetics/framed_glass_door.json",
+            "relations": [
+              {
+                "role": "input",
+                "kind": "item_tag",
+                "id": "minecraft:wooden_doors",
+                "slot": 0,
+                "alternative": 0,
+                "count": 1,
+                "certainty": "confirmed"
+              },
+              {
+                "role": "input",
+                "kind": "item",
+                "id": "create:framed_glass",
+                "slot": 1,
+                "alternative": 0,
+                "count": 1,
+                "certainty": "confirmed"
+              },
+              {
+                "role": "output",
+                "kind": "item",
+                "id": "create:framed_glass_door",
+                "slot": 0,
+                "alternative": 0,
+                "count": 1,
+                "certainty": "confirmed"
+              }
+            ]
+          },
+          {
+            "keyId": "key-cdb94eba314f82469a25449d",
+            "id": "create:crafting/kinetics/train_door",
+            "kind": "recipe",
+            "registry": "recipe",
+            "displayName": "create:crafting/kinetics/train_door",
+            "resolvedLocale": "",
+            "type": "minecraft:crafting_shapeless",
+            "availability": "available",
+            "sourceId": "source-77bc7f285f90335933124ac2",
+            "sourceName": "mod-3ab20254dc5f2b81d9526cff",
+            "definitionId": "definition-4f5c57108eba46b8dd0d801b",
+            "definitionPath": "data/create/recipe/crafting/kinetics/train_door.json",
+            "relations": [
+              {
+                "role": "input",
+                "kind": "item_tag",
+                "id": "minecraft:wooden_doors",
+                "slot": 0,
+                "alternative": 0,
+                "count": 1,
+                "certainty": "confirmed"
+              },
+              {
+                "role": "input",
+                "kind": "item",
+                "id": "create:railway_casing",
+                "slot": 1,
+                "alternative": 0,
+                "count": 1,
+                "certainty": "confirmed"
+              },
+              {
+                "role": "output",
+                "kind": "item",
+                "id": "create:train_door",
+                "slot": 0,
+                "alternative": 0,
+                "count": 1,
+                "certainty": "confirmed"
+              }
+            ]
+          },
+          {
+            "keyId": "key-97f86e41a94884b19d335c57",
+            "id": "energizedpower:sawmill/bamboo_planks_from_sawing_bamboo_door",
+            "kind": "recipe",
+            "registry": "recipe",
+            "displayName": "energizedpower:sawmill/bamboo_planks_from_sawing_bamboo_door",
+            "resolvedLocale": "",
+            "type": "energizedpower:sawmill",
+            "availability": "unsupported",
+            "sourceId": "source-cbda519fdc6d73c2b7ae223c",
+            "sourceName": "mod-5fef3bdfae949c76209bf55d",
+            "definitionId": "definition-9fd42ce809d4fb720ad6ab42",
+            "definitionPath": "data/energizedpower/recipe/sawmill/bamboo_planks_from_sawing_bamboo_door.json",
+            "relations": [
+              {
+                "role": "mention",
+                "kind": "item",
+                "id": "energizedpower:sawmill",
+                "slot": 0,
+                "alternative": 0,
+                "count": 0,
+                "certainty": "mentioned"
+              },
+              {
+                "role": "mention",
+                "kind": "item",
+                "id": "minecraft:bamboo_door",
+                "slot": 0,
+                "alternative": 0,
+                "count": 0,
+                "certainty": "mentioned"
+              },
+              {
+                "role": "mention",
+                "kind": "item",
+                "id": "minecraft:bamboo_planks",
+                "slot": 0,
+                "alternative": 0,
+                "count": 0,
+                "certainty": "mentioned"
+              }
+            ]
+          },
+          {
+            "keyId": "key-22bc349506f63f95f07e7cb5",
+            "id": "farmersdelight:salvaging/bamboo_furniture",
+            "kind": "recipe",
+            "registry": "recipe",
+            "displayName": "farmersdelight:salvaging/bamboo_furniture",
+            "resolvedLocale": "",
+            "type": "farmersdelight:cutting",
+            "availability": "unsupported",
+            "sourceId": "source-7beea520a7baa3ff1657931e",
+            "sourceName": "mod-59d4e5ac96c5df7311f8f69c",
+            "definitionId": "definition-29ef764980ea57094fcc9e5f",
+            "definitionPath": "data/farmersdelight/recipe/salvaging/bamboo_furniture.json",
+            "relations": [
+              {
+                "role": "mention",
+                "kind": "item",
+                "id": "farmersdelight:bamboo_cabinet",
+                "slot": 0,
+                "alternative": 0,
+                "count": 0,
+                "certainty": "mentioned"
+              },
+              {
+                "role": "mention",
+                "kind": "item",
+                "id": "farmersdelight:cutting",
+                "slot": 0,
+                "alternative": 0,
+                "count": 0,
+                "certainty": "mentioned"
+              },
+              {
+                "role": "mention",
+                "kind": "item",
+                "id": "farmersdelight:item_ability",
+                "slot": 0,
+                "alternative": 0,
+                "count": 0,
+                "certainty": "mentioned"
+              },
+              {
+                "role": "mention",
+                "kind": "item",
+                "id": "minecraft:axes",
+                "slot": 0,
+                "alternative": 0,
+                "count": 0,
+                "certainty": "mentioned"
+              },
+              {
+                "role": "mention",
+                "kind": "item",
+                "id": "minecraft:bamboo_button",
+                "slot": 0,
+                "alternative": 0,
+                "count": 0,
+                "certainty": "mentioned"
+              },
+              {
+                "role": "mention",
+                "kind": "item",
+                "id": "minecraft:bamboo_door",
+                "slot": 0,
+                "alternative": 0,
+                "count": 0,
+                "certainty": "mentioned"
+              },
+              {
+                "role": "mention",
+                "kind": "item",
+                "id": "minecraft:bamboo_fence",
+                "slot": 0,
+                "alternative": 0,
+                "count": 0,
+                "certainty": "mentioned"
+              },
+              {
+                "role": "mention",
+                "kind": "item",
+                "id": "minecraft:bamboo_fence_gate",
+                "slot": 0,
+                "alternative": 0,
+                "count": 0,
+                "certainty": "mentioned"
+              },
+              {
+                "role": "mention",
+                "kind": "item",
+                "id": "minecraft:bamboo_hanging_sign",
+                "slot": 0,
+                "alternative": 0,
+                "count": 0,
+                "certainty": "mentioned"
+              },
+              {
+                "role": "mention",
+                "kind": "item",
+                "id": "minecraft:bamboo_planks",
+                "slot": 0,
+                "alternative": 0,
+                "count": 0,
+                "certainty": "mentioned"
+              },
+              {
+                "role": "mention",
+                "kind": "item",
+                "id": "minecraft:bamboo_pressure_plate",
+                "slot": 0,
+                "alternative": 0,
+                "count": 0,
+                "certainty": "mentioned"
+              },
+              {
+                "role": "mention",
+                "kind": "item",
+                "id": "minecraft:bamboo_raft",
+                "slot": 0,
+                "alternative": 0,
+                "count": 0,
+                "certainty": "mentioned"
+              },
+              {
+                "role": "mention",
+                "kind": "item",
+                "id": "minecraft:bamboo_sign",
+                "slot": 0,
+                "alternative": 0,
+                "count": 0,
+                "certainty": "mentioned"
+              },
+              {
+                "role": "mention",
+                "kind": "item",
+                "id": "minecraft:bamboo_trapdoor",
+                "slot": 0,
+                "alternative": 0,
+                "count": 0,
+                "certainty": "mentioned"
+              },
+              {
+                "role": "mention",
+                "kind": "item",
+                "id": "neoforge:compound",
+                "slot": 0,
+                "alternative": 0,
+                "count": 0,
+                "certainty": "mentioned"
+              }
+            ]
+          },
+          {
+            "keyId": "key-61ca10593195555b8aa2e1b8",
+            "id": "immersiveengineering:sawmill/bamboo_door",
+            "kind": "recipe",
+            "registry": "recipe",
+            "displayName": "immersiveengineering:sawmill/bamboo_door",
+            "resolvedLocale": "",
+            "type": "immersiveengineering:sawmill",
+            "availability": "unsupported",
+            "sourceId": "source-22d9c5dad0ea3780091ffefc",
+            "sourceName": "mod-6f6d140c2b4f9cca36e49eea",
+            "definitionId": "definition-a8ead062bc2cd342105004ee",
+            "definitionPath": "data/immersiveengineering/recipe/sawmill/bamboo_door.json",
+            "relations": [
+              {
+                "role": "mention",
+                "kind": "item",
+                "id": "c:dusts/wood",
+                "slot": 0,
+                "alternative": 0,
+                "count": 0,
+                "certainty": "mentioned"
+              },
+              {
+                "role": "mention",
+                "kind": "item",
+                "id": "immersiveengineering:sawmill",
+                "slot": 0,
+                "alternative": 0,
+                "count": 0,
+                "certainty": "mentioned"
+              },
+              {
+                "role": "mention",
+                "kind": "item",
+                "id": "minecraft:bamboo_door",
+                "slot": 0,
+                "alternative": 0,
+                "count": 0,
+                "certainty": "mentioned"
+              },
+              {
+                "role": "mention",
+                "kind": "item",
+                "id": "minecraft:bamboo_planks",
+                "slot": 0,
+                "alternative": 0,
+                "count": 0,
+                "certainty": "mentioned"
+              }
+            ]
+          },
+          {
+            "keyId": "key-c6349c4c3f965d5a0854f7f8",
+            "id": "logistics:sawmill/bamboo_door",
+            "kind": "recipe",
+            "registry": "recipe",
+            "displayName": "logistics:sawmill/bamboo_door",
+            "resolvedLocale": "",
+            "type": "logistics:sawmill",
+            "availability": "unsupported",
+            "sourceId": "source-c1e3dcd50790e084dab7bdc8",
+            "sourceName": "mod-1579f3b792cc7652fb9fb10e",
+            "definitionId": "definition-7b9e669562f58f09387e4c33",
+            "definitionPath": "data/logistics/recipe/sawmill/bamboo_door.json",
+            "relations": [
+              {
+                "role": "mention",
+                "kind": "item",
+                "id": "logistics:core/sawdust",
+                "slot": 0,
+                "alternative": 0,
+                "count": 0,
+                "certainty": "mentioned"
+              },
+              {
+                "role": "mention",
+                "kind": "item",
+                "id": "logistics:sawmill",
+                "slot": 0,
+                "alternative": 0,
+                "count": 0,
+                "certainty": "mentioned"
+              },
+              {
+                "role": "mention",
+                "kind": "item",
+                "id": "minecraft:bamboo_door",
+                "slot": 0,
+                "alternative": 0,
+                "count": 0,
+                "certainty": "mentioned"
+              },
+              {
+                "role": "mention",
+                "kind": "item",
+                "id": "minecraft:bamboo_planks",
+                "slot": 0,
+                "alternative": 0,
+                "count": 0,
+                "certainty": "mentioned"
+              }
+            ]
+          },
+          {
+            "keyId": "key-bf973bbe87c3e8451eb0552e",
+            "id": "mekanism:sawing/door/bamboo",
+            "kind": "recipe",
+            "registry": "recipe",
+            "displayName": "mekanism:sawing/door/bamboo",
+            "resolvedLocale": "",
+            "type": "mekanism:sawing",
+            "availability": "unsupported",
+            "sourceId": "source-044ce9cdac6644391ac27f2b",
+            "sourceName": "mod-075e871b389bd46c13d7f6f8",
+            "definitionId": "definition-0babf2139bf00496495d1812",
+            "definitionPath": "data/mekanism/recipe/sawing/door/bamboo.json",
+            "relations": [
+              {
+                "role": "mention",
+                "kind": "item",
+                "id": "mekanism:sawing",
+                "slot": 0,
+                "alternative": 0,
+                "count": 0,
+                "certainty": "mentioned"
+              },
+              {
+                "role": "mention",
+                "kind": "item",
+                "id": "minecraft:bamboo_door",
+                "slot": 0,
+                "alternative": 0,
+                "count": 0,
+                "certainty": "mentioned"
+              },
+              {
+                "role": "mention",
+                "kind": "item",
+                "id": "minecraft:bamboo_planks",
+                "slot": 0,
+                "alternative": 0,
+                "count": 0,
+                "certainty": "mentioned"
+              }
+            ]
+          },
+          {
+            "keyId": "key-fcceb1634ce688e31dbb99af",
+            "id": "minecraft:bamboo_door",
+            "kind": "recipe",
+            "registry": "recipe",
+            "displayName": "minecraft:bamboo_door",
+            "resolvedLocale": "",
+            "type": "minecraft:crafting_shaped",
+            "availability": "available",
+            "sourceId": "source-e62cd01bc9dd2c638cf2ebcd",
+            "sourceName": "minecraft-pack-c29379abbc4a7914c61475ba",
+            "definitionId": "definition-5696b20427502a47d4df1bb4",
+            "definitionPath": "data/minecraft/recipe/bamboo_door.json",
+            "relations": [
+              {
+                "role": "input",
+                "kind": "item",
+                "id": "minecraft:bamboo_planks",
+                "slot": 0,
+                "alternative": 0,
+                "count": 1,
+                "certainty": "confirmed"
+              },
+              {
+                "role": "input",
+                "kind": "item",
+                "id": "minecraft:bamboo_planks",
+                "slot": 1,
+                "alternative": 0,
+                "count": 1,
+                "certainty": "confirmed"
+              },
+              {
+                "role": "input",
+                "kind": "item",
+                "id": "minecraft:bamboo_planks",
+                "slot": 3,
+                "alternative": 0,
+                "count": 1,
+                "certainty": "confirmed"
+              },
+              {
+                "role": "input",
+                "kind": "item",
+                "id": "minecraft:bamboo_planks",
+                "slot": 4,
+                "alternative": 0,
+                "count": 1,
+                "certainty": "confirmed"
+              },
+              {
+                "role": "input",
+                "kind": "item",
+                "id": "minecraft:bamboo_planks",
+                "slot": 6,
+                "alternative": 0,
+                "count": 1,
+                "certainty": "confirmed"
+              },
+              {
+                "role": "input",
+                "kind": "item",
+                "id": "minecraft:bamboo_planks",
+                "slot": 7,
+                "alternative": 0,
+                "count": 1,
+                "certainty": "confirmed"
+              },
+              {
+                "role": "output",
+                "kind": "item",
+                "id": "minecraft:bamboo_door",
+                "slot": 0,
+                "alternative": 0,
+                "count": 3,
+                "certainty": "confirmed"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "path": "/resources",
+      "query": {
+        "generation": "generation-19fa949b25daacdfc05c79b8",
+        "kind": "item_model",
+        "registry": "item",
+        "sort": "name",
+        "locale": "zh_cn",
+        "limit": 20,
+        "total": 1
+      },
+      "status": 200,
+      "bytes": 9176,
+      "elapsed_ms": 734.0,
+      "mime": "application/json; charset=utf-8",
+      "response": {
+        "generation": "generation-19fa949b25daacdfc05c79b8",
+        "stale": false,
+        "completeness": "partial",
+        "locale": "zh_cn",
+        "nextCursor": "eyJ2IjoxLCJnIjoiZ2VuZXJhdGlvbi0xOWZhOTQ5YjI1ZGFhY2RmYzA1Yzc5YjgiLCJmIjoiNjJlNmVjNjIxMTQyMzg2ZTgwYWRlNWM1ZGUzZTMxNmM4NTA4MDBhOGU5NWI2ZmNkNGU1ODc4ZmY1NTQ0NGUwYSIsInMiOjAsIm8iOiIwMDAwMDI2NzAwMDAxNGVhMDIwMDE1ZWYwMjAwMTZjZDAwMDAwMDAwMDAyMDAwMjAwMDIwMDAyMDAwMDAwMjAyMDgwMiIsImsiOiJrZXktOGYxZDFkMmI2OWMyMjJmYWMzMzAxNTM1IiwidCI6ImJvcm5faW5fY2hhb3NfdjE6YWkifQ",
+        "previousCursor": "",
+        "total": 37523,
+        "resources": [
+          {
+            "keyId": "key-170d22911ac5783d1f52b1e1",
+            "id": "modern_industrialization:crude_oil_bucket",
+            "kind": "item_model",
+            "registry": "item",
+            "displayName": " 含硫原油桶",
+            "resolvedLocale": "zh_cn",
+            "type": "",
+            "availability": "available",
+            "sourceId": "source-116224ff191457b555f0c45d",
+            "sourceName": "mod-00e96651894d95d28fa4393f",
+            "definitionId": "definition-98ebbb88ff47d243fde29a02",
+            "definitionPath": "assets/modern_industrialization/models/item/crude_oil_bucket.json",
+            "relations": []
+          },
+          {
+            "keyId": "key-364be5b9039714a435191157",
+            "id": "vinery:villagers_fright",
+            "kind": "item_model",
+            "registry": "item",
+            "displayName": "“村民梦魇”",
+            "resolvedLocale": "zh_cn",
+            "type": "",
+            "availability": "available",
+            "sourceId": "source-695917a405ad73d1b739458f",
+            "sourceName": "mod-844bb912a358521e2fbffce0",
+            "definitionId": "definition-a3303dfc408c9331ce716f92",
+            "definitionPath": "assets/vinery/models/item/villagers_fright.json",
+            "relations": []
+          },
+          {
+            "keyId": "key-eb61f874a0e78c2aa40e80f3",
+            "id": "vinery:creepers_crush",
+            "kind": "item_model",
+            "registry": "item",
+            "displayName": "“苦力怕的威压”",
+            "resolvedLocale": "zh_cn",
+            "type": "",
+            "availability": "available",
+            "sourceId": "source-695917a405ad73d1b739458f",
+            "sourceName": "mod-844bb912a358521e2fbffce0",
+            "definitionId": "definition-a2ff1334b36d0dcb4ee7dbdb",
+            "definitionPath": "assets/vinery/models/item/creepers_crush.json",
+            "relations": []
+          },
+          {
+            "keyId": "key-44f6983b026796211995b77b",
+            "id": "enderio:enderios",
+            "kind": "item_model",
+            "registry": "item",
+            "displayName": "“末影麦片”",
+            "resolvedLocale": "zh_cn",
+            "type": "",
+            "availability": "available",
+            "sourceId": "source-3e11854e66a3e0ef37f1d7e7",
+            "sourceName": "mod-31bb7f8ae698ab90649bb64f",
+            "definitionId": "definition-d86d15c542f90c5f692491af",
+            "definitionPath": "assets/enderio/models/item/enderios.json",
+            "relations": []
+          },
+          {
+            "keyId": "key-6f72474395c16052af8f8c16",
+            "id": "vinery:bottle_mojang_noir",
+            "kind": "item_model",
+            "registry": "item",
+            "displayName": "“Mojang诺耶”红葡萄酒",
+            "resolvedLocale": "zh_cn",
+            "type": "",
+            "availability": "available",
+            "sourceId": "source-695917a405ad73d1b739458f",
+            "sourceName": "mod-844bb912a358521e2fbffce0",
+            "definitionId": "definition-ed7b013afd3517a33a1f47cc",
+            "definitionPath": "assets/vinery/models/item/bottle_mojang_noir.json",
+            "relations": []
+          },
+          {
+            "keyId": "key-0ac92461799408b96531aa96",
+            "id": "mca:book_family",
+            "kind": "item_model",
+            "registry": "item",
+            "displayName": "《成家立业》第十一卷",
+            "resolvedLocale": "zh_cn",
+            "type": "",
+            "availability": "available",
+            "sourceId": "source-4fda80c8113bd1c3b0d3d193",
+            "sourceName": "mod-2f86893f0d154dbce24702c7",
+            "definitionId": "definition-9e59825bc12d1b5b0c662dca",
+            "definitionPath": "assets/mca/models/item/book_family.json",
+            "relations": []
+          },
+          {
+            "keyId": "key-4099feabc7363c725d053195",
+            "id": "mca:book_infection",
+            "kind": "item_model",
+            "registry": "item",
+            "displayName": "《当心感染僵尸病毒！》",
+            "resolvedLocale": "zh_cn",
+            "type": "",
+            "availability": "available",
+            "sourceId": "source-4fda80c8113bd1c3b0d3d193",
+            "sourceName": "mod-2f86893f0d154dbce24702c7",
+            "definitionId": "definition-2f53054e2e8e4a11adb3e688",
+            "definitionPath": "assets/mca/models/item/book_infection.json",
+            "relations": []
+          },
+          {
+            "keyId": "key-af566d0a87468839b9aaf0be",
+            "id": "mca:book_supporters",
+            "kind": "item_model",
+            "registry": "item",
+            "displayName": "《贡献者之书》",
+            "resolvedLocale": "zh_cn",
+            "type": "",
+            "availability": "available",
+            "sourceId": "source-4fda80c8113bd1c3b0d3d193",
+            "sourceName": "mod-2f86893f0d154dbce24702c7",
+            "definitionId": "definition-093dcf9916eae040326295df",
+            "definitionPath": "assets/mca/models/item/book_supporters.json",
+            "relations": []
+          },
+          {
+            "keyId": "key-5b676c4e3fe668055551f521",
+            "id": "mca:book_blueprint",
+            "kind": "item_model",
+            "registry": "item",
+            "displayName": "《建筑工程》",
+            "resolvedLocale": "zh_cn",
+            "type": "",
+            "availability": "available",
+            "sourceId": "source-4fda80c8113bd1c3b0d3d193",
+            "sourceName": "mod-2f86893f0d154dbce24702c7",
+            "definitionId": "definition-905cdba2dc9fe98e334165c3",
+            "definitionPath": "assets/mca/models/item/book_blueprint.json",
+            "relations": []
+          },
+          {
+            "keyId": "key-abc86575d0f958b2a47ec624",
+            "id": "mca:book_rose_gold",
+            "kind": "item_model",
+            "registry": "item",
+            "displayName": "《论玫瑰金》",
+            "resolvedLocale": "zh_cn",
+            "type": "",
+            "availability": "available",
+            "sourceId": "source-4fda80c8113bd1c3b0d3d193",
+            "sourceName": "mod-2f86893f0d154dbce24702c7",
+            "definitionId": "definition-e9ecc9872fe8db28cf49f113",
+            "definitionPath": "assets/mca/models/item/book_rose_gold.json",
+            "relations": []
+          },
+          {
+            "keyId": "key-c20bd8727d2933fef0a62898",
+            "id": "mca:book_romance",
+            "kind": "item_model",
+            "registry": "item",
+            "displayName": "《人际关系》",
+            "resolvedLocale": "zh_cn",
+            "type": "",
+            "availability": "available",
+            "sourceId": "source-4fda80c8113bd1c3b0d3d193",
+            "sourceName": "mod-2f86893f0d154dbce24702c7",
+            "definitionId": "definition-385fa61064f8fc4ec69fe330",
+            "definitionPath": "assets/mca/models/item/book_romance.json",
+            "relations": []
+          },
+          {
+            "keyId": "key-0666caa746d5d8cb383350a1",
+            "id": "mca:book_cult_1",
+            "kind": "item_model",
+            "registry": "item",
+            "displayName": "《瑟本人 II》",
+            "resolvedLocale": "zh_cn",
+            "type": "",
+            "availability": "available",
+            "sourceId": "source-4fda80c8113bd1c3b0d3d193",
+            "sourceName": "mod-2f86893f0d154dbce24702c7",
+            "definitionId": "definition-87ac2a442580aaa9d4294e96",
+            "definitionPath": "assets/mca/models/item/book_cult_1.json",
+            "relations": []
+          },
+          {
+            "keyId": "key-5050fb77b513d6261984ef56",
+            "id": "mca:book_cult_2",
+            "kind": "item_model",
+            "registry": "item",
+            "displayName": "《瑟本人 III》",
+            "resolvedLocale": "zh_cn",
+            "type": "",
+            "availability": "available",
+            "sourceId": "source-4fda80c8113bd1c3b0d3d193",
+            "sourceName": "mod-2f86893f0d154dbce24702c7",
+            "definitionId": "definition-b0e6e0b48b5b2894e79053e2",
+            "definitionPath": "assets/mca/models/item/book_cult_2.json",
+            "relations": []
+          },
+          {
+            "keyId": "key-896b2362e2f464a0d5fbff81",
+            "id": "mca:book_cult_0",
+            "kind": "item_model",
+            "registry": "item",
+            "displayName": "《瑟本人》",
+            "resolvedLocale": "zh_cn",
+            "type": "",
+            "availability": "available",
+            "sourceId": "source-4fda80c8113bd1c3b0d3d193",
+            "sourceName": "mod-2f86893f0d154dbce24702c7",
+            "definitionId": "definition-900c5616c2e9fa262ded9fd7",
+            "definitionPath": "assets/mca/models/item/book_cult_0.json",
+            "relations": []
+          },
+          {
+            "keyId": "key-561efd0fbdf65e7b1d105d30",
+            "id": "mca:book_death",
+            "kind": "item_model",
+            "registry": "item",
+            "displayName": "《死亡与治愈死亡的方法》",
+            "resolvedLocale": "zh_cn",
+            "type": "",
+            "availability": "available",
+            "sourceId": "source-4fda80c8113bd1c3b0d3d193",
+            "sourceName": "mod-2f86893f0d154dbce24702c7",
+            "definitionId": "definition-1f75928b895f8f7345b77d5a",
+            "definitionPath": "assets/mca/models/item/book_death.json",
+            "relations": []
+          },
+          {
+            "keyId": "key-3d89e73c03901d29031c32d6",
+            "id": "mca:book_cult_ancient",
+            "kind": "item_model",
+            "registry": "item",
+            "displayName": "《远古瑟本人》",
+            "resolvedLocale": "zh_cn",
+            "type": "",
+            "availability": "available",
+            "sourceId": "source-4fda80c8113bd1c3b0d3d193",
+            "sourceName": "mod-2f86893f0d154dbce24702c7",
+            "definitionId": "definition-4bd0115896919a2668aa40cc",
+            "definitionPath": "assets/mca/models/item/book_cult_ancient.json",
+            "relations": []
+          },
+          {
+            "keyId": "key-aa6203d74d654c74d4e850a9",
+            "id": "born_in_chaos_v1:charmof_stealth",
+            "kind": "item_model",
+            "registry": "item",
+            "displayName": "§2Charm of Stealth",
+            "resolvedLocale": "en_us",
+            "type": "",
+            "availability": "available",
+            "sourceId": "source-39c447ae81861a2152874606",
+            "sourceName": "mod-0e449c356023e349a579a67d",
+            "definitionId": "definition-9914dac535e1da0994db416c",
+            "definitionPath": "assets/born_in_chaos_v1/models/item/charmof_stealth.json",
+            "relations": []
+          },
+          {
+            "keyId": "key-54ce2458552547b5dacd695e",
+            "id": "born_in_chaos_v1:infected_deepslate_diamond_ore",
+            "kind": "item_model",
+            "registry": "item",
+            "displayName": "§3Infected Diamond Ore",
+            "resolvedLocale": "en_us",
+            "type": "",
+            "availability": "available",
+            "sourceId": "source-39c447ae81861a2152874606",
+            "sourceName": "mod-0e449c356023e349a579a67d",
+            "definitionId": "definition-04694c1921976281596cda7a",
+            "definitionPath": "assets/born_in_chaos_v1/models/item/infected_deepslate_diamond_ore.json",
+            "relations": []
+          },
+          {
+            "keyId": "key-4b60b3a0a8e66be78f45e3c1",
+            "id": "born_in_chaos_v1:infected_diamond_ore",
+            "kind": "item_model",
+            "registry": "item",
+            "displayName": "§3Infected Diamond Ore",
+            "resolvedLocale": "en_us",
+            "type": "",
+            "availability": "available",
+            "sourceId": "source-39c447ae81861a2152874606",
+            "sourceName": "mod-0e449c356023e349a579a67d",
+            "definitionId": "definition-53f0cbbdae5b052bd3b1dde2",
+            "definitionPath": "assets/born_in_chaos_v1/models/item/infected_diamond_ore.json",
+            "relations": []
+          },
+          {
+            "keyId": "key-8f1d1d2b69c222fac3301535",
+            "id": "born_in_chaos_v1:ai",
+            "kind": "item_model",
+            "registry": "item",
+            "displayName": "§4Ai",
+            "resolvedLocale": "en_us",
+            "type": "",
+            "availability": "available",
+            "sourceId": "source-39c447ae81861a2152874606",
+            "sourceName": "mod-0e449c356023e349a579a67d",
+            "definitionId": "definition-b9ea20c5e3621f3fd79da47e",
+            "definitionPath": "assets/born_in_chaos_v1/models/item/ai.json",
+            "relations": []
+          }
+        ]
+      }
+    },
+    {
+      "path": "/resources",
+      "query": {
+        "generation": "generation-19fa949b25daacdfc05c79b8",
+        "kind": "item_model",
+        "registry": "item",
+        "sort": "name",
+        "locale": "zh_cn",
+        "limit": 20,
+        "cursor": "eyJ2IjoxLCJnIjoiZ2VuZXJhdGlvbi0xOWZhOTQ5YjI1ZGFhY2RmYzA1Yzc5YjgiLCJmIjoiNjJlNmVjNjIxMTQyMzg2ZTgwYWRlNWM1ZGUzZTMxNmM4NTA4MDBhOGU5NWI2ZmNkNGU1ODc4ZmY1NTQ0NGUwYSIsInMiOjAsIm8iOiIwMDAwMDI2NzAwMDAxNGVhMDIwMDE1ZWYwMjAwMTZjZDAwMDAwMDAwMDAyMDAwMjAwMDIwMDAyMDAwMDAwMjAyMDgwMiIsImsiOiJrZXktOGYxZDFkMmI2OWMyMjJmYWMzMzAxNTM1IiwidCI6ImJvcm5faW5fY2hhb3NfdjE6YWkifQ"
+      },
+      "status": 200,
+      "bytes": 10911,
+      "elapsed_ms": 0.0,
+      "mime": "application/json; charset=utf-8",
+      "response": {
+        "generation": "generation-19fa949b25daacdfc05c79b8",
+        "stale": false,
+        "completeness": "partial",
+        "locale": "zh_cn",
+        "nextCursor": "eyJ2IjoxLCJnIjoiZ2VuZXJhdGlvbi0xOWZhOTQ5YjI1ZGFhY2RmYzA1Yzc5YjgiLCJmIjoiNjJlNmVjNjIxMTQyMzg2ZTgwYWRlNWM1ZGUzZTMxNmM4NTA4MDBhOGU5NWI2ZmNkNGU1ODc4ZmY1NTQ0NGUwYSIsInMiOjAsIm8iOiIwMDAwMDI2NzAwMDAxNGVhMDIwMDE3ZjMwMjAwMTgzNjAyMDAxNzk2MDIwMDE3YmQwMjAwMTY0YzAyMDAxNzQxMDIwMDE2NGMwMDAwMDEwOTAyMDAxNzQxMDIwMDE2NGMwMjAwMTVlZjAyMDAxN2YzMDIwMDE4MzYwMjAwMTdiZDAyMDAxNjRjMDAwMDAwMDAwMDIwMDAyMDAwMjAwMDIwMDAyMDAwMjAwMDIwMDAyMDAwMjAwMDIwMDAyMDAwMjAwMDIwMDAyMDAwMjAwMDIwMDAyMDAwMDAwMjAyMDgwMjAyMDIwMjAyMDIwMjA4MDIwMjAyMDIwMjAyIiwiayI6ImtleS00ZmJhOWJiOGMzMGY2MzdiYTgyY2ZlYWUiLCJ0IjoiYm9ybl9pbl9jaGFvc192MTpzdXByZW1lX21lYXN1cmUifQ",
+        "previousCursor": "eyJ2IjoxLCJnIjoiZ2VuZXJhdGlvbi0xOWZhOTQ5YjI1ZGFhY2RmYzA1Yzc5YjgiLCJmIjoiNjJlNmVjNjIxMTQyMzg2ZTgwYWRlNWM1ZGUzZTMxNmM4NTA4MDBhOGU5NWI2ZmNkNGU1ODc4ZmY1NTQ0NGUwYSIsInMiOjAsIm8iOiIwMDAwMDI2NzAwMDAxNGVhMDIwMDE2MWQwMjAwMTZiNDAyMDAxNWVmMDIwMDE3YmQwMjAwMTc0MTAwMDAwMTA5MDIwMDE3NzEwMjAwMTY4NDAwMDAwMTA5MDIwMDE2ODQwMjAwMTgzNjAyMDAxN2JkMDIwMDE4ODAwMDAwMDAwMDAwMjAwMDIwMDAyMDAwMjAwMDIwMDAyMDAwMjAwMDIwMDAyMDAwMjAwMDIwMDAyMDAwMjAwMDIwMDAyMDAwMDAwMjAyMDgwMjAyMDIwMjAyMDIwMjAyMDgwMjAyMDIiLCJrIjoia2V5LWFkNjBiYTM2Y2Y3OWIxZmMzZmVlNzUxNyIsInQiOiJib3JuX2luX2NoYW9zX3YxOmNoYXJtb2ZfZnVyeSIsImIiOnRydWV9",
+        "resources": [
+          {
+            "keyId": "key-ad60ba36cf79b1fc3fee7517",
+            "id": "born_in_chaos_v1:charmof_fury",
+            "kind": "item_model",
+            "registry": "item",
+            "displayName": "§4Charm of Fury",
+            "resolvedLocale": "en_us",
+            "type": "",
+            "availability": "available",
+            "sourceId": "source-39c447ae81861a2152874606",
+            "sourceName": "mod-0e449c356023e349a579a67d",
+            "definitionId": "definition-3cd50e8b964dcc5a5aa69be5",
+            "definitionPath": "assets/born_in_chaos_v1/models/item/charmof_fury.json",
+            "relations": []
+          },
+          {
+            "keyId": "key-1712940805c9c1dd13a8fd45",
+            "id": "born_in_chaos_v1:black_argillite_n",
+            "kind": "item_model",
+            "registry": "item",
+            "displayName": "§4Cursed Black Argillite",
+            "resolvedLocale": "en_us",
+            "type": "",
+            "availability": "available",
+            "sourceId": "source-39c447ae81861a2152874606",
+            "sourceName": "mod-0e449c356023e349a579a67d",
+            "definitionId": "definition-f747d68f2021b249201503aa",
+            "definitionPath": "assets/born_in_chaos_v1/models/item/black_argillite_n.json",
+            "relations": []
+          },
+          {
+            "keyId": "key-a53205223a549654e20251fa",
+            "id": "born_in_chaos_v1:black_argillite_brick_n",
+            "kind": "item_model",
+            "registry": "item",
+            "displayName": "§4Cursed Black Argillite Brick",
+            "resolvedLocale": "en_us",
+            "type": "",
+            "availability": "available",
+            "sourceId": "source-39c447ae81861a2152874606",
+            "sourceName": "mod-0e449c356023e349a579a67d",
+            "definitionId": "definition-91a0f1aafec3f47aa3eca85d",
+            "definitionPath": "assets/born_in_chaos_v1/models/item/black_argillite_brick_n.json",
+            "relations": []
+          },
+          {
+            "keyId": "key-488b3c1be5e2f8870179de0c",
+            "id": "born_in_chaos_v1:black_argillite_brick_slab_n",
+            "kind": "item_model",
+            "registry": "item",
+            "displayName": "§4Cursed Black Argillite Brick Slab",
+            "resolvedLocale": "en_us",
+            "type": "",
+            "availability": "available",
+            "sourceId": "source-39c447ae81861a2152874606",
+            "sourceName": "mod-0e449c356023e349a579a67d",
+            "definitionId": "definition-7a28d16e919dd7c896e14d44",
+            "definitionPath": "assets/born_in_chaos_v1/models/item/black_argillite_brick_slab_n.json",
+            "relations": []
+          },
+          {
+            "keyId": "key-f8383b287d238d1f3a641386",
+            "id": "born_in_chaos_v1:black_argillite_brick_stairs_n",
+            "kind": "item_model",
+            "registry": "item",
+            "displayName": "§4Cursed Black Argillite Brick Stairs",
+            "resolvedLocale": "en_us",
+            "type": "",
+            "availability": "available",
+            "sourceId": "source-39c447ae81861a2152874606",
+            "sourceName": "mod-0e449c356023e349a579a67d",
+            "definitionId": "definition-2337f3c71615c7c3bebaf291",
+            "definitionPath": "assets/born_in_chaos_v1/models/item/black_argillite_brick_stairs_n.json",
+            "relations": []
+          },
+          {
+            "keyId": "key-0b129ecd635d6cc8e5339319",
+            "id": "born_in_chaos_v1:black_argillite_brick_wall_n",
+            "kind": "item_model",
+            "registry": "item",
+            "displayName": "§4Cursed Black Argillite Brick Wall",
+            "resolvedLocale": "en_us",
+            "type": "",
+            "availability": "available",
+            "sourceId": "source-39c447ae81861a2152874606",
+            "sourceName": "mod-0e449c356023e349a579a67d",
+            "definitionId": "definition-37fa4f6228e0c1167b45784a",
+            "definitionPath": "assets/born_in_chaos_v1/models/item/black_argillite_brick_wall_n.json",
+            "relations": []
+          },
+          {
+            "keyId": "key-57cf2fcccfd9fbd115c40137",
+            "id": "born_in_chaos_v1:black_argillite_column_n",
+            "kind": "item_model",
+            "registry": "item",
+            "displayName": "§4Cursed Black Argillite Column",
+            "resolvedLocale": "en_us",
+            "type": "",
+            "availability": "available",
+            "sourceId": "source-39c447ae81861a2152874606",
+            "sourceName": "mod-0e449c356023e349a579a67d",
+            "definitionId": "definition-9aba0bd96b2bc399a71908eb",
+            "definitionPath": "assets/born_in_chaos_v1/models/item/black_argillite_column_n.json",
+            "relations": []
+          },
+          {
+            "keyId": "key-ba02e8e2240e33da72edbbbd",
+            "id": "born_in_chaos_v1:black_argillite_column_slab_n",
+            "kind": "item_model",
+            "registry": "item",
+            "displayName": "§4Cursed Black Argillite Column Slab",
+            "resolvedLocale": "en_us",
+            "type": "",
+            "availability": "available",
+            "sourceId": "source-39c447ae81861a2152874606",
+            "sourceName": "mod-0e449c356023e349a579a67d",
+            "definitionId": "definition-df0e751c1917cc868670f76e",
+            "definitionPath": "assets/born_in_chaos_v1/models/item/black_argillite_column_slab_n.json",
+            "relations": []
+          },
+          {
+            "keyId": "key-a3057578925bae2be614c702",
+            "id": "born_in_chaos_v1:black_argillite_slab_n",
+            "kind": "item_model",
+            "registry": "item",
+            "displayName": "§4Cursed Black Argillite Slab",
+            "resolvedLocale": "en_us",
+            "type": "",
+            "availability": "available",
+            "sourceId": "source-39c447ae81861a2152874606",
+            "sourceName": "mod-0e449c356023e349a579a67d",
+            "definitionId": "definition-c56c264c3c9da262fcd32785",
+            "definitionPath": "assets/born_in_chaos_v1/models/item/black_argillite_slab_n.json",
+            "relations": []
+          },
+          {
+            "keyId": "key-ae6acd022da38599f6cf67fd",
+            "id": "born_in_chaos_v1:black_argillite_stairs_n",
+            "kind": "item_model",
+            "registry": "item",
+            "displayName": "§4Cursed Black Argillite Stairs",
+            "resolvedLocale": "en_us",
+            "type": "",
+            "availability": "available",
+            "sourceId": "source-39c447ae81861a2152874606",
+            "sourceName": "mod-0e449c356023e349a579a67d",
+            "definitionId": "definition-64a7217dc2748709985d6255",
+            "definitionPath": "assets/born_in_chaos_v1/models/item/black_argillite_stairs_n.json",
+            "relations": []
+          },
+          {
+            "keyId": "key-ddf0cf306bde433697e67a09",
+            "id": "born_in_chaos_v1:black_argillite_wall_n",
+            "kind": "item_model",
+            "registry": "item",
+            "displayName": "§4Cursed Black Argillite Wall",
+            "resolvedLocale": "en_us",
+            "type": "",
+            "availability": "available",
+            "sourceId": "source-39c447ae81861a2152874606",
+            "sourceName": "mod-0e449c356023e349a579a67d",
+            "definitionId": "definition-a25410d88b96e6d4a504e8b4",
+            "definitionPath": "assets/born_in_chaos_v1/models/item/black_argillite_wall_n.json",
+            "relations": []
+          },
+          {
+            "keyId": "key-90d0407d367057ecfbd44ea5",
+            "id": "born_in_chaos_v1:carved_black_argillite_n",
+            "kind": "item_model",
+            "registry": "item",
+            "displayName": "§4Cursed Carved Black Argillite",
+            "resolvedLocale": "en_us",
+            "type": "",
+            "availability": "available",
+            "sourceId": "source-39c447ae81861a2152874606",
+            "sourceName": "mod-0e449c356023e349a579a67d",
+            "definitionId": "definition-994588c17867b1288fa87fcb",
+            "definitionPath": "assets/born_in_chaos_v1/models/item/carved_black_argillite_n.json",
+            "relations": []
+          },
+          {
+            "keyId": "key-42bd8f2e01a019a56c11f6ea",
+            "id": "born_in_chaos_v1:c_black_argillite_brick_n",
+            "kind": "item_model",
+            "registry": "item",
+            "displayName": "§4Cursed Cracked Black Argillite Brick",
+            "resolvedLocale": "en_us",
+            "type": "",
+            "availability": "available",
+            "sourceId": "source-39c447ae81861a2152874606",
+            "sourceName": "mod-0e449c356023e349a579a67d",
+            "definitionId": "definition-11c9bac051370215b15e81bb",
+            "definitionPath": "assets/born_in_chaos_v1/models/item/c_black_argillite_brick_n.json",
+            "relations": []
+          },
+          {
+            "keyId": "key-27f3996950d1ed827d1c37e2",
+            "id": "born_in_chaos_v1:fired_black_argillite_n",
+            "kind": "item_model",
+            "registry": "item",
+            "displayName": "§4Cursed Fired Black Argillite",
+            "resolvedLocale": "en_us",
+            "type": "",
+            "availability": "available",
+            "sourceId": "source-39c447ae81861a2152874606",
+            "sourceName": "mod-0e449c356023e349a579a67d",
+            "definitionId": "definition-8e1b92ed9b83ae4eb5774bc4",
+            "definitionPath": "assets/born_in_chaos_v1/models/item/fired_black_argillite_n.json",
+            "relations": []
+          },
+          {
+            "keyId": "key-0c20bbd795abae80062666d9",
+            "id": "born_in_chaos_v1:mossy_black_argillite_brick_n",
+            "kind": "item_model",
+            "registry": "item",
+            "displayName": "§4Cursed Mossy Black Argillite Brick",
+            "resolvedLocale": "en_us",
+            "type": "",
+            "availability": "available",
+            "sourceId": "source-39c447ae81861a2152874606",
+            "sourceName": "mod-0e449c356023e349a579a67d",
+            "definitionId": "definition-81779020574f297b4b6a8c39",
+            "definitionPath": "assets/born_in_chaos_v1/models/item/mossy_black_argillite_brick_n.json",
+            "relations": []
+          },
+          {
+            "keyId": "key-2d6e59468f480ca80152add0",
+            "id": "born_in_chaos_v1:cursed_scarlet_ornate_glass_pane",
+            "kind": "item_model",
+            "registry": "item",
+            "displayName": "§4Cursed Scarlet Ornate Glass Pane",
+            "resolvedLocale": "en_us",
+            "type": "",
+            "availability": "available",
+            "sourceId": "source-39c447ae81861a2152874606",
+            "sourceName": "mod-0e449c356023e349a579a67d",
+            "definitionId": "definition-db2511466c577bfc44b55a10",
+            "definitionPath": "assets/born_in_chaos_v1/models/item/cursed_scarlet_ornate_glass_pane.json",
+            "relations": []
+          },
+          {
+            "keyId": "key-3663a265adc6ab76d590f882",
+            "id": "born_in_chaos_v1:stained_black_argillite_brick_n",
+            "kind": "item_model",
+            "registry": "item",
+            "displayName": "§4Cursed Stained Black Argillite Brick",
+            "resolvedLocale": "en_us",
+            "type": "",
+            "availability": "available",
+            "sourceId": "source-39c447ae81861a2152874606",
+            "sourceName": "mod-0e449c356023e349a579a67d",
+            "definitionId": "definition-d1fe0e5f597e10774e5a374b",
+            "definitionPath": "assets/born_in_chaos_v1/models/item/stained_black_argillite_brick_n.json",
+            "relations": []
+          },
+          {
+            "keyId": "key-2d1b94f44fc85b44d852b6fd",
+            "id": "born_in_chaos_v1:orbofthe_summoner",
+            "kind": "item_model",
+            "registry": "item",
+            "displayName": "§4Orb of the Summoner",
+            "resolvedLocale": "en_us",
+            "type": "",
+            "availability": "available",
+            "sourceId": "source-39c447ae81861a2152874606",
+            "sourceName": "mod-0e449c356023e349a579a67d",
+            "definitionId": "definition-86e1dd31e633f9e4a4e6d491",
+            "definitionPath": "assets/born_in_chaos_v1/models/item/orbofthe_summoner.json",
+            "relations": []
+          },
+          {
+            "keyId": "key-eb64e46dbeb75e0075ee882a",
+            "id": "born_in_chaos_v1:stop_hammer",
+            "kind": "item_model",
+            "registry": "item",
+            "displayName": "§4Stop Hammer",
+            "resolvedLocale": "en_us",
+            "type": "",
+            "availability": "available",
+            "sourceId": "source-39c447ae81861a2152874606",
+            "sourceName": "mod-0e449c356023e349a579a67d",
+            "definitionId": "definition-7e421a99a5d108b1f7e2c8c1",
+            "definitionPath": "assets/born_in_chaos_v1/models/item/stop_hammer.json",
+            "relations": []
+          },
+          {
+            "keyId": "key-4fba9bb8c30f637ba82cfeae",
+            "id": "born_in_chaos_v1:supreme_measure",
+            "kind": "item_model",
+            "registry": "item",
+            "displayName": "§4Supreme Measure",
+            "resolvedLocale": "en_us",
+            "type": "",
+            "availability": "available",
+            "sourceId": "source-39c447ae81861a2152874606",
+            "sourceName": "mod-0e449c356023e349a579a67d",
+            "definitionId": "definition-9fc18ed3bce357ba0a021203",
+            "definitionPath": "assets/born_in_chaos_v1/models/item/supreme_measure.json",
+            "relations": []
+          }
+        ]
+      }
+    }
+  ],
+  "passed": true
+}

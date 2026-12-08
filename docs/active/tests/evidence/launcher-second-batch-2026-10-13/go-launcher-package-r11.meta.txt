@@ -1,0 +1,4 @@
+command=go test ./internal/service/launcher -count=1 -v
+started=2026-10-13T08:56:03.6439087+08:00
+finished=2026-10-13T08:56:05.1241791+08:00
+exit_code=0

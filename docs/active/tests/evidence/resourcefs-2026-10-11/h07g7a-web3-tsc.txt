@@ -1,0 +1,3 @@
+npm notice run mpackstation-web3@0.1.0 test
+npm notice run tsc --noEmit
+exit=0

@@ -1,0 +1,249 @@
+{
+  "round": "h07g7a",
+  "scope": "H07 slice seven (store half): entry_id minted on the write path, rename carries it, five addressing/registration ports",
+  "code_landing": "2026-10-11 07:14:21 journal / 07:14:42 rename / 07:29:49 identity.go (last edit was a comment)",
+  "progress_entry_stamp": "2026-10-11 07:33:50",
+  "declared_gate_window": "command gates captured 07:35:34 -> 07:46:06. The documentation-truth gate ran six times; only four of those runs leave a timestamp on disk: the red kept as h07g7a-doc-anchors-red-timestamp-assertion.txt (capture mtime 07:53:57, the AddOutbox red was overwritten by a later run and that log is gone — a lapse disclosed, not hidden), the green it was fixed into (preserved only as the content copied forward into h07g7a-doc-anchors-green-before-the-close-rerun.txt at 08:11:34, so that run has no surviving timestamp of its own), the red the closing re-run produced at 08:11:40 (h07g7a-doc-anchors-red-overbroad-timestamp-ban.txt: the surviving assertion still banned the dated form outright and therefore rejected the sentences that record the refutation), and the green after the rule was tightened to per-occurrence at 08:12:01 (43 assertions over 5 documents). Row capture times therefore extend past 07:46:06, and the ledger reflects the final green run. The newest kept failure is not the documentation gate: h07g7a-close-first-attempt-crashed.txt is the first run of the closing verifier itself, which threw after its two HANDOFF wording corrections and before it wrote state.json, so the state file and this ledger were untouched by it — that archive is why log_capture_window ends later than 08:12:01",
+  "log_capture_window": "2026-10-11 07:35:34 -> 2026-10-11 08:26:09",
+  "timezone": "Asia/Hong_Kong",
+  "execution": "gates ran one command at a time, not as a single battery; the ledger is re-derived from the logs by this script, and captured= is the moment each log entered this directory, which is at or after the command finished",
+  "reruns_after_capture": {
+    "which": [
+      "h07g7a-backend.txt",
+      "h07g7a-native.txt",
+      "h07g7a-web3-suite.txt",
+      "h07g7a-web3-tsc.txt",
+      "h07g7a-web3-build.txt"
+    ],
+    "why": "their first capture carried no exit marker, so they were re-run on an unchanged code tree with the marker appended; the unmarked captures are not kept",
+    "tree_unchanged_proof": "the four declared Go files hash identically to h07g7a-backend-verification.json, which was written before these reruns"
+  },
+  "total_rows": 25,
+  "command_rows": 22,
+  "assertion_rows": 3,
+  "pass_fail_gates_with_nonzero_exit": 0,
+  "pass_fail_gate_rows": 16,
+  "snapshot_rows": [
+    "worktree discipline snapshot",
+    "migration continuity (43 files, no gaps, constant 43)"
+  ],
+  "preserved_failure_rows": [
+    "gofmt first attempt, kept as the failure it was",
+    "documentation gate own broken assertion, kept",
+    "documentation gate own over-broad dated-timestamp ban, kept",
+    "closing verifier first attempt, kept as the failure it was"
+  ],
+  "gate_rows_without_exit_marker": [],
+  "files_touched_this_round": [
+    "apps\\server\\internal\\store\\project_file_identity.go",
+    "apps\\server\\internal\\store\\project_file_identity_test.go",
+    "apps\\server\\internal\\store\\project_file_journal.go",
+    "apps\\server\\internal\\store\\project_file_rename.go"
+  ],
+  "migrations_added_this_round": 0,
+  "rows": [
+    {
+      "name": "store focused regression (12 identity cases)",
+      "kind": "command",
+      "log": "h07g7a-store-focus.txt",
+      "exit": 0,
+      "captured": "2026-10-11 07:35:34",
+      "detail": "--- PASS=12 FAIL=0 SKIP=0 pkg=mpackstation/internal/store"
+    },
+    {
+      "name": "resourcefs module tests (GOWORK=off)",
+      "kind": "command",
+      "log": "h07g7a-module-tests.txt",
+      "exit": 0,
+      "captured": "2026-10-11 07:35:34",
+      "detail": "ok_packages=2"
+    },
+    {
+      "name": "resourcefs module vet",
+      "kind": "command",
+      "log": "h07g7a-module-vet.txt",
+      "exit": 0,
+      "captured": "2026-10-11 07:35:34",
+      "detail": "output_lines=0"
+    },
+    {
+      "name": "regexp2 native tests",
+      "kind": "command",
+      "log": "h07g7a-native.txt",
+      "exit": 0,
+      "captured": "2026-10-11 07:46:06",
+      "detail": "ok_packages=4 no_test_files=1"
+    },
+    {
+      "name": "regexp2 native vet",
+      "kind": "command",
+      "log": "h07g7a-native-vet.txt",
+      "exit": 0,
+      "captured": "2026-10-11 07:42:16",
+      "detail": "output_lines=0"
+    },
+    {
+      "name": "go build ./... (apps/server)",
+      "kind": "command",
+      "log": "h07g7a-server-build.txt",
+      "exit": 0,
+      "captured": "2026-10-11 07:42:16",
+      "detail": "output_lines=0"
+    },
+    {
+      "name": "go vet ./... (apps/server)",
+      "kind": "command",
+      "log": "h07g7a-server-vet.txt",
+      "exit": 0,
+      "captured": "2026-10-11 07:42:16",
+      "detail": "output_lines=0"
+    },
+    {
+      "name": "backend full regression, no cache (-p 1)",
+      "kind": "command",
+      "log": "h07g7a-backend.txt",
+      "exit": 0,
+      "captured": "2026-10-11 07:46:06",
+      "detail": "ok_packages=13 no_test_files=1 FAIL=0"
+    },
+    {
+      "name": "go mod verify (apps/server)",
+      "kind": "command",
+      "log": "h07g7a-server-modverify.txt",
+      "exit": 0,
+      "captured": "2026-10-11 07:35:34",
+      "detail": "all modules verified"
+    },
+    {
+      "name": "go mod verify (modules/resourcefs)",
+      "kind": "command",
+      "log": "h07g7a-module-modverify.txt",
+      "exit": 0,
+      "captured": "2026-10-11 07:35:34",
+      "detail": "all modules verified"
+    },
+    {
+      "name": "gofmt over the four changed Go files",
+      "kind": "command",
+      "log": "h07g7a-gofmt.txt",
+      "exit": 0,
+      "captured": "2026-10-11 07:35:47",
+      "detail": "output_lines=0"
+    },
+    {
+      "name": "gofmt first attempt, kept as the failure it was",
+      "kind": "command",
+      "log": "h07g7a-gofmt-broken-first-attempt.txt",
+      "exit": 2,
+      "captured": "2026-10-11 07:35:47",
+      "detail": "GetFileAttributesEx=4 (repo-relative paths run after cd apps/server; the script was fixed, not the assertion)"
+    },
+    {
+      "name": "web3 contract suite (node --test tests/*.test.mjs)",
+      "kind": "command",
+      "log": "h07g7a-web3-suite.txt",
+      "exit": 0,
+      "captured": "2026-10-11 07:46:06",
+      "detail": "pass=130 fail=0 tests=130"
+    },
+    {
+      "name": "web3 typecheck (npm test = tsc --noEmit)",
+      "kind": "command",
+      "log": "h07g7a-web3-tsc.txt",
+      "exit": 0,
+      "captured": "2026-10-11 07:46:06",
+      "detail": "output_lines=2"
+    },
+    {
+      "name": "web3 production build",
+      "kind": "command",
+      "log": "h07g7a-web3-build.txt",
+      "exit": 0,
+      "captured": "2026-10-11 07:46:06",
+      "detail": "built=7.06s"
+    },
+    {
+      "name": "worktree discipline snapshot",
+      "kind": "command",
+      "log": "h07g7a-worktree.txt",
+      "exit": null,
+      "captured": "2026-10-11 07:35:34",
+      "detail": "staged=0 porcelain=3123 head=e683b07db64bce838964451e31f8267a0db4f3db branch=DEV_2610-WK2"
+    },
+    {
+      "name": "migration continuity (43 files, no gaps, constant 43)",
+      "kind": "command",
+      "log": "h07g7a-migration-continuity.txt",
+      "exit": null,
+      "captured": "2026-10-11 07:42:16",
+      "detail": "migration_files=43 first=0001_legacy_baseline.sql last=0043_project_file_directory_identity.sql | highest_number=43 gaps=[] | constant_decl_line=41 text=\"const CurrentSchemaVersion = 43\" files_equal_to_numbers=true | this_round_added_migrations=0"
+    },
+    {
+      "name": "documentation-truth gate (code anchors + claims of absence)",
+      "kind": "command",
+      "log": "h07g7a-doc-anchors.txt",
+      "exit": 0,
+      "captured": "2026-10-11 08:12:01",
+      "detail": "total=43 pass=43 fail=0"
+    },
+    {
+      "name": "documentation gate own broken assertion, kept",
+      "kind": "command",
+      "log": "h07g7a-doc-anchors-red-timestamp-assertion.txt",
+      "exit": 1,
+      "captured": "2026-10-11 07:53:57",
+      "detail": "FAIL  doc dated this round: project-files.md — carries_07:14_or_07:33:50=true still_claims_07:21=true | total=41 pass=40 fail=1 — the gate forbade the bare string 07:21, which the contract legitimately carries while recording that 07:21 was a wrong claim; the assertion was tightened to the dated form"
+    },
+    {
+      "name": "documentation gate green before the closing re-run",
+      "kind": "command",
+      "log": "h07g7a-doc-anchors-green-before-the-close-rerun.txt",
+      "exit": 0,
+      "captured": "2026-10-11 08:11:34",
+      "detail": "total=41 pass=41 fail=0 — copied forward out of h07g7a-doc-anchors.txt at 08:11:34 so the superseded capture survives the re-run; its 41-assertion content is the run that preceded this segment writing its own correction sentences, and the assertion it went green on was still over-broad, it simply had not been contradicted yet. The row capture time is the copy time, not the run time"
+    },
+    {
+      "name": "documentation gate own over-broad dated-timestamp ban, kept",
+      "kind": "command",
+      "log": "h07g7a-doc-anchors-red-overbroad-timestamp-ban.txt",
+      "exit": 1,
+      "captured": "2026-10-11 08:11:40",
+      "detail": "FAIL  doc dated this round: project-files.md — carries_measured_stamp=true still_claims_2026-10-11_07:21=true | FAIL  doc dated this round: backend-project-filesystem-progress.md — carries_measured_stamp=true still_claims_2026-10-11_07:21=true | total=41 pass=39 fail=2 — banning the dated form outright made the gate reject the very sentences that record it as refuted; the rule became per-occurrence (each mention must sit in a line that refutes it) and the checked file list grew from 3 to 5"
+    },
+    {
+      "name": "closing verifier first attempt, kept as the failure it was",
+      "kind": "command",
+      "log": "h07g7a-close-first-attempt-crashed.txt",
+      "exit": 1,
+      "captured": "2026-10-11 08:26:09",
+      "detail": "task.verification.push('H07第七段·上：写入路径铸造`entry_id`、移动只搬运、五个寻址与目录登记端口落地（12条store身份用例全绿、后端13包ok、43条文档锚点命中、2389/233源码指纹归属清楚、收尾逐项重测通过）；登记扫描与八个端点仍未做。'); | TypeError: task.verification.push is not a function | exit=1 — the closing verifier pushed onto task.verification, which in state.json is a string status and not a list; it died after the two HANDOFF wording corrections landed and before it wrote state.json, so the state file, both fingerprint records and this ledger were untouched by that run. The row capture time is the moment the file was renamed into the kept-failure slot and got its exit marker, not the crash itself"
+    },
+    {
+      "name": "backend source fingerprint vs h07f-storage",
+      "kind": "assertions",
+      "log": null,
+      "exit": null,
+      "captured": null,
+      "detail": "now=2389 added=2 changed=2 removed=0 unchanged=2385 not_declared=0 declared_not_in_delta=0",
+      "derived_from": "h07g7a-backend-verification.json"
+    },
+    {
+      "name": "backend source fingerprint vs h02d-icon-bytes",
+      "kind": "assertions",
+      "log": null,
+      "exit": null,
+      "captured": null,
+      "detail": "now=2389 added=22 changed=9 removed=0 unchanged=2358 leftovers_attributed_to_prior_rounds=27",
+      "derived_from": "h07g7a-backend-verification.json"
+    },
+    {
+      "name": "frontend source fingerprint vs both baselines",
+      "kind": "assertions",
+      "log": null,
+      "exit": null,
+      "captured": null,
+      "detail": "now=233 changed=0 added=0 removed=0 vs_h02d_changed=0",
+      "derived_from": "h07g7a-frontend-verification.json"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+package httpapi
+import (
+ "crypto/sha256"
+ "fmt"
+ "net/http"
+ "os"
+ "path/filepath"
+ "testing"
+)
+func TestResourceFSReviewExternalBytesAndETag(t *testing.T) {
+ for _, conditional := range []bool{false,true} {
+  t.Run(fmt.Sprint(conditional),func(t *testing.T){
+   h,p,root:=projectFilesFixture(t)
+   created:=pfCreate(t,h,p,"review-original","review.txt","before")
+   if err:=os.WriteFile(filepath.Join(root,"review.txt"),[]byte("after"),0600);err!=nil{t.Fatal(err)}
+   headers:=map[string]string{}
+   if conditional {headers["If-None-Match"]=`"`+*created.Revision+`"`}
+   res:=pfDo(t,h,http.MethodGet,"/api/packs/"+p+"/project-files/"+*created.EntryID+"/content",headers,"")
+   t.Logf("conditional=%v status=%d etag=%s body=%q",conditional,res.Code,res.Header().Get("ETag"),res.Body.String())
+   if res.Code==http.StatusNotModified {t.Fatal("external content changed but old cached version was acknowledged with 304")}
+   if res.Code==http.StatusOK {
+    actual:=fmt.Sprintf(`"%x"`,sha256.Sum256(res.Body.Bytes()))
+    if res.Header().Get("ETag")!=actual {t.Fatalf("200 response ETag does not identify returned bytes: want %s",actual)}
+   }
+  })
+ }
+}

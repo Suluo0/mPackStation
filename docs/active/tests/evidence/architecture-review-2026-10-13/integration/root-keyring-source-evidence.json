@@ -1,0 +1,15 @@
+{
+  "recorded_at": "2026-10-13T01:40:30.214769+00:00",
+  "reviewer": "primary_agent",
+  "kind": "source-confirmed, not live credential-store execution",
+  "claim": "keyring3.6.3 has no default platform features; manifest enables none; Windows default selects mock; mock persistence is EntryOnly",
+  "files": {
+    "D:\\workIn\\mPackStation\\launcherCore\\Cargo.toml": "d1bd813ae19e5d390c11b0fc3a2c2a20ceb110454895afe6f2a7359c9fe6ce64",
+    "D:\\workIn\\mPackStation\\launcherCore\\Cargo.lock": "c883d7724b835b379f5a5942b59bd2e75ca39ddc14504751e53fe191c4c90f50",
+    "D:\\workIn\\mPackStation\\launcherCore\\src\\auth\\store.rs": "d4dcafa27cc8c4ca89fe2ed529cf1746c9d16bff5dda9b8c1e6f8f880e97e3cb",
+    "C:\\Users\\suluo\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\keyring-3.6.3\\Cargo.toml": "ecebaa095f7181b35d774b34f60fdfe387b1ba5eefe667cbdcad1d01d6bede64",
+    "C:\\Users\\suluo\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\keyring-3.6.3\\src\\lib.rs": "dfa7fa25141b5cfa6d6000fa753bcdd956679dabc7c55293d0b9ebd5f9eaa8fc",
+    "C:\\Users\\suluo\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\keyring-3.6.3\\src\\mock.rs": "444b47c1cc9ecb38cb2fdc23a38a67181702f7c71ab5a98a00ea58471ad0a8dd"
+  },
+  "no_credentials_read_or_written": true
+}

@@ -1,0 +1,49 @@
+{
+  "held": {
+    "q": "竹门",
+    "item": "minecraft:bamboo_door",
+    "opened": "",
+    "shown": true,
+    "total": 1,
+    "pack": "fixture-keyboard"
+  },
+  "released": {
+    "q": "",
+    "item": "fixture:item_199",
+    "opened": "",
+    "shown": true,
+    "total": 200,
+    "pack": "fixture-keyboard"
+  },
+  "beforePackSwitch": {
+    "q": "竹门",
+    "item": "minecraft:bamboo_door",
+    "opened": "",
+    "shown": true,
+    "total": 1,
+    "pack": "fixture-keyboard"
+  },
+  "afterPackSwitch": {
+    "q": "竹门",
+    "opened": "",
+    "shown": true,
+    "total": 1,
+    "pack": "fixture-other"
+  },
+  "heldClosed": {
+    "q": "竹门",
+    "item": "minecraft:bamboo_door",
+    "opened": "",
+    "shown": false,
+    "total": 1,
+    "pack": "fixture-keyboard"
+  },
+  "releasedClosed": {
+    "q": "",
+    "item": "minecraft:bamboo_door",
+    "opened": "",
+    "shown": false,
+    "total": 200,
+    "pack": "fixture-keyboard"
+  }
+}

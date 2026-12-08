@@ -1,0 +1,21 @@
+{
+  "timestamp": "2026-10-10 08:16:42",
+  "timezone": "Asia/Hong_Kong",
+  "passed": true,
+  "source_verification": [
+    {
+      "evidence": "regex-final-verification.json",
+      "source_count": 2342,
+      "source_changed": []
+    },
+    {
+      "evidence": "regex-frontend-verification.json",
+      "source_count": 217,
+      "source_changed": []
+    }
+  ],
+  "task_status": "in_progress",
+  "verification": "partial",
+  "full_plan_complete": false,
+  "note": "Checkpoint schema validated and rendered; runtime, real-pack import, performance and remaining FS stages still unverified."
+}

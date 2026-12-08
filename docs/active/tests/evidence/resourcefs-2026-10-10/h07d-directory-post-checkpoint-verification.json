@@ -1,0 +1,547 @@
+{
+  "timestamp": "2026-10-11 04:04:13",
+  "timezone": "Asia/Hong_Kong",
+  "head": "e683b07db64bce838964451e31f8267a0db4f3db",
+  "branch": "DEV_2610-WK2",
+  "checkpoint": "cp-2026-10-11-h07-directory-primitives",
+  "round": "H07 slice four (FS-02 directory primitives in modules/resourcefs only): Root/Project.CreateDirectory making one real level under a fixed refusal order with no journal and no staged bytes, Root/Project.ListDirectory returning a bounded DirectoryPage over the same reader List uses, and Root.Mkdir collapsed into a wrapper so one rule decides how a directory appears",
+  "round_stamp": "2026-10-11 03:26:17",
+  "proofs": [
+    {
+      "artifact": "h07d-directory-backend-verification.json",
+      "hash_key_base": "repository root (repo-relative backslash paths)",
+      "source_count": 2384,
+      "hash_ok": 2384,
+      "hash_mismatches": [],
+      "missing_files": [],
+      "gates": 19,
+      "gates_expected": 19,
+      "gates_exit_zero": 19,
+      "gate_logs_present": 19,
+      "gates_passed": true,
+      "gates_replayed_for_this_record": false,
+      "source_changed": 9,
+      "source_added": 17,
+      "source_removed": 0,
+      "changed_by_this_round": [
+        "modules\\resourcefs\\files.go",
+        "modules\\resourcefs\\path.go"
+      ],
+      "changed_by_prior_round": 7,
+      "added_by_prior_round": 14,
+      "changed_by_others": [],
+      "added_by_others": [],
+      "this_round_files_not_actual": [],
+      "files_unchanged_since_baseline": 2358,
+      "baseline_snapshot": "h02d-icon-bytes-backend-verification.json (2367 files)",
+      "prior_round_snapshot": "h07c-recovery-backend-verification.json (2382 files)"
+    },
+    {
+      "artifact": "h07d-directory-frontend-verification.json",
+      "hash_key_base": "apps/web3 (web3-relative paths)",
+      "source_count": 233,
+      "hash_ok": 233,
+      "hash_mismatches": [],
+      "missing_files": [],
+      "gates": 3,
+      "gates_expected": 3,
+      "gates_exit_zero": 3,
+      "gate_logs_present": 3,
+      "gates_passed": true,
+      "gates_replayed_for_this_record": false,
+      "source_changed": 0,
+      "source_added": 0,
+      "source_removed": 0,
+      "changed_by_this_round": [],
+      "changed_by_prior_round": 0,
+      "added_by_prior_round": 0,
+      "changed_by_others": [],
+      "added_by_others": [],
+      "this_round_files_not_actual": [],
+      "files_unchanged_since_baseline": 233,
+      "baseline_snapshot": "h02d-icon-bytes-frontend-verification.json (233 files)",
+      "prior_round_snapshot": "h07c-recovery-frontend-verification.json (233 files)"
+    }
+  ],
+  "source_hashes_rechecked": true,
+  "hash_mismatches_total": 0,
+  "missing_files_total": 0,
+  "gates_total": 22,
+  "gates_expected_total": 22,
+  "gates_exit_zero": 22,
+  "gate_logs_present": 22,
+  "gates_all_zero": true,
+  "gate_ledger": {
+    "rows": 22,
+    "done_marker": "2026-10-11 03:26:17",
+    "agrees_with_both_jsons": true,
+    "disagreements": [],
+    "multi_line_arguments_folded": [
+      {
+        "gate": "module directory test-first failure",
+        "lines": 11
+      }
+    ],
+    "orphan_log_files": [],
+    "gate_run_window": {
+      "started_at": "2026-10-11 03:22:45",
+      "finished_at": "2026-10-11 03:26:17"
+    },
+    "window_matches_ledger": true,
+    "note": "the ledger holds one record per gate on a single line, except the test-first gate whose arguments are an eleven-line shell script; the parser recognises a record by its leading gate name plus a cwd= field and folds every other line back into the record above it, which is what the re-emitted records store in `arguments` too."
+  },
+  "gate_log_freshness": {
+    "method": "each gate log is compared against the mtimes of the files it covered: this round five module files plus every file added on the read path so far, and for the gofmt gate the exact list in its own arguments",
+    "covered_file_set_size": 19,
+    "gofmt_gate_file_count": 46,
+    "offenders": 0,
+    "offender_detail": []
+  },
+  "focused_gate_counts": {
+    "method": "the documents count top-level test functions per focused gate; `--- PASS` lines additionally include subtests, so both numbers are reported and both must match what the prose claims",
+    "gates": [
+      {
+        "log": "h07d-directory-module-directory-tests.txt",
+        "gate": "module directory focused tests",
+        "claimed_top_level": 15,
+        "measured_top_level": 15,
+        "claimed_pass_lines": 15,
+        "measured_pass_lines": 15,
+        "subtests": 0,
+        "matches": true,
+        "skips": 0,
+        "failures": 0
+      },
+      {
+        "log": "h07d-directory-module-rename-tests.txt",
+        "gate": "module rename focused tests",
+        "claimed_top_level": 14,
+        "measured_top_level": 14,
+        "claimed_pass_lines": 14,
+        "measured_pass_lines": 14,
+        "subtests": 0,
+        "matches": true,
+        "skips": 0,
+        "failures": 0
+      },
+      {
+        "log": "h07d-directory-module-recovery-tests.txt",
+        "gate": "module recovery focused tests",
+        "claimed_top_level": 13,
+        "measured_top_level": 13,
+        "claimed_pass_lines": 13,
+        "measured_pass_lines": 13,
+        "subtests": 0,
+        "matches": true,
+        "skips": 0,
+        "failures": 0
+      },
+      {
+        "log": "h07d-directory-store-rename-tests.txt",
+        "gate": "store rename focused tests",
+        "claimed_top_level": 8,
+        "measured_top_level": 8,
+        "claimed_pass_lines": 8,
+        "measured_pass_lines": 8,
+        "subtests": 0,
+        "matches": true,
+        "skips": 0,
+        "failures": 0
+      },
+      {
+        "log": "h07d-directory-store-delete-tests.txt",
+        "gate": "store delete focused tests",
+        "claimed_top_level": 10,
+        "measured_top_level": 10,
+        "claimed_pass_lines": 10,
+        "measured_pass_lines": 10,
+        "subtests": 0,
+        "matches": true,
+        "skips": 0,
+        "failures": 0
+      },
+      {
+        "log": "h07d-directory-store-recovery-tests.txt",
+        "gate": "store recovery focused tests",
+        "claimed_top_level": 4,
+        "measured_top_level": 4,
+        "claimed_pass_lines": 4,
+        "measured_pass_lines": 4,
+        "subtests": 0,
+        "matches": true,
+        "skips": 0,
+        "failures": 0
+      },
+      {
+        "log": "h07d-directory-store-project-file-tests.txt",
+        "gate": "store project-file journal focused tests",
+        "claimed_top_level": 34,
+        "measured_top_level": 34,
+        "claimed_pass_lines": 36,
+        "measured_pass_lines": 36,
+        "subtests": 2,
+        "matches": true,
+        "skips": 0,
+        "failures": 0
+      },
+      {
+        "log": "h07d-directory-store-upgrade-tests.txt",
+        "gate": "store schema upgrade focused tests",
+        "claimed_top_level": 13,
+        "measured_top_level": 13,
+        "claimed_pass_lines": 13,
+        "measured_pass_lines": 13,
+        "subtests": 0,
+        "matches": true,
+        "skips": 0,
+        "failures": 0
+      },
+      {
+        "log": "h07d-directory-service-recovery-tests.txt",
+        "gate": "service recovery focused tests",
+        "claimed_top_level": 5,
+        "measured_top_level": 5,
+        "claimed_pass_lines": 5,
+        "measured_pass_lines": 5,
+        "subtests": 0,
+        "matches": true,
+        "skips": 0,
+        "failures": 0
+      },
+      {
+        "log": "h07d-directory-service-project-file-tests.txt",
+        "gate": "service project-file focused tests",
+        "claimed_top_level": 11,
+        "measured_top_level": 11,
+        "claimed_pass_lines": 18,
+        "measured_pass_lines": 18,
+        "subtests": 7,
+        "matches": true,
+        "skips": 0,
+        "failures": 0
+      }
+    ],
+    "all_match": true,
+    "directory_gate_membership": {
+      "top_level": 15,
+      "this_rounds_own_tests": 13,
+      "pre_existing_constraints_pulled_in": [
+        "TestDeleteOfADirectoryIsRefused",
+        "TestRenameRecoveryRefusesADestinationDirectoryThatVanished"
+      ],
+      "skip_directives_in_the_suite_file": 0
+    }
+  },
+  "implementation_facts": {
+    "refusal_order": [
+      {
+        "needle": "ValidatePath(name)",
+        "at": 177
+      },
+      {
+        "needle": "r.options.Writable",
+        "at": 404
+      },
+      {
+        "needle": "r.requireDirectory(ctx, parentOf(name))",
+        "at": 537
+      },
+      {
+        "needle": "r.check(name, false)",
+        "at": 770
+      },
+      {
+        "needle": "r.dir.Lstat(name)",
+        "at": 844
+      },
+      {
+        "needle": "ctx.Err()",
+        "at": 1029
+      },
+      {
+        "needle": "r.dir.Mkdir(name, 0o755)",
+        "at": 1089
+      }
+    ],
+    "mkdir_syscall_sites": [
+      "directory.go"
+    ],
+    "mkdir_wrapper_line": 327,
+    "require_directory_call_sites": 2,
+    "staged_name_filters_in_files_go": 1,
+    "page_window_copies": 2,
+    "host_directory_surface_hits": [],
+    "directory_journal_hits": [],
+    "httpapi_directory_hits": [],
+    "httpapi_route_count": 137,
+    "httpapi_project_file_routes": [],
+    "no_new_sentinel": [],
+    "web3_test_files": 26,
+    "frontend_tests": 130,
+    "frontend_pass": 130,
+    "frontend_fail": 0,
+    "contract_tests": 14,
+    "build_modules": "3687",
+    "build_duration": "7.96s\u001b[39m",
+    "testfirst_failure": "files.go:327:14: r.CreateDirectory undefined (type *Root has no field or method CreateDirectory)"
+  },
+  "prior_round_snapshot": {
+    "artifact": "h07c-recovery-backend-verification.json",
+    "files_recorded": 2382,
+    "files_now_differing": [
+      "modules\\resourcefs\\files.go",
+      "modules\\resourcefs\\path.go",
+      "modules\\resourcefs\\rename.go"
+    ],
+    "files_new_since": [
+      "modules\\resourcefs\\directory.go",
+      "modules\\resourcefs\\directory_test.go"
+    ],
+    "unexplained_drift": [],
+    "h07c_round_files_still_identical": "11/11",
+    "h07c_round_files_re_edited_this_round": [],
+    "note": "slice three landed 11 files; 11 are byte-identical now and the rest are exactly the files this round declared it was editing (files.go, path.go and rename.go), so the recovery slice was not quietly rewritten by this one. Every other file in that snapshot is untouched, and the 2 paths present now but absent there are precisely this round's two new module files."
+  },
+  "attribution": {
+    "gates_replayed_for_this_record": {
+      "backend": false,
+      "frontend": false
+    },
+    "reemit_note_backend": "This record was re-emitted from the gate run that already completed: the 22 exit codes, arguments and timestamps were re-read from h07d-directory-gates-summary.txt, every gate log was re-checked on disk, and the source hashes were recomputed from the tree. Nothing was re-run and no gate was asserted without its log. The reason is a field this record shape was missing: the first emission dropped `changed_by_others` (it carried only `added_by_others`), so a reader could not see from the file itself that no file outside this round's declared list and outside the earlier H07 slices' own claims had been touched. The value is empty, which the console output of the original run already said; restoring the key makes the record carry the same attribution fields as the H07a/H07b/H07c records instead of leaving that to be inferred. The ledger line for the test-first gate holds a multi-line shell script, so re-emission folds the continuation lines back into that gate's recorded arguments rather than truncating them to the first line.",
+    "reemit_note_frontend": "This record was re-emitted from the gate run that already completed: the 22 exit codes, arguments and timestamps were re-read from h07d-directory-gates-summary.txt, every gate log was re-checked on disk, and the source hashes were recomputed from the tree. Nothing was re-run and no gate was asserted without its log. The reason is a field this record shape was missing: the first emission dropped `changed_by_others` (it carried only `added_by_others`), so a reader could not see from the file itself that no file outside this round's declared list and outside the earlier H07 slices' own claims had been touched. The value is empty, which the console output of the original run already said; restoring the key makes the record carry the same attribution fields as the H07a/H07b/H07c records instead of leaving that to be inferred. The ledger line for the test-first gate holds a multi-line shell script, so re-emission folds the continuation lines back into that gate's recorded arguments rather than truncating them to the first line.",
+    "gate_run_window": {
+      "started_at": "2026-10-11 03:22:45",
+      "finished_at": "2026-10-11 03:26:17"
+    },
+    "changed_by_this_round": [
+      "modules\\resourcefs\\files.go",
+      "modules\\resourcefs\\path.go"
+    ],
+    "changed_by_prior_round": [
+      "apps\\server\\cmd\\server\\main.go",
+      "apps\\server\\internal\\service\\project_files.go",
+      "apps\\server\\internal\\store\\pack_repo.go",
+      "apps\\server\\internal\\store\\project_file_journal.go",
+      "apps\\server\\internal\\store\\project_file_parse_test.go",
+      "apps\\server\\internal\\store\\store.go",
+      "modules\\resourcefs\\project.go"
+    ],
+    "added_by_prior_round": 14,
+    "changed_by_others": [],
+    "added_by_others": [],
+    "this_round_files": [
+      "modules\\resourcefs\\directory.go",
+      "modules\\resourcefs\\directory_test.go",
+      "modules\\resourcefs\\files.go",
+      "modules\\resourcefs\\path.go",
+      "modules\\resourcefs\\rename.go"
+    ],
+    "note": "both verification records were re-emitted from the single completed gate run rather than re-run. The first emission built the JSON without the `changed_by_others` key, so a reader could not confirm from the file alone that nothing outside this round and outside the earlier H07 slices had been touched; the field was restored, the multi-line test-first arguments were folded back into that gate record, exit codes and timestamps were re-read from the ledger, every log re-checked on disk and every hash recomputed from the tree. No gate was executed again, and the correction is stated in the records, in the progress document, in the handoff block and in the stage report."
+  },
+  "migration_reference": {
+    "newest_migration_file": "0042_project_file_recovery.sql",
+    "new_under_migrations_this_round": [],
+    "added_or_changed_under_migrations_vs_baseline": [
+      "apps\\server\\internal\\store\\migrations\\0040_project_file_renames.sql",
+      "apps\\server\\internal\\store\\migrations\\0041_project_file_deletes.sql",
+      "apps\\server\\internal\\store\\migrations\\0042_project_file_recovery.sql"
+    ],
+    "first_gate_started_at": "2026-10-11 03:22:45",
+    "migration_count": 42,
+    "web3_fixture_mtimes": [
+      {
+        "file": "apps/web3/src/api/fixtures/catalog-resource-detail.json",
+        "mtime": "2026-10-10 22:33:38"
+      },
+      {
+        "file": "apps/web3/src/api/fixtures/catalog-tag-members.json",
+        "mtime": "2026-10-10 22:33:38"
+      }
+    ],
+    "dependency_file_mtimes": [
+      {
+        "file": "apps/server/go.mod",
+        "mtime": "2026-10-10 08:00:15"
+      },
+      {
+        "file": "apps/server/go.sum",
+        "mtime": "2026-10-10 08:00:15"
+      },
+      {
+        "file": "modules/resourcefs/go.mod",
+        "mtime": "2026-10-10 07:20:18"
+      }
+    ],
+    "shared_database": {
+      "present": true,
+      "mtime": "2026-10-08 19:08:05",
+      "size_bytes": 9453961216
+    },
+    "note": "this round added no migration: `CurrentSchemaVersion` is still 42, the newest file under apps/server/internal/store/migrations is 0042 from the previous slice, and every migration on disk is older than the first gate, so the gates ran against the tree that is recorded here. 0040, 0041 and 0042 appear as added only because the long-range H02d baseline predates them; their bytes are identical to the slice-three snapshot. go.mod, go.sum, the module go.mod and both committed HTTP fixtures are older than the first gate, every apps/web3 file in the frontend snapshot is older than it, and the shared development database was only stat-ed, never opened."
+  },
+  "state_validated": true,
+  "state_checks": {
+    "checkpoint_id_matches_round": true,
+    "head_and_branch_unchanged": true,
+    "goal_active_and_acceptance_pending": true,
+    "schema_stays_42": true,
+    "no_migration_added_this_round": true,
+    "every_migration_predates_the_first_gate": true,
+    "prior_migrations_byte_identical_to_slice_three": true,
+    "page_limits_as_documented": true,
+    "refusal_order_is_the_one_documented": true,
+    "policy_before_parent_absence": true,
+    "exactly_one_mkdir_syscall": true,
+    "exist_becomes_conflict": true,
+    "no_journal_and_no_staged_bytes_in_create": true,
+    "mkdir_is_a_wrapper_now": true,
+    "list_and_page_share_one_reader": true,
+    "staged_name_hidden_in_one_place": true,
+    "entry_described_through_one_helper": true,
+    "cursor_is_one_name_in_level": true,
+    "page_window_is_copied": true,
+    "parent_predicate_shared_by_both_apis": true,
+    "rename_keeps_its_own_raw_errno_predicate": true,
+    "no_new_sentinel_added": true,
+    "module_surface_is_two_project_methods": true,
+    "no_host_caller_of_the_directory_surface": true,
+    "no_directory_journal_half": true,
+    "no_http_surface_for_directories": true,
+    "directory_suite_is_13_tests_without_skips": true,
+    "testfirst_gate_failed_on_the_copy_not_the_tree": true,
+    "every_focused_count_reproducible": true,
+    "frontend_suite_green_and_files_untouched": true,
+    "web3_files_all_predate_the_first_gate": true,
+    "dependencies_and_fixtures_untouched": true,
+    "shared_database_only_statted": true,
+    "attribution_internally_consistent": true,
+    "this_round_delta_is_the_five_declared_files": true,
+    "prior_slice_drift_equals_declared_edits": true,
+    "ledger_matches_both_records_completely": true,
+    "no_gate_log_older_than_what_it_covered": true,
+    "records_re_emitted_for_a_missing_field_only": true,
+    "reemit_disclosed_in_three_documents": true,
+    "count_metric_stated_with_the_numbers": true,
+    "playbook_marks_four_slices": true,
+    "handoff_block_is_this_rounds_and_first": true,
+    "history_report_names_the_gates_and_this_artifact": true,
+    "progress_doc_carries_this_rounds_identity": true,
+    "three_round_docs_promise_this_post_file": true,
+    "state_summary_names_directory_primitives": true,
+    "next_session_puts_the_contract_first": true,
+    "checkpoint_note_keeps_the_limits": true,
+    "related_files_all_exist": true,
+    "related_files_carry_this_round_sources": true,
+    "this_round_evidence_sources_all_exist": true,
+    "pure_path_evidence_sources_all_exist": true,
+    "recorded_porcelain_matches_live_git_status": true,
+    "state_fingerprint_matches_recorded_list": true,
+    "staged_entries_are_zero": true
+  },
+  "failed_checks": [],
+  "honesty_flags_all_negative_as_declared": true,
+  "honesty_flags": {
+    "backend": {
+      "shared_runtime_restarted": true,
+      "shared_database_migrated": true,
+      "new_pack_regression": true,
+      "browser_regression": true,
+      "full_plan_complete": true,
+      "query_version_changed": true,
+      "dependency_added": true,
+      "commit_or_push": true,
+      "bak_removed": true,
+      "migration_added": true,
+      "http_surface_added": true,
+      "reindex_queue_added": true,
+      "directory_recursion_implemented": true,
+      "host_directory_caller_added": true,
+      "declares_exactly_the_expected_gaps": true,
+      "migration_denied_this_round": true,
+      "no_dependency_or_push": true
+    },
+    "frontend": {
+      "shared_runtime_restarted": true,
+      "shared_database_migrated": true,
+      "new_pack_regression": true,
+      "browser_regression": true,
+      "full_plan_complete": true,
+      "query_version_changed": true,
+      "dependency_added": true,
+      "commit_or_push": true,
+      "bak_removed": true,
+      "migration_added": true,
+      "ui_caller_added": true,
+      "performance_verified": true,
+      "declares_exactly_the_expected_gaps": true,
+      "migration_denied_this_round": true,
+      "no_dependency_or_push": true
+    }
+  },
+  "honesty_flag_semantics": "each record denies that its own half of the round did the listed thing. Unlike every earlier H07 round, `migration_added` is false in both records because slice four added no schema change; the aggregate therefore excludes `passed` and `gates_replayed_for_this_record` only, and requires the boolean keys each record carries to be exactly the expected list plus those two.",
+  "goal_status": "in_progress",
+  "user_acceptance": "pending",
+  "full_plan_complete": false,
+  "fs02_complete": false,
+  "h01_acceptance": "pending",
+  "h02_acceptance": "pending",
+  "h03_acceptance": "pending",
+  "h07_acceptance": "pending: Windows only, Linux/macOS not run, shared stack untouched",
+  "directory_recursion_implemented": false,
+  "directory_host_representation_added": false,
+  "http_contract_written": false,
+  "host_caller_added": false,
+  "reindex_after_move_or_delete_implemented": false,
+  "outbox_consumed": false,
+  "staged_residue_collection_implemented": false,
+  "recovery_is_repeatable_convergence": false,
+  "race_detector_available": false,
+  "race_note": "go test -race needs cgo and gcc is not installed on this machine, so no race-detector evidence exists for the directory primitives or the journal; the gates ran without it and that is recorded rather than glossed",
+  "platform_evidence": {
+    "windows": "covered by the suites in this artifact, on NTFS, with the symlinked-parent case exercised through a junction because an unprivileged os.Symlink is refused here",
+    "linux": "not run",
+    "macos": "not run"
+  },
+  "shared_runtime_restarted": false,
+  "shared_database_migrated": false,
+  "shared_schema_note": "the shared development database at %TEMP%/mpack-data was not opened this round, so it is still at schema 39 with 0040, 0041 and 0042 unapplied and the running server is still an older binary. Starting or migrating it needs the user explicit authorization for the turn.",
+  "migration_added": false,
+  "dependency_added": false,
+  "commit_or_push": false,
+  "bak_removed": false,
+  "broken_markdown_links": [],
+  "pre_existing_broken_links": [
+    {
+      "document": "docs/active/project-state/HANDOFF.md",
+      "link": "../tests/evidence/workbench-2026-10-08/go-vet-vcs-assets.txt"
+    }
+  ],
+  "markdown_link_check": "every relative link in the four documents this round wrote or edited resolves, except the pre-existing 2026-10-08 VCS-assets evidence link in HANDOFF.md that belongs to an earlier stage and was not touched this round",
+  "evidence_locator_convention": {
+    "pure_path_sources": 53,
+    "prose_locator_sources": 2,
+    "note": "state.json evidence[].source is a locator, not a path guarantee: legacy entries use prose such as \"session 2026-09-01\", so only sources with no whitespace are checked for existence. The two sources this round concerns are file paths."
+  },
+  "check_history": "This verifier was syntax-checked with `node --check` before any measurement, because an earlier round shipped a whole lost run to a stray closing paren in a boolean expression. Five of this verifier's own expectations were corrected against the tree before it was allowed to publish anything, and none of them changed a source file, a gate log or a document: the count of slice-three files expected to still be byte-identical was written as twelve from memory and is the eleven that snapshot actually records; the no-journal claim first grepped the word through the whole function and hit the sentence inside `CreateDirectory` that explains why nothing is journaled, so it now reads the code lines only and asserts exactly one `r.dir.Mkdir` with no `MkdirAll`, removal, write or rename; the type-check claim looked for `tsc` output in the build log, which a successful `tsc -b` never produces, so it is now read from the `build` script in `apps/web3/package.json` while the log supplies the module count; the page ceiling was compared against `maxDirectoryPageLimit = 500` although gofmt aligns that const block, and the shared parent predicate was counted as three call sites where the package has one definition plus two uses; and the two `Project` forwarding methods were expected in `project.go`, where they are not, because this round declared them beside the `Root` methods in `directory.go`. The last two checks are now written as positive claims about what the tree is (a regex over the aligned const block, exactly two use sites of one defined predicate, both methods present in `directory.go` and absent from `project.go`) rather than weakened to accept whatever it found. A claim this round almost published wrong is recorded here: the focused-gate counts were first \"corrected\" from 34 and 11 to 36 and 18 after counting `--- PASS` lines, and that edit was reverted before publication because every focused-gate number in these documents counts top-level test functions, under which 34 and 11 are what this round own logs show. The metric is now written next to the numbers, and this artifact re-measures both counts for all ten focused gates (`focused_gate_counts`) so either reading is reproducible. No source file, gate log or document conclusion was changed for the sake of a green check. The attribution field `changed_by_others` was absent from the first emission of both verification records, so they were re-emitted from the completed ledger rather than re-run; the multi-line shell script in the test-first gate line of the ledger also had to be folded back into that gate `arguments`, which is why the ledger parser in this artifact recognises a record by its leading gate name and cwd= field instead of assuming one line per gate. The documents this round wrote carry a self-inflicted incident: inserting this round bullet into the progress document `## 验证记录` list used the previous slice whole bullet opening as the replacement anchor, which deleted that sentence and left the new bullet ahead of it. It was repaired by re-reading the section rather than trusting a diff: the new bullet moved to the end, the previous slice bullet rebuilt to its measured length (1107 = 52 + 1055), one occurrence of that opening remains and the bullet order is 00:47 then 01:46 then 02:44 then 03:26. Line endings were re-measured across `docs/active` at that point: the progress document and state.json are CRLF while the playbook, HANDOFF.md and the stage reports are LF, and every write in this round matched the file it was writing to. One test in the directory suite first asked for an `os.Symlink` and skipped with \"A required privilege is not held by the client\"; a skipped security assertion is not an assertion, so the case now uses the package `makeDirectoryLink` helper (junction fallback) and fails rather than skips. The focused directory gate reports 15 top-level tests with 0 skips: this round 13 plus the two pre-existing constraints that name a directory in their own subject. This pass: recorded 3058 porcelain entries against live 3058, fingerprint recomputed from the recorded list (true), staged 0, failed checks none. the state close has run: the recorded working-tree list matches live git status, this artifact is cited as the round third evidence source and carried in related_files, and no bookkeeping check is outstanding. No source file, gate log or document was edited to make a verification pass; every fix in this history lives in this check script, in the state file own bookkeeping fields, or in a record re-emitted with its fields restored while its gates kept their original logs.",
+  "state_rendered": false,
+  "render_note": "the canonical handoff renderer is not present in this session, so only state.json/HANDOFF.md consistency was re-checked by reading both",
+  "repository": {
+    "status_porcelain_entries": 3058,
+    "status_porcelain_live_entries": 3058,
+    "fingerprint_matches_recorded_value": true,
+    "fingerprint_matches_live_git_status": true,
+    "staged_entries": 0,
+    "recorded_fingerprint": "sha256:64edd219d73d19a57659d6e140e8c0e2a6cd5c3fca618f7abb3674efc173aa0f",
+    "live_only_entries": [],
+    "recorded_only_entries": [],
+    "note": "the worktree is shared and this round staged nothing; the recorded list and live git status agree at 3058 entries, which include this round five module files, the 22 gate logs, the ledger, the stage report, both verification records and this artifact. The documents written earlier in the round counted 3057 at the state refresh and that difference is stated here instead of editing a document backwards."
+  },
+  "document_hashes": {
+    "docs/active/architecture/resourcefs-agent-playbook.md": "F2FAE9661C4D37E3024788891D025C1600C7157D873FD5C83A4FE57DF5480C10",
+    "docs/active/project-state/history/2026-10-11-h07-project-directory-session-summary.md": "586B3F1DE90D5962CD650C67D6C31E0C960BC694057D4C816BE85EE20ACB5418",
+    "docs/active/issues/backend-project-filesystem-progress.md": "A001AB2EED367C33F55FCB494C98886A451FB7D7F3460A9CDDBB596CE4AFCEDE",
+    "docs/active/project-state/HANDOFF.md": "CA0AC6CAC50ACFDAEE692142E948F1D6B77D16DE76860A0F7B798D1354B18AAA",
+    "docs/active/project-state/state.json": "3C7B5BEFC69BCE7F9EB61B5AD5DFE9646F09DD9FD6755DBBA78284227ECA2D81"
+  },
+  "state_sha256": "3C7B5BEFC69BCE7F9EB61B5AD5DFE9646F09DD9FD6755DBBA78284227ECA2D81"
+}

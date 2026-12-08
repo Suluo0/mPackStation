@@ -1,0 +1,15 @@
+✔ trace survives a document restart, bounds count and includes actual signal details (2.5749ms)
+✔ oversized payloads, corrupt storage and quota errors cannot disrupt the app (11.195ms)
+✔ development signals are distinguished and every listener is removed on dispose (1.1492ms)
+✔ asset schema accepts real file roles and rejects synthetic mods or malformed hashes (1.5885ms)
+✔ reclassification adapts the real response and refreshes only the affected pack (11.455ms)
+✔ asset listing uses the backend API path and validates its envelope (0.7079ms)
+✔ a saved classification still refreshes when queuing the catalog fails (0.6854ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 201.564

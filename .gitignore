@@ -7,3 +7,4 @@ data/
 *.tsbuildinfo
 __pycache__/
 .DS_Store
+/docs/active/tests/evidence/**/*.exe

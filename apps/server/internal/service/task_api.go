@@ -2,7 +2,6 @@ package service
 
 import (
 	"context"
-	"database/sql"
 	"encoding/json"
 	"errors"
 	"time"
@@ -17,11 +16,15 @@ type TaskAPI struct {
 	adapter *task.HTTPAdapter
 }
 
-// NewTaskAPI assembles the task facade over an explicit database handle.
-// A nil db yields an unavailable facade (ready() reports ErrUnavailable).
-func NewTaskAPI(db *sql.DB) *TaskAPI {
-	if db != nil {
-		return &TaskAPI{adapter: task.NewHTTPAdapter(db)}
+// NewTaskAPI exposes the one task queue owned by process composition.
+//
+// User task controls (pause/resume/cancel/retry) must act on the same queue
+// instance that runs the handlers, otherwise cancellation only becomes visible
+// at the next heartbeat and the worker keeps executing (B-01). A nil queue
+// yields an unavailable facade (ready() reports ErrUnavailable).
+func NewTaskAPI(queue *task.Queue) *TaskAPI {
+	if queue != nil {
+		return &TaskAPI{adapter: task.NewHTTPAdapter(queue)}
 	}
 	return &TaskAPI{}
 }

@@ -239,6 +239,9 @@ func TestSubmitParseModContent_CreatesTask(t *testing.T) {
 	if taskObj.Kind != task.KindParseModContent {
 		t.Errorf("kind = %q, want %q", taskObj.Kind, task.KindParseModContent)
 	}
+	if taskObj.PackID == nil || *taskObj.PackID != p.ID {
+		t.Fatal("parse task must retain pack scope")
+	}
 	var payload parseModContentPayload
 	if err := json.Unmarshal(taskObj.Payload, &payload); err != nil {
 		t.Fatalf("unmarshal payload: %v", err)

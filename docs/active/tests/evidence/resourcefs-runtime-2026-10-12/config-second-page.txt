@@ -1,0 +1,67 @@
+Browser tab: 2, Title: "mPackStation", URL: "http://127.0.0.1:5271/?pack=pack-c29379abbc4a7914c61475ba".
+The following is a diff from the previous accessibility tree with ~ and + representing changed and added elements, respectively. Removed elements are summarized by ID range.
+Removed element IDs: 40-102
++					165 button atmospheric-common.toml 文件, Help: config/atmospheric-common.toml
++						166 text atmospheric-common.toml
++						167 text 文件
++					168 button autumnity-common.toml 文件, Help: config/autumnity-common.toml
++						169 text autumnity-common.toml
++						170 text 文件
++					171 button avaritia-common.toml 文件, Help: config/avaritia-common.toml
++						172 text avaritia-common.toml
++						173 text 文件
++					174 button beachparty-common.toml 文件, Help: config/beachparty-common.toml
++						175 text beachparty-common.toml
++						176 text 文件
++					177 button bettercombat 目录, Help: config/bettercombat
++						178 text bettercombat
++						179 text 目录
++					180 button biomesoplenty 目录, Help: config/biomesoplenty
++						181 text biomesoplenty
++						182 text 目录
++					183 button biomeswevegone 目录, Help: config/biomeswevegone
++						184 text biomeswevegone
++						185 text 目录
++					186 button blueprint-client.toml 文件, Help: config/blueprint-client.toml
++						187 text blueprint-client.toml
++						188 text 文件
++					189 button blueprint-common.toml 文件, Help: config/blueprint-common.toml
++						190 text blueprint-common.toml
++						191 text 文件
++					192 button bosses_of_mass_destruction.json5 文件, Help: config/bosses_of_mass_destruction.json5
++						193 text bosses_of_mass_destruction.json5
++						194 text 文件
++					195 button bountifulfares-client.toml 文件, Help: config/bountifulfares-client.toml
++						196 text bountifulfares-client.toml
++						197 text 文件
++					198 button bountifulfares-common.toml 文件, Help: config/bountifulfares-common.toml
++						199 text bountifulfares-common.toml
++						200 text 文件
++					201 button brewinandchewin-client.toml 文件, Help: config/brewinandchewin-client.toml
++						202 text brewinandchewin-client.toml
++						203 text 文件
++					204 button brewinandchewin-common.toml 文件, Help: config/brewinandchewin-common.toml
++						205 text brewinandchewin-common.toml
++						206 text 文件
++					207 button cataclysm-client.toml 文件, Help: config/cataclysm-client.toml
++						208 text cataclysm-client.toml
++						209 text 文件
++					210 button cataclysm-common.toml 文件, Help: config/cataclysm-common.toml
++						211 text cataclysm-common.toml
++						212 text 文件
++					213 button cobblemon 目录, Help: config/cobblemon
++						214 text cobblemon
++						215 text 目录
++					216 button comforts-common.toml 文件, Help: config/comforts-common.toml
++						217 text comforts-common.toml
++						218 text 文件
++					219 button comforts-server.toml 文件, Help: config/comforts-server.toml
++						220 text comforts-server.toml
++						221 text 文件
++					222 button commoncapabilities-common.toml 文件, Help: config/commoncapabilities-common.toml
++						223 text commoncapabilities-common.toml
++						224 text 文件
++					225 button 上一页
++					226 text 共  203  个条目
++					227 button 下一页
+The focused UI element is 0 AXWebArea mPackStation, URL: 127.0.0.1:5271/?pack=pack-c29379abbc4a7914c61475ba

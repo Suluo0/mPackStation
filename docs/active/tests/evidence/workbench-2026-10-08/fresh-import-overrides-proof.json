@@ -1,0 +1,2647 @@
+{
+  "recorded_at_local": "2026-10-08 19:16:01",
+  "pack_id": "pack-c29379abbc4a7914c61475ba",
+  "files": [
+    {
+      "path": "config/accessories.json5",
+      "source_entry": "overrides/config/accessories.json5",
+      "size": 955,
+      "sha256": "8f88bbd16f42d837582885a8822cda74cea569766c80d4e89b74028499e012b8",
+      "matched": true
+    },
+    {
+      "path": "config/actuallyadditions-client.toml",
+      "source_entry": "overrides/config/actuallyadditions-client.toml",
+      "size": 96,
+      "sha256": "dd5947fd245a9fbafd38aa3c5808ad636f2f762adc6e47e3e33ac009fc73d2df",
+      "matched": true
+    },
+    {
+      "path": "config/actuallyadditions-common.toml",
+      "source_entry": "overrides/config/actuallyadditions-common.toml",
+      "size": 4765,
+      "sha256": "af89626c1122da76c6258dff1f984e905b0424b01a26a32653f78799471857db",
+      "matched": true
+    },
+    {
+      "path": "config/ae2-client.toml",
+      "source_entry": "overrides/config/ae2-client.toml",
+      "size": 2344,
+      "sha256": "c003fb3ac64c789cea15fd44a8f19d1f4f0c925758d376406472294f16a5b52d",
+      "matched": true
+    },
+    {
+      "path": "config/ae2-common.toml",
+      "source_entry": "overrides/config/ae2-common.toml",
+      "size": 6094,
+      "sha256": "d5bb325da6d3dbaf0015cf02fbd2d708c22fe761232d2b9bb2112e1f187458d2",
+      "matched": true
+    },
+    {
+      "path": "config/aether-startup.toml",
+      "source_entry": "overrides/config/aether-startup.toml",
+      "size": 104,
+      "sha256": "7540bee0eb77cd177eb6b550563709ca123b0b9ed77f9198d127340dcc528799",
+      "matched": true
+    },
+    {
+      "path": "config/ageratum-client.toml",
+      "source_entry": "overrides/config/ageratum-client.toml",
+      "size": 767,
+      "sha256": "ce933bc89fe72da9daee11c6fa7d0f167933c5cdf3492be00b32c920b9d68f3b",
+      "matched": true
+    },
+    {
+      "path": "config/anvilcraft-client.toml",
+      "source_entry": "overrides/config/anvilcraft-client.toml",
+      "size": 2887,
+      "sha256": "d7be06ec271c9582442320ace485f8a9d5aeaff7b9697616754cf4a1218bbd6f",
+      "matched": true
+    },
+    {
+      "path": "config/anvilcraft-server.toml",
+      "source_entry": "overrides/config/anvilcraft-server.toml",
+      "size": 5209,
+      "sha256": "663e99fe1c68046f14af23dd0a7873ab549ad91a07b9e5920015d7a148afc353",
+      "matched": true
+    },
+    {
+      "path": "config/anvillib/anvillib_font-client.json",
+      "source_entry": "overrides/config/anvillib/anvillib_font-client.json",
+      "size": 152,
+      "sha256": "f6db729015aca95c78e468200fe57790956926a8787551efda4e65e7a2b829b6",
+      "matched": true
+    },
+    {
+      "path": "config/anvillib_explosion-common.toml",
+      "source_entry": "overrides/config/anvillib_explosion-common.toml",
+      "size": 195,
+      "sha256": "7ed73b02fd99db9785de7010276f19c5db2ebd3a59323b90acdcd784bed960bc",
+      "matched": true
+    },
+    {
+      "path": "config/anvillib_multiblock-common.toml",
+      "source_entry": "overrides/config/anvillib_multiblock-common.toml",
+      "size": 486,
+      "sha256": "f51631277c7a9c36e12eef83a83ad30b14bc6b7a4adc73c3f4a9c4bac6da1f55",
+      "matched": true
+    },
+    {
+      "path": "config/anvillib_recipe-common.toml",
+      "source_entry": "overrides/config/anvillib_recipe-common.toml",
+      "size": 111,
+      "sha256": "e759237b9034af8d23ff7c8d92c95286bb8029b8a3957d854b6462ba861fa7bd",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/doc_data.json",
+      "source_entry": "overrides/config/ars_nouveau/doc_data.json",
+      "size": 55,
+      "sha256": "081b1b98b191d81c4ff5b49760b51f491bb330a6ac45dfac831a3a6313cb072f",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/glyph_accelerate.toml",
+      "source_entry": "overrides/config/ars_nouveau/glyph_accelerate.toml",
+      "size": 378,
+      "sha256": "a31f5889f63fe0dbf691ee7dd7206899a57deef186b3b2b46d7efa628c4c9d80",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/glyph_amplify.toml",
+      "source_entry": "overrides/config/ars_nouveau/glyph_amplify.toml",
+      "size": 378,
+      "sha256": "1f08cedc144ec201d890842b5073d9c5f7a9b061274a472b29ca564b4ba819cf",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/glyph_animate_block.toml",
+      "source_entry": "overrides/config/ars_nouveau/glyph_animate_block.toml",
+      "size": 1004,
+      "sha256": "0fb48deefa414eb5b2df9f519ae8e8df8253f8d26565a41c275b9b8a54254fc4",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/glyph_aoe.toml",
+      "source_entry": "overrides/config/ars_nouveau/glyph_aoe.toml",
+      "size": 378,
+      "sha256": "6067cc16ce094c79c33841a718a5b9af9ecfaddb56f186b0901df50e76b7c0ab",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/glyph_blink.toml",
+      "source_entry": "overrides/config/ars_nouveau/glyph_blink.toml",
+      "size": 976,
+      "sha256": "b1be9bd915365b3abbe81b327dab17f7f26bb43f3ad11ea6bb4bfea35d091b28",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/glyph_bounce.toml",
+      "source_entry": "overrides/config/ars_nouveau/glyph_bounce.toml",
+      "size": 1006,
+      "sha256": "62447efc5276f8069a2ea44a1627c59a92e260fea86cf3ba8b617cca3509e1d2",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/glyph_break.toml",
+      "source_entry": "overrides/config/ars_nouveau/glyph_break.toml",
+      "size": 902,
+      "sha256": "ad9edccc148cb07d3134acb4a4ece9a77c38cad6e5ef2ca9bb11ca25ae5ef05e",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/glyph_bubble.toml",
+      "source_entry": "overrides/config/ars_nouveau/glyph_bubble.toml",
+      "size": 1052,
+      "sha256": "92fc53b20e893fcf59264d4804f875936ba78e4e593591fef16e095e094fb70a",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/glyph_burst.toml",
+      "source_entry": "overrides/config/ars_nouveau/glyph_burst.toml",
+      "size": 910,
+      "sha256": "78ab4ac2f8e4b1509226075249774feb048851007aa5b6bd1dde6132f68bfed1",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/glyph_cold_snap.toml",
+      "source_entry": "overrides/config/ars_nouveau/glyph_cold_snap.toml",
+      "size": 1187,
+      "sha256": "228b1ac24a26b16c65ea1e40d7cb6adc912e17e319f741ceb6fe025cbcd988c6",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/glyph_conjure_water.toml",
+      "source_entry": "overrides/config/ars_nouveau/glyph_conjure_water.toml",
+      "size": 1039,
+      "sha256": "8c09b754d12127b13e3b5c4b1ca02f833480e5b17ea5c30407fff2bf2437bbc6",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/glyph_craft.toml",
+      "source_entry": "overrides/config/ars_nouveau/glyph_craft.toml",
+      "size": 841,
+      "sha256": "a816b622f7f5f854eab26acc5482df2b3899ac5347552bbfa4fd9d9c0463c85c",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/glyph_crush.toml",
+      "source_entry": "overrides/config/ars_nouveau/glyph_crush.toml",
+      "size": 1030,
+      "sha256": "14eb1329449f03ac7941a6eea6e74fd1fea8b47e42a250ce2099e00e3ee4988d",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/glyph_cut.toml",
+      "source_entry": "overrides/config/ars_nouveau/glyph_cut.toml",
+      "size": 995,
+      "sha256": "b8415cea74a8a393207ff5246ddb8e1834eff5f6bd23c7bc410c60c1611e9d83",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/glyph_dampen.toml",
+      "source_entry": "overrides/config/ars_nouveau/glyph_dampen.toml",
+      "size": 376,
+      "sha256": "dd21ec3899d06bff70793eeefbdc372e0b93b3842bf1e1c8a15f7e0b0f8e5f7f",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/glyph_decelerate.toml",
+      "source_entry": "overrides/config/ars_nouveau/glyph_decelerate.toml",
+      "size": 376,
+      "sha256": "b5990e67e62d60837508ef900955ba274ed580aa865cd377379ddf69762cdc85",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/glyph_delay.toml",
+      "source_entry": "overrides/config/ars_nouveau/glyph_delay.toml",
+      "size": 1243,
+      "sha256": "64b39a22cd33e19c245dbec70e14da76da09368a16e346e42bd95cce5fd91e54",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/glyph_dispel.toml",
+      "source_entry": "overrides/config/ars_nouveau/glyph_dispel.toml",
+      "size": 841,
+      "sha256": "0526dbfce1d8351539200857e343455871cc811a025f43568217d360e335413a",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/glyph_duration_down.toml",
+      "source_entry": "overrides/config/ars_nouveau/glyph_duration_down.toml",
+      "size": 378,
+      "sha256": "102d57868ed836487c5e9d1060027211f86eea12cc95db7c8650fe8c4bf1239b",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/glyph_ender_inventory.toml",
+      "source_entry": "overrides/config/ars_nouveau/glyph_ender_inventory.toml",
+      "size": 841,
+      "sha256": "2a1fcb27cfcdf2ae95bafe7b485977cd22b64ff593a9a0034827858e47bd935b",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/glyph_evaporate.toml",
+      "source_entry": "overrides/config/ars_nouveau/glyph_evaporate.toml",
+      "size": 841,
+      "sha256": "a816b622f7f5f854eab26acc5482df2b3899ac5347552bbfa4fd9d9c0463c85c",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/glyph_exchange.toml",
+      "source_entry": "overrides/config/ars_nouveau/glyph_exchange.toml",
+      "size": 841,
+      "sha256": "2a1fcb27cfcdf2ae95bafe7b485977cd22b64ff593a9a0034827858e47bd935b",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/glyph_explosion.toml",
+      "source_entry": "overrides/config/ars_nouveau/glyph_explosion.toml",
+      "size": 1263,
+      "sha256": "beacf60540f77b97b4bc12e4aa722c425893bf6d22745c8e6c935b8d85d90aba",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/glyph_extend_time.toml",
+      "source_entry": "overrides/config/ars_nouveau/glyph_extend_time.toml",
+      "size": 378,
+      "sha256": "a31f5889f63fe0dbf691ee7dd7206899a57deef186b3b2b46d7efa628c4c9d80",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/glyph_extract.toml",
+      "source_entry": "overrides/config/ars_nouveau/glyph_extract.toml",
+      "size": 378,
+      "sha256": "558434e11f6a82855a8e43c6bf4896bcc86677aed0f6a06827295c0c1d33fbe7",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/glyph_fangs.toml",
+      "source_entry": "overrides/config/ars_nouveau/glyph_fangs.toml",
+      "size": 997,
+      "sha256": "4cc4c94639da07abb843d2f0e213c7e00e6f97ac25f4d9bd47ec592f25f4a022",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/glyph_fell.toml",
+      "source_entry": "overrides/config/ars_nouveau/glyph_fell.toml",
+      "size": 1010,
+      "sha256": "2d63e4dab44c445888035153f016535a471b45a5b63cb5060727dbcdd4eb4e41",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/glyph_firework.toml",
+      "source_entry": "overrides/config/ars_nouveau/glyph_firework.toml",
+      "size": 870,
+      "sha256": "8e7fbe8d06d9e7fdfe4e191f9a1ad699813eee2e41e1ba3ecec22392925591e7",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/glyph_flare.toml",
+      "source_entry": "overrides/config/ars_nouveau/glyph_flare.toml",
+      "size": 1081,
+      "sha256": "61e5c27ed697fb87fb693aaf0f1dd0e7d40081a589c59c00bb2b004aa2a743ea",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/glyph_fortune.toml",
+      "source_entry": "overrides/config/ars_nouveau/glyph_fortune.toml",
+      "size": 378,
+      "sha256": "a1b14281c77dc0588771af4e235d03912b17b73090d68a2f4106b6a0d3ff4fd5",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/glyph_freeze.toml",
+      "source_entry": "overrides/config/ars_nouveau/glyph_freeze.toml",
+      "size": 1037,
+      "sha256": "cd7351df30eadfd4a5583dee4882fac2f76fef2e0d1f7e3cd7a9b9a354d61e65",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/glyph_glide.toml",
+      "source_entry": "overrides/config/ars_nouveau/glyph_glide.toml",
+      "size": 1014,
+      "sha256": "ea07f2419ded616ff01c33cb04c81cdc1eff77ca681eb16b2351e0a7aa41fbb1",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/glyph_gravity.toml",
+      "source_entry": "overrides/config/ars_nouveau/glyph_gravity.toml",
+      "size": 1006,
+      "sha256": "db83e5fb8ce9e8fb19e25655a233c3a6800f8437f8e776c9e3cca78875cda12c",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/glyph_grow.toml",
+      "source_entry": "overrides/config/ars_nouveau/glyph_grow.toml",
+      "size": 841,
+      "sha256": "8cb26465bdad2ecee54319f83445a41ba2bbf26a7071eac93131812ea0af3e53",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/glyph_gust.toml",
+      "source_entry": "overrides/config/ars_nouveau/glyph_gust.toml",
+      "size": 1036,
+      "sha256": "9f60447a11660f62afafcf56c295faa78208fc83df991a4ccde07ce9cd9f28d0",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/glyph_harm.toml",
+      "source_entry": "overrides/config/ars_nouveau/glyph_harm.toml",
+      "size": 1159,
+      "sha256": "e132dad7db10594ae4c4f421300194e66d242b3c12017b5bd878cc6d17c0c781",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/glyph_harvest.toml",
+      "source_entry": "overrides/config/ars_nouveau/glyph_harvest.toml",
+      "size": 841,
+      "sha256": "63274ce775cae15a45124a0e8cb84021aa4e3f228a48cc3e88157c90f3aaf84b",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/glyph_heal.toml",
+      "source_entry": "overrides/config/ars_nouveau/glyph_heal.toml",
+      "size": 1000,
+      "sha256": "8973781972472014a1b81e4107734c482ef9cc268ddb08d73901838503b776a7",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/glyph_hex.toml",
+      "source_entry": "overrides/config/ars_nouveau/glyph_hex.toml",
+      "size": 1037,
+      "sha256": "4169a17c968a70aed11b64fab82f61c19d9d07f0fcc569365ff212008da64c12",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/glyph_ignite.toml",
+      "source_entry": "overrides/config/ars_nouveau/glyph_ignite.toml",
+      "size": 1035,
+      "sha256": "a8063898d4c718297aa4862f68d4174a6f0d384e05e7b7b55f48fbc01de4c8e2",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/glyph_infuse.toml",
+      "source_entry": "overrides/config/ars_nouveau/glyph_infuse.toml",
+      "size": 901,
+      "sha256": "06aa8cd35dea1dd11468c882d121365ef4f786eba6a3cd3eb6687e7715fc1449",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/glyph_intangible.toml",
+      "source_entry": "overrides/config/ars_nouveau/glyph_intangible.toml",
+      "size": 995,
+      "sha256": "be5aca1382603d2de080205417d063e09602018ce910ec789cdb47da87f8e46f",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/glyph_interact.toml",
+      "source_entry": "overrides/config/ars_nouveau/glyph_interact.toml",
+      "size": 933,
+      "sha256": "07b250690cc61289a015440fd7b3e97764157b12625ce69f857bc57bc131373f",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/glyph_invisibility.toml",
+      "source_entry": "overrides/config/ars_nouveau/glyph_invisibility.toml",
+      "size": 1006,
+      "sha256": "cad5a54db1c8515614c12f0aae81de81db83a52d4803463f46a998adaaf1c533",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/glyph_launch.toml",
+      "source_entry": "overrides/config/ars_nouveau/glyph_launch.toml",
+      "size": 1034,
+      "sha256": "3982b1d34b2ca9665699e3c14bf9919c9e82da79e27cbe0b084b9b578f7ab125",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/glyph_leap.toml",
+      "source_entry": "overrides/config/ars_nouveau/glyph_leap.toml",
+      "size": 1126,
+      "sha256": "3f2a6124981a7a360867e319cfd3731c493d449083239a02560ae8ffaa3d284f",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/glyph_light.toml",
+      "source_entry": "overrides/config/ars_nouveau/glyph_light.toml",
+      "size": 1068,
+      "sha256": "bd0bc89ccb0ba38c181596a4378a323e578805bd89e1ba980b2fb3781e2d1d64",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/glyph_lightning.toml",
+      "source_entry": "overrides/config/ars_nouveau/glyph_lightning.toml",
+      "size": 1107,
+      "sha256": "0177b63a5fcb9e0b50523bb39c5babfd8a6fdf1c6d11b736d337254d5fa4e57a",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/glyph_linger.toml",
+      "source_entry": "overrides/config/ars_nouveau/glyph_linger.toml",
+      "size": 858,
+      "sha256": "a7c281c535969659ba1578598eeaa0d7751c94081acf09f6953bff5b76cf4756",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/glyph_name.toml",
+      "source_entry": "overrides/config/ars_nouveau/glyph_name.toml",
+      "size": 841,
+      "sha256": "bb76094a2602e94a1b04703879c154b9c7e785e028c06bc48f3c5c377d664070",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/glyph_orbit.toml",
+      "source_entry": "overrides/config/ars_nouveau/glyph_orbit.toml",
+      "size": 841,
+      "sha256": "2c62e6e7d96d7bbe5cb9e67af0d0f2003c6021c0a18bfff0de65e2371cf8fae2",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/glyph_pantomime.toml",
+      "source_entry": "overrides/config/ars_nouveau/glyph_pantomime.toml",
+      "size": 732,
+      "sha256": "59279368035dd965e62431da2d189d417ae78371668b49f8bd6b1c1e325047bd",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/glyph_phantom_block.toml",
+      "source_entry": "overrides/config/ars_nouveau/glyph_phantom_block.toml",
+      "size": 868,
+      "sha256": "595b43d01cdd6aa3b878f032f3e4c240559fba498f0c135ea6e2bdb2e05349cc",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/glyph_pickup.toml",
+      "source_entry": "overrides/config/ars_nouveau/glyph_pickup.toml",
+      "size": 841,
+      "sha256": "63274ce775cae15a45124a0e8cb84021aa4e3f228a48cc3e88157c90f3aaf84b",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/glyph_pierce.toml",
+      "source_entry": "overrides/config/ars_nouveau/glyph_pierce.toml",
+      "size": 378,
+      "sha256": "a514cd3b7a903a483ae2dacc7ed00cfeb9b2e0663997d4821acb6343a2a19958",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/glyph_place_block.toml",
+      "source_entry": "overrides/config/ars_nouveau/glyph_place_block.toml",
+      "size": 872,
+      "sha256": "53883e24d2ec0a7a86d0246ec373e74b252476d3a8aed44a9697b5d61eeb9b62",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/glyph_prestidigitation.toml",
+      "source_entry": "overrides/config/ars_nouveau/glyph_prestidigitation.toml",
+      "size": 839,
+      "sha256": "dce9b819f6078583fe575c1f465b0c1bcda44e64edb02d367728512adf65fafe",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/glyph_projectile.toml",
+      "source_entry": "overrides/config/ars_nouveau/glyph_projectile.toml",
+      "size": 803,
+      "sha256": "75e67c910beb7a4ac4a20d929fa0075ff3430642b337bd0e59a472b6921e0424",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/glyph_pull.toml",
+      "source_entry": "overrides/config/ars_nouveau/glyph_pull.toml",
+      "size": 1038,
+      "sha256": "94f4318b159b004eb17817aa60a0d25fa38e6994e48704ec4e82582010480de9",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/glyph_randomize.toml",
+      "source_entry": "overrides/config/ars_nouveau/glyph_randomize.toml",
+      "size": 376,
+      "sha256": "1fbef113921700cb95768f8c25cd28c03ef3814c146592cac08567319169cc4c",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/glyph_redstone_signal.toml",
+      "source_entry": "overrides/config/ars_nouveau/glyph_redstone_signal.toml",
+      "size": 1023,
+      "sha256": "fcc34d8f285896bb7bdacbd05a7ead8f70ce95b0b11834ac75eb9d267c526b63",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/glyph_rotate.toml",
+      "source_entry": "overrides/config/ars_nouveau/glyph_rotate.toml",
+      "size": 905,
+      "sha256": "ab29558b612a2aae5770be84688c7a363874fe3a97662fda1558328b72afd595",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/glyph_rune.toml",
+      "source_entry": "overrides/config/ars_nouveau/glyph_rune.toml",
+      "size": 872,
+      "sha256": "d97f22e6a2dda9ad91f1dab25b2a700ed87a4d91a9420e576e9516c8476603f4",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/glyph_self.toml",
+      "source_entry": "overrides/config/ars_nouveau/glyph_self.toml",
+      "size": 705,
+      "sha256": "1e88e21e1251b0ec88e73df02fa317ce62b744eaaebc42b1d17349e2b716df73",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/glyph_sense_magic.toml",
+      "source_entry": "overrides/config/ars_nouveau/glyph_sense_magic.toml",
+      "size": 1008,
+      "sha256": "944f91fb6ea9d469f2ab8ec81d908af0ff86a2d1d93098d3bcd3fd517046cab7",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/glyph_sensitive.toml",
+      "source_entry": "overrides/config/ars_nouveau/glyph_sensitive.toml",
+      "size": 378,
+      "sha256": "3bfc7fe9767892cf8d9e8d9622eaa0885e19813bb286c8ce65c18be244a7755a",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/glyph_slowfall.toml",
+      "source_entry": "overrides/config/ars_nouveau/glyph_slowfall.toml",
+      "size": 1006,
+      "sha256": "cad5a54db1c8515614c12f0aae81de81db83a52d4803463f46a998adaaf1c533",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/glyph_smelt.toml",
+      "source_entry": "overrides/config/ars_nouveau/glyph_smelt.toml",
+      "size": 874,
+      "sha256": "b3319285867d0e5cf609e171e9d0d1c8a2b3a8706bb26c798ca8a10cbe273cea",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/glyph_snare.toml",
+      "source_entry": "overrides/config/ars_nouveau/glyph_snare.toml",
+      "size": 1006,
+      "sha256": "bcc530d2c08046256cd0ceadca6369826157b6dd9d571f7661e60e5e16ce3a79",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/glyph_split.toml",
+      "source_entry": "overrides/config/ars_nouveau/glyph_split.toml",
+      "size": 378,
+      "sha256": "084c274c075eca508a74685b21c066eea0b14d816652152cd3cc75e6b4f692e8",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/glyph_summon_decoy.toml",
+      "source_entry": "overrides/config/ars_nouveau/glyph_summon_decoy.toml",
+      "size": 1004,
+      "sha256": "1bdadb76d582d01fb61ece1415abcc684cd37502c759e153c39af3768536a014",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/glyph_summon_steed.toml",
+      "source_entry": "overrides/config/ars_nouveau/glyph_summon_steed.toml",
+      "size": 1008,
+      "sha256": "14d04da5fa4e1230b4a0ec76bb55cc5d39d1d7d6ecfbec806add2b5eef2b1d7d",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/glyph_summon_undead.toml",
+      "source_entry": "overrides/config/ars_nouveau/glyph_summon_undead.toml",
+      "size": 1004,
+      "sha256": "15786295b7aa1295bff15d52139baefbb0ba532ffa67a9b5a265e664ad7c4d98",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/glyph_summon_vex.toml",
+      "source_entry": "overrides/config/ars_nouveau/glyph_summon_vex.toml",
+      "size": 1004,
+      "sha256": "15786295b7aa1295bff15d52139baefbb0ba532ffa67a9b5a265e664ad7c4d98",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/glyph_summon_wolves.toml",
+      "source_entry": "overrides/config/ars_nouveau/glyph_summon_wolves.toml",
+      "size": 1004,
+      "sha256": "afc91de685aa8e4a619443ff158a55392fc6f300c45aaa83c46cf097c26cd6fa",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/glyph_toss.toml",
+      "source_entry": "overrides/config/ars_nouveau/glyph_toss.toml",
+      "size": 841,
+      "sha256": "63274ce775cae15a45124a0e8cb84021aa4e3f228a48cc3e88157c90f3aaf84b",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/glyph_touch.toml",
+      "source_entry": "overrides/config/ars_nouveau/glyph_touch.toml",
+      "size": 703,
+      "sha256": "a1f827f53981ec72d2f356b6e92ef32d40caf0aeb26c8ee5130d20f51b6c3ca4",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/glyph_underfoot.toml",
+      "source_entry": "overrides/config/ars_nouveau/glyph_underfoot.toml",
+      "size": 704,
+      "sha256": "6a92f02f8b006e0053d10f27dbc80da9bfa36d0203f52d364b736033c0eaad14",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/glyph_wall.toml",
+      "source_entry": "overrides/config/ars_nouveau/glyph_wall.toml",
+      "size": 884,
+      "sha256": "da7512f154f9718e3c431a095b10bc87da01196897e4c70d85988794e680f2aa",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/glyph_wind_burst.toml",
+      "source_entry": "overrides/config/ars_nouveau/glyph_wind_burst.toml",
+      "size": 1036,
+      "sha256": "bba5f0fcca3ed14efcc274b040d300419c6055f0773ead64ef2e56a3b536dc5f",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/glyph_wind_shear.toml",
+      "source_entry": "overrides/config/ars_nouveau/glyph_wind_shear.toml",
+      "size": 1105,
+      "sha256": "7aa97b266a9a8af07db4803bd61aeba15e8f6e3e059b562faa3c40bc8da31dd4",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/glyph_wither.toml",
+      "source_entry": "overrides/config/ars_nouveau/glyph_wither.toml",
+      "size": 1037,
+      "sha256": "4169a17c968a70aed11b64fab82f61c19d9d07f0fcc569365ff212008da64c12",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/reset.toml",
+      "source_entry": "overrides/config/ars_nouveau/reset.toml",
+      "size": 839,
+      "sha256": "dce9b819f6078583fe575c1f465b0c1bcda44e64edb02d367728512adf65fafe",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/rewind.toml",
+      "source_entry": "overrides/config/ars_nouveau/rewind.toml",
+      "size": 1362,
+      "sha256": "927983e00266b0b3af2d78c1d5c10e791ed052e3cd8e525cc1bdb773845e921e",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/search_index/segments_1",
+      "source_entry": "overrides/config/ars_nouveau/search_index/segments_1",
+      "size": 155,
+      "sha256": "a4414a384e358c285aa2d748cda0ba9dfe6d906f082fc1fbabb67ff48d02c5c4",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/search_index/write.lock",
+      "source_entry": "overrides/config/ars_nouveau/search_index/write.lock",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/search_index/_0.cfe",
+      "source_entry": "overrides/config/ars_nouveau/search_index/_0.cfe",
+      "size": 390,
+      "sha256": "d2a20062b8ba55c155b3d5ea11c1f78512fca90bb65cc0afa2ab579da2bc65a0",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/search_index/_0.cfs",
+      "source_entry": "overrides/config/ars_nouveau/search_index/_0.cfs",
+      "size": 21646,
+      "sha256": "dfc1be0ee08d9b6c5f4b600a31b341dc2f8e557d604eca362dbb04ac9d11e180",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/search_index/_0.si",
+      "source_entry": "overrides/config/ars_nouveau/search_index/_0.si",
+      "size": 318,
+      "sha256": "76afd41805405185b039581a2c9496bc912481b833ba5e39634a3c9a01f3cd8d",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau/wololo.toml",
+      "source_entry": "overrides/config/ars_nouveau/wololo.toml",
+      "size": 872,
+      "sha256": "d97f22e6a2dda9ad91f1dab25b2a700ed87a4d91a9420e576e9516c8476603f4",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau-client.toml",
+      "source_entry": "overrides/config/ars_nouveau-client.toml",
+      "size": 2697,
+      "sha256": "442e7d4aa8f85dc37e8bfa29a71126b1757056a82cb825e606fae4470a814a56",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau-common.toml",
+      "source_entry": "overrides/config/ars_nouveau-common.toml",
+      "size": 2910,
+      "sha256": "027bdab2329e2e71cc2546871f3eca724cd97a0667a623c9de7fc7c4e9dfd9b4",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau-server.toml",
+      "source_entry": "overrides/config/ars_nouveau-server.toml",
+      "size": 2060,
+      "sha256": "50d87126cc3863dba54f9cbf1fa7161c4293ce4dc056275a23510a4a846df9e1",
+      "matched": true
+    },
+    {
+      "path": "config/ars_nouveau-startup.toml",
+      "source_entry": "overrides/config/ars_nouveau-startup.toml",
+      "size": 256,
+      "sha256": "0d44fbcf1c1b361b833e1e0da847d5c5d1ca38f927a55b057e14e13e30ae85fb",
+      "matched": true
+    },
+    {
+      "path": "config/artifacts/client.toml",
+      "source_entry": "overrides/config/artifacts/client.toml",
+      "size": 819,
+      "sha256": "3921700655db2af439702410ce0f4771955fa426b8b184ccb569721063da2a70",
+      "matched": true
+    },
+    {
+      "path": "config/artifacts/general.toml",
+      "source_entry": "overrides/config/artifacts/general.toml",
+      "size": 2326,
+      "sha256": "b73793e634d1a441c12ed1c3d02ec074b2f19a24766512f78ff0b9d83cf9768b",
+      "matched": true
+    },
+    {
+      "path": "config/artifacts/items.toml",
+      "source_entry": "overrides/config/artifacts/items.toml",
+      "size": 20051,
+      "sha256": "4ad2b5325a9ddd32792b0cca532ab88914ae0c85aef8f5f56db8f5e75609bc28",
+      "matched": true
+    },
+    {
+      "path": "config/atmospheric-common.toml",
+      "source_entry": "overrides/config/atmospheric-common.toml",
+      "size": 214,
+      "sha256": "4476d7d27acb2906a3566ff25f0c7c0df0bcf734aea41c9a84f584ac1ea85592",
+      "matched": true
+    },
+    {
+      "path": "config/autumnity-common.toml",
+      "source_entry": "overrides/config/autumnity-common.toml",
+      "size": 165,
+      "sha256": "aae52796709a0d46049b7b86e09b46efaa4a30d989a24d0cda1dbf853aa18a61",
+      "matched": true
+    },
+    {
+      "path": "config/avaritia-common.toml",
+      "source_entry": "overrides/config/avaritia-common.toml",
+      "size": 4206,
+      "sha256": "87ab883b1dc40125e8fafb8867d7631f453069bf889a6445f3888bfa5686f9ab",
+      "matched": true
+    },
+    {
+      "path": "config/beachparty-common.toml",
+      "source_entry": "overrides/config/beachparty-common.toml",
+      "size": 212,
+      "sha256": "48a77bd262a90c3aed23198c70d8b05905fb727180410516be4b6c26f2e9a090",
+      "matched": true
+    },
+    {
+      "path": "config/bettercombat/client.json5",
+      "source_entry": "overrides/config/bettercombat/client.json5",
+      "size": 742,
+      "sha256": "a54af69bb24a459dc7cf26ed04f4ac0085a14b2c0a70b175ddd1a7215f82be5f",
+      "matched": true
+    },
+    {
+      "path": "config/bettercombat/fallback_compatibility.json",
+      "source_entry": "overrides/config/bettercombat/fallback_compatibility.json",
+      "size": 3110,
+      "sha256": "d15457706f44574cb44fc87a3bb6ce83386348abe877b1250ec4a490b9750f42",
+      "matched": true
+    },
+    {
+      "path": "config/bettercombat/server.json5",
+      "source_entry": "overrides/config/bettercombat/server.json5",
+      "size": 6317,
+      "sha256": "deae4b3a5d86d01579f907559cddfc9bbd6ec5da281fe791fd9ebb23d6f68ee8",
+      "matched": true
+    },
+    {
+      "path": "config/bettercombat/weapon_trails.json",
+      "source_entry": "overrides/config/bettercombat/weapon_trails.json",
+      "size": 7423,
+      "sha256": "e1d4c2edc3bdfcbeddce25ef5362198a65be61fe9aa7e0a486fc26705939d150",
+      "matched": true
+    },
+    {
+      "path": "config/biomesoplenty/biome_toggles.json",
+      "source_entry": "overrides/config/biomesoplenty/biome_toggles.json",
+      "size": 2262,
+      "sha256": "902bc5a2c9fdf88ed1d724460526a92ed70ec26faf138be8cc7ff6eb0797d2a6",
+      "matched": true
+    },
+    {
+      "path": "config/biomesoplenty/gameplay.toml",
+      "source_entry": "overrides/config/biomesoplenty/gameplay.toml",
+      "size": 109,
+      "sha256": "b9abd11468b8f1a0a56024f78e27cc6d79c2cce4cce8754b1ba4f0f44289a741",
+      "matched": true
+    },
+    {
+      "path": "config/biomesoplenty/generation.toml",
+      "source_entry": "overrides/config/biomesoplenty/generation.toml",
+      "size": 521,
+      "sha256": "428c8be557854161e82b21b5654d2865b9b0c53bba969f20398568f94d4ae030",
+      "matched": true
+    },
+    {
+      "path": "config/biomeswevegone/misc.json",
+      "source_entry": "overrides/config/biomeswevegone/misc.json",
+      "size": 510,
+      "sha256": "35692a64eb3924246146341d3474591705c700f5b9867920f2d6288acb0e5c3f",
+      "matched": true
+    },
+    {
+      "path": "config/biomeswevegone/mob_spawn.json",
+      "source_entry": "overrides/config/biomeswevegone/mob_spawn.json",
+      "size": 67,
+      "sha256": "41821cdff1c792e88095caaf449972cdc989318cf4d3fcd376593f963dfe6af7",
+      "matched": true
+    },
+    {
+      "path": "config/biomeswevegone/trades.json",
+      "source_entry": "overrides/config/biomeswevegone/trades.json",
+      "size": 662,
+      "sha256": "175daadab09e4f3864b66061521353a8edc68a8a09ccef76a12e8b0bec1559df",
+      "matched": true
+    },
+    {
+      "path": "config/biomeswevegone/world_generation.json",
+      "source_entry": "overrides/config/biomeswevegone/world_generation.json",
+      "size": 4283,
+      "sha256": "ca8de514a07d8972fbfb89f46fca261e7dde8d74edec06e368a764e76611d7ad",
+      "matched": true
+    },
+    {
+      "path": "config/blueprint-client.toml",
+      "source_entry": "overrides/config/blueprint-client.toml",
+      "size": 1035,
+      "sha256": "2459dd80f64e56da7a6259b6a68e29f00130ada136c28c834ba01ecd3485f012",
+      "matched": true
+    },
+    {
+      "path": "config/blueprint-common.toml",
+      "source_entry": "overrides/config/blueprint-common.toml",
+      "size": 523,
+      "sha256": "251f732f07620eab2bb5e56eb068e39e6d651d26aaa7094f59d090d9ce82ede7",
+      "matched": true
+    },
+    {
+      "path": "config/bosses_of_mass_destruction.json5",
+      "source_entry": "overrides/config/bosses_of_mass_destruction.json5",
+      "size": 1540,
+      "sha256": "278c82ef63f8a7a9a4e1defb5842d6a11777a7651733ba0d58761d60d427a5d0",
+      "matched": true
+    },
+    {
+      "path": "config/bountifulfares-client.toml",
+      "source_entry": "overrides/config/bountifulfares-client.toml",
+      "size": 482,
+      "sha256": "d98d8fa6f5041f7bf648bdcd8b15a82e28be163c80c6f18e5942ed718e61d5be",
+      "matched": true
+    },
+    {
+      "path": "config/bountifulfares-common.toml",
+      "source_entry": "overrides/config/bountifulfares-common.toml",
+      "size": 1902,
+      "sha256": "8bef5d7f09df9d54afa62b9d52da5847be92a3815dcc1ff5df168156233554e3",
+      "matched": true
+    },
+    {
+      "path": "config/brewinandchewin-client.toml",
+      "source_entry": "overrides/config/brewinandchewin-client.toml",
+      "size": 1076,
+      "sha256": "8e7861a1c13f1169b024f17922e99eed9e7b2c9799c949c00c51ebda216e56f9",
+      "matched": true
+    },
+    {
+      "path": "config/brewinandchewin-common.toml",
+      "source_entry": "overrides/config/brewinandchewin-common.toml",
+      "size": 1346,
+      "sha256": "47a015989efd4754fbf33a225f07328998919fde0a2b388c6fdf8316f38bf19a",
+      "matched": true
+    },
+    {
+      "path": "config/cataclysm-client.toml",
+      "source_entry": "overrides/config/cataclysm-client.toml",
+      "size": 539,
+      "sha256": "a83db10f4450e21761559465b75388c115d3f0d899b368e1124f380d49b737a8",
+      "matched": true
+    },
+    {
+      "path": "config/cataclysm-common.toml",
+      "source_entry": "overrides/config/cataclysm-common.toml",
+      "size": 30664,
+      "sha256": "61926b9ce81d6d44ac25e367b67e5642235fa026e6dddd6be54e0c2965570cc7",
+      "matched": true
+    },
+    {
+      "path": "config/cobblemon/main.json",
+      "source_entry": "overrides/config/cobblemon/main.json",
+      "size": 3513,
+      "sha256": "baf1d617a438230469a0b33eae87a7d1963e29a82143ad068221d77ff859cd80",
+      "matched": true
+    },
+    {
+      "path": "config/comforts-common.toml",
+      "source_entry": "overrides/config/comforts-common.toml",
+      "size": 189,
+      "sha256": "1f21c10bfce9cd25aea641046a79df88867f68ba8ba3838a5e1662521f9f06a2",
+      "matched": true
+    },
+    {
+      "path": "config/comforts-server.toml",
+      "source_entry": "overrides/config/comforts-server.toml",
+      "size": 1852,
+      "sha256": "f6df47d3f1002fde8d9e59c8068acbc39e976b3392e8fd528dc9b38b2856c5a0",
+      "matched": true
+    },
+    {
+      "path": "config/commoncapabilities-common.toml",
+      "source_entry": "overrides/config/commoncapabilities-common.toml",
+      "size": 776,
+      "sha256": "e016bfc3b6fed50ceca8c8d71351fc5fffe5d1edbbdf8af71723bf6cba4a6a81",
+      "matched": true
+    },
+    {
+      "path": "config/compactmachines-client.toml",
+      "source_entry": "overrides/config/compactmachines-client.toml",
+      "size": 81,
+      "sha256": "862c12c191f4e64daa88ec5b74dc2894d622301f59391120d31d79c58ab2ea79",
+      "matched": true
+    },
+    {
+      "path": "config/compactmachinespor-common.toml",
+      "source_entry": "overrides/config/compactmachinespor-common.toml",
+      "size": 210,
+      "sha256": "5234dca0b195246954b9d57b93abd4d1ac63a8d9fb7b7b3a235d701c38f8b1b6",
+      "matched": true
+    },
+    {
+      "path": "config/computercraft-client.toml",
+      "source_entry": "overrides/config/computercraft-client.toml",
+      "size": 596,
+      "sha256": "db7bbdc89ab05070b2a4c22f6348b0c80aca4a3c449d92cdc6bc56b5af25ff7b",
+      "matched": true
+    },
+    {
+      "path": "config/computercraft-server.toml",
+      "source_entry": "overrides/config/computercraft-server.toml",
+      "size": 10499,
+      "sha256": "d4995da449d5c96d24245c7108b339b729cc088b012170b3445f7f4fc1e20b3d",
+      "matched": true
+    },
+    {
+      "path": "config/cookingforblockheads-common.toml",
+      "source_entry": "overrides/config/cookingforblockheads-common.toml",
+      "size": 1500,
+      "sha256": "d676304d60b0e1a95f88ca65c1a2ce968a3051d0df2b572d964b9836ad379494",
+      "matched": true
+    },
+    {
+      "path": "config/create-client.toml",
+      "source_entry": "overrides/config/create-client.toml",
+      "size": 4795,
+      "sha256": "cce3eab1a290cc1f0eada00031f0577f661f883aee3438cf1139283c65d1f319",
+      "matched": true
+    },
+    {
+      "path": "config/create-common.toml",
+      "source_entry": "overrides/config/create-common.toml",
+      "size": 153,
+      "sha256": "2e77b1d93b40ce3f381ad7eb2a9e6d7148de917518be5c2616939a4369c4b140",
+      "matched": true
+    },
+    {
+      "path": "config/create-server.toml",
+      "source_entry": "overrides/config/create-server.toml",
+      "size": 16890,
+      "sha256": "36216a05f3ed63106ba587c8c24ed6315385829e7f3dae695dcf545aba41a270",
+      "matched": true
+    },
+    {
+      "path": "config/cucumber-client.toml",
+      "source_entry": "overrides/config/cucumber-client.toml",
+      "size": 188,
+      "sha256": "f2fdac37f99ad4c9b886a9c29940fbea5c94bc46fe6ea9b0648a055daef735ba",
+      "matched": true
+    },
+    {
+      "path": "config/cucumber-common.toml",
+      "source_entry": "overrides/config/cucumber-common.toml",
+      "size": 394,
+      "sha256": "cf18c79df34368f65795bbe5ab39a58be3c61527c1bb6185ac8a90946bedb272",
+      "matched": true
+    },
+    {
+      "path": "config/cucumber-tags.json",
+      "source_entry": "overrides/config/cucumber-tags.json",
+      "size": 1266,
+      "sha256": "95dd41d5dd654cc2e41825d3e3dda4abb0820b6f41c84b58e4164f44f52fb010",
+      "matched": true
+    },
+    {
+      "path": "config/curios-client.toml",
+      "source_entry": "overrides/config/curios-client.toml",
+      "size": 766,
+      "sha256": "8af475d222d452c40b548db89c8956f3e4d1e2aaf729464e3065f029936b3e0d",
+      "matched": true
+    },
+    {
+      "path": "config/curios-common.toml",
+      "source_entry": "overrides/config/curios-common.toml",
+      "size": 159,
+      "sha256": "9f00a6b9904cf63a36c0c72f8346642962d538aaa78b59943b9de60dda82e6d0",
+      "matched": true
+    },
+    {
+      "path": "config/curios-server.toml",
+      "source_entry": "overrides/config/curios-server.toml",
+      "size": 483,
+      "sha256": "1a3bee95a96f082b8e97cccbce30c1efe1352b616c78e06d5884fd4475668add",
+      "matched": true
+    },
+    {
+      "path": "config/cyclopscore-common.toml",
+      "source_entry": "overrides/config/cyclopscore-common.toml",
+      "size": 273,
+      "sha256": "fede2239a8566281381e13f863d6a30a326ea4a89bca5c7b5badad75f9536fd4",
+      "matched": true
+    },
+    {
+      "path": "config/deeperdarker-common.toml",
+      "source_entry": "overrides/config/deeperdarker-common.toml",
+      "size": 854,
+      "sha256": "216cba34f4b7bb6f75ac414c98bea3ec02765adaa369f3d681c3b01ee62faaf5",
+      "matched": true
+    },
+    {
+      "path": "config/embeddium-fingerprint.json",
+      "source_entry": "overrides/config/embeddium-fingerprint.json",
+      "size": 427,
+      "sha256": "67025154f103dc36854f5883f4eeb8674508192d3fc4374eeac9af7f80953963",
+      "matched": true
+    },
+    {
+      "path": "config/embeddium-mixins.properties",
+      "source_entry": "overrides/config/embeddium-mixins.properties",
+      "size": 274,
+      "sha256": "f8c5eefcd912afaf77e7ffee66227ccb2dfa318bd1e72239fd131ed0a1525d83",
+      "matched": true
+    },
+    {
+      "path": "config/embeddium-options.json",
+      "source_entry": "overrides/config/embeddium-options.json",
+      "size": 878,
+      "sha256": "406552ce9e466ebd12ed814871f8157624529895c90c9e551df13a16fc536825",
+      "matched": true
+    },
+    {
+      "path": "config/enderio/base-client.toml",
+      "source_entry": "overrides/config/enderio/base-client.toml",
+      "size": 224,
+      "sha256": "93a9e301f08ce37cac5b78af3fbe86715e11d41dea403d9b39506a12f25dba2d",
+      "matched": true
+    },
+    {
+      "path": "config/enderio/base-common.toml",
+      "source_entry": "overrides/config/enderio/base-common.toml",
+      "size": 1999,
+      "sha256": "8e43bcafd77aa21fc8b34025dded5ce24743bda16eac71de66077b46fbce932b",
+      "matched": true
+    },
+    {
+      "path": "config/enderio/conduits-common.toml",
+      "source_entry": "overrides/config/enderio/conduits-common.toml",
+      "size": 267,
+      "sha256": "203f6a2b24ba8692090b3ffd49cc2189e6771471e296410e129801c90acc367a",
+      "matched": true
+    },
+    {
+      "path": "config/enderio/machines-client.toml",
+      "source_entry": "overrides/config/enderio/machines-client.toml",
+      "size": 1073,
+      "sha256": "6b303454109537986add2d40f2bccaf7cde5664292add33c81d7b08ed8c92e67",
+      "matched": true
+    },
+    {
+      "path": "config/enderio/machines-common.toml",
+      "source_entry": "overrides/config/enderio/machines-common.toml",
+      "size": 7060,
+      "sha256": "ad13d35810e9baef039050967d06e1e6afcb459b3b8d7c26f8d1fc14b4b86eb0",
+      "matched": true
+    },
+    {
+      "path": "config/enderio/modded-conduits-common.toml",
+      "source_entry": "overrides/config/enderio/modded-conduits-common.toml",
+      "size": 414,
+      "sha256": "16b611c3293a17dbecf634a37776507fd102c200c3075b360534ab373d4713b7",
+      "matched": true
+    },
+    {
+      "path": "config/energizedpower/client.conf",
+      "source_entry": "overrides/config/energizedpower/client.conf",
+      "size": 578,
+      "sha256": "b8ea9d868aafaf44ee9e0f24f32f43296c085bd667a51b0170905e2d580ba21d",
+      "matched": true
+    },
+    {
+      "path": "config/energizedpower/common.conf",
+      "source_entry": "overrides/config/energizedpower/common.conf",
+      "size": 92839,
+      "sha256": "9efed80e15b82ecc666a7c3f1fc0324537d498fa32c7ef24f54334fa0696c27c",
+      "matched": true
+    },
+    {
+      "path": "config/energizedpower/server.conf",
+      "source_entry": "overrides/config/energizedpower/server.conf",
+      "size": 185,
+      "sha256": "0ca0cb4657421ed281d4b15c2bec801f35dcf2176bb2c3dbbfd1dfee40b69498",
+      "matched": true
+    },
+    {
+      "path": "config/entangled-common.toml",
+      "source_entry": "overrides/config/entangled-common.toml",
+      "size": 1052,
+      "sha256": "419e187d83bb43ef3dc1b50824a2a4b560747d27ddd64297120b16f5b0ea1562",
+      "matched": true
+    },
+    {
+      "path": "config/entityculling.json",
+      "source_entry": "overrides/config/entityculling.json",
+      "size": 2304,
+      "sha256": "309b72a99438ad96d6282aa6b23de7dfde2ab5cad1297fd6c80f8d4766d09109",
+      "matched": true
+    },
+    {
+      "path": "config/epicfight/native/ServerCommunicationHelper.dll",
+      "source_entry": "overrides/config/epicfight/native/ServerCommunicationHelper.dll",
+      "size": 233472,
+      "sha256": "88dc3d72269035c6fc4a0d7daaad4eb4d052786c788c37723a3bb6cac38619ec",
+      "matched": true
+    },
+    {
+      "path": "config/epicfight-client.toml",
+      "source_entry": "overrides/config/epicfight-client.toml",
+      "size": 2834,
+      "sha256": "f19e5ccdab80b6a2585e7f25207cedeeeb1af19b5c06f8eac3fcb74f7ded6d32",
+      "matched": true
+    },
+    {
+      "path": "config/epicfight-common.toml",
+      "source_entry": "overrides/config/epicfight-common.toml",
+      "size": 670,
+      "sha256": "a27f06248570efc29826835af95292da0d0162b70d082d6e387291eee49f6f7a",
+      "matched": true
+    },
+    {
+      "path": "config/evilcraft-common.toml",
+      "source_entry": "overrides/config/evilcraft-common.toml",
+      "size": 13044,
+      "sha256": "95fb58f24a9a7d340d1954f682e99914e653b2a3acee17163262ac2784930689",
+      "matched": true
+    },
+    {
+      "path": "config/extremereactors/client.toml",
+      "source_entry": "overrides/config/extremereactors/client.toml",
+      "size": 587,
+      "sha256": "0793f4dbd678de16269b05b78cb8aace3d497162526d10c61bd4b2c723240ea1",
+      "matched": true
+    },
+    {
+      "path": "config/extremereactors/common.toml",
+      "source_entry": "overrides/config/extremereactors/common.toml",
+      "size": 3588,
+      "sha256": "03032d1ff18ffde91f6f16e5d2e3de9fb5a145eecfeb6c0b0305b8c24dab845c",
+      "matched": true
+    },
+    {
+      "path": "config/farmersdelight-client.toml",
+      "source_entry": "overrides/config/farmersdelight-client.toml",
+      "size": 476,
+      "sha256": "a8cdc0376674d522d92d977cac5800d00c6f70ea62ea83dea59595fb232b8e3e",
+      "matched": true
+    },
+    {
+      "path": "config/farmersdelight-common.toml",
+      "source_entry": "overrides/config/farmersdelight-common.toml",
+      "size": 3817,
+      "sha256": "0cc639f1ce8ab5e63f754ab41be3ab09398fd149de6d0b5edc476034e3ed8b06",
+      "matched": true
+    },
+    {
+      "path": "config/ferritecore-mixin.toml",
+      "source_entry": "overrides/config/ferritecore-mixin.toml",
+      "size": 1603,
+      "sha256": "1356f9d52b2dcb2afa5a593e53c286d9c1c3778a6f8b1cf761953b185b7dce78",
+      "matched": true
+    },
+    {
+      "path": "config/fluxnetworks-client.toml",
+      "source_entry": "overrides/config/fluxnetworks-client.toml",
+      "size": 225,
+      "sha256": "96ffd6fb2279808962876c9601ccbaf51ca6ea8b77451fa3ee1d2f0f5a0df7cb",
+      "matched": true
+    },
+    {
+      "path": "config/fluxnetworks-common.toml",
+      "source_entry": "overrides/config/fluxnetworks-common.toml",
+      "size": 836,
+      "sha256": "28e28b4bd80833d08b04ffc3d054f2fc435dfac96ee014c8cc8b3dc49e8ba961",
+      "matched": true
+    },
+    {
+      "path": "config/fluxnetworks-server.toml",
+      "source_entry": "overrides/config/fluxnetworks-server.toml",
+      "size": 2349,
+      "sha256": "598f3bdb74d030f2f5b50c38ae9436610302f3b3e08165b1fcdbec3397ca763a",
+      "matched": true
+    },
+    {
+      "path": "config/flywheel-client.toml",
+      "source_entry": "overrides/config/flywheel-client.toml",
+      "size": 637,
+      "sha256": "97271dc90140a0d00e95d48ae7007421bbe7c907f02b20613ddfd552306ffc09",
+      "matched": true
+    },
+    {
+      "path": "config/fml.toml",
+      "source_entry": "overrides/config/fml.toml",
+      "size": 1550,
+      "sha256": "cc59fb1039726fda3ab1eb69b06d9b9aebb7496604ea579cfb735bc5377e7825",
+      "matched": true
+    },
+    {
+      "path": "config/forbidden_arcanus-common.toml",
+      "source_entry": "overrides/config/forbidden_arcanus-common.toml",
+      "size": 912,
+      "sha256": "7d3dbac2eff234d2b3dfa7a969287f3d7fdfc6450d9287299f09f6961480cb1f",
+      "matched": true
+    },
+    {
+      "path": "config/framedblocks-client.toml",
+      "source_entry": "overrides/config/framedblocks-client.toml",
+      "size": 7109,
+      "sha256": "e44f042e65fb198f6681fddcd30cf29b2a567ff61b77a7518eb28a5345b8d6ab",
+      "matched": true
+    },
+    {
+      "path": "config/framedblocks-server.toml",
+      "source_entry": "overrides/config/framedblocks-server.toml",
+      "size": 1265,
+      "sha256": "d7758765c46e7dcceb15b7534aa42afc0e104c90a8fabcf961395d668ee16035",
+      "matched": true
+    },
+    {
+      "path": "config/functionalstorage/functionalstorage-client.toml",
+      "source_entry": "overrides/config/functionalstorage/functionalstorage-client.toml",
+      "size": 251,
+      "sha256": "7255125d2daca7b2f538451b5117511b30efd720c876366fe2b6a31942593404",
+      "matched": true
+    },
+    {
+      "path": "config/functionalstorage/functionalstorage-common.toml",
+      "source_entry": "overrides/config/functionalstorage/functionalstorage-common.toml",
+      "size": 1412,
+      "sha256": "47595c51ed0a6a3d496402420d025e0ae0418a0ea853e2489fad4152e978b822",
+      "matched": true
+    },
+    {
+      "path": "config/goety/goety-attributes.toml",
+      "source_entry": "overrides/config/goety/goety-attributes.toml",
+      "size": 58105,
+      "sha256": "a40fec36745ea43a1c69453a8fad4f01edcb9cf27a5332dbd80c54b7adc3e4bd",
+      "matched": true
+    },
+    {
+      "path": "config/goety/goety-brews.toml",
+      "source_entry": "overrides/config/goety/goety-brews.toml",
+      "size": 15348,
+      "sha256": "59c6be7ee8dde957809937c31cb7ba793951324149d7681f357bf9e14b4ea502",
+      "matched": true
+    },
+    {
+      "path": "config/goety/goety-items.toml",
+      "source_entry": "overrides/config/goety/goety-items.toml",
+      "size": 23845,
+      "sha256": "932b4139a91ff3ff0595ef62566f2a97a1416ff51a58a01591ccfd7dc1095a3e",
+      "matched": true
+    },
+    {
+      "path": "config/goety/goety-mobs.toml",
+      "source_entry": "overrides/config/goety/goety-mobs.toml",
+      "size": 42071,
+      "sha256": "8f70d2f6619b99f694562686d54ddaae1411bf29bb862c6d2f95966a47d4f1bf",
+      "matched": true
+    },
+    {
+      "path": "config/goety/goety-spells.toml",
+      "source_entry": "overrides/config/goety/goety-spells.toml",
+      "size": 65251,
+      "sha256": "4d3ac5fd03cd36cb6067085c96464f92cd1490e6bd069c816d2c32d77401da31",
+      "matched": true
+    },
+    {
+      "path": "config/goety/goety.toml",
+      "source_entry": "overrides/config/goety/goety.toml",
+      "size": 11209,
+      "sha256": "33af144bfde7b50609f39cf04c5ba66ec3844ead0fc91c7bde45c72b74119bbc",
+      "matched": true
+    },
+    {
+      "path": "config/guardvillagers-client.toml",
+      "source_entry": "overrides/config/guardvillagers-client.toml",
+      "size": 340,
+      "sha256": "8a29fd7537bbc20e2b9fae3da4e23b23a50f33aabfbefe934ffa50d83643c62c",
+      "matched": true
+    },
+    {
+      "path": "config/guardvillagers-common.toml",
+      "source_entry": "overrides/config/guardvillagers-common.toml",
+      "size": 6189,
+      "sha256": "53e4eb8d95f37fd088f30ba9c506349e6657b46ba6f81a48d478b3232c988d00",
+      "matched": true
+    },
+    {
+      "path": "config/guardvillagers-startup.toml",
+      "source_entry": "overrides/config/guardvillagers-startup.toml",
+      "size": 195,
+      "sha256": "02941cb74d4016b874dc5a907fd26a8c3053387ad070c2eadeaa33e45926a1bb",
+      "matched": true
+    },
+    {
+      "path": "config/guideme.toml",
+      "source_entry": "overrides/config/guideme.toml",
+      "size": 559,
+      "sha256": "e4f58ced20ccf200592141f4afcad54a0d33faa6b672a90e58781c1a8183a036",
+      "matched": true
+    },
+    {
+      "path": "config/hostilenetworks.cfg",
+      "source_entry": "overrides/config/hostilenetworks.cfg",
+      "size": 3011,
+      "sha256": "c60011a84d6450b3c673967411893629ba7ccdea18f7e04db364e92da1ce97ce",
+      "matched": true
+    },
+    {
+      "path": "config/immediatelyfast.json",
+      "source_entry": "overrides/config/immediatelyfast.json",
+      "size": 1135,
+      "sha256": "1fe0d229b7eff89707588558acbd83fe0115343cf846cba6a70b0fd099374ab7",
+      "matched": true
+    },
+    {
+      "path": "config/immersiveengineering-client.toml",
+      "source_entry": "overrides/config/immersiveengineering-client.toml",
+      "size": 2599,
+      "sha256": "aeb224c318fdb3543240f124cd10e7ea5aaaa7fc922aaecf876ecfbf7468b180",
+      "matched": true
+    },
+    {
+      "path": "config/immersiveengineering-server.toml",
+      "source_entry": "overrides/config/immersiveengineering-server.toml",
+      "size": 22359,
+      "sha256": "162be7204c1c733844f28afa60d4642bef127f15b584e81b75b8018c83c4a364",
+      "matched": true
+    },
+    {
+      "path": "config/immersiveengineering-startup.toml",
+      "source_entry": "overrides/config/immersiveengineering-startup.toml",
+      "size": 1694,
+      "sha256": "db0592dacaddc8d709b9632c9fd4b785622b671fe0dba35009ee198f858f1bb2",
+      "matched": true
+    },
+    {
+      "path": "config/immersive_aircraft.json",
+      "source_entry": "overrides/config/immersive_aircraft.json",
+      "size": 1576,
+      "sha256": "dc940efa384345443854dfa48a04985c0c874fcc35b3ee4c8a663585a5912f33",
+      "matched": true
+    },
+    {
+      "path": "config/industrialforegoing/client-config.toml",
+      "source_entry": "overrides/config/industrialforegoing/client-config.toml",
+      "size": 92,
+      "sha256": "7a1f733e01e21e83ad88c6fe91ae4f3584ce8eda5bdcbbb34d9baa36a54bac00",
+      "matched": true
+    },
+    {
+      "path": "config/industrialforegoing/item-core.toml",
+      "source_entry": "overrides/config/industrialforegoing/item-core.toml",
+      "size": 142,
+      "sha256": "10b4654c1c2c6d08a4433f639c4a8060c1c44b161bd69a834bd21136a7c6767b",
+      "matched": true
+    },
+    {
+      "path": "config/industrialforegoing/machine-agriculture-husbandry.toml",
+      "source_entry": "overrides/config/industrialforegoing/machine-agriculture-husbandry.toml",
+      "size": 4929,
+      "sha256": "d8fefe2c74fbb905fff1a4d39c18499d4bc2d873ccfbebb9427ada20c8263f27",
+      "matched": true
+    },
+    {
+      "path": "config/industrialforegoing/machine-core.toml",
+      "source_entry": "overrides/config/industrialforegoing/machine-core.toml",
+      "size": 1365,
+      "sha256": "63be2b9b91c01482b97a1493911344db02be4068ada92dc93b5d6d39d3444079",
+      "matched": true
+    },
+    {
+      "path": "config/industrialforegoing/machine-generator.toml",
+      "source_entry": "overrides/config/industrialforegoing/machine-generator.toml",
+      "size": 1109,
+      "sha256": "fe301bd55f2ff8789bd52670ed8706277b61b38f23d3d8f689ff30e9ad75906d",
+      "matched": true
+    },
+    {
+      "path": "config/industrialforegoing/machine-misc.toml",
+      "source_entry": "overrides/config/industrialforegoing/machine-misc.toml",
+      "size": 2115,
+      "sha256": "abe174e558349b81100e41d54691ba2a233abf6a9c492ef7052cb690e4a72ac3",
+      "matched": true
+    },
+    {
+      "path": "config/industrialforegoing/machine-resource-production.toml",
+      "source_entry": "overrides/config/industrialforegoing/machine-resource-production.toml",
+      "size": 6896,
+      "sha256": "5ef57c9a4f31dd0b8f326b6d96f44477923a1e304d89b84df151520643789c6e",
+      "matched": true
+    },
+    {
+      "path": "config/ironfurnaces-common.toml",
+      "source_entry": "overrides/config/ironfurnaces-common.toml",
+      "size": 7220,
+      "sha256": "bfb348e145fd39f5b53f94d034a6baf4bed2added70097f5ce507324adee6c3e",
+      "matched": true
+    },
+    {
+      "path": "config/irons_spellbooks-client.toml",
+      "source_entry": "overrides/config/irons_spellbooks-client.toml",
+      "size": 3571,
+      "sha256": "6beb668c942a607fd602e65ebec4281939eb0122c4fff02f01336bb47d257963",
+      "matched": true
+    },
+    {
+      "path": "config/irons_spellbooks-server.toml",
+      "source_entry": "overrides/config/irons_spellbooks-server.toml",
+      "size": 5334,
+      "sha256": "60433b671b895f0de388c1baa7aeb7c1dcd2dbd93622e0f3d7128b77daf8be11",
+      "matched": true
+    },
+    {
+      "path": "config/irons_spellbooks_spell_config/global_config.json",
+      "source_entry": "overrides/config/irons_spellbooks_spell_config/global_config.json",
+      "size": 261,
+      "sha256": "181ffc9d64e7e8fa8b083c55ad74e85fe45e1abae21fc85491d44a677cc46b9c",
+      "matched": true
+    },
+    {
+      "path": "config/irons_spellbooks_spell_config/irons_spellbooks/example.txt",
+      "source_entry": "overrides/config/irons_spellbooks_spell_config/irons_spellbooks/example.txt",
+      "size": 695,
+      "sha256": "5d5e3913c2230822467f6272b1d90fd345b04ed4c97579e9f01c2aeb8de146bd",
+      "matched": true
+    },
+    {
+      "path": "config/jdttimeaccelerators-server.toml",
+      "source_entry": "overrides/config/jdttimeaccelerators-server.toml",
+      "size": 559,
+      "sha256": "215bd50bbe8a8051dc3b3dae89deeea0507bd495bcc63af224ae0eb5a03eb08a",
+      "matched": true
+    },
+    {
+      "path": "config/justdirethings-client.toml",
+      "source_entry": "overrides/config/justdirethings-client.toml",
+      "size": 359,
+      "sha256": "ba828ddc6c57d971b9fa2591e9676229663be1ce6726173cce45bc442e96e7f6",
+      "matched": true
+    },
+    {
+      "path": "config/justdirethings-server.toml",
+      "source_entry": "overrides/config/justdirethings-server.toml",
+      "size": 11770,
+      "sha256": "06ba06c1c76bc35e27535123d5bd21eb68bdfec5bda7b14b679de3e92b4ecbc2",
+      "matched": true
+    },
+    {
+      "path": "config/laserio-common.toml",
+      "source_entry": "overrides/config/laserio-common.toml",
+      "size": 925,
+      "sha256": "e9d2d5caac82118c45b2b3cd915318d35999bc3580d96931ccba2a73518e85d7",
+      "matched": true
+    },
+    {
+      "path": "config/legendary_monsters-common.toml",
+      "source_entry": "overrides/config/legendary_monsters-common.toml",
+      "size": 23983,
+      "sha256": "b067a84551bf881aa13a894a989e77c4e82fe9954cc2288980e55aa4ccf45cd8",
+      "matched": true
+    },
+    {
+      "path": "config/lithium.properties",
+      "source_entry": "overrides/config/lithium.properties",
+      "size": 273,
+      "sha256": "79348e4677fbd9474a18f772ecd271efebccdffed3a3f0bf2cc546e93d5c205a",
+      "matched": true
+    },
+    {
+      "path": "config/lithostitched.json",
+      "source_entry": "overrides/config/lithostitched.json",
+      "size": 291,
+      "sha256": "d72d1f36bf63434d25c9ded78f2ff8940924f74ea2b2e6bafedd09f4b82a204e",
+      "matched": true
+    },
+    {
+      "path": "config/lodestone-client.toml",
+      "source_entry": "overrides/config/lodestone-client.toml",
+      "size": 925,
+      "sha256": "c088a5e2ac97282375f0c346ced0647f0b76d09e62f0e37342b52dcba17f43c3",
+      "matched": true
+    },
+    {
+      "path": "config/logistics/engines/creative.json",
+      "source_entry": "overrides/config/logistics/engines/creative.json",
+      "size": 32,
+      "sha256": "fb1a1be5c6aa705384d6b55c184b6d18dffa29833178420958b8b0a01f8d084b",
+      "matched": true
+    },
+    {
+      "path": "config/logistics/engines/fuel.json",
+      "source_entry": "overrides/config/logistics/engines/fuel.json",
+      "size": 204,
+      "sha256": "c47233b512767b4e3040f79d50bfcb44ab9c55a691ee112ee84505a8200c06cb",
+      "matched": true
+    },
+    {
+      "path": "config/logistics/engines/magmatic.json",
+      "source_entry": "overrides/config/logistics/engines/magmatic.json",
+      "size": 119,
+      "sha256": "70cf0bb8b1232b66f959eab78f296afe38a19130663b60e62d8852d22c4db85b",
+      "matched": true
+    },
+    {
+      "path": "config/logistics/engines/reaction.json",
+      "source_entry": "overrides/config/logistics/engines/reaction.json",
+      "size": 41,
+      "sha256": "094db02988205c6c2f01f189d5f5e1438fbaf80d41f4dcb4b1ec47813066f9e9",
+      "matched": true
+    },
+    {
+      "path": "config/logistics/engines/redstone.json",
+      "source_entry": "overrides/config/logistics/engines/redstone.json",
+      "size": 78,
+      "sha256": "073779f04e9de5ed94514d9279907c971305aa46d9187ed68b427c2ed4092472",
+      "matched": true
+    },
+    {
+      "path": "config/logistics/engines/steam.json",
+      "source_entry": "overrides/config/logistics/engines/steam.json",
+      "size": 471,
+      "sha256": "43d924d821eda7383cd27ab3d8414d44b7cc056f5b9429ae0c9eedef54b1dd6d",
+      "matched": true
+    },
+    {
+      "path": "config/logistics/engines/stirling.json",
+      "source_entry": "overrides/config/logistics/engines/stirling.json",
+      "size": 77,
+      "sha256": "641afe45876a81e51fd2d4342dee331ce4f1e7c184d80aeac9051a76862dfba4",
+      "matched": true
+    },
+    {
+      "path": "config/logistics/fluids.json",
+      "source_entry": "overrides/config/logistics/fluids.json",
+      "size": 432,
+      "sha256": "7532f731c235be5c2f95ab1156d7e5ea89443f7056eba9050fb7c0f345ac3fdb",
+      "matched": true
+    },
+    {
+      "path": "config/logistics/fluid_logistics.json",
+      "source_entry": "overrides/config/logistics/fluid_logistics.json",
+      "size": 74,
+      "sha256": "6fe5c7ce1cd2215c231a1dd1a49997734090c5c4b36559f6f98f08d723b7396e",
+      "matched": true
+    },
+    {
+      "path": "config/logistics/machines/alloy_smelter.json",
+      "source_entry": "overrides/config/logistics/machines/alloy_smelter.json",
+      "size": 86,
+      "sha256": "51bf8de6d3212eaccdf264a3afe4323e4d6216c5f3ee3f15931d5d7e687ab85d",
+      "matched": true
+    },
+    {
+      "path": "config/logistics/machines/crucible.json",
+      "source_entry": "overrides/config/logistics/machines/crucible.json",
+      "size": 116,
+      "sha256": "d57c86bd01207b38cb331290e18427835f79691961b62b0c95c2a8170e76768d",
+      "matched": true
+    },
+    {
+      "path": "config/logistics/machines/fabricator.json",
+      "source_entry": "overrides/config/logistics/machines/fabricator.json",
+      "size": 87,
+      "sha256": "6d40eacee73b9410ef0c1fe2200b1396a26d81ccf63a40bdcf96e2387b542a65",
+      "matched": true
+    },
+    {
+      "path": "config/logistics/machines/kiln.json",
+      "source_entry": "overrides/config/logistics/machines/kiln.json",
+      "size": 113,
+      "sha256": "4b448e477a6e7f6162eadb2d86d02b190c88559a8ae8d0e9a78d2956d6994b05",
+      "matched": true
+    },
+    {
+      "path": "config/logistics/machines/macerator.json",
+      "source_entry": "overrides/config/logistics/machines/macerator.json",
+      "size": 86,
+      "sha256": "cedc58a5ae3c8949ac698dd401e118e2ad840d8c29b6b8350eec29636ebe97c9",
+      "matched": true
+    },
+    {
+      "path": "config/logistics/machines/quarry.json",
+      "source_entry": "overrides/config/logistics/machines/quarry.json",
+      "size": 218,
+      "sha256": "b88c71f189efaf610ea2aec613b40186abed1b9a574c78f8d66ef1bd34da9563",
+      "matched": true
+    },
+    {
+      "path": "config/logistics/machines/refinery.json",
+      "source_entry": "overrides/config/logistics/machines/refinery.json",
+      "size": 140,
+      "sha256": "92e930efe7b669b3a5e79a0f7701a56883d5e94c30db90faf8dd308a06f240b4",
+      "matched": true
+    },
+    {
+      "path": "config/logistics/machines/sawmill.json",
+      "source_entry": "overrides/config/logistics/machines/sawmill.json",
+      "size": 86,
+      "sha256": "51bf8de6d3212eaccdf264a3afe4323e4d6216c5f3ee3f15931d5d7e687ab85d",
+      "matched": true
+    },
+    {
+      "path": "config/logistics/machines/transposer.json",
+      "source_entry": "overrides/config/logistics/machines/transposer.json",
+      "size": 33,
+      "sha256": "49e13408cd47788f0ba15cc99215ae105970a03485b8421138e234f9647d1cf2",
+      "matched": true
+    },
+    {
+      "path": "config/logistics/pipes.json",
+      "source_entry": "overrides/config/logistics/pipes.json",
+      "size": 115,
+      "sha256": "f5d5c18066be6dfbcc447c785fdd745c2fbd0f162662a3a144f2236d78df9e27",
+      "matched": true
+    },
+    {
+      "path": "config/logistics/power/battery.json",
+      "source_entry": "overrides/config/logistics/power/battery.json",
+      "size": 72,
+      "sha256": "7d5a4ff16b966dcd2a67bf6241453afaf7bb6c565f688c4d4231ef57679e89f5",
+      "matched": true
+    },
+    {
+      "path": "config/logistics/power/cables.json",
+      "source_entry": "overrides/config/logistics/power/cables.json",
+      "size": 52,
+      "sha256": "f0418f96db04421387544d0603c57610ed26f942661e983d712f310b5d625506",
+      "matched": true
+    },
+    {
+      "path": "config/logistics/reporting.json",
+      "source_entry": "overrides/config/logistics/reporting.json",
+      "size": 77,
+      "sha256": "69a14429962fc3386f37259f65d0496d21bb3c819dba7110760b058d64934333",
+      "matched": true
+    },
+    {
+      "path": "config/mahoutsukai-client.toml",
+      "source_entry": "overrides/config/mahoutsukai-client.toml",
+      "size": 2573,
+      "sha256": "9d4243b72cd6d0b784d6ef9ef8e843abcc5954b760a05bfc11e883e391e9c4ad",
+      "matched": true
+    },
+    {
+      "path": "config/mahoutsukai-server.toml",
+      "source_entry": "overrides/config/mahoutsukai-server.toml",
+      "size": 60600,
+      "sha256": "84f075b299d08e3ca8dcc165304825b48ad169b34083ba3002c12319b4c1a993",
+      "matched": true
+    },
+    {
+      "path": "config/malum-client.toml",
+      "source_entry": "overrides/config/malum-client.toml",
+      "size": 977,
+      "sha256": "2218854e9912e1c46d070ea3f55d258083642cac9b91499a79383a22c3ea28b9",
+      "matched": true
+    },
+    {
+      "path": "config/malum-common.toml",
+      "source_entry": "overrides/config/malum-common.toml",
+      "size": 1881,
+      "sha256": "f78da01f7483cc27817cfa5d4124ea59d9ecc91c65a53f21d6750c05f333d2b8",
+      "matched": true
+    },
+    {
+      "path": "config/mca.json",
+      "source_entry": "overrides/config/mca.json",
+      "size": 10032,
+      "sha256": "3562db2bab9cf0bccb89af393321e0bda4dbb640037fe5eb93d1b65f7fbf1618",
+      "matched": true
+    },
+    {
+      "path": "config/mcjtylib-client.toml",
+      "source_entry": "overrides/config/mcjtylib-client.toml",
+      "size": 5759,
+      "sha256": "d34e86af26ba1cca1c9326bb84e866a9805834689cb01aa4d40b9fe142e3a71a",
+      "matched": true
+    },
+    {
+      "path": "config/mcjtylib-server.toml",
+      "source_entry": "overrides/config/mcjtylib-server.toml",
+      "size": 438,
+      "sha256": "03449a8be28502236ea48f274ca2c6bcf443fd79c646a9ef9e5e9517376451a0",
+      "matched": true
+    },
+    {
+      "path": "config/meadow-common.toml",
+      "source_entry": "overrides/config/meadow-common.toml",
+      "size": 61,
+      "sha256": "324b52459292c3ebcedd329bfd7ac55347645d384ce19e172a5a11e8fbf50a93",
+      "matched": true
+    },
+    {
+      "path": "config/Mekanism/client.toml",
+      "source_entry": "overrides/config/Mekanism/client.toml",
+      "size": 8753,
+      "sha256": "fa311a5086b0cc91ad4ddd1a13d39d841675e9294c70d8366e88526520d276e9",
+      "matched": true
+    },
+    {
+      "path": "config/Mekanism/common.toml",
+      "source_entry": "overrides/config/Mekanism/common.toml",
+      "size": 1075,
+      "sha256": "41850b5f863ea3463cbaf2c194849c18f25971c548bb7ab469f16a3f07e63929",
+      "matched": true
+    },
+    {
+      "path": "config/Mekanism/gear.toml",
+      "source_entry": "overrides/config/Mekanism/gear.toml",
+      "size": 13420,
+      "sha256": "87c1277f6d6482fe60deea64e73b3de019c65c7b4b7d0ef08c79f0ab3db95173",
+      "matched": true
+    },
+    {
+      "path": "config/Mekanism/general.toml",
+      "source_entry": "overrides/config/Mekanism/general.toml",
+      "size": 13417,
+      "sha256": "6a49a2810766c272012bf72aa298364b09a963d3d613515f3a591f3d103ed95d",
+      "matched": true
+    },
+    {
+      "path": "config/Mekanism/machine-storage.toml",
+      "source_entry": "overrides/config/Mekanism/machine-storage.toml",
+      "size": 4880,
+      "sha256": "029c07fbceff23b8545519a46d192f40cb18d28feea5fc91544e8f6e3e934420",
+      "matched": true
+    },
+    {
+      "path": "config/Mekanism/machine-usage.toml",
+      "source_entry": "overrides/config/Mekanism/machine-usage.toml",
+      "size": 4770,
+      "sha256": "ecf9f2597282ab1c1287122de664f85eb54b6dcc611c17e70732871f8a9ba35c",
+      "matched": true
+    },
+    {
+      "path": "config/Mekanism/startup.toml",
+      "source_entry": "overrides/config/Mekanism/startup.toml",
+      "size": 1792,
+      "sha256": "4b1cf299c46ac8b9fb77ba9e8fe79d5594652ab4224f21b4ffc355ba1ade9b08",
+      "matched": true
+    },
+    {
+      "path": "config/Mekanism/tiers.toml",
+      "source_entry": "overrides/config/Mekanism/tiers.toml",
+      "size": 12196,
+      "sha256": "06c76a1a1e2a70d4f56dc3dd9a3d26057ce9f4e64a7cdadf1712e05e5a2c4165",
+      "matched": true
+    },
+    {
+      "path": "config/Mekanism/world.toml",
+      "source_entry": "overrides/config/Mekanism/world.toml",
+      "size": 21047,
+      "sha256": "e4f20adff1bedc918445de3d149e5275b7cf642a49ca8bdd3480cf54f6a455a1",
+      "matched": true
+    },
+    {
+      "path": "config/modernfix-common.toml",
+      "source_entry": "overrides/config/modernfix-common.toml",
+      "size": 105,
+      "sha256": "72ca2bcea2a9946a3a54842f14eff6f7b47d8fc96ef497c1b56406643b153fd7",
+      "matched": true
+    },
+    {
+      "path": "config/modernfix-mixins.properties",
+      "source_entry": "overrides/config/modernfix-mixins.properties",
+      "size": 5596,
+      "sha256": "d84d69c44e5328afe98c47b57dbf4cae055c41d052aa061d27b6dc5fc6804752",
+      "matched": true
+    },
+    {
+      "path": "config/modern_industrialization-client.toml",
+      "source_entry": "overrides/config/modern_industrialization-client.toml",
+      "size": 1296,
+      "sha256": "d6ab273d821f47feab4eb00b7f184ad8aa164879b6577c807cb7f7369b110a2c",
+      "matched": true
+    },
+    {
+      "path": "config/modern_industrialization-server.toml",
+      "source_entry": "overrides/config/modern_industrialization-server.toml",
+      "size": 635,
+      "sha256": "34d6935e1db15d5cb088278d739caaa2e549e9d9e9de5cc825ab491845427bd5",
+      "matched": true
+    },
+    {
+      "path": "config/modern_industrialization-startup.toml",
+      "source_entry": "overrides/config/modern_industrialization-startup.toml",
+      "size": 1244,
+      "sha256": "9f2b01937fa935fc32f0440f0a4c5aa89723b802a22ca529bec61bc74ab867d7",
+      "matched": true
+    },
+    {
+      "path": "config/modonomicon-client.toml",
+      "source_entry": "overrides/config/modonomicon-client.toml",
+      "size": 563,
+      "sha256": "f7301ac5c174fd4958b6a7bbca7d6211da2f4ac83f85ef87e55461a2110f9044",
+      "matched": true
+    },
+    {
+      "path": "config/modularrouters-client.toml",
+      "source_entry": "overrides/config/modularrouters-client.toml",
+      "size": 476,
+      "sha256": "b16f6bdc96252b1a8d2b2a9bf7672d2fc98663db5bb478f0f6d61d660c60eaf4",
+      "matched": true
+    },
+    {
+      "path": "config/modularrouters-common.toml",
+      "source_entry": "overrides/config/modularrouters-common.toml",
+      "size": 6942,
+      "sha256": "980a4c63a0a10855cdf973a10a23c5b83a58bcb3c45cb2ed32390e86378cd532",
+      "matched": true
+    },
+    {
+      "path": "config/moonlight-client.toml",
+      "source_entry": "overrides/config/moonlight-client.toml",
+      "size": 2209,
+      "sha256": "c5128bab27d781c03de34e7a4f3ce1bf72f4ea117bf8d8a3b6533a4a71918699",
+      "matched": true
+    },
+    {
+      "path": "config/moonlight-common.toml",
+      "source_entry": "overrides/config/moonlight-common.toml",
+      "size": 960,
+      "sha256": "a6d5e783dc1469e925d4cf62f17a94ee2dff4ff025d9ed9e61b129581019cdf3",
+      "matched": true
+    },
+    {
+      "path": "config/mowziesmobs-client.toml",
+      "source_entry": "overrides/config/mowziesmobs-client.toml",
+      "size": 980,
+      "sha256": "06947297f3c51ce24601dca44f19e89bc2aac5c0aadc2cb40eb30ade4f2194c5",
+      "matched": true
+    },
+    {
+      "path": "config/mowziesmobs-common.toml",
+      "source_entry": "overrides/config/mowziesmobs-common.toml",
+      "size": 37854,
+      "sha256": "0bb285aebae71e1711258b0e80c49e9e23ea68b9c86386d192f2c9274aceff1e",
+      "matched": true
+    },
+    {
+      "path": "config/mysticalagriculture-common.toml",
+      "source_entry": "overrides/config/mysticalagriculture-common.toml",
+      "size": 2367,
+      "sha256": "585585e90f7910a2f1b07032b464fd9ce087eba56895eeef95bc1d0f59d1e316",
+      "matched": true
+    },
+    {
+      "path": "config/naturalist-server.toml",
+      "source_entry": "overrides/config/naturalist-server.toml",
+      "size": 1525,
+      "sha256": "6ab307d70183380a10a0cbc50de621c2d23d43946384b8c08531acec14eb8dbf",
+      "matched": true
+    },
+    {
+      "path": "config/naturesaura-common.toml",
+      "source_entry": "overrides/config/naturesaura-common.toml",
+      "size": 5628,
+      "sha256": "678a52efe8c99f6209a8656c8d73867c1c570d773d3e6f5f182b8f749b3eae59",
+      "matched": true
+    },
+    {
+      "path": "config/neoforge-client.toml",
+      "source_entry": "overrides/config/neoforge-client.toml",
+      "size": 578,
+      "sha256": "d58d93e2c429410d0abf25507d1679f732e1023b03bb52414348efcf5cf3ddb0",
+      "matched": true
+    },
+    {
+      "path": "config/neoforge-common.toml",
+      "source_entry": "overrides/config/neoforge-common.toml",
+      "size": 772,
+      "sha256": "fe878a2717a145cd890621eac5b3be1e1fd656f7ff9abc6e8d53f670d37474c4",
+      "matched": true
+    },
+    {
+      "path": "config/neoforge-server.toml",
+      "source_entry": "overrides/config/neoforge-server.toml",
+      "size": 1177,
+      "sha256": "b1e3b38d612295f8d9dfa0fbdb538a992b7a1a3b7a766c491b4e9fdf3823396f",
+      "matched": true
+    },
+    {
+      "path": "config/nuclearcraft/bomb.toml",
+      "source_entry": "overrides/config/nuclearcraft/bomb.toml",
+      "size": 1655,
+      "sha256": "8cbc2b6fa9a7fc02bb66570cd212a835e2dd4a0016d36e53b45ba48cdd7826ba",
+      "matched": true
+    },
+    {
+      "path": "config/nuclearcraft/common.toml",
+      "source_entry": "overrides/config/nuclearcraft/common.toml",
+      "size": 5966,
+      "sha256": "6a02f9ef0448b92a223043ace9ef256b3592f7f2222ee6b4773e179f92ac0e60",
+      "matched": true
+    },
+    {
+      "path": "config/nuclearcraft/entries.toml",
+      "source_entry": "overrides/config/nuclearcraft/entries.toml",
+      "size": 4604,
+      "sha256": "4a487402c9f08b70346250a16ccc39f87bf5b42542a660e966d5492c504ab086",
+      "matched": true
+    },
+    {
+      "path": "config/nuclearcraft/materials.toml",
+      "source_entry": "overrides/config/nuclearcraft/materials.toml",
+      "size": 9128,
+      "sha256": "753e21a918665d1fa0830e3f8b45b95f5792ed708427ebfeaa962fd682d12247",
+      "matched": true
+    },
+    {
+      "path": "config/nuclearcraft/multiblocks.toml",
+      "source_entry": "overrides/config/nuclearcraft/multiblocks.toml",
+      "size": 4377,
+      "sha256": "cb493c421571cbe037be5df575f2f409ef3c691f25a60afb113aaff8035dbda4",
+      "matched": true
+    },
+    {
+      "path": "config/nuclearcraft/q36.toml",
+      "source_entry": "overrides/config/nuclearcraft/q36.toml",
+      "size": 797,
+      "sha256": "ddfa7342257ee79ad6387ebdc63c1f60b32391195c8889470c88fabc2a9947f0",
+      "matched": true
+    },
+    {
+      "path": "config/nuclearcraft/worldgen.toml",
+      "source_entry": "overrides/config/nuclearcraft/worldgen.toml",
+      "size": 4178,
+      "sha256": "659964d341b9b3b3cd75571c55fb45c9f3ea290273caf66533a62d371b575fb7",
+      "matched": true
+    },
+    {
+      "path": "config/nuclear_radiation-client.toml",
+      "source_entry": "overrides/config/nuclear_radiation-client.toml",
+      "size": 410,
+      "sha256": "ed5f734de4096f744a465528a2d5284c9b9fa5e7ecf559493a1f735097b19699",
+      "matched": true
+    },
+    {
+      "path": "config/nuclear_radiation-common.toml",
+      "source_entry": "overrides/config/nuclear_radiation-common.toml",
+      "size": 944,
+      "sha256": "37d660d026618e9cd43b92f2ece2dfda100e335e04f321030d1b9678d3faad8c",
+      "matched": true
+    },
+    {
+      "path": "config/nuclear_radiation-corium.toml",
+      "source_entry": "overrides/config/nuclear_radiation-corium.toml",
+      "size": 1126,
+      "sha256": "714b50508ded1c6f22a1217b6bf6c4409db5b7f00c42192e607c26f17fa77726",
+      "matched": true
+    },
+    {
+      "path": "config/nuclear_radiation-radiation.toml",
+      "source_entry": "overrides/config/nuclear_radiation-radiation.toml",
+      "size": 7785,
+      "sha256": "1c0c2facbfe030e4e70e5aaa31a21df4113103c25fe047f8d8e8663b89c0cfe1",
+      "matched": true
+    },
+    {
+      "path": "config/occultism-client.toml",
+      "source_entry": "overrides/config/occultism-client.toml",
+      "size": 6816,
+      "sha256": "839dc8afb493c06c769ba0a17cf1ea985f767b285ac748575c31500e49d40ac9",
+      "matched": true
+    },
+    {
+      "path": "config/occultism-server.toml",
+      "source_entry": "overrides/config/occultism-server.toml",
+      "size": 14247,
+      "sha256": "9c778ddd77611b3e60de62e3dca792ae9605e845e0a2e5bbfaccccccc7371eff",
+      "matched": true
+    },
+    {
+      "path": "config/occultism-startup.toml",
+      "source_entry": "overrides/config/occultism-startup.toml",
+      "size": 3002,
+      "sha256": "698caa85370cc13d2a6d636ec9ce9b5ed2dc8d813c8b89162ceda4136f66931e",
+      "matched": true
+    },
+    {
+      "path": "config/oritech-client.toml",
+      "source_entry": "overrides/config/oritech-client.toml",
+      "size": 461,
+      "sha256": "5301b6f30f1cb2e69ca11253e66ee3d3ff4bc4fb31642a7d352930ada0b21be0",
+      "matched": true
+    },
+    {
+      "path": "config/oritech-common.toml",
+      "source_entry": "overrides/config/oritech-common.toml",
+      "size": 15654,
+      "sha256": "6b331bcf4d21330a24fdfd9dbe33eb3102447a448f8602eff29737b9fc7989b8",
+      "matched": true
+    },
+    {
+      "path": "config/oritech-startup.toml",
+      "source_entry": "overrides/config/oritech-startup.toml",
+      "size": 4239,
+      "sha256": "a25f0b157d21fa84ffbb75949f427fd95d26fe2e4cc3f4d225a0dec15b9f326a",
+      "matched": true
+    },
+    {
+      "path": "config/patchouli-client.toml",
+      "source_entry": "overrides/config/patchouli-client.toml",
+      "size": 1089,
+      "sha256": "d9a6d7cadb6d473cf087602d9866840d2bb7f2c16915267eb3f6fbf68d5d774d",
+      "matched": true
+    },
+    {
+      "path": "config/pipez-server.toml",
+      "source_entry": "overrides/config/pipez-server.toml",
+      "size": 2847,
+      "sha256": "fe61ea4556fc99cf1848c3b7668a8584e6802c7034b9f16c5ead553c9ae14757",
+      "matched": true
+    },
+    {
+      "path": "config/placebo.cfg",
+      "source_entry": "overrides/config/placebo.cfg",
+      "size": 495,
+      "sha256": "eb7e9906d126543f03c2257ca98efa4b845d1e7479dc8b069a12b194c86debcf",
+      "matched": true
+    },
+    {
+      "path": "config/pneumaticcraft/ArmorFeatureStatus.cfg",
+      "source_entry": "overrides/config/pneumaticcraft/ArmorFeatureStatus.cfg",
+      "size": 1715,
+      "sha256": "121f4104aad48ad3fac23a4e66bd3236ecbb8fb3a382088d26624cc64cd5130d",
+      "matched": true
+    },
+    {
+      "path": "config/pneumaticcraft/MicromissileDefaults.cfg",
+      "source_entry": "overrides/config/pneumaticcraft/MicromissileDefaults.cfg",
+      "size": 102,
+      "sha256": "5a804192dd1031daf99b118b561d6f7d176453e81e3ed7d95d3454d789f34580",
+      "matched": true
+    },
+    {
+      "path": "config/pneumaticcraft/PneumaticArmorHUDLayout.cfg",
+      "source_entry": "overrides/config/pneumaticcraft/PneumaticArmorHUDLayout.cfg",
+      "size": 95,
+      "sha256": "a7cf73947cc72a01364aea3b63e1db19cf5d975b037892c11a05dba644d4242e",
+      "matched": true
+    },
+    {
+      "path": "config/pneumaticcraft/ProgrammingPuzzleBlacklist.cfg",
+      "source_entry": "overrides/config/pneumaticcraft/ProgrammingPuzzleBlacklist.cfg",
+      "size": 2586,
+      "sha256": "821d743f9610b3d0bfa9465609ce64bdff3e96638bff1590c53537b678c15e8a",
+      "matched": true
+    },
+    {
+      "path": "config/pneumaticcraft/thirdparty.cfg",
+      "source_entry": "overrides/config/pneumaticcraft/thirdparty.cfg",
+      "size": 553,
+      "sha256": "4e3ed4a8d64f2d39246e9864384f0c7828e86307d5fc454b2bf70caf7cc0eee2",
+      "matched": true
+    },
+    {
+      "path": "config/pneumaticcraft-client.toml",
+      "source_entry": "overrides/config/pneumaticcraft-client.toml",
+      "size": 4438,
+      "sha256": "d359f839fe527c3055748cd98c9ddfa6568a6a66edc49663e7069dbe21d2495b",
+      "matched": true
+    },
+    {
+      "path": "config/pneumaticcraft-common.toml",
+      "source_entry": "overrides/config/pneumaticcraft-common.toml",
+      "size": 23788,
+      "sha256": "a95f8156d513a8f47720e87e081d7af5719d1c818f0424b818960c8c030ee73e",
+      "matched": true
+    },
+    {
+      "path": "config/ponder-client.toml",
+      "source_entry": "overrides/config/ponder-client.toml",
+      "size": 635,
+      "sha256": "55affffe67e84dfe11e590769e235aee999b77f9484a3adf7ee8247a9f3d35ba",
+      "matched": true
+    },
+    {
+      "path": "config/powah.json5",
+      "source_entry": "overrides/config/powah.json5",
+      "size": 7660,
+      "sha256": "4dc7b4d30e13ae5a9187b42a0ebd0f6b763b222d85fa2ee95b2e81d5bbacc146",
+      "matched": true
+    },
+    {
+      "path": "config/productivebees-client.toml",
+      "source_entry": "overrides/config/productivebees-client.toml",
+      "size": 403,
+      "sha256": "688e7312740c5455455724e7ec9b2a451cf402e5defb4c8b314138c22f2b683c",
+      "matched": true
+    },
+    {
+      "path": "config/productivebees-server.toml",
+      "source_entry": "overrides/config/productivebees-server.toml",
+      "size": 8460,
+      "sha256": "1415bd7250f6c8cfb4e76821338cb1c14bc7af0212436889de012711b8881039",
+      "matched": true
+    },
+    {
+      "path": "config/productivelib-server.toml",
+      "source_entry": "overrides/config/productivelib-server.toml",
+      "size": 312,
+      "sha256": "a7198e48aea06a8cfa320c25deb24bc32651763dee34418dbf82ff507a18f347",
+      "matched": true
+    },
+    {
+      "path": "config/productivemetalworks-common.toml",
+      "source_entry": "overrides/config/productivemetalworks-common.toml",
+      "size": 976,
+      "sha256": "5d6d2287ff2a02163989e9a1f44aafa35e8641a8421058a278fb4546f354e580",
+      "matched": true
+    },
+    {
+      "path": "config/quark-common.toml",
+      "source_entry": "overrides/config/quark-common.toml",
+      "size": 84658,
+      "sha256": "a2d380d4908df370ab38c62c80639c63c0aae58fd20a96158c0f2f6e8d39094a",
+      "matched": true
+    },
+    {
+      "path": "config/refinedstorage-common.toml",
+      "source_entry": "overrides/config/refinedstorage-common.toml",
+      "size": 6190,
+      "sha256": "3ce9ae9bc14104e1c7ba2d7fb88b9724cba0977aefb066a505f292de21e90225",
+      "matched": true
+    },
+    {
+      "path": "config/relics.yaml",
+      "source_entry": "overrides/config/relics.yaml",
+      "size": 1511,
+      "sha256": "d3b9c40f4e6ad951b4e84627eeddf701a6db4f665b5637ba4ffd308d97a279cd",
+      "matched": true
+    },
+    {
+      "path": "config/rftoolsbase-server.toml",
+      "source_entry": "overrides/config/rftoolsbase-server.toml",
+      "size": 472,
+      "sha256": "8b9043f561f4737d7d8c42742d76fce47576f3e0811ee008657947048812cd2c",
+      "matched": true
+    },
+    {
+      "path": "config/rftoolsutility-client.toml",
+      "source_entry": "overrides/config/rftoolsutility-client.toml",
+      "size": 532,
+      "sha256": "7f96509b6b3213dd03a2057bd01e7a83c011437dc9874170af6c16d17933772b",
+      "matched": true
+    },
+    {
+      "path": "config/rftoolsutility-server.toml",
+      "source_entry": "overrides/config/rftoolsutility-server.toml",
+      "size": 11988,
+      "sha256": "a2a8c1f83dc176112a11112b32d740db3151f5617b9930cf66c2619e65fca643",
+      "matched": true
+    },
+    {
+      "path": "config/securitycraft-client.toml",
+      "source_entry": "overrides/config/securitycraft-client.toml",
+      "size": 2020,
+      "sha256": "94cc74d38cce43405496b86a56201ee03fd74606d7364164d986f93b1ef21c4a",
+      "matched": true
+    },
+    {
+      "path": "config/securitycraft-server.toml",
+      "source_entry": "overrides/config/securitycraft-server.toml",
+      "size": 8315,
+      "sha256": "aef91897ca60187e81db5761222f2e211d5ba6ab73e9ede184655589f7272b2a",
+      "matched": true
+    },
+    {
+      "path": "config/sfm-client-program-editor.toml",
+      "source_entry": "overrides/config/sfm-client-program-editor.toml",
+      "size": 119,
+      "sha256": "833e77df6264c4536117e22e212252470f11234e5f681452fb758de0c123635c",
+      "matched": true
+    },
+    {
+      "path": "config/sfm-client.toml",
+      "source_entry": "overrides/config/sfm-client.toml",
+      "size": 75,
+      "sha256": "449d46e7abb27caad0c3e7107db4d1667546537b80907f3f2da42d0869fda63d",
+      "matched": true
+    },
+    {
+      "path": "config/sfm-server.toml",
+      "source_entry": "overrides/config/sfm-server.toml",
+      "size": 1361,
+      "sha256": "799bb1944ee44357c88012b803298896fb359569c77cda9d06fb4445dd8a1406",
+      "matched": true
+    },
+    {
+      "path": "config/sky_aesthetics.json",
+      "source_entry": "overrides/config/sky_aesthetics.json",
+      "size": 397,
+      "sha256": "a8995597ca2cb56c612e3eecbe02e88f8e4e53785279ba542e69f02dd90f1b9f",
+      "matched": true
+    },
+    {
+      "path": "config/sophisticatedbackpacks-common.toml",
+      "source_entry": "overrides/config/sophisticatedbackpacks-common.toml",
+      "size": 118,
+      "sha256": "390cb983090cdc5ba9013c0551fcde8ecf579040f970e33de5ecfc500841cb7f",
+      "matched": true
+    },
+    {
+      "path": "config/sophisticatedbackpacks-server.toml",
+      "source_entry": "overrides/config/sophisticatedbackpacks-server.toml",
+      "size": 24153,
+      "sha256": "427a67e95fcc8bce24b79c10664275489cda682d590755d2db980168b656f222",
+      "matched": true
+    },
+    {
+      "path": "config/sophisticatedcore-client.toml",
+      "source_entry": "overrides/config/sophisticatedcore-client.toml",
+      "size": 478,
+      "sha256": "12f65a872b73c931b0a192d7e95c7d89f7ef7f1fd33f3ee7ff6bbda12fb8845f",
+      "matched": true
+    },
+    {
+      "path": "config/sophisticatedcore-common.toml",
+      "source_entry": "overrides/config/sophisticatedcore-common.toml",
+      "size": 11394,
+      "sha256": "5e2897647314b643a4606277ecc77fce2694a989979ce76e7bc7ef09564ee2aa",
+      "matched": true
+    },
+    {
+      "path": "config/sophisticatedstorage-client.toml",
+      "source_entry": "overrides/config/sophisticatedstorage-client.toml",
+      "size": 447,
+      "sha256": "45923fce3aebf26b0932687f1f06048fca5f716a865e98edf6066f5f2e99ec30",
+      "matched": true
+    },
+    {
+      "path": "config/sophisticatedstorage-common.toml",
+      "source_entry": "overrides/config/sophisticatedstorage-common.toml",
+      "size": 186,
+      "sha256": "0c721ecf8a9a6fba8402b7ce73bf8580acdd078e9ac9c3b37c42245ca6d8c4b0",
+      "matched": true
+    },
+    {
+      "path": "config/sophisticatedstorage-server.toml",
+      "source_entry": "overrides/config/sophisticatedstorage-server.toml",
+      "size": 25915,
+      "sha256": "6b1abc1b3a13c471dcbc4b0b2a992f55f6099e5d0202fbf90d0f7946c36f1273",
+      "matched": true
+    },
+    {
+      "path": "config/stellaris-config.json",
+      "source_entry": "overrides/config/stellaris-config.json",
+      "size": 536,
+      "sha256": "aa2c697a6cffbe96aeb0ba256c7a83600d29cdb75012afe2fde9272b6553e2f1",
+      "matched": true
+    },
+    {
+      "path": "config/structurize-client.toml",
+      "source_entry": "overrides/config/structurize-client.toml",
+      "size": 1286,
+      "sha256": "76b1f7a16add77265a6fffabb06b6cd2730be3d6959c425c62ebe1f1532e14e8",
+      "matched": true
+    },
+    {
+      "path": "config/structurize-server.toml",
+      "source_entry": "overrides/config/structurize-server.toml",
+      "size": 1982,
+      "sha256": "52289b88d7f9891b47ac21551fef6481345d5e695ddbf348f0a9f3304bf136cc",
+      "matched": true
+    },
+    {
+      "path": "config/supplementaries-client.toml",
+      "source_entry": "overrides/config/supplementaries-client.toml",
+      "size": 9308,
+      "sha256": "d4b5ebd8c043a9fd157949b999b3a664bd97c2e9e2417bd86a43aa84c21ea912",
+      "matched": true
+    },
+    {
+      "path": "config/supplementaries-common.toml",
+      "source_entry": "overrides/config/supplementaries-common.toml",
+      "size": 30658,
+      "sha256": "effaef78d220e1158bd515bcf5a78d967060f7002a667c6cc2182f65387e5ca7",
+      "matched": true
+    },
+    {
+      "path": "config/tectonic.json",
+      "source_entry": "overrides/config/tectonic.json",
+      "size": 4418,
+      "sha256": "27d7c8baa6e9828c6b3964ce2e0663a194599217eec1719a654dd7cd665daadb",
+      "matched": true
+    },
+    {
+      "path": "config/terrablender.toml",
+      "source_entry": "overrides/config/terrablender.toml",
+      "size": 988,
+      "sha256": "cff6a9a0d415b19b9852844c0ad5bb2b1cfdb9fce12e729e7228a6521fc95927",
+      "matched": true
+    },
+    {
+      "path": "config/test-config.json",
+      "source_entry": "overrides/config/test-config.json",
+      "size": 287,
+      "sha256": "56d44bcfa4d29d818913174e7afc404ee723611fb680db0793fd38201b3cc56b",
+      "matched": true
+    },
+    {
+      "path": "config/the_bumblezone/bee_aggression.toml",
+      "source_entry": "overrides/config/the_bumblezone/bee_aggression.toml",
+      "size": 3493,
+      "sha256": "8a4a1dc4ae91de0aee98878ecbcb75f04bcebd84f478e65d4c0e5039449a3acc",
+      "matched": true
+    },
+    {
+      "path": "config/the_bumblezone/client.toml",
+      "source_entry": "overrides/config/the_bumblezone/client.toml",
+      "size": 5719,
+      "sha256": "bf0a1bb195fc833faaa368e817da0d8a9dd20aa499201169ab32ac3e7d415769",
+      "matched": true
+    },
+    {
+      "path": "config/the_bumblezone/dimension.toml",
+      "source_entry": "overrides/config/the_bumblezone/dimension.toml",
+      "size": 2690,
+      "sha256": "bf651b4809d3d3f23221be4d2c0f05a3011e8aab83ab726e07a9867da13ac1f8",
+      "matched": true
+    },
+    {
+      "path": "config/the_bumblezone/general.toml",
+      "source_entry": "overrides/config/the_bumblezone/general.toml",
+      "size": 12771,
+      "sha256": "58df7acf34e0f30654ae2e2ada706f58cab39893d7b5efa77c181ae3d813f8fe",
+      "matched": true
+    },
+    {
+      "path": "config/the_bumblezone/mod_compatibility.toml",
+      "source_entry": "overrides/config/the_bumblezone/mod_compatibility.toml",
+      "size": 9828,
+      "sha256": "218925695e5db0654b018a60c684995241d9447fb92bbeea50b0d9ea62b8e2fe",
+      "matched": true
+    },
+    {
+      "path": "config/the_bumblezone/worldgen.toml",
+      "source_entry": "overrides/config/the_bumblezone/worldgen.toml",
+      "size": 992,
+      "sha256": "966a526899953cf567988682f661917dffe358fcd51815866f840d9ca19bbef9",
+      "matched": true
+    },
+    {
+      "path": "config/titanium/titanium-tags.toml",
+      "source_entry": "overrides/config/titanium/titanium-tags.toml",
+      "size": 344,
+      "sha256": "0fdb903beac3111899fba270f156d65daf792b534a20915672e2d9b1aacdf06c",
+      "matched": true
+    },
+    {
+      "path": "config/titanium/titanium.toml",
+      "source_entry": "overrides/config/titanium/titanium.toml",
+      "size": 255,
+      "sha256": "419a23e2c00bb42a68c4285244a50d92bd63d1d16a6e08cc61ef4531fd958579",
+      "matched": true
+    },
+    {
+      "path": "config/touhou_little_maid/info.json",
+      "source_entry": "overrides/config/touhou_little_maid/info.json",
+      "size": 145827,
+      "sha256": "9618b614c8733249fc9e64bb4feb68344c8191db105156443fa68f975864c844",
+      "matched": true
+    },
+    {
+      "path": "config/touhou_little_maid/sites/llm.json",
+      "source_entry": "overrides/config/touhou_little_maid/sites/llm.json",
+      "size": 5115,
+      "sha256": "6c2fc0eb09225142cfa638212f8e8f67e0280e720bfacd0358da7b14910541f9",
+      "matched": true
+    },
+    {
+      "path": "config/touhou_little_maid/sites/stt.json",
+      "source_entry": "overrides/config/touhou_little_maid/sites/stt.json",
+      "size": 1178,
+      "sha256": "cde47686a21dfe31663491081084d33bdce0a00289331039f53955ae45ad7c0c",
+      "matched": true
+    },
+    {
+      "path": "config/touhou_little_maid/sites/tts.json",
+      "source_entry": "overrides/config/touhou_little_maid/sites/tts.json",
+      "size": 3570,
+      "sha256": "69a78f134e5898a7c8ea0800317ca6fe9802bfe4110a8b0f37c167ca2d86434a",
+      "matched": true
+    },
+    {
+      "path": "config/touhou_little_maid-common.toml",
+      "source_entry": "overrides/config/touhou_little_maid-common.toml",
+      "size": 7996,
+      "sha256": "5be0826248868dcc5d11623daebde1ab21793ac5c88f8b7f8d0fc69fc05bfdd7",
+      "matched": true
+    },
+    {
+      "path": "config/touhou_little_maid-server.toml",
+      "source_entry": "overrides/config/touhou_little_maid-server.toml",
+      "size": 662,
+      "sha256": "bc8b44ea87fbb11285778994366dff0496fd9941222ec8d274f1840da73d56be",
+      "matched": true
+    },
+    {
+      "path": "config/transition.json",
+      "source_entry": "overrides/config/transition.json",
+      "size": 101,
+      "sha256": "32e08bf66812418b9626d96f3b12b896da2adda8b9f3877a257fa66aa8062f94",
+      "matched": true
+    },
+    {
+      "path": "config/trender.json",
+      "source_entry": "overrides/config/trender.json",
+      "size": 50,
+      "sha256": "59086d6236b1d9364abda6e42b69ae8d782d90995a52db2b00eac5fe1293a828",
+      "matched": true
+    },
+    {
+      "path": "config/twilightforest-client.toml",
+      "source_entry": "overrides/config/twilightforest-client.toml",
+      "size": 2996,
+      "sha256": "4fd57447fe8d29d1a4ad7e8d08403e87cb8c2619cc3e9d53639b0dacb8a48bbb",
+      "matched": true
+    },
+    {
+      "path": "config/twilightforest-common.toml",
+      "source_entry": "overrides/config/twilightforest-common.toml",
+      "size": 9324,
+      "sha256": "0d549a05737b751577752292e1dc8affc5dbe0b5f2592ba08e5de2ee5753b6a7",
+      "matched": true
+    },
+    {
+      "path": "config/undergarden-client.toml",
+      "source_entry": "overrides/config/undergarden-client.toml",
+      "size": 389,
+      "sha256": "ab5b1367d21e5da8d6fcd452fdd478c165c67bca3c89e1b1695f807a5a1530b8",
+      "matched": true
+    },
+    {
+      "path": "config/undergarden-common.toml",
+      "source_entry": "overrides/config/undergarden-common.toml",
+      "size": 343,
+      "sha256": "cdb708c114ced82472ca08de297237dd3fe7022802ebc48abc577c56fec6bf78",
+      "matched": true
+    },
+    {
+      "path": "config/upgrade_aquatic-client.toml",
+      "source_entry": "overrides/config/upgrade_aquatic-client.toml",
+      "size": 432,
+      "sha256": "3825d9207e68afb1b0950db3901e87772bf43d057850311d51549a427df2031f",
+      "matched": true
+    },
+    {
+      "path": "config/upgrade_aquatic-common.toml",
+      "source_entry": "overrides/config/upgrade_aquatic-common.toml",
+      "size": 1628,
+      "sha256": "54a5d5af64899fa48cc385aeca1908df4c486e000726a34400dd5a96a89f14e5",
+      "matched": true
+    },
+    {
+      "path": "config/villager_trading_plus.json",
+      "source_entry": "overrides/config/villager_trading_plus.json",
+      "size": 26,
+      "sha256": "382f8f31b79b7e1cb3105a11f4c0e586d19d500029355ea2138bed7d6d9db03e",
+      "matched": true
+    },
+    {
+      "path": "config/vinery.toml",
+      "source_entry": "overrides/config/vinery.toml",
+      "size": 3248,
+      "sha256": "19912990f7f94b54ea5e3acd3eecb20e43f4005a13d1dbe929da5976b91e30b7",
+      "matched": true
+    },
+    {
+      "path": "config/visible_energy-client.toml",
+      "source_entry": "overrides/config/visible_energy-client.toml",
+      "size": 1310,
+      "sha256": "fe4e02ee5b949a2587fc5e846439916205dd5702c58c959da51327521d85dfb6",
+      "matched": true
+    },
+    {
+      "path": "config/visible_energy-common.toml",
+      "source_entry": "overrides/config/visible_energy-common.toml",
+      "size": 110,
+      "sha256": "526688842d6b14879c71963a986fa533b271a08f3980aac21bc04c992302798a",
+      "matched": true
+    },
+    {
+      "path": "config/waystones-common.toml",
+      "source_entry": "overrides/config/waystones-common.toml",
+      "size": 6604,
+      "sha256": "8a16279d89a8ec572e0b3d9582f605ab809ea95184159f58add3c9f69aa1e432",
+      "matched": true
+    },
+    {
+      "path": "config/xnet-client.toml",
+      "source_entry": "overrides/config/xnet-client.toml",
+      "size": 357,
+      "sha256": "ad3b57c1e89fbc7fa9802c78813334242b5d4ef9ea7b11d1fdf3d5af739230f4",
+      "matched": true
+    },
+    {
+      "path": "config/xnet-server.toml",
+      "source_entry": "overrides/config/xnet-server.toml",
+      "size": 2874,
+      "sha256": "26e112246e902d93bc7c6ae6c169cd810f2e61dd825918ecb86186e40629667e",
+      "matched": true
+    },
+    {
+      "path": "config/yungscavebiomes-neoforge-1_21_1.toml",
+      "source_entry": "overrides/config/yungscavebiomes-neoforge-1_21_1.toml",
+      "size": 3260,
+      "sha256": "022f771e899ae3a0953a172e36e2b4c6bea556a4a8e467b0849eac101b943dda",
+      "matched": true
+    },
+    {
+      "path": "config/zeta-common.toml",
+      "source_entry": "overrides/config/zeta-common.toml",
+      "size": 1908,
+      "sha256": "d985bfc68899c91aa642736400472f6ab876dedaaef4b8c31f38b52d48de633d",
+      "matched": true
+    },
+    {
+      "path": "defaultconfigs/biolith/general.json",
+      "source_entry": "overrides/defaultconfigs/biolith/general.json",
+      "size": 178,
+      "sha256": "0ecf9708010defa4a14e9d31002b3a677718ddc2fd2529195dfa3949749fe9eb",
+      "matched": true
+    },
+    {
+      "path": "kubejs/README.md",
+      "source_entry": "overrides/kubejs/README.md",
+      "size": 744,
+      "sha256": "8d263136a6a7e447343953e02ca2d1b219e934b9395884d1d11a3bc61b4586e6",
+      "matched": true
+    },
+    {
+      "path": "options.txt",
+      "source_entry": "overrides/options.txt",
+      "size": 21894,
+      "sha256": "5fbbc760f80f84220150bbec00fdec61518f34a0d5122fd21bd6ed60ea528da4",
+      "matched": true
+    },
+    {
+      "path": "PCL/config.json",
+      "source_entry": "overrides/PCL/config.json",
+      "size": 36,
+      "sha256": "a4bd4e2fae5c1cfab6a61f1c34ace6d8d2ecfad3c0e5d54df35287c0acfb6ed0",
+      "matched": true
+    },
+    {
+      "path": "PCL/Setup.ini",
+      "source_entry": "overrides/PCL/Setup.ini",
+      "size": 377,
+      "sha256": "bcc8ca6745e2acbd60c579b9a548147dc575ba904be4733cfeaf81d1facff28a",
+      "matched": true
+    }
+  ],
+  "verified": 377,
+  "failed": []
+}

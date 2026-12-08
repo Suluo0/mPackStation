@@ -1,0 +1,5 @@
+--- FAIL: TestNativeProjectPublicationRepro (0.19s)
+    project_native_publication_repro_test.go:18: accepted native definitions=1, published native entries=0; expected 1 and 1
+FAIL
+FAIL	mpackstation/internal/store	0.831s
+FAIL

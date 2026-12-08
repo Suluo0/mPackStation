@@ -10,13 +10,29 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log/slog"
 	"strings"
 	"time"
 
+	"mpackstation/internal/catalogresolver"
 	"mpackstation/internal/provider"
 	"mpackstation/internal/store"
 	"mpackstation/internal/task"
 )
+
+const modContentParserVersion = catalogresolver.ModContentParserVersion
+
+func modContentEnvironment(pack store.PackRecord) ([]byte, string) {
+	return catalogresolver.ModContentEnvironment(pack.MCVersion, pack.Loader, pack.LoaderVersion)
+}
+
+func (a *API) hasCurrentModContentParse(ctx context.Context, pack store.PackRecord, modID string) (bool, error) {
+	environment, environmentSHA256 := modContentEnvironment(pack)
+	if len(environment) == 0 || environmentSHA256 == "" {
+		return false, store.ErrInvalidArgument
+	}
+	return a.repo.HasCurrentScopedParse(ctx, pack.ID, modID, modContentParserVersion, environmentSHA256)
+}
 
 var (
 	// ErrModContentNotParsed means no parse run exists for this mod.
@@ -39,6 +55,7 @@ var validContentKinds = map[string]bool{
 type parseModContentPayload struct {
 	PackID string `json:"packId"`
 	ModID  string `json:"modId"`
+	Force  bool   `json:"force,omitempty"`
 }
 
 // ModContentItem is the API DTO for one extracted content row.
@@ -86,17 +103,24 @@ func (a *API) SubmitParseModContentOpts(ctx context.Context, packID, modID strin
 	if mod.Status != "installed" && mod.ModID != "minecraft" {
 		return nil, false, &DomainError{Status: 422, Code: "mod_not_installed", Message: "mod is not installed"}
 	}
-	// Idempotency: if the latest run succeeded for this exact sha1, skip.
-	// force=true bypasses this so classifier fixes can re-extract the same jar.
-	if !force && mod.SHA1 != "" {
-		if run, err := a.repo.LatestModContentRun(ctx, modID); err == nil && run.Status == "succeeded" && run.SHA1 == mod.SHA1 {
+	if !force {
+		pack, packErr := a.repo.GetPack(ctx, packID)
+		if packErr != nil {
+			return nil, false, packErr
+		}
+		current, currentErr := a.hasCurrentModContentParse(ctx, pack, modID)
+		if currentErr != nil {
+			return nil, false, currentErr
+		}
+		if current {
 			return nil, false, ErrModContentAlreadyCurrent
 		}
 	}
-	payload, _ := json.Marshal(parseModContentPayload{PackID: packID, ModID: modID})
-	t, _, err := a.queue.Submit(ctx, task.SubmitRequest{
+	payload, _ := json.Marshal(parseModContentPayload{PackID: packID, ModID: modID, Force: force})
+	t, _, err := a.queue.SubmitActive(ctx, task.SubmitRequest{
+		PackID:      strPtr(packID),
 		Kind:        task.KindParseModContent,
-		Title:       "Parse mod content: " + mod.DisplayName,
+		Title:       "解析模组内容：" + mod.DisplayName,
 		Payload:     payload,
 		MaxAttempts: 2,
 		/* No IdempotencyKey: failed parses must be retryable. Idempotency is
@@ -113,15 +137,166 @@ type ParseResult struct {
 	TotalFiles, ParsedCount, DynamicCount, ErrorCount int
 }
 
+// PackParseRequest 是批量解析（B6）的入参。
+type PackParseRequest struct {
+	// Force=true 时忽略「该 sha1 已解析成功」的跳过判定，全量重跑。
+	Force bool
+	// OnlyModIDs 限定范围；为空表示整个包。
+	OnlyModIDs []string
+}
+
+// PackParseSummary 是批量解析的结果摘要。
+type PackParseSummary struct {
+	Total    int      `json:"total"`
+	Parsed   int      `json:"parsed"`
+	Skipped  int      `json:"skipped"`
+	Failed   int      `json:"failed"`
+	Failures []string `json:"failures"`
+}
+
+// SubmitParsePackContent enqueues one batch parse for a whole pack (B6).
+//
+// 入口层不做过滤（那是 handler 的增量逻辑 C1）：这里只负责把「解析这个包」
+// 变成一条任务，前端因此有了一个「解析全部」而不是 189 次单点的入口。
+func (a *API) SubmitParsePackContent(ctx context.Context, packID string, req PackParseRequest) (*task.Task, error) {
+	if err := a.ready(); err != nil {
+		return nil, err
+	}
+	if a.queue == nil {
+		return nil, &DomainError{Status: 503, Code: "task_queue_unavailable", Message: "task queue not configured"}
+	}
+	if _, err := a.repo.GetPack(ctx, packID); err != nil {
+		if IsNotFound(err) {
+			return nil, NotFoundError("pack_not_found", "pack not found")
+		}
+		return nil, err
+	}
+	// 复用 parse_mod_content 这个 kind：tasks 表对 kind 有 CHECK 约束，新增一个
+	// 枚举值要重建整张表（数据迁移成本远大于收益）。批量与否写在 payload 里，
+	// handler 按 batch 标记分派。
+	payload, _ := json.Marshal(struct {
+		PackID string   `json:"pack_id"`
+		Batch  bool     `json:"batch"`
+		Force  bool     `json:"force"`
+		ModIDs []string `json:"mod_ids,omitempty"`
+	}{packID, true, req.Force, req.OnlyModIDs})
+	t, _, err := a.queue.SubmitActive(ctx, task.SubmitRequest{
+		PackID:      strPtr(packID),
+		Kind:        task.KindParseModContent,
+		Title:       "解析包内全部模组内容",
+		Payload:     payload,
+		MaxAttempts: 1,
+		// 相同的在途请求复用；终态后允许再次解析新增或之前失败的模组。
+	})
+	if err != nil {
+		return nil, err
+	}
+	a.noteAction(ctx, packID, "parse-all", "解析包内全部模组内容",
+		map[string]any{"force": req.Force}, "")
+	return t, nil
+}
+
+// HandleParsePackContentTask 批量解析一个包（B6 + C1）。
+//
+// 增量就在这里落地：**入队之前先按 sha1 过滤**，已经成功解析过的 jar 不再
+// 下载、不再抽取。以前只有单模组路径有幂等（SubmitParseModContentOpts），
+// 批量入口一开就等于「每次都全量重跑」，所以这层过滤是 B6 的前提而不是优化。
+//
+// 单模组失败不中断整批：189 个里挂两三个不该让其余的都白等，失败清单进任务日志。
+func (a *API) HandleParsePackContentTask(ctx context.Context, ex *task.Execution) error {
+	var p struct {
+		PackID string   `json:"pack_id"`
+		Batch  bool     `json:"batch"`
+		Force  bool     `json:"force"`
+		ModIDs []string `json:"mod_ids,omitempty"`
+	}
+	if err := json.Unmarshal(ex.Task.Payload, &p); err != nil {
+		return &task.TaskError{Code: "invalid_payload", Message: "task payload is not valid JSON"}
+	}
+	mods, err := a.repo.ListPackMods(ctx, p.PackID)
+	if err != nil {
+		return err
+	}
+	pack, err := a.repo.GetPack(ctx, p.PackID)
+	if err != nil {
+		return err
+	}
+	wanted := map[string]bool{}
+	for _, id := range p.ModIDs {
+		wanted[id] = true
+	}
+	summary := PackParseSummary{Failures: []string{}}
+	for i, mod := range mods {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+		if len(wanted) > 0 && !wanted[mod.ID] {
+			continue
+		}
+		if mod.Status != "installed" && mod.ModID != "minecraft" {
+			continue
+		}
+		summary.Total++
+		if !p.Force {
+			current, currentErr := a.hasCurrentModContentParse(ctx, pack, mod.ID)
+			if currentErr != nil {
+				return currentErr
+			}
+			if current {
+				summary.Skipped++
+				continue
+			}
+		}
+		pct := 5 + float64(i)/float64(len(mods)+1)*90
+		_ = ex.Progress(ctx, pct, "解析 "+mod.DisplayName)
+		if _, perr := a.parseAndPersistModContentOpts(ctx, p.PackID, mod.ID, ex.Task.ID, nil, p.Force); perr != nil {
+			if ctx.Err() != nil {
+				return ctx.Err()
+			}
+			summary.Failed++
+			_ = ex.Progress(ctx, pct, "解析失败："+mod.DisplayName+"；"+perr.Error())
+			if len(summary.Failures) < 20 {
+				summary.Failures = append(summary.Failures, mod.DisplayName+": "+perr.Error())
+			}
+			slog.Warn("pack parse: mod failed", "task_id", ex.Task.ID, "mod", mod.DisplayName, "err", perr.Error())
+			continue
+		}
+		summary.Parsed++
+	}
+	// 整批结束后重建一次目录，而不是每个模组重建一次（单模组路径仍保留逐条触发）。
+	if a.queue != nil && summary.Parsed > 0 {
+		if _, err := a.SubmitCatalogInit(ctx, p.PackID, "zh_cn"); err != nil {
+			slog.Warn("pack parse: catalog rebuild not queued", "pack_id", p.PackID, "err", err.Error())
+		}
+	}
+	slog.Info("pack parse finished", "task_id", ex.Task.ID, "pack_id", p.PackID,
+		"total", summary.Total, "parsed", summary.Parsed, "skipped", summary.Skipped, "failed", summary.Failed)
+	_ = ex.Progress(ctx, 100, fmt.Sprintf("解析完成：新解析 %d，跳过 %d，失败 %d",
+		summary.Parsed, summary.Skipped, summary.Failed))
+	if summary.Failed > 0 {
+		detail, _ := json.Marshal(summary)
+		return &task.TaskError{Code: "pack_content_parse_failed", Message: fmt.Sprintf("解析结束：新解析 %d，跳过 %d，失败 %d；请查看任务日志", summary.Parsed, summary.Skipped, summary.Failed), Detail: detail}
+	}
+	return nil // Queue.RunOnce owns the terminal transition.
+}
+
 // HandleParseModContentTask is the queue worker for KindParseModContent.
 func (a *API) HandleParseModContentTask(ctx context.Context, ex *task.Execution) error {
+	var probe struct {
+		Batch bool `json:"batch"`
+	}
+	// 批量（B6）与单模组共用 kind，靠 payload 里的 batch 标记分派：
+	// kind 是 tasks 表的 CHECK 枚举，加一个新值要重建整张表，不值得。
+	if err := json.Unmarshal(ex.Task.Payload, &probe); err == nil && probe.Batch {
+		return a.HandleParsePackContentTask(ctx, ex)
+	}
 	var p parseModContentPayload
 	if err := json.Unmarshal(ex.Task.Payload, &p); err != nil {
 		return &task.TaskError{Code: "invalid_payload", Message: "task payload is not valid JSON"}
 	}
-	result, err := a.parseAndPersistModContent(ctx, p.PackID, p.ModID, ex.Task.ID, func(pct float64, msg string) {
+	result, err := a.parseAndPersistModContentOpts(ctx, p.PackID, p.ModID, ex.Task.ID, func(pct float64, msg string) {
 		_ = ex.Progress(ctx, pct, msg)
-	})
+	}, p.Force)
 	if err != nil {
 		return err
 	}
@@ -130,8 +305,7 @@ func (a *API) HandleParseModContentTask(ctx context.Context, ex *task.Execution)
 			return &task.TaskError{Code: "catalog_enqueue_failed", Message: "mod parsed but catalog rebuild could not be queued", Retryable: true}
 		}
 	}
-	ex.Succeed(ctx, fmt.Sprintf("extracted %d items (%d dynamic)", result.ParsedCount, result.DynamicCount))
-	return nil
+	return ex.Progress(ctx, 100, fmt.Sprintf("已解析 %d 条内容（%d 条动态内容）", result.ParsedCount, result.DynamicCount))
 }
 
 // ParseModContentSync executes a parse immediately without the queue.
@@ -143,6 +317,10 @@ func (a *API) ParseModContentSync(ctx context.Context, packID, modID string) (*P
 // parseAndPersistModContent is the core logic: validate mod, check idempotency,
 // fetch jar, extract, persist, write evidence. Exposed for direct testing.
 func (a *API) parseAndPersistModContent(ctx context.Context, packID, modID, taskID string, progress func(float64, string)) (*ParseResult, error) {
+	return a.parseAndPersistModContentOpts(ctx, packID, modID, taskID, progress, false)
+}
+
+func (a *API) parseAndPersistModContentOpts(ctx context.Context, packID, modID, taskID string, progress func(float64, string), force bool) (*ParseResult, error) {
 	mod, err := a.repo.GetPackModInPack(ctx, packID, modID)
 	if err != nil {
 		return nil, &task.TaskError{Code: "mod_not_found", Message: "mod not found"}
@@ -150,18 +328,30 @@ func (a *API) parseAndPersistModContent(ctx context.Context, packID, modID, task
 	if mod.Status != "installed" && mod.ModID != "minecraft" {
 		return nil, &task.TaskError{Code: "mod_not_installed", Message: "mod is not installed"}
 	}
+	pack, err := a.repo.GetPack(ctx, packID)
+	if err != nil {
+		return nil, &task.TaskError{Code: "pack_not_found", Message: "pack not found"}
+	}
+	environmentJSON, environmentSHA256 := modContentEnvironment(pack)
 	now := a.now().UnixMilli()
 	runID := newID("mcrun")
 	recordScopedFailure := func(code, message string) {
 		if revision, revisionErr := a.repo.GetPackConfigRevision(ctx, packID); revisionErr == nil {
-			_ = a.repo.RecordScopedParseFailure(ctx, packID, runID, taskID, "mod-content-v2", code, message, revision, now)
+			_ = a.repo.RecordScopedParseFailure(ctx, packID, runID, taskID, modContentParserVersion, code, message, revision, now)
 		}
 	}
 
 	// Idempotency: same sha1 already succeeded.
-	if mod.SHA1 != "" {
-		if run, err := a.repo.GetModContentRunBySHA(ctx, mod.ID, mod.SHA1); err == nil && run.Status == "succeeded" {
-			return &ParseResult{TotalFiles: run.TotalFiles, ParsedCount: run.ParsedCount, DynamicCount: run.DynamicCount, ErrorCount: run.ErrorCount}, nil
+	if !force && mod.SHA1 != "" {
+		current, currentErr := a.repo.HasCurrentScopedParse(ctx, packID, modID, modContentParserVersion, environmentSHA256)
+		if currentErr != nil {
+			return nil, currentErr
+		}
+		if current {
+			if run, err := a.repo.GetModContentRunBySHA(ctx, mod.ID, mod.SHA1); err == nil && run.Status == "succeeded" {
+				return &ParseResult{TotalFiles: run.TotalFiles, ParsedCount: run.ParsedCount, DynamicCount: run.DynamicCount, ErrorCount: run.ErrorCount}, nil
+			}
+			return &ParseResult{}, nil
 		}
 	}
 
@@ -169,12 +359,9 @@ func (a *API) parseAndPersistModContent(ctx context.Context, packID, modID, task
 		progress(10, "fetching verified content archive")
 	}
 	var archiveBytes, languageBytes []byte
+	var acquired acquiredModArchive
 	var declaredVersion, archiveLocation, descriptorPath string
 	if mod.ModID == "minecraft" {
-		pack, getErr := a.repo.GetPack(ctx, packID)
-		if getErr != nil {
-			return nil, &task.TaskError{Code: "pack_not_found", Message: "pack not found"}
-		}
 		declaredVersion = pack.MCVersion
 		archiveLocation = "mojang:client:" + declaredVersion
 		descriptorPath = "mojang:version_metadata"
@@ -183,13 +370,15 @@ func (a *API) parseAndPersistModContent(ctx context.Context, packID, modID, task
 			languageBytes, _ = a.loadVanillaLanguage(ctx, declaredVersion, "zh_cn")
 		}
 	} else {
-		archiveBytes, err = a.fetchModJarBytes(ctx, mod)
-		archiveLocation = mod.Source + ":" + mod.ProjectID + ":" + mod.VersionID
+		acquired, err = a.fetchModContentArchive(ctx, mod)
+		archiveBytes, archiveLocation = acquired.Bytes, acquired.Location
 	}
 	if err != nil {
-		a.finishModContentRun(ctx, runID, mod.PackID, mod.ID, mod.SHA1, "failed", 0, 0, 0, 0, "archive fetch failed", now)
+		message := "无法读取模组文件，请检查实例文件或下载来源"
+		slog.Warn("mod archive unavailable", "pack_id", packID, "mod_id", modID, "task_id", taskID, "cause", err.Error())
+		a.finishModContentRun(ctx, runID, mod.PackID, mod.ID, mod.SHA1, "failed", 0, 0, 0, 0, message, now)
 		recordScopedFailure("archive_fetch_failed", err.Error())
-		return nil, &task.TaskError{Code: "archive_fetch_failed", Message: "failed to fetch content archive", Retryable: true}
+		return nil, &task.TaskError{Code: "archive_fetch_failed", Message: message, Retryable: true}
 	}
 	actualSHA1, actualSHA256, actualSHA512, verifyErr := validateMeasuredDownload(mod.SHA1, "", archiveBytes)
 	if verifyErr != nil {
@@ -200,11 +389,19 @@ func (a *API) parseAndPersistModContent(ctx context.Context, packID, modID, task
 	if progress != nil {
 		progress(30, "extracting content")
 	}
-	extracted, err := ExtractModContent(bytes.NewReader(archiveBytes))
+	extracted, err := extractModContentArchive(ctx, bytes.NewReader(archiveBytes), int64(len(archiveBytes)))
 	if err != nil {
-		a.finishModContentRun(ctx, runID, mod.PackID, mod.ID, mod.SHA1, "failed", 0, 0, 0, 0, "archive extraction failed", now)
+		message := "无法提取模组内容，请检查文件完整性"
+		if errors.Is(err, ErrJarTooLarge) {
+			message = "模组文件超过 200 MB 解析限制"
+		} else if errors.Is(err, ErrJarContentTooLarge) {
+			message = "模组可解析内容超过 500 MB 限制，未保存不完整结果"
+		} else if errors.Is(err, ErrJarTooManyEntries) {
+			message = "模组归档条目超过 100000 个解析限制"
+		}
+		a.finishModContentRun(ctx, runID, mod.PackID, mod.ID, mod.SHA1, "failed", 0, 0, 0, 0, message, now)
 		recordScopedFailure("extract_failed", err.Error())
-		return nil, &task.TaskError{Code: "extract_failed", Message: "failed to extract mod content"}
+		return nil, &task.TaskError{Code: "extract_failed", Message: message}
 	}
 	if mod.ModID == "minecraft" {
 		extracted.ModID, extracted.Version, extracted.Loader = "minecraft", declaredVersion, "builtin"
@@ -224,6 +421,32 @@ func (a *API) parseAndPersistModContent(ctx context.Context, packID, modID, task
 		recordScopedFailure("mod_identity_mismatch", "archive mod id does not match selected mod")
 		return nil, &task.TaskError{Code: "mod_identity_mismatch", Message: "archive mod id does not match selected mod"}
 	}
+	selectedBeforeRecovery := mod
+	adoptHashSource := acquired.HashSource != nil && mod.Source == "local" && mod.ProjectID == "" && mod.VersionID == ""
+	if acquired.HashSource != nil {
+		members, err := a.repo.ListPackMods(ctx, packID)
+		if err != nil {
+			return nil, err
+		}
+		for _, member := range members {
+			if member.ID != mod.ID && member.ModID == canonicalModID {
+				return nil, &task.TaskError{Code: "duplicate_mod_identity", Message: "the same mod id already exists in this pack"}
+			}
+		}
+		if err := a.restoreRecoveredModArchive(ctx, mod, archiveBytes); err != nil {
+			if ctx.Err() != nil {
+				return nil, ctx.Err()
+			}
+			message := "无法恢复缺失模组文件，请检查实例目录或已存在文件"
+			recordScopedFailure("archive_restore_failed", err.Error())
+			a.finishModContentRun(ctx, runID, mod.PackID, mod.ID, mod.SHA1, "failed", 0, 0, 0, 0, message, now)
+			return nil, &task.TaskError{Code: "archive_restore_failed", Message: message, Retryable: true}
+		}
+		// Only fill an unknown source. Existing release selections remain pins.
+		if adoptHashSource {
+			mod.Source, mod.ProjectID, mod.VersionID = string(provider.Modrinth), acquired.HashSource.ProjectID, acquired.HashSource.ID
+		}
+	}
 	mod.ModID, mod.SHA1, mod.FileName, mod.Status, mod.UpdatedAt = canonicalModID, actualSHA1, nonEmptyString(mod.FileName, canonicalModID+"-"+declaredVersion+".jar"), "installed", a.now().UnixMilli()
 	selection := verifiedPackSelection(mod, declaredVersion, actualSHA256, actualSHA512, archiveLocation, int64(len(archiveBytes)), mod.UpdatedAt)
 	if canonicalModID == "minecraft" {
@@ -240,6 +463,20 @@ func (a *API) parseAndPersistModContent(ctx context.Context, packID, modID, task
 		selection.SourceID = store.NewScopedID("source", packID, selection.SelectionID)
 	}
 	if err := a.repo.WithTx(ctx, func(tx *store.Repository) error {
+		current, err := tx.GetPackModInPack(ctx, mod.PackID, mod.ID)
+		if err != nil {
+			return err
+		}
+		if current.Status == "removed" || current.SHA1 != selectedBeforeRecovery.SHA1 || current.FileName != selectedBeforeRecovery.FileName || current.Source != selectedBeforeRecovery.Source || current.ProjectID != selectedBeforeRecovery.ProjectID || current.VersionID != selectedBeforeRecovery.VersionID {
+			return fmt.Errorf("selected mod changed while its archive was being read")
+		}
+		// These are user fields; parsing must not erase edits made during a download.
+		mod.Category, mod.Description = current.Category, current.Description
+		if adoptHashSource {
+			if err := tx.SetPackModPlatform(ctx, mod.PackID, mod.ID, mod.Source, mod.ProjectID, mod.VersionID, mod.UpdatedAt); err != nil {
+				return err
+			}
+		}
 		if err := tx.UpsertJarIndex(ctx, store.JarIndexRecord{SHA1: mod.SHA1, SHA256: actualSHA256, FilePath: archiveLocation, SizeBytes: int64(len(archiveBytes)), ModIDs: []string{canonicalModID}, Loaders: []string{extracted.Loader}, ParsedAt: mod.UpdatedAt}); err != nil {
 			return err
 		}
@@ -255,8 +492,17 @@ func (a *API) parseAndPersistModContent(ctx context.Context, packID, modID, task
 	}
 
 	// Re-check after resolving the archive's measured identity and hash.
-	if run, err := a.repo.GetModContentRunBySHA(ctx, mod.ID, mod.SHA1); err == nil && run.Status == "succeeded" {
-		return &ParseResult{TotalFiles: run.TotalFiles, ParsedCount: run.ParsedCount, DynamicCount: run.DynamicCount, ErrorCount: run.ErrorCount}, nil
+	if !force {
+		current, currentErr := a.repo.HasCurrentScopedParse(ctx, packID, modID, modContentParserVersion, environmentSHA256)
+		if currentErr != nil {
+			return nil, currentErr
+		}
+		if current {
+			if run, err := a.repo.GetModContentRunBySHA(ctx, mod.ID, mod.SHA1); err == nil && run.Status == "succeeded" {
+				return &ParseResult{TotalFiles: run.TotalFiles, ParsedCount: run.ParsedCount, DynamicCount: run.DynamicCount, ErrorCount: run.ErrorCount}, nil
+			}
+			return &ParseResult{}, nil
+		}
 	}
 
 	if err := a.repo.UpsertModContentRun(ctx, store.ModContentRunRecord{
@@ -277,7 +523,7 @@ func (a *API) parseAndPersistModContent(ctx context.Context, packID, modID, task
 	}
 	scoped := store.ScopedParse{
 		PackID: packID, RunID: runID, SourceID: selection.SourceID, TaskID: taskID,
-		ParserVersion: "mod-content-v2", ConfigRevision: configRevision,
+		ParserVersion: modContentParserVersion, Environment: json.RawMessage(environmentJSON), EnvironmentSHA256: environmentSHA256, ConfigRevision: configRevision,
 		InputSHA256: selection.ManifestSHA256,
 		File:        *selection.File, AdditionalFiles: selection.AdditionalFiles,
 		LogicalPath: selection.LogicalPath, FileRole: selection.FileRole,
@@ -358,29 +604,100 @@ func scopedDefinitions(packID, runID string, records []store.ModContentRecord) [
 	return result
 }
 
-// fetchModJarBytes obtains jar bytes by re-downloading from the provider.
-// Local mods without persisted bytes return ErrJarBytesUnavailable.
-// (Blobstore-first caching is a future enhancement; currently mods are not
-// persisted to blobstore at install time.)
+// fetchModJarBytes 取得一个模组的 jar 字节。按可靠性依次尝试，全失败才报错：
+//
+//  1. 已绑定实例的 mods 目录 → 校验后读取本地文件；
+//  2. 平台身份（project/version）→ 走 provider 重新下载；
+//  3. file_locations 中登记的下载直链 → 直接取回。
+//  4. SHA-1 反查精确平台文件 → 实测校验；本函数只读取，恢复由解析流程负责。
+//
+// 各路径失败原因一并返回；缺少平台身份不会阻断本地导入模组的解析。
 func (a *API) fetchModJarBytes(ctx context.Context, mod store.PackModRecord) ([]byte, error) {
-	if mod.Source == "modrinth" || mod.Source == "curseforge" {
-		if mod.ProjectID == "" || mod.VersionID == "" {
-			return nil, fmt.Errorf("%w: missing project/version id", ErrJarBytesUnavailable)
+	archive, err := a.fetchModContentArchive(ctx, mod)
+	return archive.Bytes, err
+}
+
+func (a *API) fetchModContentArchive(ctx context.Context, mod store.PackModRecord) (acquiredModArchive, error) {
+	var attempted []string
+	if data, err := a.readInstanceModArchive(ctx, mod); err == nil {
+		return acquiredModArchive{Bytes: data, Location: mod.Source + ":" + mod.ProjectID + ":" + mod.VersionID}, nil
+	} else {
+		if ctx.Err() != nil {
+			return acquiredModArchive{}, ctx.Err()
 		}
-		ad, err := a.p5Adapter(mod.Source)
-		if err != nil {
-			return nil, err
-		}
-		dl, err := ad.Download(ctx, provider.DownloadRequest{ProjectID: mod.ProjectID, VersionID: mod.VersionID})
-		if err != nil {
-			return nil, mapProviderError(err)
-		}
-		if len(dl.Content) == 0 {
-			return nil, fmt.Errorf("%w: provider returned empty content", ErrJarBytesUnavailable)
-		}
-		return dl.Content, nil
+		attempted = append(attempted, "local: "+err.Error())
 	}
-	return nil, fmt.Errorf("%w: local mod has no persisted jar bytes", ErrJarBytesUnavailable)
+
+	if mod.Source == "modrinth" || mod.Source == "curseforge" {
+		switch {
+		case mod.ProjectID == "" || mod.VersionID == "":
+			attempted = append(attempted, "provider: 缺 project/version id")
+		default:
+			ad, err := a.p5Adapter(mod.Source)
+			if err != nil {
+				attempted = append(attempted, "provider: "+err.Error())
+				break
+			}
+			dl, derr := ad.Download(ctx, provider.DownloadRequest{ProjectID: mod.ProjectID, VersionID: mod.VersionID})
+			switch {
+			case derr != nil:
+				attempted = append(attempted, "provider: "+mapProviderError(derr).Error())
+			case len(dl.Content) == 0:
+				attempted = append(attempted, "provider: 返回空内容")
+			case mod.SHA1 != "" && dl.SHA1 != "" && !strings.EqualFold(mod.SHA1, dl.SHA1):
+				// 平台给的字节与清单记录的不一致：不能当成功，继续走后面的路。
+				attempted = append(attempted, fmt.Sprintf("provider: sha1 不匹配（期望 %s 实得 %s）", mod.SHA1, dl.SHA1))
+			default:
+				if _, _, _, err := validateMeasuredDownload(mod.SHA1, "", dl.Content); err != nil {
+					attempted = append(attempted, "provider: 实测哈希不匹配")
+				} else {
+					location := nonEmptyString(dl.DownloadURL, mod.Source+":"+mod.ProjectID+":"+mod.VersionID)
+					return acquiredModArchive{Bytes: dl.Content, Location: location}, nil
+				}
+			}
+		}
+	} else {
+		attempted = append(attempted, "provider: source="+mod.Source+" 没有平台身份")
+	}
+
+	// 登记过的下载位置不依赖平台元数据。
+	locations, lerr := a.repo.ModFileLocations(ctx, mod.SHA1)
+	if lerr != nil {
+		attempted = append(attempted, "locations: "+lerr.Error())
+	}
+	for _, loc := range locations {
+		if !provider.IsDirectDownloadURL(loc) {
+			// 本地路径只经已绑定实例目录读取，不接受任意登记路径。
+			attempted = append(attempted, "location "+loc+": 不是可直接取回的地址")
+			continue
+		}
+		if a.directDownloader == nil {
+			attempted = append(attempted, "location "+loc+": direct provider downloader is not configured")
+			continue
+		}
+		dl, derr := a.directDownloader.Download(ctx, loc)
+		switch {
+		case derr != nil:
+			attempted = append(attempted, "location "+loc+": "+derr.Error())
+		case mod.SHA1 != "" && dl.SHA1 != "" && !strings.EqualFold(mod.SHA1, dl.SHA1):
+			attempted = append(attempted, fmt.Sprintf("location %s: sha1 不匹配（期望 %s 实得 %s）", loc, mod.SHA1, dl.SHA1))
+		default:
+			if _, _, _, err := validateMeasuredDownload(mod.SHA1, "", dl.Content); err != nil {
+				attempted = append(attempted, "location "+loc+": 实测哈希不匹配")
+			} else {
+				return acquiredModArchive{Bytes: dl.Content, Location: loc}, nil
+			}
+		}
+	}
+	if ctx.Err() != nil {
+		return acquiredModArchive{}, ctx.Err()
+	}
+	if recovered, err := a.recoverModArchiveByHash(ctx, mod); err == nil {
+		return recovered, nil
+	} else {
+		attempted = append(attempted, "hash lookup: "+err.Error())
+	}
+	return acquiredModArchive{}, fmt.Errorf("%w: 已尝试 %s", ErrJarBytesUnavailable, strings.Join(attempted, "；"))
 }
 
 // ListModContent returns paginated extracted content for a mod.

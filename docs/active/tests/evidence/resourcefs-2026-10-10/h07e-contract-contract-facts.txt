@@ -1,0 +1,158 @@
+PASS	registered route patterns	actual=137	expected(contract says)=137
+PASS	routes mentioning project-file	actual=0	expected(contract says)=0
+PASS	routes mentioning resource-status	actual=0	expected(contract says)=0
+PASS	routes_project_files.go exists	actual=false	expected(contract says)=false
+PASS	apps/web3/src references project-files	actual=0	expected(contract says)=0
+PASS	directory primitives have no host caller	actual=0	expected(contract says)=0
+PASS	contract service methods do not exist yet	actual=0	expected(contract says)=0
+PASS	resourcefs sentinel count	actual=8	expected(contract says)=8
+PASS	errors.go:9 is ErrConflict	actual=true	expected(contract says)=true
+PASS	errors.go:10 is ErrTooLarge	actual=true	expected(contract says)=true
+PASS	Save requires a non-empty expected revision	actual=true	expected(contract says)=true
+PASS	Save reads the recorded intent by id	actual=true	expected(contract says)=true
+PASS	Save replay compares three recorded fields	actual=true	expected(contract says)=true
+PASS	Project.Rename signature	actual=true	expected(contract says)=true
+PASS	Project.Delete signature	actual=true	expected(contract says)=true
+PASS	directory default page limit	actual=true	expected(contract says)=true
+PASS	directory max page limit	actual=true	expected(contract says)=true
+PASS	DirectoryPage type	actual=true	expected(contract says)=true
+PASS	requireDirectory collapses the shapes	actual=true	expected(contract says)=true
+PASS	requireDirectory comment keeps ApplyRename apart	actual=true	expected(contract says)=true
+PASS	Root.CreateDirectory returns Entry	actual=true	expected(contract says)=true
+PASS	CreateDirectory validates the name first	actual=true	expected(contract says)=true
+PASS	policy is consulted before the parent	actual=true	expected(contract says)=true
+PASS	Root.ListDirectory signature	actual=true	expected(contract says)=true
+PASS	cursor is one entry name in this level	actual=true	expected(contract says)=true
+PASS	Project.CreateDirectory forward	actual=true	expected(contract says)=true
+PASS	Project.ListDirectory forward	actual=true	expected(contract says)=true
+PASS	Root.List is the unbounded read	actual=true	expected(contract says)=true
+PASS	listLevel is the shared reader	actual=true	expected(contract says)=true
+PASS	staged names are hidden in one place	actual=true	expected(contract says)=true
+PASS	listLevel is defined once and reached by two readers	actual=3	expected(contract says)=3
+PASS	entryOf is the shared Entry builder	actual=true	expected(contract says)=true
+PASS	Root.Read compares the expected revision	actual=true	expected(contract says)=true
+PASS	Mkdir wraps CreateDirectory	actual=true	expected(contract says)=true
+PASS	ValidatePath is exported	actual=true	expected(contract says)=true
+PASS	parentOf lives in path.go	actual=true	expected(contract says)=true
+PASS	HTTP body cap is 8 MiB	actual=true	expected(contract says)=true
+PASS	jar byte budget is 200 MiB	actual=true	expected(contract says)=true
+PASS	host passes that budget as MaxFileBytes	actual=true	expected(contract says)=true
+PASS	denied first segments are 11 names	actual=11	expected(contract says)=11
+PASS	projectRootID is the single root id rule	actual=true	expected(contract says)=true
+PASS	openBoundProject is the single file entry	actual=true	expected(contract says)=true
+PASS	openBoundProject holds the only root open	actual=1	expected(contract says)=1
+PASS	RecoverProjectFiles production call sites	actual=1	expected(contract says)=1
+PASS	recovery call site	actual=true	expected(contract says)=true
+PASS	ListProjectFileChanges is implemented	actual=true	expected(contract says)=true
+PASS	its internal limit cap is 200	actual=true	expected(contract says)=true
+PASS	a change row is a pending input, not a parsed resource	actual=true	expected(contract says)=true
+PASS	change feed production callers	actual=0	expected(contract says)=0
+PASS	project_file_entries writers	actual=2	expected(contract says)=2
+PASS	project_file_entries deleter	actual=true	expected(contract says)=true
+PASS	project_file_entries block starts at 11	actual=true	expected(contract says)=true
+PASS	project_file_entries ends at 23	actual=true	expected(contract says)=true
+PASS	project_file_entries has no id column	actual=false	expected(contract says)=false
+PASS	entries primary key is positional	actual=true	expected(contract says)=true
+PASS	file_id is NOT NULL RESTRICT	actual=true	expected(contract says)=true
+PASS	entries primary key line	actual=true	expected(contract says)=true
+PASS	entries path_key unique line	actual=true	expected(contract says)=true
+PASS	intent id length bound	actual=true	expected(contract says)=true
+PASS	pending path unique index	actual=true	expected(contract says)=true
+PASS	change status domain	actual=true	expected(contract says)=true
+PASS	pending scan index	actual=true	expected(contract says)=true
+PASS	intent immutability trigger	actual=true	expected(contract says)=true
+PASS	no entry_id anywhere in migrations	actual=0	expected(contract says)=0
+PASS	rename revision lives in the intent json	actual=true	expected(contract says)=true
+PASS	rename pending from index	actual=true	expected(contract says)=true
+PASS	rename pending to index	actual=true	expected(contract says)=true
+PASS	delete revision column	actual=true	expected(contract says)=true
+PASS	delete pending path index	actual=true	expected(contract says)=true
+PASS	file_objects sha256 is 64	actual=true	expected(contract says)=true
+PASS	recovery verdict table spans 6-25	actual=true	expected(contract says)=true
+PASS	no directory table in any migration	actual=0	expected(contract says)=0
+PASS	CurrentSchemaVersion	actual=42	expected(contract says)=42
+PASS	AddOutbox non-test call sites	actual=15	expected(contract says)=15
+PASS	AddOutbox sites in service/api.go	actual=5	expected(contract says)=5
+PASS	AddOutbox sites in service/mods.go	actual=5	expected(contract says)=5
+PASS	direct INSERT sites outside the helper	actual=2	expected(contract says)=2
+PASS	direct INSERT in content_repo.go	actual=true	expected(contract says)=true
+PASS	direct INSERT in mod_content_repo.go	actual=true	expected(contract says)=true
+PASS	production files writing outbox rows	actual=9	expected(contract says)=9
+PASS	outbox SELECT statements in Go	actual=7	expected(contract says)=7
+PASS	outbox reads live in test files only	actual=5	expected(contract says)=5
+PASS	delivered_at occurrences in Go	actual=0	expected(contract says)=0
+PASS	task_changed event	actual=true	expected(contract says)=true
+PASS	task_moved event	actual=true	expected(contract says)=true
+PASS	task_deleted event	actual=true	expected(contract says)=true
+PASS	AddOutbox is the helper	actual=true	expected(contract says)=true
+PASS	AddOutbox inserts the row	actual=true	expected(contract says)=true
+PASS	task_idem_keys spans 289-296	actual=true	expected(contract says)=true
+PASS	outbox_events spans 298-311	actual=true	expected(contract says)=true
+PASS	delivered_at column	actual=true	expected(contract says)=true
+PASS	outbox pending index	actual=true	expected(contract says)=true
+PASS	recovery sentinel	actual=true	expected(contract says)=true
+PASS	architecture still documents a dispatcher	actual=true	expected(contract says)=true
+PASS	playbook records no outbox consumer	actual=true	expected(contract says)=true
+PASS	existing Idempotency-Key header readers	actual=4	expected(contract says)=4
+PASS	reader in routes_imports.go	actual=true	expected(contract says)=true
+PASS	readers in routes_publish.go	actual=3	expected(contract says)=3
+PASS	NewScopedID signature	actual=true	expected(contract says)=true
+PASS	NewScopedID hashes the pack and value	actual=true	expected(contract says)=true
+PASS	NewScopedID emits 12 bytes as hex	actual=true	expected(contract says)=true
+PASS	pfile id is 30 characters	actual=30	expected(contract says)=30
+PASS	pdir id is 29 characters	actual=29	expected(contract says)=29
+PASS	standards.md carries "默认 20，上限 100"	actual=true	expected(contract says)=true
+PASS	standards.md carries "所有会产生副作用的 POST 必须支持 `Idempotency-Key` 请求头"	actual=true	expected(contract says)=true
+PASS	standards.md carries "reused: true"	actual=true	expected(contract says)=true
+PASS	standards.md carries "If-Match: \"3\""	actual=true	expected(contract says)=true
+PASS	standards.md carries "响应体必须为空"	actual=true	expected(contract says)=true
+PASS	standards.md carries "z.string().datetime()"	actual=true	expected(contract says)=true
+PASS	standards.md carries "返回 **`null`**，不省略键"	actual=true	expected(contract says)=true
+PASS	standards.md carries "新增接口必须同步更新 `contract.md`"	actual=true	expected(contract says)=true
+PASS	standards.md carries "`payload_too_large`"	actual=true	expected(contract says)=true
+PASS	standards.md carries "越界 → 400"	actual=true	expected(contract says)=true
+PASS	standards.md carries "X-MPack-Token"	actual=true	expected(contract says)=true
+PASS	standards.md carries "D-2"	actual=true	expected(contract says)=true
+PASS	standards.md carries "D-6"	actual=true	expected(contract says)=true
+PASS	standards.md carries "D-9"	actual=true	expected(contract says)=true
+PASS	standards.md carries "D-10"	actual=true	expected(contract says)=true
+PASS	standards.md carries "D-14"	actual=true	expected(contract says)=true
+PASS	standards.md carries "D-15"	actual=true	expected(contract says)=true
+PASS	standards 422 row names an idempotency clash	actual=true	expected(contract says)=true
+PASS	errors.md row 18 puts idempotency_conflict at 409	actual=true	expected(contract says)=true
+PASS	errors.md row 18 is a 409 row	actual=true	expected(contract says)=true
+PASS	errors.md never maps it at 422	actual=0	expected(contract says)=0
+PASS	idempotency_conflict mapped at 422 in code	actual=true	expected(contract says)=true
+PASS	DomainError is the first branch	actual=true	expected(contract says)=true
+PASS	422 mapping case	actual=true	expected(contract says)=true
+PASS	422 mapping body	actual=true	expected(contract says)=true
+PASS	408 case	actual=true	expected(contract says)=true
+PASS	408 body	actual=true	expected(contract says)=true
+PASS	412 case	actual=true	expected(contract says)=true
+PASS	412 body	actual=true	expected(contract says)=true
+PASS	503 body	actual=true	expected(contract says)=true
+PASS	error envelope has four fields	actual=true	expected(contract says)=true
+PASS	newRouter registry	actual=true	expected(contract says)=true
+PASS	integer-only parseIfMatch	actual=true	expected(contract says)=true
+PASS	parseIfMatch uses Atoi not hex	actual=true	expected(contract says)=true
+PASS	icon route emits a quoted ETag	actual=true	expected(contract says)=true
+PASS	folder PATCH handler shape	actual=true	expected(contract says)=true
+PASS	same-prefix POST route shape	actual=true	expected(contract says)=true
+PASS	draft row 327 is the listing	actual=true	expected(contract says)=true
+PASS	draft row 332 is the delete	actual=true	expected(contract says)=true
+PASS	draft row 336 is the change poll	actual=true	expected(contract says)=true
+PASS	draft line 338 forbids a path in a route	actual=true	expected(contract says)=true
+PASS	draft line 321 defers migration numbers	actual=true	expected(contract says)=true
+PASS	playbook fifth slice links the contract	actual=true	expected(contract says)=true
+PASS	playbook cites the entries block as 11-23	actual=true	expected(contract says)=true
+PASS	playbook cites the Save replay block as 208-216	actual=true	expected(contract says)=true
+PASS	playbook cites AddOutbox as 444-451	actual=true	expected(contract says)=true
+PASS	contract carries no superseded references	actual=	expected(contract says)=
+PASS	contract states the corrected references	actual=	expected(contract says)=
+PASS	contract declares eight endpoints	actual=8	expected(contract says)=8
+PASS	contract endpoint paths are all project-files or changes	actual=true	expected(contract says)=true
+PASS	contract carries no rootId parameter	actual=0	expected(contract says)=0
+PASS	contract names the four disk shapes it must distinguish	actual=true	expected(contract says)=true
+PASS	contract.md points at this file	actual=true	expected(contract says)=true
+
+checks 156 | failed 0

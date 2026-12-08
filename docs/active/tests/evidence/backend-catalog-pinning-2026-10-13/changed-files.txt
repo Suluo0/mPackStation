@@ -1,0 +1,6 @@
+apps/server/internal/httpapi/routes_catalog.go
+apps/server/internal/httpapi/catalog_icon_bytes_test.go
+apps/web3/src/api/catalog.ts
+apps/web3/src/api/catalogWire.ts
+apps/web3/src/__tests__/compactCatalogFixture.ts
+apps/web3/tests/catalog-compact-pinning-contract.test.mjs

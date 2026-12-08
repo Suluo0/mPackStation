@@ -1,0 +1,97 @@
+# h07g7d command ledger, assembled by h07g7d-gates-summary.mjs at 2026-10-11T14:02:10.875Z
+# every detail below is parsed out of the named log; nothing is hand-copied
+# rows=35 index=2 gate=21 snapshot=4 preserved_failure=5 preserved_green=1 assertion=2
+index	the battery console that names the 23 spawned gates	h07g7d-battery-console.txt	rows=23 expected_nonzero=2 unexpected_failures=0
+index	the battery's own summary rendering of the same run, written 1ms after the tee'd console	h07g7d-battery-run-console.txt	rows=23 summary="battery rows=23 command=20 snapshot=3 unexpected_failures=0" identical_bytes_to_console=false
+gate	httpapi focused regression, the eight endpoints	h07g7d-httpapi-focus.txt	PASS=10 FAIL=0 SKIP=0 pkg="ok  	mpackstation/internal/httpapi	2.061s" | exit=0
+gate	httpapi full package, no cache	h07g7d-httpapi-full.txt	ok  	mpackstation/internal/httpapi	25.518s | exit=0
+gate	store full package, no cache	h07g7d-store-full.txt	ok  	mpackstation/internal/store	38.469s | exit=0
+gate	service full package, no cache	h07g7d-service-full.txt	ok  	mpackstation/internal/service	67.228s | exit=0
+gate	backend full regression, -p 1	h07g7d-backend.txt	ok_packages=13 fail_lines=0 want=13/0 | exit=0
+gate	go build ./... (apps/server)	h07g7d-server-build.txt	non_empty_output_lines=0 want=0 | exit=0
+gate	go vet ./... (apps/server)	h07g7d-server-vet.txt	non_empty_output_lines=0 want=0 | exit=0
+gate	gofmt -l over this round's three Go files	h07g7d-gofmt.txt	non_empty_output_lines=0 want=0 | exit=0
+gate	resourcefs module tests (GOWORK=off)	h07g7d-module-tests.txt	ok_packages=2 fail_lines=0 | exit=0
+gate	resourcefs module vet (GOWORK=off)	h07g7d-module-vet.txt	non_empty_output_lines=0 want=0 | exit=0
+gate	go mod verify (apps/server)	h07g7d-server-modverify.txt	output="all modules verified" | exit=0
+gate	go mod verify (modules/resourcefs)	h07g7d-module-modverify.txt	output="all modules verified" | exit=0
+gate	regexp2 native tests	h07g7d-native.txt	ok_packages=4 fail_lines=0 | exit=0
+gate	regexp2 native vet	h07g7d-native-vet.txt	non_empty_output_lines=0 want=0 | exit=0
+gate	web3 contract suite	h07g7d-web3-suite.txt	tests=130 pass=130 fail=0 skipped=0 | exit=0
+gate	web3 typecheck (tsc --noEmit)	h07g7d-web3-tsc.txt	non_empty_output_lines=0 want=0 | exit=0
+gate	web3 build typecheck (tsc -b)	h07g7d-web3-tsc-build.txt	non_empty_output_lines=0 want=0 | exit=0
+gate	web3 production build (vite build)	h07g7d-web3-build.txt	[32m✓[39m 3687 modules transformed. / [32m✓ built in 6.90s[39m / lines=42 | exit=0
+gate	documentation-citation repair, run once	h07g7d-doc-citation-repair.txt	citations_shifted=15 shift_by=1 inserted_at=120 target_lines_now=625 edited_docs=15 | exit=0
+snapshot	worktree discipline	h07g7d-worktree.txt	branch=DEV_2610-WK2 ;; head=e683b07db64bce838964451e31f8267a0db4f3db ;; porcelain_uall=3288 ;; staged=0
+snapshot	migration continuity	h07g7d-migration-continuity.txt	migration_files=44 first=0001_legacy_baseline.sql last=0044_project_file_delete_entry_identity.sql highest_number=44 gaps=[] constant_decl_line=41 const=44 files_equal_to_numbers=true this_round_added_migrations=0
+snapshot	shared development database, stat only	h07g7d-shared-db-stat.txt	shared_data_dir=C:\Users\suluo\AppData\Local\Temp\mpack-data present=yes file=mpackstation.db size_bytes=9453961216 mtime_utc=2026-10-08T11:08:05.468Z wal_size_bytes=486460792 wal_mtime_utc=2026-10-08T18:15:09.794Z opened=no migrated=no written=no (stat only; this round never opened this database)
+preserved-failure	test-first: delete the whole route file in a temp copy	h07g7d-routes-red.txt	first_undefined="internal\httpapi\httpapi.go:120:2: undefined: registerProjectFileRoutes" temp_copy_removed=true | exit=1
+preserved-failure	only the registration line deleted: the tests must fail, not merely fail to build	h07g7d-unregistered-copy.txt	PASS=1 FAIL=9 not_found_envelopes=9 temp_copy_removed=true | exit=1
+preserved-failure	the probe that caught the invented route_not_found code	h07g7d-routes-unregistered-probe.txt	PASS=1 FAIL=9 not_found_envelopes=9 | exit=1
+preserved-failure	the original 13:43 red, kept as captured (it cites :167, the file now says :173)	h07g7d-httpapi-red.txt	first_undefined="internal\httpapi\routes_project_files_test.go:167:15: undefined: parseIfMatchFingerprint" | exit=1
+gate	the green that followed that red	h07g7d-httpapi-green.txt	PASS=10 FAIL=0 pkg="ok  	mpackstation/internal/httpapi	2.725s" | exit=0
+gate	documentation-truth gate, final run	h07g7d-doc-anchors.txt	total=81 pass=81 fail=0 numbers_read=3 pass_equals_total=true fail_is_zero=true | exit=0
+preserved-failure	doc gate first attempt (3 red)	h07g7d-doc-anchors-first-attempt.txt	total=76 pass=73 fail=3 exit=1
+preserved-green	doc gate third attempt (77 green, superseded by the 81-check final run)	h07g7d-doc-anchors-second-attempt.txt	total=77 pass=77 fail=0 exit=0
+assertion	fingerprint record h07g7d-backend-verification.json	h07g7d-backend-verification.json	round=h07g7d source_count=2396 this_round_files=3
+assertion	fingerprint record h07g7d-frontend-verification.json	h07g7d-frontend-verification.json	round=h07g7d source_count=233 this_round_files=0
+snapshot	the fingerprint script's own console	h07g7d-source-fingerprint-console.txt	}
+
+PASS  the battery console indexes 23 rows: 2 falsification gates and 21 exit=0 rows — rows=23 want=23 expected_nonzero=2 want=2 zero=21 want=21 (18 gates + 3 snapshots)
+PASS  the battery itself reported no unexpected failure — unexpected_failures=0 want=unexpected_failures=0
+PASS  every log the console names exists and agrees with the console about its exit code — checked=23 mismatches=0
+PASS  both battery renderings name the same 23 logs — console=23 run=23 differ=none
+PASS  the battery's own reading of h07g7d-routes-red.txt matches the log — battery_claimed=2 log_says=2
+PASS  the battery's own reading of h07g7d-unregistered-copy.txt matches the log — battery_claimed=9 log_says=9
+PASS  httpapi focused regression, the eight endpoints [h07g7d-httpapi-focus.txt] — PASS=10 FAIL=0 SKIP=0 pkg="ok  	mpackstation/internal/httpapi	2.061s" | exit=0 want=0 captured_utc=2026-10-11 06:30:08
+PASS  httpapi full package, no cache [h07g7d-httpapi-full.txt] — ok  	mpackstation/internal/httpapi	25.518s | exit=0 want=0 captured_utc=2026-10-11 06:30:35
+PASS  store full package, no cache [h07g7d-store-full.txt] — ok  	mpackstation/internal/store	38.469s | exit=0 want=0 captured_utc=2026-10-11 06:31:15
+PASS  service full package, no cache [h07g7d-service-full.txt] — ok  	mpackstation/internal/service	67.228s | exit=0 want=0 captured_utc=2026-10-11 06:32:23
+PASS  backend full regression, -p 1 [h07g7d-backend.txt] — ok_packages=13 fail_lines=0 want=13/0 | exit=0 want=0 captured_utc=2026-10-11 06:34:47
+PASS  go build ./... (apps/server) [h07g7d-server-build.txt] — non_empty_output_lines=0 want=0 | exit=0 want=0 captured_utc=2026-10-11 06:34:49
+PASS  go vet ./... (apps/server) [h07g7d-server-vet.txt] — non_empty_output_lines=0 want=0 | exit=0 want=0 captured_utc=2026-10-11 06:34:50
+PASS  gofmt -l over this round's three Go files [h07g7d-gofmt.txt] — non_empty_output_lines=0 want=0 | exit=0 want=0 captured_utc=2026-10-11 06:34:50
+PASS  resourcefs module tests (GOWORK=off) [h07g7d-module-tests.txt] — ok_packages=2 fail_lines=0 | exit=0 want=0 captured_utc=2026-10-11 06:34:52
+PASS  resourcefs module vet (GOWORK=off) [h07g7d-module-vet.txt] — non_empty_output_lines=0 want=0 | exit=0 want=0 captured_utc=2026-10-11 06:34:52
+PASS  go mod verify (apps/server) [h07g7d-server-modverify.txt] — output="all modules verified" | exit=0 want=0 captured_utc=2026-10-11 06:34:55
+PASS  go mod verify (modules/resourcefs) [h07g7d-module-modverify.txt] — output="all modules verified" | exit=0 want=0 captured_utc=2026-10-11 06:34:55
+PASS  regexp2 native tests [h07g7d-native.txt] — ok_packages=4 fail_lines=0 | exit=0 want=0 captured_utc=2026-10-11 06:34:58
+PASS  regexp2 native vet [h07g7d-native-vet.txt] — non_empty_output_lines=0 want=0 | exit=0 want=0 captured_utc=2026-10-11 06:34:58
+PASS  web3 contract suite [h07g7d-web3-suite.txt] — tests=130 pass=130 fail=0 skipped=0 | exit=0 want=0 captured_utc=2026-10-11 06:35:00
+PASS  web3 typecheck (tsc --noEmit) [h07g7d-web3-tsc.txt] — non_empty_output_lines=0 want=0 | exit=0 want=0 captured_utc=2026-10-11 06:35:05
+PASS  web3 build typecheck (tsc -b) [h07g7d-web3-tsc-build.txt] — non_empty_output_lines=0 want=0 | exit=0 want=0 captured_utc=2026-10-11 06:35:11
+PASS  web3 production build (vite build) [h07g7d-web3-build.txt] — [32m✓[39m 3687 modules transformed. / [32m✓ built in 6.90s[39m / lines=42 | exit=0 want=0 captured_utc=2026-10-11 06:35:18
+PASS  documentation-citation repair, run once [h07g7d-doc-citation-repair.txt] — citations_shifted=15 shift_by=1 inserted_at=120 target_lines_now=625 edited_docs=15 | exit=0 want=0 captured_utc=2026-10-11 06:10:00
+PASS  snapshot: worktree discipline [h07g7d-worktree.txt] — branch=DEV_2610-WK2 ;; head=e683b07db64bce838964451e31f8267a0db4f3db ;; porcelain_uall=3288 ;; staged=0 | exit=0 captured_utc=2026-10-11 06:35:19
+PASS  snapshot: migration continuity [h07g7d-migration-continuity.txt] — migration_files=44 first=0001_legacy_baseline.sql last=0044_project_file_delete_entry_identity.sql highest_number=44 gaps=[] constant_decl_line=41 const=44 files_equal_to_numbers=true this_round_added_migrations=0 | exit=0 captured_utc=2026-10-11 06:35:19
+PASS  snapshot: shared development database, stat only [h07g7d-shared-db-stat.txt] — shared_data_dir=C:\Users\suluo\AppData\Local\Temp\mpack-data present=yes file=mpackstation.db size_bytes=9453961216 mtime_utc=2026-10-08T11:08:05.468Z wal_size_bytes=486460792 wal_mtime_utc=2026-10-08T18:15:09.794Z opened=no migrated=no written=no (stat only; this round never opened this database) | exit=0 captured_utc=2026-10-11 06:35:19
+PASS  preserved red: test-first: delete the whole route file in a temp copy [h07g7d-routes-red.txt] — first_undefined="internal\httpapi\httpapi.go:120:2: undefined: registerProjectFileRoutes" temp_copy_removed=true | exit=1 want=nonzero build_failed=true undefined_lines=2 harness_error=false captured_utc=2026-10-11 06:29:56
+PASS  preserved red: only the registration line deleted: the tests must fail, not merely fail to build [h07g7d-unregistered-copy.txt] — PASS=1 FAIL=9 not_found_envelopes=9 temp_copy_removed=true | exit=1 want=nonzero build_failed=true undefined_lines=0 harness_error=false captured_utc=2026-10-11 06:30:05
+PASS  preserved red: the probe that caught the invented route_not_found code [h07g7d-routes-unregistered-probe.txt] — PASS=1 FAIL=9 not_found_envelopes=9 | exit=1 want=nonzero build_failed=true undefined_lines=0 harness_error=false captured_utc=2026-10-11 06:02:26
+PASS  preserved red: the original 13:43 red, kept as captured (it cites :167, the file now says :173) [h07g7d-httpapi-red.txt] — first_undefined="internal\httpapi\routes_project_files_test.go:167:15: undefined: parseIfMatchFingerprint" | exit=1 want=nonzero build_failed=true undefined_lines=1 harness_error=false captured_utc=2026-10-11 05:43:16
+PASS  the green that followed that red [h07g7d-httpapi-green.txt] — PASS=10 FAIL=0 pkg="ok  	mpackstation/internal/httpapi	2.725s" | exit=0 want=0 captured_utc=2026-10-11 06:02:38
+PASS  documentation-truth gate, final run [h07g7d-doc-anchors.txt] — total=81 pass=81 fail=0 numbers_read=3 pass_equals_total=true fail_is_zero=true | exit=0 want=0 captured_utc=2026-10-11 14:02:03
+PASS  preserved doc-gate run h07g7d-doc-anchors-first-attempt.txt — total=76 pass=73 fail=3 exit=1 captured_utc=2026-10-11 13:47:22
+PASS  preserved doc-gate run h07g7d-doc-anchors-second-attempt.txt — total=77 pass=77 fail=0 exit=0 captured_utc=2026-10-11 13:49:26
+PASS  fingerprint record h07g7d-backend-verification.json — round=h07g7d passed=true source_count=2396 this_round_files=3 key_style_backslashes=true
+PASS  fingerprint record h07g7d-frontend-verification.json — round=h07g7d passed=true source_count=233 this_round_files=0 key_style_backslashes=true
+PASS  the focused regression count the documents cite — value_read_from_log=10条**全部PASS／0 FAIL** appears_in_live_docs=true want=true
+PASS  the unregistered copy really is 9 FAIL / 1 PASS / 9 not_found envelopes — FAIL=9 PASS=1 envelopes=9
+PASS  the documents carry that 9/1 pair — value_read_from_log=**9 FAIL／1 PASS** appears_in_live_docs=true want=true
+PASS  the web3 suite total the documents cite — value_read_from_log=130/130 appears_in_live_docs=true want=true
+PASS  the backend package count the documents cite — value_read_from_log=13个包ok appears_in_live_docs=true want=true
+PASS  the final doc-gate count the documents cite — value_read_from_log=81条0红 appears_in_live_docs=true want=true
+PASS  the worktree staged count — value_read_from_log=staged 0 appears_in_live_docs=true want=true
+PASS  the HEAD the documents cite — value_read_from_log=e683b07db64bce838964451e31f8267a0db4f3db appears_in_live_docs=true want=true
+PASS  the migration file count the documents cite — value_read_from_log=44个文件 appears_in_live_docs=true want=true
+PASS  the schema constant the documents cite — value_read_from_log=仍是44 appears_in_live_docs=true want=true
+PASS  the shared database size the documents cite — value_read_from_log=9453961216 appears_in_live_docs=true want=true
+PASS  the shared database mtime the documents cite — value_read_from_log=2026-10-08T11:08:05.468Z appears_in_live_docs=true want=true
+PASS  the backend source count the documents cite — value_read_from_log=**2396** appears_in_live_docs=true want=true
+PASS  the frontend source count the documents cite — value_read_from_log=**233** appears_in_live_docs=true want=true
+PASS  the citation-repair count the documents cite — value_read_from_log=15处 appears_in_live_docs=true want=true
+PASS  every h07g7d-*.txt on disk is claimed by a ledger row or named in the exclusion list — on_disk=34 claimed=33 excluded=4 unaccounted=0
+PASS  every file this ledger claims actually exists — missing=0
+PASS  every claimed log ends with a lone exit=N — offenders=0
+total=56 pass=56 fail=0
+exit=0

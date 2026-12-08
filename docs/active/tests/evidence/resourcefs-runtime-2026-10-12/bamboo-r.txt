@@ -1,0 +1,83 @@
+Browser tab: 2, Title: "mPackStation", URL: "http://127.0.0.1:5271/?pack=pack-c29379abbc4a7914c61475ba&q=%E7%AB%B9%E9%97%A8&item=minecraft%3Abamboo_door&mode=graph".
+1 AXWebArea mPackStation, URL: 127.0.0.1:5271/?pack=pack-c29379abbc4a7914c61475ba&q=%E7%AB%B9%E9%97%A8&item=minecraft%3Abamboo_door&mode=graph
+	2 container root
+		3 container
+			4 button Project Kindling NeoForge All Candidates Test · 1.21.1 · NeoForge
+				5 text Project Kindling NeoForge All Candidates Test
+				6 text ·
+				7 text 1.21.1
+				8 text ·
+				9 text NeoForge
+			10 button ✓, Help: 没有待解决问题
+			16 text v 0.1.0
+			17 button 包模组解析, Help: 解析包内全部模组的内容（已解析过的自动跳过）；进度看底部「日志」
+			18 button 运行
+			19 button ⌘K
+		20 container
+			21 button (expanded) Description: 项目管理, Secondary Actions: Collapse
+			22 button (collapsed) Description: 新增模组, Secondary Actions: Expand
+			23 button (collapsed) Description: 版本管理, Secondary Actions: Expand
+			24 button (collapsed) Description: 构建, Secondary Actions: Expand
+			25 container
+				26 text Project Kindling NeoForge All Candidates Test 1.21.1  ·  NeoForge
+				27 button Description: 目录, Help: 目录管理（0 个）
+				28 button Description: 解析依赖, Help: 解析全部模组依赖，锁定版本并检测冲突
+				29 button Description: 解析全部模组内容, Help: 解析包内全部模组的内容（已解析过的会自动跳过）；进度看底部「日志」
+				30 button Description: 搜索物品, Help: 搜索包内物品（本地目录，支持中英文名 / ID / 来源缩写）
+			678 button (expanded) 内容管理, Secondary Actions: Collapse
+			679 button (collapsed) 模组管理 194/194, Secondary Actions: Expand
+				680 text 模组管理
+				681 text 194/194
+			682 button (collapsed) 物品管理, Secondary Actions: Expand
+			683 button (collapsed) 配方管理, Secondary Actions: Expand
+			684 button (collapsed) 资源包与项目文件, Secondary Actions: Expand
+			685 button (collapsed) 任务书管理, Secondary Actions: Expand
+			686 button (collapsed) 自建内容管理 0, Secondary Actions: Expand
+				687 text 自建内容管理
+				688 text 0
+			628 splitter Description: 调整侧边栏宽度, Value: 320
+			698 button 竹 竹门 物品 清除焦点, Help: 展开/收起详情
+				703 text 竹
+				700 text 竹门
+				701 text 物品
+				702 button 清除焦点
+			630 container
+				631 button 索引
+				632 button 关系 ↵
+					633 text 关系
+					634 text ↵
+				635 button 链路 C
+					636 text 链路
+					637 text C
+				638 button 魔改 E
+					639 text 魔改
+					640 text E
+				641 button 编排 Q
+					642 text 编排
+					643 text Q
+			704 text 关系
+			705 text 竹
+			706 text 竹门 minecraft:bamboo_door
+			707 container 关系方向
+				708 button 作为产物 … R
+					709 text 作为产物 
+					710 text …
+					711 text R
+				712 button 作为原料 … U
+					713 text 作为原料 
+					714 text …
+					715 text U
+			716 container 关系视图
+				717 button 画布
+				718 button 清单
+			719 button 竹门
+			720 text 正在查询配方…
+			721 button (collapsed) 其他配方, Secondary Actions: Expand
+				722 text 其他配方
+		663 container
+			664 button 健康 100, Help: 没有任何扣分项
+			665 text Project Kindling NeoForge All Candidates Test  · v 0.1.0  ·  1.21.1  ·  NeoForge 模组  194 / 194
+			673 button 运行栏
+			674 button 日志
+
+The focused UI element is 1 AXWebArea mPackStation, URL: 127.0.0.1:5271/?pack=pack-c29379abbc4a7914c61475ba&q=%E7%AB%B9%E9%97%A8&item=minecraft%3Abamboo_door&mode=graph

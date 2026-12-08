@@ -4,6 +4,9 @@ import type {IngredientSlot, RecipeView} from './recipeView';
 import {iconUrl, shownCandidate, type RecipeCursor} from './recipeUtils';
 import {clearHoverTarget, setHoverTarget} from '../app/hoverTarget';
 import {Icon} from '../ui/Icon';
+import type {CatalogNameResolution} from '../api/catalogDetail';
+import type {CatalogTagMemberPage} from '../api/catalogTagMembers';
+import {PublishedItemIcon} from '../app/PublishedItemIcon';
 
 /* 配方卡 = 关系态（也是后续链路图节点）的唯一原子。
    同一张卡在画布视图（下钻）和清单视图（浏览）里共用，避免两套配方渲染语言。
@@ -16,7 +19,7 @@ import {Icon} from '../ui/Icon';
 
 export type {RecipeCursor};
 
-export function RecipeCard({view, packId, itemById, cursor, viaTag, onDrill, onCycle, page, main}: {
+export function RecipeCard({view, packId, itemById, cursor, viaTag, onDrill, onCycle, page, main, published, catalogGeneration}: {
   view: RecipeView;
   packId: string;
   itemById: Map<string, CatalogItem>;
@@ -30,13 +33,16 @@ export function RecipeCard({view, packId, itemById, cursor, viaTag, onDrill, onC
   /** 主卡翻页（清单卡不传） */
   page?: {index: number; total: number; onPrev: () => void; onNext: () => void};
   main?: boolean;
+  /** Generation of the catalog whose itemById rows are being rendered. */
+  catalogGeneration?: string;
+  published?: {generation: string; names: Map<string, CatalogNameResolution>; tags: Map<string, CatalogTagMemberPage>};
 }) {
   /* 标签槽的可读类目词（木板 / 木台阶 …）。view.tagNotes 是归一化层算好的，
      槽位悬停提示直接复用它，免得同一件事在两个地方各推一遍。 */
   const labelByTag = new Map(view.tagNotes.map(t => [t.tagId, t.label]));
   const cell = (slot: IngredientSlot | null, extra?: string) => (
     <SlotCell key={extra ?? slot?.key ?? 'empty'} slot={slot} packId={packId} itemById={itemById}
-      cursor={cursor} labelByTag={labelByTag} onDrill={onDrill} onCycle={onCycle}/>
+      cursor={cursor} labelByTag={labelByTag} onDrill={onDrill} onCycle={onCycle} published={published} catalogGeneration={catalogGeneration}/>
   );
   const nameOf = (id: string) => itemById.get(id)?.displayName ?? id.split(':').pop() ?? id;
 
@@ -74,8 +80,7 @@ export function RecipeCard({view, packId, itemById, cursor, viaTag, onDrill, onC
   } else {
     body = (
       <div className="rc-rule">
-        <div>这条配方没有被结构化：后端保留了原始定义，但没算出输入输出边。</div>
-        <div className="rc-quiet">所以这里只能给类型，给不出槽位 —— 是「读不出」，不是「没有」。</div>
+        <div>暂时无法展示这类配方的材料与产物。</div>
       </div>
     );
   }
@@ -103,7 +108,7 @@ export function RecipeCard({view, packId, itemById, cursor, viaTag, onDrill, onC
           <span className="rc-quiet">任意</span>
           {view.tagNotes.map(t => (
             <span className="tag-chip" key={t.tagId}
-              title={`${t.tagId}\n${t.candidates} 种同类物品，任意一种都行`}>
+              title={`${t.tagId}\n${published?.tags.get(t.tagId)?.total ?? t.candidates} 种同类物品，任意一种都行`}>
               {t.label}{t.slots > 1 ? ` ×${t.slots}` : ''}
             </span>
           ))}
@@ -152,7 +157,7 @@ function output(
   );
 }
 
-function SlotCell({slot, packId, itemById, cursor, labelByTag, onDrill, onCycle}: {
+function SlotCell({slot, packId, itemById, cursor, labelByTag, onDrill, onCycle, published, catalogGeneration}: {
   slot: IngredientSlot | null;
   packId: string;
   itemById: Map<string, CatalogItem>;
@@ -161,6 +166,8 @@ function SlotCell({slot, packId, itemById, cursor, labelByTag, onDrill, onCycle}
   labelByTag: Map<string, string>;
   onDrill: (itemId: string) => void;
   onCycle: (slot: IngredientSlot, step: number) => void;
+  published?: {generation: string; names: Map<string, CatalogNameResolution>; tags: Map<string, CatalogTagMemberPage>};
+  catalogGeneration?: string;
 }) {
   const wrap = useRef<HTMLSpanElement>(null);
   const multi = !!slot && slot.candidates.length > 1;
@@ -196,13 +203,17 @@ function SlotCell({slot, packId, itemById, cursor, labelByTag, onDrill, onCycle}
   const at = multi ? ((cursor.cycle[slot.key] ?? 0) % slot.candidates.length) + 1 : 1;
   const selected = cursor.sel === slot.key;
   const label = slot.tagId ? labelByTag.get(slot.tagId) : null;
+  const memberPage = slot.tagId ? published?.tags.get(slot.tagId) : undefined;
+  const candidateCount = memberPage?.total ?? slot.candidates.length;
+  const partialCandidates = !!memberPage?.nextCursor;
+  const iconGeneration = published?.generation ?? catalogGeneration ?? item?.generation;
 
   const title = shown
     ? `${name}\n${shown}`
-      + (label ? `\n来自「任意 ${label}」标签（${slot.candidates.length} 种候选 · [ ] 或滚轮轮换）` : '')
+      + (label ? `\n来自「任意 ${label}」标签（${candidateCount} 种候选 · [ ] 或滚轮轮换${partialCandidates ? '本页候选，下方可查看全部' : ''}）` : '')
       + (multi && !label ? `\n该槽 ${slot.candidates.length} 个并列候选（[ ] 或滚轮轮换）` : '')
       + '\n点击进它的关系'
-    : `标签 ${slot.tagId} 没有解析出成员`;
+    : `标签 ${slot.tagId} 的候选信息暂不可用`;
 
   return (
     <span className={`slot-cell${selected ? ' sel' : ''}`} ref={wrap}
@@ -211,17 +222,19 @@ function SlotCell({slot, packId, itemById, cursor, labelByTag, onDrill, onCycle}
       <button type="button" className="slot" title={title} disabled={!shown}
         data-hover-item={shown ?? undefined}
         onClick={() => { if (shown) onDrill(shown); }}>
-        {item && item.iconStatus === 'ready'
-          ? <img src={iconUrl(packId, shown!)} alt="" loading="lazy"/>
+        {published && shown && published.names.has(shown)
+          ? <PublishedItemIcon pack={packId} generation={published.generation} item={published.names.get(shown)!} className=""/>
+          : item && item.iconStatus === 'ready' && (iconGeneration || !published)
+          ? <img src={iconUrl(packId, shown!, iconGeneration)} alt="" loading="lazy"/>
           : <span className="slot-ph">{name ? name.slice(0, 1) : '?'}</span>}
         {slot.count > 1 && <span className="slot-count">{slot.count}</span>}
         {slot.tagId && !multi && <span className="slot-any">任</span>}
       </button>
       {multi && (
-        <button type="button" className="slot-cyc" title={`轮换候选（[ ] 或滚轮） · 共 ${slot.candidates.length} 种`}
+        <button type="button" className="slot-cyc" title={`轮换${partialCandidates ? '本页' : ''}候选（[ ] 或滚轮） · 共 ${candidateCount} 种`}
           onClick={e => { e.stopPropagation(); onCycle(slot, 1); }}>
           <span className="cyc-dot"/>
-          <span className="cyc-n">{at}/{slot.candidates.length}</span>
+          <span className="cyc-n">{at}/{slot.candidates.length}{partialCandidates ? '…' : ''}</span>
         </button>
       )}
     </span>

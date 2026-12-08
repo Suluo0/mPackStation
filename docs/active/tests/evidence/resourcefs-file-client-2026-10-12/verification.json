@@ -1,0 +1,58 @@
+{
+  "recorded_at": "2026-10-12T10:34:12+08:00",
+  "scope": "H07 前端项目文件客户端；前期链路按需查询现状同步",
+  "commands": [
+    {
+      "cwd": "apps/server",
+      "command": "go test -p 1 ./...",
+      "exit_code": 0,
+      "passed_packages": 13,
+      "log": "backend-tests.txt",
+      "note": "部分未变包命中 Go 测试缓存"
+    },
+    {
+      "cwd": "apps/server",
+      "command": "go vet -p 1 ./...",
+      "exit_code": 0,
+      "log": "backend-vet.txt"
+    },
+    {
+      "cwd": "apps/web3",
+      "command": "node --test --test-concurrency=1 tests/*.test.mjs",
+      "exit_code": 0,
+      "tests": 181,
+      "pass": 181,
+      "fail": 0,
+      "log": "frontend-tests.txt"
+    },
+    {
+      "cwd": "apps/web3",
+      "command": "npm run build",
+      "exit_code": 0,
+      "log": "frontend-build.txt"
+    }
+  ],
+  "source_sha256": {
+    "apps/web3/src/api/projectFiles.ts": "a922cfdd92fdfa4f2078f85e274ed3b700e70623cab99ee9c629cd27f70b5f1b",
+    "apps/web3/src/api/responseBytes.ts": "d2e6c88faad56282467abbb25cd2bdbba4277bc037d906511b71f7b325d89360",
+    "apps/web3/src/api/http.ts": "25b37ccafc49f34590b59cee1a04d0176c04aa4838b1129e12b1d5a4e16435be",
+    "apps/web3/tests/project-files-contract.test.mjs": "990d0186908066d49492794ba092ba9538abe36aab38535cea4f181127e4f585",
+    "apps/web3/src/api/fixtures/project-files.json": "779deed1c2d979d070d7a014254494a2f09bab4bc9b4647d03cd2c927f34c8ca",
+    "apps/server/internal/httpapi/project_files_client_fixture_test.go": "3adb6fbaef05153aac0e58ec7c33f14424ce9d0cdc296e0681cf5e2b45e11f7e"
+  },
+  "fixture": {
+    "generator": "apps/server/internal/httpapi/project_files_client_fixture_test.go",
+    "command": "MPACK_PROJECT_FILES_FIXTURE=<fixture path> go test ./internal/httpapi -run '^TestProjectFilesClientWireFixture$' -count=1",
+    "exit_code": 0,
+    "data_scope": "t.TempDir SQLite + instance; production HTTP router through httptest"
+  },
+  "not_verified": [
+    "共享服务起停/迁移",
+    "浏览器真实文件管理",
+    "真实包内存及延迟",
+    "已有文件/目录登记",
+    "修改后完整generation发布",
+    "真实文件/Git/构建闭环",
+    "新包/长时间使用"
+  ]
+}

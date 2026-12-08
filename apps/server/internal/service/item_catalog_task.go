@@ -4,7 +4,9 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"time"
 
+	"mpackstation/internal/store"
 	"mpackstation/internal/task"
 )
 
@@ -12,6 +14,8 @@ type catalogInitPayload struct {
 	PackID string `json:"packId"`
 	Locale string `json:"locale"`
 }
+
+const catalogCompatibilityTimeout = 90 * time.Second
 
 // SubmitCatalogInit queues initialization; explicit submissions also retry transient asset warnings.
 func (a *API) SubmitCatalogInit(ctx context.Context, packID, locale string) (*task.Task, error) {
@@ -32,20 +36,49 @@ func (a *API) HandleCatalogInitTask(ctx context.Context, execution *task.Executi
 	if err := json.Unmarshal(execution.Task.Payload, &payload); err != nil {
 		return &task.TaskError{Code: "invalid_payload", Message: "catalog task payload is invalid"}
 	}
-	if err := a.repo.SetCatalogBuildState(ctx, payload.PackID, "running", ""); err != nil {
+	configRevision, err := a.repo.GetPackConfigRevision(ctx, payload.PackID)
+	if err != nil {
+		return &task.TaskError{Code: "db_error", Message: "failed to read catalog configuration revision", Retryable: true}
+	}
+	authority := store.TaskCatalogPublication(payload.PackID, configRevision, execution.Task.ID, execution.WorkerID, execution.Epoch)
+	if err := a.repo.SetCatalogBuildStateForExecution(ctx, payload.PackID, configRevision, "running", "", authority); err != nil {
 		return &task.TaskError{Code: "db_error", Message: "failed to start catalog initialization", Retryable: true}
 	}
 	defer func() {
 		if runErr != nil {
-			_ = a.repo.SetCatalogBuildState(context.Background(), payload.PackID, "failed", runErr.Error())
+			cleanupCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 2*time.Second)
+			defer cancel()
+			_ = a.repo.SetCatalogBuildStateForExecution(cleanupCtx, payload.PackID, configRevision, "failed", runErr.Error(), authority)
 		}
 	}()
 	_ = execution.Progress(ctx, 10, "读取 Minecraft 版本资源")
-	catalog, err := a.RebuildItemCatalog(ctx, payload.PackID, payload.Locale, "task:"+execution.Task.ID)
+	atomicPhase := false
+	defer func() {
+		if atomicPhase {
+			cleanupCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 2*time.Second)
+			defer cancel()
+			_ = execution.EndAtomicPhase(cleanupCtx)
+		}
+	}()
+	report := func(progressCtx context.Context, percent float64, message string) error {
+		if percent == 80 {
+			if err := execution.BeginAtomicPhase(progressCtx, 2*time.Minute); err != nil {
+				return err
+			}
+			atomicPhase = true
+		}
+		if percent == 90 && atomicPhase {
+			if err := execution.EndAtomicPhase(progressCtx); err != nil {
+				return err
+			}
+			atomicPhase = false
+		}
+		return execution.Progress(progressCtx, percent, message)
+	}
+	catalog, err := a.rebuildItemCatalog(ctx, payload.PackID, payload.Locale, "task:"+execution.Task.ID, report, authority)
 	if err != nil {
 		return &task.TaskError{Code: "catalog_init_failed", Message: err.Error(), Retryable: true}
 	}
-	_ = execution.Progress(ctx, 100, "内容目录初始化完成")
-	execution.Succeed(ctx, fmt.Sprintf("已索引 %d 个物品、%d 个方块、%d 个标签和 %d 个配方", len(catalog.Items), len(catalog.Blocks), len(catalog.Tags), len(catalog.Recipes)))
-	return nil
+	// The runner owns the sole terminal transition; preserve counts as progress.
+	return execution.Progress(ctx, 100, fmt.Sprintf("已索引 %d 个物品、%d 个方块、%d 个标签和 %d 个配方", len(catalog.Items), len(catalog.Blocks), len(catalog.Tags), len(catalog.Recipes)))
 }

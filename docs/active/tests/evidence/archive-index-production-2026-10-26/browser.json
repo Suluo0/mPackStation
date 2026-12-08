@@ -1,0 +1,13 @@
+{
+  "pass": true,
+  "checks": [
+    "original directory navigation before indexing",
+    "revision-pinned preview",
+    "partial-to-complete search",
+    "desktop/mobile layout",
+    "Escape cleanup",
+    "no semantic parse/catalog requests"
+  ],
+  "httpFixtureRequests": 7,
+  "scope": "headless Chromium with intercepted Go route fixtures; no running development service"
+}

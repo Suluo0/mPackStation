@@ -142,6 +142,67 @@ pub fn spawn_detached(
     Ok(pid)
 }
 
+/// 托管模式下的游戏进程（B2 实时输出）
+///
+/// 与 `GameProcess` 的区别：stdout/stderr 用管道接管，父进程（内核）逐行读出来
+/// 转成 log 事件发走，而不是继承/丢弃。代价是内核必须活到游戏退出 ——
+/// 这正是「托管」的语义，所以只在 `--wait` 下使用。
+pub struct StreamedGame {
+    child: Child,
+    version_id: String,
+}
+
+impl StreamedGame {
+    /// 以管道模式启动游戏进程
+    pub fn spawn(command: &LaunchCommand, version_id: impl Into<String>) -> Result<Self> {
+        let mut cmd = Command::new(&command.executable);
+        cmd.args(&command.args)
+            .current_dir(&command.working_dir)
+            .stdin(Stdio::null())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped());
+
+        for (key, value) in &command.env {
+            cmd.env(key, value);
+        }
+
+        let child = cmd
+            .spawn()
+            .map_err(|e| LauncherError::Internal(format!("启动游戏进程失败: {}", e)))?;
+        Ok(Self {
+            child,
+            version_id: version_id.into(),
+        })
+    }
+
+    /// 获取进程 ID
+    pub fn id(&self) -> u32 {
+        self.child.id()
+    }
+
+    /// 取出 stdout 管道（只能取一次）
+    pub fn take_stdout(&mut self) -> Option<std::process::ChildStdout> {
+        self.child.stdout.take()
+    }
+
+    /// 取出 stderr 管道（只能取一次）
+    pub fn take_stderr(&mut self) -> Option<std::process::ChildStderr> {
+        self.child.stderr.take()
+    }
+
+    /// 等待进程退出（阻塞）
+    pub fn wait(mut self) -> Result<std::process::ExitStatus> {
+        self.child
+            .wait()
+            .map_err(|e| LauncherError::Internal(format!("等待进程失败: {}", e)))
+    }
+
+    /// 获取版本 ID
+    pub fn version_id(&self) -> &str {
+        &self.version_id
+    }
+}
+
 /// 检查指定 PID 的进程是否仍在运行
 pub fn is_process_running(pid: u32) -> bool {
     #[cfg(windows)]

@@ -3,5 +3,5 @@
 pub mod command;
 pub mod process;
 
-pub use command::{build_command, LaunchParams};
-pub use process::{spawn_detached, GameProcess};
+pub use command::{build_command, JvmTuning, LaunchParams};
+pub use process::{spawn_detached, GameProcess, StreamedGame};

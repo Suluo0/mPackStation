@@ -1,0 +1,220 @@
+warning: constant `ACTIVE` is never used
+  --> src\download\owned_io.rs:17:7
+   |
+17 | const ACTIVE: u8 = 0;
+   |       ^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: constant `CANCELLED` is never used
+  --> src\download\owned_io.rs:18:7
+   |
+18 | const CANCELLED: u8 = 1;
+   |       ^^^^^^^^^
+
+warning: constant `COMMITTING` is never used
+  --> src\download\owned_io.rs:19:7
+   |
+19 | const COMMITTING: u8 = 2;
+   |       ^^^^^^^^^^
+
+warning: constant `CHANNEL_CHUNKS` is never used
+  --> src\download\owned_io.rs:20:7
+   |
+20 | const CHANNEL_CHUNKS: usize = 8;
+   |       ^^^^^^^^^^^^^^
+
+warning: static `DISK_WORKERS` is never used
+  --> src\download\owned_io.rs:22:8
+   |
+22 | static DISK_WORKERS: OnceLock<Arc<Semaphore>> = OnceLock::new();
+   |        ^^^^^^^^^^^^
+
+warning: static `ACTIVE_REAPERS` is never used
+  --> src\download\owned_io.rs:23:8
+   |
+23 | static ACTIVE_REAPERS: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+   |        ^^^^^^^^^^^^^^
+
+warning: static `REAPER` is never used
+  --> src\download\owned_io.rs:24:8
+   |
+24 | static REAPER: OnceLock<SyncSender<ReapJob>> = OnceLock::new();
+   |        ^^^^^^
+
+warning: static `TARGET_LOCKS` is never used
+  --> src\download\owned_io.rs:25:8
+   |
+25 | static TARGET_LOCKS: OnceLock<Mutex<std::collections::HashMap<PathBuf, Weak<Semaphore>>>> =
+   |        ^^^^^^^^^^^^
+
+warning: function `disk_workers` is never used
+  --> src\download\owned_io.rs:28:15
+   |
+28 | pub(crate) fn disk_workers() -> Arc<Semaphore> {
+   |               ^^^^^^^^^^^^
+
+warning: function `active_reapers` is never used
+  --> src\download\owned_io.rs:34:15
+   |
+34 | pub(crate) fn active_reapers() -> usize {
+   |               ^^^^^^^^^^^^^^
+
+warning: struct `ReapJob` is never constructed
+  --> src\download\owned_io.rs:38:8
+   |
+38 | struct ReapJob {
+   |        ^^^^^^^
+
+warning: function `reaper` is never used
+  --> src\download\owned_io.rs:45:4
+   |
+45 | fn reaper() -> &'static SyncSender<ReapJob> {
+   |    ^^^^^^
+
+warning: function `lock_target` is never used
+  --> src\download\owned_io.rs:65:21
+   |
+65 | pub(crate) async fn lock_target(path: &std::path::Path) -> Result<Arc<OwnedSemaphorePermit>> {
+   |                     ^^^^^^^^^^^
+
+warning: struct `OwnedDiskWorker` is never constructed
+  --> src\download\owned_io.rs:99:19
+   |
+99 | pub(crate) struct OwnedDiskWorker {
+   |                   ^^^^^^^^^^^^^^^
+
+warning: struct `PartialCleanup` is never constructed
+   --> src\download\owned_io.rs:110:8
+    |
+110 | struct PartialCleanup(PathBuf, bool);
+    |        ^^^^^^^^^^^^^^
+
+warning: associated items `start`, `token`, `send`, and `finish` are never used
+   --> src\download\owned_io.rs:120:19
+    |
+119 | impl OwnedDiskWorker {
+    | -------------------- associated items in this implementation
+120 |     pub(crate) fn start(
+    |                   ^^^^^
+...
+235 |     pub(crate) fn token(&self) -> &str {
+    |                   ^^^^^
+...
+244 |     pub(crate) async fn send(&self, chunk: Vec<u8>) -> Result<()> {
+    |                         ^^^^
+...
+255 |     pub(crate) async fn finish(mut self) -> Result<()> {
+    |                         ^^^^^^
+
+warning: unused import: `super::*`
+  --> src\loader\fabric.rs:64:9
+   |
+64 |     use super::*;
+   |         ^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `super::*`
+  --> src\loader\quilt.rs:64:9
+   |
+64 |     use super::*;
+   |         ^^^^^^^^
+
+warning: field `token` is never read
+   --> src\download\owned_io.rs:106:5
+    |
+ 99 | pub(crate) struct OwnedDiskWorker {
+    |                   --------------- field in this struct
+...
+106 |     token: String,
+    |     ^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: methods `token` and `finish` are never used
+   --> src\download\owned_io.rs:235:19
+    |
+119 | impl OwnedDiskWorker {
+    | -------------------- methods in this implementation
+...
+235 |     pub(crate) fn token(&self) -> &str {
+    |                   ^^^^^
+...
+255 |     pub(crate) async fn finish(mut self) -> Result<()> {
+    |                         ^^^^^^
+
+warning: linker stdout: 正在创建库 D:\workIn\mPackStation\launcherCore\target\debug\deps\mpack_launcher-288abe139314efb3.lib 和对象 D:\workIn\mPackStation\launcherCore\target\debug\deps\mpack_launcher-288abe139314efb3.exp
+  |
+  = note: `#[warn(linker_messages)]` on by default
+
+warning: `mpack-launcher` (lib) generated 16 warnings
+warning: `mpack-launcher` (lib test) generated 5 warnings (run `cargo fix --lib -p mpack-launcher --tests` to apply 2 suggestions)
+warning: linker stdout: 正在创建库 D:\workIn\mPackStation\launcherCore\target\debug\deps\mpack_launcher-e50408351c59884d.lib 和对象 D:\workIn\mPackStation\launcherCore\target\debug\deps\mpack_launcher-e50408351c59884d.exp
+  |
+  = note: `#[warn(linker_messages)]` on by default
+
+warning: linker stdout: 正在创建库 D:\workIn\mPackStation\launcherCore\target\debug\deps\lock-8ff5ba1f55295ac7.lib 和对象 D:\workIn\mPackStation\launcherCore\target\debug\deps\lock-8ff5ba1f55295ac7.exp
+  |
+  = note: `#[warn(linker_messages)]` on by default
+
+warning: linker stdout: 正在创建库 D:\workIn\mPackStation\launcherCore\target\debug\deps\mpack_launcher.lib 和对象 D:\workIn\mPackStation\launcherCore\target\debug\deps\mpack_launcher.exp
+  |
+  = note: `#[warn(linker_messages)]` on by default
+
+warning: linker stdout: 正在创建库 D:\workIn\mPackStation\launcherCore\target\debug\deps\platform-1e5f05b10d0a485b.lib 和对象 D:\workIn\mPackStation\launcherCore\target\debug\deps\platform-1e5f05b10d0a485b.exp
+  |
+  = note: `#[warn(linker_messages)]` on by default
+
+warning: linker stdout: 正在创建库 D:\workIn\mPackStation\launcherCore\target\debug\deps\protocol-0720b78933891d1e.lib 和对象 D:\workIn\mPackStation\launcherCore\target\debug\deps\protocol-0720b78933891d1e.exp
+  |
+  = note: `#[warn(linker_messages)]` on by default
+
+warning: linker stdout: 正在创建库 D:\workIn\mPackStation\launcherCore\target\debug\deps\cli-179b731ec5eef4c9.lib 和对象 D:\workIn\mPackStation\launcherCore\target\debug\deps\cli-179b731ec5eef4c9.exp
+  |
+  = note: `#[warn(linker_messages)]` on by default
+
+warning: `mpack-launcher` (bin "mpack-launcher" test) generated 1 warning
+warning: `mpack-launcher` (test "lock") generated 1 warning
+warning: `mpack-launcher` (bin "mpack-launcher") generated 1 warning
+warning: `mpack-launcher` (test "platform") generated 1 warning
+warning: `mpack-launcher` (test "protocol") generated 1 warning
+warning: `mpack-launcher` (test "cli") generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.35s
+     Running unittests src\lib.rs (target\debug\deps\mpack_launcher-288abe139314efb3.exe)
+
+running 1 test
+test download::owned_io::tests::cancel_while_disk_write_blocked_keeps_target_lock_until_drain ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 91 filtered out; finished in 0.05s
+
+     Running unittests src\main.rs (target\debug\deps\mpack_launcher-e50408351c59884d.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+     Running tests\cli.rs (target\debug\deps\cli-179b731ec5eef4c9.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s
+
+     Running tests\lock.rs (target\debug\deps\lock-8ff5ba1f55295ac7.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests\platform.rs (target\debug\deps\platform-1e5f05b10d0a485b.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.00s
+
+     Running tests\protocol.rs (target\debug\deps\protocol-0720b78933891d1e.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+

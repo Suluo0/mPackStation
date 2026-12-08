@@ -1,0 +1,18 @@
+removed from the copy: apps/server/internal/service/project_file_service.go (repository untouched)
+FAIL	mpackstation/internal/service [build failed]
+FAIL
+# mpackstation/internal/service [mpackstation/internal/service.test]
+internal\service\project_file_service_test.go:90:86: undefined: ProjectFileEntry
+internal\service\project_file_service_test.go:92:26: f.app.CreateProjectFile undefined (type *API has no field or method CreateProjectFile)
+internal\service\project_file_service_test.go:92:76: undefined: CreateProjectFileInput
+internal\service\project_file_service_test.go:99:72: undefined: ProjectFileEntry
+internal\service\project_file_service_test.go:101:26: f.app.CreateProjectFile undefined (type *API has no field or method CreateProjectFile)
+internal\service\project_file_service_test.go:101:76: undefined: CreateProjectFileInput
+internal\service\project_file_service_test.go:121:21: f.app.ListProjectFiles undefined (type *API has no field or method ListProjectFiles)
+internal\service\project_file_service_test.go:161:24: f.app.ListProjectFiles undefined (type *API has no field or method ListProjectFiles)
+internal\service\project_file_service_test.go:168:21: f.app.ListProjectFiles undefined (type *API has no field or method ListProjectFiles)
+internal\service\project_file_service_test.go:176:20: f.app.ListProjectFiles undefined (type *API has no field or method ListProjectFiles)
+internal\service\project_file_service_test.go:176:20: too many errors
+temp copy removed: C:\Users\suluo\AppData\Local\Temp\h07g7c-red-qTY1im
+
+exit=1

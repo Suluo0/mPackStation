@@ -1,9 +1,10 @@
 import {useEffect, useState} from 'react';
 import {fetchHealth, type SystemHealth} from '../api/system';
 import {Icon} from '../ui/Icon';
-import {usePackSummary} from './PackSummaryContext';
+import {usePackSummary} from './PackSummaryState';
 import {useUrlPatch, useUrlState} from './url';
 import {loaderLabel} from '../api/packs';
+import {useServiceConnection} from './serviceConnection';
 
 /* 状态条（V3 §1）：环境健康 + 包/目录摘要 + 任务摘要 + 停靠开关。
    「判断」从概览页沉降为常驻信号。
@@ -14,6 +15,7 @@ export function StatusBar() {
   const patch = useUrlPatch();
   const {pack, health, score, tasks, loading, error} = usePackSummary();
   const [sys, setSys] = useState<SystemHealth | null>(null);
+  const {connection, retry} = useServiceConnection();
 
   useEffect(() => {
     fetchHealth().then(setSys).catch(() => setSys(null));
@@ -25,6 +27,10 @@ export function StatusBar() {
 
   return (
     <footer className="statusbar">
+      {connection === 'offline' && <button type="button" className="seg-btn" role="status"
+        style={{color: 'var(--mc-fail)'}} onClick={() => void retry()}>
+        本地服务连接中断 · 重试连接
+      </button>}
       {/* 健康分可点：弹明细（扣分项）。之前是纯 span 点不了，且 title
           错挂着系统环境文案 —— 环境提示移到圆点的 title 上。 */}
       {/* 健康分可点：打开底部 dock 的「健康」页签（2026-10-05：弹窗取消）。 */}
@@ -48,6 +54,10 @@ export function StatusBar() {
           ⏳ {live.length} 个任务 · {live[0].title || live[0].type} {live[0].progress}%
         </button>
       )}
+      <button type="button" className={`seg-btn${dock && dtab === 'run' ? ' on' : ''}`}
+        onClick={() => patch(dock && dtab === 'run' ? {dock: null} : {dock: '1', dtab: 'run'})}>
+        <Icon name="run" size={12}/> 运行栏
+      </button>
       <button type="button" className={`seg-btn${dock && dtab === 'log' ? ' on' : ''}`}
         onClick={() => patch(dock && dtab === 'log' ? {dock: null} : {dock: '1', dtab: 'log'})}
         style={{display: 'inline-flex', alignItems: 'center', gap: 4}}>

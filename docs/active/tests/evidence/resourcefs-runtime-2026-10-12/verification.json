@@ -1,0 +1,42 @@
+{
+  "recorded_at_local": "2026-10-12 20:29:40",
+  "timezone": "Asia/Hong_Kong",
+  "schema": 48,
+  "verification": "partial",
+  "user_acceptance": "pending",
+  "source_sha256": {
+    "apps/server/internal/store/store.go": "d7f97be09943ece6c78b385f120b7646fa2f789eb9b7925b49504784b8ce5711",
+    "apps/server/internal/store/migration_batch_test.go": "d42c61956ce52b5257c17ee89d40a3d1b03b983229bd992662d119fbcb42012c",
+    "apps/server/cmd/server/main.go": "7682dcf588af7da8053536c4d82ad87f0c56bfce95d879f55184b2a33abfcaab",
+    "apps/server/internal/catalogrecipe/parse.go": "ae65064e72e1b869e489df60b2819f2eef514919a35adf9329feec70bd69bbc3",
+    "apps/server/internal/catalogrecipe/parse_test.go": "ad02c1143224b954e71004162dabb9900a82044a792e73b4de51421691aa26d6",
+    "apps/server/internal/store/catalog_project_recipes.go": "e100404f10799c6b4dbd3694ee6c758851e6633ba9f0e6a5955cd765e551606b",
+    "apps/server/internal/store/catalog_project_recipes_test.go": "798d9b30fde5c3f49c0e695fbb889c53c2f349fefcad8fd6578c49b5af5168ca",
+    "apps/server/internal/store/catalog_generation_repo.go": "6529f8e8ea15abf708d8b8c10af246d205b6f6bb3d96743c8e83f89b66144bb4",
+    "apps/server/internal/store/pack_scoped_repo.go": "1a2f84bb6e666b86477a1ba6a56eb6399b780e1f583b62402e7c002f4e7a07e9",
+    "apps/server/internal/service/item_catalog.go": "613cb284f1478a76337e21320fd79a849e7c18e9309e94b01e53ffc4f1e48970",
+    "apps/server/internal/service/project_resource_parser.go": "f9df9319e0d11237952b64c34aa4db13b2989e1ad38d80a3069b6ac1d819da58",
+    "apps/server/internal/store/catalog_query_read.go": "e78e2e971f9fe753b4956765c3e7b04e35b8ddf834f81b3fc982ce1320372474",
+    "apps/server/internal/store/catalog_query_read_test.go": "544327fc4c3a5dc355b0a8fdcc08e0f9a7776376d30c00308bbec2fb5223e8e6",
+    "apps/server/internal/store/catalog_query_order_projection.go": "eaf22402e63f5adb5130b9d8f6ec48d0fa979edf25aa8a3a66580d1fc8c7c849",
+    "apps/server/internal/store/catalog_query_sparse_order_test.go": "8994415b27c6fd3eea154e37d48669acc1931ecdbb56a5c75f1899c55da248c4",
+    "apps/server/internal/store/catalog_recipe_reverse_plan_test.go": "5d0bb2f800389dcb36b39c4ef429aedaf664cfc1f3b1faefdddf06322ae6d4f1",
+    "apps/server/internal/store/catalog_query_icon_file.go": "49446f43a002fb881c06cdad86ef4a2f6c23af9b4cb8a2224249b979f22f24f6",
+    "apps/server/internal/store/catalog_query_icon_file_test.go": "f70f7d36eeb0e8c13dceb1d94ae725f9389b3055f973f942e985b3cfa2dda02b",
+    "apps/server/internal/service/catalog_icon_bytes.go": "f37292500c0258d3bf70e3c278e529fd5b4a69a5811ff8f41bdaa4f7f380fc49",
+    "apps/server/internal/service/catalog_icon_bytes_test.go": "78ff9ba26bc418a565b5b9cc0b66ff0646faeb7a99f302d150ff38f13152543b"
+  },
+  "runtime_file_roundtrip": "file-roundtrip.json",
+  "dense_build_repro": "dense-ordering-repro.json",
+  "new_full_build": "passed; source before final icon/reverse-reader fixes; generation remains valid under new readers",
+  "tests": {
+    "backend_test": "passed 14 packages",
+    "backend_vet": "passed",
+    "frontend_build": "passed"
+  },
+  "permissions": "User explicitly authorized shared startup/upgrade and real regression this turn; no reset or alternate instance.",
+  "icon_reverse_ui": "passed final live API and browser R/U; fixed-r-loaded.png/txt and fixed-u-loaded.txt",
+  "published_runtime": "published-runtime.json",
+  "latest_startup_integrity": "12m44.542s; ready after complete checks; startup cost unresolved",
+  "heap_memory": "unavailable; not verified"
+}

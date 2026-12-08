@@ -1,0 +1,75 @@
+{
+  "recorded_at": "2026-10-14T01:10:56+08:00",
+  "owner": "current_primary_agent",
+  "authorization": "user explicitly requested primary agent repair; WorkBuddy not delegated",
+  "report": "docs/active/tests/primary-repair-and-performance-2026-10-14.md",
+  "implementation": "invocation-local authority, launcher durable admission, B-10 candidate contract correction",
+  "functional_gates": {
+    "go_all_exit": 0,
+    "go_packages_ok": 16,
+    "go_vet_exit": 0,
+    "frontend_build_exit": 0,
+    "http_boundary_exit": 0,
+    "resourcefs_packages_ok": 2,
+    "diff_check_exit": 0,
+    "prior_four_pass": 4,
+    "prior_five_pass": 5,
+    "schema49_50_to51_pass": true
+  },
+  "performance": {
+    "requested_threshold_seconds": 60,
+    "threshold_met": false,
+    "scope": "194 selected installed mod JARs and cached vanilla; fresh disposable DB; shared DB untouched; OS cache uncontrolled",
+    "archives": 194,
+    "bytes": 1174738291,
+    "extraction_seconds": 9.22,
+    "raw_read_seconds": 1.156,
+    "hash_seconds": 2.185,
+    "extract_icons_seconds": 5.878,
+    "parse_error_count": 1333,
+    "persist_75_mods_seconds": 63.77,
+    "full_pipeline_observed_seconds": 480.036,
+    "full_pipeline_completed": false,
+    "probe_exit": 1,
+    "probe_stop_reason": "8-minute context budget exhausted during catalog publication",
+    "catalog_stage_ms": {
+      "vanilla_input": 9420,
+      "source_snapshot": 4033,
+      "resolve_content": 4531,
+      "render_icons_and_blobs": 52774,
+      "generation_publish_partial": 202880
+    },
+    "publication_phase_ms": {
+      "fingerprint": 1260,
+      "inputs_and_winners": 2745,
+      "project_recipes": 30922,
+      "items": 77692,
+      "blocks": 63955,
+      "recipes": 26303
+    }
+  },
+  "source_schema": 51,
+  "shared_schema_read_only_observation": 49,
+  "shared_environment_actions": false,
+  "real_game_actions": false,
+  "git_commit_or_push": false,
+  "remaining": [
+    "B-10 SQL migration",
+    "R-08 complete immutable installation plan/journal/recovery",
+    "R-11 instance-level and cross-operation lifecycle",
+    "B-14 other domains and complete input/side-effect recovery",
+    "F-02/F-05 performance architecture",
+    "B-16",
+    "B-20",
+    "B-11",
+    "R-05 remaining",
+    "R-13"
+  ],
+  "not_claimed": [
+    "race (CGO_ENABLED=0)",
+    "Rust rerun",
+    "full frontend contract rerun",
+    "shared environment dynamic acceptance",
+    "complete real-pack finish time or 60s compliance"
+  ]
+}

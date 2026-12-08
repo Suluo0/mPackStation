@@ -1,0 +1,2 @@
+assertions=44 failed=0 checkpoint=cp-2026-10-11-h07-service-project-file-methods evidence=70->74 related=201->211 porcelain=3253 added=57 own=52 prior=5 foreign=0 gone=0 grew_since_battery=27
+exit=0

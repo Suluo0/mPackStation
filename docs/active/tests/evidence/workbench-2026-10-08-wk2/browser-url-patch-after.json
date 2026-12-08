@@ -1,0 +1,197 @@
+[
+  {
+    "router": "memory",
+    "action": "clear-and-select",
+    "parameters": {
+      "pack": "fixture",
+      "view": "table",
+      "f": "tag:minecraft:planks:on",
+      "item": "minecraft:iron_ingot",
+      "mode": "graph"
+    }
+  },
+  {
+    "router": "memory",
+    "action": "type-and-dock",
+    "parameters": {
+      "pack": "fixture",
+      "view": "table",
+      "f": "tag:minecraft:planks:on",
+      "item": "minecraft:iron_ingot",
+      "mode": "graph",
+      "q": "铁锭",
+      "dock": "1",
+      "dtab": "run"
+    }
+  },
+  {
+    "router": "memory",
+    "action": "back",
+    "parameters": {
+      "pack": "fixture",
+      "view": "table",
+      "f": "tag:minecraft:planks:on"
+    }
+  },
+  {
+    "router": "memory",
+    "action": "forward",
+    "parameters": {
+      "pack": "fixture",
+      "view": "table",
+      "f": "tag:minecraft:planks:on",
+      "item": "minecraft:iron_ingot",
+      "mode": "graph",
+      "q": "铁锭",
+      "dock": "1",
+      "dtab": "run"
+    }
+  },
+  {
+    "router": "memory",
+    "action": "external-then-dock",
+    "parameters": {
+      "pack": "external",
+      "q": "外部",
+      "dock": "1"
+    }
+  },
+  {
+    "router": "browser",
+    "action": "清空并选物品",
+    "parameters": {
+      "router": "browser",
+      "pack": "fixture",
+      "view": "table",
+      "f": "tag:minecraft:planks:on",
+      "item": "minecraft:iron_ingot",
+      "mode": "graph"
+    }
+  },
+  {
+    "router": "browser",
+    "action": "连续输入并打开运行",
+    "parameters": {
+      "router": "browser",
+      "pack": "fixture",
+      "view": "table",
+      "f": "tag:minecraft:planks:on",
+      "item": "minecraft:iron_ingot",
+      "mode": "graph",
+      "q": "铁锭",
+      "dock": "1",
+      "dtab": "run"
+    }
+  },
+  {
+    "router": "browser",
+    "action": "后退",
+    "parameters": {
+      "router": "browser",
+      "pack": "fixture",
+      "view": "table",
+      "f": "tag:minecraft:planks:on"
+    }
+  },
+  {
+    "router": "browser",
+    "action": "前进",
+    "parameters": {
+      "router": "browser",
+      "pack": "fixture",
+      "view": "table",
+      "f": "tag:minecraft:planks:on",
+      "item": "minecraft:iron_ingot",
+      "mode": "graph",
+      "q": "铁锭",
+      "dock": "1",
+      "dtab": "run"
+    }
+  },
+  {
+    "router": "browser",
+    "action": "外部导航",
+    "parameters": {
+      "pack": "external",
+      "q": "外部"
+    }
+  },
+  {
+    "router": "browser",
+    "action": "展开底栏",
+    "parameters": {
+      "pack": "external",
+      "q": "外部",
+      "dock": "1"
+    }
+  },
+  {
+    "router": "data",
+    "action": "清空并选物品",
+    "parameters": {
+      "router": "data",
+      "pack": "fixture",
+      "view": "table",
+      "f": "tag:minecraft:planks:on",
+      "item": "minecraft:iron_ingot",
+      "mode": "graph"
+    }
+  },
+  {
+    "router": "data",
+    "action": "连续输入并打开运行",
+    "parameters": {
+      "router": "data",
+      "pack": "fixture",
+      "view": "table",
+      "f": "tag:minecraft:planks:on",
+      "item": "minecraft:iron_ingot",
+      "mode": "graph",
+      "q": "铁锭",
+      "dock": "1",
+      "dtab": "run"
+    }
+  },
+  {
+    "router": "data",
+    "action": "后退",
+    "parameters": {
+      "router": "data",
+      "pack": "fixture",
+      "view": "table",
+      "f": "tag:minecraft:planks:on"
+    }
+  },
+  {
+    "router": "data",
+    "action": "前进",
+    "parameters": {
+      "router": "data",
+      "pack": "fixture",
+      "view": "table",
+      "f": "tag:minecraft:planks:on",
+      "item": "minecraft:iron_ingot",
+      "mode": "graph",
+      "q": "铁锭",
+      "dock": "1",
+      "dtab": "run"
+    }
+  },
+  {
+    "router": "data",
+    "action": "外部导航",
+    "parameters": {
+      "pack": "external",
+      "q": "外部"
+    }
+  },
+  {
+    "router": "data",
+    "action": "展开底栏",
+    "parameters": {
+      "pack": "external",
+      "q": "外部",
+      "dock": "1"
+    }
+  }
+]

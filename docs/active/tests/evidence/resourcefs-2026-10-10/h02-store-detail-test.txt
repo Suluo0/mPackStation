@@ -1,0 +1,86 @@
+=== RUN   TestCatalogResourceDetailEqualsItsPageRow
+--- PASS: TestCatalogResourceDetailEqualsItsPageRow (0.17s)
+=== RUN   TestCatalogResourceDetailPinsGenerationAndNeverFallsBack
+--- PASS: TestCatalogResourceDetailPinsGenerationAndNeverFallsBack (0.31s)
+=== RUN   TestCatalogNameBatchResolvesOrderScopeMissingAndIconStatus
+--- PASS: TestCatalogNameBatchResolvesOrderScopeMissingAndIconStatus (0.15s)
+=== RUN   TestCatalogNameBatchBudgetsGenerationAndInput
+--- PASS: TestCatalogNameBatchBudgetsGenerationAndInput (0.30s)
+=== RUN   TestCatalogStatisticsCountWholeGenerationNotCurrentPage
+--- PASS: TestCatalogStatisticsCountWholeGenerationNotCurrentPage (0.15s)
+=== RUN   TestCatalogNamespacesPageCountThenNameAcrossWholeGeneration
+--- PASS: TestCatalogNamespacesPageCountThenNameAcrossWholeGeneration (0.16s)
+=== RUN   TestCatalogTagSuggestionsRankByConfirmedMembers
+--- PASS: TestCatalogTagSuggestionsRankByConfirmedMembers (0.16s)
+=== RUN   TestCatalogFilterCountsMatchResourcePageTotals
+--- PASS: TestCatalogFilterCountsMatchResourcePageTotals (0.17s)
+=== RUN   TestCatalogStatisticsFollowRebuiltGeneration
+--- PASS: TestCatalogStatisticsFollowRebuiltGeneration (0.17s)
+=== RUN   TestCatalogMetadataHelpersMatchGeneratedFrontendOracle
+--- PASS: TestCatalogMetadataHelpersMatchGeneratedFrontendOracle (0.17s)
+=== RUN   TestCatalogQueryPlansUseBrowseSeekAndFTSPostings
+    catalog_query_read_test.go:105: browse SEARCH q USING INDEX catalog_query_browse (pack_id=? AND generation_id=? AND kind=? AND registry=?)
+        SEARCH e USING INDEX sqlite_autoindex_catalog_entries_1 (pack_id=? AND generation_id=? AND key_id=?)
+        SEARCH d USING INDEX uq_content_definitions_pack_id (pack_id=? AND id=?) LEFT-JOIN
+        SEARCH pr USING INDEX sqlite_autoindex_parse_runs_1 (pack_id=? AND id=?) LEFT-JOIN
+        SEARCH ri USING INDEX sqlite_autoindex_parse_run_inputs_1 (pack_id=? AND run_id=? AND input_no=?) LEFT-JOIN
+        SEARCH f USING INDEX sqlite_autoindex_file_objects_1 (id=?) LEFT-JOIN
+        CORRELATED SCALAR SUBQUERY 1
+        SEARCH t USING INDEX sqlite_autoindex_catalog_query_terms_2 (pack_id=? AND generation_id=? AND key_id=? AND role=? AND locale=?)
+        CORRELATED SCALAR SUBQUERY 2
+        SEARCH t USING INDEX sqlite_autoindex_catalog_query_terms_2 (pack_id=? AND generation_id=? AND key_id=? AND role=? AND locale=?)
+        CORRELATED SCALAR SUBQUERY 3
+        SEARCH t USING COVERING INDEX sqlite_autoindex_catalog_query_terms_2 (pack_id=? AND generation_id=? AND key_id=? AND role=? AND locale=?)
+        CORRELATED SCALAR SUBQUERY 4
+        SEARCH t USING COVERING INDEX sqlite_autoindex_catalog_query_terms_2 (pack_id=? AND generation_id=? AND key_id=? AND role=? AND locale=?)
+    catalog_query_read_test.go:105: seek SEARCH q USING INDEX catalog_query_browse (pack_id=? AND generation_id=? AND kind=? AND registry=? AND (sort_key,key_id)>(?,?))
+        SEARCH e USING INDEX sqlite_autoindex_catalog_entries_1 (pack_id=? AND generation_id=? AND key_id=?)
+        SEARCH d USING INDEX uq_content_definitions_pack_id (pack_id=? AND id=?) LEFT-JOIN
+        SEARCH pr USING INDEX sqlite_autoindex_parse_runs_1 (pack_id=? AND id=?) LEFT-JOIN
+        SEARCH ri USING INDEX sqlite_autoindex_parse_run_inputs_1 (pack_id=? AND run_id=? AND input_no=?) LEFT-JOIN
+        SEARCH f USING INDEX sqlite_autoindex_file_objects_1 (id=?) LEFT-JOIN
+        CORRELATED SCALAR SUBQUERY 1
+        SEARCH t USING INDEX sqlite_autoindex_catalog_query_terms_2 (pack_id=? AND generation_id=? AND key_id=? AND role=? AND locale=?)
+        CORRELATED SCALAR SUBQUERY 2
+        SEARCH t USING INDEX sqlite_autoindex_catalog_query_terms_2 (pack_id=? AND generation_id=? AND key_id=? AND role=? AND locale=?)
+        CORRELATED SCALAR SUBQUERY 3
+        SEARCH t USING COVERING INDEX sqlite_autoindex_catalog_query_terms_2 (pack_id=? AND generation_id=? AND key_id=? AND role=? AND locale=?)
+        CORRELATED SCALAR SUBQUERY 4
+        SEARCH t USING COVERING INDEX sqlite_autoindex_catalog_query_terms_2 (pack_id=? AND generation_id=? AND key_id=? AND role=? AND locale=?)
+    catalog_query_read_test.go:105: search MATERIALIZE matches
+        SCAN catalog_query_fts VIRTUAL TABLE INDEX 0:M1
+        SEARCH t USING INTEGER PRIMARY KEY (rowid=?)
+        USE TEMP B-TREE FOR GROUP BY
+        SEARCH q USING INDEX catalog_query_browse (pack_id=? AND generation_id=? AND kind=? AND registry=?)
+        SEARCH e USING INDEX sqlite_autoindex_catalog_entries_1 (pack_id=? AND generation_id=? AND key_id=?)
+        SEARCH d USING INDEX uq_content_definitions_pack_id (pack_id=? AND id=?) LEFT-JOIN
+        SEARCH pr USING INDEX sqlite_autoindex_parse_runs_1 (pack_id=? AND id=?) LEFT-JOIN
+        SEARCH ri USING INDEX sqlite_autoindex_parse_run_inputs_1 (pack_id=? AND run_id=? AND input_no=?) LEFT-JOIN
+        SEARCH f USING INDEX sqlite_autoindex_file_objects_1 (id=?) LEFT-JOIN
+        SEARCH matches USING AUTOMATIC COVERING INDEX (key_id=?)
+        CORRELATED SCALAR SUBQUERY 3
+        SEARCH t USING INDEX sqlite_autoindex_catalog_query_terms_2 (pack_id=? AND generation_id=? AND key_id=? AND role=? AND locale=?)
+        CORRELATED SCALAR SUBQUERY 4
+        SEARCH t USING INDEX sqlite_autoindex_catalog_query_terms_2 (pack_id=? AND generation_id=? AND key_id=? AND role=? AND locale=?)
+        CORRELATED SCALAR SUBQUERY 5
+        SEARCH t USING COVERING INDEX sqlite_autoindex_catalog_query_terms_2 (pack_id=? AND generation_id=? AND key_id=? AND role=? AND locale=?)
+        CORRELATED SCALAR SUBQUERY 6
+        SEARCH t USING COVERING INDEX sqlite_autoindex_catalog_query_terms_2 (pack_id=? AND generation_id=? AND key_id=? AND role=? AND locale=?)
+        USE TEMP B-TREE FOR ORDER BY
+--- PASS: TestCatalogQueryPlansUseBrowseSeekAndFTSPostings (0.14s)
+=== RUN   TestCatalogQueryUpgradeFrom36RequiresExplicitProjectionBuild
+--- PASS: TestCatalogQueryUpgradeFrom36RequiresExplicitProjectionBuild (0.17s)
+=== RUN   TestCatalogQueryBrowseFullSearchNamesAndScopedCursor
+--- PASS: TestCatalogQueryBrowseFullSearchNamesAndScopedCursor (0.25s)
+=== RUN   TestCatalogQuerySearchSeekRankingAndNormalization
+--- PASS: TestCatalogQuerySearchSeekRankingAndNormalization (0.15s)
+=== RUN   TestCatalogQueryGenerationPinsOldCompleteDataAndRejectsUnready
+--- PASS: TestCatalogQueryGenerationPinsOldCompleteDataAndRejectsUnready (0.15s)
+=== RUN   TestCatalogQueryRecipesDirectTagsDedupMentionAndDetails
+--- PASS: TestCatalogQueryRecipesDirectTagsDedupMentionAndDetails (0.16s)
+=== RUN   TestCatalogQueryBudgetsCursorAndCancel
+--- PASS: TestCatalogQueryBudgetsCursorAndCancel (0.17s)
+=== RUN   TestCatalogQueryFTS5EncodingIntegrityAndDeleteCascade
+--- PASS: TestCatalogQueryFTS5EncodingIntegrityAndDeleteCascade (0.19s)
+PASS
+ok  	mpackstation/internal/store	3.362s

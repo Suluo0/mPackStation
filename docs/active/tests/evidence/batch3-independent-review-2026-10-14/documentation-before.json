@@ -1,0 +1,17 @@
+[
+  {
+    "Algorithm": "SHA256",
+    "Hash": "D7AF2823B2AE89242D8260F7CCF8363267BFB580B5B24C1BED023815D8EA3C47",
+    "Path": "D:\\workIn\\mPackStation\\docs\\active\\project-state\\state.json"
+  },
+  {
+    "Algorithm": "SHA256",
+    "Hash": "FF60BF6E784ABB2B09372B1E1CAC3E4EC8C3B4FBA8D88AF0983254A8763F1F12",
+    "Path": "D:\\workIn\\mPackStation\\docs\\active\\project-state\\HANDOFF.md"
+  },
+  {
+    "Algorithm": "SHA256",
+    "Hash": "F81D92A51A3041A7CD5507A432593834589E886B37348E5F9C577392995A17D9",
+    "Path": "D:\\workIn\\mPackStation\\docs\\active\\issues\\architecture-defects-2026-10-13.md"
+  }
+]

@@ -1,0 +1,23 @@
+{
+  "recorded_at_local": "2026-10-09 03:24:41",
+  "checks": [
+    {
+      "module": "app/CatalogContext.tsx",
+      "expectedPresent": true
+    },
+    {
+      "module": "api/http.ts",
+      "expectedPresent": true
+    },
+    {
+      "module": "editor/ModeIndex.tsx",
+      "expectedPresent": true
+    },
+    {
+      "module": "editor/ModeGraph.tsx",
+      "expectedPresent": true
+    }
+  ],
+  "serviceRestart": false,
+  "scope": "served Vite source checks after native same-byte writes; source mismatch observed before this correction"
+}

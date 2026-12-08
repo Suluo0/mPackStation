@@ -1,0 +1,98 @@
+{
+  "recorded_at_local": "2026-10-08 14:55:29",
+  "branches": [
+    {
+      "expanded": "false",
+      "name": "内容管理"
+    },
+    {
+      "expanded": "false",
+      "name": "模组管理189/189"
+    },
+    {
+      "expanded": "false",
+      "name": "物品管理"
+    },
+    {
+      "expanded": "false",
+      "name": "配方管理"
+    },
+    {
+      "expanded": "false",
+      "name": "资源包与项目文件"
+    },
+    {
+      "expanded": "false",
+      "name": "任务书管理"
+    },
+    {
+      "expanded": "false",
+      "name": "自建内容管理0"
+    }
+  ],
+  "search": [
+    {
+      "placeholder": "搜：#标签 @来源 /正则 文本…",
+      "value": ""
+    }
+  ],
+  "trace": [
+    {
+      "at": "2026-10-08T06:39:44.508Z",
+      "detail": {
+        "navigation": "reload",
+        "timeOrigin": 1791441584277.1
+      },
+      "kind": "document-start"
+    },
+    {
+      "at": "2026-10-08T06:40:34.621Z",
+      "detail": {
+        "path": "*",
+        "triggeredBy": "D:\\workIn\\mPackStation\\apps\\web3\\src\\app\\developmentRefreshTrace.ts"
+      },
+      "kind": "full-reload-request"
+    },
+    {
+      "at": "2026-10-08T06:40:35.491Z",
+      "detail": {
+        "navigation": "reload",
+        "timeOrigin": 1791441635276.7
+      },
+      "kind": "document-start"
+    },
+    {
+      "at": "2026-10-08T06:40:53.370Z",
+      "detail": {
+        "path": "*",
+        "triggeredBy": "D:\\workIn\\mPackStation\\apps\\web3\\src\\app\\developmentRefreshTrace.ts"
+      },
+      "kind": "full-reload-request"
+    },
+    {
+      "at": "2026-10-08T06:40:54.443Z",
+      "detail": {
+        "navigation": "reload",
+        "timeOrigin": 1791441654276.1
+      },
+      "kind": "document-start"
+    },
+    {
+      "at": "2026-10-08T06:47:01.857Z",
+      "detail": {
+        "path": "*",
+        "triggeredBy": "D:\\workIn\\mPackStation\\apps\\web3\\src\\app\\developmentRefreshTrace.ts"
+      },
+      "kind": "full-reload-request"
+    },
+    {
+      "at": "2026-10-08T06:47:02.049Z",
+      "detail": {
+        "navigation": "reload",
+        "timeOrigin": 1791442021878.7
+      },
+      "kind": "document-start"
+    }
+  ],
+  "copy_result": "Project Kindling bak"
+}

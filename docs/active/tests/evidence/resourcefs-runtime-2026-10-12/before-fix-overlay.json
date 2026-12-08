@@ -1,0 +1,6 @@
+{
+  "Replace": {
+    "D:\\workIn\\mPackStation\\apps\\server\\internal\\store\\catalog_query_order_projection.go": "D:\\workIn\\mPackStation\\docs\\active\\tests\\evidence\\resourcefs-runtime-2026-10-12\\ordering-before.go.txt",
+    "D:\\workIn\\mPackStation\\apps\\server\\internal\\store\\catalog_generation_repo.go": "D:\\workIn\\mPackStation\\docs\\active\\tests\\evidence\\resourcefs-runtime-2026-10-12\\publisher-before.go.txt"
+  }
+}

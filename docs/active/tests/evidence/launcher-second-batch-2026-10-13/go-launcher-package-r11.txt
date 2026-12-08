@@ -1,0 +1,68 @@
+=== RUN   TestRecommendMemory_CalibratedAgainstRealInstance
+--- PASS: TestRecommendMemory_CalibratedAgainstRealInstance (0.00s)
+=== RUN   TestRecommendMemory_RangeIsMonotonic
+=== RUN   TestRecommendMemory_RangeIsMonotonic/大内存多模组
+=== RUN   TestRecommendMemory_RangeIsMonotonic/大内存少模组
+=== RUN   TestRecommendMemory_RangeIsMonotonic/中等内存多模组
+=== RUN   TestRecommendMemory_RangeIsMonotonic/小内存多模组
+=== RUN   TestRecommendMemory_RangeIsMonotonic/极小内存
+--- PASS: TestRecommendMemory_RangeIsMonotonic (0.00s)
+    --- PASS: TestRecommendMemory_RangeIsMonotonic/大内存多模组 (0.00s)
+    --- PASS: TestRecommendMemory_RangeIsMonotonic/大内存少模组 (0.00s)
+    --- PASS: TestRecommendMemory_RangeIsMonotonic/中等内存多模组 (0.00s)
+    --- PASS: TestRecommendMemory_RangeIsMonotonic/小内存多模组 (0.00s)
+    --- PASS: TestRecommendMemory_RangeIsMonotonic/极小内存 (0.00s)
+=== RUN   TestRecommendMemory_SmallMachineIsCappedWithNote
+--- PASS: TestRecommendMemory_SmallMachineIsCappedWithNote (0.00s)
+=== RUN   TestRecommendMemory_UnknownTotalFallsBack
+--- PASS: TestRecommendMemory_UnknownTotalFallsBack (0.00s)
+=== RUN   TestRecommendMemory_NoModsStillReturnsPlan
+--- PASS: TestRecommendMemory_NoModsStillReturnsPlan (0.00s)
+=== RUN   TestGameJVMArgs_MediumTierExcludesRiskyFlags
+--- PASS: TestGameJVMArgs_MediumTierExcludesRiskyFlags (0.00s)
+=== RUN   TestJoinJVMArgs_NoSpacesInIndividualArgs
+--- PASS: TestJoinJVMArgs_NoSpacesInIndividualArgs (0.00s)
+=== RUN   TestCountMods_MissingDirIsZero
+--- PASS: TestCountMods_MissingDirIsZero (0.00s)
+=== RUN   TestStartProcessTreeAssignsJobBeforeDescendantCanSpawn
+--- PASS: TestStartProcessTreeAssignsJobBeforeDescendantCanSpawn (0.46s)
+=== RUN   TestLauncherWindowsTreeChildHelper
+--- PASS: TestLauncherWindowsTreeChildHelper (0.00s)
+=== RUN   TestInstall_StreamsPhasesThenResult
+    launcher_test.go:118: fake launcher uses /bin/sh
+--- SKIP: TestInstall_StreamsPhasesThenResult (0.00s)
+=== RUN   TestInstall_FailureResultWinsOverExitCode
+    launcher_test.go:151: fake launcher uses /bin/sh
+--- SKIP: TestInstall_FailureResultWinsOverExitCode (0.00s)
+=== RUN   TestRun_NonZeroExitWithoutResult
+    launcher_test.go:169: fake launcher uses /bin/sh
+--- SKIP: TestRun_NonZeroExitWithoutResult (0.00s)
+=== RUN   TestInstall_ForwardsMcFlag
+    launcher_test.go:190: fake launcher uses /bin/sh
+--- SKIP: TestInstall_ForwardsMcFlag (0.00s)
+=== RUN   TestLaunch_ForwardsArgs
+    launcher_test.go:228: fake launcher uses /bin/sh
+--- SKIP: TestLaunch_ForwardsArgs (0.00s)
+=== RUN   TestLaunch_OptionalArgsOmitted
+    launcher_test.go:270: fake launcher uses /bin/sh
+--- SKIP: TestLaunch_OptionalArgsOmitted (0.00s)
+=== RUN   TestLaunchManaged_CancelBeforeStartedReapsProcessTree
+--- PASS: TestLaunchManaged_CancelBeforeStartedReapsProcessTree (0.13s)
+=== RUN   TestLaunchManaged_CancelAfterStartedKeepsSessionStream
+--- PASS: TestLaunchManaged_CancelAfterStartedKeepsSessionStream (0.15s)
+=== RUN   TestLaunchManaged_ObserverEndAfterStartedReportsLostNotExit
+--- PASS: TestLaunchManaged_ObserverEndAfterStartedReportsLostNotExit (0.07s)
+=== RUN   TestLaunchManaged_RejectsStartedResultWithoutPID
+--- PASS: TestLaunchManaged_RejectsStartedResultWithoutPID (0.07s)
+=== RUN   TestLaunchManaged_ReportsLostAtStreamEndBeforeCLIExit
+--- PASS: TestLaunchManaged_ReportsLostAtStreamEndBeforeCLIExit (0.09s)
+=== RUN   TestInstall_OptionalArgsOmitted
+    launcher_test.go:447: fake launcher uses /bin/sh
+--- SKIP: TestInstall_OptionalArgsOmitted (0.00s)
+=== RUN   TestRun_CanceledContext
+    launcher_test.go:468: fake launcher uses /bin/sh
+--- SKIP: TestRun_CanceledContext (0.00s)
+=== RUN   TestNewRunner
+--- PASS: TestNewRunner (0.02s)
+PASS
+ok  	mpackstation/internal/service/launcher	1.018s

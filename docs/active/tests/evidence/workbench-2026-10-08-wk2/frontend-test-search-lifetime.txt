@@ -1,0 +1,47 @@
+✔ workspace reads request the bounded translation projection and still validate the response (15.1599ms)
+✔ compact transport preserves names, tags, raw definitions and all reference roles and quantities (1.8379ms)
+✔ only an unsupported view falls back during a frontend/backend update (1.6367ms)
+✔ switching catalog scope aborts an in-flight read, including an already aborted scope (0.4683ms)
+✔ a read deadline is distinct from scope cancellation and never falls back or rebuilds (0.4913ms)
+✔ 38,235 items mount only visible rows and a small overscan buffer (0.8052ms)
+✔ the last partial row is reachable, resizing changes columns, and empty lists have zero height (0.167ms)
+✔ warm pinyin searches retain full, initial and mixed syllable matching (8.0414ms)
+✔ renames and translation edits invalidate a warmed item search (0.4547ms)
+✔ the same item ID in a new project uses that project’s actual names (0.1964ms)
+✔ concept searches stay correct after many unrelated query terms (4.9039ms)
+✔ a broad tag search keeps all 38,235 matches but renders only 30 preview rows (34.5894ms)
+✔ ordinary search reports its full count and offers the same complete-result route (27.6193ms)
+✔ small results stay complete and empty searches do not offer a misleading view-all action (11.5984ms)
+✔ historical completions establish a baseline without triggering refresh (0.4789ms)
+✔ success, failed batches and cancellations refresh their durable partial results once (0.1713ms)
+✔ fast tasks completed entirely between polls still refresh (0.1183ms)
+✔ another pack, unrelated tasks and nonterminal progress do not refresh content (0.1025ms)
+✔ a catalog completion is observed even when a parse finished in the same poll (0.1111ms)
+✔ trace survives a document restart, bounds count and includes actual signal details (2.9434ms)
+✔ oversized payloads, corrupt storage and quota errors cannot disrupt the app (11.282ms)
+✔ development signals are distinguished and every listener is removed on dispose (0.7572ms)
+✔ folder contract preserves stable identity, parent and mod membership keys (2.5382ms)
+✔ folder API scopes and encodes each mutation, and keeps empty list responses (13.6448ms)
+✔ description accepts a declared summary or explicit absence and rejects an unknown source (1.4668ms)
+✔ expanded member read is scoped and preserves unreadable-file errors (13.5351ms)
+✔ asset schema accepts real file roles and rejects synthetic mods or malformed hashes (1.7204ms)
+✔ reclassification adapts the real response and refreshes only the affected pack (12.8955ms)
+✔ asset listing uses the backend API path and validates its envelope (0.7059ms)
+✔ a saved classification still refreshes when queuing the catalog fails (0.6741ms)
+✔ browsing thousands of recipes releases old views while retaining recently used views (2.9483ms)
+✔ tail windows widen from the same cursor and retain early output (2.5869ms)
+✔ exact window boundary and incremental replay do not skip output (0.3582ms)
+✔ live output received before history stays present and duplicates merge once (0.5616ms)
+✔ late response after switching sessions never publishes (0.1128ms)
+✔ read errors and non-advancing responses are rejected (0.3897ms)
+✔ all levels including unknown and RAW are on by default; search combines with exclusions (0.1925ms)
+✔ task detail accepts the actual Windows local-offset completion response (13.6889ms)
+✔ task times accept UTC, positive/negative offsets and null, but reject unzoned or malformed values (0.3099ms)
+ℹ tests 39
+ℹ suites 0
+ℹ pass 39
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2011.0035

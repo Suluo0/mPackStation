@@ -1,0 +1,109 @@
+{
+  "recorded_at": "2026-10-12T14:39:46+08:00",
+  "source_schema": 48,
+  "shared_schema": "not opened or migrated; current version unverified",
+  "source_sha256": {
+    "modules/resourcefs/files.go": "aca8f46c1e70b9c0ee48245de1d9349fb5ade7c47572cbdbfc7aba9c8296ce4c",
+    "modules/resourcefs/observation_test.go": "9f157fb517403c8dcf0dd4eae3c8fd75185a05bee22c5b9966268fac37a8619f",
+    "apps/server/internal/store/migrations/0048_project_file_observations.sql": "403c7ba67898b8a7a9e14628be756e594fbb542bce6250c25f2c62a9b7a0c1aa",
+    "apps/server/internal/store/store.go": "78918ffe8b75bc0d52464f29612e44c68671b0f6288369d657b1db6cb36220ac",
+    "apps/server/internal/store/project_file_identity.go": "05a5ab5648bae6f917479b7d96e376355850db4afb33130ab42f98b943d134b5",
+    "apps/server/internal/store/project_file_journal.go": "bd285ad65671f634fe460044351c53b351b04eaa0bf3c75f13d94f9bbb7599ad",
+    "apps/server/internal/store/project_file_registration.go": "c3cefa89e5e99d6fe1a132e5c46150fa8cbc2d7cd55212ad2ee4d788609fbdf9",
+    "apps/server/internal/store/project_file_registration_test.go": "ec8a1ea3bd10f2bdc1365f0907c48b10320151c05353b34af85ff0526898b03d",
+    "apps/server/internal/service/project_file_service.go": "d266a9d30ddda5d53da609832a02e6953d72a7028d04af8da4041f71a78d46bb",
+    "apps/server/internal/service/project_file_registration.go": "06245c21591a70dd226ad8b1368194717ac98ccb1e5e7ee4470f717939ac0a29",
+    "apps/server/internal/httpapi/routes_project_files.go": "550b54912e2a1b39f1653f4f7531021ff14e79cf1d439c6034b61f5144e7d90f",
+    "apps/server/internal/httpapi/project_file_registration_test.go": "cc16e457dbe450e464f213b27b6ae78add1075e428bf7120aa5e7be009cbbe3e",
+    "apps/server/internal/httpapi/project_files_client_fixture_test.go": "f0761706cd4a6ca0810b4a8240e97c2b807567f3a25ddda2e09222bc38ba0b2a",
+    "apps/web3/src/api/projectFiles.ts": "886c436c6fa1e6ccc7c8c81560a4716ec7e6e79cf41bc3fce4665b0ec90bae5e",
+    "apps/web3/src/api/fixtures/project-files.json": "6d5a3bab22019644e28d16756bb6e9bb8ecead12f60edc0d557ba471c4e3405e",
+    "apps/web3/src/app/projectFileAccess.ts": "2177d2845dddda3d072c42e68b287d65af09faab924ae61eb5aca85ea7994d8d",
+    "apps/web3/src/panels/ProjectFilesPanel.tsx": "df0f17a83dea41ae47df82890537f404baab371a021e7a93f16e6efa50bf1123",
+    "apps/web3/src/panels/PackAssetsPanel.tsx": "e07c9cf2784b32c346c46e49a04f0f1c6d8784f43ddd71facc76bca851906b24",
+    "apps/web3/src/panels/panels.css": "a3dc96cc2f7daf7e9d8fe0041731845231f661dbec1c21b4eafe5ba5cc92159f",
+    "apps/web3/tests/project-files-contract.test.mjs": "698f30ef5a9bb90b1c55678bf4ddbb57fa9b26c4155acfadf0a87dbf4d1153fd",
+    "apps/web3/tests/project-file-access.test.mjs": "a67d086fc6ad782e2b3b950238089f14cc17506b90df55ebf27f21dce3fdc187",
+    "apps/web3/tests/project-files.html": "c2b0d6d04c56951c28bda23a4a0871cac0aa881a24ca3079e278324da24dc084",
+    "apps/web3/src/__tests__/projectFiles.tsx": "90ca81096cc27cfc0adab7c6a05bc2adcc5b945f102f24c6929ddcdffde89522"
+  },
+  "checks": [
+    {
+      "cwd": "apps/server",
+      "command": "go test -p 1 ./...",
+      "exit_code": 0,
+      "packages_passed": 13,
+      "log": "backend-tests.txt",
+      "note": "some unchanged packages cached"
+    },
+    {
+      "cwd": "apps/server",
+      "command": "go vet -p 1 ./...",
+      "exit_code": 0,
+      "log": "backend-vet.txt"
+    },
+    {
+      "cwd": "modules/resourcefs",
+      "command": "go test -p 1 ./...",
+      "exit_code": 0,
+      "packages_passed": 2,
+      "log": "module-tests.txt"
+    },
+    {
+      "cwd": "modules/resourcefs",
+      "command": "go vet ./...",
+      "exit_code": 0,
+      "log": "module-vet.txt"
+    },
+    {
+      "cwd": "apps/web3",
+      "command": "node --test --test-concurrency=1 tests/*.test.mjs",
+      "exit_code": 0,
+      "tests": 184,
+      "pass": 184,
+      "fail": 0,
+      "log": "frontend-tests-final.txt"
+    },
+    {
+      "cwd": "apps/web3",
+      "command": "npm run build",
+      "exit_code": 0,
+      "log": "frontend-build-final.txt"
+    }
+  ],
+  "browser": {
+    "url": "http://127.0.0.1:5271/tests/project-files.html",
+    "provider": "existing in-app browser; existing frontend only",
+    "data": "closed mock fetch fixture; no shared database",
+    "verified": [
+      "20 item pages and back navigation",
+      "lazy directory admission and drill-down",
+      "single-file native text preview",
+      "directory create and refresh",
+      "directory context menu creates at selected parent",
+      "pack switch resets directory",
+      "503 and recovery",
+      "600ms delayed prior scope response does not replace new root",
+      "invalid name remains editable and correction succeeds",
+      "success notice when new entry is outside displayed page"
+    ],
+    "records": [
+      "browser-requests.txt",
+      "browser-delayed-switch.txt",
+      "browser-name-correction.txt",
+      "browser-final-state.txt"
+    ],
+    "screenshot": "file-preview.png",
+    "tab": "closed after verification"
+  },
+  "gaps": [
+    "real shared environment migration and API/browser integration",
+    "whole-project registration/reconcile beyond explicit batches",
+    "directory recursive operations",
+    "uniform backend budget and GC",
+    "file changes to published generation",
+    "UI file save/move/delete",
+    "item apply to native files/Git/fixed build",
+    "new pack and real memory/latency/long-use acceptance"
+  ]
+}

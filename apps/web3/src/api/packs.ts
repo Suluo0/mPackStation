@@ -52,6 +52,8 @@ export type CreatePackInput = {
 
 export const listPacks = () => get('/api/packs', packListSchema).then(v => v.items);
 export const getPack = (id: string) => get(`/api/packs/${encodeURIComponent(id)}`, packSchema);
+export const packDirectoryOpenSchema = z.object({packId: z.string(), status: z.literal('requested')});
+export const openPackDirectory = (id: string) => post(`/api/packs/${encodeURIComponent(id)}/directory/open`, {}, packDirectoryOpenSchema);
 export const updatePack = (id: string, body: unknown) => patch(`/api/packs/${encodeURIComponent(id)}`, body, packSchema);
 
 export function createPack(input: CreatePackInput): Promise<Pack> {

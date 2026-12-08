@@ -1,0 +1,58 @@
+{
+  "recordedAtLocal": "2026-10-09 01:20:18",
+  "real": [
+    {
+      "previewRows": 30,
+      "stage": "real-tag-preview",
+      "summary": "标签命中 26759",
+      "tiles": 108,
+      "viewAll": "查看全部 26759 个物品"
+    },
+    {
+      "previewRows": 30,
+      "stage": "real-view-all",
+      "tiles": 108,
+      "toolbar": "索引✕默认排序按名称按 ID按类型物品 26759 / 38235 · 可合成 18571 · 配方 43216网格表格"
+    }
+  ],
+  "fixture": [
+    {
+      "previewRows": 30,
+      "previewText": "标签命中 38235测测试物品 10item_10测测试物品 100item_100测测试物品 1000item_1000测测试物品 10000item_10000测测试物品 10001item_10001测测试物品 10002item_10002测测试物品 10003item_10003测测试物品 10004item_10004测测试物品 10005item_10005测测试物品 10006item_10006测测试物品 10007item_10007测测试物品 10008item_10008测测试物品 10009item_10009测测试物品 1001item_1001测测试物品 10010item_10010测测试物品 10011item_10011测测试物品 10012item_10012测测试物品 10013item_10013测测试物品 10014item_10014测测试物品 10015item_10015测测试物品 10016item_10016测测试物品 10017item_10017测测试物品 10018item_10018测测试物品 10019item_10019测测试物品 1002item_1002测测试物品 10020item_10020测测试物品 10021item_10021测测试物品 10022item_10022测测试物品 10023item_10023测测试物品 10024item_10024查看全部 38235 个物品",
+      "stage": "tag-preview",
+      "tiles": 140
+    },
+    {
+      "stage": "view-all",
+      "tiles": 140,
+      "toolbar": "索引✕默认排序按名称按 ID按类型物品 38235 / 38235 · 可合成 1 · 配方 19335网格表格"
+    },
+    {
+      "last": "fixture:item_38234",
+      "stage": "fixture-last",
+      "tiles": 127
+    }
+  ],
+  "realAllItemsScroll": [
+    {
+      "first": "abnormals_delight:mulberry_cookie",
+      "scroller": [
+        {
+          "height": 364,
+          "top": 0,
+          "total": 210360
+        }
+      ],
+      "stage": "first",
+      "tiles": 108
+    },
+    {
+      "last": "zerocore:debugtool",
+      "stage": "end-settled",
+      "tiles": 99,
+      "top": 209990
+    }
+  ],
+  "focusObservation": "Tab sequence did not reproduce a product defect; locator press on a large grid changed scroll position, not used as proof of a product defect.",
+  "browserMemory": "not measured"
+}

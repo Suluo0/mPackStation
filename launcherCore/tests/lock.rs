@@ -5,8 +5,12 @@ use std::fs;
 use std::path::PathBuf;
 
 fn temp_dir(name: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("mpack-launcher-test-{}", name));
-    let _ = fs::remove_dir_all(&dir);
+    let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .parent()
+        .expect("workspace parent")
+        .join(".tmp")
+        .join("launcher-core-tests")
+        .join(format!("lock-{name}-{}", std::process::id()));
     fs::create_dir_all(&dir).unwrap();
     dir
 }

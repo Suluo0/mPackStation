@@ -1,0 +1,20 @@
+{
+  "recorded_at_local": "2026-10-08 18:47:22",
+  "path": "D:\\workIn\\mc_dev\\modpack\\build\\modrinth\\Project Kindling NeoForge All Candidates Test-1.0.0-all-links.mrpack",
+  "sha256": "c9a0d0f55049dd7705cc04187f064ae96393865888500f1dfb3f301518236f61",
+  "name": "Project Kindling NeoForge All Candidates Test",
+  "dependencies": {
+    "minecraft": "1.21.1",
+    "neoforge": "21.1.247"
+  },
+  "file_count": 195,
+  "total_declared_bytes": 1175032946,
+  "roles": {
+    "mods": 194,
+    "resourcepacks": 1,
+    "shaderpacks": 0,
+    "config": 0
+  },
+  "missing_downloads": 0,
+  "overrides_entries": 377
+}

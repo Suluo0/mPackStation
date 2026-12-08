@@ -1,0 +1,36 @@
+npm notice run mpackstation-web3@0.1.0 build
+npm notice run tsc -b && vite build
+vite v7.3.6 building client environment for production...
+transforming...
+node_modules/zod/v4/core/regexes.js (74:0): A comment
+
+"/** Anchors a pattern source. The interpolation lives here rather than at the call site because
+ * esbuild will not drop a `@__PURE__` call whose own argument interpolates a variable, but it
+ * will drop `anchor(dateSource)`. Keeping it inline pinned `date` into every bundle. */"
+
+in "node_modules/zod/v4/core/regexes.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+node_modules/zod/v4/core/util.js (400:0): A comment
+
+"// Wrapped in a `@__PURE__` IIFE: esbuild never tree-shakes a top-level initializer that contains a member access on `Number`, so the bare object literal survived into every bundle."
+
+in "node_modules/zod/v4/core/util.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+✓ 3661 modules transformed.
+[plugin vite:reporter] 
+(!) D:/workIn/mPackStation/apps/web3/src/api/mods.ts is dynamically imported by D:/workIn/mPackStation/apps/web3/src/panels/StorePanel.tsx but also statically imported by D:/workIn/mPackStation/apps/web3/src/app/PackSummaryContext.tsx, D:/workIn/mPackStation/apps/web3/src/dock/ProblemsPanel.tsx, D:/workIn/mPackStation/apps/web3/src/panels/ModDescriptionRow.tsx, D:/workIn/mPackStation/apps/web3/src/panels/SourcesPanel.tsx, D:/workIn/mPackStation/apps/web3/src/panels/StorePanel.tsx, dynamic import will not move module into another chunk.
+
+rendering chunks...
+computing gzip size...
+dist/index.html                     0.40 kB │ gzip:   0.27 kB
+dist/assets/index-BbxBhjgV.css     56.53 kB │ gzip:  10.55 kB
+dist/assets/index-8vbI5krK.js   1,377.29 kB │ gzip: 485.08 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 4.78s
+npm notice
+npm notice New minor version of npm available! 12.0.2 -> 12.2.0
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.0
+npm notice To update run: npm install -g npm@12.2.0
+npm notice

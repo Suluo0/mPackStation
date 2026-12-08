@@ -1,6 +1,9 @@
 package service
 
-import "strings"
+import (
+	"strings"
+	"unicode"
+)
 
 /*
 模组搜索别名表（2026-10-03，人工核实种子）：玩家搜缩写/社区译名，
@@ -27,11 +30,23 @@ var modSearchAliases = map[string]string{
 	"jade":  "jade",
 }
 
-/*
-expandModSearchAlias：查询命中别名则返回对应 slug。
+// 人工维护现有中文种子的全拼与首字母；不声称能翻译平台上的任意英文模组名。
+var modSearchPinyin = map[string]string{
+	"yingyongnengyuan": "ae2", "yyny": "ae2",
+	"jingzhicunchu": "sophisticated-storage", "jzcc": "sophisticated-storage",
+	"jingzhibeibao": "sophisticated-backpacks", "jzbb": "sophisticated-backpacks",
+	"tongyongjixie": "mekanism", "tyjx": "mekanism",
+	"jixiedongli": "create", "jxdl": "create",
+	"chenjingongcheng": "immersive-engineering", "cjgc": "immersive-engineering",
+	"musesenlin": "the-twilight-forest", "mssl": "the-twilight-forest",
+	"nongfuleshi": "farmers-delight", "nfls": "farmers-delight",
+	"pingguopi": "appleskin", "pgp": "appleskin",
+	"chouti": "storage-drawers", "ct": "storage-drawers",
+}
 
-	精确命中优先；长度≥3 的查询允许编辑距离 ≤1（"aer" → "ae2"）。
-*/
+// expandModSearchAlias 先精确匹配；中文至少两字可匹配唯一前缀。
+// 拼音仅完整全拼／首字母，不对短英文和拼音做模糊扩展。
+// 最后保留长度 ≥3 的编辑距离 1 容错，但不同 slug 的歧义不猜测。
 func expandModSearchAlias(query string) string {
 	q := strings.ToLower(strings.TrimSpace(query))
 	if q == "" {
@@ -40,14 +55,48 @@ func expandModSearchAlias(query string) string {
 	if slug, ok := modSearchAliases[q]; ok {
 		return slug
 	}
-	if len([]rune(q)) >= 3 {
-		for alias, slug := range modSearchAliases {
-			if levenshtein(q, strings.ToLower(alias)) <= 1 {
-				return slug
-			}
+	if slug, ok := modSearchPinyin[q]; ok {
+		return slug
+	}
+	allHan := true
+	for _, r := range q {
+		if !unicode.Is(unicode.Han, r) {
+			allHan = false
+			break
 		}
 	}
+	if allHan && len([]rune(q)) >= 2 {
+		var matches []string
+		for alias, slug := range modSearchAliases {
+			if strings.HasPrefix(alias, q) {
+				matches = append(matches, slug)
+			}
+		}
+		if len(matches) > 0 {
+			return uniqueModSearchSlug(matches)
+		}
+	}
+	if len([]rune(q)) >= 3 {
+		var matches []string
+		for alias, slug := range modSearchAliases {
+			if levenshtein(q, strings.ToLower(alias)) <= 1 {
+				matches = append(matches, slug)
+			}
+		}
+		return uniqueModSearchSlug(matches)
+	}
 	return ""
+}
+
+func uniqueModSearchSlug(matches []string) string {
+	var candidate string
+	for _, slug := range matches {
+		if candidate != "" && candidate != slug {
+			return ""
+		}
+		candidate = slug
+	}
+	return candidate
 }
 
 /* levenshtein：标准双行动态规划。别名表量小（十几行），无性能压力。 */

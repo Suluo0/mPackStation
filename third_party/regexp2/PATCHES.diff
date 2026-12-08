@@ -1,0 +1,149 @@
+--- a/runner.go
++++ b/runner.go
+@@ -622,14 +622,14 @@
+ 			}
+ 
+ 		case syntax.Bol:
+-			if r.leftchars() > 0 && r.charAt(r.textPos()-1) != '\n' {
++			if r.leftchars() > 0 && !r.isLineTerminator(r.charAt(r.textPos()-1)) {
+ 				break
+ 			}
+ 			r.advance(0)
+ 			continue
+ 
+ 		case syntax.Eol:
+-			if r.rightchars() > 0 && r.charAt(r.textPos()) != '\n' {
++			if r.rightchars() > 0 && !r.isLineTerminator(r.charAt(r.textPos())) {
+ 				break
+ 			}
+ 			r.advance(0)
+@@ -1444,7 +1444,7 @@
+ 			cmpos--
+ 			pos--
+ 
+-			if unicode.ToLower(r.Runtext[cmpos]) != unicode.ToLower(r.Runtext[pos]) {
++			if r.referenceFold(r.Runtext[cmpos]) != r.referenceFold(r.Runtext[pos]) {
+ 				return false
+ 			}
+ 		}
+@@ -2302,6 +2302,13 @@
+ }
+ 
+ func (r *Runner) IsECMABoundary(index int) bool {
++	if r.re.options&Unicode == 0 {
++		word := func(ch rune) bool {
++			return ch >= 'A' && ch <= 'Z' || ch >= 'a' && ch <= 'z' || ch >= '0' && ch <= '9' || ch == '_'
++		}
++		return (index > 0 && word(r.Runtext[index-1])) !=
++			(index < r.Runtextend && word(r.Runtext[index]))
++	}
+ 	return (index > 0 && syntax.IsECMAWordChar(r.Runtext[index-1])) !=
+ 		(index < r.Runtextend && syntax.IsECMAWordChar(r.Runtext[index]))
+ }
+@@ -2443,3 +2450,20 @@
+ func (r *Runner) MatchIndex(cap int) int {
+ 	return r.runmatch.matchIndex(cap)
+ }
++
++// ECMAScript without u compares UTF-16 units using Canonicalize.
++func (r *Runner) referenceFold(ch rune) rune {
++	if r.re.options&ECMAScript != 0 && r.re.options&Unicode == 0 {
++		return syntax.ECMACanonical(ch)
++	}
++	return unicode.ToLower(ch)
++}
++
++// ECMAScript multiline anchors recognize all four JavaScript line terminators.
++// Other modes retain the upstream LF-only anchor behavior.
++func (r *Runner) isLineTerminator(ch rune) bool {
++	if r.re.options&ECMAScript != 0 {
++		return ch == '\n' || ch == '\r' || ch == '\u2028' || ch == '\u2029'
++	}
++	return ch == '\n'
++}
+--- a/syntax/charclass.go
++++ b/syntax/charclass.go
+@@ -66,7 +66,7 @@
+ 
+ var (
+ 	AnyClass          = getCharSetFromOldString([]rune{0}, false)
+-	ECMAAnyClass      = getCharSetFromOldString([]rune{0, 0x000a, 0x000b, 0x000d, 0x000e}, false)
++	ECMAAnyClass      = getCharSetFromOldString([]rune{0, 0x000a, 0x000b, 0x000d, 0x000e, 0x2028, 0x202a}, false)
+ 	NoneClass         = getCharSetFromOldString(nil, false)
+ 	ECMAWordClass     = getCharSetFromOldString(ecmaWord, false)
+ 	NotECMAWordClass  = getCharSetFromOldString(ecmaWord, true)
+@@ -745,7 +745,7 @@
+ 
+ // Adds to the class any case-equivalence versions of characters already
+ // in the class. Used for case-insensitivity.
+-func (c *CharSet) addCaseEquivalences() {
++func (c *CharSet) addCaseEquivalences(options ...RegexOptions) {
+ 	// we already have all case equiv
+ 	if c.anything {
+ 		return
+@@ -758,6 +758,9 @@
+ 		for i := r.First; i <= r.Last; i++ {
+ 			equiv := tryFindCaseEquivalences(i)
+ 			for _, eq := range equiv {
++				if len(options) > 0 && options[0]&ECMAScript != 0 && options[0]&Unicode == 0 && ECMACanonical(i) != ECMACanonical(eq) {
++					continue
++				}
+ 				c.ranges = append(c.ranges, SingleRange{First: eq, Last: eq})
+ 			}
+ 		}
+--- a/syntax/parser.go
++++ b/syntax/parser.go
+@@ -1605,6 +1605,16 @@
+ 
+ 	backpos := p.textpos()
+ 	ch := p.rightChar(0)
++	// Annex B preserves an invalid control escape outside a character class as
++	// the literal backslash and c; treating it as c would match unrelated IDs.
++	if ch == 'c' && p.useOptionE() && !p.useOptionU() &&
++		(p.charsRight() < 2 || !(p.rightChar(1) >= 'A' && p.rightChar(1) <= 'Z' || p.rightChar(1) >= 'a' && p.rightChar(1) <= 'z')) {
++		p.moveRight(1)
++		if scanOnly {
++			return nil, nil
++		}
++		return newRegexNodeStr(NtMulti, p.options, []rune{'\\', 'c'}), nil
++	}
+ 
+ 	// Allow \k<foo> instead of \<foo>, which is now deprecated.
+ 
+@@ -2276,10 +2286,16 @@
+ 			r, err = p.scanHex(4)
+ 		}
+ 	case 'a':
++		if p.useOptionE() && !p.useOptionU() {
++			return 'a', nil
++		}
+ 		return '\u0007', nil
+ 	case 'b':
+ 		return '\b', nil
+ 	case 'e':
++		if p.useOptionE() && !p.useOptionU() {
++			return 'e', nil
++		}
+ 		return '\u001B', nil
+ 	case 'f':
+ 		return '\f', nil
+--- a/syntax/tree.go
++++ b/syntax/tree.go
+@@ -205,7 +205,7 @@
+ 			}*/
+ 			set := &CharSet{}
+ 			set.addChar(ch)
+-			set.addCaseEquivalences()
++			set.addCaseEquivalences(n.Options)
+ 			t := NtSet
+ 
+ 			switch n.T {
+@@ -226,7 +226,7 @@
+ 		// just to be safe we don't modify the original set pointer
+ 		// just in case it's used in a case-sensitive area
+ 		s := n.Set.Copy()
+-		s.addCaseEquivalences()
++		s.addCaseEquivalences(n.Options)
+ 		n.Set = &s
+ 		n.Options &= ^IgnoreCase
+ 	}

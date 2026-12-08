@@ -14,12 +14,34 @@ func TestExpandModSearchAlias(t *testing.T) {
 		{"应用能源2", "ae2"},
 		{"ae2", "ae2"},
 		{"aer", "ae2"}, // 编辑距离 1
-		{"sop", ""},    // 无别名命中（排序分兜底）
+		{"通用", "mekanism"},
+		{"通用机", "mekanism"},
+		{"通", ""},
+		{"精致", ""}, // 两个不同模组共有前缀，不猜测
+		{"jingzhicunchu", "sophisticated-storage"},
+		{"tongyongjixie", "mekanism"},
+		{" TYJX ", "mekanism"},
+		{"jxdl", "create"},
+		{"chenjingongcheng", "immersive-engineering"},
+		{"musesenlin", "the-twilight-forest"},
+		{"tong", ""}, // 短拼音不扩大成全网模组
+		{"sop", ""},  // 无别名命中（排序分兜底）
 		{"随便什么", ""},
 	}
 	for _, c := range cases {
 		if got := expandModSearchAlias(c.in); got != c.want {
 			t.Fatalf("expandModSearchAlias(%q) = %q, want %q", c.in, got, c.want)
+		}
+	}
+}
+
+func TestUniqueModSearchSlugRejectsAmbiguity(t *testing.T) {
+	if uniqueModSearchSlug([]string{"ae2", "ae2"}) != "ae2" {
+		t.Fatal("多个别名属于同一模组时应允许扩展")
+	}
+	for _, matches := range [][]string{{"create", "ae2"}, {"ae2", "create"}, nil} {
+		if got := uniqueModSearchSlug(matches); got != "" {
+			t.Fatalf("ambiguous/empty aliases = %q, want empty", got)
 		}
 	}
 }

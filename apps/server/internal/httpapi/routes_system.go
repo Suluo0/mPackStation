@@ -2,14 +2,36 @@ package httpapi
 
 import (
 	"encoding/json"
+	"log/slog"
+	"mpackstation/internal/logging"
 	"mpackstation/internal/service"
 	"net/http"
+	"strconv"
 	"time"
 )
 
 func registerSystemRoutes(mux *http.ServeMux, app *service.API, version string) {
 	mux.HandleFunc("GET /api/healthz", func(w http.ResponseWriter, r *http.Request) {
 		WriteJSON(w, http.StatusOK, map[string]any{"status": "ok", "version": version})
+	})
+	// 工程日志回看（B1）：日志本身写文件，这里只是把内存里最近 N 条读出来，
+	// 供「运行栏」在没有会话的时候也能看见后端最近发生了什么。
+	// since= 传上次返回的 next_seq 即可只拿增量。
+	mux.HandleFunc("GET /api/logs/tail", func(w http.ResponseWriter, r *http.Request) {
+		lg, ok := slog.Default().Handler().(*logging.Logger)
+		if !ok {
+			WriteJSON(w, http.StatusOK, map[string]any{"items": []any{}, "nextSeq": 0, "level": "info"})
+			return
+		}
+		since, _ := strconv.ParseUint(r.URL.Query().Get("since"), 10, 64)
+		limit := queryLimit(r, "limit", 200)
+		if limit < 0 {
+			limit = 200
+		}
+		items, next := lg.Tail(since, limit)
+		WriteJSON(w, http.StatusOK, map[string]any{
+			"items": items, "nextSeq": next, "level": lg.Level().String(),
+		})
 	})
 	// Instance identity: which data directory does the process on THIS port
 	// actually serve. Startup scripts assert on this before running any write
@@ -119,6 +141,34 @@ func registerSystemRoutes(mux *http.ServeMux, app *service.API, version string) 
 		}
 		WriteJSON(w, http.StatusAccepted, map[string]any{"launched": true})
 	})
+	// 运行目标解析：选了包就有目录（用户 2026-10-06 口径）。
+	// 最近安装的目录 > <dataDir>/instances/<包名> 兜底，同时带回最新 ready
+	// mrpack 产物让「安装游戏文件」可以零参数起步。
+	mux.HandleFunc("GET /api/packs/{packId}/run-target", func(w http.ResponseWriter, r *http.Request) {
+		t, err := app.PackRunTarget(r.Context(), r.PathValue("packId"))
+		if err != nil {
+			writeError(w, r, err)
+			return
+		}
+		WriteJSON(w, http.StatusOK, t)
+	})
+	// B4 收口：把「这个包跑在哪个目录」显式绑定到包上。换了目录就调一次，
+	// 之后运行面板永远直接落到这里，不再走推导链。
+	mux.HandleFunc("POST /api/packs/{packId}/run-target/bind", func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			MinecraftDir string `json:"minecraftDir"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+			writeError(w, r, &service.DomainError{Status: 400, Code: "bad_request", Message: err.Error()})
+			return
+		}
+		t, err := app.BindPackInstanceDir(r.Context(), r.PathValue("packId"), body.MinecraftDir)
+		if err != nil {
+			writeError(w, r, err)
+			return
+		}
+		WriteJSON(w, http.StatusOK, t)
+	})
 	mux.HandleFunc("POST /api/launcher/install", func(w http.ResponseWriter, r *http.Request) {
 		var p service.LauncherInstallPayload
 		if err := json.NewDecoder(r.Body).Decode(&p); err != nil {
@@ -132,19 +182,24 @@ func registerSystemRoutes(mux *http.ServeMux, app *service.API, version string) 
 		}
 		WriteJSON(w, http.StatusAccepted, map[string]any{"taskId": t.ID})
 	})
-	mux.HandleFunc("POST /api/launcher/launch", func(w http.ResponseWriter, r *http.Request) {
-		var p service.LauncherLaunchPayload
-		if err := json.NewDecoder(r.Body).Decode(&p); err != nil {
-			writeError(w, r, &service.DomainError{Status: 400, Code: "bad_request", Message: err.Error()})
-			return
+	launch := func(aiDebug bool) http.HandlerFunc {
+		return func(w http.ResponseWriter, r *http.Request) {
+			var p service.LauncherLaunchPayload
+			if err := json.NewDecoder(r.Body).Decode(&p); err != nil {
+				writeError(w, r, &service.DomainError{Status: 400, Code: "bad_request", Message: err.Error()})
+				return
+			}
+			p.AIDebug = aiDebug
+			t, _, err := app.SubmitLauncherLaunch(r.Context(), p)
+			if err != nil {
+				writeError(w, r, err)
+				return
+			}
+			WriteJSON(w, http.StatusAccepted, map[string]any{"taskId": t.ID})
 		}
-		t, _, err := app.SubmitLauncherLaunch(r.Context(), p)
-		if err != nil {
-			writeError(w, r, err)
-			return
-		}
-		WriteJSON(w, http.StatusAccepted, map[string]any{"taskId": t.ID})
-	})
+	}
+	mux.HandleFunc("POST /api/launcher/launch", launch(false))
+	mux.HandleFunc("POST /api/launcher/launch-ai-debug", launch(true))
 	// 已安装版本查询：启动要用内核实际装出来的版本目录 ID，前端必须先能看到它，
 	// 否则只能拿包的 mc_version 去猜（缺陷 O2）。
 	mux.HandleFunc("GET /api/launcher/installs", func(w http.ResponseWriter, r *http.Request) {
@@ -154,6 +209,16 @@ func registerSystemRoutes(mux *http.ServeMux, app *service.API, version string) 
 			return
 		}
 		WriteJSON(w, http.StatusOK, map[string]any{"installs": list})
+	})
+	// 内存推荐：按物理内存 + mods/ 里的模组数给出堆区间与 JVM 调优参数。
+	// 启动任务在缺参时也走同一套算法兜底，避免前端与服务端两个口径。
+	mux.HandleFunc("GET /api/launcher/memory", func(w http.ResponseWriter, r *http.Request) {
+		plan, err := app.LauncherMemoryPlan(r.Context(), r.URL.Query().Get("minecraftDir"))
+		if err != nil {
+			writeError(w, r, err)
+			return
+		}
+		WriteJSON(w, http.StatusOK, plan)
 	})
 	mux.HandleFunc("GET /api/meta/mc-versions", func(w http.ResponseWriter, r *http.Request) {
 		v, err := app.MCVersions(r.Context())

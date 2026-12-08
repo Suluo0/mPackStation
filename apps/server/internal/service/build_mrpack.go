@@ -4,9 +4,13 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"log/slog"
+	"os"
+	"path/filepath"
 	"sort"
 	"strings"
 
+	"mpackstation/internal/provider"
 	"mpackstation/internal/store"
 )
 
@@ -82,13 +86,17 @@ func (a *API) assembleFromPackAuthority(ctx context.Context, pack store.PackReco
 		return nil, err
 	}
 	unresolved := make([]string, 0, 4)
+	// 未解决的模组要回实例目录找 jar，得记住它对应的文件名。
+	unresolvedSources := make(map[string]store.PackAssemblySource, 4)
 	files := make([]mrpackFile, 0, len(sources))
 	for _, s := range sources {
 		if s.Status == "disabled" {
 			continue // 用户关掉的模组不进包。
 		}
 		if s.DownloadURL == "" || s.FileName == "" {
-			unresolved = append(unresolved, displayOrID(s.DisplayName, s.ModID))
+			name := displayOrID(s.DisplayName, s.ModID)
+			unresolved = append(unresolved, name)
+			unresolvedSources[name] = s
 			continue
 		}
 		files = append(files, mrpackFile{
@@ -102,13 +110,91 @@ func (a *API) assembleFromPackAuthority(ctx context.Context, pack store.PackReco
 			FileSize:  s.SizeBytes,
 		})
 	}
+	// 没有可下载地址的模组，只要 jar 还在实例目录里，就按 mrpack 规范塞进
+	// overrides/mods/ 直接随包发布 —— 安装方不需要联网也能装上。
+	// 以前这里一律兜成 422，于是「十几个冷门模组没找到直链」会让整个包构建不出来；
+	// 实际上这些模组是本地就有字节的，只是平台侧没有可复现的 URL。
+	// 本地也没有字节的才真的算未解决（那确实装不出来）。
+	overrides := make([]BuildFile, 0, len(unresolved))
+	if len(unresolved) > 0 {
+		modsDir := a.packModsDir(ctx, pack.ID, pack.Name)
+		remaining := make([]string, 0, len(unresolved))
+		// 台账里没有「这个条目属于哪个子目录」这一列（导入时也没分开登记，
+		// 于是资源包会和模组一起躺在 pack_mods 里）。所以按约定目录依次找：
+		// 找到哪个目录，就放回 overrides/ 下的同一个目录 —— 装回去才在正确的位置。
+		instanceRoot := filepath.Dir(modsDir)
+		for _, name := range unresolved {
+			src := unresolvedSources[name]
+			base := filepath.Base(src.FileName) // 只取基名，防目录穿越
+			var placed string
+			for _, sub := range overrideSearchDirs {
+				p := filepath.Join(instanceRoot, sub, base)
+				b, rerr := os.ReadFile(p)
+				if rerr != nil || len(b) == 0 {
+					continue
+				}
+				overrides = append(overrides, BuildFile{Path: "overrides/" + sub + "/" + base, Content: b})
+				placed = sub
+				slog.Info("build: shipping file without download url as override",
+					"pack_id", pack.ID, "file", base, "dir", sub, "bytes", len(b))
+				break
+			}
+			if placed == "" {
+				remaining = append(remaining, name)
+			}
+		}
+		unresolved = remaining
+	}
 	if len(unresolved) > 0 {
 		sort.Strings(unresolved)
+		// C3：完整清单只进日志与 details，不再拼进 Message。
+		// 以前 188 个模组名会被逗号拼成一条巨长的 message 直接怼在列表里，
+		// 用户既读不动，也没法从这条信息里知道该去修哪一个。
+		// 现在 Message 只说「多少个、去哪看」，details 给截断后的样例 + 全量。
+		slog.Warn("build blocked: mods without downloadable source",
+			"pack_id", pack.ID, "pack_version", version.Version,
+			"count", len(unresolved), "mods", strings.Join(unresolved, ", "))
+		sample := unresolved
+		if len(sample) > 10 {
+			sample = sample[:10]
+		}
+		// C3 补漏：details 也只给样例。HTTP 响应体同样不该背 188 个名字，
+		// 全量清单的唯一权威来源是工程日志（上面那条 WARN）。
 		return nil, &DomainError{Status: 422, Code: "build_mod_source_unresolved",
-			Message: fmt.Sprintf("%d 个模组没有可下载地址（本地 jar 或选中项缺失），构建已阻止: %s", len(unresolved), strings.Join(unresolved, ", ")),
-			Details: map[string]any{"mods": unresolved}}
+			Message: fmt.Sprintf("%d 个模组没有可下载地址（本地 jar 或选中项缺失），构建已阻止；完整清单见工程日志，前 %d 个：%s",
+				len(unresolved), len(sample), strings.Join(sample, ", ")),
+			Details: map[string]any{"mods": sample, "count": len(unresolved), "sample_size": len(sample)}}
 	}
-	if len(files) == 0 {
+	assets, err := a.repo.ListPackAssets(ctx, pack.ID)
+	if err != nil {
+		return nil, err
+	}
+	for _, asset := range assets {
+		if !validPackAssetPath(asset.LogicalPath) || importFileKind(asset.LogicalPath) == "mod" {
+			return nil, ErrInvalidBuildInput
+		}
+		if provider.IsDirectDownloadURL(asset.DownloadURL) && len(asset.File.SHA512) == 128 {
+			requirement := "required"
+			if !asset.Required {
+				requirement = "optional"
+			}
+			env := mrpackEnv{Client: requirement, Server: requirement}
+			if asset.Kind == "resourcepack" {
+				env.Server = "unsupported"
+			}
+			files = append(files, mrpackFile{Path: asset.LogicalPath, Hashes: mrpackHashes{SHA1: asset.File.SHA1, SHA512: asset.File.SHA512}, Env: env, Downloads: []string{asset.DownloadURL}, FileSize: asset.File.SizeBytes})
+			continue
+		}
+		data, err := a.readSelectedPackAsset(ctx, pack, asset)
+		if err == nil {
+			_, _, _, err = validateMeasuredDownload(asset.File.SHA1, asset.File.SHA256, data)
+		}
+		if err != nil {
+			return nil, &DomainError{Status: 422, Code: "build_asset_unavailable", Message: "项目文件缺失或与登记内容不一致：" + asset.LogicalPath}
+		}
+		overrides = append(overrides, BuildFile{Path: "overrides/" + asset.LogicalPath, Content: data})
+	}
+	if len(files) == 0 && len(overrides) == 0 {
 		return nil, &DomainError{Status: 422, Code: "build_no_mods", Message: "整合包里没有任何模组，装配结果为空"}
 	}
 	manifest := newMrpackManifest(pack, version.Version, files)
@@ -116,9 +202,11 @@ func (a *API) assembleFromPackAuthority(ctx context.Context, pack store.PackReco
 	if err != nil {
 		return nil, ErrInvalidBuildInput
 	}
-	// overrides/ 暂不装配（任务书、内容文档、资源包进 overrides 是下一步），
-	// 但按规范保留空的 overrides 目录声明，安装方不会因缺字段而报错。
-	return []BuildFile{{Path: mrpackManifestPath, Content: data}}, nil
+	// 明确登记的项目文件保留逻辑路径，不能作为mods文件名拼接。
+	out := make([]BuildFile, 0, 1+len(overrides))
+	out = append(out, BuildFile{Path: mrpackManifestPath, Content: data})
+	out = append(out, overrides...)
+	return out, nil
 }
 
 // assertPackBuildable 是构建前的冲突闸门。
@@ -144,9 +232,17 @@ func (a *API) assertPackBuildable(ctx context.Context, packID string) error {
 		return nil
 	}
 	sort.Strings(blocking)
+	// 同上（C3）：完整清单进日志，Message 只给前若干条。
+	slog.Warn("build blocked: unresolved conflicts",
+		"pack_id", packID, "count", len(blocking), "conflicts", strings.Join(blocking, "; "))
+	sample := blocking
+	if len(sample) > 10 {
+		sample = sample[:10]
+	}
 	return &DomainError{Status: 409, Code: "build_unresolved_conflicts",
-		Message: fmt.Sprintf("%d 个冲突未解决，构建出来的包装上游戏会直接崩: %s", len(blocking), strings.Join(blocking, "; ")),
-		Details: map[string]any{"conflicts": blocking}}
+		Message: fmt.Sprintf("%d 个冲突未解决，构建出来的包装上游戏会直接崩；完整清单见工程日志，前 %d 个：%s",
+			len(blocking), len(sample), strings.Join(sample, "; ")),
+		Details: map[string]any{"conflicts": sample, "count": len(blocking), "sample_size": len(sample)}}
 }
 
 func newMrpackManifest(pack store.PackRecord, version string, files []mrpackFile) mrpackManifest {
@@ -162,6 +258,12 @@ func newMrpackManifest(pack store.PackRecord, version string, files []mrpackFile
 		Files: files, Dependencies: deps,
 	}
 }
+
+// overrideSearchDirs 是「包内携带的文件」在实例目录里可能的存放位置。
+// 顺序即优先级：mods 在前，因为台账里的绝大多数条目确实是模组。
+// 资源包、光影包被一并登记进 pack_mods（导入时没按声明路径分流），
+// 装回去时要放回各自的目录，塞进 mods/ 会装出一个坏包。
+var overrideSearchDirs = []string{"mods", "resourcepacks", "shaderpacks"}
 
 func displayOrID(name, id string) string {
 	if strings.TrimSpace(name) != "" {
