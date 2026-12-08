@@ -1,0 +1,23 @@
+{
+  "captured": "2026-12-08T05:28:43.3031253-08:00",
+  "windowsChildSessionsEnabled": true,
+  "activeConsoleSession": 1,
+  "activeChildId": null,
+  "childLookupError": 1168,
+  "folderAcceptance": "not run",
+  "consoleGuardRegression": "TestNativeSelectedPackFolder refused the console session before native dispatch",
+  "physicalInputUsed": false,
+  "rdpClientEvents": [
+    {
+      "id": 226,
+      "time": "2026-12-08T05:27:23.0854320-08:00",
+      "message": "RDPClient_TCP: 从 TcpStateConnectingTransport 转换为 TcpStateDisconnected 以响应 TcpEventConnectionTimeout 时遇到错误(错误代码 0x80004004)。"
+    },
+    {
+      "id": 1026,
+      "time": "2026-12-08T05:27:23.0855022-08:00",
+      "message": "RDP ClientActiveX 已断开连接(原因= 516)"
+    }
+  ],
+  "localEvidence": ".tmp/acceptance-2026-12-08/child-session/session-acceptance.json"
+}

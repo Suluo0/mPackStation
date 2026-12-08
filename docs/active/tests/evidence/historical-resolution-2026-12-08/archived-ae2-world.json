@@ -1,0 +1,54 @@
+{
+  "archive": "2026-11-16-multica-retest / AE2-Mekanism-MCP-QA / New World",
+  "metadata": {
+    "level.dat": {
+      "sha256": "f2635c4aec570ccade849e650156f31c78a991cb314dfda6e3130eb712660e07",
+      "compressedBytes": 3677,
+      "gameVersion": "1.21.1",
+      "dataVersion": 3955,
+      "dataPacks": {
+        "Disabled": [
+          "bundle",
+          "trade_rebalance"
+        ],
+        "Enabled": [
+          "vanilla",
+          "mod_data"
+        ]
+      }
+    },
+    "level.dat_old": {
+      "sha256": "4320d8ecf59681ae1f8fb211c681edfbc61b19340d95b1fc58779cc607d70833",
+      "compressedBytes": 3683,
+      "gameVersion": "1.21.1",
+      "dataVersion": 3955,
+      "dataPacks": {
+        "Disabled": [
+          "bundle",
+          "trade_rebalance"
+        ],
+        "Enabled": [
+          "vanilla",
+          "mod_data"
+        ]
+      }
+    }
+  },
+  "worldDataPackDirectory": {
+    "exists": true,
+    "entries": []
+  },
+  "recipeCountMessages": [
+    {
+      "file": "2026-11-16-1.log.gz",
+      "loadedRecipeCount": 3419
+    },
+    {
+      "file": "2026-11-16-2.log.gz",
+      "loadedRecipeCount": 3419
+    }
+  ],
+  "sourceAccess": "read-only on the archived saved world",
+  "runtimeLaunched": false,
+  "localEvidence": ".tmp/acceptance-2026-12-08/archived-ae2-world-evidence.json"
+}
