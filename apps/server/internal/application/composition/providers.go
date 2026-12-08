@@ -14,7 +14,7 @@ import (
 )
 
 // providerRegistry assembles the configured external adapters for this process.
-func providerRegistry(db *sql.DB) (*provider.Registry, error) {
+func providerRegistry(db *sql.DB, metadataQPS int) (*provider.Registry, error) {
 	// The stored key is sealed; install the process box before any repository
 	// reads it (B-13).
 	installSecretBox()
@@ -22,10 +22,10 @@ func providerRegistry(db *sql.DB) (*provider.Registry, error) {
 	if err != nil {
 		return nil, err
 	}
-	return buildProviderRegistry("https://api.modrinth.com", "https://api.curseforge.com", os.Getenv("MODRINTH_TOKEN"), key)
+	return buildProviderRegistry("https://api.modrinth.com", "https://api.curseforge.com", os.Getenv("MODRINTH_TOKEN"), key, metadataQPS)
 }
 
-func buildProviderRegistry(modrinthBase, curseForgeBase, modrinthToken, curseForgeKey string) (*provider.Registry, error) {
+func buildProviderRegistry(modrinthBase, curseForgeBase, modrinthToken, curseForgeKey string, metadataQPS int) (*provider.Registry, error) {
 	adapters := []provider.Adapter{}
 	mr, err := provider.NewHTTPAdapterWithPolicies(provider.Modrinth, modrinthBase, modrinthToken, nil,
 		provider.URLPolicy{AllowedHosts: []string{"api.modrinth.com"}}, provider.URLPolicy{})
@@ -41,7 +41,7 @@ func buildProviderRegistry(modrinthBase, curseForgeBase, modrinthToken, curseFor
 			adapters = append(adapters, cf)
 		}
 	}
-	return provider.NewRegistry(adapters...), nil
+	return provider.NewRegistryWithMetadataQPS(metadataQPS, adapters...), nil
 }
 
 func configuredCurseForgeKey(db *sql.DB) (string, error) {
