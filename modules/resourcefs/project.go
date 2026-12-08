@@ -115,8 +115,9 @@ type Page struct {
 
 // OperationRecord records idempotency and recovery without host-specific DTOs.
 type OperationRecord struct {
-	Operation WriteOperation
-	Complete  bool
+	Operation       WriteOperation
+	Complete        bool
+	CleanupComplete bool
 }
 
 // Journal supplies durable file operations. Prepare must
@@ -128,6 +129,12 @@ type Journal interface {
 	Prepare(context.Context, string, WriteOperation) error
 	Complete(context.Context, string, WriteOperation, File) error
 	Pending(context.Context, string) ([]WriteOperation, error)
+}
+
+// WriteCleanupJournal acknowledges that a committed operation's private
+// staging files have been removed. A host can retry pending cleanup later.
+type WriteCleanupJournal interface {
+	MarkWriteCleanup(context.Context, string, string) error
 }
 
 // ParseStore provides version-checked acceptance of one file's results.
@@ -259,6 +266,9 @@ func (p *Project) Save(ctx context.Context, id, name, expected string, data []by
 			return File{}, ErrConflict
 		}
 		if old.Complete {
+			if !old.CleanupComplete {
+				p.finishWrite(ctx, op)
+			}
 			return File{Path: op.Path, Revision: op.After, Size: op.Size}, nil
 		}
 		return p.complete(ctx, op, true)
@@ -287,6 +297,9 @@ func (p *Project) Save(ctx context.Context, id, name, expected string, data []by
 		_ = p.files.FinishWrite(op)
 	}
 	if accepted.Complete {
+		if !accepted.CleanupComplete {
+			p.finishWrite(ctx, actual)
+		}
 		return File{Path: actual.Path, Revision: actual.After, Size: actual.Size}, nil
 	}
 	return p.complete(ctx, actual, false)
@@ -308,8 +321,16 @@ func (p *Project) complete(ctx context.Context, op WriteOperation, recovering bo
 	}
 	// Failure to clean up must not turn a committed save into a failed save.
 	// The host retains operation records to retry cleanup separately.
-	_ = p.files.FinishWrite(op)
+	p.finishWrite(ctx, op)
 	return f, nil
+}
+
+func (p *Project) finishWrite(ctx context.Context, op WriteOperation) {
+	if p.files.FinishWrite(op) == nil {
+		if journal, ok := p.journal.(WriteCleanupJournal); ok {
+			_ = journal.MarkWriteCleanup(ctx, p.scope, op.ID)
+		}
+	}
 }
 
 // Recover replays pending writes, moves and removals without starting expensive

@@ -97,7 +97,8 @@ func (j *ProjectFileJournal) authorize(ctx context.Context, r *Repository, scope
 
 func (j *ProjectFileJournal) operation(ctx context.Context, r *Repository, id string) (resourcefs.OperationRecord, bool, error) {
 	var intent, status string
-	err := r.db.QueryRowContext(ctx, `SELECT intent,status FROM project_file_operations WHERE pack_id=? AND root_id=? AND id=?`, j.packID, j.rootID, id).Scan(&intent, &status)
+	var cleaned bool
+	err := r.db.QueryRowContext(ctx, `SELECT intent,status,cleanup_at IS NOT NULL FROM project_file_operations WHERE pack_id=? AND root_id=? AND id=?`, j.packID, j.rootID, id).Scan(&intent, &status, &cleaned)
 	if errors.Is(err, sql.ErrNoRows) {
 		return resourcefs.OperationRecord{}, false, nil
 	}
@@ -112,6 +113,7 @@ func (j *ProjectFileJournal) operation(ctx context.Context, r *Repository, id st
 		return record, false, err
 	}
 	record.Complete = status == "complete"
+	record.CleanupComplete = cleaned
 	return record, true, nil
 }
 
