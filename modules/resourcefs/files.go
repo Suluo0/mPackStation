@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
 	"io"
 	"math"
 	"os"
@@ -143,33 +144,50 @@ func (r *Root) listLevel(ctx context.Context, parent string) ([]Entry, error) {
 		return nil, err
 	}
 	defer dir.Close()
-	entries, err := dir.ReadDir(-1)
-	if err != nil {
-		return nil, err
-	}
-	out := make([]Entry, 0, len(entries))
-	for _, e := range entries {
+	return r.readDirectoryEntries(ctx, dir, parent, 0, 0)
+}
+
+func (r *Root) readDirectoryEntries(ctx context.Context, dir *os.File, parent string, maxEntries, maxBytes int) ([]Entry, error) {
+	out := make([]Entry, 0, 256)
+	bytes := 0
+	for {
 		if err := ctx.Err(); err != nil {
 			return nil, err
 		}
-		if strings.Contains(e.Name(), ".resourcefs-") {
-			continue
-		}
-		name := e.Name()
-		if parent != "." {
-			name = parent + "/" + name
-		}
-		if err := r.check(name, false); err != nil {
+		entries, err := dir.ReadDir(256)
+		if err != nil && !errors.Is(err, io.EOF) {
 			return nil, err
 		}
-		info, err := e.Info()
-		if err != nil {
-			return nil, err
+		for _, entry := range entries {
+			if err := ctx.Err(); err != nil {
+				return nil, err
+			}
+			if strings.Contains(entry.Name(), ".resourcefs-") {
+				continue
+			}
+			name := entry.Name()
+			if parent != "." {
+				name = parent + "/" + name
+			}
+			bytes += len(name) + len(entry.Name())
+			if (maxEntries > 0 && len(out) >= maxEntries) || (maxBytes > 0 && bytes > maxBytes) {
+				return nil, ErrDirectoryObservationTooLarge
+			}
+			if err := r.check(name, false); err != nil {
+				return nil, err
+			}
+			info, err := entry.Info()
+			if err != nil {
+				return nil, err
+			}
+			if !info.IsDir() && !info.Mode().IsRegular() {
+				return nil, ErrPath
+			}
+			out = append(out, entryOf(name, info))
 		}
-		if !info.IsDir() && !info.Mode().IsRegular() {
-			return nil, ErrPath
+		if errors.Is(err, io.EOF) {
+			break
 		}
-		out = append(out, entryOf(name, info))
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].Name < out[j].Name })
 	return out, nil
