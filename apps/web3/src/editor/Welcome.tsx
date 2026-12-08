@@ -5,7 +5,8 @@ import {browseDirectories, type FsBrowse} from '../api/fs';
 import {Modal} from '../ui/Modal';
 import {confirmImport, inspectImport, type ImportPreview, type ImportSource} from '../api/imports';
 import {fetchMcVersions} from '../api/system';
-import {CHECKLIST, useOnboarding} from '../app/OnboardingState';
+import {useOnboarding} from '../app/OnboardingState';
+import {OnboardingChecklist} from '../app/OnboardingChecklist';
 import {useUrlPatch} from '../app/url';
 import {usePackSummaryOptional} from '../app/PackSummaryState';
 
@@ -19,7 +20,6 @@ const SOURCES: {value: ImportSource; label: string}[] = [
 ];
 
 export function Welcome() {
-  const {steps} = useOnboarding();
   const recent = usePackSummaryOptional()?.recentPack;
   const patch = useUrlPatch();
 
@@ -43,16 +43,7 @@ export function Welcome() {
         <ImportPackForm onImported={id => patch({pack: id, mode: null, tool: 'focus'}, {push: true})}/>
       </div>
 
-      <div className="wl-steps">
-        {CHECKLIST.map(s => {
-          const done = !!steps?.[s.key];
-          return (
-            <div key={s.key} className={`wl-step${done ? ' done' : ' next'}`}>
-              <span>{done ? '✓' : '○'}</span> {s.label}
-            </div>
-          );
-        })}
-      </div>
+      <OnboardingChecklist home/>
     </div>
   );
 }
@@ -88,7 +79,7 @@ function CreatePackForm({onCreated}: {onCreated: (id: string) => void}) {
 
   return (
     <div style={{display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center'}}>
-      <Input placeholder="包名" value={name} onChange={e => setName(e.target.value)} style={{width: 180}}/>
+      <Input id="welcome-pack-name" aria-label="包名" placeholder="包名" value={name} onChange={e => setName(e.target.value)} style={{width: 180}}/>
       <Select placeholder="MC 版本" value={mc || undefined} onChange={setMc} style={{width: 140}}
         options={(mcVersions.length ? mcVersions : ['1.21.1']).map(v => ({value: v, label: v}))}/>
       <Select value={loader} onChange={setLoader} style={{width: 120}} options={LOADERS.map(l => ({value: l, label: l}))}/>

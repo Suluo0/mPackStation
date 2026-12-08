@@ -1,0 +1,28 @@
+=== RUN   TestCatalogGenerationBatchesPublishOnlyCompleteCurrentInputs
+=== RUN   TestCatalogGenerationBatchesPublishOnlyCompleteCurrentInputs/success
+=== RUN   TestCatalogGenerationBatchesPublishOnlyCompleteCurrentInputs/config_changed
+=== RUN   TestCatalogGenerationBatchesPublishOnlyCompleteCurrentInputs/parse_changed
+=== RUN   TestCatalogGenerationBatchesPublishOnlyCompleteCurrentInputs/write_failed
+--- PASS: TestCatalogGenerationBatchesPublishOnlyCompleteCurrentInputs (1.08s)
+    --- PASS: TestCatalogGenerationBatchesPublishOnlyCompleteCurrentInputs/success (0.31s)
+    --- PASS: TestCatalogGenerationBatchesPublishOnlyCompleteCurrentInputs/config_changed (0.28s)
+    --- PASS: TestCatalogGenerationBatchesPublishOnlyCompleteCurrentInputs/parse_changed (0.29s)
+    --- PASS: TestCatalogGenerationBatchesPublishOnlyCompleteCurrentInputs/write_failed (0.20s)
+=== RUN   TestProductionItemWritesRemainBatchable
+--- PASS: TestProductionItemWritesRemainBatchable (0.00s)
+=== RUN   TestPublisherBatchesActualItemProjection
+--- PASS: TestPublisherBatchesActualItemProjection (0.19s)
+=== RUN   TestNameOrderStageMatchesDirectProjectionAcrossWindows
+--- PASS: TestNameOrderStageMatchesDirectProjectionAcrossWindows (0.36s)
+=== RUN   TestNameOrderStageLaterWindowFailureKeepsOldGenerationAndCleansTemp
+--- PASS: TestNameOrderStageLaterWindowFailureKeepsOldGenerationAndCleansTemp (0.36s)
+=== RUN   TestNameOrderStageCancellationDuringMainInsertCleansTempAndDoesNotPublish
+--- PASS: TestNameOrderStageCancellationDuringMainInsertCleansTempAndDoesNotPublish (0.33s)
+=== RUN   TestCatalogWriteOrderGroupsRespectsReviewedDependencies
+--- PASS: TestCatalogWriteOrderGroupsRespectsReviewedDependencies (0.00s)
+=== RUN   TestCatalogWriteOrderGroupsTreatUnknownAndCallbacksAsBarriers
+--- PASS: TestCatalogWriteOrderGroupsTreatUnknownAndCallbacksAsBarriers (0.00s)
+=== RUN   TestCatalogWriteGroupingDoesNotCrossDependencyOrCallback
+--- PASS: TestCatalogWriteGroupingDoesNotCrossDependencyOrCallback (0.00s)
+PASS
+ok  	mpackstation/internal/store	3.121s

@@ -1,0 +1,26 @@
+=== RUN   TestCatalogIndexesVanillaItemsBlocksRecipesTagsAndNames
+2026/10/13 09:10:08 INFO catalog stage completed pack_id=pack-061c5c00b0815a895014149d request_id=rebuild stage=minecraft_input elapsed_ms=5
+2026/10/13 09:10:08 INFO catalog stage started pack_id=pack-061c5c00b0815a895014149d request_id=rebuild stage=source_snapshot
+2026/10/13 09:10:08 INFO catalog stage completed pack_id=pack-061c5c00b0815a895014149d request_id=rebuild stage=source_snapshot elapsed_ms=1
+2026/10/13 09:10:08 INFO catalog stage started pack_id=pack-061c5c00b0815a895014149d request_id=rebuild stage=resolve_content
+2026/10/13 09:10:08 INFO catalog stage completed pack_id=pack-061c5c00b0815a895014149d request_id=rebuild stage=resolve_content elapsed_ms=0
+2026/10/13 09:10:08 INFO catalog stage started pack_id=pack-061c5c00b0815a895014149d request_id=rebuild stage=render_icons
+2026/10/13 09:10:08 INFO catalog stage completed pack_id=pack-061c5c00b0815a895014149d request_id=rebuild stage=render_icons elapsed_ms=0
+2026/10/13 09:10:08 INFO catalog stage started pack_id=pack-061c5c00b0815a895014149d request_id=rebuild stage=generation_publish
+2026/10/13 09:10:08 INFO catalog publication phase completed pack_id=pack-061c5c00b0815a895014149d request_id=rebuild phase=fingerprint elapsed_ms=0 operations=0 statements=0 transactions=0 write_ms=0 writer_wait_and_finalize_ms=0
+2026/10/13 09:10:08 INFO catalog publication phase completed pack_id=pack-061c5c00b0815a895014149d request_id=rebuild phase=inputs_and_winners elapsed_ms=1 operations=0 statements=0 transactions=0 write_ms=0 writer_wait_and_finalize_ms=0
+2026/10/13 09:10:08 INFO catalog publication phase completed pack_id=pack-061c5c00b0815a895014149d request_id=rebuild phase=project_recipes elapsed_ms=0 operations=0 statements=0 transactions=0 write_ms=0 writer_wait_and_finalize_ms=0
+2026/10/13 09:10:08 INFO catalog publication phase completed pack_id=pack-061c5c00b0815a895014149d request_id=rebuild phase=items elapsed_ms=2 operations=48 statements=40 transactions=1 write_ms=1 writer_wait_and_finalize_ms=0
+2026/10/13 09:10:08 INFO catalog publication phase completed pack_id=pack-061c5c00b0815a895014149d request_id=rebuild phase=blocks elapsed_ms=0 operations=8 statements=7 transactions=1 write_ms=0 writer_wait_and_finalize_ms=0
+2026/10/13 09:10:08 INFO catalog publication phase completed pack_id=pack-061c5c00b0815a895014149d request_id=rebuild phase=recipes elapsed_ms=1 operations=16 statements=7 transactions=1 write_ms=0 writer_wait_and_finalize_ms=0
+2026/10/13 09:10:08 INFO catalog publication phase completed pack_id=pack-061c5c00b0815a895014149d request_id=rebuild phase=tags elapsed_ms=0 operations=15 statements=15 transactions=1 write_ms=0 writer_wait_and_finalize_ms=0
+2026/10/13 09:10:08 INFO catalog publication phase completed pack_id=pack-061c5c00b0815a895014149d request_id=rebuild phase=icons elapsed_ms=0 operations=4 statements=4 transactions=1 write_ms=0 writer_wait_and_finalize_ms=0
+2026/10/13 09:10:08 INFO catalog publication phase completed pack_id=pack-061c5c00b0815a895014149d request_id=rebuild phase=name_orders elapsed_ms=1 operations=30 statements=2 transactions=3 write_ms=0 writer_wait_and_finalize_ms=0
+2026/10/13 09:10:08 INFO catalog publication phase completed pack_id=pack-061c5c00b0815a895014149d request_id=rebuild phase=final_input_fence elapsed_ms=1 operations=0 statements=0 transactions=0 write_ms=0 writer_wait_and_finalize_ms=0
+2026/10/13 09:10:08 INFO catalog stage exited pack_id=pack-061c5c00b0815a895014149d request_id=rebuild stage=generation_publish elapsed_ms=7
+--- PASS: TestCatalogIndexesVanillaItemsBlocksRecipesTagsAndNames (0.18s)
+=== RUN   TestWorldgenParsersExposeRegistryIdentitySplitForSamePath
+    project_index_task_test.go:314: path=data/demo/worldgen/biome/a.json project=(kind:worldgen registry:worldgen/biome id:demo:a) deriveKey=demo:a legacy=(kind:worldgen registry:worldgen resourceKey:demo:a)
+--- PASS: TestWorldgenParsersExposeRegistryIdentitySplitForSamePath (0.00s)
+PASS
+ok  	mpackstation/internal/service	0.246s

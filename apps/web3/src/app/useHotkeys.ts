@@ -46,7 +46,7 @@ export function useHotkeys(): [boolean, (v: boolean) => void] {
         if (mode === 'graph' && focus?.kind === 'item' && focus.id === targetId && (rd === 'in') === wantIn) return;
         e.preventDefault();
         /* 焦点与透镜一次写完：否则关系态读到的还是上一个物品。 */
-        setFocus({kind: 'item', id: targetId}, {patch: {mode: 'graph', rd: wantIn ? 'in' : null, r: null, rpath: null}});
+        setFocus({kind: 'item', id: targetId}, {patch: {mode: 'graph', rd: wantIn ? 'in' : null, r: null, rkey: null, rpath: null}});
       }
       if (e.key === 'Enter' && mode === 'index' && focus?.kind === 'item') {
         e.preventDefault();

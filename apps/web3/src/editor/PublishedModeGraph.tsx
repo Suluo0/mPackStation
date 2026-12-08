@@ -1,3 +1,4 @@
+import {commandShortcutLabel} from '../app/shortcutLabels';
 import {useCallback, useContext, useEffect, useRef, useState} from 'react';
 import type {CatalogResourceSummary} from '../api/catalogQuery';
 import {useFocus, useUrlPatch, useUrlState} from '../app/url';
@@ -16,7 +17,7 @@ function pageRows(value: RecipeWindow) {
 }
 
 export function ModeGraph() {
-  const {packId, rd, rv, r, rpath} = useUrlState();
+  const {packId, rd, rv, r, rkey, rpath} = useUrlState();
   const [focus, setFocus] = useFocus();
   const patch = useUrlPatch();
   const navigation = useContext(UrlPendingContext);
@@ -39,8 +40,10 @@ export function ModeGraph() {
   const names = new Map(labels.value?.resolved.map(name => [name.id, name]) ?? []);
   const scope = active.scope;
   const currentScope = useRef(scope); currentScope.current = scope;
-  const position = state?.total ? Math.min(Math.max(0, Number.isFinite(r) ? Math.floor(r) : 0), state.total - 1) : 0;
-  const row = state?.items[position - state.start];
+  const byKey = rkey ? state?.items.findIndex(resource => resource.keyId === rkey) ?? -1 : -1;
+  const ordinal = state?.total ? Math.min(Math.max(0, Number.isFinite(r) ? Math.floor(r) : 0), state.total - 1) : 0;
+  const position = state && byKey >= 0 ? state.start + byKey : ordinal;
+  const row = rkey && byKey < 0 ? undefined : state?.items[position - state.start];
   const intent = useRef({scope, index: position, sequence: 0, pending: false});
   if (intent.current.scope !== scope) intent.current = {scope, index: position, sequence: intent.current.sequence + 1, pending: false};
   useEffect(() => {
@@ -53,14 +56,14 @@ export function ModeGraph() {
   useEffect(() => {if (!intent.current.pending) intent.current.index = position;}, [position]);
   useEffect(() => {setOtherOpen(false);}, [id, generation]);
 
-  // Adjacent and first/last destinations need finite requests. Do not drain
-  // thousands of cursor pages to resolve an old distant ordinal in a URL.
   useEffect(() => {
     if (!active.window || !state?.generation || !state.total || row || state.loading || state.error || intent.current.pending) return;
-    if (position === 0 || position === state.total - 1 || (position >= state.start - 20 && position < state.start + state.items.length + 20)) {
+    if (rkey) {
+      void active.window.itemByKey(rkey).catch(() => {});
+    } else {
       void active.window.itemAt(position).catch(() => {});
     }
-  }, [active.window, state, position, row]);
+  }, [active.window, state, position, row, rkey]);
 
   const goTo = useCallback(async (index: number) => {
     if (!active.window || !state?.total) return;
@@ -71,7 +74,7 @@ export function ModeGraph() {
     try {
       const selected = await active.window.itemAt(at);
       if (selected && currentScope.current === targetScope && sequence === intent.current.sequence) {
-        patch({r: at ? String(at) : null});
+        patch({r: at ? String(at) : null, rkey: selected.keyId});
         await new Promise<void>(resolve => {
           let unsubscribe = () => {};
           const finish = () => { unsubscribe(); settling.current.delete(finish); resolve(); };
@@ -84,11 +87,11 @@ export function ModeGraph() {
   }, [active.window, state?.total, scope, patch, navigation]);
   const drill = useCallback((next: string) => {
     if (!id || next === id) return;
-    setFocus({kind: 'item', id: next}, {patch: {rpath: [...trail, id].slice(-12).join(','), r: null}});
+    setFocus({kind: 'item', id: next}, {patch: {rpath: [...trail, id].slice(-12).join(','), r: null, rkey: null}});
   }, [id, rpath, setFocus]);
   const up = useCallback(() => {
     const previous = trail[trail.length - 1];
-    if (previous) setFocus({kind: 'item', id: previous}, {patch: {rpath: trail.slice(0, -1).join(',') || null, r: null}});
+    if (previous) setFocus({kind: 'item', id: previous}, {patch: {rpath: trail.slice(0, -1).join(',') || null, r: null, rkey: null}});
   }, [rpath, setFocus]);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
@@ -104,7 +107,7 @@ export function ModeGraph() {
   }, [goTo, up, rv, trail.length, state?.total]);
 
   if (!packId) return null;
-  if (!id) return <div className="ed-placeholder">先在索引里选一个物品，或按 Ctrl/⌘K 搜索。<button className="p-btn" onClick={() => patch({mode: 'index'})}>去索引</button></div>;
+  if (!id) return <div className="ed-placeholder">先在索引里选一个物品，或按 {commandShortcutLabel} 搜索。<button className="p-btn" onClick={() => patch({mode: 'index'})}>去索引</button></div>;
   const name = names.get(id);
   const render = (resource: CatalogResourceSummary, fixedGeneration: string, main = false) => <PublishedRecipeCard
     key={`${fixedGeneration}:${resource.keyId}`} packId={packId} generation={fixedGeneration} row={resource} onDrill={drill} main={main}
@@ -128,8 +131,8 @@ export function ModeGraph() {
       <span className="title">关系</span>{name && <PublishedItemIcon pack={packId} generation={generation} item={name} className="rg-focus-icon"/>}
       <span className="rg-focus-name">{name?.displayName ?? id.split(':').pop()}</span><span className="rg-focus-id">{id}</span><span className="grow"/>
       <div className="view-switch" role="group" aria-label="关系方向">
-        <button className={`p-btn${rd === 'out' ? ' on-view' : ''}`} onClick={() => patch({rd: null, r: null})}>作为产物 {outputs.state?.generation ? outputs.state.total : '…'} <kbd>R</kbd></button>
-        <button className={`p-btn${rd === 'in' ? ' on-view' : ''}`} onClick={() => patch({rd: 'in', r: null})}>作为原料 {inputs.state?.generation ? inputs.state.total : '…'} <kbd>U</kbd></button>
+        <button className={`p-btn${rd === 'out' ? ' on-view' : ''}`} onClick={() => patch({rd: null, r: null, rkey: null})}>作为产物 {outputs.state?.generation ? outputs.state.total : '…'} <kbd>R</kbd></button>
+        <button className={`p-btn${rd === 'in' ? ' on-view' : ''}`} onClick={() => patch({rd: 'in', r: null, rkey: null})}>作为原料 {inputs.state?.generation ? inputs.state.total : '…'} <kbd>U</kbd></button>
       </div>
       <div className="view-switch" role="group" aria-label="关系视图"><button className={`p-btn${rv === 'canvas' ? ' on-view' : ''}`} onClick={() => patch({rv: null})}>画布</button><button className={`p-btn${rv === 'list' ? ' on-view' : ''}`} onClick={() => patch({rv: 'list'})}>清单</button></div>
     </div>
@@ -137,13 +140,15 @@ export function ModeGraph() {
       {version.loading && <div className="p-empty" role="status">正在查询物品关系…</div>}
       {version.error && <div className="p-empty" role="alert">{version.error} <button className="p-btn" onClick={() => void reload()}>重试</button></div>}
       {labels.error && <div className="p-empty" role="alert">{labels.error}</div>}
-      <div className="rg-crumbs">{[...trail, id].map((entry, index) => <button className="p-btn" key={`${entry}:${index}`} onClick={() => setFocus({kind: 'item', id: entry}, {patch: {rpath: trail.slice(0, index).join(',') || null, r: null}})}>{names.get(entry)?.displayName ?? entry.split(':').pop()}</button>)}
+      <div className="rg-crumbs">{[...trail, id].map((entry, index) => <button className="p-btn" key={`${entry}:${index}`} onClick={() => setFocus({kind: 'item', id: entry}, {patch: {rpath: trail.slice(0, index).join(',') || null, r: null, rkey: null}})}>{names.get(entry)?.displayName ?? entry.split(':').pop()}</button>)}
         {!!trail.length && <button className="p-btn" onClick={up}>↰ 返回上层</button>}</div>
       {rv === 'canvas' ? <>
         {notice(active)}
         {row && <div className="rg-cols"><div className="rg-main">{render(row, generation, true)}<div className="rg-pos">第 {position + 1} / {state!.total} 条 · ← → 换配方 · 点材料继续查看</div></div>
           <aside className="rg-side"><div className="p-title">其他配方</div>{state!.items.filter(resource => resource.keyId !== row.keyId).slice(0, 12).map(resource => <button className="p-btn" key={resource.keyId} onClick={() => void goTo(state!.start + state!.items.indexOf(resource))}>{machineOf(resource.type)} · {resource.id}</button>)}</aside></div>}
-        {state?.generation && !state.loading && !state.error && state.total === 0 && <div className="p-empty">此目录没有以它为{rd === 'in' ? '原料' : '产物'}的配方。</div>}
+        {state?.generation && !state.loading && !state.error && state.total === 0 && <div className="p-empty">{rkey
+          ? '此目录已无法定位链接中的配方。'
+          : `此目录没有以它为${rd === 'in' ? '原料' : '产物'}的配方。`}</div>}
         {state?.generation && state.total > 0 && !row && !state.loading && !state.error && <div className="p-empty">这个位置尚未加载。<button className="p-btn" onClick={() => void goTo(0)}>查看第一条</button><button className="p-btn" onClick={() => void goTo(state.total - 1)}>查看最后一条</button></div>}
       </> : <div className="rg-cols list">{section('作为产物', outputs)}{section('作为原料', inputs)}</div>}
       {!!mentions.state?.total && <section className="rg-block"><div className="p-empty">以下配方提及此物品，暂无法确认它的材料或产物关系。</div>{section('相关配方 · 暂无完整预览', mentions)}</section>}

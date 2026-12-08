@@ -9,6 +9,7 @@ import {useItemContextMenu} from '../app/itemContextMenu';
 import {ItemQuickView} from './ItemGrid';
 import {Icon} from '../ui/Icon';
 import {AdvancementBrowser} from './AdvancementBrowser';
+import {WorldgenBrowser} from './WorldgenBrowser';
 
 /* 索引态（3A 升级）：网格（图标 + 方向键走格，Enter 进关系）/ 表格两视图（D-3B 决策）。
    搜索框在来源面板的放大镜里（?q= 仍是单一事实源，这里只显示与清除）。 */
@@ -17,6 +18,7 @@ const CAP_STEP = 200;
 export function ModeIndex() {
   const {q, ns, type, src, view} = useUrlState();
   if(type==='advancement'&&src)return <AdvancementBrowser modId={src} ns={ns}/>;
+  if(type==='worldgen'&&src)return <WorldgenBrowser modId={src} ns={ns}/>;
   if (type && src && type !== 'item' && type !== 'item_model' && type !== 'item_icon') {
     return <ModContentTable modId={src} kind={type} ns={ns}/>;
   }
@@ -120,9 +122,9 @@ function CatalogTable({q, ns, view}: {q: string; ns: string | null; view: 'grid'
         {quick && (
           <ItemQuickView packId={packId ?? ''} itemId={quick.id} anchor={quick}
             onClose={() => setQuick(null)}
-            onOpenGraph={(id, rd) => {
+            onOpenGraph={(id, rd, recipeKey) => {
               /* 焦点 + 透镜 + 方向一次写完，别分两次导航。 */
-              setFocus({kind: 'item', id}, {patch: {mode: 'graph', rd: rd === 'in' ? 'in' : null, r: null, rpath: null}});
+              setFocus({kind: 'item', id}, {patch: {mode: 'graph', rd: rd === 'in' ? 'in' : null, r: null, rkey: recipeKey ?? null, rpath: null}});
               setQuick(null);
             }}/>
         )}

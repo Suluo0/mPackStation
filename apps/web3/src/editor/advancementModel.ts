@@ -20,7 +20,7 @@ export function componentText(value:unknown,language:Languages,depth=0):string {
   return text+(Array.isArray(part.extra)?part.extra.map(v=>componentText(v,language,depth+1)).join(''):'');
 }
 
-export type Advancement={id:string;source:ModContentItem;title:string;description:string;parent:string;icon:string;frame:string;hidden:boolean;category:'game'|'recipe'|'hidden';criteria:Map<string,{label:string;trigger:string;conditions:unknown}>;groups:string[][];issues:string[];rewards:Record<string,unknown>};
+export type Advancement={id:string;source:ModContentItem;title:string;description:string;parent:string;icon:string;frame:string;hidden:boolean;category:'game'|'recipe'|'hidden';criteria:Map<string,{label:string;trigger:string;conditions:unknown;custom:boolean}>;groups:string[][];issues:string[];rewards:Record<string,unknown>};
 const triggers:Record<string,string>={
   'minecraft:inventory_changed':'背包发生变化','minecraft:recipe_unlocked':'解锁配方','minecraft:impossible':'由指令或其它机制授予',
   'minecraft:location':'到达指定位置','minecraft:player_killed_entity':'击杀生物','minecraft:entity_killed_player':'被生物击杀',
@@ -31,11 +31,13 @@ const triggers:Record<string,string>={
   'minecraft:killed_by_crossbow':'用弩击杀目标','minecraft:avoid_vibration':'避免产生振动','minecraft:slept_in_bed':'在床上睡觉',
 };
 export function advancement(item:ModContentItem,language:Languages):Advancement {
-  const payload=object(item.payload),display=object(payload?.display),criteria=new Map<string,{label:string;trigger:string;conditions:unknown}>(),issues:string[]=[];
+  const payload=object(item.payload),display=object(payload?.display),criteria=new Map<string,{label:string;trigger:string;conditions:unknown;custom:boolean}>(),issues:string[]=[];
   if(item.parseError||!payload)issues.push('这条进度的定义无法完整读取。');
   for(const [id,value] of Object.entries(object(payload?.criteria)??{})) {
     const criterion=object(value),trigger=string(criterion?.trigger);
-    criteria.set(id,{label:triggers[trigger]??(trigger?`模组条件：${trigger}`:'未提供触发条件'),trigger,conditions:criterion?.conditions??{}});
+    const custom=trigger.includes(':')&&!trigger.startsWith('minecraft:');
+    const label=triggers[trigger]??(trigger?custom?`模组条件：${trigger}`:`触发器：${trigger}`:'未提供触发条件');
+    criteria.set(id,{label,trigger,custom,conditions:criterion?.conditions??{}});
     if(!trigger)issues.push('有条件没有提供触发方式。');
   }
   let groups:string[][]=[];
@@ -71,7 +73,7 @@ export function advancementRows(nodes:Advancement[]):{node:Advancement;depth:num
   return result;
 }
 
-export const CONDITION_FIELDS:Record<string,string>={player:'玩家',items:'物品',item:'物品',entity:'生物',predicate:'要求',location:'位置',biomes:'群系',dimension:'维度',effects:'效果',enchantments:'附魔',count:'数量',min:'至少',max:'至多',type:'类型',condition:'判定方式',block:'方块',distance:'距离',damage:'伤害',amount:'数值',unique_entity_types:'生物种类数',recipes:'配方',recipe_id:'配方',advancements:'玩家进度',slots:'背包位置',nbt:'附加数据',equipment:'装备',level:'等级',durability:'耐久',components:'物品属性',entity_type:'生物种类'};
+export const CONDITION_FIELDS:Record<string,string>={player:'玩家',items:'物品',item:'物品',entity:'生物',predicate:'要求',location:'位置',biomes:'群系',dimension:'维度',effects:'效果',enchantments:'附魔',count:'数量',min:'至少',max:'至多',type:'类型',condition:'判定方式',block:'方块',distance:'距离',damage:'伤害',amount:'数值',unique_entity_types:'生物种类数',recipes:'配方',recipe_id:'配方',advancements:'玩家进度',slots:'背包位置',nbt:'附加数据',equipment:'装备',min_level:'最低等级',max_level:'最高等级',source_entity:'来源生物',target_entity:'目标生物',level:'等级',durability:'耐久',components:'物品属性',entity_type:'生物种类'};
 export function resourceName(id:string,language:Languages,items:ReadonlyMap<string,{displayName:string}>):string {
   const item=items.get(id);if(item)return item.displayName;
   const [namespace,path]=id.split(':');if(!path)return id;

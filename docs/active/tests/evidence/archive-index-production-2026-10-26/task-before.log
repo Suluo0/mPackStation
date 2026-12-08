@@ -1,0 +1,8 @@
+--- FAIL: TestCompletedSupervisionRecordDoesNotBlockAdmission (0.04s)
+    --- FAIL: TestCompletedSupervisionRecordDoesNotBlockAdmission/draining (0.03s)
+        completed_supervision_test.go:25: completed work refused because cleanup was delayed: previous handler work is still active: task finished epoch 1
+    --- FAIL: TestCompletedSupervisionRecordDoesNotBlockAdmission/quarantined (0.01s)
+        completed_supervision_test.go:25: completed work refused because cleanup was delayed: previous handler work is still active: task finished epoch 1
+FAIL
+FAIL	mpackstation/internal/task	0.812s
+FAIL

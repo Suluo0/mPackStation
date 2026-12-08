@@ -131,18 +131,14 @@ func (r *Root) CreateDirectory(ctx context.Context, name string) (Entry, error) 
 // limit bounds the response. A page of 0 uses the default; a page over
 // maxDirectoryPageLimit is refused. The level itself is still scanned in one pass,
 // because os.Root offers no seekable directory cursor: what paging buys here is that a
-// caller never receives a whole level at once, not that a huge level is cheap to read.
+// caller never receives a whole level at once. Hosts serving repeated reads
+// can retain one ObserveDirectory result to avoid rescanning.
 func (r *Root) ListDirectory(ctx context.Context, parent, cursor string, limit int) (DirectoryPage, error) {
-	r.mu.RLock()
-	defer r.mu.RUnlock()
 	if limit == 0 {
 		limit = defaultDirectoryPageLimit
 	}
 	if limit < 1 || limit > maxDirectoryPageLimit {
 		return DirectoryPage{}, ErrPath
-	}
-	if err := r.check(parent, true); err != nil {
-		return DirectoryPage{}, err
 	}
 	// A cursor names one entry within this level, so it can never be a path.
 	if cursor != "" {
@@ -150,10 +146,7 @@ func (r *Root) ListDirectory(ctx context.Context, parent, cursor string, limit i
 			return DirectoryPage{}, ErrPath
 		}
 	}
-	if err := r.requireDirectory(ctx, parent); err != nil {
-		return DirectoryPage{}, err
-	}
-	entries, err := r.listLevel(ctx, parent)
+	entries, err := r.ObserveDirectory(ctx, parent, 100_000, 16<<20)
 	if err != nil {
 		return DirectoryPage{}, err
 	}

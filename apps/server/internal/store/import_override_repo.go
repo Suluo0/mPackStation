@@ -2,6 +2,7 @@ package store
 
 import (
 	"context"
+	"database/sql"
 	"encoding/json"
 )
 
@@ -16,6 +17,17 @@ type PackImportOverride struct {
 func (r *Repository) RegisterPackImportOverride(ctx context.Context, v PackImportOverride) error {
 	return r.WithTx(ctx, func(tx *Repository) error {
 		a := v.Asset
+		if v.ArchiveOnly {
+			var existing string
+			err := tx.db.QueryRowContext(ctx, `SELECT file_id FROM source_inputs
+				WHERE pack_id=? AND source_id=? AND input_no=0`, a.PackID, a.ID).Scan(&existing)
+			if err == nil && existing != a.File.ID {
+				return ErrConflict
+			}
+			if err != nil && err != sql.ErrNoRows {
+				return err
+			}
+		}
 		if err := tx.registerScopedFile(ctx, a.File, a.CreatedAt); err != nil {
 			return err
 		}

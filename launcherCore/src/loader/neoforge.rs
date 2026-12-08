@@ -11,7 +11,7 @@ use mc_launcher_core::loader::LoaderKind;
 
 use crate::download::{cache, item::DownloadItem, Mirror};
 use crate::error::{LauncherError, Result};
-use crate::java::{mc_version_to_java, JavaRegistry};
+use crate::java::JavaRegistry;
 
 /// 安装 NeoForge，返回版本 ID
 pub async fn install_neoforge(
@@ -26,20 +26,21 @@ pub async fn install_neoforge(
     //    指向不存在的文件，后面的 load_version/下载层直接崩。
     super::ensure_vanilla_installed(minecraft_dir, mc_version, mirror, context).await?;
 
-    // 1. 确定 NeoForge 版本
+    let required = crate::install::installed_java_requirement(minecraft_dir, mc_version)?;
+    let java_path = java_registry.select(&required)?.executable.clone();
+
     let neoforge_ver = match loader_version {
-        Some(v) => v.to_string(),
+        Some(version) => version.to_owned(),
         None => {
-            let versions = tokio::task::spawn_blocking(|| neoforge::list_neoforge_versions())
-                .await
-                .map_err(|e| {
-                    LauncherError::LoaderInstallFailed(format!(
-                        "neoforge: 获取版本列表join失败: {e}"
-                    ))
+            let source = super::metadata_text(
+                "https://maven.neoforged.net/releases/net/neoforged/neoforge/maven-metadata.xml",
+            )
+            .await?;
+            let versions = neoforge::parse_maven_metadata(&source)
+                .map_err(|error| {
+                    LauncherError::LoaderInstallFailed(format!("Invalid loader metadata: {error}"))
                 })?
-                .map_err(|e| {
-                    LauncherError::LoaderInstallFailed(format!("neoforge: 获取版本列表失败: {e}"))
-                })?;
+                .versions;
             let mc = mc_version.to_string();
             let latest = neoforge::latest_for_minecraft(&versions, &mc).map_err(|e| {
                 LauncherError::LoaderInstallFailed(format!("neoforge: 获取最新版失败: {e}"))
@@ -48,11 +49,15 @@ pub async fn install_neoforge(
         }
     };
 
+    super::validate_version_component(&neoforge_ver)?;
     // 2. 下载 installer.jar
     let installer_url = neoforge::installer_url(&neoforge_ver);
-    let installer_path = minecraft_dir
-        .join("cache")
-        .join(format!("neoforge-{neoforge_ver}-installer.jar"));
+    let checksum = super::installer_digest(&installer_url).await?;
+    let installer_path = super::checked_target(
+        minecraft_dir,
+        &Path::new("cache").join(format!("neoforge-{neoforge_ver}-installer.jar")),
+        false,
+    )?;
     if let Some(parent) = installer_path.parent() {
         std::fs::create_dir_all(parent)?;
     }
@@ -61,7 +66,8 @@ pub async fn install_neoforge(
         installer_url,
         installer_path.clone(),
         format!("neoforge-{neoforge_ver}-installer.jar"),
-    );
+    )
+    .with_sha1(checksum);
     let owner: std::sync::Arc<dyn Send + Sync> = context.owner();
     cache::download_file_with_owner(&item, mirror, Some(owner))
         .await
@@ -69,14 +75,10 @@ pub async fn install_neoforge(
             LauncherError::LoaderInstallFailed(format!("neoforge: 下载 installer 失败: {e}"))
         })?;
 
-    // 3. 确定 Java 可执行文件
-    let required_java = mc_version_to_java(mc_version)?;
-    let java_path = java_registry
-        .find(required_java)
-        .map(|j| j.executable.clone())
-        .ok_or(LauncherError::JavaNotFound {
-            required: required_java,
-        })?;
+    // 5. 获取安装后的版本 ID
+    let version_id = neoforge::neoforge_installed_version_id(mc_version, &neoforge_ver);
+
+    super::validate_profile_target(minecraft_dir, &version_id)?;
 
     // 4. 执行 installer（同步阻塞，需spawn_blocking）。
     //    run_installer 会先补 launcher_profiles.json —— NeoForge installer 不认
@@ -92,16 +94,11 @@ pub async fn install_neoforge(
         let _owner = _instance_owner;
         super::run_installer(&invocation)
     })
-        .await
-        .map_err(|e| {
-            LauncherError::LoaderInstallFailed(format!("neoforge: installer join失败: {e}"))
-        })?
-        .map_err(|e| {
-            LauncherError::LoaderInstallFailed(format!("neoforge: 执行 installer 失败: {e}"))
-        })?;
-
-    // 5. 获取安装后的版本 ID
-    let version_id = neoforge::neoforge_installed_version_id(mc_version, &neoforge_ver);
+    .await
+    .map_err(|e| LauncherError::LoaderInstallFailed(format!("neoforge: installer join失败: {e}")))?
+    .map_err(|e| {
+        LauncherError::LoaderInstallFailed(format!("neoforge: 执行 installer 失败: {e}"))
+    })?;
 
     // 6. 用自研下载层补全文件
     super::download_version_files(minecraft_dir, &version_id, mirror, context).await?;

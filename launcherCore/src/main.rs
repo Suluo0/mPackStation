@@ -1,7 +1,9 @@
 mod ai_debug;
 
 use clap::Parser;
-use mpack_launcher::auth::{save_account, OfflineAccount, StoredAccount};
+use mpack_launcher::auth::{
+    delete_account, load_account, save_account, OfflineAccount, StoredAccount,
+};
 use mpack_launcher::cli::{Cli, Command};
 use mpack_launcher::download::Mirror;
 use mpack_launcher::error::LauncherError;
@@ -12,7 +14,19 @@ use serde_json::json;
 
 #[tokio::main]
 async fn main() -> Result<(), LauncherError> {
-    let cli = Cli::parse();
+    let cli = match Cli::try_parse() {
+        Ok(cli) => cli,
+        Err(error)
+            if matches!(
+                error.kind(),
+                clap::error::ErrorKind::DisplayHelp | clap::error::ErrorKind::DisplayVersion
+            ) =>
+        {
+            let _ = error.print();
+            return Ok(());
+        }
+        Err(error) => fail(LauncherError::InvalidArgument(error.to_string())),
+    };
 
     // 初始化日志（stderr，与 stdout 协议分离）
     tracing_subscriber::fmt()
@@ -20,7 +34,14 @@ async fn main() -> Result<(), LauncherError> {
         .with_env_filter(format!("mpack_launcher={}", cli.log_level.to_lowercase()))
         .init();
 
-    let result: Result<(), LauncherError> = match cli.command {
+    if let Err(error) = execute(cli.command).await {
+        fail(error);
+    }
+    Ok(())
+}
+
+async fn execute(command: Command) -> Result<(), LauncherError> {
+    match command {
         Command::Version => {
             Protocol::success(json!({
                 "name": "mpack-launcher",
@@ -41,13 +62,7 @@ async fn main() -> Result<(), LauncherError> {
         Command::Launch(args) => {
             // The workbench launch and installer must not mutate the same instance
             // concurrently. The guard lives through bridge cleanup and game exit.
-            let _instance_lock = match mpack_launcher::lock::DirectoryLock::acquire(&args.dir) {
-                Ok(lock) => lock,
-                Err(error) => {
-                    Protocol::failure(&error);
-                    std::process::exit(error.exit_code());
-                }
-            };
+            let instance_lock = mpack_launcher::lock::DirectoryLock::acquire(&args.dir)?;
             let username = args.username.unwrap_or_else(|| "Player".to_string());
             let detach = !args.wait;
             let identity = std::env::var_os("MPACK_LAUNCH_IDENTITY").map(std::path::PathBuf::from);
@@ -55,8 +70,8 @@ async fn main() -> Result<(), LauncherError> {
             // 另两个被 clap 解析后静默丢弃 —— 于是「固定堆」和「GC 调优」在内核侧根本
             // 无法生效（见记录文档 G-014）。现在三个都消费掉。
             let mut tuning = JvmTuning {
-                max_memory_mb: args.xmx.as_deref().and_then(parse_memory_mb),
-                min_memory_mb: args.xms.as_deref().and_then(parse_memory_mb),
+                max_memory_mb: memory_arg("--xmx", args.xmx.as_deref())?,
+                min_memory_mb: memory_arg("--xms", args.xms.as_deref())?,
                 extra_jvm_args: args.jvm_args.clone(),
             };
 
@@ -67,20 +82,13 @@ async fn main() -> Result<(), LauncherError> {
                 )))
             } else {
                 let debug_session = if args.ai_debug {
-                    match ai_debug::DebugSession::prepare(&args.dir, &args.version) {
-                        Ok(session) => {
-                            tuning.extra_jvm_args.push(session.jvm_option());
-                            Some(session)
-                        }
-                        Err(error) => {
-                            Protocol::failure(&error);
-                            std::process::exit(error.exit_code());
-                        }
-                    }
+                    let session = ai_debug::DebugSession::prepare(&args.dir, &args.version)?;
+                    tuning.extra_jvm_args.push(session.jvm_option());
+                    Some(session)
                 } else {
                     None
                 };
-                match mpack_launcher::install::launch_game(
+                match mpack_launcher::install::launch_game_with_args(
                     &args.dir,
                     &args.version,
                     &username,
@@ -88,6 +96,7 @@ async fn main() -> Result<(), LauncherError> {
                     tuning,
                     detach,
                     args.log_file,
+                    &args.game_args,
                 ) {
                     Ok(mpack_launcher::install::LaunchOutcome::Detached(pid)) => {
                         Protocol::success(json!({ "pid": pid }));
@@ -99,11 +108,7 @@ async fn main() -> Result<(), LauncherError> {
                         // 结束，而不是被一场几十分钟的游戏拖住（G-013）。
                         #[cfg(windows)]
                         if let Some(path) = &identity {
-                            if let Err(error) = game.record_identity(path) {
-                                drop(debug_session);
-                                Protocol::failure(&error);
-                                std::process::exit(error.exit_code());
-                            }
+                            game.record_identity(path)?;
                         }
                         let pid = game.id();
                         let mut result = json!({ "pid": pid, "managed": true });
@@ -117,7 +122,7 @@ async fn main() -> Result<(), LauncherError> {
                         // 管道 EOF 之后 wait 立刻返回：拿到真实退出码，崩溃不再报成功。
                         let status = game.wait();
                         drop(debug_session);
-                        drop(_instance_lock);
+                        drop(instance_lock);
                         let code = match status {
                             Ok(status) => status.code().unwrap_or(-1),
                             Err(error) => {
@@ -194,17 +199,18 @@ async fn main() -> Result<(), LauncherError> {
                                 "offline 登录需要 --username 参数".into(),
                             )
                         })?;
-                        let account = OfflineAccount::new(&username);
-                        let stored = StoredAccount::offline(&account.username, &account.uuid);
-                        save_account(&stored)?;
+                        let account = OfflineAccount::new(checked_username(&username)?);
                         Protocol::success(json!({
                             "provider": "offline",
                             "username": account.username,
                             "uuid": account.uuid,
+                            "stored": false,
                         }));
                         Ok(())
                     }
                     "microsoft" => {
+                        mpack_launcher::auth::store::ensure_credential_store_supported()?;
+                        mpack_launcher::auth::microsoft::ensure_device_auth_configured()?;
                         // 1. 请求 device code
                         Protocol::phase("authenticating", "正在获取设备登录码...");
                         let device_code = mpack_launcher::auth::request_device_code().await?;
@@ -248,31 +254,54 @@ async fn main() -> Result<(), LauncherError> {
                     ))),
                 }
             }
-            mpack_launcher::cli::AuthCommand::Status => {
-                // keyring 不支持枚举，返回提示
-                Protocol::success(json!({
-                    "message": "使用 auth login 登录，auth logout --username <name> 登出",
-                    "note": "keyring 不支持枚举所有账号，请指定用户名查询",
-                }));
+            mpack_launcher::cli::AuthCommand::Status { username, provider } => {
+                let username = checked_username(&username)?;
+                let stored = match provider.as_str() {
+                    "offline" => false,
+                    "microsoft" => load_account(username)?.is_some(),
+                    _ => {
+                        return Err(LauncherError::InvalidArgument(
+                            "Unsupported account type".into(),
+                        ))
+                    }
+                };
+                Protocol::success(
+                    json!({ "provider": provider, "username": username, "stored": stored }),
+                );
                 Ok(())
             }
-            mpack_launcher::cli::AuthCommand::Logout => {
-                // 简化：不指定用户名时无法删除（keyring 不支持枚举）
-                Protocol::success(json!({
-                    "message": "请使用 keyring 管理器手动删除，或指定用户名调用 auth logout --username",
-                }));
+            mpack_launcher::cli::AuthCommand::Logout { username, provider } => {
+                let username = checked_username(&username)?;
+                let removed = match provider.as_str() {
+                    "offline" => false,
+                    "microsoft" => delete_account(username)?,
+                    _ => {
+                        return Err(LauncherError::InvalidArgument(
+                            "Unsupported account type".into(),
+                        ))
+                    }
+                };
+                Protocol::success(
+                    json!({ "provider": provider, "username": username, "removed": removed }),
+                );
                 Ok(())
             }
         },
-    };
-
-    if let Err(e) = result {
-        let exit_code = e.exit_code();
-        Protocol::failure(&e);
-        tracing::error!("{}", e);
-        std::process::exit(exit_code);
     }
-    Ok(())
+}
+
+fn checked_username(value: &str) -> Result<&str, LauncherError> {
+    let username = value.trim();
+    if username.is_empty() || username.chars().any(char::is_control) {
+        return Err(LauncherError::InvalidArgument("请输入有效的玩家名".into()));
+    }
+    Ok(username)
+}
+
+fn fail(error: LauncherError) -> ! {
+    Protocol::failure(&error);
+    tracing::error!("{error}");
+    std::process::exit(error.exit_code());
 }
 
 /// 执行安装（Vanilla 或加载器）
@@ -283,7 +312,7 @@ async fn run_install(
     let mirror = Mirror::from_str(&args.mirror);
     // .mrpack 导入：mc/loader 版本由包内 manifest 决定，--mc 此时必须省略或一致
     if let Some(zip_path) = &args.mrpack {
-        let java_registry = JavaRegistry::detect();
+        let java_registry = JavaRegistry::for_path(args.java.as_deref())?;
         let report = mpack_launcher::mrpack::install_from_mrpack(
             &args.dir,
             zip_path,
@@ -306,6 +335,13 @@ async fn run_install(
     })?;
     if args.loader == "vanilla" {
         let version_id = mpack_launcher::install::install_vanilla(&args.dir, mc, mirror).await?;
+        if args.java.is_some() {
+            let java = JavaRegistry::for_path(args.java.as_deref())?;
+            java.select(&mpack_launcher::install::installed_java_requirement(
+                &args.dir,
+                &version_id,
+            )?)?;
+        }
         return Ok(json!({ "version_id": version_id }));
     }
     let loader_type = match args.loader.as_str() {
@@ -320,7 +356,7 @@ async fn run_install(
             )))
         }
     };
-    let java_registry = JavaRegistry::detect();
+    let java_registry = JavaRegistry::for_path(args.java.as_deref())?;
     let installer = LoaderInstaller::new(&args.dir, mirror);
     let loader_ver = if args.loader_version == "latest" {
         None
@@ -333,11 +369,23 @@ async fn run_install(
     Ok(json!({ "version_id": version_id }))
 }
 
+fn memory_arg(flag: &str, value: Option<&str>) -> Result<Option<u32>, LauncherError> {
+    value
+        .map(|value| {
+            parse_memory_mb(value)
+                .filter(|size| *size > 0)
+                .ok_or_else(|| {
+                    LauncherError::InvalidArgument(format!("Invalid {flag} memory size"))
+                })
+        })
+        .transpose()
+}
+
 /// 解析内存字符串为 MB（如 "2G" → 2048, "512M" → 512）
 fn parse_memory_mb(s: &str) -> Option<u32> {
     let s = s.trim().to_uppercase();
     if let Some(gb) = s.strip_suffix('G') {
-        gb.parse::<u32>().ok().map(|v| v * 1024)
+        gb.parse::<u32>().ok().and_then(|v| v.checked_mul(1024))
     } else if let Some(mb) = s.strip_suffix('M') {
         mb.parse().ok()
     } else {
@@ -347,53 +395,21 @@ fn parse_memory_mb(s: &str) -> Option<u32> {
 
 /// 把游戏进程的 stdout/stderr 逐行转成 log 事件（B2 实时输出）
 ///
-/// 两条管道都要读：Minecraft 的主日志走 stdout，很多模组的异常栈走 stderr，
-/// 只读一条会漏掉一半现场。两条流汇到同一个 channel，由专门的打印线程串行输出，
-/// 避免两个线程同时写 stdout 协议通道把 JSON 行撕开。
+/// 分别读取 stdout 与 stderr，限制每行内存。Protocol 自身串行写出完整 JSON 行。
 fn stream_game_output(game: &mut mpack_launcher::launch::StreamedGame) {
-    use std::io::{BufRead, BufReader};
-    use std::sync::mpsc;
+    use mpack_launcher::process_output::bounded_lines;
 
-    let (tx, rx) = mpsc::channel::<(String, String)>();
-
-    let printer = std::thread::spawn(move || {
-        for (stream, line) in rx {
-            Protocol::log(&stream, &line);
-        }
-    });
-
-    if let Some(stderr) = game.take_stderr() {
-        let tx_err = tx.clone();
+    let stderr = game.take_stderr().map(|stderr| {
         std::thread::spawn(move || {
-            for line in BufReader::new(stderr).lines() {
-                match line {
-                    Ok(l) => {
-                        if tx_err.send(("stderr".to_string(), l)).is_err() {
-                            break;
-                        }
-                    }
-                    Err(_) => break,
-                }
-            }
-        });
-    }
-
+            let _ = bounded_lines(stderr, |line| Protocol::log("stderr", &line));
+        })
+    });
     if let Some(stdout) = game.take_stdout() {
-        for line in BufReader::new(stdout).lines() {
-            match line {
-                Ok(l) => {
-                    if tx.send(("stdout".to_string(), l)).is_err() {
-                        break;
-                    }
-                }
-                Err(_) => break,
-            }
-        }
+        let _ = bounded_lines(stdout, |line| Protocol::log("stdout", &line));
     }
-
-    // 主线程持有的 sender 必须显式释放，否则 rx 不会关闭、打印线程永远不退出。
-    drop(tx);
-    let _ = printer.join();
+    if let Some(stderr) = stderr {
+        let _ = stderr.join();
+    }
 }
 
 #[cfg(test)]

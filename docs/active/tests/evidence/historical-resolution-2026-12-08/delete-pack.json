@@ -1,0 +1,24 @@
+{
+  "source_commit": "f46e63f",
+  "test": "TestPackDeleteMigrationIndexesOnlyAffectedRows",
+  "prior_schema": 52,
+  "current_schema": 53,
+  "other_pack_parse_runs": 30000,
+  "other_pack_delivery_checks": 30000,
+  "samples_each": 15,
+  "median_before_ms": 10.8234,
+  "median_after_ms": 2.4858,
+  "prior_delete_plan_full_scans": [
+    "mod_content_runs",
+    "delivery_checks"
+  ],
+  "new_delete_plan_indexes": [
+    "idx_mod_content_runs_pack",
+    "idx_delivery_checks_pack_fk",
+    "idx_delivery_checks_version_fk"
+  ],
+  "other_pack_rows_preserved": true,
+  "active_task_guard_verified": true,
+  "quick_and_foreign_key_checks_passed": true,
+  "scope": "SQLite Go repository fixture; original shared database absent at start"
+}

@@ -11,6 +11,16 @@ import (
 )
 
 func registerModContentRoutes(mux *http.ServeMux, app *service.API) {
+	mux.HandleFunc("GET /api/packs/{packId}/content/advancement-sources", func(w http.ResponseWriter, r *http.Request) {
+		query := r.URL.Query()
+		result, err := app.LocateAdvancementSources(r.Context(), r.PathValue("packId"), query.Get("key"), query.Get("from"))
+		if err != nil {
+			writeError(w, r, err)
+			return
+		}
+		WriteJSON(w, http.StatusOK, result)
+	})
+
 	mux.HandleFunc("POST /api/packs/{packId}/mods/{modId}/content/icons/resolve", func(w http.ResponseWriter, r *http.Request) {
 		result, err := app.ResolveModContentIcons(r.Context(), r.PathValue("packId"), r.PathValue("modId"))
 		if err != nil {

@@ -1,0 +1,29 @@
+=== RUN   TestPrimaryReviewSecretProductionReader
+    primary_completion_review_test.go:9: production reader cannot decrypt stored fixture: secret box unavailable
+    primary_completion_review_test.go:10: production repository cannot seal fixture: secret box unavailable
+--- FAIL: TestPrimaryReviewSecretProductionReader (0.18s)
+=== RUN   TestPrimaryReviewSecretWriteTransaction
+    primary_completion_review_test.go:15: write transaction lost secret adapter: secret box unavailable
+--- FAIL: TestPrimaryReviewSecretWriteTransaction (0.17s)
+=== RUN   TestPrimaryReviewSecretReadTransaction
+    primary_completion_review_test.go:20: read transaction lost secret adapter: secret box unavailable
+--- FAIL: TestPrimaryReviewSecretReadTransaction (0.17s)
+FAIL
+FAIL	mpackstation/internal/store	0.628s
+=== RUN   TestPrimaryReviewTimedOutHandlerCannotOverlapRetry
+2026/10/13 20:29:40 INFO task submitted task_id=id-001 kind=build title="review overlap fixture" pack_id="" max_attempts=3 idempotent=false
+2026/10/13 20:29:40 INFO task started task_id=id-001 worker=worker-a epoch=1 kind=build
+2026/10/13 20:29:40 ERROR task failed task_id=id-001 code=task_execution_timeout err="task execution deadline exceeded" attempt=1 max_attempts=3 retryable=false
+2026/10/13 20:29:40 INFO task started task_id=id-001 worker=worker-a epoch=2 kind=build
+2026/10/13 20:29:40 INFO task succeeded task_id=id-001 message=succeeded
+    primary_completion_review_test.go:17: retry entered business handler while timed-out prior handler still owned active work
+--- FAIL: TestPrimaryReviewTimedOutHandlerCannotOverlapRetry (0.26s)
+=== RUN   TestPrimaryReviewTerminalCommitSurvivesHeartbeat
+2026/10/13 20:29:40 INFO task submitted task_id=id-001 kind=build title="review heartbeat fixture" pack_id="" max_attempts=3 idempotent=false
+2026/10/13 20:29:41 INFO task started task_id=id-001 worker=worker-a epoch=1 kind=build
+2026/10/13 20:29:41 INFO task succeeded task_id=id-001 message="completed business operation"
+    primary_completion_review_test.go:31: durable task succeeded but runner returned error from late heartbeat: task lease lost
+--- FAIL: TestPrimaryReviewTerminalCommitSurvivesHeartbeat (0.07s)
+FAIL
+FAIL	mpackstation/internal/task	0.423s
+FAIL

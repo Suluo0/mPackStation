@@ -9,7 +9,7 @@
 //! `formatVersion / game / versionId / name / files / dependencies`，
 //! 旧稿里的 `manifestVersion` / `version` 仍按别名接受，避免历史产物读不动。
 
-mod archive;
+pub(crate) mod archive;
 
 use std::collections::{BTreeMap, HashSet};
 use std::path::{Component, Path, PathBuf};
@@ -221,7 +221,7 @@ pub fn plan_from_manifest(manifest: &MrpackManifest) -> Result<ImportPlan> {
     })
 }
 
-fn validate_version_component(version: &str) -> Result<()> {
+pub(crate) fn validate_version_component(version: &str) -> Result<()> {
     if version.is_empty()
         || version.len() > 128
         || version.contains(['/', char::from(92), ':'])
@@ -234,7 +234,7 @@ fn validate_version_component(version: &str) -> Result<()> {
     Ok(())
 }
 
-fn valid_digest(value: &str, length: usize) -> bool {
+pub(crate) fn valid_digest(value: &str, length: usize) -> bool {
     value.len() == length && value.bytes().all(|byte| byte.is_ascii_hexdigit())
 }
 

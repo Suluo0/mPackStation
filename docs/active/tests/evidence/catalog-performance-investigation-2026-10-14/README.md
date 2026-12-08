@@ -14,7 +14,7 @@
 - `parse-cache-regressions.log`：原解析范围、失败原子性、mod_content回归。
 - `row-invalidation-ablation.log`：仅在临时fixture去掉3个raw行失效触发器的诊断，不是生产修复/功能验收；114,174条双份正文及约860MB数据库观测。此轮未采CPU profile，不能把与47.01秒的差值全部归因于触发器。
 - `full-pipeline-after.log`：全部194模组，从生产解析到generation发布返回；常规触发器/约束全启用。诊断预算1200秒仅用于取得完整耗时，60秒验收门限不变。
-- `go-all.log`、`go-vet.log`、`frontend-build.log`、`http-boundary.log`、`diff-check.log`：最终门禁。
+- `go-all.log`、`go-vet.log`、`frontend-build.reviewed.log`、`http-boundary.log`、`diff-check.log`：最终门禁。
 
 原输入manifest与9.220秒提取探针、480秒未完成探针保留在`../primary-repair-2026-10-14/`。480秒的最后一个recipes阶段为预算耗尽时的部分测量，不是完整配方阶段；不能与本轮完整recipes耗时直接对比。旧共享运行555秒也不属于本轮冷语义空库基准。
 

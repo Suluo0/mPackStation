@@ -69,5 +69,6 @@ export function registerExistingImportOverrides(packId: string, path: string) {
     unchanged: z.number().int(),
     unmatched: z.number().int(),
     variants: z.number().int(),
+    unverifiedVariants: z.number().int(),
   }));
 }
