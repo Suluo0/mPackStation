@@ -344,7 +344,7 @@ pub fn extract_overrides(zip_path: &Path, instance_dir: &Path) -> Result<usize> 
 }
 
 /// 导入结果（由调用方按 JSON Lines 协议输出，模块自身不决定协议形状）
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct ImportReport {
     pub version_id: String,
     pub pack_name: String,
@@ -363,8 +363,24 @@ pub async fn install_from_mrpack(
     mirror: Mirror,
     java_registry: &JavaRegistry,
 ) -> Result<ImportReport> {
-    let context = crate::lock::InstallContext::acquire(minecraft_dir)?;
-    install_from_mrpack_unlocked(minecraft_dir, zip_path, mirror, java_registry, &context).await
+    let transaction = crate::install::journal::InstallTransaction::begin_file(
+        minecraft_dir,
+        zip_path,
+        &["mrpack", &format!("{mirror:?}")],
+    )?;
+    if let Some(receipt) = transaction.completed()? {
+        return Ok(receipt);
+    }
+    let report = install_from_mrpack_unlocked(
+        &transaction.stage(),
+        transaction.source().expect("verified mrpack snapshot"),
+        mirror,
+        java_registry,
+        &transaction.context,
+    )
+    .await?;
+    transaction.commit(&report)?;
+    Ok(report)
 }
 
 /// Implementation for the install coordinator that already holds the

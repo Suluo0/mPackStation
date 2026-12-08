@@ -100,7 +100,9 @@ pub fn data_dir() -> Result<PathBuf> {
             .unwrap_or_else(|_| dirs_fallback()),
         Os::Macos => {
             let home = std::env::var("HOME").unwrap_or_else(|_| ".".to_string());
-            PathBuf::from(home).join("Library").join("Application Support")
+            PathBuf::from(home)
+                .join("Library")
+                .join("Application Support")
         }
         Os::Linux => {
             let xdg = std::env::var("XDG_DATA_HOME")
@@ -138,9 +140,7 @@ pub fn available_disk_space(path: &std::path::Path) -> Result<u64> {
     if let Some(disk) = disks.first() {
         Ok(disk.available_space() / (1024 * 1024))
     } else {
-        Err(LauncherError::Internal(
-            "无法获取磁盘信息".to_string(),
-        ))
+        Err(LauncherError::Internal("无法获取磁盘信息".to_string()))
     }
 }
 
@@ -157,7 +157,7 @@ pub fn ensure_disk_space(path: &std::path::Path, needed_mb: u64) -> Result<()> {
 }
 
 /// 去除 Windows 扩展路径前缀 \\?\
-fn strip_verbatim_prefix(path: &std::path::Path) -> PathBuf {
+pub(crate) fn strip_verbatim_prefix(path: &std::path::Path) -> PathBuf {
     let s = path.to_string_lossy();
     if let Some(stripped) = s.strip_prefix(r"\\?\") {
         PathBuf::from(stripped)
@@ -172,9 +172,9 @@ fn strip_verbatim_prefix(path: &std::path::Path) -> PathBuf {
 /// 使用 components() 逐项检查，不依赖 canonicalize（目标文件可能尚不存在）。
 pub fn validate_safe_path(base: &std::path::Path, target: &std::path::Path) -> Result<PathBuf> {
     // base 必须存在且可 canonicalize
-    let canonical_base = base.canonicalize().map_err(|_| {
-        LauncherError::UnsafePath(format!("base 路径不存在: {}", base.display()))
-    })?;
+    let canonical_base = base
+        .canonicalize()
+        .map_err(|_| LauncherError::UnsafePath(format!("base 路径不存在: {}", base.display())))?;
     let base_normalized = strip_verbatim_prefix(&canonical_base);
 
     // 如果 target 是绝对路径，直接使用；否则拼接到 base 下

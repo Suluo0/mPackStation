@@ -15,6 +15,9 @@ use crate::platform::ensure_disk_space;
 use crate::protocol::{self, Protocol};
 use crate::Result;
 
+pub(crate) mod journal;
+pub use journal::lock_ready_instance;
+
 /// 安装 Vanilla Minecraft
 ///
 /// 流程：
@@ -29,8 +32,21 @@ pub async fn install_vanilla(
     version_id: &str,
     mirror: Mirror,
 ) -> Result<String> {
-    let context = InstallContext::acquire(minecraft_dir)?;
-    install_vanilla_unlocked(minecraft_dir, version_id, mirror, &context).await
+    validate_version_component(version_id)?;
+    let identity = journal::source_identity(&["vanilla", version_id, &format!("{mirror:?}")]);
+    let transaction = journal::InstallTransaction::begin(minecraft_dir, identity)?;
+    if let Some(receipt) = transaction.completed()? {
+        return Ok(receipt);
+    }
+    let version = install_vanilla_unlocked(
+        &transaction.stage(),
+        version_id,
+        mirror,
+        &transaction.context,
+    )
+    .await?;
+    transaction.commit(&version)?;
+    Ok(version)
 }
 
 /// Internal implementation for callers that already hold the instance lock.
@@ -261,6 +277,11 @@ pub fn installed_java_requirement(
 
 /// 列出已安装的版本
 pub fn list_installed_versions(minecraft_dir: &Path) -> Result<Vec<String>> {
+    let _recovery = if minecraft_dir.join(".mpack-install/pending.json").exists() {
+        Some(lock_ready_instance(minecraft_dir)?)
+    } else {
+        None
+    };
     let versions_dir = minecraft_dir.join("versions");
     if !versions_dir.is_dir() {
         return Ok(Vec::new());
