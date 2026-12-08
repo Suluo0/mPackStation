@@ -2,6 +2,7 @@ package service
 
 import (
 	"archive/zip"
+	"bytes"
 	"context"
 	"crypto/sha1" //nolint:gosec // 与 mrpack 清单算法一致，非安全用途
 	"crypto/sha256"
@@ -11,7 +12,6 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"log/slog"
 	"net/url"
 	"os"
 	"path/filepath"
@@ -153,69 +153,38 @@ func (s *ImportService) Inspect(ctx context.Context, in ImportPreviewInput) (Imp
 	if err := validateImportInput(in); err != nil {
 		return ImportPreview{}, err
 	}
-	data := in.Content
+	var source io.Reader = bytes.NewReader(in.Content)
 	if in.Source != ImportSourceLocalZip {
 		if err := validateImportURL(in.URL, in.Source); err != nil {
 			return ImportPreview{}, err
 		}
-		data = []byte(in.URL)
-	}
-	h := sha256.Sum256(data)
-	inputHash := hex.EncodeToString(h[:])
-	id := newID("import")
-	tokenBytes := sha256.Sum256([]byte(fmt.Sprintf("%s:%d", id, s.now().UnixNano())))
-	token := hex.EncodeToString(tokenBytes[:])
-	// 本机路径来源（2026-10-05 用户定稿）：后端直接读盘，不走 base64 内容上传。
-	// 暂存文件（base64 上传的落点）在导入完成后会清掉；用户自己的原文件永不删除。
-	userPath := strings.TrimSpace(in.Path)
-	if in.Source == ImportSourceLocalZip && userPath != "" {
+		source = strings.NewReader(in.URL)
+	} else if userPath := strings.TrimSpace(in.Path); userPath != "" {
 		if !filepath.IsAbs(userPath) {
 			return ImportPreview{}, ErrInvalidArgument
 		}
-		fi, err := os.Stat(userPath)
-		if err != nil || fi.IsDir() {
+		ext := strings.ToLower(filepath.Ext(userPath))
+		if ext != ".zip" && ext != ".mrpack" {
 			return ImportPreview{}, ErrImportUnsafeArchive
 		}
-		if !strings.EqualFold(filepath.Ext(userPath), ".zip") && !strings.EqualFold(filepath.Ext(userPath), ".mrpack") {
-			return ImportPreview{}, ErrImportUnsafeArchive
-		}
-		entryCount, packName, err := inspectArchive(userPath, true)
+		file, err := os.Open(userPath)
 		if err != nil {
-			return ImportPreview{}, err
+			return ImportPreview{}, ErrImportUnsafeArchive
 		}
-		now := s.now()
-		exp := now.Add(10 * time.Minute)
-		h := sha256.Sum256([]byte(fmt.Sprintf("path:%s:%d", userPath, fi.Size())))
-		inputHash := hex.EncodeToString(h[:])
-		id := newID("import")
-		tokenBytes := sha256.Sum256([]byte(fmt.Sprintf("%s:%d", id, s.now().UnixNano())))
-		token := hex.EncodeToString(tokenBytes[:])
-		if err := s.repo.CreateImportPreview(ctx, store.ImportPreviewRecord{ID: id, TokenHash: hashToken(token), InputHash: inputHash, Source: in.Source, StagedPath: userPath, ExpiresAt: sql.NullInt64{Int64: exp.UnixMilli(), Valid: true}, CreatedAt: sql.NullInt64{Int64: now.UnixMilli(), Valid: true}}); err != nil {
-			return ImportPreview{}, err
+		defer file.Close()
+		info, err := file.Stat()
+		if err != nil || !info.Mode().IsRegular() || info.Size() > importArchiveMaxBytes {
+			return ImportPreview{}, ErrImportUnsafeArchive
 		}
-		return ImportPreview{ID: id, Token: token, InputHash: inputHash, Source: in.Source, ExpiresAt: exp.UTC().Format(time.RFC3339Nano), EntryCount: entryCount, PackName: packName}, nil
+		source = file
 	}
-	stageDir := filepath.Join(s.dataDir, "tmp")
-	if stageDir == "tmp" || stageDir == "." {
-		stageDir = os.TempDir()
-	}
-	if err := os.MkdirAll(stageDir, 0o700); err != nil {
-		return ImportPreview{}, err
-	}
-	stage, err := os.CreateTemp(stageDir, "mpack-import-*")
+	stageName, inputHash, err := freezeImportInput(importStageDirectory(s.dataDir), source)
 	if err != nil {
 		return ImportPreview{}, err
 	}
-	stageName := stage.Name()
-	defer stage.Close()
-	if _, err := stage.Write(data); err != nil {
-		_ = os.Remove(stageName)
-		return ImportPreview{}, err
-	}
-	if err := stage.Sync(); err != nil {
-		_ = os.Remove(stageName)
-		return ImportPreview{}, err
-	}
+	id := newID("import")
+	tokenBytes := sha256.Sum256([]byte(fmt.Sprintf("%s:%d", id, s.now().UnixNano())))
+	token := hex.EncodeToString(tokenBytes[:])
 	entryCount, packName, err := inspectArchive(stageName, in.Source == ImportSourceLocalZip)
 	if err != nil {
 		_ = os.Remove(stageName)
@@ -223,7 +192,7 @@ func (s *ImportService) Inspect(ctx context.Context, in ImportPreviewInput) (Imp
 	}
 	now := s.now()
 	exp := now.Add(10 * time.Minute)
-	if err := s.repo.CreateImportPreview(ctx, store.ImportPreviewRecord{ID: id, TokenHash: hashToken(token), InputHash: inputHash, Source: in.Source, StagedPath: stageName, ExpiresAt: sql.NullInt64{Int64: exp.UnixMilli(), Valid: true}, CreatedAt: sql.NullInt64{Int64: now.UnixMilli(), Valid: true}}); err != nil {
+	if err := s.repo.CreateImportPreview(ctx, store.ImportPreviewRecord{ID: id, TokenHash: hashToken(token), InputHash: inputHash, Source: in.Source, StagedPath: stageName, InputFixed: true, ExpiresAt: sql.NullInt64{Int64: exp.UnixMilli(), Valid: true}, CreatedAt: sql.NullInt64{Int64: now.UnixMilli(), Valid: true}}); err != nil {
 		_ = os.Remove(stageName)
 		return ImportPreview{}, err
 	}
@@ -266,28 +235,32 @@ func (s *ImportService) Confirm(ctx context.Context, in ImportConfirmInput) (*ta
 	if p.ExpiresAt.Valid && p.ExpiresAt.Int64 <= s.now().UnixMilli() {
 		return nil, false, ErrImportExpired
 	}
-	if _, err := s.repo.ConsumeImportPreview(ctx, in.PreviewID, p.TokenHash, in.InputHash, s.now().UnixMilli()); err != nil {
-		if errors.Is(err, store.ErrConflict) {
-			// Lost a concurrent consume race: re-read and replay that outcome.
-			p2, gerr := s.repo.GetImportPreview(ctx, in.PreviewID)
-			if gerr == nil && p2.ConsumedAt.Valid && p2.ConsumedTaskID != "" {
-				if t, terr := s.queue.Get(ctx, p2.ConsumedTaskID); terr == nil {
-					return t, true, nil
-				}
-			}
-			return nil, false, ErrImportConsumed
-		}
-		return nil, false, err
-	}
-	payload, _ := json.Marshal(map[string]string{"previewId": p.ID})
-	t, reused, err := s.queue.Submit(ctx, task.SubmitRequest{Kind: task.KindImport, Title: "Import pack", Payload: payload, IdempotencyKey: in.IdempotencyKey})
+	file, _, _, err := openVerifiedImportInput(p)
 	if err != nil {
 		return nil, false, err
 	}
-	if err := s.repo.SetImportPreviewConsumedTask(ctx, p.ID, t.ID); err != nil {
-		return nil, false, err
+	_ = file.Close()
+	payload, _ := json.Marshal(map[string]string{"previewId": p.ID})
+	t, reused, err := s.queue.SubmitWithEffect(ctx, task.SubmitRequest{
+		Kind: task.KindImport, Title: "Import pack", Payload: payload, IdempotencyKey: in.IdempotencyKey,
+	}, func(ctx context.Context, tx task.SubmitTransaction, persisted *task.Task, _ bool) error {
+		return s.repo.WithExecutor(tx).BindImportPreviewTask(ctx, p.ID, p.TokenHash, p.InputHash, persisted.ID, s.now().UnixMilli())
+	})
+	if errors.Is(err, store.ErrConflict) {
+		current, loadErr := s.repo.GetImportPreview(ctx, p.ID)
+		if loadErr != nil {
+			return nil, false, loadErr
+		}
+		if current.ConsumedTaskID != "" {
+			replayed, loadErr := s.queue.Get(ctx, current.ConsumedTaskID)
+			return replayed, loadErr == nil, loadErr
+		}
+		if current.ExpiresAt.Valid && current.ExpiresAt.Int64 <= s.now().UnixMilli() {
+			return nil, false, ErrImportExpired
+		}
+		return nil, false, ErrImportConsumed
 	}
-	return t, reused, nil
+	return t, reused, err
 }
 
 func (s *ImportService) RegisterTaskHandler(reg *task.Registry) error {
@@ -301,23 +274,6 @@ func (s *ImportService) RegisterTaskHandlerOnQueue(q *task.Queue) error {
 		return errors.New("task queue is nil")
 	}
 	return q.RegisterHandler(task.KindImport, task.HandlerFunc(s.handleImportTask))
-}
-
-// importInputVersion 指纹化「这次导入真正要处理的输入」：预览 ID 加上暂存压缩包
-// 的内容摘要。大小与修改时间只是提示，不是内容身份——同长度替换、时间戳可回写，
-// 都骗得过它；只有摘要把被真正解析和落盘的那份字节固定下来（B-14）。
-// 文件读不到就没有可验证的输入版本，此时不予授权而不是放行。
-func importInputVersion(stagedPath, previewID string) (string, error) {
-	f, err := os.Open(stagedPath)
-	if err != nil {
-		return "", &task.TaskError{Code: "import_input_unreadable", Message: "导入输入不可读：" + err.Error()}
-	}
-	defer f.Close()
-	h := sha256.New()
-	if _, err := io.Copy(h, f); err != nil {
-		return "", &task.TaskError{Code: "import_input_unreadable", Message: "导入输入不可读：" + err.Error()}
-	}
-	return digestFields([]byte(previewID), h.Sum(nil)), nil
 }
 
 // shortIDOf returns the trailing identifier fragment used in project directory
@@ -343,10 +299,24 @@ func (s *ImportService) handleImportTask(ctx context.Context, ex *task.Execution
 	// 业务副作用要的是提交授权，不是「ctx 还活着」（B-14）：下面会建包、建项目目录、
 	// 下载并落盘上百个文件，任何一步都必须先证明这一轮执行仍然拥有这个操作，
 	// 且被提交的输入与刚校验过的输入是同一个。
-	inputVersion, err := importInputVersion(p.StagedPath, payload.PreviewID)
-	if err != nil {
-		return err
+	if p.ConsumedTaskID != ex.Task.ID {
+		return &task.TaskError{Code: "import_task_mismatch", Message: "导入任务和预览记录不匹配"}
 	}
+	if p.ResultCompletedAt.Valid {
+		if p.InputFixed && isStagedTemp(p.StagedPath, s.dataDir) {
+			_ = os.Remove(p.StagedPath)
+		}
+		return nil
+	}
+	archiveFile, archiveSize, inputVersion, err := openVerifiedImportInput(p)
+	if err != nil {
+		var domain *DomainError
+		if errors.As(err, &domain) {
+			return &task.TaskError{Code: domain.Code, Message: domain.Message}
+		}
+		return &task.TaskError{Code: "import_input_unreadable", Message: "导入输入不可读，请重新预览"}
+	}
+	defer archiveFile.Close()
 	auth, err := ex.Authorize(ctx, task.Operation{
 		Kind: task.KindImport, PackID: ex.Task.PackID, Key: payload.PreviewID,
 	}, task.StatusRunning, inputVersion)
@@ -356,16 +326,15 @@ func (s *ImportService) handleImportTask(ctx context.Context, ex *task.Execution
 	if err := ex.Progress(ctx, 5, "parsing manifest"); err != nil {
 		return err
 	}
-	archive, err := zip.OpenReader(p.StagedPath)
+	archive, err := zip.NewReader(archiveFile, archiveSize)
 	if err != nil {
 		return ErrImportUnsafeArchive
 	}
-	defer archive.Close()
-	mft, err := parseImportManifestZip(&archive.Reader)
+	mft, err := parseImportManifestZip(archive)
 	if err != nil {
 		return &task.TaskError{Code: "import_parse_failed", Message: "pack archive could not be parsed: " + err.Error()}
 	}
-	overrides, err := planImportOverrides(&archive.Reader, mft)
+	overrides, err := planImportOverrides(archive, mft)
 	if err != nil {
 		return &task.TaskError{Code: "import_unsafe_path", Message: "整合包随包文件路径或大小不受支持"}
 	}
@@ -377,11 +346,14 @@ func (s *ImportService) handleImportTask(ctx context.Context, ex *task.Execution
 	if resolveRoot == nil {
 		resolveRoot = config.ResolveProjectRoot
 	}
-	root, err := resolveRoot()
-	if err != nil {
-		return &task.TaskError{Code: "import_project_root", Message: err.Error()}
+	var root string
+	if p.ResultPackID == "" {
+		root, err = resolveRoot()
+		if err != nil {
+			return &task.TaskError{Code: "import_project_root", Message: err.Error()}
+		}
 	}
-	api := &API{repo: s.repo, now: s.now}
+	api := (&API{repo: s.repo, now: s.now, dataDir: s.dataDir}).withFencedCommit(ex, auth, inputVersion)
 	// 清单里的名字/版本/加载器仍要过与同步建包同一套校验；否则非法清单会在
 	// 提交之后才炸，留下一个半成品包。
 	if err := validateCreate(CreatePackInput{Name: mft.Name, MCVersion: mft.MCVersion, Loader: mft.Loader, LoaderVersion: mft.LoaderVersion}); err != nil {
@@ -397,6 +369,31 @@ func (s *ImportService) handleImportTask(ctx context.Context, ex *task.Execution
 	var projDir string
 	commitErr := ex.CommitEffect(ctx, auth, inputVersion, func(ctx context.Context, tx *sql.Tx) error {
 		repo := s.repo.WithExecutor(tx)
+		current, err := repo.GetImportPreview(ctx, p.ID)
+		if err != nil {
+			return err
+		}
+		if current.ConsumedTaskID != ex.Task.ID || current.InputHash != p.InputHash {
+			return store.ErrConflict
+		}
+		resultID := current.ResultPackID
+		if resultID == "" && !current.InputFixed {
+			resultID, err = repo.LegacyImportResult(ctx, ex.Task.ID)
+			if err != nil {
+				return err
+			}
+		}
+		if resultID != "" {
+			existing, err := repo.GetPack(ctx, resultID)
+			if err != nil {
+				return err
+			}
+			if existing.Status != "active" || existing.InstanceDir == "" {
+				return store.ErrConflict
+			}
+			pack, projDir = existing, existing.InstanceDir
+			return repo.BindImportResult(ctx, p.ID, ex.Task.ID, pack.ID)
+		}
 		name := mft.Name
 		input := CreatePackInput{Name: name, MCVersion: mft.MCVersion, Loader: mft.Loader, LoaderVersion: mft.LoaderVersion}
 		candidate, _, cerr := api.createPackRows(ctx, repo, ids, packedAt, input, "task:"+ex.Task.ID)
@@ -415,7 +412,7 @@ func (s *ImportService) handleImportTask(ctx context.Context, ex *task.Execution
 			return serr
 		}
 		pack = candidate
-		return nil
+		return repo.BindImportResult(ctx, p.ID, ex.Task.ID, pack.ID)
 	})
 	if commitErr != nil {
 		if IsConflict(commitErr) {
@@ -447,9 +444,18 @@ func (s *ImportService) handleImportTask(ctx context.Context, ex *task.Execution
 	//    https://cdn.modrinth.com/data/<projectID>/versions/<versionID>/<file>，
 	//    取其中两段 ID 即可复用「按版本下载」。
 	//  - CurseForge 清单：只有 projectID/fileID（fileID 就是版本 ID），同一管道。
-	adapter, aerr := s.importAdapter(mft.Kind)
-	if aerr != nil {
-		return aerr
+	var adapter provider.Adapter
+	for _, spec := range mft.Files {
+		if spec.CarriedInPack {
+			continue
+		}
+		if _, _, platformBacked := importDownloadIDs(&spec, mft.Kind); platformBacked {
+			adapter, err = s.importAdapter(mft.Kind)
+			if err != nil {
+				return err
+			}
+			break
+		}
 	}
 
 	// 心跳独立于下载：单个模组要下几十秒到几分钟（Cobblemon 122MB 实测
@@ -537,7 +543,11 @@ func (s *ImportService) handleImportTask(ctx context.Context, ex *task.Execution
 			Message: fmt.Sprintf("下载未完成：%d/%d", done, total)}
 	}
 
-	if err := commitImportOverrides(ctx, operation, projDir, overrides); err != nil {
+	if err := commitImportOverrides(ctx, operation, projDir, overrides.client); err != nil {
+		return &task.TaskError{Code: "import_overrides_failed", Message: err.Error()}
+	}
+
+	if err := api.persistImportOverrideVariants(ctx, pack.ID, overrides.variants); err != nil {
 		return &task.TaskError{Code: "import_overrides_failed", Message: err.Error()}
 	}
 
@@ -574,7 +584,7 @@ func (s *ImportService) handleImportTask(ctx context.Context, ex *task.Execution
 	meta := map[string]any{
 		"format":   "mpackstation-project",
 		"version":  1,
-		"imported": s.now().UnixMilli(),
+		"imported": p.CreatedAt.Int64,
 		"source":   map[string]any{"kind": mft.Kind, "archive": filepath.Base(p.StagedPath)},
 		"pack":     map[string]any{"name": mft.Name, "mcVersion": mft.MCVersion, "loader": mft.Loader, "loaderVersion": mft.LoaderVersion},
 	}
@@ -601,7 +611,7 @@ func (s *ImportService) handleImportTask(ctx context.Context, ex *task.Execution
 	if err != nil {
 		return err
 	}
-	if err := os.WriteFile(filepath.Join(projDir, "metadata.json"), rawMeta, 0o644); err != nil {
+	if err := commitImportMetadata(ctx, operation, projDir, rawMeta); err != nil {
 		return &task.TaskError{Code: "import_project_meta", Message: "write metadata.json failed: " + err.Error()}
 	}
 
@@ -628,7 +638,8 @@ func (s *ImportService) handleImportTask(ctx context.Context, ex *task.Execution
 		in := ImportedModInput{
 			DisplayName: display, FileName: filepath.Base(spec.Path),
 			SHA1: spec.Sha1, SHA256: spec.SHA256, Size: spec.Size, Required: spec.Required,
-			DownloadURL: strings.TrimSpace(spec.URL),
+			DownloadURL:       strings.TrimSpace(spec.URL),
+			ImportOperationID: p.ID,
 		}
 		if rel := strings.TrimSpace(spec.Path); rel != "" {
 			in.LocalPath = filepath.ToSlash(rel)
@@ -645,15 +656,24 @@ func (s *ImportService) handleImportTask(ctx context.Context, ex *task.Execution
 	// C4：导入收尾只写**一条汇总**。以前是「每登记一个模组写一条 Added local xxx」，
 	// 一次导入就是 189 条，占掉 activities 九成，真正的动作全被淹掉。
 	// 导入本身是一条动作 —— 用户看到的是「导入了 189 个模组」，不是 189 条记录。
-	if aerr := s.repo.AddActivity(ctx, store.ActivityRecord{
-		ID: newID("activity"), PackID: pack.ID, Kind: "pack", Action: "import",
-		Text: fmt.Sprintf("导入了 %d 个模组、%d 个项目文件（%s · %s）", len(mods), len(assets), mft.MCVersion, mft.Loader),
-		At:   s.now().UnixMilli(),
-	}, map[string]any{"mod_count": len(mods), "file_count": len(assets), "source": mft.Kind}, "task:"+ex.Task.ID); aerr != nil {
-		slog.Warn("import summary activity failed", "pack_id", pack.ID, "err", aerr.Error())
+	if err := ex.CommitEffect(ctx, auth, inputVersion, func(ctx context.Context, tx *sql.Tx) error {
+		repo := s.repo.WithExecutor(tx)
+		now := s.now().UnixMilli()
+		if err := repo.CompleteImportResult(ctx, p.ID, ex.Task.ID, pack.ID, now); err != nil {
+			return err
+		}
+		return repo.AddActivity(ctx, store.ActivityRecord{
+			ID: newID("activity"), PackID: pack.ID, TaskID: ex.Task.ID, Kind: "pack", Action: "import",
+			Text: fmt.Sprintf("导入了 %d 个模组、%d 个项目文件（%s · %s）", len(mods), len(assets), mft.Kind, mft.Loader),
+			At:   now,
+		}, map[string]any{"mod_count": len(mods), "file_count": len(assets), "source": mft.Kind}, "task:"+ex.Task.ID)
+	}); err != nil {
+		return err
 	}
 
-	// 暂存临时文件（base64 上传落点）清掉；用户自己的原文件永不删除。
+	// Keep the immutable preview on failed attempts, and only remove the
+	// service-owned copy after durable completion.
+	_ = archiveFile.Close()
 	if isStagedTemp(p.StagedPath, s.dataDir) {
 		_ = os.Remove(p.StagedPath)
 	}

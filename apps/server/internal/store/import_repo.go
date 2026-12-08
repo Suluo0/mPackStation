@@ -7,15 +7,17 @@ import (
 )
 
 type ImportPreviewRecord struct {
-	ID, TokenHash, InputHash, Source, StagedPath string
-	ConsumedTaskID                               string
-	ExpiresAt, ConsumedAt, CreatedAt             sql.NullInt64
+	ID, TokenHash, InputHash, Source, StagedPath        string
+	ConsumedTaskID, ResultPackID                        string
+	InputFixed                                          bool
+	ExpiresAt, ConsumedAt, CreatedAt, ResultCompletedAt sql.NullInt64
 }
 
-const importPreviewCols = `id,token_hash,input_hash,source,staged_path,expires_at,consumed_at,created_at,consumed_task_id`
+const importPreviewCols = `id,token_hash,input_hash,source,staged_path,expires_at,consumed_at,created_at,consumed_task_id,input_fixed,result_pack_id,result_completed_at`
 
 func (r *Repository) CreateImportPreview(ctx context.Context, p ImportPreviewRecord) error {
-	_, err := r.db.ExecContext(ctx, `INSERT INTO import_previews(id,token_hash,input_hash,source,staged_path,expires_at,consumed_at,created_at) VALUES(?,?,?,?,?,?,?,?)`, p.ID, p.TokenHash, p.InputHash, p.Source, p.StagedPath, p.ExpiresAt.Int64, nullInt64Arg(p.ConsumedAt), p.CreatedAt.Int64)
+	_, err := r.db.ExecContext(ctx, `INSERT INTO import_previews(id,token_hash,input_hash,source,staged_path,expires_at,consumed_at,created_at,input_fixed)
+		VALUES(?,?,?,?,?,?,?,?,?)`, p.ID, p.TokenHash, p.InputHash, p.Source, p.StagedPath, p.ExpiresAt.Int64, nullInt64Arg(p.ConsumedAt), p.CreatedAt.Int64, p.InputFixed)
 	if err != nil {
 		return fmt.Errorf("create import preview: %w", err)
 	}
@@ -24,7 +26,9 @@ func (r *Repository) CreateImportPreview(ctx context.Context, p ImportPreviewRec
 
 func (r *Repository) GetImportPreview(ctx context.Context, id string) (ImportPreviewRecord, error) {
 	var p ImportPreviewRecord
-	err := r.db.QueryRowContext(ctx, `SELECT `+importPreviewCols+` FROM import_previews WHERE id=?`, id).Scan(&p.ID, &p.TokenHash, &p.InputHash, &p.Source, &p.StagedPath, &p.ExpiresAt, &p.ConsumedAt, &p.CreatedAt, &p.ConsumedTaskID)
+	err := r.db.QueryRowContext(ctx, `SELECT `+importPreviewCols+` FROM import_previews WHERE id=?`, id).Scan(
+		&p.ID, &p.TokenHash, &p.InputHash, &p.Source, &p.StagedPath, &p.ExpiresAt, &p.ConsumedAt,
+		&p.CreatedAt, &p.ConsumedTaskID, &p.InputFixed, &p.ResultPackID, &p.ResultCompletedAt)
 	if err == sql.ErrNoRows {
 		return ImportPreviewRecord{}, ErrNotFound
 	}
@@ -34,49 +38,59 @@ func (r *Repository) GetImportPreview(ctx context.Context, id string) (ImportPre
 	return p, nil
 }
 
-func (r *Repository) ConsumeImportPreview(ctx context.Context, id, tokenHash, inputHash string, now int64) (ImportPreviewRecord, error) {
-	var out ImportPreviewRecord
-	err := r.WithTx(ctx, func(tx *Repository) error {
-		var p ImportPreviewRecord
-		err := tx.db.QueryRowContext(ctx, `SELECT `+importPreviewCols+` FROM import_previews WHERE id=?`, id).Scan(&p.ID, &p.TokenHash, &p.InputHash, &p.Source, &p.StagedPath, &p.ExpiresAt, &p.ConsumedAt, &p.CreatedAt, &p.ConsumedTaskID)
-		if err == sql.ErrNoRows {
-			return ErrNotFound
-		}
-		if err != nil {
-			return err
-		}
-		if p.TokenHash != tokenHash || p.InputHash != inputHash {
-			return ErrConflict
-		}
-		if p.ConsumedAt.Valid || p.ExpiresAt.Int64 <= now {
-			return ErrConflict
-		}
-		res, err := tx.db.ExecContext(ctx, `UPDATE import_previews SET consumed_at=? WHERE id=? AND consumed_at IS NULL AND expires_at>?`, now, id, now)
-		if err != nil {
-			return fmt.Errorf("consume import preview: %w", err)
-		}
-		n, err := res.RowsAffected()
-		if err != nil || n != 1 {
-			return ErrConflict
-		}
-		p.ConsumedAt = sql.NullInt64{Int64: now, Valid: true}
-		out = p
-		return nil
-	})
+// BindImportPreviewTask runs in the task submission transaction. Replaying the
+// same task is safe, but competing task IDs must roll back their submission.
+func (r *Repository) BindImportPreviewTask(ctx context.Context, id, tokenHash, inputHash, taskID string, now int64) error {
+	res, err := r.db.ExecContext(ctx, `UPDATE import_previews SET consumed_at=COALESCE(consumed_at,?), consumed_task_id=?
+		WHERE id=? AND token_hash=? AND input_hash=? AND
+			((consumed_at IS NULL AND expires_at>?) OR consumed_task_id=?)`, now, taskID, id, tokenHash, inputHash, now, taskID)
 	if err != nil {
-		return ImportPreviewRecord{}, err
+		return fmt.Errorf("bind import task: %w", err)
 	}
-	return out, nil
-}
-
-// SetImportPreviewConsumedTask records which task a consumed preview was
-// submitted as, enabling replay of the original confirm response.
-func (r *Repository) SetImportPreviewConsumedTask(ctx context.Context, id, taskID string) error {
-	_, err := r.db.ExecContext(ctx, `UPDATE import_previews SET consumed_task_id=? WHERE id=?`, taskID, id)
-	if err != nil {
-		return fmt.Errorf("set import preview task: %w", err)
+	if n, _ := res.RowsAffected(); n != 1 {
+		return ErrConflict
 	}
 	return nil
+}
+
+func (r *Repository) BindImportResult(ctx context.Context, previewID, taskID, packID string) error {
+	res, err := r.db.ExecContext(ctx, `UPDATE import_previews SET result_pack_id=?
+		WHERE id=? AND consumed_task_id=? AND result_pack_id IN ('',?)`, packID, previewID, taskID, packID)
+	if err != nil {
+		return fmt.Errorf("bind import result: %w", err)
+	}
+	if n, _ := res.RowsAffected(); n != 1 {
+		return ErrConflict
+	}
+	return nil
+}
+
+func (r *Repository) CompleteImportResult(ctx context.Context, previewID, taskID, packID string, now int64) error {
+	res, err := r.db.ExecContext(ctx, `UPDATE import_previews SET result_completed_at=?
+		WHERE id=? AND consumed_task_id=? AND result_pack_id=? AND result_completed_at IS NULL`, now, previewID, taskID, packID)
+	if err != nil {
+		return fmt.Errorf("complete import: %w", err)
+	}
+	if n, _ := res.RowsAffected(); n != 1 {
+		return ErrConflict
+	}
+	return nil
+}
+
+func (r *Repository) LegacyImportResult(ctx context.Context, taskID string) (string, error) {
+	var packID string
+	err := r.db.QueryRowContext(ctx, `SELECT COALESCE(pack_id,'') FROM audit_events
+		WHERE request_id=? AND action='pack.create' ORDER BY created_at,id LIMIT 1`, "task:"+taskID).Scan(&packID)
+	if err == sql.ErrNoRows {
+		return "", nil
+	}
+	if err != nil {
+		return "", err
+	}
+	if packID == "" {
+		return "", ErrNotFound
+	}
+	return packID, nil
 }
 
 func nullInt64Arg(v sql.NullInt64) any {

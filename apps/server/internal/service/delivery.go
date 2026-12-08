@@ -68,6 +68,9 @@ func (a *API) prepareDelivery(ctx context.Context, in BuildInput) (preparedDeliv
 			return out, err
 		}
 		in.Files, out.assemblyErr = a.assembleFromPackAuthority(ctx, pack, version)
+		if out.assemblyErr == nil {
+			in.Files, out.assemblyErr = a.preserveImportOverrideGroups(ctx, pack.ID, in.Files)
+		}
 		var domain *DomainError
 		if out.assemblyErr != nil && !errors.As(out.assemblyErr, &domain) {
 			return out, out.assemblyErr
