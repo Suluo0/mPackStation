@@ -29,6 +29,12 @@ func init() {
 		for {
 			time.Sleep(time.Second)
 		}
+	case "phase-then-started":
+		fmt.Println(`{"type":"phase","phase":"launching","message":"before handoff"}`)
+		fmt.Println(`{"type":"result","success":true,"data":{"pid":4242,"managed":true}}`)
+		for {
+			time.Sleep(time.Second)
+		}
 	case "started":
 		fmt.Println(`{"type":"result","success":true,"data":{"pid":4242,"managed":true}}`)
 		time.Sleep(80 * time.Millisecond)
@@ -322,6 +328,19 @@ func TestLaunchManaged_CancelBeforeStartedReapsProcessTree(t *testing.T) {
 	}
 	if time.Since(started) > 4*time.Second {
 		t.Fatalf("cancel took too long: %s", time.Since(started))
+	}
+}
+
+func TestLaunchManaged_CanceledPhaseCannotHandOffBufferedStart(t *testing.T) {
+	t.Setenv("MPACK_LAUNCHER_TEST_HELPER", "phase-then-started")
+	runner := &launcher.Runner{BinPath: os.Args[0], Available: true}
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	defer cancel()
+	start, err := runner.LaunchManaged(ctx, launcher.LaunchSpec{Version: "1.21.1"}, launcher.ManagedHandlers{
+		OnPhase: func(_, _ string) { cancel() },
+	})
+	if err == nil || start.PID > 0 {
+		t.Fatalf("canceled invocation accepted a later start: %+v, %v", start, err)
 	}
 }
 
