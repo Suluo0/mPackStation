@@ -204,8 +204,10 @@ func main() {
 	}()
 
 	log.Printf("mpackstation server listening on http://%s (data: %s)", cfg.ListenAddr, cfg.DataDir)
+	handler, closeWeb := withWorkbench(httpapi.NewRouterWithServices(services, version))
+	defer closeWeb()
 	server := &http.Server{
-		Addr: cfg.ListenAddr, Handler: httpapi.NewRouterWithServices(services, version),
+		Addr: cfg.ListenAddr, Handler: handler,
 		ReadHeaderTimeout: cfg.HTTPReadHeaderTimeout, ReadTimeout: cfg.HTTPReadTimeout,
 		// 写超时必须盖得住「一次请求里同步下载一个 jar」这类慢操作。
 		// 原来是 60s：添加模组要在请求内把文件整个拉下来再算哈希，
