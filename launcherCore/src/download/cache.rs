@@ -1,8 +1,9 @@
 //! 单文件下载：断点续传 + SHA1 校验 + 原子 rename + 多源竞速
 
 use futures_util::stream::{FuturesUnordered, StreamExt};
-#[cfg(test)]
-use std::path::PathBuf;
+use sha2::{Digest, Sha256};
+use std::collections::HashSet;
+use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 #[cfg(test)]
@@ -19,6 +20,7 @@ use super::mirror::{get_download_urls, Mirror};
 const DOWNLOAD_TIMEOUT: Duration = Duration::from_secs(300);
 /// 连接超时
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(30);
+const MAX_DOWNLOAD_BYTES: u64 = 4 << 30;
 
 /// 下载单个文件（带重试）
 ///
@@ -43,7 +45,12 @@ pub(crate) async fn download_file_with_owner(
         return Ok(());
     }
 
-    let urls = get_download_urls(&item.url, mirror);
+    let mut sources = HashSet::new();
+    let urls: Vec<_> = std::iter::once(&item.url)
+        .chain(&item.alternate_urls)
+        .flat_map(|url| get_download_urls(url, mirror))
+        .filter(|url| sources.insert(url.clone()))
+        .collect();
     if urls.is_empty() {
         return Err(LauncherError::DownloadFailed {
             url: item.url.clone(),
@@ -74,7 +81,6 @@ pub(crate) async fn download_file_with_owner(
                 item,
                 target_permit.clone(),
                 instance_owner.clone(),
-                false,
             )
             .await
         } else {
@@ -104,7 +110,8 @@ async fn download_with_race_owned(
 ) -> Result<StagedFile> {
     let client = shared_client()?;
     let mut downloads = FuturesUnordered::new();
-    for url in urls {
+    let mut used = HashSet::new();
+    for url in urls.iter().filter(|url| used.insert(url.as_str())) {
         let client = client.clone();
         let url = url.clone();
         let item = item.clone();
@@ -116,7 +123,6 @@ async fn download_with_race_owned(
                 &item,
                 target_permit,
                 instance_owner,
-                true,
                 &client,
                 #[cfg(test)]
                 None,
@@ -158,7 +164,6 @@ async fn download_source_stage(
     item: &DownloadItem,
     target_permit: std::sync::Arc<tokio::sync::OwnedSemaphorePermit>,
     instance_owner: Option<std::sync::Arc<dyn Send + Sync>>,
-    multi_source: bool,
 ) -> Result<StagedFile> {
     let client = shared_client()?;
     download_source_stage_with_client(
@@ -166,7 +171,6 @@ async fn download_source_stage(
         item,
         target_permit,
         instance_owner,
-        multi_source,
         &client,
         #[cfg(test)]
         None,
@@ -179,7 +183,6 @@ async fn download_source_stage_with_client(
     item: &DownloadItem,
     target_permit: std::sync::Arc<tokio::sync::OwnedSemaphorePermit>,
     instance_owner: Option<std::sync::Arc<dyn Send + Sync>>,
-    multi_source: bool,
     client: &reqwest::Client,
     #[cfg(test)] hook: Option<std::sync::Arc<dyn Fn() + Send + Sync>>,
 ) -> Result<StagedFile> {
@@ -187,15 +190,25 @@ async fn download_source_stage_with_client(
         .acquire_owned()
         .await
         .map_err(|_| LauncherError::Internal("download disk supervisor is closed".into()))?;
-    let resume_path = if multi_source {
-        item.destination
-            .with_extension(format!("partial.{}", short_hash(url)))
-    } else {
-        item.destination.with_extension("partial")
+    let resume_path = resume_path_for(&item.destination, url);
+    let byte_limit = item
+        .size
+        .unwrap_or(MAX_DOWNLOAD_BYTES)
+        .min(item.max_bytes.unwrap_or(MAX_DOWNLOAD_BYTES))
+        .min(MAX_DOWNLOAD_BYTES);
+    let existing_bytes = match std::fs::symlink_metadata(&resume_path) {
+        Ok(info) if info.is_file() => info.len(),
+        Ok(_) => return Err(LauncherError::UnsafePath(resume_path.display().to_string())),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => 0,
+        Err(error) => return Err(error.into()),
     };
-    let existing_bytes = std::fs::metadata(&resume_path)
-        .map(|m| m.len())
-        .unwrap_or(0);
+    let existing_bytes =
+        if existing_bytes > 0 && (existing_bytes > byte_limit || !item.has_digest()) {
+            std::fs::remove_file(&resume_path)?;
+            0
+        } else {
+            existing_bytes
+        };
     let mut request = client.get(url);
     if existing_bytes > 0 {
         request = request.header("Range", format!("bytes={existing_bytes}-"));
@@ -214,34 +227,60 @@ async fn download_source_stage_with_client(
             message: format!("HTTP {status}"),
         });
     }
-    if status == reqwest::StatusCode::PARTIAL_CONTENT {
-        let range = response
-            .headers()
-            .get(reqwest::header::CONTENT_RANGE)
-            .and_then(|v| v.to_str().ok())
-            .unwrap_or("");
-        let offset = if existing_bytes > 0 {
-            existing_bytes
-        } else {
-            0
-        };
-        if !range.starts_with(&format!("bytes {offset}-")) {
+    use reqwest::StatusCode;
+    let range = response
+        .headers()
+        .get(reqwest::header::CONTENT_RANGE)
+        .and_then(|value| value.to_str().ok())
+        .unwrap_or("");
+    let total = match status {
+        StatusCode::OK => response.content_length(),
+        StatusCode::PARTIAL_CONTENT => {
+            let valid = parse_content_range(range)
+                .filter(|&(start, end, total)| {
+                    start == existing_bytes && end.checked_add(1) == Some(total)
+                })
+                .filter(|&(start, _, total)| {
+                    response
+                        .content_length()
+                        .is_none_or(|length| length == total - start)
+                });
+            let Some((_, _, total)) = valid else {
+                return Err(LauncherError::DownloadFailed {
+                    url: url.to_string(),
+                    message: "Content-Range 与请求的完整尾段不一致".into(),
+                });
+            };
+            Some(total)
+        }
+        StatusCode::RANGE_NOT_SATISFIABLE => {
+            let total = range
+                .strip_prefix("bytes */")
+                .and_then(|value| value.parse::<u64>().ok());
+            if existing_bytes == 0 || total != Some(existing_bytes) || !item.has_digest() {
+                let _ = std::fs::remove_file(&resume_path);
+                return Err(LauncherError::DownloadFailed {
+                    url: url.to_string(),
+                    message: "无法核实 416 响应对应的本地分片".into(),
+                });
+            }
+            total
+        }
+        _ => {
             return Err(LauncherError::DownloadFailed {
                 url: url.to_string(),
-                message: format!("Content-Range 与请求偏移不符: {range}"),
+                message: format!("不支持的下载状态码: {status}"),
             });
         }
-    } else if status != reqwest::StatusCode::RANGE_NOT_SATISFIABLE
-        && status != reqwest::StatusCode::OK
+    };
+    if total.is_some_and(|value| value > byte_limit || item.size.is_some_and(|size| size != value))
     {
         return Err(LauncherError::DownloadFailed {
             url: url.to_string(),
-            message: format!("不支持的下载状态码: {status}"),
+            message: "响应文件长度不匹配".into(),
         });
     }
-    let append = existing_bytes > 0
-        && (status == reqwest::StatusCode::PARTIAL_CONTENT
-            || status == reqwest::StatusCode::RANGE_NOT_SATISFIABLE);
+    let append = existing_bytes > 0 && status != StatusCode::OK;
     let stage = item
         .destination
         .with_extension(format!("verified.{}", uuid::Uuid::new_v4().simple()));
@@ -249,8 +288,9 @@ async fn download_source_stage_with_client(
         stage,
         resume_path.clone(),
         append,
-        item.size,
+        item.size.or(total),
         item.sha1.clone(),
+        item.sha512.clone(),
         target_permit,
         disk_permit,
         instance_owner,
@@ -259,6 +299,7 @@ async fn download_source_stage_with_client(
     );
     if status != reqwest::StatusCode::RANGE_NOT_SATISFIABLE {
         let mut stream = response.bytes_stream();
+        let mut received = if append { existing_bytes } else { 0 };
         while let Some(chunk) = stream.next().await {
             let chunk = match chunk {
                 Ok(chunk) => chunk,
@@ -270,6 +311,13 @@ async fn download_source_stage_with_client(
                     });
                 }
             };
+            received = received.saturating_add(chunk.len() as u64);
+            if received > byte_limit || total.is_some_and(|length| received > length) {
+                return Err(LauncherError::DownloadFailed {
+                    url: url.to_string(),
+                    message: "下载内容超过文件长度限制".into(),
+                });
+            }
             for bounded_chunk in chunk.chunks(64 * 1024) {
                 writer.write(bounded_chunk.to_vec()).await?;
             }
@@ -516,13 +564,31 @@ fn detect_system_proxy() -> Option<String> {
         .ok()
 }
 
-/// 生成 URL 的短哈希（用于区分不同源的 .partial 文件）
-fn short_hash(s: &str) -> String {
-    let mut hash: u32 = 5381;
-    for b in s.bytes() {
-        hash = hash.wrapping_mul(33).wrapping_add(b as u32);
-    }
-    format!("{:08x}", hash)
+fn parse_content_range(value: &str) -> Option<(u64, u64, u64)> {
+    let (span, total) = value.strip_prefix("bytes ")?.split_once('/')?;
+    let (start, end) = span.split_once('-')?;
+    let start: u64 = start.parse().ok()?;
+    let end: u64 = end.parse().ok()?;
+    let total: u64 = total.parse().ok()?;
+    (start <= end && end < total).then_some((start, end, total))
+}
+
+fn resume_path_for(destination: &Path, url: &str) -> PathBuf {
+    let mut hash = Sha256::new();
+    hash.update(
+        destination
+            .file_name()
+            .unwrap_or_default()
+            .as_encoded_bytes(),
+    );
+    hash.update([0]);
+    hash.update(url);
+    let mut key = [0u8; 16];
+    key.copy_from_slice(&hash.finalize()[..16]);
+    destination.with_file_name(format!(
+        ".mpack-partial-{}",
+        uuid::Uuid::from_bytes(key).simple()
+    ))
 }
 
 #[cfg(test)]
@@ -590,19 +656,39 @@ mod tests {
     }
 
     #[test]
-    fn test_short_hash() {
-        let h1 = short_hash("https://example.com/a.jar");
-        let h2 = short_hash("https://example.com/b.jar");
-        assert_ne!(h1, h2);
-        assert_eq!(h1.len(), 8);
+    fn resume_paths_bind_the_full_file_name_and_download_source() {
+        let a = Path::new("destination/client.jar");
+        let b = Path::new("destination/client.json");
+        assert_ne!(
+            resume_path_for(a, "https://example.com/src"),
+            resume_path_for(b, "https://example.com/src")
+        );
+        assert_ne!(
+            resume_path_for(a, "https://example.com/a"),
+            resume_path_for(a, "https://example.com/b")
+        );
+    }
+
+    #[test]
+    fn content_range_rejects_invalid_and_out_of_total_spans() {
+        assert_eq!(parse_content_range("bytes 3-5/6"), Some((3, 5, 6)));
+        for value in [
+            "bytes 3-5/*",
+            "bytes 3-5/5",
+            "bytes 5-3/8",
+            "bytes 2-x/3",
+            "bytes */3",
+        ] {
+            assert_eq!(parse_content_range(value), None);
+        }
     }
 
     #[tokio::test]
     async fn range_ignored_200_replaces_partial_instead_of_appending() {
         let destination = test_path("range-ignored");
-        let partial = destination.with_extension("partial");
-        fs::write(&partial, b"stale-prefix").await.unwrap();
         let url = respond("200 OK", "", b"abc", Duration::ZERO);
+        let partial = resume_path_for(&destination, &url);
+        fs::write(&partial, b"bad").await.unwrap();
         let item = DownloadItem::new(&url, &destination, "test")
             .with_size(3)
             .with_sha1("a9993e364706816aba3e25717850c26c9cd0d89d");
@@ -614,8 +700,6 @@ mod tests {
     #[tokio::test]
     async fn verified_range_resume_appends_only_the_requested_suffix() {
         let destination = test_path("range-resume-owned");
-        let partial = destination.with_extension("partial");
-        fs::write(&partial, b"ab").await.unwrap();
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
         let addr = listener.local_addr().unwrap();
         let server = std::thread::spawn(move || {
@@ -623,19 +707,65 @@ mod tests {
             let mut request = [0u8; 2048];
             let size = stream.read(&mut request).unwrap();
             let request = String::from_utf8_lossy(&request[..size]);
-            assert!(request.to_ascii_lowercase().contains("range: bytes=2-"), "{request}");
+            assert!(
+                request.to_ascii_lowercase().contains("range: bytes=2-"),
+                "{request}"
+            );
             stream.write_all(
                 b"HTTP/1.1 206 Partial Content\r\nContent-Length: 3\r\nContent-Range: bytes 2-4/5\r\nConnection: close\r\n\r\ncde",
             ).unwrap();
         });
         let url = format!("http://{addr}/file");
+        let partial = resume_path_for(&destination, &url);
+        fs::write(&partial, b"ab").await.unwrap();
         let item = DownloadItem::new(&url, &destination, "range fixture")
             .with_size(5)
             .with_sha1("03de6c570bfe24bfc328ccd7ca46b76eadaf4334");
         download_file(&item, Mirror::Mojang).await.unwrap();
         server.join().unwrap();
         assert_eq!(fs::read(&destination).await.unwrap(), b"abcde");
-        assert!(!partial.exists(), "published file should retire resume partial");
+        assert!(
+            !partial.exists(),
+            "published file should retire resume partial"
+        );
+        let _ = fs::remove_dir_all(destination.parent().unwrap()).await;
+    }
+
+    #[tokio::test]
+    async fn complete_range_416_requires_matching_total_and_digest() {
+        let destination = test_path("already-complete-range");
+        let url = respond(
+            "416 Range Not Satisfiable",
+            "Content-Range: bytes */3\r\n",
+            b"",
+            Duration::ZERO,
+        );
+        let partial = resume_path_for(&destination, &url);
+        fs::write(&partial, b"abc").await.unwrap();
+        let item = DownloadItem::new(&url, &destination, "complete fixture")
+            .with_size(3)
+            .with_sha1("a9993e364706816aba3e25717850c26c9cd0d89d");
+        download_file(&item, Mirror::Mojang).await.unwrap();
+        assert_eq!(fs::read(&destination).await.unwrap(), b"abc");
+        assert!(!partial.exists());
+        let _ = fs::remove_dir_all(destination.parent().unwrap()).await;
+    }
+
+    #[tokio::test]
+    async fn sha512_only_download_publishes_only_verified_bytes() {
+        let destination = test_path("sha512-only");
+        let first = respond("200 OK", "", b"xyz", Duration::ZERO);
+        let second = respond("200 OK", "", b"abc", Duration::from_millis(40));
+        let item = DownloadItem::new(&first, &destination, "test")
+            .with_size(3)
+            .with_sha512(concat!(
+                "ddaf35a193617abacc417349ae204131",
+                "12e6fa4e89a97ea20a9eeee64b55d39a",
+                "2192992a274fc1a836ba3c23a3feebbd",
+                "454d4423643ce80e2a9ac94fa54ca49f"
+            ));
+        download_with_race(&[first, second], &item).await.unwrap();
+        assert_eq!(fs::read(&destination).await.unwrap(), b"abc");
         let _ = fs::remove_dir_all(destination.parent().unwrap()).await;
     }
 
@@ -753,7 +883,6 @@ mod tests {
                 &DownloadItem::new(&task_url, &task_destination, "cancel fixture"),
                 target,
                 None,
-                false,
                 &client,
                 Some(hook),
             )
@@ -775,9 +904,12 @@ mod tests {
         let join_result = task.await;
         assert!(matches!(join_result, Err(error) if error.is_cancelled()));
         assert!(
-            tokio::time::timeout(Duration::from_millis(50), owned_io::target_permit(&destination))
-                .await
-                .is_err(),
+            tokio::time::timeout(
+                Duration::from_millis(50),
+                owned_io::target_permit(&destination)
+            )
+            .await
+            .is_err(),
             "new download entered while canceled writer was still blocked"
         );
         release_tx.send(()).unwrap();
@@ -804,31 +936,27 @@ mod tests {
             .map(|entry| entry.file_name())
             .filter(|name| name.to_string_lossy().contains("partial."))
             .collect();
-        assert!(leftovers.is_empty(), "old operation left scratch: {leftovers:?}");
+        assert!(
+            leftovers.is_empty(),
+            "old operation left scratch: {leftovers:?}"
+        );
         let _ = fs::remove_dir_all(destination.parent().unwrap()).await;
     }
 
     #[tokio::test]
     async fn mismatched_content_range_is_rejected_without_publishing() {
         let destination = test_path("bad-content-range");
-        let partial = destination.with_extension("partial");
-        fs::write(&partial, b"old").await.unwrap();
         let url = respond(
             "206 Partial Content",
             "Content-Range: bytes 1-3/4\r\n",
             b"new",
             Duration::ZERO,
         );
+        let partial = resume_path_for(&destination, &url);
+        fs::write(&partial, b"old").await.unwrap();
         let item = DownloadItem::new(&url, &destination, "bad range");
         let target_lock = owned_io::target_permit(&destination).await.unwrap();
-        let result = download_source_stage(
-            &url,
-            &item,
-            target_lock,
-            None,
-            false,
-        )
-        .await;
+        let result = download_source_stage(&url, &item, target_lock, None).await;
         let err = match result {
             Ok(_) => panic!("mismatched Content-Range must be rejected"),
             Err(error) => error,

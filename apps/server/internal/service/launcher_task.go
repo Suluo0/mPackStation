@@ -95,10 +95,19 @@ func (a *API) HandleLauncherInstallTask(ctx context.Context, ex *task.Execution)
 		if aerr != nil {
 			return &task.TaskError{Code: "install_artifact_unavailable", Message: aerr.Error()}
 		}
-		mrpackPath = art.Path
-		if err := verifyArtifactFile(art.Path, art.SHA256, art.SizeBytes); err != nil {
-			return &task.TaskError{Code: "install_artifact_changed", Message: "安装制品校验不匹配，请重新构建"}
+		staged, err := a.stageLauncherArtifact(art.Path, art.SHA256, art.SizeBytes)
+		if err != nil {
+			if errors.Is(err, ErrArtifactMissing) {
+				return &task.TaskError{Code: "install_artifact_changed", Message: "安装制品校验不匹配，请重新构建"}
+			}
+			return &task.TaskError{Code: "install_artifact_stage_failed", Message: "无法读取或暂存安装制品，请检查磁盘空间及文件权限"}
 		}
+		mrpackPath = staged
+		defer func() {
+			if err := os.Remove(staged); err != nil && !errors.Is(err, os.ErrNotExist) {
+				slog.Warn("failed to remove staged installer artifact", "task_id", ex.Task.ID, "err", err)
+			}
+		}()
 		artifactVersion = fmt.Sprintf("%s:%d", art.SHA256, art.SizeBytes)
 	}
 	// 安装会写 Minecraft 目录、拉 loader 与模组：这是不可逆副作用，必须凭提交

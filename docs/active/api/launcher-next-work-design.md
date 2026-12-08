@@ -114,6 +114,28 @@ entries, oversized manifest, per-file and total expansion limits, and malformed
 metadata. No version JSON or partial counts as `installed` before the complete
 verified commit.
 
+Implementation note (2026-12-08). Workbench installation copies the registered
+artifact into a private file while rechecking SHA-256 and size. The kernel
+plans the manifest and selected overrides from the same open archive. Before
+unpacking it bounds ZIP index allocation, entry count, manifest bytes, per-file
+expanded bytes and aggregate expansion. It rejects link and special entries,
+destination links, normalized target collisions and missing download digests.
+Overrides are staged and read to completion (including CRC) before renaming
+any override target. Download stages verify SHA-1 and/or SHA-512 from the plan
+and use all eligible download sources.
+
+Resume scratch names bind the full target filename and source URL. Range
+responses must describe the complete requested suffix and agree with its
+length. HTTP 416 uses an existing prefix only when the server's total matches
+and content verification can be performed. Reuse of existing cache contents
+needs recorded size or a digest. The worker enforces the declared size and an
+upper download limit while streaming.
+
+Full-instance transactional rollback, crash scratch collection, handle-relative
+filesystem operations across platforms and an independent platform capability
+run remain pending. Staging prevents incomplete override data from publishing;
+an interrupted series of renames still uses workbench recovery.
+
 ## R-09: one source of Java requirements and one resolver
 
 The install plan carries a typed `JavaRequirement` from trusted Minecraft
