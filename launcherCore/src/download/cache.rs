@@ -338,13 +338,70 @@ async fn download_source_stage_with_client(
     Ok(staged)
 }
 
+pub(crate) const MAX_METADATA_BYTES: usize = 16 << 20;
+
+pub(crate) async fn read_bounded_response(
+    response: reqwest::Response,
+    limit: usize,
+) -> Result<Vec<u8>> {
+    if response
+        .content_length()
+        .is_some_and(|size| size > limit as u64)
+    {
+        return Err(LauncherError::InvalidArgument(
+            "Metadata response exceeds its byte limit".into(),
+        ));
+    }
+    let mut bytes = Vec::new();
+    let mut stream = response.bytes_stream();
+    while let Some(chunk) = stream.next().await {
+        let chunk = chunk?;
+        if chunk.len() > limit - bytes.len() {
+            return Err(LauncherError::InvalidArgument(
+                "Metadata response exceeds its byte limit".into(),
+            ));
+        }
+        bytes.extend_from_slice(&chunk);
+    }
+    Ok(bytes)
+}
+
+pub(crate) async fn fetch_metadata(url: &str) -> Result<Vec<u8>> {
+    let url = reqwest::Url::parse(url)
+        .ok()
+        .filter(|url| {
+            url.scheme() == "https"
+                && url.host().is_some()
+                && url.username().is_empty()
+                && url.password().is_none()
+        })
+        .ok_or_else(|| LauncherError::InvalidArgument("Invalid HTTPS metadata source".into()))?;
+    let response = shared_client()?
+        .get(url)
+        .timeout(Duration::from_secs(30))
+        .send()
+        .await?
+        .error_for_status()?;
+    read_bounded_response(response, MAX_METADATA_BYTES).await
+}
+
 /// 构建 reqwest 客户端（自动检测系统代理，不可用则直连）
 pub(crate) fn build_client() -> Result<reqwest::Client> {
     let mut builder = reqwest::Client::builder()
         .connect_timeout(CONNECT_TIMEOUT)
         .timeout(DOWNLOAD_TIMEOUT)
         .user_agent("mPackLauncher/0.1")
-        .redirect(reqwest::redirect::Policy::limited(20))
+        .redirect(reqwest::redirect::Policy::custom(|attempt| {
+            let https = attempt
+                .previous()
+                .last()
+                .is_some_and(|previous| previous.scheme() == "https");
+            if attempt.previous().len() >= 20 || (https && attempt.url().scheme() != "https") {
+                attempt.error("unsafe or excessive redirects")
+            } else {
+                attempt.follow()
+            }
+        }))
         // 连接池要留着，别下完一个就丢：asset 全是几 KB ~ 几十 KB 的小文件，
         // 复用同一条连接才谈得上吞吐。
         .pool_max_idle_per_host(64)
@@ -355,7 +412,7 @@ pub(crate) fn build_client() -> Result<reqwest::Client> {
     if let Some(proxy_url) = detect_system_proxy() {
         if let Ok(proxy) = reqwest::Proxy::all(&proxy_url) {
             builder = builder.proxy(proxy);
-            tracing::debug!("使用代理: {}", proxy_url);
+            tracing::debug!("已启用下载代理");
         }
     }
 
@@ -681,6 +738,23 @@ mod tests {
         ] {
             assert_eq!(parse_content_range(value), None);
         }
+    }
+
+    #[tokio::test]
+    async fn metadata_response_stops_at_its_byte_limit() {
+        let body = b"metadata fixture";
+        let url = respond("200 OK", "", body, Duration::ZERO);
+        let response = reqwest::Client::builder()
+            .no_proxy()
+            .build()
+            .unwrap()
+            .get(&url)
+            .send()
+            .await
+            .unwrap();
+        assert!(read_bounded_response(response, body.len() - 1)
+            .await
+            .is_err());
     }
 
     #[tokio::test]

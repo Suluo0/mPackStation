@@ -307,7 +307,7 @@ fn zip_error(error: zip::result::ZipError) -> LauncherError {
     LauncherError::InvalidArgument(format!("Invalid mrpack archive: {error}"))
 }
 
-pub(super) fn target_key(path: &Path) -> String {
+pub(crate) fn target_key(path: &Path) -> String {
     let key = path.to_string_lossy().replace(char::from(92), "/");
     if cfg!(windows) {
         key.to_lowercase()
@@ -316,7 +316,7 @@ pub(super) fn target_key(path: &Path) -> String {
     }
 }
 
-pub(super) fn checked_target(root: &Path, relative: &Path, directory: bool) -> Result<PathBuf> {
+pub(crate) fn checked_target(root: &Path, relative: &Path, directory: bool) -> Result<PathBuf> {
     let mut target = root.to_path_buf();
     let mut items = relative.components().peekable();
     while let Some(component) = items.next() {

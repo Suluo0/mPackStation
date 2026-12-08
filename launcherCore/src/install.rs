@@ -7,9 +7,10 @@ use mc_launcher_core::install::client::{load_version_json, write_version_json};
 
 use crate::download::{Downloader, Mirror};
 use crate::error::LauncherError;
-use crate::java::{mc_version_to_java, JavaRegistry};
+use crate::java::{JavaRegistry, JavaRequirement};
 use crate::launch::{build_command, spawn_detached, JvmTuning, LaunchParams, StreamedGame};
 use crate::lock::InstallContext;
+use crate::mrpack::{archive::checked_target, validate_version_component};
 use crate::platform::ensure_disk_space;
 use crate::protocol::{self, Protocol};
 use crate::Result;
@@ -39,6 +40,8 @@ pub(crate) async fn install_vanilla_unlocked(
     mirror: Mirror,
     context: &InstallContext,
 ) -> Result<String> {
+    validate_version_component(version_id)?;
+    checked_target(minecraft_dir, &Path::new("versions").join(version_id), true)?;
     // 2. 磁盘空间预检（预估 500MB，实际可能更多）
     ensure_disk_space(minecraft_dir, 500)?;
 
@@ -125,6 +128,8 @@ pub(crate) async fn repair_installed_version(
     mirror: Mirror,
     context: &InstallContext,
 ) -> Result<()> {
+    validate_version_component(version_id)?;
+    checked_target(minecraft_dir, &Path::new("versions").join(version_id), true)?;
     let version = load_version_json(minecraft_dir, version_id)
         .map_err(|e| LauncherError::VersionNotFound(format!("{}: {}", version_id, e)))?;
     complete_version_files(minecraft_dir, &version, version_id, mirror, context).await
@@ -182,6 +187,28 @@ pub fn launch_game(
     detach: bool,
     log_file: Option<PathBuf>,
 ) -> Result<LaunchOutcome> {
+    launch_game_with_args(
+        minecraft_dir,
+        version_id,
+        username,
+        java_path,
+        tuning,
+        detach,
+        log_file,
+        &[],
+    )
+}
+
+pub fn launch_game_with_args(
+    minecraft_dir: &Path,
+    version_id: &str,
+    username: &str,
+    java_path: Option<PathBuf>,
+    tuning: JvmTuning,
+    detach: bool,
+    log_file: Option<PathBuf>,
+    game_args: &[String],
+) -> Result<LaunchOutcome> {
     let game_directory = instance_game_directory(minecraft_dir, version_id)?;
     // 1. 加载版本 JSON
     Protocol::phase(protocol::phase::PREPARING, "正在准备启动");
@@ -189,49 +216,17 @@ pub fn launch_game(
         .map_err(|e| LauncherError::VersionNotFound(format!("{}: {}", version_id, e)))?;
 
     // 2. 选择 Java
-    let java_executable = match java_path {
-        Some(path) => {
-            if !path.is_file() {
-                return Err(LauncherError::JavaNotFound { required: 0 });
-            }
-            path
-        }
-        None => {
-            let declared_java = version
-                .java_version
-                .as_ref()
-                .and_then(|java| u32::try_from(java.major_version).ok())
-                .filter(|major| *major > 0);
-            let required_java = match declared_java {
-                Some(major) => major,
-                // Older version metadata may omit Java. For loader profiles, use the parent MC ID.
-                None => mc_version_to_java(version.inherits_from.as_deref().unwrap_or(version_id))?,
-            };
-            let registry = JavaRegistry::detect();
-            let rt = registry
-                .find(required_java)
-                .ok_or(LauncherError::JavaNotFound {
-                    required: required_java,
-                })?;
-            // registry.find 在「一个都不够格」时会回最高版本（JavaRegistry::find 的
-            // 兜底分支）。拿着 Java 17 去跑要求 21 的 1.21.1，游戏会在几毫秒内退出，
-            // 而内核这边回的是 success + pid —— 假成功。宁可在这里就报不兼容。
-            if rt.major_version < required_java {
-                return Err(LauncherError::JavaVersionIncompatible {
-                    found: format!("{} ({})", rt.version_string, rt.executable.display()),
-                    required: required_java,
-                });
-            }
-            rt.executable.clone()
-        }
-    };
+    let required = JavaRequirement::from_version(&version, version_id)?;
+    let registry = JavaRegistry::for_path(java_path.as_deref())?;
+    let java_executable = registry.select(&required)?.executable.clone();
 
     // 3. 构建启动命令
     Protocol::phase(protocol::phase::LAUNCHING, "正在启动游戏");
     let mut params = LaunchParams::offline(username, java_executable);
     params.game_directory = Some(game_directory);
     params.tuning = tuning;
-    let command = build_command(&version, minecraft_dir, &params)?;
+    let mut command = build_command(&version, minecraft_dir, &params)?;
+    command.args.extend_from_slice(game_args);
     // log_file 只在 detach 分支有意义（前台模式下游戏输出本来就接着终端）；
     // 未指定时写到实例目录下的 launcher-launch.log，便于事后排查。
     let log_file = match log_file {
@@ -252,6 +247,16 @@ pub fn launch_game(
         let process = StreamedGame::spawn(&command, version_id)?;
         Ok(LaunchOutcome::Attached(process))
     }
+}
+
+/// Resolve installer Java with the same metadata and validation as a launch.
+pub fn installed_java_requirement(
+    minecraft_dir: &Path,
+    version_id: &str,
+) -> Result<JavaRequirement> {
+    let version = load_version_json(minecraft_dir, version_id)
+        .map_err(|error| LauncherError::VersionNotFound(format!("{version_id}: {error}")))?;
+    JavaRequirement::from_version(&version, version_id)
 }
 
 /// 列出已安装的版本
@@ -293,50 +298,41 @@ async fn fetch_version_metadata(version_id: &str, mirror: Mirror) -> Result<Vers
         _ => "https://bmclapi2.bangbang93.com/mc/game/version_manifest_v2.json",
     };
 
-    let client = crate::download::cache::shared_client()?;
-
-    // 1. 下载版本清单
-    let manifest: serde_json::Value = client
-        .get(manifest_url)
-        .send()
-        .await
-        .map_err(|e| LauncherError::VersionNotFound(format!("清单下载失败: {}", e)))?
-        .json()
-        .await
-        .map_err(|e| LauncherError::VersionNotFound(format!("清单解析失败: {}", e)))?;
-
-    // 2. 找到对应版本的 URL
-    let version_url = manifest["versions"]
+    use crate::download::{cache::fetch_metadata, item::verify_sha1_bytes};
+    let manifest: serde_json::Value = serde_json::from_slice(&fetch_metadata(manifest_url).await?)
+        .map_err(|error| {
+            LauncherError::InvalidArgument(format!("Invalid Minecraft version catalog: {error}"))
+        })?;
+    let record = manifest["versions"]
         .as_array()
         .and_then(|versions| {
             versions
                 .iter()
-                .find(|v| v["id"].as_str() == Some(version_id))
+                .find(|record| record["id"].as_str() == Some(version_id))
         })
-        .and_then(|v| v["url"].as_str())
-        .ok_or_else(|| LauncherError::VersionNotFound(version_id.to_string()))?
-        .to_string();
-
-    // 3. BMCLAPI 时重写域名
+        .ok_or_else(|| LauncherError::VersionNotFound(version_id.to_owned()))?;
+    let source = record["url"]
+        .as_str()
+        .ok_or_else(|| LauncherError::VersionNotFound(version_id.to_owned()))?;
+    let expected = record["sha1"].as_str().unwrap_or_default();
     let download_url = if mirror != Mirror::Mojang {
-        version_url.replace(
-            "https://piston-meta.mojang.com",
-            "https://bmclapi2.bangbang93.com",
+        source.replace(
+            "https://piston-meta.mojang.com/",
+            "https://bmclapi2.bangbang93.com/",
         )
     } else {
-        version_url
+        source.to_owned()
     };
-
-    // 4. 下载版本 JSON
-    let version: VersionJson = client
-        .get(&download_url)
-        .send()
-        .await
-        .map_err(|e| LauncherError::VersionNotFound(format!("{}: 网络错误 {}", version_id, e)))?
-        .json()
-        .await
-        .map_err(|e| LauncherError::VersionNotFound(format!("{}: 解析失败 {}", version_id, e)))?;
-
+    let bytes = fetch_metadata(&download_url).await?;
+    verify_sha1_bytes(&bytes, expected, "Minecraft version profile")?;
+    let version: VersionJson = serde_json::from_slice(&bytes).map_err(|error| {
+        LauncherError::InvalidArgument(format!("Invalid Minecraft version profile: {error}"))
+    })?;
+    if version.id.as_deref() != Some(version_id) {
+        return Err(LauncherError::InvalidArgument(
+            "Minecraft version profile does not match the requested version".into(),
+        ));
+    }
     Ok(version)
 }
 

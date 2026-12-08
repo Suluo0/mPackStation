@@ -1,10 +1,39 @@
 //! Java 运行时注册表：管理已检测到的 Java 版本，按版本查询
 
 use std::collections::HashMap;
+use std::path::Path;
+
+use mc_launcher_core::core::version::VersionJson;
 
 use super::detect::{deep_scan_java, scan_system_java, JavaRuntime};
 use crate::error::LauncherError;
 use crate::Result;
+
+pub struct JavaRequirement {
+    pub major: u32,
+    pub component: Option<String>,
+}
+
+impl JavaRequirement {
+    pub fn from_version(version: &VersionJson, version_id: &str) -> Result<Self> {
+        if let Some(java) = &version.java_version {
+            if java.major_version <= 0 || java.component.trim().is_empty() {
+                return Err(LauncherError::InvalidArgument(
+                    "Invalid javaVersion metadata".into(),
+                ));
+            }
+            return Ok(Self {
+                major: java.major_version as u32,
+                component: Some(java.component.clone()),
+            });
+        }
+        let base = version.inherits_from.as_deref().unwrap_or(version_id);
+        Ok(Self {
+            major: mc_version_to_java(base)?,
+            component: None,
+        })
+    }
+}
 
 /// Java 运行时管理器
 pub struct JavaRegistry {
@@ -27,6 +56,40 @@ impl JavaRegistry {
         }
     }
 
+    pub fn for_path(explicit: Option<&Path>) -> Result<Self> {
+        let Some(path) = explicit else {
+            return Ok(Self::detect());
+        };
+        let executable = path
+            .canonicalize()
+            .map_err(|_| LauncherError::InvalidArgument("指定的 Java 可执行文件不存在".into()))?;
+        let runtime = JavaRuntime::detect_from(&executable)
+            .ok_or_else(|| LauncherError::InvalidArgument("无法核实指定 Java 的版本".into()))?;
+        Ok(Self {
+            runtimes: vec![runtime],
+        })
+    }
+
+    pub fn select(&self, requirement: &JavaRequirement) -> Result<&JavaRuntime> {
+        if let Some(runtime) = self.find(requirement.major) {
+            tracing::debug!(java_major = runtime.major_version, component = ?requirement.component, "Java runtime verified");
+            return Ok(runtime);
+        }
+        if let Some(runtime) = self
+            .runtimes
+            .iter()
+            .max_by_key(|runtime| runtime.major_version)
+        {
+            return Err(LauncherError::JavaVersionIncompatible {
+                found: runtime.version_string.clone(),
+                required: requirement.major,
+            });
+        }
+        Err(LauncherError::JavaNotFound {
+            required: requirement.major,
+        })
+    }
+
     /// 深度扫描系统并创建注册表（全盘3层目录扫描，较慢但更全面）
     pub fn detect_deep() -> Self {
         Self {
@@ -41,23 +104,12 @@ impl JavaRegistry {
 
     /// 查找满足最低主版本要求的 Java
     ///
-    /// 策略：选择 >= required_major 的最低版本（兼容性最好）。
-    /// 如果没有 >= required 的，返回最高版本（可能不兼容）。
+    /// 选择满足最低主版本要求的最小版本。
     pub fn find(&self, required_major: u32) -> Option<&JavaRuntime> {
-        let mut candidates: Vec<&JavaRuntime> = self
-            .runtimes
+        self.runtimes
             .iter()
-            .filter(|rt| rt.major_version >= required_major)
-            .collect();
-
-        if candidates.is_empty() {
-            // 没有满足要求的，返回最高版本
-            return self.runtimes.iter().max_by_key(|rt| rt.major_version);
-        }
-
-        // 选择满足要求的最低版本
-        candidates.sort_by_key(|rt| rt.major_version);
-        candidates.first().copied()
+            .filter(|runtime| runtime.major_version >= required_major)
+            .min_by_key(|runtime| runtime.major_version)
     }
 
     /// 查找精确主版本的 Java
@@ -85,50 +137,38 @@ impl Default for JavaRegistry {
 ///
 /// 映射规则：
 /// - 1.16.5 及更早 → Java 8
-/// - 1.17 ~ 1.20.4 → Java 17
-/// - 1.20.5+ → Java 21
+/// - 1.17 → Java 16
+/// - 1.18 ~ 1.20.4 → Java 17
+/// - 1.20.5 到已知 1.21 系列 → Java 21
 pub fn mc_version_to_java(mc_version: &str) -> Result<u32> {
-    let parts: Vec<&str> = mc_version.split('.').collect();
-    if parts.len() < 2 {
-        return Err(LauncherError::InvalidArgument(format!(
-            "无效的 Minecraft 版本: {}",
-            mc_version
-        )));
+    let invalid = || {
+        LauncherError::InvalidArgument(format!(
+            "Minecraft {mc_version} requires javaVersion metadata"
+        ))
+    };
+    let mut parts = mc_version.split('.');
+    let major = parts.next().ok_or_else(invalid)?;
+    let minor: u32 = parts
+        .next()
+        .ok_or_else(invalid)?
+        .parse()
+        .map_err(|_| invalid())?;
+    let patch: u32 = parts
+        .next()
+        .map(str::parse)
+        .transpose()
+        .map_err(|_| invalid())?
+        .unwrap_or(0);
+    if major != "1" || parts.next().is_some() {
+        return Err(invalid());
     }
-
-    let major: u32 = parts[0].parse().map_err(|_| {
-        LauncherError::InvalidArgument(format!("无效的版本号: {}", mc_version))
-    })?;
-    let minor: u32 = parts[1].parse().map_err(|_| {
-        LauncherError::InvalidArgument(format!("无效的版本号: {}", mc_version))
-    })?;
-
-    // 只处理 1.x 版本
-    if major != 1 {
-        return Ok(21); // 未来版本默认 Java 21
+    match (minor, patch) {
+        (0..=16, _) => Ok(8),
+        (17, _) => Ok(16),
+        (18..=19, _) | (20, 0..=4) => Ok(17),
+        (20, 5..=6) | (21, 0..=11) => Ok(21),
+        _ => Err(invalid()),
     }
-
-    // 1.21+ → Java 21
-    if minor >= 21 {
-        return Ok(21);
-    }
-
-    // 1.20.5+ → Java 21（必须先于 minor <= 20 判断）
-    if minor == 20 {
-        let patch: u32 = parts.get(2).and_then(|s| s.parse().ok()).unwrap_or(0);
-        if patch >= 5 {
-            return Ok(21);
-        }
-        return Ok(17);
-    }
-
-    // 1.17 ~ 1.19 → Java 17
-    if minor >= 17 {
-        return Ok(17);
-    }
-
-    // 1.16.5 及更早 → Java 8
-    Ok(8)
 }
 
 #[cfg(test)]
@@ -147,7 +187,7 @@ mod tests {
 
     #[test]
     fn test_mc_version_to_java_1_17() {
-        assert_eq!(mc_version_to_java("1.17").unwrap(), 17);
+        assert_eq!(mc_version_to_java("1.17").unwrap(), 16);
     }
 
     #[test]
@@ -178,6 +218,20 @@ mod tests {
     #[test]
     fn test_mc_version_to_java_1_21_1() {
         assert_eq!(mc_version_to_java("1.21.1").unwrap(), 21);
+    }
+
+    #[test]
+    fn snapshots_use_declared_compatible_runtime_instead_of_a_guess() {
+        let version: VersionJson = serde_json::from_str(
+            r#"{"javaVersion":{"majorVersion":25,"component":"java-runtime-test"}}"#,
+        )
+        .unwrap();
+        let requirement = JavaRequirement::from_version(&version, "26w01a").unwrap();
+        assert_eq!(requirement.major, 25);
+        let unknown: VersionJson = serde_json::from_str("{}").unwrap();
+        for id in ["1.20.5-pre1", "1.20.5.2", "26w01a", "26.1"] {
+            assert!(JavaRequirement::from_version(&unknown, id).is_err(), "{id}");
+        }
     }
 
     #[test]
@@ -213,8 +267,14 @@ mod tests {
         let rt = registry.find(16).unwrap();
         assert_eq!(rt.major_version, 17);
 
-        // 找 Java 25：没有满足的，返回最高版本 21
-        let rt = registry.find(25).unwrap();
-        assert_eq!(rt.major_version, 21);
+        assert!(registry.find(25).is_none());
+        let required = JavaRequirement {
+            major: 25,
+            component: None,
+        };
+        assert!(matches!(
+            registry.select(&required),
+            Err(LauncherError::JavaVersionIncompatible { required: 25, .. })
+        ));
     }
 }
