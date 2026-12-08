@@ -132,7 +132,7 @@ func (a *API) assembleFromPackAuthority(ctx context.Context, pack store.PackReco
 		return nil, err
 	}
 	for _, asset := range assets {
-		if isTrackedRecipeAsset(asset) {
+		if isTrackedNativeBuildAsset(asset) {
 			continue
 		}
 		if !validPackAssetPath(asset.LogicalPath) || importFileKind(asset.LogicalPath) == "mod" {
@@ -175,6 +175,11 @@ func (a *API) assembleFromPackAuthority(ctx context.Context, pack store.PackReco
 			return nil, &DomainError{Status: 409, Code: "build_recipe_override_collision", Message: "存在同路径的项目资产和配方覆盖：" + file.Path}
 		}
 		overrides = append(overrides, file)
+	}
+
+	overrides, err = a.addNativeBuildFiles(ctx, pack, overrides, files)
+	if err != nil {
+		return nil, err
 	}
 	if len(files) == 0 && len(overrides) == 0 {
 		return nil, &DomainError{Status: 422, Code: "build_no_mods", Message: "整合包里没有任何模组，装配结果为空"}

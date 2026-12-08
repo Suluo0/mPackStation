@@ -319,3 +319,75 @@ func TestWorldgenParsersExposeRegistryIdentitySplitForSamePath(t *testing.T) {
 		t.Fatalf("expected registry identity split for same path; project=(%s,%s), mod=(%s,%s)", projectRegistry, projectID, legacy[0].Registry, legacy[0].ResourceKey)
 	}
 }
+
+func TestProjectResourcePublicationRecoversAndTracksNativeRenameAndDelete(t *testing.T) {
+	f := newProjectIndexFixture(t)
+	ctx := t.Context()
+	mustExec(t, f.db, "UPDATE packs SET mc_version='1.21.1' WHERE id=?", f.packID)
+	writeCatalogFixture(t, f.app.dataDir)
+	if err := f.queue.RegisterHandler(task.KindCatalogInit, task.HandlerFunc(f.app.HandleCatalogInitTask)); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := f.app.RebuildItemCatalog(ctx, f.packID, "en_us", "baseline"); err != nil {
+		t.Fatal(err)
+	}
+	reopen := New(f.db)
+	reopen.SetTaskQueue(f.queue)
+	assertDispatch := func(want int) {
+		t.Helper()
+		if got, err := reopen.DispatchProjectCatalogPublications(ctx); err != nil || got != want {
+			t.Fatalf("publication dispatch: %d want %d, %v", got, want, err)
+		}
+	}
+	current := func(name string, want bool) string {
+		t.Helper()
+		page, err := reopen.QueryCatalogResources(ctx, f.packID, resourcefs.Query{Kind: "recipe", Namespace: "demo", Limit: 20})
+		if err != nil || page.Stale {
+			t.Fatalf("catalog: %+v %v", page, err)
+		}
+		found := false
+		for _, row := range page.Resources {
+			if row.ID == name {
+				found = true
+			}
+		}
+		if found != want {
+			t.Fatalf("catalog presence of %s = %t want %t, rows %+v", name, found, want, page.Resources)
+		}
+		return page.Generation
+	}
+	orig := current("demo:test", false)
+	first := f.save(t, "native-original", "", projectTestRecipe)
+	updated := f.save(t, "native-update", first.Revision, projectTestRecipe+" ")
+	assertDispatch(0)
+	f.dispatch(t)
+	f.run(t, task.StatusSucceeded)
+	f.run(t, task.StatusSucceeded)
+	assertDispatch(1)
+	assertDispatch(0)
+	f.run(t, task.StatusSucceeded)
+	active := current("demo:test", true)
+	if active == orig {
+		t.Fatal("successful native parse did not publish a new generation")
+	}
+	projectIndexCount(t, f.db, `SELECT count(*) FROM catalog_generation_sources g JOIN parse_run_inputs i
+ ON i.pack_id=g.pack_id AND i.run_id=g.run_id WHERE g.generation_id=? AND i.actual_sha256=?`, 1, active, updated.Revision)
+	moved, err := f.files.Rename(ctx, "native-rename", "data/demo/recipes/test.json", "data/demo/recipes/moved.json", updated.Revision)
+	if err != nil {
+		t.Fatal(err)
+	}
+	assertDispatch(0)
+	f.dispatch(t)
+	f.run(t, task.StatusSucceeded)
+	assertDispatch(1)
+	f.run(t, task.StatusSucceeded)
+	current("demo:test", false)
+	current("demo:moved", true)
+	if _, err := f.files.Delete(ctx, "native-delete", "data/demo/recipes/moved.json", moved.Revision); err != nil {
+		t.Fatal(err)
+	}
+	assertDispatch(1)
+	f.run(t, task.StatusSucceeded)
+	assertDispatch(0)
+	current("demo:moved", false)
+}

@@ -11,8 +11,10 @@ import (
 	"crypto/sha1"
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"io"
+	"os"
 	"regexp"
 	"strconv"
 	"strings"
@@ -29,6 +31,7 @@ const catalogIconMaxBytes = 1 << 20
 // a SHA-1 content address, which the store turns into blobs/<2>/<40> under the data
 // directory. Anything else is refused rather than path-resolved.
 var catalogIconAddressPattern = regexp.MustCompile(`^[0-9a-f]{40}$`)
+var errCatalogIconUnavailable = errors.New("open addressed catalog icon")
 
 // iconBlobStore opens the content-addressed store rooted at the data directory.
 func (a *API) iconBlobStore() (*blobstore.Store, error) {
@@ -61,7 +64,7 @@ func (a *API) recordIconBlobs(catalog *store.Catalog) ([]string, error) {
 			continue
 		}
 		if len(icon.Data) > catalogIconMaxBytes {
-			warnings = append(warnings, "图标 "+icon.ItemID+" 有 "+strconv.Itoa(len(icon.Data))+" 字节，超过 "+strconv.Itoa(catalogIconMaxBytes)+" 字节上限，这一代不登记字节位置。")
+			warnings = append(warnings, oversizedCatalogIconWarning(*icon))
 			continue
 		}
 		key := sha256.Sum256(icon.Data)
@@ -88,6 +91,10 @@ func (a *API) recordIconBlobs(catalog *store.Catalog) ([]string, error) {
 		recorded[key] = index
 	}
 	return warnings, nil
+}
+
+func oversizedCatalogIconWarning(icon store.CatalogIcon) string {
+	return "图标 " + icon.ItemID + " 有 " + strconv.Itoa(len(icon.Data)) + " 字节，超过 " + strconv.Itoa(catalogIconMaxBytes) + " 字节上限，这一代不登记字节位置。"
 }
 
 // CatalogIconBytes is one key's icon content as served from the generation that
@@ -150,12 +157,13 @@ func (a *API) ReadCatalogIconBytes(ctx context.Context, packID, generation, keyI
 	if err != nil {
 		return result, err
 	}
-	handle, err := blobs.Open(file.SHA1)
-	if err != nil {
+	body, err := readCatalogIconBlob(blobs, file)
+	if errors.Is(err, errCatalogIconUnavailable) || errors.Is(err, os.ErrNotExist) {
 		return result, &DomainError{Status: 409, Code: "icon_blob_unavailable", Message: "图标记录的字节已不在本机"}
 	}
-	defer handle.Close()
-	body, err := io.ReadAll(io.LimitReader(handle, int64(catalogIconMaxBytes)+1))
+	if errors.Is(err, blobstore.ErrInvalidIconPack) {
+		return result, &DomainError{Status: 409, Code: "icon_blob_corrupt", Message: "图标记录的字节范围无法解析"}
+	}
 	if err != nil {
 		return result, fmt.Errorf("read icon blob: %w", err)
 	}
@@ -166,4 +174,19 @@ func (a *API) ReadCatalogIconBytes(ctx context.Context, packID, generation, keyI
 	}
 	result = CatalogIconBytes{Generation: file.Generation, Completeness: file.Completeness, Stale: file.Stale, KeyID: file.KeyID, Mime: file.Mime, Width: file.Width, Height: file.Height, SHA256: file.SHA256, Data: body}
 	return result, nil
+}
+
+func readCatalogIconBlob(blobs *blobstore.Store, file store.CatalogIconFile) ([]byte, error) {
+	if strings.HasPrefix(file.Location, blobstore.IconPackPrefix) {
+		if file.SizeBytes > catalogIconMaxBytes {
+			return nil, blobstore.ErrInvalidIconPack
+		}
+		return blobs.ReadIconPackExtent(file.Location, file.SizeBytes)
+	}
+	handle, err := blobs.Open(file.SHA1)
+	if err != nil {
+		return nil, errors.Join(errCatalogIconUnavailable, err)
+	}
+	defer handle.Close()
+	return io.ReadAll(io.LimitReader(handle, int64(catalogIconMaxBytes)+1))
 }

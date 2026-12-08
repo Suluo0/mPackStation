@@ -125,21 +125,23 @@ func TestRecipeOverrideCatalogGitAndMrpackUseSameBytes(t *testing.T) {
 		}
 	}
 	f := projectIndexFixture{app: app, queue: q}
-	if count, err := app.DispatchRecipeCatalogPublications(ctx); err != nil || count != 0 {
+	if count, err := app.DispatchProjectCatalogPublications(ctx); err != nil || count != 0 {
 		t.Fatalf("published before parsing: %d %v", count, err)
 	}
-	f.dispatch(t)
+	if count, err := app.DispatchProjectIndexOutbox(ctx); err != nil || count != 1 {
+		t.Fatalf("dispatch saved recipe through the runtime outbox: %d %v", count, err)
+	}
 	f.run(t, task.StatusSucceeded)
 	publish := func() {
 		t.Helper()
 		// A fresh API with the same durable database can schedule work left by
 		// another process, with no reliance on editor state or the save request.
 		reopened.SetTaskQueue(q)
-		if count, err := reopened.DispatchRecipeCatalogPublications(ctx); err != nil || count != 1 {
+		if count, err := reopened.DispatchProjectCatalogPublications(ctx); err != nil || count != 1 {
 			t.Fatalf("dispatch publication: %d %v", count, err)
 		}
 		f.run(t, task.StatusSucceeded)
-		if count, err := reopened.DispatchRecipeCatalogPublications(ctx); err != nil || count != 0 {
+		if count, err := reopened.DispatchProjectCatalogPublications(ctx); err != nil || count != 0 {
 			t.Fatalf("duplicate publication: %d %v", count, err)
 		}
 	}

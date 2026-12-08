@@ -515,7 +515,7 @@ func (r *Repository) SetPackStatus(ctx context.Context, id, status string, at in
 // keys, with no cascade path back to packs (see migration 0021). If they are
 // left behind, the deferred FK check at COMMIT reports orphans and the whole
 // pack deletion rolls back. All of them carry pack_id, so they go first.
-var packScopedCleanup = []string{
+var catalogProjectionCleanup = []string{
 	"catalog_tag_member_evidence",
 	"catalog_tag_members",
 	"catalog_tag_issues",
@@ -524,7 +524,6 @@ var packScopedCleanup = []string{
 	"catalog_text_resolutions",
 	"catalog_icon_inputs",
 	"catalog_icons",
-	"pack_current_version",
 }
 
 func (r *Repository) DeletePack(ctx context.Context, id string) error {
@@ -549,10 +548,13 @@ func (r *Repository) DeletePack(ctx context.Context, id string) error {
 	if _, err := r.db.ExecContext(ctx, `PRAGMA defer_foreign_keys=ON`); err != nil {
 		return fmt.Errorf("defer foreign keys: %w", err)
 	}
-	for _, table := range packScopedCleanup {
+	for _, table := range catalogProjectionCleanup {
 		if _, err := r.db.ExecContext(ctx, `DELETE FROM `+table+` WHERE pack_id=?`, id); err != nil {
 			return fmt.Errorf("delete pack rows from %s: %w", table, err)
 		}
+	}
+	if _, err := r.db.ExecContext(ctx, `DELETE FROM pack_current_version WHERE pack_id=?`, id); err != nil {
+		return fmt.Errorf("delete pack current version: %w", err)
 	}
 	result, err := r.db.ExecContext(ctx, `DELETE FROM packs WHERE id=?`, id)
 	if err != nil {

@@ -20,7 +20,7 @@ var catalogNameOrderStageSequence atomic.Uint64
 // The empty locale is the fallback for languages absent from the generation.
 func (w *catalogBatchWriter) queryNameOrders(pack, generation string) error {
 	stage := fmt.Sprintf("catalog_name_orders_%x", catalogNameOrderStageSequence.Add(1))
-	if _, err := w.repo.db.ExecContext(w.ctx, "CREATE TEMP TABLE "+stage+` AS SELECT pack_id,generation_id,key_id,locale,kind,registry,name_order,base_order FROM main.catalog_query_name_orders WHERE 0`); err != nil {
+	if _, err := w.repo.db.ExecContext(w.ctx, "CREATE TEMP TABLE "+stage+` AS SELECT key_id,locale,kind,registry,name_order,base_order FROM main.catalog_query_name_orders WHERE 0`); err != nil {
 		return err
 	}
 	defer func() {
@@ -58,7 +58,7 @@ func (w *catalogBatchWriter) queryNameOrders(pack, generation string) error {
 			return err
 		}
 		if len(entries) == 0 {
-			return w.copyNameOrderStage(stage)
+			return w.copyNameOrderStage(stage, pack, generation)
 		}
 		args := []any{pack, generation}
 		holders := make([]string, len(entries))
@@ -124,7 +124,7 @@ func (w *catalogBatchWriter) queryNameOrders(pack, generation string) error {
 					key = w.sorter.NameKey(value)
 					cache[value] = key
 				}
-				if err = w.exec(`INSERT INTO `+"temp."+stage+`(pack_id,generation_id,key_id,locale,kind,registry,name_order,base_order) VALUES(?,?,?,?,?,?,?,?)`, pack, generation, item.key, locale, item.kind, item.registry, key, item.base); err != nil {
+				if err = w.exec(`INSERT INTO `+"temp."+stage+`(key_id,locale,kind,registry,name_order,base_order) VALUES(?,?,?,?,?,?)`, item.key, locale, item.kind, item.registry, key, item.base); err != nil {
 					return err
 				}
 			}
@@ -138,7 +138,7 @@ func (w *catalogBatchWriter) queryNameOrders(pack, generation string) error {
 
 // copyNameOrderStage builds one private ordering index, then copies sorted
 // keyset windows into the constrained main table in short transactions.
-func (w *catalogBatchWriter) copyNameOrderStage(stage string) error {
+func (w *catalogBatchWriter) copyNameOrderStage(stage, pack, generation string) error {
 	if err := w.flush(); err != nil {
 		return err
 	}
@@ -165,7 +165,10 @@ func (w *catalogBatchWriter) copyNameOrderStage(stage string) error {
 			}
 			const order = ` ORDER BY locale,kind,registry,name_order,base_order,key_id`
 			selection := " FROM temp." + stage + " " + predicate + order
-			result, err := tx.db.ExecContext(w.ctx, `INSERT INTO main.catalog_query_name_orders(pack_id,generation_id,key_id,locale,kind,registry,name_order,base_order) SELECT pack_id,generation_id,key_id,locale,kind,registry,name_order,base_order`+selection+` LIMIT ?`, append(args, catalogNameOrderCopyBatch)...)
+			// The ordered TEMP index covers the whole projection. Pack and
+			// generation are fixed for this private stage and bound once.
+			insertArgs := append([]any{pack, generation}, args...)
+			result, err := tx.db.ExecContext(w.ctx, `INSERT INTO main.catalog_query_name_orders(pack_id,generation_id,key_id,locale,kind,registry,name_order,base_order) SELECT ?,?,key_id,locale,kind,registry,name_order,base_order`+selection+` LIMIT ?`, append(insertArgs, catalogNameOrderCopyBatch)...)
 			w.metrics.Statements++
 			if err != nil {
 				return err

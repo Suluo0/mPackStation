@@ -62,6 +62,7 @@ func HTTP(db, reader *sql.DB, providers *provider.Registry, queue *task.Queue, s
 					{task.KindLauncherLaunch, task.HandlerFunc(api.HandleLauncherLaunchTask)},
 					{task.KindParseModContent, task.HandlerFunc(api.HandleParseModContentTask)},
 					{task.KindCatalogInit, task.HandlerFunc(api.HandleCatalogInitTask)},
+					{task.KindCacheGC, task.HandlerFunc(api.HandleCacheGCTask)},
 				} {
 					if err := q.RegisterHandler(item.kind, item.handler); err != nil {
 						return err
@@ -97,6 +98,13 @@ func RecoverStaging(ctx context.Context, db *sql.DB) error {
 		return fmt.Errorf("recover import staging: %w", err)
 	}
 	return nil
+}
+
+// RecoverCatalogPublications records abandoned builds while the isolated host
+// still owns the startup lock and has not started its workers.
+func RecoverCatalogPublications(ctx context.Context, db *sql.DB, now int64) error {
+	_, err := store.NewRepository(db).FailInterruptedCatalogPublications(ctx, now)
+	return err
 }
 
 func stagingOwner(ctx context.Context, db *sql.DB) (*blobstore.Stager, error) {

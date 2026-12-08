@@ -67,3 +67,61 @@ func TestDirectoryCreationRecoversRegistrationFailureAndRejectsForeignDirectory(
 		t.Fatalf("foreign directory registered: %v", err)
 	}
 }
+
+func TestDirectoryCreationRecoversBeforeStageAndBeforePublication(t *testing.T) {
+	for _, phase := range []string{"intent-only", "stage-without-proof", "stage-with-partial-proof", "stage-with-proof"} {
+		t.Run(phase, func(t *testing.T) {
+			f := newProjectFileFixture(t)
+			ctx := t.Context()
+			bound, err := f.app.boundProjectFiles(ctx, f.packID)
+			if err != nil {
+				t.Fatal(err)
+			}
+			bound.Close()
+			journal, err := store.NewProjectFileJournal(f.app.repo, f.packID, f.rootID, f.app.now)
+			if err != nil {
+				t.Fatal(err)
+			}
+			in := CreateProjectFileInput{IdempotencyKey: "durable-create", Kind: "directory", Name: "recover-me"}
+			proof := strings.Repeat("ab", 16)
+			if _, _, err := journal.PrepareDirectoryCreate(ctx, f.rootID, in.IdempotencyKey, in.Name,
+				projectFileFingerprint([]byte("directory\x00"+in.Name)), proof); err != nil {
+				t.Fatal(err)
+			}
+			marker := ".resourcefs-" + proof + ".directory"
+			staged := filepath.Join(f.dir, marker+"-stage")
+			if phase != "intent-only" {
+				if err := os.Mkdir(staged, 0o755); err != nil {
+					t.Fatal(err)
+				}
+				if phase == "stage-with-partial-proof" || phase == "stage-with-proof" {
+					body := proof
+					if phase == "stage-with-partial-proof" {
+						body = proof[:9]
+					}
+					if err := os.WriteFile(filepath.Join(staged, marker), []byte(body), 0o600); err != nil {
+						t.Fatal(err)
+					}
+				}
+			}
+			final := filepath.Join(f.dir, in.Name)
+			if _, err := os.Lstat(final); !errors.Is(err, os.ErrNotExist) {
+				t.Fatalf("destination before recovery: %v", err)
+			}
+			reopened := New(f.db)
+			if _, err := reopened.RecoverProjectFiles(ctx); err != nil {
+				t.Fatal(err)
+			}
+			directory, reused, err := reopened.CreateProjectFile(ctx, f.packID, in)
+			if err != nil || !reused || directory.DirectoryID == nil {
+				t.Fatalf("replay: %+v, %t, %v", directory, reused, err)
+			}
+			if contents, err := os.ReadDir(final); err != nil || len(contents) != 0 {
+				t.Fatalf("recovered directory: %v, %v", contents, err)
+			}
+			if _, err := os.Lstat(staged); !errors.Is(err, os.ErrNotExist) {
+				t.Fatalf("stage after recovery: %v", err)
+			}
+		})
+	}
+}

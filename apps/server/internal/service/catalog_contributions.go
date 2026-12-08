@@ -57,50 +57,37 @@ func catalogSourceOrder(raw json.RawMessage) catalogresolver.SourceOrder {
 }
 
 func catalogContribution(record store.CatalogContributionRecord) catalogResource {
-	semantic := catalogContributionKey(record)
-	condition := catalogresolver.ConditionParseFact{ParseState: "not-recorded", RuleVersion: record.ConditionRulesVersion}
-	if len(record.Conditions) > 0 && string(record.Conditions) != "{}" {
-		condition.Expression = append(json.RawMessage(nil), record.Conditions...)
-		condition.ParseState = "parsed"
-		if !json.Valid(record.Conditions) {
-			condition.ParseState = "invalid"
-		}
-	}
-	identity := catalogresolver.ArtifactIdentity{
-		ContentSHA256: record.ContentSHA256, ParserVersion: record.ParserVersion,
-		ParserEnvironmentSHA256: record.EnvironmentSHA256, ExtractorVersion: catalogContributionExtractorVersion,
-		Kind: record.Kind, Registry: record.Registry, ResourceID: record.ResourceKey, SemanticKey: semantic,
-	}
-	artifact := catalogresolver.ArtifactContribution{Identity: identity, Condition: condition, Payload: append(json.RawMessage(nil), record.Payload...)}
 	bound := catalogresolver.BoundContribution{
-		Artifact: identity, PackID: record.PackID, PackSourceID: record.SourceID, ParseRunID: record.RunID,
+		PackID: record.PackID, PackSourceID: record.SourceID, ParseRunID: record.RunID,
 		InputNo: record.InputNo, LogicalPath: record.Path, FileRevision: record.ContentSHA256,
-		Activation: catalogEvidenceTruth(record.Enabled), Condition: catalogEvidenceTruth(record.Condition),
+		Activation: catalogEvidenceTruth(record.Enabled), Condition: catalogContributionCondition(record),
 		Order: catalogSourceOrder(record.OrderEvidence), SourceRules: record.SourceRulesVersion,
 		ConditionRules: record.ConditionRulesVersion,
 	}
-	return catalogResource{source: record.SourceID, path: record.Path, payload: append(json.RawMessage(nil), record.Payload...), artifact: artifact, bound: bound}
+	return catalogResource{source: record.SourceID, path: record.Path, payload: record.Payload, bound: bound}
 }
 
 func catalogContributionCondition(record store.CatalogContributionRecord) catalogresolver.Truth {
 	// Parser/runtime completeness is separate from source activation and load
 	// condition evaluation; never infer a condition result from parse status.
-	return catalogEvidenceTruth(record.Condition)
+	return catalogresolver.DefinitionCondition(catalogEvidenceTruth(record.Condition), record.Conditions, record.Payload)
 }
 
 // selectOverlayContributions applies precedence only to ordinary one-winner
 // resources. Language and tags have their own contribution semantics.
 func selectOverlayContributions(records []store.CatalogContributionRecord) ([]store.CatalogContributionRecord, []string) {
-	byDefinition := make(map[string]store.CatalogContributionRecord, len(records))
+	byDefinition := make(map[string]int, len(records))
+	sourceOrders := make(map[string]catalogresolver.SourceOrder)
 	inputs := make([]catalogresolver.ProjectionInput, 0, len(records))
 	var other []store.CatalogContributionRecord
 	var unresolved []string
-	for _, record := range records {
-		if catalogEvidenceTruth(record.Enabled) == catalogresolver.False || catalogEvidenceTruth(record.Condition) == catalogresolver.False {
+	for index, record := range records {
+		condition := catalogContributionCondition(record)
+		if catalogEvidenceTruth(record.Enabled) == catalogresolver.False || condition == catalogresolver.False {
 			continue
 		}
 		if record.Kind == "lang" || record.Kind == "tag" {
-			if catalogEvidenceTruth(record.Enabled) != catalogresolver.True || catalogEvidenceTruth(record.Condition) != catalogresolver.True {
+			if catalogEvidenceTruth(record.Enabled) != catalogresolver.True || condition != catalogresolver.True {
 				unresolved = append(unresolved, catalogRawComponentKey(record))
 				continue
 			}
@@ -116,16 +103,21 @@ func selectOverlayContributions(records []store.CatalogContributionRecord) ([]st
 		identity := catalogresolver.ArtifactIdentity{ContentSHA256: record.ContentSHA256, ParserVersion: record.ParserVersion,
 			ParserEnvironmentSHA256: record.EnvironmentSHA256, ExtractorVersion: catalogContributionExtractorVersion,
 			Kind: record.Kind, Registry: record.Registry, ResourceID: record.ResourceKey, SemanticKey: catalogContributionKey(record)}
+		sourceOrder, seen := sourceOrders[record.SourceID]
+		if !seen {
+			sourceOrder = catalogSourceOrder(record.OrderEvidence)
+			sourceOrders[record.SourceID] = sourceOrder
+		}
 		inputs = append(inputs, catalogresolver.ProjectionInput{Artifact: catalogresolver.ArtifactContribution{Identity: identity},
 			Binding: catalogresolver.BoundContribution{PackID: record.PackID, PackSourceID: record.SourceID, ParseRunID: record.RunID,
 				InputNo: record.InputNo, LogicalPath: record.Path, FileRevision: record.ContentSHA256,
-				Activation: catalogEvidenceTruth(record.Enabled), Condition: catalogContributionCondition(record),
-				Order: catalogSourceOrder(record.OrderEvidence), SourceRules: record.SourceRulesVersion, ConditionRules: record.ConditionRulesVersion},
+				Activation: catalogEvidenceTruth(record.Enabled), Condition: condition,
+				Order: sourceOrder, SourceRules: record.SourceRulesVersion, ConditionRules: record.ConditionRulesVersion},
 			Raw:        catalogresolver.RawResourceIdentity{Kind: record.Kind, Registry: record.Registry, Path: catalogProjectionPath(record), Qualifier: record.Qualifier},
 			View:       catalogresolver.ProjectedViewIdentity{Kind: record.Kind, Registry: record.Registry, ResourceID: record.ResourceKey},
 			Body:       catalogresolver.BodyReference{DefinitionID: record.DefinitionID, ParseRunID: record.RunID, InputNo: record.InputNo, Path: record.Path, SHA256: record.ContentSHA256},
 			Definition: record.DefinitionID})
-		byDefinition[record.DefinitionID] = record
+		byDefinition[record.DefinitionID] = index
 	}
 	projected := catalogresolver.ProjectContributions(inputs)
 	selected := append([]store.CatalogContributionRecord(nil), other...)
@@ -134,11 +126,12 @@ func selectOverlayContributions(records []store.CatalogContributionRecord) ([]st
 			unresolved = append(unresolved, resource.Raw.Key())
 			continue
 		}
-		record, exists := byDefinition[resource.Definition]
+		index, exists := byDefinition[resource.Definition]
 		if !exists {
 			unresolved = append(unresolved, resource.Raw.Key())
 			continue
 		}
+		record := records[index]
 		switch record.Kind {
 		case "item_model", "recipe", "texture":
 			selected = append(selected, record)
@@ -161,7 +154,7 @@ func unresolvedCatalogResources(records []store.CatalogContributionRecord, unres
 			reason := "competing active definitions have unknown or incomparable source order"
 			if record.Qualifier != "" {
 				reason = "qualified resource identity is not projected by the compatibility catalog"
-			} else if catalogEvidenceTruth(record.Enabled) != catalogresolver.True || catalogEvidenceTruth(record.Condition) != catalogresolver.True {
+			} else if catalogEvidenceTruth(record.Enabled) != catalogresolver.True || catalogContributionCondition(record) != catalogresolver.True {
 				reason = "source activation or definition condition is unresolved"
 			} else if record.Kind != "item_model" && record.Kind != "recipe" && record.Kind != "texture" && record.Kind != "lang" && record.Kind != "tag" {
 				reason = "resource kind has no generation view projector"

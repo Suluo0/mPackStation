@@ -131,6 +131,9 @@ func main() {
 	if _, err := queue.Recover(context.Background()); err != nil {
 		log.Fatalf("recover tasks: %v", err)
 	}
+	if err := composition.RecoverCatalogPublications(context.Background(), db, time.Now().UnixMilli()); err != nil {
+		log.Fatalf("recover interrupted catalog publications: %v", err)
+	}
 	// 启动恢复是宿主的生命周期入口，不是某次请求的副作用：崩溃在「暂存」与「确认」之间的
 	// 写/移动/删除意图，必须在任何 worker、任何 HTTP 之前被重放或被判定，之后新的写入意图
 	// 才会被放行。单个根目录的磁盘打不开只让它自己被判 blocked，不牵动其余根目录；
@@ -161,6 +164,7 @@ func main() {
 		defer close(recoverDone)
 		ticker := time.NewTicker(cfg.TaskRecoverInterval)
 		defer ticker.Stop()
+		var nextCacheGC time.Time
 		for {
 			select {
 			case <-ctx.Done():
@@ -171,6 +175,13 @@ func main() {
 				}
 				if _, err := projectFiles.CleanupProjectWrites(ctx); err != nil && ctx.Err() == nil {
 					log.Printf("cleanup completed project writes: %v", err)
+				}
+				if now := time.Now(); !now.Before(nextCacheGC) && ctx.Err() == nil {
+					if err := projectFiles.ScheduleCacheGC(ctx); err != nil {
+						log.Printf("schedule cache cleanup: %v", err)
+					} else {
+						nextCacheGC = now.Add(time.Hour)
+					}
 				}
 			}
 		}

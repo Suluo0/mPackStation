@@ -164,10 +164,28 @@ type UnparsedProjectChange struct {
 // ListUnparsedProjectChanges streams pending input metadata in bounded pages.
 // Older writes are retained as superseded evidence when a newer entry exists.
 func (r *Repository) ListUnparsedProjectChanges(ctx context.Context, after int64, limit int) ([]UnparsedProjectChange, error) {
+	return r.listUnparsedProjectChanges(ctx, after, limit, false)
+}
+
+// ListProjectIndexRecovery finds pending changes after local delivery, as well
+// as legacy changes with no outbox event. A live undelivered event still owns
+// its atomic queue submission and may not be bypassed.
+func (r *Repository) ListProjectIndexRecovery(ctx context.Context, after int64, limit int) ([]UnparsedProjectChange, error) {
+	return r.listUnparsedProjectChanges(ctx, after, limit, true)
+}
+
+func (r *Repository) listUnparsedProjectChanges(ctx context.Context, after int64, limit int, deliveredOnly bool) ([]UnparsedProjectChange, error) {
 	if after < 0 || limit < 1 || limit > 200 {
 		return nil, ErrInvalidArgument
 	}
-	rows, err := r.db.QueryContext(ctx, `SELECT c.pack_id,c.root_id,c.path,f.sha256,c.sequence FROM project_file_changes c JOIN file_objects f ON f.id=c.file_id WHERE c.status='pending' AND c.parse_run_id IS NULL AND c.sequence>? ORDER BY c.sequence LIMIT ?`, after, limit)
+	query := `SELECT c.pack_id,c.root_id,c.path,f.sha256,c.sequence FROM project_file_changes c JOIN file_objects f ON f.id=c.file_id WHERE c.status='pending' AND c.parse_run_id IS NULL AND c.sequence>?`
+	if deliveredOnly {
+		query += ` AND NOT EXISTS(SELECT 1 FROM outbox_events o
+WHERE o.pack_id=c.pack_id AND CAST(json_extract(o.payload,'$.sequence') AS INTEGER)=c.sequence
+  AND o.delivered_at IS NULL AND o.aggregate_type='project-file'
+  AND o.event_type IN ('project.file.changed','project.file.moved','project.file.observed'))`
+	}
+	rows, err := r.db.QueryContext(ctx, query+` ORDER BY c.sequence LIMIT ?`, after, limit)
 	if err != nil {
 		return nil, err
 	}

@@ -578,6 +578,8 @@ import 支持 `source=curseforge_url|modrinth_url|local_zip`；inspect/preview �
 
 Provider 接口至少覆盖 search、project、versions、metadata、download、publish、remote-status；使用领域 DTO，禁止泄漏 CF/MR SDK 类型。每个 provider 自带分页 fixture、限流/熔断、404、鉴权失败、离线缓存和文件指纹测试。CF/MR 的 loader、MC version、依赖类型映射在适配器内部完成，service 只看到统一模型。
 
+CF/MR 元数据 GET 共用配置的请求速率，每个平台当前最多四个进行中的请求。429 按 `Retry-After` 记录冷却，三秒内可重试一次；更长冷却在调用方返回限流。连续五个连接或服务端错误会开放十秒熔断。成功的元数据在同一凭据实例内最多缓存 30 秒、64 条、8 MiB，遵循上游 `no-store`、`no-cache` 与较短 `max-age`。发布核对和连接探测强制读取上游，发布 POST 每次只发送一次。该实现的本机缓存随进程结束过期，持久化及离线缓存仍待实现。
+
 ### 7.3 文件和 GC
 
 ```text
@@ -596,6 +598,8 @@ data/
 所有用户路径先 resolve 为绝对路径，再检查必须位于 data 或经过 marker 验证的 export dir；禁止跟随符号链接。文件删除以引用计数/SQL 查询和 grace 宽限为依据，不按目录名猜测。启动巡检、cache_gc、用户清理三条路径复用同一个 blobstore API。
 
 巡检规则固定：有文件无 `jar_index` 行的 blob 进入孤儿宽限；有索引无文件时，在事务中将引用它的 `pack_mods.sha1` 置 NULL、删除索引并写 system outbox；孤儿 temp 超 24h 删除；任务 payload/log 无任务行删除；缓存过期后仍保留 24h stale 窗口。blob 引用归零先写 `blob_grace`，超过 7 天再次查询仍无引用才删索引与文件。终态任务/outbox 30 天、activity/audit 90 天，幂等键永久保留；包删除只做数据库级联和清单式文件清理，不在事务中递归删磁盘。
+
+宿主持有独占启动锁并启动工作线程前，将中断的未发布目录标为失败。宿主定期提交本地 `cache_gc`。任务回收超过 24 小时的图标分片临时文件，每次最多 128 个，并清理超过 30 天的已确认 outbox，每次最多 256 条。超过 7 天的失败代次每次清理最多 4096 条派生父记录及其级联数据，保留失败诊断和来源证据。待投递事件保留以便重试。已发布的图标分片继续由历史目录引用，分片、已发布代次、通用 blob 和 recipe 正文仍缺引用回收闭环。
 
 ## 8. 鉴权与安全边界（合并维度）
 

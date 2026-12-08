@@ -36,10 +36,18 @@ func (a *API) RegisterProjectIndexHandler(q *task.Queue) error {
 // Callers retain the returned sequence to avoid starvation behind failed jobs.
 // Idempotency is tied to event and parser semantics, not a whole-pack refresh.
 func (a *API) DispatchProjectChanges(ctx context.Context, after int64) (int64, int, error) {
+	return a.dispatchProjectChanges(ctx, after, false)
+}
+
+func (a *API) dispatchProjectChanges(ctx context.Context, after int64, recoverOnly bool) (int64, int, error) {
 	if a == nil || a.repo == nil || a.queue == nil {
 		return after, 0, ErrUnavailable
 	}
-	events, err := a.repo.ListUnparsedProjectChanges(ctx, after, 40)
+	list := a.repo.ListUnparsedProjectChanges
+	if recoverOnly {
+		list = a.repo.ListProjectIndexRecovery
+	}
+	events, err := list(ctx, after, 40)
 	if err != nil {
 		return after, 0, err
 	}
@@ -54,9 +62,7 @@ func (a *API) DispatchProjectChanges(ctx context.Context, after int64) (int64, i
 			packs[c.PackID] = pack
 		}
 		parser := newProjectResourceParser(pack)
-		payload, _ := json.Marshal(projectIndexPayload{RootID: c.RootID, Path: c.Path, Revision: c.Revision, Sequence: c.Sequence, ParserVersion: parser.Version()})
-		_, _, err = a.queue.Submit(ctx, task.SubmitRequest{PackID: &c.PackID, Kind: task.KindIndex, Title: "解析文件：" + c.Path, Payload: payload, IdempotencyKey: store.NewScopedID("project-index", c.PackID, fmt.Sprintf("%d\x00%s", c.Sequence, parser.Version())), MaxAttempts: 2})
-		if err != nil {
+		if err := a.submitProjectIndex(ctx, c, parser.Version(), ""); err != nil {
 			return after, 0, err
 		}
 		after = c.Sequence
@@ -64,23 +70,48 @@ func (a *API) DispatchProjectChanges(ctx context.Context, after int64) (int64, i
 	return after, len(events), nil
 }
 
-// RunProjectFileDispatcher polls only registered changes; it performs no scan,
-// opens no pack directory, and shares the existing worker's concurrency budget.
+func (a *API) submitProjectIndex(ctx context.Context, change store.UnparsedProjectChange, parserVersion, outboxID string) error {
+	payload, _ := json.Marshal(projectIndexPayload{RootID: change.RootID, Path: change.Path, Revision: change.Revision, Sequence: change.Sequence, ParserVersion: parserVersion})
+	request := task.SubmitRequest{PackID: &change.PackID, Kind: task.KindIndex, Title: "解析文件：" + change.Path, Payload: payload,
+		IdempotencyKey: store.NewScopedID("project-index", change.PackID, fmt.Sprintf("%d\x00%s", change.Sequence, parserVersion)), MaxAttempts: 2}
+	if outboxID == "" {
+		_, _, err := a.queue.Submit(ctx, request)
+		return err
+	}
+	_, _, err := a.queue.SubmitWithEffect(ctx, request, func(txCtx context.Context, tx *store.Repository, _ *task.Task, _ bool) error {
+		return tx.AcknowledgeProjectIndexOutbox(txCtx, outboxID, a.now().UnixMilli())
+	})
+	return err
+}
+
+// RunProjectFileDispatcher admits bounded observations of registered project
+// files and delivers their durable events to the existing worker queue.
 func (a *API) RunProjectFileDispatcher(ctx context.Context) {
 	ticker := time.NewTicker(5 * time.Second)
 	defer ticker.Stop()
-	var after int64
+	var recoveryAfter int64
+	var observationCursor store.ProjectObservationCursor
 	for {
-		next, count, err := a.DispatchProjectChanges(ctx, after)
+		observationCtx, cancel := context.WithTimeout(ctx, 2*time.Second)
+		observation, observeErr := a.observeExternalProjectFiles(observationCtx, observationCursor)
+		cancel()
+		observationCursor = observation.After
+		if observeErr != nil && !errors.Is(observeErr, context.DeadlineExceeded) && ctx.Err() == nil {
+			slog.Warn("registered project file observation failed", "component", "project_index", "error", observeErr)
+		}
+		if _, err := a.DispatchProjectIndexOutbox(ctx); err != nil && ctx.Err() == nil {
+			slog.Warn("project index outbox dispatch failed", "component", "project_index", "error", err)
+		}
+		next, count, err := a.dispatchProjectChanges(ctx, recoveryAfter, true)
 		if err != nil && ctx.Err() == nil {
-			slog.Warn("project index dispatch failed", "component", "project_index", "error", err)
+			slog.Warn("project index recovery dispatch failed", "component", "project_index", "error", err)
 		}
-		after = next
-		if _, err := a.DispatchRecipeCatalogPublications(ctx); err != nil && ctx.Err() == nil {
-			slog.Warn("project recipe catalog dispatch failed", "component", "project_index", "error", err)
-		}
+		recoveryAfter = next
 		if err == nil && count == 0 {
-			after = 0
+			recoveryAfter = 0
+		}
+		if _, err := a.DispatchProjectCatalogPublications(ctx); err != nil && ctx.Err() == nil {
+			slog.Warn("project catalog dispatch failed", "component", "project_index", "error", err)
 		}
 		select {
 		case <-ctx.Done():
@@ -195,23 +226,23 @@ func projectIndexError(err error) error {
 	}
 }
 
-const recipeCatalogKeyPrefix = "project-recipes:"
+const projectCatalogKeyPrefix = "project-recipes:"
 
-// DispatchRecipeCatalogPublications runs after the parse dispatcher. Durable
+// DispatchProjectCatalogPublications runs after the parse dispatcher. Durable
 // project changes and tombstones remain the scheduling facts across restarts.
-func (a *API) DispatchRecipeCatalogPublications(ctx context.Context) (int, error) {
+func (a *API) DispatchProjectCatalogPublications(ctx context.Context) (int, error) {
 	if a == nil || a.repo == nil || a.queue == nil {
 		return 0, ErrUnavailable
 	}
-	targets, err := a.repo.ListRecipeCatalogPublications(ctx, recipeCatalogKeyPrefix, 40)
+	targets, err := a.repo.ListProjectCatalogPublications(ctx, projectCatalogKeyPrefix, 40)
 	if err != nil {
 		return 0, err
 	}
 	for index, target := range targets {
 		payload, _ := json.Marshal(catalogInitPayload{PackID: target.PackID, Locale: catalogLocale("")})
 		_, _, err := a.queue.Submit(ctx, task.SubmitRequest{PackID: &target.PackID,
-			Kind: task.KindCatalogInit, Title: "刷新项目配方目录", Payload: payload,
-			IdempotencyKey: fmt.Sprintf("%s%d", recipeCatalogKeyPrefix, target.ConfigRevision), MaxAttempts: 3})
+			Kind: task.KindCatalogInit, Title: "刷新项目资源目录", Payload: payload,
+			IdempotencyKey: fmt.Sprintf("%s%d", projectCatalogKeyPrefix, target.ConfigRevision), MaxAttempts: 3})
 		if err != nil {
 			return index, err
 		}

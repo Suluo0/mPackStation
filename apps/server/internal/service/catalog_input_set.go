@@ -10,7 +10,7 @@ import (
 
 const (
 	catalogSourceRulesVersion    = "source-adapter-v2"
-	catalogConditionRulesVersion = "mc-condition-evidence-v1"
+	catalogConditionRulesVersion = "mc-condition-evidence-v2"
 )
 
 func catalogInputSet(snapshot store.CatalogHostSnapshot) store.CatalogInputSet {
