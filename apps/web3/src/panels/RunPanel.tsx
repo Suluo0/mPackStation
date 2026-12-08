@@ -4,6 +4,7 @@ import {
   type MemoryPlan, type PackRunTarget,
 } from '../api/launcher';
 import {ApiError} from '../api/http';
+import {DirectoryPicker} from '../ui/DirectoryPicker';
 import {useOnboardingOptional} from '../app/OnboardingState';
 import {usePackSummary} from '../app/PackSummaryState';
 import {useUrlPatch, useUrlState} from '../app/url';
@@ -43,6 +44,8 @@ function PackRunPanel({packId}: {packId: string}) {
     return Number.isFinite(v) && v > 0 ? v : 0;
   });
   const [plan, setPlan] = useState<MemoryPlan | null>(null);
+  const [memoryState, setMemoryState] = useState<'loading' | 'ready' | 'error' | 'idle'>('idle');
+  const [picking, setPicking] = useState(false);
   const [runTarget, setRunTarget] = useState<PackRunTarget | null>(null);
   // 解析失败必须可见、可重试 —— 永远停在「正在解析」是最糟的状态：用户既不知道
   // 出了什么事，也没有任何按钮能动（2026-10-06 实测就是这个问题）。
@@ -84,10 +87,13 @@ function PackRunPanel({packId}: {packId: string}) {
   const memoryVersion = runTarget?.install?.versionId ?? runTarget?.installedVersionId;
   const loadMemory = useCallback((target: string, version?: string) => {
     const request = ++memoryRequest.current;
-    setPlan(null);
+    setPlan(null); setMemoryState(target ? 'loading' : 'idle');
     if (!target) return;
-    fetchMemoryPlan(target, version).then(p => { if (request === memoryRequest.current) setPlan(p); })
-      .catch(() => {});
+    fetchMemoryPlan(target, version).then(p => {
+      if (request === memoryRequest.current) { setPlan(p); setMemoryState('ready'); }
+    }).catch(() => {
+      if (request === memoryRequest.current) setMemoryState('error');
+    });
   }, []);
   useEffect(() => { loadMemory(memoryDir, memoryVersion); }, [loadMemory, memoryDir, memoryVersion, activeInstall]);
 
@@ -99,36 +105,36 @@ function PackRunPanel({packId}: {packId: string}) {
   }, [plan]);
 
   const knownTarget = runTarget?.minecraftDir === dir.trim() ? runTarget : null;
-  const artifactId = runTarget?.artifactId;
+  const artifactId = knownTarget?.artifactId;
   const installedVersion = knownTarget?.install?.versionId ?? knownTarget?.installedVersionId ?? '';
   // 滑块的上下界：下界是推荐区间的最小值，上界用硬件上限（越过推荐的 max 只是浪费，
   // 但不禁止 —— 有人宁可多给）。拿不到推荐时退回一个保守默认，滑块仍然可用。
   const lo = plan?.min_mb ?? 2048;
   const hi = Math.max(plan?.ceiling_mb ?? 16384, lo + 512);
   // 滑块显示的是「当前会用多少」：自动时就是后端推荐值。
-  const autoMem = memMb === 0;
-  const xmx = memMb || plan?.recommended_mb || 8192;
+  const autoMem = !plan || memMb === 0;
+  const xmx = plan ? memMb || plan.recommended_mb : 0;
   const launchTasks = tasks.filter(t => t.packId === packId && (t.type.includes('launch') || t.type.includes('install'))).slice(0, 5);
-  const canInstallByVersion = !!runTarget?.mcVersion && runTarget.launcherReady !== false;
+  const canInstallByVersion = !!knownTarget?.mcVersion;
   const pendingInstall = knownTarget?.installPending === true;
   const recoverTask = knownTarget?.recoverInstallTaskId;
-  const canInstall = !activeInstall && !resolving && !!dir.trim() && runTarget?.launcherReady === true && (pendingInstall ? !!recoverTask : !!artifactId || canInstallByVersion);
-  const canLaunch = !activeInstall && !pendingInstall && !resolving && !!installedVersion && !!username.trim() && runTarget?.launcherReady === true;
-  const sourceLabel = installedVersion ? `按已装版本 ${installedVersion} 修复/补齐`
-    : artifactId ? '用本包构建的 mrpack 安装'
-      : canInstallByVersion ? `按包版本安装（${runTarget?.mcVersion} · ${runTarget?.loader ?? ''}）` : '';
+  const canInstall = !activeInstall && !resolving && !resolveError && !!dir.trim() && knownTarget?.launcherReady === true && (pendingInstall ? !!recoverTask : !!artifactId || canInstallByVersion);
+  const canLaunch = !activeInstall && !pendingInstall && !resolving && !resolveError && !!installedVersion && !!username.trim() && knownTarget?.launcherReady === true;
+  const buildArtifact = artifactId && !installedVersion ? artifactId : undefined;
+  const sourceLabel = buildArtifact ? '使用该项目构建的整合包'
+    : canInstallByVersion ? `按项目配置安装 Minecraft ${knownTarget?.mcVersion}${knownTarget?.loaderVersion ? ` · ${knownTarget.loader} ${knownTarget.loaderVersion}` : ''}` : '';
 
   const doInstall = async () => {
     if (!canInstall || submitLock.current) return;
     submitLock.current = true;
     setBusy(true); setError(null); setSessionConflict(false);
     try {
-      const task = recoverTask ? await recoverLauncherInstall(recoverTask) : await installLauncher(artifactId && !installedVersion
-          ? {artifactId, minecraftDir: dir.trim(), packId}
+      const task = recoverTask ? await recoverLauncherInstall(recoverTask) : await installLauncher(buildArtifact
+          ? {artifactId: buildArtifact, minecraftDir: dir.trim(), packId}
           : {
-            version: runTarget?.mcVersion ?? '',
-            loader: runTarget?.loader ?? '',
-            loaderVersion: runTarget?.loaderVersion ?? '',
+            version: knownTarget?.mcVersion ?? '',
+            loader: knownTarget?.loader ?? '',
+            loaderVersion: knownTarget?.loaderVersion ?? '',
             minecraftDir: dir.trim(), packId,
           });
       patch({dock: '1', dtab: 'log', task: task.taskId});
@@ -153,7 +159,7 @@ function PackRunPanel({packId}: {packId: string}) {
       // 前端只负责展示。用户在滑块上改了值才以显式参数覆盖。
       const task = await launchLauncher({
         username: username.trim(), minecraftDir: dir.trim(), packId,
-        xmxMb: memMb > 0 ? memMb : undefined, aiDebug,
+        xmxMb: autoMem ? undefined : memMb, aiDebug,
       });
       // B5：点运行后焦点直接落到「运行栏」，那是整场游戏输出的地方；
       // 停在「任务日志」页签只会看到一条几百毫秒就结束的启动任务。
@@ -182,15 +188,17 @@ function PackRunPanel({packId}: {packId: string}) {
     ? '正在解析游戏目录…'
     : resolveError
       ? `解析失败：${resolveError}`
-      : pendingInstall
-        ? '上次安装尚未完成'
+      : !knownTarget && dir.trim()
+        ? '按回车或选定目录后检查游戏文件'
+        : pendingInstall
+          ? '上次安装尚未完成'
         : installedVersion
         ? (runTarget?.source === 'project'
           ? `本项目实例已装 ${installedVersion}，可直接启动`
           : `已装 ${installedVersion}`)
         : dir.trim()
           ? (sourceLabel ? `该目录还没装过 —— 点「安装游戏文件」${sourceLabel}` : '该目录还没有本包的安装记录')
-          : '请填写游戏目录';
+          : '请选择或填写游戏目录';
 
   return (
     <>
@@ -198,7 +206,9 @@ function PackRunPanel({packId}: {packId: string}) {
       <div className="tp-body">
       <div className="p-section">
         <div className="p-title">游戏目录</div>
-        <input className="p-input" style={{width: '100%'}} value={dir} placeholder="正在解析游戏目录…"
+        <div className="p-row">
+        <input className="p-input" aria-label="游戏目录" style={{flex: 1, minWidth: 0}} value={dir} placeholder="游戏目录"
+          onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur(); }}
           onChange={e => { changedDirectory.current = true; setDir(e.target.value); }}
           onBlur={() => {
             const t = dir.trim();
@@ -206,6 +216,8 @@ function PackRunPanel({packId}: {packId: string}) {
               if (t === probeDir) resolve(t); else setProbeDir(t);
             }
           }}/>
+          <button type="button" className="p-btn" onClick={() => setPicking(true)}>浏览…</button>
+        </div>
         <div className="p-row">
           <span className="dot" style={{background: installedVersion ? 'var(--mc-success)' : resolveError ? 'var(--mc-fail)' : 'var(--mc-muted)'}}/>
           <span className="grow sub" style={{overflowWrap: 'anywhere'}}>{dirHint}</span>
@@ -229,30 +241,33 @@ function PackRunPanel({packId}: {packId: string}) {
           <label className="sub" htmlFor="run-player-name" style={{width: 76}}>本机玩家名</label>
           <input id="run-player-name" className="p-input" style={{flex: 1, minWidth: 0}} value={username} onChange={e => setUsername(e.target.value)}/>
         </div>
-        <div className="p-row">
-          <span className="sub" style={{width: 44}}>内存</span>
-          <input type="range" style={{flex: 1, minWidth: 0}} min={lo} max={hi} step={512}
-            value={xmx} disabled={!plan} onChange={e => setMemMb(Number(e.target.value))}/>
-          <span className="sub" style={{width: 92, textAlign: 'right'}}>
-            {autoMem ? `自动 ${fmtMb(xmx)}` : fmtMb(xmx)}
-          </span>
-        </div>
-        {!autoMem && (
+        {plan ? <>
           <div className="p-row">
-            <button type="button" className="p-btn" style={{marginLeft: 48}}
-              onClick={() => setMemMb(0)}>恢复自动（{fmtMb(plan?.recommended_mb ?? 0)}）</button>
+            <label className="sub" htmlFor="run-memory" style={{width: 44}}>内存</label>
+            <input id="run-memory" type="range" style={{flex: 1, minWidth: 0}} min={lo} max={hi} step={512}
+              value={xmx} onChange={e => setMemMb(Number(e.target.value))}/>
+            <span className="sub" style={{width: 92, textAlign: 'right'}}>
+              {autoMem ? `自动 ${fmtMb(xmx)}` : fmtMb(xmx)}
+            </span>
           </div>
-        )}
-        <div className="p-row">
-          <span className="sub grow">
-            {plan
-              ? `推荐 ${fmtMb(plan.recommended_mb)}｜区间 ${fmtMb(plan.min_mb)}–${fmtMb(plan.max_mb)}｜本机上限 ${fmtMb(plan.ceiling_mb)}`
-              : '解析出游戏目录后，按该实例的模组数与本机内存自动给出区间'}
-          </span>
-        </div>
+          {!autoMem && (
+            <div className="p-row">
+              <button type="button" className="p-btn" style={{marginLeft: 48}}
+                onClick={() => setMemMb(0)}>恢复自动（{fmtMb(plan.recommended_mb)}）</button>
+            </div>
+          )}
+          <div className="p-row">
+            <span className="sub grow">{`推荐 ${fmtMb(plan.recommended_mb)}｜区间 ${fmtMb(plan.min_mb)}–${fmtMb(plan.max_mb)}｜本机上限 ${fmtMb(plan.ceiling_mb)}`}</span>
+          </div>
+        </> : <div className="p-row">
+          <span className="sub grow">{memoryState === 'error' ? '无法读取内存建议。启动时自动分配。'
+            : memoryState === 'loading' ? '正在读取内存建议…' : '内存自动分配'}</span>
+          {memoryState === 'error' && <button type="button" className="p-btn"
+            onClick={() => loadMemory(memoryDir, memoryVersion)}>重试内存检测</button>}
+        </div>}
         <div style={{display: 'flex', flexWrap: 'wrap', gap: 4}}>
           <button type="button" className="p-btn" disabled={!canInstall || busy} onClick={() => void doInstall()}
-            title={sourceLabel}>{recoverTask ? '恢复安装' : installedVersion ? '安装/修复游戏文件' : '安装游戏文件'}</button>
+            title={sourceLabel}>{recoverTask ? '恢复安装' : installedVersion ? '按项目配置安装游戏文件' : '安装游戏文件'}</button>
           <button type="button" className="p-btn primary" disabled={!canLaunch || busy}
             onClick={() => void doLaunch()}>▶ 启动 Minecraft</button>
           {runTarget?.loader === 'neoforge' && runTarget.mcVersion === '1.21.1' && (
@@ -279,6 +294,12 @@ function PackRunPanel({packId}: {packId: string}) {
         {launchTasks.length === 0 && <div className="p-empty">还没有安装/启动任务。</div>}
       </div>
       </div>
+      {picking && <DirectoryPicker title="选择游戏目录" onClose={() => setPicking(false)}
+        onPick={path => {
+          changedDirectory.current = true;
+          setDir(path); setError(null); setPicking(false);
+          if (path === probeDir) resolve(path); else setProbeDir(path);
+        }}/>}
     </>
   );
 }
