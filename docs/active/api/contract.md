@@ -1257,7 +1257,7 @@ CHECK 枚举；在此之前它被 `conflict()` 的白名单悄悄改写成 `depe
   `{version?, username, minecraft_dir, java_path?, xmx_mb?, pack_id?}`。路由确定是否启用 AI 调试。
   `username` 必填（离线模式），`xmx_mb` 为数字 MB。
   省略 `version` 时，服务端在入队前查该目录的安装记录。导入或绑定的实例没有安装记录时，
-  使用该包运行目标中的实例版本配置。手填其他目录时，服务端不会套用绑定实例的版本。
+  使用所选目录中的实例版本配置。手填其他目录时，服务端单独探测该目录。
   缺少可用版本时返回 **409 `launcher_not_installed`**，不入队。
 - `GET /api/launcher/installs?packId=&minecraftDir=`：返回 `{"installs":[{id,versionId,loader,mcVersion,packId,taskId,installedAt}]}`，
   按 `installedAt` 倒序。`versionId` 是启动要用的版本目录 ID：**带加载器时是
@@ -1265,13 +1265,26 @@ CHECK 枚举；在此之前它被 `conflict()` 的白名单悄悄改写成 `depe
   不是包的 `mcVersion`——前端拿 `mcVersion` 去猜必然 `version_not_found`，这就是 O2。
 - `pack_id` 只作发起上下文：`launcher_installs` 的唯一键是 `(minecraft_dir, version_id)`，
   随包删除置空（`0022_launcher_installs.sql`）。
+- `GET /api/packs/{packId}/run-target?minecraftDir=`：可选指定目录进行探测，不改变项目绑定。
+  对应来源 `source` 可为 `bound`、`install`、`project`、`default` 或 `selected`。
+  `installPending` 表示该目录仍有安装需要核对或继续，`recoverInstallTaskId` 只返回属于该包
+  且已结束的可恢复任务 ID。
+- `POST /api/launcher/install/{taskId}/recover`：使用原任务目录、版本、制品及输入指纹，
+  新建安装恢复任务并返回 `202 {taskId}`。同一原任务的重复恢复请求复用同一后续任务。
+  安装仍在执行时返回 `409 launcher_install_in_progress`。
+  工作线程在启动内核前再次核对来源和制品校验值。
+- `GET /api/launcher/memory?minecraftDir=&version=`：可选提供具体版本目录 ID。
+  对版本隔离的整合包按实际游戏目录中的模组计算推荐值。
 - 写入遵循全站回环策略及 Host/Origin 校验。
 
 ### 8.2 响应
 
 - `202 {taskId}`：任务入队（`kind = launcher_install` / `launcher_launch`），进度与日志走任务域 `GET /api/tasks/{id}`、任务日志端点。
 - 2026-10-14：安装/启动的外部动作前必须持久准入。启动会话登记失败时任务失败且不启动进程；授权后取消时不留下准入或starting会话。队列任务与长期运行会话保持独立生命周期。
-- 同一task已有准入、结果未知或已执行时，重试返回任务错误码`launcher_operation_recovery_required`，不重复启动；人工核对/半成品自动恢复尚未实现。入参包与任务作用域不一致为`launcher_pack_scope_mismatch`，安装制品SHA256/大小不匹配为`install_artifact_changed`。这些是任务终态错误，不增加HTTP响应结构。
+- 同一 task 已有准入时，通用任务重试返回任务错误码 `launcher_operation_recovery_required`。
+  同一实例存在运行会话或待恢复安装时，新动作也受实例准入约束。
+  入参包与任务作用域不一致为 `launcher_pack_scope_mismatch`，安装制品 SHA256 或大小不匹配为
+  `install_artifact_changed`。运行会话恢复与控制详见[启动器生命周期契约](launcher-lifecycle-contract.md)。
 - `400 invalid_argument`：必填项缺失或版本名非法。
 - `409 duplicate_inflight`：同一 `(version, minecraft_dir)` 已有活跃安装任务，`{taskId, status, reused:true}` 带回在跑的那条。
 - `409 launcher_not_installed`：`launch` 省略 `version` 且该目录没有安装记录，`message` 指向「先执行安装」；同步拒绝、不入队。
