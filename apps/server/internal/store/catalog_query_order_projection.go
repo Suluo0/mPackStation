@@ -2,6 +2,7 @@ package store
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 	"fmt"
 	"sort"
@@ -10,7 +11,7 @@ import (
 	"time"
 )
 
-const catalogNameOrderCopyBatch = 512
+const catalogNameOrderCopyBatch = 2048
 
 var catalogNameOrderStageSequence atomic.Uint64
 
@@ -156,38 +157,15 @@ func (w *catalogBatchWriter) copyNameOrderStage(stage string) error {
 		err := w.repo.WithTx(w.ctx, func(tx *Repository) error {
 			writeAt := time.Now()
 			defer func() { writeDuration = time.Since(writeAt) }()
-			lowerLocale, lowerKind, lowerRegistry, lowerName, lowerBase, lowerKey := lastLocale, lastKind, lastRegistry, lastName, lastBase, lastKey
 			predicate := ""
 			args := []any{}
 			if hasLast {
 				predicate = `WHERE (locale,kind,registry,name_order,base_order,key_id)>(?,?,?,?,?,?)`
 				args = append(args, lastLocale, lastKind, lastRegistry, lastName, lastBase, lastKey)
 			}
-			rows, err := tx.db.QueryContext(w.ctx, `SELECT locale,kind,registry,name_order,base_order,key_id FROM temp.`+stage+` `+predicate+` ORDER BY locale,kind,registry,name_order,base_order,key_id LIMIT ?`, append(args, catalogNameOrderCopyBatch)...)
-			if err != nil {
-				return err
-			}
-			count := 0
-			for rows.Next() {
-				if err := rows.Scan(&lastLocale, &lastKind, &lastRegistry, &lastName, &lastBase, &lastKey); err != nil {
-					rows.Close()
-					return err
-				}
-				count++
-			}
-			if err := errors.Join(rows.Err(), rows.Close()); err != nil {
-				return err
-			}
-			if count == 0 {
-				return nil
-			}
-			insertPredicate := `(locale,kind,registry,name_order,base_order,key_id)<=(?,?,?,?,?,?)`
-			insertArgs := []any{lastLocale, lastKind, lastRegistry, lastName, lastBase, lastKey}
-			if hasLast {
-				insertPredicate = `(locale,kind,registry,name_order,base_order,key_id)>(?,?,?,?,?,?) AND ` + insertPredicate
-				insertArgs = append([]any{lowerLocale, lowerKind, lowerRegistry, lowerName, lowerBase, lowerKey}, insertArgs...)
-			}
-			result, err := tx.db.ExecContext(w.ctx, `INSERT INTO main.catalog_query_name_orders(pack_id,generation_id,key_id,locale,kind,registry,name_order,base_order) SELECT pack_id,generation_id,key_id,locale,kind,registry,name_order,base_order FROM temp.`+stage+` WHERE `+insertPredicate+` ORDER BY locale,kind,registry,name_order,base_order,key_id`, insertArgs...)
+			const order = ` ORDER BY locale,kind,registry,name_order,base_order,key_id`
+			selection := " FROM temp." + stage + " " + predicate + order
+			result, err := tx.db.ExecContext(w.ctx, `INSERT INTO main.catalog_query_name_orders(pack_id,generation_id,key_id,locale,kind,registry,name_order,base_order) SELECT pack_id,generation_id,key_id,locale,kind,registry,name_order,base_order`+selection+` LIMIT ?`, append(args, catalogNameOrderCopyBatch)...)
 			w.metrics.Statements++
 			if err != nil {
 				return err
@@ -196,14 +174,29 @@ func (w *catalogBatchWriter) copyNameOrderStage(stage string) error {
 			if err != nil {
 				return err
 			}
-			if copied != int64(count) {
-				return fmt.Errorf("name order stage copied %d of %d rows", copied, count)
+			if copied == catalogNameOrderCopyBatch {
+				// Read only the boundary into Go. INSERT SELECT traverses the
+				// same private, immutable index and writes the full window.
+				err = tx.db.QueryRowContext(w.ctx, `SELECT locale,kind,registry,name_order,base_order,key_id`+selection+` LIMIT 1 OFFSET ?`, append(args, catalogNameOrderCopyBatch-1)...).
+					Scan(&lastLocale, &lastKind, &lastRegistry, &lastName, &lastBase, &lastKey)
+				if err != nil {
+					return err
+				}
+			} else {
+				var extra int
+				err = tx.db.QueryRowContext(w.ctx, `SELECT 1`+selection+` LIMIT 1 OFFSET ?`, append(args, copied)...).Scan(&extra)
+				if err == nil {
+					return fmt.Errorf("name order stage skipped rows after copying %d", copied)
+				}
+				if !errors.Is(err, sql.ErrNoRows) {
+					return err
+				}
 			}
 			if err := w.ctx.Err(); err != nil {
 				return err
 			}
 			w.metrics.Operations += copied
-			batchCount = count
+			batchCount = int(copied)
 			hasLast = true
 			return nil
 		})
@@ -216,7 +209,7 @@ func (w *catalogBatchWriter) copyNameOrderStage(stage string) error {
 		if err != nil {
 			return err
 		}
-		if batchCount == 0 {
+		if batchCount < catalogNameOrderCopyBatch {
 			return nil
 		}
 	}
