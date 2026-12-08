@@ -41,6 +41,15 @@ func registerCatalogRoutes(mux *http.ServeMux, app *service.API) {
 			}
 		}
 		q := resourcefs.Query{Kind: values.Get("kind"), Registry: values.Get("registry"), Text: values.Get("q"), Locale: values.Get("locale"), Source: values.Get("sourceId"), Generation: values.Get("generation"), Cursor: values.Get("cursor"), Limit: limit, RelatedTo: values.Get("relatedTo"), RelatedRegistry: values.Get("relatedRegistry"), Role: values.Get("role")}
+		q.AtKey = values.Get("atKey")
+		if raw := values.Get("position"); raw != "" {
+			position, err := strconv.Atoi(raw)
+			if err != nil || position < 0 {
+				writeError(w, r, service.ErrInvalidArgument)
+				return
+			}
+			q.Position = &position
+		}
 		q.Namespace, q.FilterMode = values.Get("ns"), values.Get("fmode")
 		q.ParseState = values.Get("parseState")
 		q.OutputText = values.Get("outputText")

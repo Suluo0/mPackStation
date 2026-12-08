@@ -15,7 +15,8 @@ export const catalogResourceSummarySchema=z.object({
 export const catalogResourcePageSchema=z.object({
   generation:z.string().min(1),stale:z.boolean(),completeness:z.enum(['complete','partial','unresolved']),
   locale:z.string(),nextCursor:z.string(),previousCursor:z.string(),
-  total:z.number().int().nonnegative().safe().optional(),resources:z.array(catalogResourceSummarySchema).max(200),
+  total:z.number().int().nonnegative().safe().optional(),
+  start:z.number().int().nonnegative().safe().optional(),selectionIndex:z.number().int().nonnegative().safe().optional(),resources:z.array(catalogResourceSummarySchema).max(200),
 });
 export const catalogResourceDefinitionSchema=z.object({
   generation:z.string().min(1),stale:z.boolean(),keyId:z.string().min(1),id:z.string(),
@@ -34,6 +35,7 @@ export type CatalogQuery={
   role?:'input'|'output'|'mention'|'all';
   parseState?:'unparsed';
   outputText?:string;
+  position?:number;atKey?:string;
 };
 const base=(pack:string)=>`/api/packs/${encodeURIComponent(pack)}/catalog`;
 
