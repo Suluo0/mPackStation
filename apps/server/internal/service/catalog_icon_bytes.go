@@ -54,6 +54,7 @@ func (a *API) recordIconBlobs(catalog *store.Catalog) ([]string, error) {
 		return nil, err
 	}
 	var warnings []string
+	recorded := make(map[[32]byte]int, len(catalog.Icons))
 	for index := range catalog.Icons {
 		icon := &catalog.Icons[index]
 		if len(icon.Data) == 0 {
@@ -63,7 +64,13 @@ func (a *API) recordIconBlobs(catalog *store.Catalog) ([]string, error) {
 			warnings = append(warnings, "图标 "+icon.ItemID+" 有 "+strconv.Itoa(len(icon.Data))+" 字节，超过 "+strconv.Itoa(catalogIconMaxBytes)+" 字节上限，这一代不登记字节位置。")
 			continue
 		}
-		digest, size, err := blobs.Put(bytes.NewReader(icon.Data))
+		key := sha256.Sum256(icon.Data)
+		if previous, ok := recorded[key]; ok && bytes.Equal(catalog.Icons[previous].Data, icon.Data) {
+			icon.SHA1 = catalog.Icons[previous].SHA1
+			icon.Location = catalog.Icons[previous].Location
+			continue
+		}
+		digest, err := blobs.PutBytes(icon.Data)
 		if err != nil {
 			return nil, fmt.Errorf("write icon blob: %w", err)
 		}
@@ -73,11 +80,12 @@ func (a *API) recordIconBlobs(catalog *store.Catalog) ([]string, error) {
 		if err != nil {
 			return nil, fmt.Errorf("write icon blob: %w", err)
 		}
-		if size != int64(len(icon.Data)) || !catalogIconAddressPattern.MatchString(digest) {
-			return nil, fmt.Errorf("write icon blob: addressed %d bytes as %q", size, digest)
+		if !catalogIconAddressPattern.MatchString(digest) {
+			return nil, fmt.Errorf("write icon blob: invalid address %q", digest)
 		}
 		icon.SHA1 = digest
 		icon.Location = location
+		recorded[key] = index
 	}
 	return warnings, nil
 }

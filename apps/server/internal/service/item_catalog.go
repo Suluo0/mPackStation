@@ -2,7 +2,6 @@ package service
 
 import (
 	"context"
-	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"log/slog"
@@ -715,45 +714,35 @@ func (a *API) rebuildItemCatalog(ctx context.Context, packID, locale, requestID 
 	if err := advance("render_icons"); err != nil {
 		return ItemCatalog{}, err
 	}
-	rendered, missingReasons, err := resources.iconsContext(ctx)
-	if err != nil {
-		return ItemCatalog{}, err
-	}
-	itemIndex := map[string]int{}
+	renderStarted := time.Now()
+	itemIndex := make(map[string]int, len(catalog.Items))
 	for index, item := range catalog.Items {
 		itemIndex[item.ID] = index
 	}
+	rendered, err := resources.renderInventoryIcons(ctx, itemIndex)
+	if err != nil {
+		return ItemCatalog{}, err
+	}
 	for _, icon := range rendered {
-		var payload struct {
-			Mime, Data, Source string
-			Size               int
-		}
-		if json.Unmarshal(icon.Payload, &payload) != nil {
+		index := itemIndex[icon.id]
+		if len(icon.data) == 0 {
+			catalog.Items[index].IconStatus = "missing"
+			catalog.Items[index].IconReason = icon.reason
 			continue
 		}
-		data, decodeErr := base64.StdEncoding.DecodeString(payload.Data)
-		if decodeErr != nil {
-			continue
-		}
-		index, exists := itemIndex[icon.Key]
-		if !exists {
-			// 模型文件不再等量于物品：给不存在的物品存图标会撞外键。
-			continue
-		}
-		catalog.Icons = append(catalog.Icons, store.CatalogIcon{ItemID: icon.Key, Mime: payload.Mime, Data: data, Width: 32, Height: 32, Source: payload.Source})
+		catalog.Icons = append(catalog.Icons, store.CatalogIcon{ItemID: icon.id, Mime: "image/png", Data: icon.data, Width: 32, Height: 32, Source: icon.reason})
 		catalog.Items[index].IconStatus = "ready"
 	}
-	for id, reason := range missingReasons {
-		if index, ok := itemIndex[id]; ok {
-			catalog.Items[index].IconStatus = "missing"
-			catalog.Items[index].IconReason = reason
-		}
-	}
+	slog.Info("catalog inventory icons rendered", "pack_id", packID, "request_id", requestID,
+		"selected_models", len(rendered), "ready", len(catalog.Icons), "elapsed_ms", time.Since(renderStarted).Milliseconds())
 	// 图标字节先落到内容寻址存储，再发布 generation：行指向的地址必须已经可读。
+	blobStarted := time.Now()
 	blobWarnings, err := a.recordIconBlobs(&catalog)
 	if err != nil {
 		return ItemCatalog{}, err
 	}
+	slog.Info("catalog inventory icon blobs recorded", "pack_id", packID, "request_id", requestID,
+		"icons", len(catalog.Icons), "elapsed_ms", time.Since(blobStarted).Milliseconds())
 	warnings = append(warnings, blobWarnings...)
 	catalog.Revision = hostSnapshot.SourceRevision
 	catalog.BuiltAt = a.now().UnixMilli()

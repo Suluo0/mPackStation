@@ -1,11 +1,13 @@
 package service
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"image/color"
+	"image/png"
 	"reflect"
 	"runtime"
 	"sort"
@@ -56,6 +58,15 @@ func TestIconsParallelMatchesSerialBytesOrderAndMissingReasons(t *testing.T) {
 	if !reflect.DeepEqual(r.models, modelsBefore) || !reflect.DeepEqual(r.textures, texturesBefore) {
 		t.Fatal("rendering mutated shared model or texture inputs")
 	}
+	selected, err := r.renderInventoryIcons(context.Background(), map[string]int{"test:alpha": 0, "test:missing": 1})
+	if err != nil || len(selected) != 2 || selected[0].id != "test:alpha" || selected[1].id != "test:missing" || selected[1].reason != wantMissing["test:missing"] {
+		t.Fatalf("selected inventory renders: %+v, %v", selected, err)
+	}
+	image, _ := r.icon("test:item/alpha")
+	var original bytes.Buffer
+	if err := png.Encode(&original, image); err != nil || !bytes.Equal(original.Bytes(), selected[0].data) {
+		t.Fatalf("pooled encoder changed published PNG bytes: %v", err)
+	}
 }
 
 func TestIconRenderResultsShareGlobalLimitAndPreserveInputOrder(t *testing.T) {
@@ -75,7 +86,7 @@ func TestIconRenderResultsShareGlobalLimitAndPreserveInputOrder(t *testing.T) {
 		}
 		<-release
 		active.Add(-1)
-		return iconRenderResult{id: key, item: ContentItem{Kind: "item_icon", Key: key}}
+		return iconRenderResult{id: key, data: []byte(key)}
 	}
 
 	results := make([][]iconRenderResult, 2)
@@ -105,7 +116,7 @@ func TestIconRenderResultsShareGlobalLimitAndPreserveInputOrder(t *testing.T) {
 			t.Fatal(errs[call])
 		}
 		for i, result := range results[call] {
-			if result.id != keys[i] || result.item.Key != keys[i] {
+			if result.id != keys[i] || string(result.data) != keys[i] {
 				t.Fatalf("call %d result order at %d = %#v, want key %q", call, i, result, keys[i])
 			}
 		}

@@ -11,6 +11,7 @@ import (
 	"image/png"
 	"sort"
 	"strings"
+	"sync"
 )
 
 // Resource locations retain item/ and block/: these are different models even
@@ -533,11 +534,35 @@ func (r *iconResources) iconModelWithTextureCache(id string, cache *decodedTextu
 	}
 	return renderBlockModel(m, func(ref string) image.Image { return r.textureWithCache(ref, m.Textures, cache) })
 }
-func encodeItemIcon(img image.Image, id, source string) ContentItem {
+
+type iconEncoderPool struct{ buffers sync.Pool }
+
+func (p *iconEncoderPool) Get() *png.EncoderBuffer {
+	buffer, _ := p.buffers.Get().(*png.EncoderBuffer)
+	return buffer
+}
+
+func (p *iconEncoderPool) Put(buffer *png.EncoderBuffer) {
+	p.buffers.Put(buffer)
+}
+
+var itemIconPNG = png.Encoder{BufferPool: &iconEncoderPool{}}
+
+func encodeIconPNG(img image.Image) []byte {
 	var buf bytes.Buffer
-	_ = png.Encode(&buf, img)
-	payload, _ := json.Marshal(map[string]any{"mime": "image/png", "data": base64.StdEncoding.EncodeToString(buf.Bytes()), "size": buf.Len(), "source": source})
-	return ContentItem{Kind: "item_icon", Key: id, Path: "generated://item_icon/" + id, Payload: payload}
+	if itemIconPNG.Encode(&buf, img) != nil {
+		return nil
+	}
+	return buf.Bytes()
+}
+
+func encodeItemIcon(img image.Image, id, source string) ContentItem {
+	return iconRenderResult{id: id, reason: source, data: encodeIconPNG(img)}.contentItem()
+}
+
+func (result iconRenderResult) contentItem() ContentItem {
+	payload, _ := json.Marshal(map[string]any{"mime": "image/png", "data": base64.StdEncoding.EncodeToString(result.data), "size": len(result.data), "source": result.reason})
+	return ContentItem{Kind: "item_icon", Key: result.id, Path: "generated://item_icon/" + result.id, Payload: payload}
 }
 func (r *iconResources) icons() ([]ContentItem, map[string]string) {
 	icons, missing, _ := r.iconsContext(context.Background())
@@ -549,32 +574,42 @@ func (r *iconResources) icons() ([]ContentItem, map[string]string) {
 // this call; every render creates its own decoded model/image state, and result
 // slices/maps are assembled by this goroutine in stable model-key order.
 func (r *iconResources) iconsContext(ctx context.Context) ([]ContentItem, map[string]string, error) {
+	results, err := r.renderInventoryIcons(ctx, nil)
+	if err != nil {
+		return nil, nil, err
+	}
+	icons := make([]ContentItem, 0, len(results))
+	missing := make(map[string]string)
+	for _, result := range results {
+		if len(result.data) == 0 {
+			missing[result.id] = result.reason
+		} else {
+			icons = append(icons, result.contentItem())
+		}
+	}
+	return icons, missing, nil
+}
+
+func (r *iconResources) renderInventoryIcons(ctx context.Context, items map[string]int) ([]iconRenderResult, error) {
 	keys := []string{}
 	for key := range r.models {
 		if strings.Contains(key, ":item/") {
-			keys = append(keys, key)
+			if _, included := items[strings.Replace(key, ":item/", ":", 1)]; items == nil || included {
+				keys = append(keys, key)
+			}
 		}
 	}
 	sort.Strings(keys)
-	icons := make([]ContentItem, 0, len(keys))
-	missingReasons := map[string]string{}
-	results, err := renderIconResults(ctx, keys, func(key string) iconRenderResult {
+	return renderIconResults(ctx, keys, func(key string) iconRenderResult {
 		id := strings.Replace(key, ":item/", ":", 1)
 		img, reason := r.icon(key)
 		if img == nil {
 			return iconRenderResult{id: id, reason: reason}
 		}
-		return iconRenderResult{id: id, item: encodeItemIcon(img, id, reason)}
-	})
-	if err != nil {
-		return nil, nil, err
-	}
-	for _, result := range results {
-		if result.item.Kind == "" {
-			missingReasons[result.id] = result.reason
-			continue
+		data := encodeIconPNG(img)
+		if len(data) == 0 {
+			reason = "png_encode_failed"
 		}
-		icons = append(icons, result.item)
-	}
-	return icons, missingReasons, nil
+		return iconRenderResult{id: id, reason: reason, data: data}
+	})
 }
