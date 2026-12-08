@@ -2,7 +2,6 @@ package store
 
 import (
 	"context"
-	"database/sql"
 	"errors"
 	"fmt"
 	"sort"
@@ -136,39 +135,46 @@ func (w *catalogBatchWriter) queryNameOrders(pack, generation string) error {
 	}
 }
 
-// copyNameOrderStage builds one private ordering index, then copies sorted
-// keyset windows into the constrained main table in short transactions.
+const catalogNameOrderColumns = "key_id,locale,kind,registry,name_order,base_order"
+
+func catalogNameOrderWindowSQL(stage string) string {
+	return "SELECT ?,?," + catalogNameOrderColumns + " FROM temp." + stage + " WHERE rowid BETWEEN ? AND ? ORDER BY rowid"
+}
+
+// Materialize the deterministic order once. A CREATE TABLE AS SELECT assigns
+// contiguous rowids in result order, so each copy visits only its exact range
+// without seeking a composite text tuple shared by many translated names.
 func (w *catalogBatchWriter) copyNameOrderStage(stage, pack, generation string) error {
 	if err := w.flush(); err != nil {
 		return err
 	}
-	if _, err := w.repo.db.ExecContext(w.ctx, `CREATE INDEX temp.`+stage+`_order ON `+stage+`(locale,kind,registry,name_order,base_order,key_id)`); err != nil {
+	ordered := stage + "_ordered"
+	if _, err := w.repo.db.ExecContext(w.ctx, "CREATE TEMP TABLE "+ordered+" AS SELECT "+catalogNameOrderColumns+
+		" FROM temp."+stage+" ORDER BY locale,kind,registry,name_order,base_order,key_id"); err != nil {
 		return err
 	}
-	var lastLocale, lastKind, lastRegistry, lastName, lastBase, lastKey string
-	hasLast := false
-	for {
+	defer func() {
+		cleanupCtx, cancel := context.WithTimeout(context.WithoutCancel(w.ctx), 2*time.Second)
+		defer cancel()
+		_, _ = w.repo.db.ExecContext(cleanupCtx, "DROP TABLE IF EXISTS temp."+ordered)
+	}()
+	var total int64
+	if err := w.repo.db.QueryRowContext(w.ctx, "SELECT COALESCE(MAX(rowid),0) FROM temp."+ordered).Scan(&total); err != nil {
+		return err
+	}
+	const insert = "INSERT INTO main.catalog_query_name_orders(pack_id,generation_id,key_id,locale,kind,registry,name_order,base_order) "
+	query := insert + catalogNameOrderWindowSQL(ordered)
+	for first := int64(1); first <= total; first += catalogNameOrderCopyBatch {
 		if err := w.ctx.Err(); err != nil {
 			return err
 		}
-		batchCount := 0
+		last := min(total, first+catalogNameOrderCopyBatch-1)
 		transactionAt := time.Now()
 		var writeDuration time.Duration
 		err := w.repo.WithTx(w.ctx, func(tx *Repository) error {
 			writeAt := time.Now()
 			defer func() { writeDuration = time.Since(writeAt) }()
-			predicate := ""
-			args := []any{}
-			if hasLast {
-				predicate = `WHERE (locale,kind,registry,name_order,base_order,key_id)>(?,?,?,?,?,?)`
-				args = append(args, lastLocale, lastKind, lastRegistry, lastName, lastBase, lastKey)
-			}
-			const order = ` ORDER BY locale,kind,registry,name_order,base_order,key_id`
-			selection := " FROM temp." + stage + " " + predicate + order
-			// The ordered TEMP index covers the whole projection. Pack and
-			// generation are fixed for this private stage and bound once.
-			insertArgs := append([]any{pack, generation}, args...)
-			result, err := tx.db.ExecContext(w.ctx, `INSERT INTO main.catalog_query_name_orders(pack_id,generation_id,key_id,locale,kind,registry,name_order,base_order) SELECT ?,?,key_id,locale,kind,registry,name_order,base_order`+selection+` LIMIT ?`, append(insertArgs, catalogNameOrderCopyBatch)...)
+			result, err := tx.db.ExecContext(w.ctx, query, pack, generation, first, last)
 			w.metrics.Statements++
 			if err != nil {
 				return err
@@ -177,43 +183,21 @@ func (w *catalogBatchWriter) copyNameOrderStage(stage, pack, generation string) 
 			if err != nil {
 				return err
 			}
-			if copied == catalogNameOrderCopyBatch {
-				// Read only the boundary into Go. INSERT SELECT traverses the
-				// same private, immutable index and writes the full window.
-				err = tx.db.QueryRowContext(w.ctx, `SELECT locale,kind,registry,name_order,base_order,key_id`+selection+` LIMIT 1 OFFSET ?`, append(args, catalogNameOrderCopyBatch-1)...).
-					Scan(&lastLocale, &lastKind, &lastRegistry, &lastName, &lastBase, &lastKey)
-				if err != nil {
-					return err
-				}
-			} else {
-				var extra int
-				err = tx.db.QueryRowContext(w.ctx, `SELECT 1`+selection+` LIMIT 1 OFFSET ?`, append(args, copied)...).Scan(&extra)
-				if err == nil {
-					return fmt.Errorf("name order stage skipped rows after copying %d", copied)
-				}
-				if !errors.Is(err, sql.ErrNoRows) {
-					return err
-				}
+			if copied != last-first+1 {
+				return fmt.Errorf("name order stage copied %d rows instead of %d", copied, last-first+1)
 			}
 			if err := w.ctx.Err(); err != nil {
 				return err
 			}
 			w.metrics.Operations += copied
-			batchCount = int(copied)
-			hasLast = true
 			return nil
 		})
-		// Keep the same writer metrics as flush: callback time covers bounded
-		// select/INSERT work; the remainder covers transaction start, writer wait,
-		// and finalization/commit (currently exposed together as CommitTime).
 		w.metrics.WriteTime += writeDuration
 		w.metrics.CommitTime += time.Since(transactionAt) - writeDuration
 		w.metrics.Transactions++
 		if err != nil {
 			return err
 		}
-		if batchCount < catalogNameOrderCopyBatch {
-			return nil
-		}
 	}
+	return nil
 }
