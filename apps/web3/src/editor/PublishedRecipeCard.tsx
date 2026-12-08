@@ -36,7 +36,13 @@ export function PublishedRecipeCard({packId, generation, row, onDrill, main, pag
   const data = read.value;
   const view = buildRecipeView(data.recipes[0], data);
   const tags = [...data.tags];
+  const definition = data.details[0];
+  const source = definition.definitionState?.sourceFile ||
+    (definition.sourceName !== definition.sourceId ? definition.sourceName : '');
   return <>
+    <div className="p-empty">
+      {definition.definitionState?.runtimeStatus === 'static' ? '静态配方' : '目录配方'} · {source ? `来源：${source}` : '来源未记录'} · 游戏内生效情况未验证
+    </div>
     <RecipeCard packId={packId} view={view} itemById={data.itemById} cursor={cursor} main={main} page={page} catalogGeneration={generation}
       published={{generation, names: data.names, tags: data.tags}}
       onDrill={onDrill} onCycle={(slot, step) => setCursor(cur => ({sel: slot.key,
