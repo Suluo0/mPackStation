@@ -35,16 +35,20 @@ func TestRecipeOverrideCatalogGitAndMrpackUseSameBytes(t *testing.T) {
 	if err := app.repo.SetPackInstanceDir(ctx, pack.ID, instance); err != nil {
 		t.Fatal(err)
 	}
-	mod := store.PackModRecord{ID: "pm-kubejs", PackID: pack.ID, ModID: "kubejs", Source: "local", DisplayName: "KubeJS", FileName: fileName, Status: "installed"}
+	jar := libraryTestJar(t, map[string][]byte{"META-INF/neoforge.mods.toml": []byte("modId = \"kubejs\"")})
+	sha1, sha256, sha512 := measuredArchive(jar)
+	if err := app.repo.UpsertJarIndex(ctx, store.JarIndexRecord{SHA1: sha1, SHA256: sha256, SizeBytes: int64(len(jar))}); err != nil {
+		t.Fatal(err)
+	}
+	mod := store.PackModRecord{ID: "pm-kubejs", PackID: pack.ID, ModID: "kubejs", Source: "local", DisplayName: "KubeJS", FileName: fileName, SHA1: sha1, Status: "installed"}
 	if err := app.repo.AddPackMod(ctx, &mod); err != nil {
 		t.Fatal(err)
 	}
-	if err := app.repo.EnsurePackSelection(ctx, store.PackScopedSelection{PackID: pack.ID, PackModID: mod.ID, ModID: mod.ModID,
-		SelectionID: "kubejs-selection", VersionID: "kubejs-version", SourceID: "kubejs-source", ManifestSHA256: strings.Repeat("a", 64),
-		Acquisition: "local", VersionStatus: "ready"}); err != nil {
+	logicalPath := "mods/" + fileName
+	selection := verifiedPackSelection(mod, "2101.7.2-build.377", sha256, sha512, logicalPath, int64(len(jar)), app.now().UnixMilli())
+	if err := app.repo.EnsurePackSelection(ctx, selection); err != nil {
 		t.Fatal(err)
 	}
-	jar := libraryTestJar(t, map[string][]byte{"META-INF/neoforge.mods.toml": []byte("modId = \"kubejs\"")})
 	if err := os.WriteFile(filepath.Join(instance, "mods", fileName), jar, 0600); err != nil {
 		t.Fatal(err)
 	}
