@@ -572,9 +572,13 @@ func scopedDefinitions(packID, runID string, records []store.ModContentRecord) [
 		}
 		registry := record.Kind
 		if record.Kind == "item_model" {
-			registry = "item"
-			if strings.Contains(record.Path, "/models/block/") || strings.Contains(record.Path, "/blockstates/") {
+			switch {
+			case strings.Contains(record.Path, "/models/item/"):
+				registry = "item"
+			case isItemOrBlockModel(record.Path):
 				registry = "block"
+			default:
+				registry = "model"
 			}
 		} else if record.Kind == "tag" {
 			registry = "item"

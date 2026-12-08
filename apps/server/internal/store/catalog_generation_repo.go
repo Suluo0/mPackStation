@@ -705,6 +705,20 @@ func (r *Repository) catalogGenerationInputs(ctx context.Context, packID string,
 			if err != nil {
 				return nil, "", "", err
 			}
+			_, _ = digest.Write([]byte(expectation.ParserVersion + "\x00" + expectation.EnvironmentSHA256 + "\x00" +
+				expectation.CompatibleParserVersion + "\x00" + expectation.CompatibleEnvironmentSHA256 + "\x00"))
+			if source.runID == "" && expectation.CompatibleParserVersion != "" {
+				run, err := r.currentCatalogParseRun(ctx, packID, source.sourceID, expectation.CompatibleParserVersion, expectation.CompatibleEnvironmentSHA256)
+				if err != nil {
+					return nil, "", "", err
+				}
+				if run != "" {
+					source.runID = run
+					source.parserVersion = expectation.CompatibleParserVersion
+					source.environmentSHA256 = expectation.CompatibleEnvironmentSHA256
+					completeness = "partial"
+				}
+			}
 		}
 		_, _ = digest.Write([]byte(source.sourceID + "\x00" + source.kind + "\x00" + source.runID + "\x00" + source.observedRunID + "\x00" + source.enabled + "\x00" + source.condition + "\x00" + source.parserVersion + "\x00" + source.environmentSHA256 + "\x00" + source.sourceRulesVersion + "\x00" + source.conditionRulesVersion + "\x00"))
 		_, _ = digest.Write(source.orderEvidence)

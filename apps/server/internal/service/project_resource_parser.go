@@ -52,7 +52,7 @@ func projectResourceIdentity(name string) (kind, registry, id string, ok bool) {
 	}
 	// Case is significant in MC resource locations; do not invent a lower-case ID.
 	classified, ext, supported := kindFromPathClassify(canonical)
-	if !supported || ext != ".json" || classified == "metadata" {
+	if !supported || ext != ".json" || classified == "metadata" || (classified == "item_model" && !isItemOrBlockModel(canonical)) {
 		return
 	}
 	kind, registry = classified, classified

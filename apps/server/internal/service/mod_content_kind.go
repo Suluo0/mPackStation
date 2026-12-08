@@ -65,7 +65,7 @@ func kindFromPathClassify(lower string) (kind string, ext string, ok bool) {
 	// assets first (models/lang/textures live only under assets/)
 	if strings.HasPrefix(lower, "assets/") {
 		switch {
-		case isItemOrBlockModel(lower):
+		case isItemOrBlockModel(lower) || (ext == ".json" && isUnderCategory(lower, "models")):
 			return "item_model", ext, true
 		case isUnderCategory(lower, "lang"):
 			return "lang", ext, true

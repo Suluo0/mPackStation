@@ -51,14 +51,16 @@ func (r *Repository) CatalogHostSnapshot(ctx context.Context, packID string) (sn
 // CatalogSourceExpectation is computed by the parser/source host for one
 // member of a store-provided manifest.
 type CatalogSourceExpectation struct {
-	SourceID, InputFingerprint string
-	ParserVersion              string
-	EnvironmentSHA256          string
-	SourceRulesVersion         string
-	ConditionRulesVersion      string
-	EnabledResult              string
-	ConditionResult            string
-	OrderEvidence              json.RawMessage
+	SourceID, InputFingerprint  string
+	ParserVersion               string
+	EnvironmentSHA256           string
+	CompatibleParserVersion     string
+	CompatibleEnvironmentSHA256 string
+	SourceRulesVersion          string
+	ConditionRulesVersion       string
+	EnabledResult               string
+	ConditionResult             string
+	OrderEvidence               json.RawMessage
 }
 
 // CatalogInputSet binds host expectations to one complete store manifest.
@@ -117,11 +119,18 @@ func validCatalogSourceExpectation(source CatalogSourceExpectation) bool {
 	if source.SourceID == "" || len(source.ParserVersion) > 256 || len(source.SourceRulesVersion) > 128 || len(source.ConditionRulesVersion) > 128 {
 		return false
 	}
-	if source.EnvironmentSHA256 != "" {
-		if len(source.EnvironmentSHA256) != 64 {
+	if (source.CompatibleParserVersion == "") != (source.CompatibleEnvironmentSHA256 == "") ||
+		len(source.CompatibleParserVersion) > 256 {
+		return false
+	}
+	for _, value := range []string{source.EnvironmentSHA256, source.CompatibleEnvironmentSHA256} {
+		if value == "" {
+			continue
+		}
+		if len(value) != 64 {
 			return false
 		}
-		if _, err := hex.DecodeString(source.EnvironmentSHA256); err != nil || strings.ToLower(source.EnvironmentSHA256) != source.EnvironmentSHA256 {
+		if _, err := hex.DecodeString(value); err != nil || strings.ToLower(value) != value {
 			return false
 		}
 	}
