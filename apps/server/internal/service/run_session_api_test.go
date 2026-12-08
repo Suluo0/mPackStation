@@ -4,6 +4,7 @@ import (
 	"context"
 	"path/filepath"
 	"testing"
+	"time"
 
 	"mpackstation/internal/store"
 )
@@ -63,5 +64,39 @@ func TestRunSessionStatusTransitionsPreserveExitAndUnknownEvidence(t *testing.T)
 	}
 	if got.Status != "failed" || got.PID != 5678 || got.ExitCode == nil || *got.ExitCode != 7 {
 		t.Fatalf("real exit did not refine lost: %+v", got)
+	}
+}
+
+func TestSubscriberCannotHideUnobservedStartingSessionAfterRestart(t *testing.T) {
+	ctx := context.Background()
+	db, err := store.Open(filepath.Join(t.TempDir(), "run-session.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	app := New(db)
+	rec := store.RunSessionRecord{
+		ID: "rs-restarted-pidless", MinecraftDir: t.TempDir(), VersionID: "1.21.1",
+		Status: "starting", StartedAt: time.Now().Add(-time.Minute).UnixMilli(),
+	}
+	if err := app.repo.CreateRunSession(ctx, rec); err != nil {
+		t.Fatal(err)
+	}
+	ch, close := app.RunSessions().Subscribe(rec.ID)
+	defer close()
+	if app.RunSessions().IsLive(rec.ID) {
+		t.Fatal("a browser subscription fabricated a process observer")
+	}
+	session, err := app.GetRunSession(ctx, rec.ID)
+	if err != nil || session.Status != "lost" || session.Observing || session.ExitCode != nil || !session.CanConfirmClosed {
+		t.Fatalf("PID-less session after restart = %+v, %v", session, err)
+	}
+	select {
+	case _, open := <-ch:
+		if open {
+			t.Fatal("unobserved session unexpectedly emitted a live log")
+		}
+	default:
+		t.Fatal("a lost session left the stream unsignaled")
 	}
 }
