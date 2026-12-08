@@ -15,6 +15,19 @@ import (
 
 const testInputVersion = "preview-1:1024:1700000000000"
 
+// RunOnce can return while a canceled handler is still unwinding. Observe the
+// handler's own result before checking what the durable commit fence decided.
+func waitForHandlerResult(t *testing.T, result <-chan error) error {
+	t.Helper()
+	select {
+	case err := <-result:
+		return err
+	case <-time.After(5 * time.Second):
+		t.Fatal("timed out waiting for the task handler result")
+		return nil
+	}
+}
+
 // A running invocation that owns its lease may commit, and the commit leaves an
 // audit trail instead of only living in memory.
 func TestCommitAuthorityGrantedWhileRunning(t *testing.T) {
@@ -67,17 +80,17 @@ func TestCommitAuthorityGrantedWhileRunning(t *testing.T) {
 func TestCommitRejectedAfterCancellation(t *testing.T) {
 	db := openTaskTestDB(t)
 	registry := NewRegistry()
-	cancel := make(chan struct{})
-	var committed error
+	gate, release := context.WithCancel(t.Context())
+	defer release()
+	result := make(chan error, 1)
 	registry.Register(KindBuild, HandlerFunc(func(ctx context.Context, e *Execution) error {
-		<-cancel
+		<-gate.Done()
 		auth, err := e.Authorize(ctx, Operation{Kind: KindBuild}, StatusRunning, testInputVersion)
-		if err != nil {
-			committed = err
-			return err
+		if err == nil {
+			err = e.Commit(ctx, auth, testInputVersion)
 		}
-		committed = e.Commit(ctx, auth, testInputVersion)
-		return committed
+		result <- err
+		return err
 	}))
 	queue, err := NewQueue(db, WithRegistry(registry), WithIDGenerator(sequenceIDs()), WithLeaseTTL(time.Hour))
 	if err != nil {
@@ -95,10 +108,10 @@ func TestCommitRejectedAfterCancellation(t *testing.T) {
 	if err := queue.Cancel(context.Background(), item.ID); err != nil {
 		t.Fatalf("cancel: %v", err)
 	}
-	close(cancel)
+	release()
 	<-done
-	if !errors.Is(committed, ErrCommitNotAuthorized) {
-		t.Fatalf("commit after cancellation = %v, want ErrCommitNotAuthorized", committed)
+	if err := waitForHandlerResult(t, result); !errors.Is(err, ErrCommitNotAuthorized) {
+		t.Fatalf("commit after cancellation = %v, want ErrCommitNotAuthorized", err)
 	}
 }
 
@@ -107,16 +120,20 @@ func TestCommitRejectedAfterCancellation(t *testing.T) {
 func TestCommitRejectedForStaleEpoch(t *testing.T) {
 	db := openTaskTestDB(t)
 	registry := NewRegistry()
-	release := make(chan struct{})
-	var committed error
+	gate, release := context.WithCancel(t.Context())
+	defer release()
+	authorized := make(chan error, 1)
+	result := make(chan error, 1)
 	registry.Register(KindBuild, HandlerFunc(func(ctx context.Context, e *Execution) error {
 		auth, err := e.Authorize(ctx, Operation{Kind: KindBuild}, StatusRunning, testInputVersion)
+		authorized <- err
 		if err != nil {
 			return err
 		}
-		<-release // the pause and resume happen while the handler holds the authority
-		committed = e.Commit(ctx, auth, testInputVersion)
-		return committed
+		<-gate.Done() // the pause and resume happen while the handler holds the authority
+		err = e.Commit(ctx, auth, testInputVersion)
+		result <- err
+		return err
 	}))
 	queue, err := NewQueue(db, WithRegistry(registry), WithIDGenerator(sequenceIDs()), WithLeaseTTL(time.Hour))
 	if err != nil {
@@ -128,7 +145,10 @@ func TestCommitRejectedForStaleEpoch(t *testing.T) {
 	}
 	done := make(chan error, 1)
 	go func() { _, err := queue.RunOnce(context.Background(), "worker-a"); done <- err }()
-	running, err := waitForStatus(queue, item.ID, StatusRunning)
+	if err := waitForHandlerResult(t, authorized); err != nil {
+		t.Fatalf("authorize before pausing: %v", err)
+	}
+	running, err := queue.Get(context.Background(), item.ID)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -138,10 +158,10 @@ func TestCommitRejectedForStaleEpoch(t *testing.T) {
 	if err := queue.Resume(context.Background(), item.ID); err != nil {
 		t.Fatalf("resume: %v", err)
 	}
-	close(release)
+	release()
 	<-done
-	if !errors.Is(committed, ErrCommitNotAuthorized) {
-		t.Fatalf("stale commit = %v, want ErrCommitNotAuthorized", committed)
+	if err := waitForHandlerResult(t, result); !errors.Is(err, ErrCommitNotAuthorized) {
+		t.Fatalf("stale commit = %v, want ErrCommitNotAuthorized", err)
 	}
 }
 
