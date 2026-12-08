@@ -14,7 +14,7 @@ export const projectFileEntrySchema = z.discriminatedUnion('kind', [
     size: z.literal(0), mode: z.null(), revision: z.null(), indexed: z.null()}),
 ]);
 export const projectFilePageSchema = z.object({items: z.array(projectFileEntrySchema).max(100),
-  next_cursor: z.string().min(1).nullable(), total: integer});
+  cursor: z.string().min(1).optional(), next_cursor: z.string().min(1).nullable(), total: integer});
 const registeredEntrySchema = projectFileEntrySchema.refine(row => row.kind === 'directory'
   ? row.directoryId !== null : row.entryId !== null && row.revision !== null && row.mode !== null && row.indexed !== null);
 export const projectFileWriteSchema = registeredEntrySchema.and(z.object({reused: z.boolean()}));

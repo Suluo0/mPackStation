@@ -233,7 +233,7 @@ func TestProjectFileListEndpointIsOneBoundedLevelWithHeaders(t *testing.T) {
 	}
 	var page service.ProjectFilePage
 	pfDecode(t, res, &page)
-	if len(page.Items) != 1 || page.Total != 2 || page.NextCursor == nil || derefString(t, page.NextCursor) != "a.json" {
+	if len(page.Items) != 1 || page.Total != 2 || page.NextCursor == nil || !strings.HasPrefix(derefString(t, page.NextCursor), "pfv1.") || page.Cursor == nil {
 		t.Fatalf("list bounded page: items=%d total=%d cursor=%v", len(page.Items), page.Total, page.NextCursor)
 	}
 	first := page.Items[0]
@@ -244,11 +244,26 @@ func TestProjectFileListEndpointIsOneBoundedLevelWithHeaders(t *testing.T) {
 		t.Fatalf("list row revision: %+v", first)
 	}
 
+	firstCursor := derefString(t, page.Cursor)
+	pfCreate(t, handler, packID, "k-list-c", "c.json", "created after first page")
 	res = pfDo(t, handler, http.MethodGet, base+"?cursor="+derefString(t, page.NextCursor), nil, "")
 	pfDecode(t, res, &page)
-	if len(page.Items) != 1 || page.Items[0].Name != "b.json" || page.NextCursor != nil {
+	if len(page.Items) != 1 || page.Items[0].Name != "b.json" || page.NextCursor != nil || page.Total != 2 {
 		t.Fatalf("second page: %+v", page)
 	}
+
+	res = pfDo(t, handler, http.MethodGet, base+"?limit=1&cursor="+firstCursor, nil, "")
+	pfDecode(t, res, &page)
+	if page.Total != 2 || len(page.Items) != 1 || page.Items[0].Name != "a.json" {
+		t.Fatalf("back to original page: %+v", page)
+	}
+	res = pfDo(t, handler, http.MethodGet, base+"?limit=3", nil, "")
+	pfDecode(t, res, &page)
+	if page.Total != 3 || len(page.Items) != 3 || page.Items[2].Name != "c.json" {
+		t.Fatalf("new observation: %+v", page)
+	}
+	res = pfDo(t, handler, http.MethodGet, base+"?cursor=pfv1.expired.1", nil, "")
+	pfWant(t, res, http.StatusConflict, "project_directory_snapshot_expired")
 
 	for _, q := range []string{"limit=0", "limit=101", "limit=abc", "cursor=a%2Fb.json"} {
 		res = pfDo(t, handler, http.MethodGet, base+"?"+q, nil, "")
