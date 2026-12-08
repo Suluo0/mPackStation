@@ -195,7 +195,7 @@ func (a *API) vcsInitialPaths(ctx context.Context, packID, dir string) ([]string
 func vcsRequireRoot(dir string) error {
 	top, err := runGit(dir, "rev-parse", "--show-toplevel")
 	if err != nil {
-		return &DomainError{Status: 409, Code: "vcs_repository_required", Message: "请先初始化当前实例的 Git 仓库", Wrapped: err}
+		return vcsRestoreError("vcs_repository_required", "请先初始化当前实例的 Git 仓库", err)
 	}
 	want, err := filepath.EvalSymlinks(dir)
 	if err != nil {

@@ -8082,7 +8082,7 @@
       "kind": "issue",
       "title": "剩余自定义渲染/染色图标覆盖缺口（AE2 29 个 item 模型，含辅助模型）",
       "status": "open",
-      "summary": "2026-09-07 已修复普通方块方向/UV，扩展模型继承/elements/半砖/楼梯/墙和原版资源。当前 models/item 口径 AE2 349 张图标生成，29 个模型未生成；旧 519/190 统计混合模型口径，保留为历史证据。剩余自定义loader、运行时染色/实体渲染与跨模组资源叠加待支持。",
+      "summary": "AE2 19.2.17 原 29 项已逐条复跑。两个投影面在基线可绘，新增辅助父模型提取后 Cable Anchor 可绘。辅助、遗留与技术模型单列。客户端染色和依赖运行时模型的物品仍待支持。",
       "evidence": [
         {
           "type": "command",
@@ -8103,9 +8103,15 @@
           "level": "observed",
           "claim": "2026-10-03 R1+R2 已放行 item_layers/separate_transforms/composite（loader 一票否决取消），缺口相应收窄；未做：R4 OBJ 网格(+22)、R5 tint 近似(+15)、R6 化学桶(+18)；R3 builtin/entity 明确「不做，只说清」",
           "source": "checkpoint 2026-10-03 / docs/active/design/item-icon-renderer-plan-2026-10-03.md §3-§4"
+        },
+        {
+          "type": "verification",
+          "level": "observed",
+          "claim": "同一 AE2 与原版 JAR 的 Go 渲染复验确认只有 Cable Anchor 的静态结果随修复改变。其余按实际模型与注册类分组。",
+          "source": "docs/active/tests/ae2-item-model-audit-2026-12-08.md"
         }
       ],
-      "updated_at": "2026-10-03T16:30:00+08:00",
+      "updated_at": "2026-12-08T06:06:10-08:00",
       "note": "O12 部分缓解：loader 拒绝类已放行，剩 OBJ/tint/化学桶三类渲染能力（R4-R6）与 wall_banner 无语言键"
     },
     {

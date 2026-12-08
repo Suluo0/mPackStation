@@ -1,0 +1,645 @@
+{
+  "sourceRevisionBefore": "ad1d692",
+  "sourceRevisionAfter": "8c4a9b5dc5d1c8fcdd1b1380bb56f02c671373de",
+  "historicList": "docs/backup/project-state/history/2026-09-07-item-icons-fix.md",
+  "sourceArchives": [
+    {
+      "file": "appliedenergistics2-19.2.17.jar",
+      "sha256": "460d779a0609b81409907d9956de8f6f70a1b0912257e3e5c3c7e75ac9630e95",
+      "bytes": 8230896
+    },
+    {
+      "file": "1.21.1.jar",
+      "sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+      "bytes": 26836906
+    }
+  ],
+  "checks": "Same original AE2 and vanilla archives read by Go inventory renderer, using production ExtractModContent. Runtime classes checked by Java class-file disassembly only. No Minecraft process or visible UI.",
+  "resultCounts": {
+    "static_verified": 3,
+    "model_dependency": 8,
+    "legacy_orphan_model": 1,
+    "registered_technical_block": 3,
+    "client_color_binding": 10,
+    "runtime_item_model": 4
+  },
+  "additionalArchiveModels": {
+    "mode": "ZIP central directory metadata only; no member data read, extracted or rendered",
+    "inputJarCount": 194,
+    "manifestSHA256": "d2885df03ee276289202ba72cf61a1687daf4a0f3a8a4b9f4c9e4fc05b1da0a8",
+    "jarsWithAdditionalModels": 13,
+    "existingJson": 127786,
+    "existingBytes": 101356188,
+    "additionalJson": 549,
+    "additionalBytes": 1961119,
+    "additionalCategories": {
+      "base": 5,
+      "machine_casing": 23,
+      "part": 98,
+      "tiny_potato": 66,
+      "extra": 6,
+      "chemical": 1,
+      "custom": 68,
+      "displaysettings": 4,
+      "entity": 8,
+      "broom_part": 38,
+      "bedrock": 41,
+      "(models root)": 16,
+      "dynamic": 47,
+      "metal_device": 2,
+      "metal_devices": 1,
+      "wooden_devices": 1,
+      "special_models": 93,
+      "pipe": 14,
+      "attachment": 6,
+      "template": 9,
+      "fluid": 2
+    },
+    "topAdditions": [
+      {
+        "name": "appliedenergistics2-19.2.17.jar",
+        "addedJson": 96,
+        "addedUncompressedBytes": 84153
+      },
+      {
+        "name": "supplementaries-1.21.1-3.8.9-neoforge.jar",
+        "addedJson": 95,
+        "addedUncompressedBytes": 66291
+      },
+      {
+        "name": "Quark-4.1-482.jar",
+        "addedJson": 72,
+        "addedUncompressedBytes": 19690
+      },
+      {
+        "name": "ImmersiveEngineering-1.21.1-12.4.2-194.jar",
+        "addedJson": 65,
+        "addedUncompressedBytes": 8694
+      },
+      {
+        "name": "born_in_chaos_[Neoforge]_1.21.1_1.7.6.jar",
+        "addedJson": 61,
+        "addedUncompressedBytes": 1255864
+      },
+      {
+        "name": "touhoulittlemaid-1.5.3-neoforge+mc1.21.1.jar",
+        "addedJson": 41,
+        "addedUncompressedBytes": 389145
+      },
+      {
+        "name": "evilcraft-1.21.1-neoforge-1.2.93.jar",
+        "addedJson": 38,
+        "addedUncompressedBytes": 9538
+      },
+      {
+        "name": "Modern-Industrialization-2.5.6.jar",
+        "addedJson": 26,
+        "addedUncompressedBytes": 32407
+      },
+      {
+        "name": "Modern-Dynamics-0.9.6.jar",
+        "addedJson": 24,
+        "addedUncompressedBytes": 5303
+      },
+      {
+        "name": "stellaris-1.21-neoforge-1.4.25.jar",
+        "addedJson": 20,
+        "addedUncompressedBytes": 78758
+      },
+      {
+        "name": "create-1.21.1-6.0.10.jar",
+        "addedJson": 8,
+        "addedUncompressedBytes": 9204
+      },
+      {
+        "name": "FramedBlocks-10.6.1.jar",
+        "addedJson": 2,
+        "addedUncompressedBytes": 1567
+      }
+    ]
+  },
+  "anchorResourceOccurrencesIn194ModJars": {
+    "assets/ae2/models/item/cable_anchor.json": [
+      "appliedenergistics2-19.2.17.jar"
+    ],
+    "assets/ae2/models/part/cable_anchor.json": [
+      "appliedenergistics2-19.2.17.jar"
+    ],
+    "assets/ae2/textures/part/cable_anchor.png": [
+      "appliedenergistics2-19.2.17.jar"
+    ]
+  },
+  "cases": [
+    {
+      "id": "ae2:annihilation_plane",
+      "classification": "static_verified",
+      "explanation": "AEParts registers the item; its geometry, textures and GUI parent produce a static icon.",
+      "modelPath": "assets/ae2/models/item/annihilation_plane.json",
+      "modelParent": "ae2:item/part_base",
+      "otherModelReferences": [
+        "item/formation_plane.json"
+      ],
+      "before": "true:elements",
+      "after": "true:elements",
+      "classEvidence": [
+        "appeng/core/definitions/AEParts.class"
+      ]
+    },
+    {
+      "id": "ae2:cable_anchor",
+      "classification": "static_verified",
+      "explanation": "AEParts registers the item; its explicit parent is ae2:part/cable_anchor and all face textures are present. The v2 extractor omitted this parent.",
+      "modelPath": "assets/ae2/models/item/cable_anchor.json",
+      "modelParent": "ae2:part/cable_anchor",
+      "otherModelReferences": [],
+      "before": "false:unsupported_model",
+      "after": "true:elements",
+      "classEvidence": [
+        "appeng/core/definitions/AEParts.class",
+        "appeng/api/ids/AEPartIds.class"
+      ]
+    },
+    {
+      "id": "ae2:cable_bus",
+      "classification": "registered_technical_block",
+      "explanation": "AEBlocks registers a technical BlockItem; CableBusBlock.addToMainCreativeTab returns immediately. Stock PNG and static geometry are unavailable; the cable bus has a client baked model.",
+      "modelPath": "assets/ae2/models/item/cable_bus.json",
+      "modelParent": null,
+      "otherModelReferences": [],
+      "before": "false:unsupported_model",
+      "after": "false:unsupported_model",
+      "classEvidence": [
+        "appeng/block/networking/CableBusBlock.class",
+        "appeng/client/render/cablebus/CableBusBakedModel.class"
+      ]
+    },
+    {
+      "id": "ae2:color_applicator",
+      "classification": "client_color_binding",
+      "explanation": "Registered item; InitItemColors.getColorApplicatorColor reads the stack, and the item model declares an ae2:colored predicate. Its default tint/variant cannot be derived from PNGs alone.",
+      "modelPath": "assets/ae2/models/item/color_applicator.json",
+      "modelParent": null,
+      "otherModelReferences": [],
+      "before": "false:requires_tint",
+      "after": "false:requires_tint",
+      "classEvidence": [
+        "appeng/core/definitions/AEItems.class",
+        "appeng/init/client/InitItemColors.class",
+        "appeng/client/render/model/ColorApplicatorBakedModel.class"
+      ]
+    },
+    {
+      "id": "ae2:color_applicator_colored",
+      "classification": "model_dependency",
+      "explanation": "A model selected by the color_applicator ae2:colored override; no separate item registration.",
+      "modelPath": "assets/ae2/models/item/color_applicator_colored.json",
+      "modelParent": null,
+      "otherModelReferences": [
+        "item/color_applicator.json"
+      ],
+      "before": "false:requires_tint",
+      "after": "false:requires_tint",
+      "classEvidence": [
+        "appeng/client/render/model/ColorApplicatorBakedModel.class"
+      ]
+    },
+    {
+      "id": "ae2:conversion_monitor",
+      "classification": "client_color_binding",
+      "explanation": "Registered AE part with a JSON model using tint indexes and a client Java item color registration. The static renderer cannot derive the selected palette from the packaged JSON/PNG resources.",
+      "modelPath": "assets/ae2/models/item/conversion_monitor.json",
+      "modelParent": "ae2:item/display_base",
+      "otherModelReferences": [],
+      "before": "false:requires_tint",
+      "after": "false:requires_tint",
+      "classEvidence": [
+        "appeng/core/definitions/AEParts.class",
+        "appeng/init/client/InitItemColors.class",
+        "appeng/client/render/StaticItemColor.class"
+      ]
+    },
+    {
+      "id": "ae2:covered_cable_base",
+      "classification": "model_dependency",
+      "explanation": "Shared cable model inherited by 17 concrete item models; its own texture placeholders have no standalone binding.",
+      "modelPath": "assets/ae2/models/item/covered_cable_base.json",
+      "modelParent": "ae2:item/part_base",
+      "otherModelReferences": [
+        "item/gray_covered_cable.json",
+        "item/magenta_covered_cable.json",
+        "item/cyan_covered_cable.json",
+        "item/white_covered_cable.json",
+        "item/red_covered_cable.json",
+        "item/orange_covered_cable.json",
+        "item/light_gray_covered_cable.json",
+        "item/pink_covered_cable.json",
+        "item/black_covered_cable.json",
+        "item/blue_covered_cable.json",
+        "item/lime_covered_cable.json",
+        "item/yellow_covered_cable.json",
+        "item/green_covered_cable.json",
+        "item/brown_covered_cable.json",
+        "item/light_blue_covered_cable.json",
+        "item/fluix_covered_cable.json",
+        "item/purple_covered_cable.json"
+      ],
+      "before": "false:missing_texture",
+      "after": "false:missing_texture"
+    },
+    {
+      "id": "ae2:covered_dense_cable_base",
+      "classification": "model_dependency",
+      "explanation": "Shared cable model inherited by 17 concrete item models; its own texture placeholders have no standalone binding.",
+      "modelPath": "assets/ae2/models/item/covered_dense_cable_base.json",
+      "modelParent": "ae2:item/part_base",
+      "otherModelReferences": [
+        "item/light_blue_covered_dense_cable.json",
+        "item/yellow_covered_dense_cable.json",
+        "item/cyan_covered_dense_cable.json",
+        "item/fluix_covered_dense_cable.json",
+        "item/blue_covered_dense_cable.json",
+        "item/orange_covered_dense_cable.json",
+        "item/white_covered_dense_cable.json",
+        "item/lime_covered_dense_cable.json",
+        "item/black_covered_dense_cable.json",
+        "item/red_covered_dense_cable.json",
+        "item/brown_covered_dense_cable.json",
+        "item/light_gray_covered_dense_cable.json",
+        "item/gray_covered_dense_cable.json",
+        "item/purple_covered_dense_cable.json",
+        "item/green_covered_dense_cable.json",
+        "item/pink_covered_dense_cable.json",
+        "item/magenta_covered_dense_cable.json"
+      ],
+      "before": "false:missing_texture",
+      "after": "false:missing_texture"
+    },
+    {
+      "id": "ae2:crafting_terminal",
+      "classification": "client_color_binding",
+      "explanation": "Registered AE part with a JSON model using tint indexes and a client Java item color registration. The static renderer cannot derive the selected palette from the packaged JSON/PNG resources.",
+      "modelPath": "assets/ae2/models/item/crafting_terminal.json",
+      "modelParent": "ae2:item/display_base",
+      "otherModelReferences": [],
+      "before": "false:requires_tint",
+      "after": "false:requires_tint",
+      "classEvidence": [
+        "appeng/core/definitions/AEParts.class",
+        "appeng/init/client/InitItemColors.class",
+        "appeng/client/render/StaticItemColor.class"
+      ]
+    },
+    {
+      "id": "ae2:dark_monitor",
+      "classification": "client_color_binding",
+      "explanation": "Registered AE part with a JSON model using tint indexes and a client Java item color registration. The static renderer cannot derive the selected palette from the packaged JSON/PNG resources.",
+      "modelPath": "assets/ae2/models/item/dark_monitor.json",
+      "modelParent": "ae2:item/display_base",
+      "otherModelReferences": [],
+      "before": "false:requires_tint",
+      "after": "false:requires_tint",
+      "classEvidence": [
+        "appeng/core/definitions/AEParts.class",
+        "appeng/init/client/InitItemColors.class",
+        "appeng/client/render/StaticItemColor.class"
+      ]
+    },
+    {
+      "id": "ae2:display_base",
+      "classification": "model_dependency",
+      "explanation": "Nine item models inherit it and provide its front texture variables. The standalone parent contains placeholders.",
+      "modelPath": "assets/ae2/models/item/display_base.json",
+      "modelParent": "ae2:item/part_base",
+      "otherModelReferences": [
+        "item/storage_monitor.json",
+        "item/crafting_terminal.json",
+        "item/pattern_access_terminal.json",
+        "item/semi_dark_monitor.json",
+        "item/conversion_monitor.json",
+        "item/pattern_encoding_terminal.json",
+        "item/monitor.json",
+        "item/dark_monitor.json",
+        "item/terminal.json"
+      ],
+      "before": "false:missing_texture",
+      "after": "false:missing_texture"
+    },
+    {
+      "id": "ae2:facade",
+      "classification": "runtime_item_model",
+      "explanation": "Registered item with an empty JSON model; FacadeBakedItemModel supplies the model.",
+      "modelPath": "assets/ae2/models/item/facade.json",
+      "modelParent": null,
+      "otherModelReferences": [],
+      "before": "false:unsupported_model",
+      "after": "false:unsupported_model",
+      "classEvidence": [
+        "appeng/core/definitions/AEItems.class",
+        "appeng/client/render/FacadeBakedItemModel.class"
+      ]
+    },
+    {
+      "id": "ae2:formation_plane",
+      "classification": "static_verified",
+      "explanation": "AEParts registers the item; it inherits the supported annihilation-plane model and supplies its own plane texture.",
+      "modelPath": "assets/ae2/models/item/formation_plane.json",
+      "modelParent": "ae2:item/annihilation_plane",
+      "otherModelReferences": [],
+      "before": "true:elements",
+      "after": "true:elements",
+      "classEvidence": [
+        "appeng/core/definitions/AEParts.class"
+      ]
+    },
+    {
+      "id": "ae2:glass_cable_base",
+      "classification": "model_dependency",
+      "explanation": "Shared cable model inherited by 17 concrete item models; its own texture placeholders have no standalone binding.",
+      "modelPath": "assets/ae2/models/item/glass_cable_base.json",
+      "modelParent": "ae2:item/part_base",
+      "otherModelReferences": [
+        "item/green_glass_cable.json",
+        "item/red_glass_cable.json",
+        "item/lime_glass_cable.json",
+        "item/blue_glass_cable.json",
+        "item/yellow_glass_cable.json",
+        "item/purple_glass_cable.json",
+        "item/cyan_glass_cable.json",
+        "item/fluix_glass_cable.json",
+        "item/light_gray_glass_cable.json",
+        "item/black_glass_cable.json",
+        "item/white_glass_cable.json",
+        "item/light_blue_glass_cable.json",
+        "item/brown_glass_cable.json",
+        "item/magenta_glass_cable.json",
+        "item/gray_glass_cable.json",
+        "item/pink_glass_cable.json",
+        "item/orange_glass_cable.json"
+      ],
+      "before": "false:missing_texture",
+      "after": "false:missing_texture"
+    },
+    {
+      "id": "ae2:matrix_frame",
+      "classification": "registered_technical_block",
+      "explanation": "AEBlocks registers a technical BlockItem; MatrixFrameBlock.getRenderShape returns INVISIBLE and addToMainCreativeTab is empty.",
+      "modelPath": "assets/ae2/models/item/matrix_frame.json",
+      "modelParent": "ae2:block/matrix_frame",
+      "otherModelReferences": [],
+      "before": "false:unsupported_model",
+      "after": "false:unsupported_model",
+      "classEvidence": [
+        "appeng/block/spatial/MatrixFrameBlock.class"
+      ]
+    },
+    {
+      "id": "ae2:memory_card",
+      "classification": "runtime_item_model",
+      "explanation": "Registered item with an empty JSON model; MemoryCardBakedModel supplies the model.",
+      "modelPath": "assets/ae2/models/item/memory_card.json",
+      "modelParent": null,
+      "otherModelReferences": [],
+      "before": "false:unsupported_model",
+      "after": "false:unsupported_model",
+      "classEvidence": [
+        "appeng/core/definitions/AEItems.class",
+        "appeng/client/render/model/MemoryCardBakedModel.class"
+      ]
+    },
+    {
+      "id": "ae2:meteorite_compass",
+      "classification": "runtime_item_model",
+      "explanation": "Registered item with an empty JSON model; MeteoriteCompassBakedModel supplies the direction-dependent icon.",
+      "modelPath": "assets/ae2/models/item/meteorite_compass.json",
+      "modelParent": null,
+      "otherModelReferences": [
+        "item/meteorite_compass_base.json",
+        "item/meteorite_compass_pointer.json"
+      ],
+      "before": "false:unsupported_model",
+      "after": "false:unsupported_model",
+      "classEvidence": [
+        "appeng/core/definitions/AEItems.class",
+        "appeng/client/render/model/MeteoriteCompassBakedModel.class"
+      ]
+    },
+    {
+      "id": "ae2:monitor",
+      "classification": "client_color_binding",
+      "explanation": "Registered AE part with a JSON model using tint indexes and a client Java item color registration. The static renderer cannot derive the selected palette from the packaged JSON/PNG resources.",
+      "modelPath": "assets/ae2/models/item/monitor.json",
+      "modelParent": "ae2:item/display_base",
+      "otherModelReferences": [],
+      "before": "false:requires_tint",
+      "after": "false:requires_tint",
+      "classEvidence": [
+        "appeng/core/definitions/AEParts.class",
+        "appeng/init/client/InitItemColors.class",
+        "appeng/client/render/StaticItemColor.class"
+      ]
+    },
+    {
+      "id": "ae2:paint",
+      "classification": "registered_technical_block",
+      "explanation": "AEBlocks registers a technical BlockItem; PaintSplotchesBlock.addToMainCreativeTab is empty and the default shape is empty. PaintSplotchesBakedModel implements the dynamic model.",
+      "modelPath": "assets/ae2/models/item/paint.json",
+      "modelParent": null,
+      "otherModelReferences": [],
+      "before": "false:unsupported_model",
+      "after": "false:unsupported_model",
+      "classEvidence": [
+        "appeng/block/paint/PaintSplotchesBlock.class",
+        "appeng/block/paint/PaintSplotchesBakedModel.class"
+      ]
+    },
+    {
+      "id": "ae2:part_base",
+      "classification": "model_dependency",
+      "explanation": "A GUI/display transform parent; does not define an inventory shape by itself.",
+      "modelPath": "assets/ae2/models/item/part_base.json",
+      "modelParent": null,
+      "otherModelReferences": [
+        "item/annihilation_plane.json",
+        "item/level_emitter.json",
+        "item/display_base.json",
+        "item/cable_energy_acceptor.json",
+        "item/smart_cable_base.json",
+        "item/glass_cable_base.json",
+        "item/export_bus.json",
+        "item/cable_interface.json",
+        "item/covered_cable_base.json",
+        "item/covered_dense_cable_base.json",
+        "item/storage_bus.json",
+        "item/energy_level_emitter.json",
+        "item/p2p_tunnel_base.json",
+        "item/quartz_fiber.json",
+        "item/import_bus.json",
+        "item/toggle_bus.json",
+        "item/smart_dense_cable_base.json",
+        "item/inverted_toggle_bus.json"
+      ],
+      "before": "false:unsupported_model",
+      "after": "false:unsupported_model"
+    },
+    {
+      "id": "ae2:pattern_access_terminal",
+      "classification": "client_color_binding",
+      "explanation": "Registered AE part with a JSON model using tint indexes and a client Java item color registration. The static renderer cannot derive the selected palette from the packaged JSON/PNG resources.",
+      "modelPath": "assets/ae2/models/item/pattern_access_terminal.json",
+      "modelParent": "ae2:item/display_base",
+      "otherModelReferences": [],
+      "before": "false:requires_tint",
+      "after": "false:requires_tint",
+      "classEvidence": [
+        "appeng/core/definitions/AEParts.class",
+        "appeng/init/client/InitItemColors.class",
+        "appeng/client/render/StaticItemColor.class"
+      ]
+    },
+    {
+      "id": "ae2:pattern_encoding_terminal",
+      "classification": "client_color_binding",
+      "explanation": "Registered AE part with a JSON model using tint indexes and a client Java item color registration. The static renderer cannot derive the selected palette from the packaged JSON/PNG resources.",
+      "modelPath": "assets/ae2/models/item/pattern_encoding_terminal.json",
+      "modelParent": "ae2:item/display_base",
+      "otherModelReferences": [],
+      "before": "false:requires_tint",
+      "after": "false:requires_tint",
+      "classEvidence": [
+        "appeng/core/definitions/AEParts.class",
+        "appeng/init/client/InitItemColors.class",
+        "appeng/client/render/StaticItemColor.class"
+      ]
+    },
+    {
+      "id": "ae2:security_station",
+      "classification": "legacy_orphan_model",
+      "explanation": "Only this item model path for security_station was found in the original JAR; its declared block parent is absent and no corresponding registration was found in AEBlocks, AEItems or AEParts.",
+      "modelPath": "assets/ae2/models/item/security_station.json",
+      "modelParent": "ae2:block/security_station_off",
+      "otherModelReferences": [],
+      "before": "false:unsupported_model",
+      "after": "false:unsupported_model",
+      "classEvidence": [
+        "appeng/core/definitions/AEBlocks.class",
+        "appeng/core/definitions/AEItems.class",
+        "appeng/core/definitions/AEParts.class"
+      ]
+    },
+    {
+      "id": "ae2:semi_dark_monitor",
+      "classification": "client_color_binding",
+      "explanation": "Registered AE part with a JSON model using tint indexes and a client Java item color registration. The static renderer cannot derive the selected palette from the packaged JSON/PNG resources.",
+      "modelPath": "assets/ae2/models/item/semi_dark_monitor.json",
+      "modelParent": "ae2:item/display_base",
+      "otherModelReferences": [],
+      "before": "false:requires_tint",
+      "after": "false:requires_tint",
+      "classEvidence": [
+        "appeng/core/definitions/AEParts.class",
+        "appeng/init/client/InitItemColors.class",
+        "appeng/client/render/StaticItemColor.class"
+      ]
+    },
+    {
+      "id": "ae2:smart_cable_base",
+      "classification": "model_dependency",
+      "explanation": "Shared cable model inherited by 17 concrete item models; its own texture placeholders have no standalone binding.",
+      "modelPath": "assets/ae2/models/item/smart_cable_base.json",
+      "modelParent": "ae2:item/part_base",
+      "otherModelReferences": [
+        "item/green_smart_cable.json",
+        "item/light_blue_smart_cable.json",
+        "item/cyan_smart_cable.json",
+        "item/white_smart_cable.json",
+        "item/lime_smart_cable.json",
+        "item/red_smart_cable.json",
+        "item/orange_smart_cable.json",
+        "item/black_smart_cable.json",
+        "item/magenta_smart_cable.json",
+        "item/blue_smart_cable.json",
+        "item/yellow_smart_cable.json",
+        "item/fluix_smart_cable.json",
+        "item/gray_smart_cable.json",
+        "item/purple_smart_cable.json",
+        "item/light_gray_smart_cable.json",
+        "item/pink_smart_cable.json",
+        "item/brown_smart_cable.json"
+      ],
+      "before": "false:missing_texture",
+      "after": "false:missing_texture"
+    },
+    {
+      "id": "ae2:smart_dense_cable_base",
+      "classification": "model_dependency",
+      "explanation": "Shared cable model inherited by 17 concrete item models; its own texture placeholders have no standalone binding.",
+      "modelPath": "assets/ae2/models/item/smart_dense_cable_base.json",
+      "modelParent": "ae2:item/part_base",
+      "otherModelReferences": [
+        "item/fluix_smart_dense_cable.json",
+        "item/yellow_smart_dense_cable.json",
+        "item/magenta_smart_dense_cable.json",
+        "item/red_smart_dense_cable.json",
+        "item/green_smart_dense_cable.json",
+        "item/brown_smart_dense_cable.json",
+        "item/gray_smart_dense_cable.json",
+        "item/light_blue_smart_dense_cable.json",
+        "item/pink_smart_dense_cable.json",
+        "item/orange_smart_dense_cable.json",
+        "item/cyan_smart_dense_cable.json",
+        "item/blue_smart_dense_cable.json",
+        "item/black_smart_dense_cable.json",
+        "item/white_smart_dense_cable.json",
+        "item/purple_smart_dense_cable.json",
+        "item/lime_smart_dense_cable.json",
+        "item/light_gray_smart_dense_cable.json"
+      ],
+      "before": "false:missing_texture",
+      "after": "false:missing_texture"
+    },
+    {
+      "id": "ae2:storage_monitor",
+      "classification": "client_color_binding",
+      "explanation": "Registered AE part with a JSON model using tint indexes and a client Java item color registration. The static renderer cannot derive the selected palette from the packaged JSON/PNG resources.",
+      "modelPath": "assets/ae2/models/item/storage_monitor.json",
+      "modelParent": "ae2:item/display_base",
+      "otherModelReferences": [],
+      "before": "false:requires_tint",
+      "after": "false:requires_tint",
+      "classEvidence": [
+        "appeng/core/definitions/AEParts.class",
+        "appeng/init/client/InitItemColors.class",
+        "appeng/client/render/StaticItemColor.class"
+      ]
+    },
+    {
+      "id": "ae2:terminal",
+      "classification": "client_color_binding",
+      "explanation": "Registered AE part with a JSON model using tint indexes and a client Java item color registration. The static renderer cannot derive the selected palette from the packaged JSON/PNG resources.",
+      "modelPath": "assets/ae2/models/item/terminal.json",
+      "modelParent": "ae2:item/display_base",
+      "otherModelReferences": [],
+      "before": "false:requires_tint",
+      "after": "false:requires_tint",
+      "classEvidence": [
+        "appeng/core/definitions/AEParts.class",
+        "appeng/init/client/InitItemColors.class",
+        "appeng/client/render/StaticItemColor.class"
+      ]
+    },
+    {
+      "id": "ae2:wrapped_generic_stack",
+      "classification": "runtime_item_model",
+      "explanation": "Registered internal wrapper item with an empty JSON model; content depends on the represented stack.",
+      "modelPath": "assets/ae2/models/item/wrapped_generic_stack.json",
+      "modelParent": null,
+      "otherModelReferences": [],
+      "before": "false:unsupported_model",
+      "after": "false:unsupported_model",
+      "classEvidence": [
+        "appeng/core/definitions/AEItems.class",
+        "appeng/items/misc/WrappedGenericStack.class"
+      ]
+    }
+  ]
+}

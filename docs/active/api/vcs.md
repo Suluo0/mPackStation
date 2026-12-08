@@ -35,8 +35,11 @@ VCSChange：`{path:string,status:string,oldPath?:string}`。path 是仓库根下
 | 409 | vcs_commit_unavailable／vcs_snapshot_unavailable／vcs_snapshot_unsupported | 提交缺失、对象超限、其他包或旧格式 |
 | 409 | vcs_restore_dirty | 所选文件尚有未提交改动，需要先保存为 Git 提交 |
 | 409 | vcs_restore_stale | 预览后修订发生变化，整批恢复已回滚，需要重新预览 |
+| 409 | vcs_git_path_unavailable | Windows 上的 Git 拒绝访问此路径。保留现有文件，将实例移到更短的路径并重新绑定后可重试。 |
 | 409 | vcs_stage_failed／vcs_commit_failed／vcs_init_failed／vcs_history_failed | Git 操作失败；前端保留选择与说明，显示失败 |
 | 404 | pack_not_found | 包不存在 |
+
+Windows 上应用通过进程参数启用 Git 长路径支持。历史快照从提交树给出的 blob 对象 ID 读取。部分 Git for Windows 版本仍可能拒绝过长的对象库路径，接口保留原始 Git 诊断。
 
 物化文件：pack-log.json format=3，没有每次刷新的生成时间，包含模组版本身份、启用状态与分类，以及资源文件精确引用；content/<documentId>.json format=1 包含 document、最新 revision.payload 和可选 activeRevision；quests/book.json format=1 包含任务书、章节、节点、边与可选 activeRevision。相同字节不改文件 mtime，写入用同目录临时文件再替换；写入／数据库错误可见，用户忽略表只在不存在时生成。目录内应用操作按目录互斥，Git CLI 无 shell、无凭据交互并限时 30 秒。
 
