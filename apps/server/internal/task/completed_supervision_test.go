@@ -3,6 +3,7 @@ package task
 import (
 	"context"
 	"errors"
+	"mpackstation/internal/store"
 	"testing"
 	"time"
 )
@@ -10,7 +11,7 @@ import (
 func TestCompletedSupervisionRecordDoesNotBlockAdmission(t *testing.T) {
 	for _, state := range []supervisionState{supervisionDraining, supervisionQuarantined} {
 		t.Run(string(state), func(t *testing.T) {
-			q, err := NewQueue(openTaskTestDB(t), WithDrainGrace(10*time.Millisecond))
+			q, err := NewQueue(store.NewTaskStore(openTaskTestDB(t)), WithDrainGrace(10*time.Millisecond))
 			if err != nil {
 				t.Fatal(err)
 			}

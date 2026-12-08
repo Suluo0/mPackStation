@@ -34,7 +34,7 @@
 | B | `127.0.0.1:18873` | `/tmp/mpack-chain-nobin` | 故意不给启动器二进制，验同步 503 |
 | 前端 | `127.0.0.1:5273` | — | 真实代理路径 |
 
-重放：`bash scripts/chain-test-run.sh /tmp/chain-runN.log`（自建桩、起 A/B 两实例、跑 `scripts/chain-test.py`、只回收 B 实例）。
+历史记录使用两套测试进程。当前回归入口为 `bash scripts/chain-test-run.sh`，使用进程内 HTTP 与客户端夹具。历史的 173 项计数仅适用于本报告。
 
 ## 3. 功能组覆盖
 

@@ -48,7 +48,7 @@ func TestWALReadersKeepWorkbenchHTTPReadableDuringUncommittedWrite(t *testing.T)
 	if err := repo.PublishCatalogGeneration(ctx, pack.ID, revision, catalog, "test", "seed"); err != nil {
 		t.Fatal(err)
 	}
-	queue, err := task.NewQueue(writer, task.WithReadDatabase(reader))
+	queue, err := task.NewQueue(store.NewTaskStore(writer, reader))
 	if err != nil {
 		t.Fatal(err)
 	}

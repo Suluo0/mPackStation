@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"mpackstation/internal/store"
 	"path/filepath"
 	"testing"
 	"time"
@@ -19,7 +20,7 @@ func TestTaskStateMachineAndFencing(t *testing.T) {
 	db := openTaskTestDB(t)
 	clock := &fakeClock{now: time.UnixMilli(1000)}
 	ids := sequenceIDs()
-	queue, err := NewQueue(db, WithClock(clock.NowClock()), WithIDGenerator(ids), WithLeaseTTL(30*time.Second))
+	queue, err := NewQueue(store.NewTaskStore(db), WithClock(clock.NowClock()), WithIDGenerator(ids), WithLeaseTTL(30*time.Second))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -69,7 +70,7 @@ func TestTaskStateMachineAndFencing(t *testing.T) {
 // to one task, while reusing a key for a different payload is rejected.
 func TestTaskIdempotencyCanonicalPayload(t *testing.T) {
 	db := openTaskTestDB(t)
-	queue, err := NewQueue(db, WithIDGenerator(sequenceIDs()))
+	queue, err := NewQueue(store.NewTaskStore(db), WithIDGenerator(sequenceIDs()))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -93,7 +94,7 @@ func TestTaskIdempotencyCanonicalPayload(t *testing.T) {
 func TestTaskRetryBackoffAndRecovery(t *testing.T) {
 	db := openTaskTestDB(t)
 	clock := &fakeClock{now: time.UnixMilli(10_000)}
-	queue, err := NewQueue(db, WithClock(clock.NowClock()), WithIDGenerator(sequenceIDs()), WithLeaseTTL(30*time.Second))
+	queue, err := NewQueue(store.NewTaskStore(db), WithClock(clock.NowClock()), WithIDGenerator(sequenceIDs()), WithLeaseTTL(30*time.Second))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -172,7 +173,7 @@ func TestTaskRegistryRunner(t *testing.T) {
 	})); err != nil {
 		t.Fatal(err)
 	}
-	queue, _ := NewQueue(db, WithRegistry(registry), WithIDGenerator(sequenceIDs()))
+	queue, _ := NewQueue(store.NewTaskStore(db), WithRegistry(registry), WithIDGenerator(sequenceIDs()))
 	item, _, err := queue.Submit(context.Background(), SubmitRequest{Kind: KindBuild, Title: "构建"})
 	if err != nil {
 		t.Fatal(err)
@@ -192,7 +193,7 @@ func TestQueueHasHandlerIsReadOnlyDiagnostic(t *testing.T) {
 	}
 	db := openTaskTestDB(t)
 	registry := NewRegistry()
-	queue, err := NewQueue(db, WithRegistry(registry))
+	queue, err := NewQueue(store.NewTaskStore(db), WithRegistry(registry))
 	if err != nil {
 		t.Fatal(err)
 	}
