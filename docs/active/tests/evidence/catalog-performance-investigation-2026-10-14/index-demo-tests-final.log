@@ -1,0 +1,20 @@
+=== RUN   TestMountedSearchRestoresAndMatchesIndependentScan
+--- PASS: TestMountedSearchRestoresAndMatchesIndependentScan (0.01s)
+=== RUN   TestLazyBodyUsesArchiveAndRejectsChangedInput
+--- PASS: TestLazyBodyUsesArchiveAndRejectsChangedInput (0.00s)
+=== RUN   TestLocatorRejectsUnsafeArchivePaths
+--- PASS: TestLocatorRejectsUnsafeArchivePaths (0.00s)
+=== RUN   TestRealMountedSearchAgainstFullScan
+    main_test.go:216: real persisted artifacts: archives=195 resource_locators=360529
+    main_test.go:243: query="minecraft:diamond" kind="" source="" indexed=74 independent_full_scan=74
+    main_test.go:243: query="钻石" kind="" source="" indexed=180 independent_full_scan=180
+    main_test.go:243: query="diamond" kind="" source="" indexed=1710 independent_full_scan=1710
+    main_test.go:243: query="zuanshi" kind="" source="" indexed=180 independent_full_scan=180
+    main_test.go:243: query="zs" kind="" source="" indexed=2358 independent_full_scan=2358
+    main_test.go:243: query="recipe" kind="recipe" source="" indexed=43357 independent_full_scan=43357
+    main_test.go:243: query="" kind="" source="mekanism" indexed=5186 independent_full_scan=5186
+    main_test.go:243: query="不存在的资源_392829" kind="" source="" indexed=0 independent_full_scan=0
+    main_test.go:243: query="diamond" kind="recipe" source="minecraft" indexed=15 independent_full_scan=15
+--- PASS: TestRealMountedSearchAgainstFullScan (1.72s)
+PASS
+ok  	mpackstation/tools/index-mount-demo	2.408s

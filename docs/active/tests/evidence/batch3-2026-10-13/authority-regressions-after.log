@@ -1,0 +1,20 @@
+# B-14 independent authority regressions (after repair)
+# cmd: go test -count=1 -timeout 60s -overlay <batch2-independent-review>/authority-overlay.json -run ^TestIndependent -v ./internal/task ./internal/service
+
+=== RUN   TestIndependentCommitRejectsExpiredLease
+2026/10/13 23:56:13 INFO task submitted task_id=id-001 kind=build title="independent authority fixture" pack_id="" max_attempts=3 idempotent=false
+2026/10/13 23:56:13 INFO task started task_id=id-001 worker=worker-a epoch=1 kind=build
+--- PASS: TestIndependentCommitRejectsExpiredLease (0.74s)
+=== RUN   TestIndependentCommitRechecksFenceInsideWriteTransaction
+2026/10/13 23:56:13 INFO task submitted task_id=id-001 kind=build title="independent authority fixture" pack_id="" max_attempts=3 idempotent=false
+2026/10/13 23:56:14 INFO task started task_id=id-001 worker=worker-a epoch=1 kind=build
+--- PASS: TestIndependentCommitRechecksFenceInsideWriteTransaction (0.25s)
+PASS
+ok  	mpackstation/internal/task	1.327s
+=== RUN   TestIndependentBuildVersionBindsSnapshotBytes
+--- PASS: TestIndependentBuildVersionBindsSnapshotBytes (0.00s)
+=== RUN   TestIndependentBuildVersionBindsPackVersion
+--- PASS: TestIndependentBuildVersionBindsPackVersion (0.00s)
+PASS
+ok  	mpackstation/internal/service	0.251s
+EXIT=0

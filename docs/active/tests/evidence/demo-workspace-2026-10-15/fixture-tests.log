@@ -1,0 +1,31 @@
+=== RUN   TestMountedSearchRestoresAndMatchesIndependentScan
+--- PASS: TestMountedSearchRestoresAndMatchesIndependentScan (0.01s)
+=== RUN   TestLazyBodyUsesArchiveAndRejectsChangedInput
+--- PASS: TestLazyBodyUsesArchiveAndRejectsChangedInput (0.00s)
+=== RUN   TestLocatorRejectsUnsafeArchivePaths
+--- PASS: TestLocatorRejectsUnsafeArchivePaths (0.00s)
+=== RUN   TestRealMountedSearchAgainstFullScan
+    main_test.go:168: opt-in: real manifest and existing demo cache required
+--- SKIP: TestRealMountedSearchAgainstFullScan (0.00s)
+=== RUN   TestWorkspaceUnindexedAccessAndBufferSurvivesPublication
+--- PASS: TestWorkspaceUnindexedAccessAndBufferSurvivesPublication (0.01s)
+=== RUN   TestWorkspacePriorityDeduplicatesAndSharesPhysicalSegment
+--- PASS: TestWorkspacePriorityDeduplicatesAndSharesPhysicalSegment (0.01s)
+=== RUN   TestWorkspaceCloseCancelsOwnerAndWaitersAndReopens
+--- PASS: TestWorkspaceCloseCancelsOwnerAndWaitersAndReopens (0.01s)
+=== RUN   TestWorkspaceObservedReplacementInvalidatesIndexAndConflictsBuffer
+--- PASS: TestWorkspaceObservedReplacementInvalidatesIndexAndConflictsBuffer (0.01s)
+=== RUN   TestContainerCommitRecoveryChecksumAndSingleWriter
+--- PASS: TestContainerCommitRecoveryChecksumAndSingleWriter (0.01s)
+=== RUN   TestInteractiveWorkspaceCommands
+--- PASS: TestInteractiveWorkspaceCommands (0.01s)
+=== RUN   TestWorkspaceSingleFileBecomesMainDependencyWithoutDuplicateBuild
+--- PASS: TestWorkspaceSingleFileBecomesMainDependencyWithoutDuplicateBuild (0.01s)
+=== RUN   TestDuplicateMetadataIsBrowseableButAmbiguousReadsAndResourcesAreRejected
+=== RUN   TestDuplicateMetadataIsBrowseableButAmbiguousReadsAndResourcesAreRejected/META-INF/LICENSE.txt
+=== RUN   TestDuplicateMetadataIsBrowseableButAmbiguousReadsAndResourcesAreRejected/assets/demo/models/item/diamond.json
+--- PASS: TestDuplicateMetadataIsBrowseableButAmbiguousReadsAndResourcesAreRejected (0.02s)
+    --- PASS: TestDuplicateMetadataIsBrowseableButAmbiguousReadsAndResourcesAreRejected/META-INF/LICENSE.txt (0.01s)
+    --- PASS: TestDuplicateMetadataIsBrowseableButAmbiguousReadsAndResourcesAreRejected/assets/demo/models/item/diamond.json (0.01s)
+PASS
+ok  	mpackstation/tools/index-mount-demo	0.713s

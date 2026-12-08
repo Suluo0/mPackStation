@@ -1,0 +1,44 @@
+=== RUN   TestCatalogBatchYieldsAndPreservesEarlierCommitsOnFailure
+=== RUN   TestCatalogBatchYieldsAndPreservesEarlierCommitsOnFailure/sql_failure
+=== RUN   TestCatalogBatchYieldsAndPreservesEarlierCommitsOnFailure/canceled
+--- PASS: TestCatalogBatchYieldsAndPreservesEarlierCommitsOnFailure (0.31s)
+    --- PASS: TestCatalogBatchYieldsAndPreservesEarlierCommitsOnFailure/sql_failure (0.15s)
+    --- PASS: TestCatalogBatchYieldsAndPreservesEarlierCommitsOnFailure/canceled (0.16s)
+=== RUN   TestCatalogBatchLargePayloadCommitsAlone
+--- PASS: TestCatalogBatchLargePayloadCommitsAlone (0.18s)
+=== RUN   TestProductionItemWritesRemainBatchable
+    catalog_publisher_batch_regression_test.go:40: 100 production item operation sets: statements=8
+--- PASS: TestProductionItemWritesRemainBatchable (0.00s)
+=== RUN   TestPublisherBatchesActualItemProjection
+    catalog_publisher_batch_regression_test.go:70: 100 published items: statements=8 transactions=1
+--- PASS: TestPublisherBatchesActualItemProjection (0.18s)
+=== RUN   TestPrimaryReviewSecretProductionReader
+--- PASS: TestPrimaryReviewSecretProductionReader (0.17s)
+=== RUN   TestPrimaryReviewSecretWriteTransaction
+--- PASS: TestPrimaryReviewSecretWriteTransaction (0.16s)
+=== RUN   TestPrimaryReviewSecretReadTransaction
+--- PASS: TestPrimaryReviewSecretReadTransaction (0.15s)
+=== RUN   TestScopedParseFailureRollsBackBatchAndCanRetry
+--- PASS: TestScopedParseFailureRollsBackBatchAndCanRetry (0.15s)
+PASS
+ok  	mpackstation/internal/store	2.023s
+=== RUN   TestPrimaryReviewTimedOutHandlerCannotOverlapRetry
+2026/10/14 10:07:54 INFO task submitted task_id=id-001 kind=build title="review overlap fixture" pack_id="" max_attempts=3 idempotent=false
+2026/10/14 10:07:54 INFO task started task_id=id-001 worker=worker-a epoch=1 kind=build
+2026/10/14 10:07:54 WARN task handler outlived its turn; supervising leftover work task_id=id-001 epoch=1 kind=build worker=worker-a
+2026/10/14 10:07:54 ERROR task failed task_id=id-001 code=task_execution_timeout err="task execution deadline exceeded" attempt=1 max_attempts=3 retryable=false
+2026/10/14 10:07:54 INFO task started task_id=id-001 worker=worker-a epoch=2 kind=build
+2026/10/14 10:07:59 ERROR task handler work is quarantined: it did not exit within the drain grace task_id=id-001 epoch=1 kind=build worker=worker-a grace=5s
+2026/10/14 10:07:59 ERROR refusing to start an attempt while previous handler work is active task_id=id-001 kind=build epoch=2 error="previous handler work is still active: task id-001 epoch 1 exceeded the 5s drain grace"
+2026/10/14 10:07:59 WARN task failed, retry scheduled task_id=id-001 code=task_orphan_work_active err="previous handler work is still active: task id-001 epoch 1 exceeded the 5s drain grace" attempt=1 max_attempts=3 delay_ms=1000 retryable=true
+2026/10/14 10:07:59 WARN supervised task handler work exited task_id=id-001 epoch=1 kind=build worker=worker-a state=quarantined alive=5.0169604s
+--- PASS: TestPrimaryReviewTimedOutHandlerCannotOverlapRetry (5.25s)
+=== RUN   TestPrimaryReviewTerminalCommitSurvivesHeartbeat
+2026/10/14 10:07:59 INFO task submitted task_id=id-001 kind=build title="review heartbeat fixture" pack_id="" max_attempts=3 idempotent=false
+2026/10/14 10:07:59 INFO task started task_id=id-001 worker=worker-a epoch=1 kind=build
+2026/10/14 10:07:59 INFO task succeeded task_id=id-001 message="completed business operation"
+2026/10/14 10:07:59 WARN task handler outlived its turn; supervising leftover work task_id=id-001 epoch=1 kind=build worker=worker-a
+2026/10/14 10:07:59 WARN supervised task handler work exited task_id=id-001 epoch=1 kind=build worker=worker-a state=draining alive=0s
+--- PASS: TestPrimaryReviewTerminalCommitSurvivesHeartbeat (0.07s)
+PASS
+ok  	mpackstation/internal/task	5.407s
