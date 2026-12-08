@@ -168,7 +168,11 @@
 - 名字命中被拒前缀（`projectFileWritable`）→ 403 `project_file_read_only`，且它排在父目录存在性**之前**，因为「不许在这里建」是调用方带来的事实，父目录缺失是可重试的路径状态。这条次序在 `directory.go:87-94` 已经是代码事实。
 - **判定的输入是完整目标路径，不是叶子名。** `projectFileWritable` 看的是首段（`service/project_files.go:70-78`），而首段由父目录决定：模块收到的永远是整条相对路径（`Options.WriteAllowed` 在 `directory.go:87-94` 与 `PrepareWrite` 里拿到的都是 `name` 全串）。拿叶子名单独判定会把 `config/mods` 这一类首段可写的目标误拒掉，那是凭空 invent 一条模块并不执行的规则。由此宿主侧的次序是：`parentDirectoryId` 先解析成路径（解析不出就是 404，那比策略更早可确定），拼出目标之后再做策略判定，策略判定排在一切磁盘路径状态（`parent_missing`／`not_a_directory`／`symlink_in_path`）之前。本节上一条「403 排在父目录存在性之前」讲的正是后一层。
 
-## 事件投递：轮询是本项目制，`outbox_events` 不是
+## 事件投递
+
+浏览器使用 `GET …/changes` 的 `sequence` 游标查询项目文件变化。服务端每次读取至多 32 条到期的 `project.file.changed`、`project.file.moved`、`project.file.observed` 事件，按已存的项目根、路径、修订和变更序号核对后提交本地解析。队列提交和投递确认在同一事务内。失败保留原事件，使用 1 分钟至 1 小时的递增延迟重试。已解析、已被取代或包已删除的变更可直接确认。项目删除和解析完成事件提供事务证据，目录重新发布仍由已记录的项目变更驱动。
+
+以下为引入本地消费前的历史核对。
 
 事实核对到行：`outbox_events` 由 `0002_v7_core.sql:298-312` 创建，索引 `idx_outbox_pending(delivered_at,next_attempt_at)`；本领域有四个写入点——`store/project_file_journal.go:268`（`project.file.changed`）、`store/project_file_rename.go:221`（`project.file.moved`）、`store/project_file_delete.go:155`（`project.file.deleted`），以及解析发布那处的 `store/project_file_parse.go:129`（kind `project_file`、事件 `project_file_parsed`），四者都经 `Repository.AddOutbox`（`pack_repo.go:444-451`）落表。这四处里有两种命名风格并存：前三家的 aggregate 写作 `project-file`、事件写作 `project.file.*`，第四家写作 `project_file` 与 `project_file_parsed`——FS-07 真要把这张表清理干净时，先要决定哪一种是要留下的那个。「本领域四处」按文件名数出（`project_file_*.go` 里的 `AddOutbox(` 调用），不是整包计数：`store` 的生产 Go 里 `AddOutbox` 共出现 6 行，除去这四处还有 `mod_repo.go:355`（`pack_lock`）与方法自己的定义行。**生产代码里没有任何一处 SELECT、UPDATE 或 DELETE 这张表**：`FROM outbox_events` 在 Go 里出现 7 次，全部在 5 份测试文件中；`delivered_at` 在整个 Go 代码树出现 **0** 次，只存在于 `0002:309` 的列定义与 `:312` 的那条索引里，因此它从未被写过、也从未被读过。结论与[接力手册](../architecture/resourcefs-agent-playbook.md)第 335 行一致。
 

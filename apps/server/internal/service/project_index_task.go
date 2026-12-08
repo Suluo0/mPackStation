@@ -54,9 +54,7 @@ func (a *API) DispatchProjectChanges(ctx context.Context, after int64) (int64, i
 			packs[c.PackID] = pack
 		}
 		parser := newProjectResourceParser(pack)
-		payload, _ := json.Marshal(projectIndexPayload{RootID: c.RootID, Path: c.Path, Revision: c.Revision, Sequence: c.Sequence, ParserVersion: parser.Version()})
-		_, _, err = a.queue.Submit(ctx, task.SubmitRequest{PackID: &c.PackID, Kind: task.KindIndex, Title: "解析文件：" + c.Path, Payload: payload, IdempotencyKey: store.NewScopedID("project-index", c.PackID, fmt.Sprintf("%d\x00%s", c.Sequence, parser.Version())), MaxAttempts: 2})
-		if err != nil {
+		if err := a.submitProjectIndex(ctx, c, parser.Version(), ""); err != nil {
 			return after, 0, err
 		}
 		after = c.Sequence
@@ -64,23 +62,31 @@ func (a *API) DispatchProjectChanges(ctx context.Context, after int64) (int64, i
 	return after, len(events), nil
 }
 
+func (a *API) submitProjectIndex(ctx context.Context, change store.UnparsedProjectChange, parserVersion, outboxID string) error {
+	payload, _ := json.Marshal(projectIndexPayload{RootID: change.RootID, Path: change.Path, Revision: change.Revision, Sequence: change.Sequence, ParserVersion: parserVersion})
+	request := task.SubmitRequest{PackID: &change.PackID, Kind: task.KindIndex, Title: "解析文件：" + change.Path, Payload: payload,
+		IdempotencyKey: store.NewScopedID("project-index", change.PackID, fmt.Sprintf("%d\x00%s", change.Sequence, parserVersion)), MaxAttempts: 2}
+	if outboxID == "" {
+		_, _, err := a.queue.Submit(ctx, request)
+		return err
+	}
+	_, _, err := a.queue.SubmitWithEffect(ctx, request, func(txCtx context.Context, tx *store.Repository, _ *task.Task, _ bool) error {
+		return tx.AcknowledgeProjectIndexOutbox(txCtx, outboxID, a.now().UnixMilli())
+	})
+	return err
+}
+
 // RunProjectFileDispatcher polls only registered changes; it performs no scan,
 // opens no pack directory, and shares the existing worker's concurrency budget.
 func (a *API) RunProjectFileDispatcher(ctx context.Context) {
 	ticker := time.NewTicker(5 * time.Second)
 	defer ticker.Stop()
-	var after int64
 	for {
-		next, count, err := a.DispatchProjectChanges(ctx, after)
-		if err != nil && ctx.Err() == nil {
-			slog.Warn("project index dispatch failed", "component", "project_index", "error", err)
+		if _, err := a.DispatchProjectIndexOutbox(ctx); err != nil && ctx.Err() == nil {
+			slog.Warn("project index outbox dispatch failed", "component", "project_index", "error", err)
 		}
-		after = next
 		if _, err := a.DispatchRecipeCatalogPublications(ctx); err != nil && ctx.Err() == nil {
 			slog.Warn("project recipe catalog dispatch failed", "component", "project_index", "error", err)
-		}
-		if err == nil && count == 0 {
-			after = 0
 		}
 		select {
 		case <-ctx.Done():
