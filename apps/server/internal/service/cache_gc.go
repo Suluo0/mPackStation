@@ -31,10 +31,14 @@ func (a *API) HandleCacheGCTask(ctx context.Context, execution *task.Execution) 
 	if err != nil {
 		return err
 	}
-	var delivered int64
+	var delivered, projections int64
 	if err := execution.CommitEffect(ctx, authority, input, func(commitCtx context.Context, repo *store.Repository) error {
 		var err error
 		delivered, err = repo.PruneDeliveredOutbox(commitCtx, now.AddDate(0, 0, -30).UnixMilli())
+		if err != nil {
+			return err
+		}
+		projections, err = repo.PruneFailedCatalogProjection(commitCtx, now.AddDate(0, 0, -7).UnixMilli())
 		return err
 	}); err != nil {
 		return fmt.Errorf("prune delivered outbox: %w", err)
@@ -50,5 +54,5 @@ func (a *API) HandleCacheGCTask(ctx context.Context, execution *task.Execution) 
 	if err != nil {
 		return fmt.Errorf("prune abandoned icon stages: %w", err)
 	}
-	return execution.Progress(ctx, 100, fmt.Sprintf("已清理 %d 个暂存文件和 %d 条过期投递记录", stages, delivered))
+	return execution.Progress(ctx, 100, fmt.Sprintf("已清理 %d 个暂存文件、%d 条过期投递记录和 %d 条失败目录记录", stages, delivered, projections))
 }
