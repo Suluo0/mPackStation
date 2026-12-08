@@ -111,7 +111,7 @@ pub struct LaunchArgs {
     pub jvm_args: Vec<String>,
 
     /// 额外游戏参数
-    #[arg(long, value_delimiter = ' ')]
+    #[arg(long, value_delimiter = ' ', allow_hyphen_values = true)]
     pub game_args: Vec<String>,
 
     /// 等待游戏退出（默认 detach 模式）
@@ -144,11 +144,21 @@ pub enum AuthCommand {
         username: Option<String>,
     },
 
-    /// 查看当前登录状态
-    Status,
+    /// 查询指定玩家名的凭据状态
+    Status {
+        #[arg(long)]
+        username: String,
+        #[arg(long, default_value = "microsoft")]
+        provider: String,
+    },
 
-    /// 登出
-    Logout,
+    /// 移除指定玩家名的凭据
+    Logout {
+        #[arg(long)]
+        username: String,
+        #[arg(long, default_value = "microsoft")]
+        provider: String,
+    },
 }
 
 #[derive(Subcommand, Debug)]
@@ -177,7 +187,14 @@ mod tests {
     use clap::Parser;
 
     fn launch_args(extra: &[&str]) -> LaunchArgs {
-        let mut argv = vec!["mpack-launcher", "launch", "--version", "1.21.1", "--dir", "/mc"];
+        let mut argv = vec![
+            "mpack-launcher",
+            "launch",
+            "--version",
+            "1.21.1",
+            "--dir",
+            "/mc",
+        ];
         argv.extend_from_slice(extra);
         match Cli::try_parse_from(argv).expect("argv 应当能解析").command {
             Command::Launch(a) => a,

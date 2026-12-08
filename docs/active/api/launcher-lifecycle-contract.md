@@ -14,6 +14,16 @@ database, game, or private QA artifacts. It exercises both launch routes,
 directory selection and pending states, historical log switching, interrupted
 installation, recovered-session controls, onboarding actions and narrow layout.
 
+## Supported entry points and evidence
+
+| Entry point | Behavior | Evidence for this change |
+| --- | --- | --- |
+| Workbench offline launch | Normal and AI entries resolve the selected instance profile. The AI bridge currently supports Minecraft 1.21.1 with NeoForge 21.1.x. | Production UI fixtures and Windows process lifecycle fixtures. Actual gameplay through the current workbench and the AE2 bridge is pending. |
+| Fabric, Quilt, Forge and NeoForge | CLI setup and installation paths exist. Vendor metadata is fetched within a deadline and byte limit. Forge and NeoForge verify the vendor installer checksum before executing it. | Planner, Java selection and file verification regressions. Each loader/platform pairing requires its own end-to-end acceptance. |
+| Java | A declared major version takes precedence. A default or explicitly chosen executable must meet that requirement. The fallback table is limited to known releases missing Java metadata. | Tests for pre-release metadata, missing metadata, incompatible Java and child deadlines. |
+| Windows game session recovery | An owned process can be reclaimed and verified for force-close. Older sessions without proof require manual confirmation. | Windows child fixture with PID identity mismatch, verified recovery and process close. |
+| Microsoft CLI credentials | Windows Credential Manager and macOS Keychain are configured. The optional CLI flow takes an owned registration via `MPACK_MICROSOFT_CLIENT_ID`. `auth status` and `auth logout` take a specific username. Offline operations need no credentials. | Platform build and pure local CLI tests. System credential and remote sign-in acceptance require an explicit fixture. Workbench launching remains offline. |
+
 ## Command and session ownership
 
 The Rust executable owns one command invocation. Go owns that process only until
