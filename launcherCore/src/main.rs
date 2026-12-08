@@ -39,8 +39,18 @@ async fn main() -> Result<(), LauncherError> {
             }
         }
         Command::Launch(args) => {
+            // The workbench launch and installer must not mutate the same instance
+            // concurrently. The guard lives through bridge cleanup and game exit.
+            let _instance_lock = match mpack_launcher::lock::DirectoryLock::acquire(&args.dir) {
+                Ok(lock) => lock,
+                Err(error) => {
+                    Protocol::failure(&error);
+                    std::process::exit(error.exit_code());
+                }
+            };
             let username = args.username.unwrap_or_else(|| "Player".to_string());
             let detach = !args.wait;
+            let identity = std::env::var_os("MPACK_LAUNCH_IDENTITY").map(std::path::PathBuf::from);
             // `--xms` / `--jvm-args` 在 cli.rs 里一直声明着，但这里此前只读了 `--xmx`，
             // 另两个被 clap 解析后静默丢弃 —— 于是「固定堆」和「GC 调优」在内核侧根本
             // 无法生效（见记录文档 G-014）。现在三个都消费掉。
@@ -87,6 +97,14 @@ async fn main() -> Result<(), LauncherError> {
                         // 托管模式（--wait）：先报 pid，再流式转发游戏输出（B2）。
                         // 顺序很关键 —— pid 必须在读流之前发出，后端任务才能在几百毫秒内
                         // 结束，而不是被一场几十分钟的游戏拖住（G-013）。
+                        #[cfg(windows)]
+                        if let Some(path) = &identity {
+                            if let Err(error) = game.record_identity(path) {
+                                drop(debug_session);
+                                Protocol::failure(&error);
+                                std::process::exit(error.exit_code());
+                            }
+                        }
                         let pid = game.id();
                         let mut result = json!({ "pid": pid, "managed": true });
                         if let Some(session) = &debug_session {
@@ -97,10 +115,24 @@ async fn main() -> Result<(), LauncherError> {
 
                         stream_game_output(&mut game);
                         // 管道 EOF 之后 wait 立刻返回：拿到真实退出码，崩溃不再报成功。
-                        let code = match game.wait() {
+                        let status = game.wait();
+                        drop(debug_session);
+                        drop(_instance_lock);
+                        let code = match status {
                             Ok(status) => status.code().unwrap_or(-1),
-                            Err(_) => -1,
+                            Err(error) => {
+                                tracing::warn!(%error, "Could not observe the managed game exit");
+                                return Err(error);
+                            }
                         };
+                        if let Some(path) = &identity {
+                            if let Err(error) = mpack_launcher::launch::process::write_session_proof(
+                                &path.with_extension("exit"),
+                                code.to_string().as_bytes(),
+                            ) {
+                                tracing::warn!(%error, "Could not persist managed game exit");
+                            }
+                        }
                         Protocol::exit(code);
                         Ok(())
                     }

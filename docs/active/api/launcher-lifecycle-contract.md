@@ -16,9 +16,14 @@ For a managed launch, the CLI emits its existing successful `result` containing
 Go launch task. The Rust CLI remains alive to forward game output and the final
 `exit` event. Canceling or completing the Go task after `result` must not kill
 the CLI or game. The session observer, rather than the task, owns this remaining
-stream. A server restart may lose observation; it must report an unknown/lost
-session state rather than inventing a game exit. An explicit stop operation is
-separate and is not introduced by this contract.
+stream. A server restart may lose the live log stream. Windows launcher kernels
+persist the PID and exact process creation identity from their owned game handle
+before reporting a managed start. Go can reclaim a verified game after a restart
+and uses the same verified OS handle when stopping it. If only historical output
+is available, the run bar replays those lines and shows the verified game state.
+Legacy or interrupted sessions without proof stay unknown until the operator
+checks that the game has closed. Process observation never substitutes for a
+recorded exit code.
 
 Detached launch emits its existing `result` with `pid` and releases the CLI's
 ownership immediately. A PID is evidence that a process was started, not proof
@@ -49,6 +54,23 @@ the known PID, and leaves `exit_code` empty. The same observer may later refine
 `lost -> exited|failed` if it delivers the actual protocol exit; `lost` never
 overwrites an observed terminal result. A managed `result` is accepted only
 when it contains a positive PID and `managed: true`.
+
+## Instance ownership and session controls
+
+Admission refuses installation or another launch while a session for the same
+instance is starting, running, or still requires verification. This applies to
+normal and AI-debug entry points, including differing usernames and payloads.
+The launcher holds the instance filesystem lock while its managed game runs.
+
+`POST /api/run-sessions/{id}/stop` requests a verified Windows session to end
+and returns a session DTO. A later status read confirms process exit.
+`POST /api/run-sessions/{id}/confirm-closed` releases an unverifiable legacy
+session after the user confirms the game is closed. It never signals a process.
+An unverified stop or inappropriate confirmation returns 409. An already
+closed session can be returned unchanged on repeated requests. The optional
+response fields `observing`, `canStop`, and `canConfirmClosed` describe the
+available controls. Both actions accept an empty object and obtain identity
+from the session ID, not from client-supplied process information.
 
 ## Session replay and reconnect
 
