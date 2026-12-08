@@ -56,10 +56,21 @@ func catalogSourceOrder(raw json.RawMessage) catalogresolver.SourceOrder {
 	return catalogresolver.SourceOrder{Scheme: evidence.Order.Scheme, Rank: *evidence.Order.Rank, Known: true}
 }
 
+func catalogContribution(record store.CatalogContributionRecord) catalogResource {
+	bound := catalogresolver.BoundContribution{
+		PackID: record.PackID, PackSourceID: record.SourceID, ParseRunID: record.RunID,
+		InputNo: record.InputNo, LogicalPath: record.Path, FileRevision: record.ContentSHA256,
+		Activation: catalogEvidenceTruth(record.Enabled), Condition: catalogContributionCondition(record),
+		Order: catalogSourceOrder(record.OrderEvidence), SourceRules: record.SourceRulesVersion,
+		ConditionRules: record.ConditionRulesVersion,
+	}
+	return catalogResource{source: record.SourceID, path: record.Path, payload: record.Payload, bound: bound}
+}
+
 func catalogContributionCondition(record store.CatalogContributionRecord) catalogresolver.Truth {
 	// Parser/runtime completeness is separate from source activation and load
 	// condition evaluation; never infer a condition result from parse status.
-	return catalogEvidenceTruth(record.Condition)
+	return catalogresolver.DefinitionCondition(catalogEvidenceTruth(record.Condition), record.Conditions, record.Payload)
 }
 
 // selectOverlayContributions applies precedence only to ordinary one-winner
@@ -71,11 +82,12 @@ func selectOverlayContributions(records []store.CatalogContributionRecord) ([]st
 	var other []store.CatalogContributionRecord
 	var unresolved []string
 	for index, record := range records {
-		if catalogEvidenceTruth(record.Enabled) == catalogresolver.False || catalogEvidenceTruth(record.Condition) == catalogresolver.False {
+		condition := catalogContributionCondition(record)
+		if catalogEvidenceTruth(record.Enabled) == catalogresolver.False || condition == catalogresolver.False {
 			continue
 		}
 		if record.Kind == "lang" || record.Kind == "tag" {
-			if catalogEvidenceTruth(record.Enabled) != catalogresolver.True || catalogEvidenceTruth(record.Condition) != catalogresolver.True {
+			if catalogEvidenceTruth(record.Enabled) != catalogresolver.True || condition != catalogresolver.True {
 				unresolved = append(unresolved, catalogRawComponentKey(record))
 				continue
 			}
@@ -99,7 +111,7 @@ func selectOverlayContributions(records []store.CatalogContributionRecord) ([]st
 		inputs = append(inputs, catalogresolver.ProjectionInput{Artifact: catalogresolver.ArtifactContribution{Identity: identity},
 			Binding: catalogresolver.BoundContribution{PackID: record.PackID, PackSourceID: record.SourceID, ParseRunID: record.RunID,
 				InputNo: record.InputNo, LogicalPath: record.Path, FileRevision: record.ContentSHA256,
-				Activation: catalogEvidenceTruth(record.Enabled), Condition: catalogContributionCondition(record),
+				Activation: catalogEvidenceTruth(record.Enabled), Condition: condition,
 				Order: sourceOrder, SourceRules: record.SourceRulesVersion, ConditionRules: record.ConditionRulesVersion},
 			Raw:        catalogresolver.RawResourceIdentity{Kind: record.Kind, Registry: record.Registry, Path: catalogProjectionPath(record), Qualifier: record.Qualifier},
 			View:       catalogresolver.ProjectedViewIdentity{Kind: record.Kind, Registry: record.Registry, ResourceID: record.ResourceKey},
@@ -142,7 +154,7 @@ func unresolvedCatalogResources(records []store.CatalogContributionRecord, unres
 			reason := "competing active definitions have unknown or incomparable source order"
 			if record.Qualifier != "" {
 				reason = "qualified resource identity is not projected by the compatibility catalog"
-			} else if catalogEvidenceTruth(record.Enabled) != catalogresolver.True || catalogEvidenceTruth(record.Condition) != catalogresolver.True {
+			} else if catalogEvidenceTruth(record.Enabled) != catalogresolver.True || catalogContributionCondition(record) != catalogresolver.True {
 				reason = "source activation or definition condition is unresolved"
 			} else if record.Kind != "item_model" && record.Kind != "recipe" && record.Kind != "texture" && record.Kind != "lang" && record.Kind != "tag" {
 				reason = "resource kind has no generation view projector"

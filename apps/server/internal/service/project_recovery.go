@@ -34,6 +34,7 @@ func (a *API) RecoverProjectFiles(ctx context.Context) ([]ProjectFileRecoveryRep
 	if a == nil || a.repo == nil {
 		return nil, ErrUnavailable
 	}
+	directoryRecoveryErr := a.recoverDirectoryCreates(ctx)
 	roots, err := a.repo.UnfinishedProjectFileRoots(ctx)
 	if err != nil {
 		return nil, err
@@ -61,7 +62,7 @@ func (a *API) RecoverProjectFiles(ctx context.Context) ([]ProjectFileRecoveryRep
 		admit(verdict.PackID, verdict.RootID, store.ProjectFileUnfinishedRoot{PackID: verdict.PackID, RootID: verdict.RootID})
 	}
 	reports := make([]ProjectFileRecoveryReport, 0, len(order))
-	var failures []error
+	failures := []error{directoryRecoveryErr}
 	for _, key := range order {
 		unfinished := pending[key]
 		report := ProjectFileRecoveryReport{PackID: unfinished.PackID, RootID: unfinished.RootID, Writes: unfinished.Writes, Renames: unfinished.Renames, Deletes: unfinished.Deletes}
