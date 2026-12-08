@@ -26,7 +26,7 @@ const SETTLED = new Set(['resolved', 'ignored']);
 export function PackSummaryProvider({children}: {children: ReactNode}) {
   const {packId} = useUrlState();
   const [pack, setPack] = useState<DashboardPack | null>(null);
-  const [lastEdited, setLastEdited] = useState<string | null>(null);
+  const [recentPack, setRecentPack] = useState<DashboardPack | null>(null);
   const [health, setHealth] = useState<PackHealth | null>(null);
   const [locks, setLocks] = useState<Lock[]>([]);
   const [pending, setPending] = useState<Conflict[]>([]);
@@ -77,9 +77,12 @@ export function PackSummaryProvider({children}: {children: ReactNode}) {
   useEffect(() => {
     if (packId) return;
     let active = true;
-    void fetchDashboard().then(d => { if (active) setLastEdited(d.lastEditedPackId); })
-      .catch(() => { if (active) setLastEdited(null); });
-    return () => { active = false; };
+    const loadRecent = () => void fetchDashboard()
+      .then(d => { if (active) setRecentPack(d.packs.find(p => p.id === d.lastEditedPackId) ?? d.packs[0] ?? null); })
+      .catch(() => { if (active) setRecentPack(null); });
+    loadRecent();
+    window.addEventListener(SERVICE_RECONNECTED, loadRecent);
+    return () => { active = false; window.removeEventListener(SERVICE_RECONNECTED, loadRecent); };
   }, [packId]);
 
   /* 任务轮询 5s，放 context：切 tab/切面板/开关停靠都不丢进度（v2.1 §5-6 沿用）。 */
@@ -101,7 +104,7 @@ export function PackSummaryProvider({children}: {children: ReactNode}) {
   }, []);
 
   const value = useMemo<PackSummary>(() => ({
-    packId, anchorPackId: packId ?? lastEdited,
+    packId, anchorPackId: packId ?? recentPack?.id ?? null, recentPack,
     pack: loadedPackId === packId ? pack : null,
     health: loadedPackId === packId ? health : null,
     locks: loadedPackId === packId ? locks : [],
@@ -110,7 +113,7 @@ export function PackSummaryProvider({children}: {children: ReactNode}) {
     alertCount: loadedPackId === packId ? (health?.pendingErrors ?? 0) + (pack?.alerts.crashes ?? 0) : 0,
     loading: loading || loadedPackId !== packId,
     error: loadedPackId === packId ? error : null, refresh: () => void load(),
-  }), [packId, loadedPackId, lastEdited, pack, health, locks, pending, tasks, loading, error, load]);
+  }), [packId, loadedPackId, recentPack, pack, health, locks, pending, tasks, loading, error, load]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
