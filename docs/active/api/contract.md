@@ -1301,15 +1301,10 @@ CHECK 枚举；在此之前它被 `conflict()` 的白名单悄悄改写成 `depe
 `install::install_vanilla` 与 `install::launch_game` 各自也打了一条 `success`，靠 Go 侧
 `scanStdout` 取最后一条才没出错——已改为库函数只发 phase。
 
-验证方式两级：
-- **协议桩**（`scripts/chain-test-run.sh` 默认）：按 `cli.rs` 的 clap 语义校验 argv、按本节形状回事件，
-  不下载文件、不起游戏。它证明「请求 → 同步校验 → 入队 → 入库 → worker → fork/exec → 终态」。
-- **真实内核**（`scripts/verify-terminal-chain.sh`，本机 cargo 可用：brew rustup，
-  toolchain `stable-aarch64-apple-darwin`，cargo 1.96；`CARGO_TARGET_DIR` 指到本地盘避开 SMB）：
-  `cargo build` 出 `mpack-launcher`，用第四套隔离环境（:18874 / `/tmp/mpack-terminal`）跑完
-  建包 → 加模组 → 锁 → 构建 `.mrpack` → `install --mrpack` → 对磁盘上每个 jar 复核 manifest 的 sha1，
-  加 `--launch` 时再真起一次 Minecraft 并确认进程存活。
+验证入口：
 
+- `scripts/chain-test-run.sh` 运行进程内 HTTP 请求与前端契约夹具，覆盖校验、持久任务及状态回读。
+- `scripts/verify-terminal-chain.sh` 运行 Go 启动器契约和 Rust 内核测试。真实游戏验收从标准工作台执行，另行记录实际进程、日志与产物。
 
 ## Git 版本管理（V01）
 
