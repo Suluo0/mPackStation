@@ -35,8 +35,11 @@ func (r *Repository) ListProjectCatalogPublications(ctx context.Context, keyPref
    JOIN pack_content_sources s ON s.pack_id=e.pack_id AND s.id=e.source_id
    WHERE c.pack_id=p.id AND c.root_id=root.id AND c.status='pending' AND c.parse_run_id IS NULL
      AND json_extract(s.descriptor,'$.resource_indexed')=1)
- AND NOT EXISTS(SELECT 1 FROM tasks t WHERE t.pack_id=p.id AND t.kind='catalog_init' AND
-   (t.status IN ('queued','leased','running','paused') OR t.idempotency_key=?||p.config_revision))
+ AND NOT EXISTS(SELECT 1 FROM outbox_events o INDEXED BY idx_mod_catalog_refresh_pending WHERE o.pack_id=p.id AND o.event_type='mod.catalog.refresh' AND o.delivered_at IS NULL)
+ AND NOT EXISTS(SELECT 1 FROM tasks t WHERE t.pack_id=p.id AND (
+   (t.status IN ('queued','leased','running','paused')
+     AND (t.kind='catalog_init' OR (t.kind='parse_mod_content' AND json_extract(t.payload,'$.selection_refresh')=1)))
+   OR (t.kind='catalog_init' AND t.idempotency_key=?||p.id||':'||p.config_revision)))
  ORDER BY p.id LIMIT ?`, keyPrefix, limit)
 	if err != nil {
 		return nil, err

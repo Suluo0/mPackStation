@@ -11,8 +11,9 @@ import (
 )
 
 type catalogInitPayload struct {
-	PackID string `json:"packId"`
-	Locale string `json:"locale"`
+	PackID           string `json:"packId"`
+	Locale           string `json:"locale"`
+	SelectionRefresh bool   `json:"selectionRefresh,omitempty"`
 }
 
 const catalogCompatibilityTimeout = 90 * time.Second
@@ -39,6 +40,22 @@ func (a *API) HandleCatalogInitTask(ctx context.Context, execution *task.Executi
 	configRevision, err := a.repo.GetPackConfigRevision(ctx, payload.PackID)
 	if err != nil {
 		return &task.TaskError{Code: "db_error", Message: "failed to read catalog configuration revision", Retryable: true}
+	}
+	if payload.SelectionRefresh {
+		pending, err := a.repo.ModCatalogRefreshPending(ctx, payload.PackID)
+		if err != nil {
+			return &task.TaskError{Code: "db_error", Message: "failed to check latest mod selection", Retryable: true}
+		}
+		if pending {
+			return execution.Progress(ctx, 100, "有更新的模组变更等待处理")
+		}
+		current, err := a.repo.CatalogIsCurrent(ctx, payload.PackID)
+		if err != nil {
+			return &task.TaskError{Code: "db_error", Message: "failed to check the existing catalog", Retryable: true}
+		}
+		if current {
+			return execution.Progress(ctx, 100, "物品目录已就绪")
+		}
 	}
 	authority := store.TaskCatalogPublication(payload.PackID, configRevision, execution.Task.ID, execution.WorkerID, execution.Epoch)
 	if err := a.repo.SetCatalogBuildStateForExecution(ctx, payload.PackID, configRevision, "running", "", authority); err != nil {
