@@ -11,6 +11,9 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
+
+	"mpackstation/internal/store"
 )
 
 func pngBytes(t *testing.T, c color.NRGBA) []byte {
@@ -312,5 +315,54 @@ func TestCompositeChildMerge(t *testing.T) {
 	t.Logf("pixels gold=%d iron=%d blank=%d", gold, iron, blank)
 	if gold == 0 {
 		t.Fatalf("front (gold) texture never rendered — composite child variables not resolved")
+	}
+}
+
+func TestModArchiveRetainsAuxiliaryModelDependencyWithoutInventoryEntry(t *testing.T) {
+	jar := libraryTestJar(t, map[string][]byte{
+		"fabric.mod.json":                        []byte(`{"id":"demo","name":"Fixture","version":"1"}`),
+		"assets/demo/models/item/anchor.json":    []byte(`{"parent":"demo:part/anchor"}`),
+		"assets/demo/models/part/anchor.json":    []byte(`{"parent":"minecraft:block/cube_all","textures":{"all":"demo:part/anchor"}}`),
+		"assets/demo/textures/part/anchor.png":   pngBytes(t, color.NRGBA{240, 120, 30, 255}),
+		"assets/demo/models/item/uncertain.json": []byte(`{"loader":"demo:unknown_client_model","parent":"demo:part/anchor"}`),
+		"assets/demo/lang/en_us.json":            []byte(`{"item.demo.anchor":"Anchor"}`),
+	})
+	extracted, err := ExtractModContent(bytes.NewReader(jar))
+	if err != nil {
+		t.Fatal(err)
+	}
+	api := &API{now: time.Now}
+	scoped := scopedDefinitions("pack", "run", api.toModContentRecords(extracted, store.PackModRecord{ID: "mod", PackID: "pack"}))
+	var catalogInput []store.CatalogContributionRecord
+	for _, definition := range scoped {
+		if definition.Kind == "item_model" && definition.ArchivePath == "assets/demo/models/part/anchor.json" {
+			if definition.Registry != "model" || definition.ResourceKey != "demo:part/anchor" {
+				t.Fatalf("auxiliary model identity: %+v", definition)
+			}
+		}
+		catalogInput = append(catalogInput, store.CatalogContributionRecord{
+			DefinitionID: definition.ID, Kind: definition.Kind, Registry: definition.Registry,
+			ResourceKey: definition.ResourceKey, Path: definition.ArchivePath, Payload: definition.Payload,
+			Enabled: "true", Condition: "true", SourceID: "fixture",
+		})
+	}
+	selected, _ := selectOverlayContributions(catalogInput)
+	r := newIconResources()
+	content := &ExtractedContent{}
+	for _, row := range selected {
+		switch row.Kind {
+		case "item_model":
+			content.Items = append(content.Items, ContentItem{Path: row.Path, Payload: row.Payload})
+		case "texture":
+			content.Textures = append(content.Textures, ContentItem{Path: row.Path, Payload: row.Payload})
+		}
+	}
+	r.addContent(content)
+	if _, ok := r.models["demo:part/anchor"]; !ok {
+		t.Fatal("parent model was lost in the selection projection")
+	}
+	icons, missing := r.icons()
+	if len(icons) != 1 || icons[0].Key != "demo:anchor" || len(missing) != 1 || missing["demo:uncertain"] != "unsupported_model" {
+		t.Fatalf("inventory icons=%+v, unresolved=%+v", icons, missing)
 	}
 }
