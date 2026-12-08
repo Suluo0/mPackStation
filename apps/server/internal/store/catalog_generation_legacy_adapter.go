@@ -94,7 +94,9 @@ func (r *Repository) ReadCatalogGeneration(ctx context.Context, packID, requeste
 				tagRows.Close()
 				c.Items = append(c.Items, item)
 			case kind == "item_model" && registry == "block":
-				if workbench { continue }
+				if workbench {
+					continue
+				}
 				block := CatalogBlock{ID: id, Evidence: completeness, Source: source, BlockstatePath: path, Names: names, Tags: []string{}, ItemIDs: []string{}}
 				linkRows, x := tx.db.QueryContext(ctx, `SELECT i.resource_id FROM catalog_item_block_links l JOIN catalog_query_entries i ON i.pack_id=l.pack_id AND i.generation_id=l.generation_id AND i.key_id=l.item_key_id WHERE l.pack_id=? AND l.generation_id=? AND l.block_key_id=? ORDER BY i.resource_id`, packID, g.id, key)
 				if x != nil {
@@ -115,7 +117,9 @@ func (r *Repository) ReadCatalogGeneration(ctx context.Context, packID, requeste
 				linkRows.Close()
 				c.Blocks = append(c.Blocks, block)
 			case kind == "tag":
-				if workbench && registry != "item" { continue }
+				if workbench && registry != "item" {
+					continue
+				}
 				tag := CatalogTag{Registry: registry, ID: id, Status: availability, Names: names, Diagnostics: []string{}, Members: []string{}}
 				memberRows, x := tx.db.QueryContext(ctx, `SELECT e.resource_id FROM catalog_tag_members m JOIN catalog_query_entries e ON e.pack_id=m.pack_id AND e.generation_id=m.generation_id AND e.key_id=m.member_key_id WHERE m.pack_id=? AND m.generation_id=? AND m.tag_key_id=? AND m.certainty='confirmed' ORDER BY e.resource_id`, packID, g.id, key)
 				if x != nil {
@@ -200,9 +204,22 @@ func (r *Repository) ReadCatalogGeneration(ctx context.Context, packID, requeste
 			return e
 		}
 		localeRows, e := tx.db.QueryContext(ctx, `SELECT DISTINCT locale FROM catalog_query_terms WHERE pack_id=? AND generation_id=? AND role='name' ORDER BY locale`, packID, g.id)
-		if e != nil { return e }
-		for localeRows.Next() { var value string; if e=localeRows.Scan(&value);e!=nil{localeRows.Close();return e};c.AvailableLocales=append(c.AvailableLocales,value) }
-		if e=localeRows.Err();e!=nil{localeRows.Close();return e};localeRows.Close()
+		if e != nil {
+			return e
+		}
+		for localeRows.Next() {
+			var value string
+			if e = localeRows.Scan(&value); e != nil {
+				localeRows.Close()
+				return e
+			}
+			c.AvailableLocales = append(c.AvailableLocales, value)
+		}
+		if e = localeRows.Err(); e != nil {
+			localeRows.Close()
+			return e
+		}
+		localeRows.Close()
 		// Keep deterministic output for legacy callers despite SQL locale/group order.
 		sort.Slice(c.Items, func(i, j int) bool { return c.Items[i].ID < c.Items[j].ID })
 		sort.Slice(c.Blocks, func(i, j int) bool { return c.Blocks[i].ID < c.Blocks[j].ID })
