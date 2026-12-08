@@ -13,8 +13,8 @@ $versionValue = Get-RepoVersion $Version
 Assert-VersionSafe $versionValue
 $commit = Get-GitCommit
 $buildTime = [DateTime]::UtcNow.ToString('o')
-$outputPath = Join-Path $script:RepoRoot $OutputDir
-$serverOutput = Join-Path $outputPath 'mpackstation.exe'
+$outputPath = Get-AbsoluteRepoPath $OutputDir
+$serverOutput = Join-Path $outputPath (Get-NativeProgramName 'mpackstation')
 $webOutput = Join-Path $outputPath 'web'
 
 New-Item -ItemType Directory -Force -Path $outputPath | Out-Null
@@ -33,7 +33,14 @@ try {
     Invoke-Checked $go @('build', '-trimpath', '-ldflags', $ldflags, '-o', $serverOutput, './cmd/server') $script:ServerDir
 } finally { Pop-Location }
 
-if (Test-Path -LiteralPath $webOutput) { Remove-Item -LiteralPath $webOutput -Recurse -Force }
+if (Test-Path -LiteralPath $webOutput) {
+    $previousWeb = Get-Item -LiteralPath $webOutput -Force
+    if (-not $previousWeb.PSIsContainer -or ($previousWeb.Attributes -band [IO.FileAttributes]::ReparsePoint) -or
+        -not (Test-Path -LiteralPath (Join-Path $webOutput 'index.html') -PathType Leaf)) {
+        throw "Refusing to replace unrecognized web output: $webOutput"
+    }
+    Remove-Item -LiteralPath $previousWeb.FullName -Recurse -Force
+}
 Copy-Item -LiteralPath (Join-Path $script:WebDir 'dist') -Destination $webOutput -Recurse
 Set-Content -LiteralPath (Join-Path $outputPath 'VERSION') -Value $versionValue -NoNewline
 Set-Content -LiteralPath (Join-Path $outputPath 'BUILD.txt') -Value "version=$versionValue`ncommit=$commit`nbuild_time=$buildTime`n" -NoNewline

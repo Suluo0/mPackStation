@@ -1,35 +1,33 @@
 # 单机部署说明
 
-本目录描述 mPackStation 的单实例分发和部署边界。当前目标是本机运行；默认只监听 `127.0.0.1`，不包含数据库、缓存、JAR、导出物或任何密钥。
+mPackStation 的分发包在本机回环地址上运行，用户数据保存在单独指定的目录。
 
-## 分发包内容
+## 生成分发包
 
-由 `scripts/package.ps1` 生成的目录至少包含：
+Windows 使用 `scripts/package.ps1`，macOS 和 Linux 使用 `scripts/package.sh`（需要 PowerShell 7）。在目标系统上运行打包入口，需要 Go、Node.js/npm 和 Rust。默认 ZIP 路径为 `dist/mpackstation-<version>.zip`。
 
-```text
-mpackstation.exe
-web/
-VERSION
-BUILD.txt
-README.txt
-LICENSE
-```
+ZIP 根目录包含服务程序、同平台的 `mpack-launcher` 启动内核、`web/`、`VERSION`、`BUILD.txt`、`README.txt` 和 `LICENSE`。Windows 程序名带 `.exe`。如需随包分发匹配目标 NeoForge 版本的调试桥，请用 `-AiDebugBridgePath` 指定已构建的 JAR。
 
-运行时数据必须放在用户明确指定的绝对目录中，例如：
+## 部署
+
+将 ZIP 解压到程序目录，保留程序、启动内核和 `web/` 的相对位置。Windows 示例：
 
 ```powershell
-./mpackstation.exe -addr 127.0.0.1:18871 -data 'C:/Users/<user>/AppData/Local/mPackStation/data'
+.\mpackstation.exe -addr 127.0.0.1:18872 -data 'C:/Users/<user>/AppData/Local/mPackStation/data'
 ```
 
-首次运行会初始化数据库目录；部署脚本不得覆盖已有数据，也不得删除数据目录。卸载只移除程序文件，用户必须显式确认后才能清理数据。
+macOS 和 Linux 示例：
 
-## 升级原则
+```sh
+chmod +x ./mpackstation ./mpack-launcher
+./mpackstation -addr 127.0.0.1:18872 -data "$HOME/.local/share/mpackstation"
+```
 
-1. 停止由本次安装启动的服务。
-2. 备份 SQLite 数据库和配置元数据到用户指定位置。
+在浏览器打开 `http://127.0.0.1:18872`。首次运行初始化数据目录。AI 调试模式需要匹配版本的 `mpack-ai-bridge.jar`，放在启动内核旁。
+
+## 升级
+
+1. 停止当前安装运行的服务。
+2. 备份 SQLite 数据库和配置元数据。
 3. 替换程序文件，保留数据目录。
-4. 启动新版本并等待 `/api/readyz` 返回就绪。
-5. 若迁移或检查失败，保留现场并阻止继续提供业务服务。
-
-当前后端仍处于骨架阶段，完整 migration runner、业务恢复和静态资源服务完成前，不能把本 smoke 流程当作正式生产升级证明。
-
+4. 启动新版本并等待 `/api/readyz` 返回就绪。若迁移或检查失败，保留现场以便排查。

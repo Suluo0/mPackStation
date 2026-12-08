@@ -32,6 +32,22 @@ function Get-LauncherExePath {
     return (Join-Path $script:RepoRoot '.tools/launcher/mpack-launcher.exe')
 }
 
+function Get-AbsoluteRepoPath {
+    param([Parameter(Mandatory)][string]$Path)
+    if ([IO.Path]::IsPathRooted($Path)) { return [IO.Path]::GetFullPath($Path) }
+    return [IO.Path]::GetFullPath((Join-Path $script:RepoRoot $Path))
+}
+
+function Test-WindowsHost {
+    return [Environment]::OSVersion.Platform -eq [PlatformID]::Win32NT
+}
+
+function Get-NativeProgramName {
+    param([Parameter(Mandatory)][string]$Name)
+    if (Test-WindowsHost) { return "$Name.exe" }
+    return $Name
+}
+
 function Require-Command {
     param([Parameter(Mandatory)][string]$Name)
     if (-not (Get-Command $Name -ErrorAction SilentlyContinue)) {
