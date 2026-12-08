@@ -171,10 +171,27 @@ func TestBuildAcceptsSnapshotResentVerbatim(t *testing.T) {
 	if err := app.RegisterExportDirectory(context.Background(), "gate", export); err != nil {
 		t.Fatal(err)
 	}
-	// 与 resolve 写库的形状一致：schemaVersion 在前，不是字典序。
-	snapshot := `{"schemaVersion":2,"packId":"` + packID + `","mods":[]}`
+	// Keep ResolvePack's non-alphabetic JSON order and pin the actual
+	// authoritative members. The test isolates JSON normalization from
+	// membership drift.
+	members, err := app.repo.ListPackMembers(context.Background(), packID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	mods := make([]Mod, 0, len(members))
+	for _, member := range members {
+		mods = append(mods, modDTO(member))
+	}
+	snapshot, err := json.Marshal(struct {
+		SchemaVersion int    `json:"schemaVersion"`
+		PackID        string `json:"packId"`
+		Mods          []Mod  `json:"mods"`
+	}{2, packID, mods})
+	if err != nil {
+		t.Fatal(err)
+	}
 	lock := store.LockRecord{ID: "lock-1", PackID: packID, SchemaVersion: 2,
-		SnapshotJSON: snapshot, CreatedAt: time.Now().UnixMilli()}
+		SnapshotJSON: string(snapshot), CreatedAt: time.Now().UnixMilli()}
 	if err := app.repo.CreateLock(context.Background(), lock, nil, nil, "req-1"); err != nil {
 		t.Fatal(err)
 	}

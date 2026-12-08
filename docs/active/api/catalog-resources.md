@@ -158,3 +158,7 @@ migration0038 增加已有 name term 的拼音形态、音节、FTS 与作用域
 migration0039增加ID/type排序键和分语言名称排序投影及作用域guard，属于同一个generation。query_version提升为resource-query-v3并绑定固定拼音/排序规则。38升级保留旧数据且要求显式重建，不使用空排序键冒充就绪；只有全部有界批次成功后切换当前目录。每批64资源、名称元数据最多8MiB、最多256种非空语言、单条原始ID/名称最多1024字符，超限明确失败且保留此前已发布版本。空库/38升级/重开/约束/级联/SQL排序seek计划均有临时SQLite验证；共享库没有加载schema39。
 
 真实 HTTP 夹具：[分页摘要](../../../apps/web3/src/api/fixtures/catalog-query-page.json)、[单条定义](../../../apps/web3/src/api/fixtures/catalog-query-definition.json)。测试使用 httptest recorder 与临时测试数据库，不启动额外应用服务。最终门禁与源码摘要见 [实施进度](../issues/backend-project-filesystem-progress.md)。
+
+### 配方关系定位
+
+配方关系分页接受同一目录 generation 下的 `position`（从 0 开始）或 `atKey`（稳定配方 keyId）。每次只返回包含目标的一页及 `start`、`selectionIndex`。目标从该方向消失时返回 `catalog_key_not_found`，不会用相邻配方替代。返回值内的前后游标可用于普通关系分页。R/U 新链接使用 `rkey` 保持配方身份，已有 `r` 数字链接仍可定位。

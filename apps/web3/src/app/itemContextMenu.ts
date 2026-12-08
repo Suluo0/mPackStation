@@ -36,10 +36,10 @@ export function useItemContextMenu() {
     catch (e) { if (scope.current === packScope) setError(e instanceof Error ? e.message : String(e)); }
     finally { pending.current = false; }
   };
-  const gotoLens = (id: string, opts: {mode: 'graph' | 'chain'; rd?: 'in' | null}) => {
+  const gotoLens = (id: string, opts: {mode: 'graph' | 'chain'; rd?: 'in' | null; recipeKey?: string}) => {
     setQuick(null);
     setFocus({kind: 'item', id}, {
-      patch: {mode: opts.mode, item: id, ...(opts.mode === 'graph' ? {rd: opts.rd ?? null, r: null, rpath: null} : {})},
+      patch: {mode: opts.mode, item: id, ...(opts.mode === 'graph' ? {rd: opts.rd ?? null, r: null, rkey: opts.recipeKey ?? null, rpath: null} : {})},
     });
   };
   const openRecipeEditor = (id: string) => {

@@ -117,6 +117,7 @@ type queryCursor struct {
 func catalogQueryFingerprint(pack string, q resourcefs.Query) string {
 	q.Cursor, q.Generation = "", ""
 	q.Seek, q.WithTotal = "", false
+	q.Position, q.AtKey = nil, ""
 	parts := []any{pack, q}
 	if catalogQueryHasRegex(q) {
 		parts = append(parts, catalogRegexFingerprintVersion())
@@ -232,6 +233,15 @@ func normalizeCatalogQuery(q resourcefs.Query) (resourcefs.Query, error) {
 	} else if q.Role != "" || q.RelatedRegistry != "" {
 		return q, ErrInvalidArgument
 	}
+	if q.Position != nil || q.AtKey != "" {
+		if q.Generation == "" || q.RelatedTo == "" || q.Cursor != "" || q.Seek != "" ||
+			(q.Sort != "" && q.Sort != "def") || q.Order != "asc" || q.Text != "" || len(q.Filters) != 0 ||
+			len(q.AtKey) > 128 || strings.ContainsRune(q.AtKey, 0) ||
+			(q.Position != nil && (*q.Position < 0 || q.AtKey != "")) {
+			return q, ErrInvalidArgument
+		}
+		q.WithTotal = true
+	}
 	return q, nil
 }
 
@@ -277,6 +287,16 @@ func (r *Repository) QueryCatalogResources(ctx context.Context, packID string, q
 		}
 		page.Generation, page.Completeness, page.Stale = g.id, g.completeness, g.stale
 		statement, args := catalogQueryStatementWithRegex(packID, g.id, q, cursor, regexSession)
+		if q.Position != nil || q.AtKey != "" {
+			position, err := tx.catalogRecipeLocation(ctx, q, statement, args)
+			if err != nil {
+				return err
+			}
+			start := position - position%q.Limit
+			page.Start, page.SelectionIndex = &start, &position
+			statement += " OFFSET :page_start"
+			args = append(args, sql.Named("page_start", start))
+		}
 		rows, err := tx.db.QueryContext(ctx, statement, args...)
 		if err != nil {
 			return err
@@ -311,7 +331,7 @@ func (r *Repository) QueryCatalogResources(ctx context.Context, packID string, q
 			}
 		}
 		if len(anchors) > 0 {
-			previous, next := q.Cursor != "", extra
+			previous, next := q.Cursor != "" || (page.Start != nil && *page.Start > 0), extra
 			if q.Seek == "last" {
 				previous, next = extra, false
 			} else if cursor.Before {
@@ -337,6 +357,9 @@ func (r *Repository) QueryCatalogResources(ctx context.Context, packID string, q
 			}
 			page.Total = &total
 		}
+		if page.SelectionIndex != nil && (page.Total == nil || int64(*page.SelectionIndex) >= *page.Total) {
+			return ErrCatalogKeyNotFound
+		}
 		if len(page.Resources) > 0 {
 			return tx.queryRecipeRelations(ctx, packID, g.id, page.Resources)
 		}
@@ -350,6 +373,25 @@ func (r *Repository) QueryCatalogResources(ctx context.Context, packID string, q
 		return resourcefs.Page{}, err
 	}
 	return page, err
+}
+
+// catalogRecipeLocation computes an ordinal in the same ordered relation
+// set and database snapshot used for the page. A linked key cannot resolve to
+// some other neighbor just because the generation changed.
+func (r *Repository) catalogRecipeLocation(ctx context.Context, q resourcefs.Query, pageSQL string, args []any) (int, error) {
+	if q.Position != nil {
+		return *q.Position, nil
+	}
+	ordered := strings.TrimSuffix(pageSQL, " LIMIT :limit")
+	statement := `SELECT ordinal FROM (
+		SELECT query_key, ROW_NUMBER() OVER (ORDER BY query_sort,query_key)-1 AS ordinal FROM (` + ordered + `)
+	) WHERE query_key=:target_key`
+	var ordinal int
+	err := r.db.QueryRowContext(ctx, statement, append(args, sql.Named("target_key", q.AtKey))...).Scan(&ordinal)
+	if errors.Is(err, sql.ErrNoRows) {
+		return 0, ErrCatalogKeyNotFound
+	}
+	return ordinal, err
 }
 
 func (r *Repository) queryRecipeRelations(ctx context.Context, pack, generation string, resources []resourcefs.Resource) error {

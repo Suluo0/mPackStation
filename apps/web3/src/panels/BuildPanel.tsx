@@ -185,7 +185,8 @@ export function BuildPanel() {
     setBusy('import-files'); setError(null); setMsg(null);
     try {
       const result = await registerExistingImportOverrides(packId, archive);
-      setMsg(`补登记 ${result.registered} 项，已有 ${result.unchanged} 项，未匹配 ${result.unmatched} 项。`);
+      setMsg(`补登记 ${result.registered} 项，已有 ${result.unchanged} 项，未匹配 ${result.unmatched} 项。${result.unverifiedVariants
+        ? ` 另有 ${result.unverifiedVariants} 项归档独有文件无法确认来源，已跳过。` : ''}`);
       setCheckRefresh(value => value + 1);
       refresh();
     } catch (e) {

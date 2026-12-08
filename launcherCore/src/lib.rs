@@ -8,6 +8,7 @@ pub mod error;
 pub mod install;
 pub mod lock;
 pub mod platform;
+pub mod process_output;
 pub mod protocol;
 
 pub mod auth;

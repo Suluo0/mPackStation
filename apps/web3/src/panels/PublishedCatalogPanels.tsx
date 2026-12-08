@@ -54,7 +54,7 @@ export function ItemsPanel() {
       <span className="grow">{row.displayName}</span><span className="sub">{row.id.split(':')[0]}</span>
     </div>)}<WindowControls value={value}/>
   </div>{menu.menu}
-    {menu.quick && <ItemQuickView packId={packId} itemId={menu.quick.id} anchor={menu.quick} onClose={() => menu.setQuick(null)} onOpenGraph={(id,rd) => menu.gotoLens(id,{mode:'graph',rd:rd==='in'?'in':null})}/>}
+    {menu.quick && <ItemQuickView packId={packId} itemId={menu.quick.id} anchor={menu.quick} onClose={() => menu.setQuick(null)} onOpenGraph={(id,rd,recipeKey) => menu.gotoLens(id,{mode:'graph',rd:rd==='in'?'in':null,recipeKey})}/>}
   </div>;
 }
 
@@ -84,13 +84,13 @@ export function RecipesPanel() {
         onContextMenu={e => menu.open(e,[
           {label:'复制配方 ID',icon:'copy',action:() => {void clipboard.copy(row.id);}},
           {label:'复制产物 ID',icon:'copy',disabled:!ref,action:() => {if(ref)void clipboard.copy(ref.id);}},
-          {label:'查看产物配方',icon:'search',disabled:ref?.kind!=='item',action:() => {if(ref?.kind==='item')setFocus({kind:'item',id:ref.id},{mode:'graph',patch:{rd:null,r:null,rpath:null}});}},
+          {label:'查看产物配方',icon:'search',disabled:ref?.kind!=='item',action:() => {if(ref?.kind==='item')setFocus({kind:'item',id:ref.id},{mode:'graph',patch:{rd:null,r:null,rkey:row.keyId,rpath:null}});}},
         ])}>
         {name && <PublishedItemIcon pack={packId} generation={state!.generation} item={name}/>}
         <span className="grow">{name?.displayName ?? (ref ? `${ref.kind==='item_tag'?'#':''}${ref.id}` : '暂无法预览产物')}{ref?.certainty==='conditional'?'（待确认）':''}</span>
         <span className="sub">{machineOf(row.type)}</span>
       </div>;
     })}<WindowControls value={value}/>
-    {current && state?.generation && <div><button className="p-btn" onClick={() => setSelected(null)}>关闭预览</button><PublishedRecipeCard key={`${state.generation}:${current.keyId}`} packId={packId} generation={state.generation} row={current} onDrill={id => setFocus({kind:'item',id},{mode:'graph',patch:{rd:null,r:null,rpath:null}})}/></div>}
+    {current && state?.generation && <div><button className="p-btn" onClick={() => setSelected(null)}>关闭预览</button><PublishedRecipeCard key={`${state.generation}:${current.keyId}`} packId={packId} generation={state.generation} row={current} onDrill={id => setFocus({kind:'item',id},{mode:'graph',patch:{rd:null,r:null,rkey:null,rpath:null}})}/></div>}
   </div>{menu.menu}</div>;
 }

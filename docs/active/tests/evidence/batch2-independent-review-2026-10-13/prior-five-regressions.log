@@ -1,0 +1,28 @@
+=== RUN   TestPrimaryReviewSecretProductionReader
+--- PASS: TestPrimaryReviewSecretProductionReader (0.22s)
+=== RUN   TestPrimaryReviewSecretWriteTransaction
+--- PASS: TestPrimaryReviewSecretWriteTransaction (0.40s)
+=== RUN   TestPrimaryReviewSecretReadTransaction
+--- PASS: TestPrimaryReviewSecretReadTransaction (0.39s)
+PASS
+ok  	mpackstation/internal/store	1.126s
+=== RUN   TestPrimaryReviewTimedOutHandlerCannotOverlapRetry
+2026/10/13 22:29:32 INFO task submitted task_id=id-001 kind=build title="review overlap fixture" pack_id="" max_attempts=3 idempotent=false
+2026/10/13 22:29:32 INFO task started task_id=id-001 worker=worker-a epoch=1 kind=build
+2026/10/13 22:29:32 WARN task handler outlived its turn; supervising leftover work task_id=id-001 epoch=1 kind=build worker=worker-a
+2026/10/13 22:29:32 ERROR task failed task_id=id-001 code=task_execution_timeout err="task execution deadline exceeded" attempt=1 max_attempts=3 retryable=false
+2026/10/13 22:29:33 INFO task started task_id=id-001 worker=worker-a epoch=2 kind=build
+2026/10/13 22:29:37 ERROR task handler work is quarantined: it did not exit within the drain grace task_id=id-001 epoch=1 kind=build worker=worker-a grace=5s
+2026/10/13 22:29:38 ERROR refusing to start an attempt while previous handler work is active task_id=id-001 kind=build epoch=2 error="previous handler work is still active: task id-001 epoch 1 exceeded the 5s drain grace"
+2026/10/13 22:29:38 WARN task failed, retry scheduled task_id=id-001 code=task_orphan_work_active err="previous handler work is still active: task id-001 epoch 1 exceeded the 5s drain grace" attempt=1 max_attempts=3 delay_ms=1000 retryable=true
+2026/10/13 22:29:38 WARN supervised task handler work exited task_id=id-001 epoch=1 kind=build worker=worker-a state=quarantined alive=5.1170423s
+--- PASS: TestPrimaryReviewTimedOutHandlerCannotOverlapRetry (5.38s)
+=== RUN   TestPrimaryReviewTerminalCommitSurvivesHeartbeat
+2026/10/13 22:29:38 INFO task submitted task_id=id-001 kind=build title="review heartbeat fixture" pack_id="" max_attempts=3 idempotent=false
+2026/10/13 22:29:38 INFO task started task_id=id-001 worker=worker-a epoch=1 kind=build
+2026/10/13 22:29:38 INFO task succeeded task_id=id-001 message="completed business operation"
+2026/10/13 22:29:38 WARN task handler outlived its turn; supervising leftover work task_id=id-001 epoch=1 kind=build worker=worker-a
+2026/10/13 22:29:38 WARN supervised task handler work exited task_id=id-001 epoch=1 kind=build worker=worker-a state=draining alive=0s
+--- PASS: TestPrimaryReviewTerminalCommitSurvivesHeartbeat (0.07s)
+PASS
+ok  	mpackstation/internal/task	5.552s

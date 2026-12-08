@@ -1,0 +1,22 @@
+=== RUN   TestAtomicLeaseWindowChecksClockAfterWriterLockWait
+2026/10/15 11:24:59 INFO task submitted task_id=id-001 kind=publish title=publish pack_id="" max_attempts=3 idempotent=false
+2026/10/15 11:24:59 INFO task started task_id=id-001 worker=worker epoch=1 kind=publish
+--- PASS: TestAtomicLeaseWindowChecksClockAfterWriterLockWait (0.04s)
+=== RUN   TestAtomicLeaseWindowChecksClockAfterWriterLockWait
+2026/10/15 11:24:59 INFO task submitted task_id=id-001 kind=publish title=publish pack_id="" max_attempts=3 idempotent=false
+2026/10/15 11:24:59 INFO task started task_id=id-001 worker=worker epoch=1 kind=publish
+--- PASS: TestAtomicLeaseWindowChecksClockAfterWriterLockWait (0.02s)
+=== RUN   TestAtomicLeaseWindowChecksClockAfterWriterLockWait
+2026/10/15 11:24:59 INFO task submitted task_id=id-001 kind=publish title=publish pack_id="" max_attempts=3 idempotent=false
+2026/10/15 11:24:59 INFO task started task_id=id-001 worker=worker epoch=1 kind=publish
+--- PASS: TestAtomicLeaseWindowChecksClockAfterWriterLockWait (0.02s)
+=== RUN   TestAtomicLeaseWindowChecksClockAfterWriterLockWait
+2026/10/15 11:24:59 INFO task submitted task_id=id-001 kind=publish title=publish pack_id="" max_attempts=3 idempotent=false
+2026/10/15 11:24:59 INFO task started task_id=id-001 worker=worker epoch=1 kind=publish
+--- PASS: TestAtomicLeaseWindowChecksClockAfterWriterLockWait (0.02s)
+=== RUN   TestAtomicLeaseWindowChecksClockAfterWriterLockWait
+2026/10/15 11:24:59 INFO task submitted task_id=id-001 kind=publish title=publish pack_id="" max_attempts=3 idempotent=false
+2026/10/15 11:24:59 INFO task started task_id=id-001 worker=worker epoch=1 kind=publish
+--- PASS: TestAtomicLeaseWindowChecksClockAfterWriterLockWait (0.02s)
+PASS
+ok  	mpackstation/internal/task	0.211s

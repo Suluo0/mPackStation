@@ -1,0 +1,184 @@
+?   	mpackstation/cmd/server	[no test files]
+ok  	mpackstation/internal/application/composition	1.772s
+ok  	mpackstation/internal/blobstore	1.528s
+ok  	mpackstation/internal/catalogrecipe	(cached)
+ok  	mpackstation/internal/catalogresolver	0.044s
+ok  	mpackstation/internal/catalogtext	(cached)
+ok  	mpackstation/internal/config	(cached)
+ok  	mpackstation/internal/httpapi	40.865s
+ok  	mpackstation/internal/instlock	(cached)
+ok  	mpackstation/internal/logging	(cached)
+ok  	mpackstation/internal/obs	(cached)
+ok  	mpackstation/internal/platform	1.500s
+ok  	mpackstation/internal/provider	(cached)
+ok  	mpackstation/internal/service	87.555s
+ok  	mpackstation/internal/service/launcher	2.587s
+ok  	mpackstation/internal/store	58.416s
+2026/10/15 11:30:09 INFO task submitted task_id=t-1792035009323314600-1 kind=parse_mod_content title=Parse pack_id=pack-a max_attempts=3 idempotent=false
+2026/10/15 11:30:09 INFO task started task_id=t-1792035009323314600-1 worker=worker epoch=1 kind=parse_mod_content
+2026/10/15 11:30:09 INFO task submitted task_id=t-1792035009373269200-7 kind=parse_mod_content title=Parse pack_id=pack-a max_attempts=3 idempotent=false
+2026/10/15 11:30:09 INFO task submitted task_id=t-1792035009376969000-9 kind=parse_mod_content title=Parse pack_id=pack-b max_attempts=3 idempotent=false
+2026/10/15 11:30:09 INFO task submitted task_id=t-1792035009382483100-11 kind=parse_mod_content title=Parse pack_id=pack-a max_attempts=3 idempotent=false
+2026/10/15 11:30:09 INFO task submitted task_id=t-1792035009388967100-13 kind=parse_mod_content title=Parse pack_id=pack-a max_attempts=3 idempotent=true
+2026/10/15 11:30:09 INFO task submitted task_id=id-001 kind=publish title=publish pack_id="" max_attempts=3 idempotent=false
+2026/10/15 11:30:09 INFO task started task_id=id-001 worker=worker epoch=1 kind=publish
+2026/10/15 11:30:09 INFO task submitted task_id=id-001 kind=publish title=publish pack_id="" max_attempts=3 idempotent=false
+2026/10/15 11:30:09 INFO task started task_id=id-001 worker=worker epoch=1 kind=publish
+--- FAIL: TestAtomicLeaseWindowChecksClockAfterWriterLockWait (0.11s)
+    atomic_lease_window_test.go:107: phase returned before writer lock wait: lock task lease: database is locked (5) (SQLITE_BUSY)
+2026/10/15 11:30:09 INFO task submitted task_id=id-001 kind=publish title=publish pack_id="" max_attempts=3 idempotent=false
+2026/10/15 11:30:09 INFO task started task_id=id-001 worker=worker epoch=1 kind=publish
+2026/10/15 11:30:09 INFO task submitted task_id=id-001 kind=publish title=atomic pack_id="" max_attempts=3 idempotent=false
+2026/10/15 11:30:09 INFO task started task_id=id-001 worker=worker epoch=1 kind=publish
+2026/10/15 11:30:09 INFO task submitted task_id=id-001 kind=publish title=atomic pack_id="" max_attempts=3 idempotent=false
+2026/10/15 11:30:09 INFO task started task_id=id-001 worker=worker epoch=1 kind=publish
+2026/10/15 11:30:10 INFO task submitted task_id=id-001 kind=publish title=atomic pack_id="" max_attempts=3 idempotent=false
+2026/10/15 11:30:10 INFO task started task_id=id-001 worker=worker epoch=1 kind=publish
+2026/10/15 11:30:10 INFO task submitted task_id=id-001 kind=publish title=atomic pack_id="" max_attempts=3 idempotent=false
+2026/10/15 11:30:10 INFO task started task_id=id-001 worker=worker epoch=1 kind=publish
+2026/10/15 11:30:10 INFO task submitted task_id=id-001 kind=build title="commit fixture" pack_id="" max_attempts=3 idempotent=false
+2026/10/15 11:30:10 INFO task started task_id=id-001 worker=worker-a epoch=1 kind=build
+2026/10/15 11:30:10 INFO business commit applied task_id=id-001 operation=build owner=worker-a epoch=1 input_version=preview-1:1024:1700000000000 has_business_write=false
+2026/10/15 11:30:10 INFO task succeeded task_id=id-001 message=succeeded
+2026/10/15 11:30:10 INFO task submitted task_id=id-001 kind=build title="cancel fixture" pack_id="" max_attempts=3 idempotent=false
+2026/10/15 11:30:10 INFO task started task_id=id-001 worker=worker-a epoch=1 kind=build
+2026/10/15 11:30:10 INFO task submitted task_id=id-001 kind=build title="stale fixture" pack_id="" max_attempts=3 idempotent=false
+2026/10/15 11:30:10 INFO task started task_id=id-001 worker=worker-a epoch=1 kind=build
+2026/10/15 11:30:10 WARN task handler outlived its turn; supervising leftover work task_id=id-001 epoch=1 kind=build worker=worker-a
+2026/10/15 11:30:10 WARN supervised task handler work exited task_id=id-001 epoch=1 kind=build worker=worker-a state=draining alive=10.8003ms
+2026/10/15 11:30:10 INFO skip stale cancellation task_id=id-001 worker=worker-a epoch=1
+2026/10/15 11:30:10 INFO task submitted task_id=id-001 kind=build title="input fixture" pack_id="" max_attempts=3 idempotent=false
+2026/10/15 11:30:10 INFO task started task_id=id-001 worker=worker-a epoch=1 kind=build
+2026/10/15 11:30:10 WARN task failed, retry scheduled task_id=id-001 code=task_failed err="business commit not authorized: input version changed from \"preview-1:1024:1700000000000\" to \"preview-1:2048:1700000000001\"" attempt=1 max_attempts=3 delay_ms=1000 retryable=true
+2026/10/15 11:30:10 INFO task submitted task_id=id-001 kind=build title="scope fixture" pack_id="" max_attempts=3 idempotent=false
+2026/10/15 11:30:10 INFO task started task_id=id-001 worker=worker-a epoch=1 kind=build
+2026/10/15 11:30:10 INFO task succeeded task_id=id-001 message=succeeded
+2026/10/15 11:30:10 INFO task submitted task_id=id-001 kind=build title="authority fixture" pack_id="" max_attempts=3 idempotent=false
+2026/10/15 11:30:10 INFO task submitted task_id=id-001 kind=build title="fence fixture" pack_id="" max_attempts=3 idempotent=false
+2026/10/15 11:30:10 INFO task started task_id=id-001 worker=worker-a epoch=1 kind=build
+2026/10/15 11:30:10 INFO task submitted task_id=id-001 kind=build title="fence fixture" pack_id="" max_attempts=3 idempotent=false
+2026/10/15 11:30:10 INFO task started task_id=id-001 worker=worker-a epoch=1 kind=build
+2026/10/15 11:30:10 INFO task submitted task_id=id-001 kind=build title="fence fixture" pack_id="" max_attempts=3 idempotent=false
+2026/10/15 11:30:10 INFO task started task_id=id-001 worker=worker-a epoch=1 kind=build
+2026/10/15 11:30:10 INFO business commit applied task_id=id-001 operation=build owner=worker-a epoch=1 input_version=input-v1 has_business_write=true
+2026/10/15 11:30:10 INFO task submitted task_id=id-001 kind=index title="file index" pack_id="" max_attempts=3 idempotent=false
+2026/10/15 11:30:10 INFO task started task_id=id-001 worker=same-worker epoch=1 kind=index
+2026/10/15 11:30:10 WARN expired task leases recovered count=1
+2026/10/15 11:30:10 INFO task started task_id=id-001 worker=same-worker epoch=2 kind=index
+2026/10/15 11:30:10 INFO task submitted task_id=id-001 kind=index title="file index" pack_id="" max_attempts=3 idempotent=false
+2026/10/15 11:30:10 INFO task started task_id=id-001 worker=same-worker epoch=1 kind=index
+2026/10/15 11:30:10 WARN task failed, retry scheduled task_id=id-001 code=task_failed err="task failed" attempt=1 max_attempts=3 delay_ms=1000 retryable=true
+2026/10/15 11:30:10 INFO task started task_id=id-001 worker=same-worker epoch=2 kind=index
+2026/10/15 11:30:10 INFO task submitted task_id=id-001 kind=index title="file index" pack_id="" max_attempts=3 idempotent=false
+2026/10/15 11:30:10 INFO task started task_id=id-001 worker=same-worker epoch=1 kind=index
+2026/10/15 11:30:10 INFO task started task_id=id-001 worker=same-worker epoch=2 kind=index
+2026/10/15 11:30:10 INFO task submitted task_id=id-001 kind=index title="file index" pack_id="" max_attempts=3 idempotent=false
+2026/10/15 11:30:10 INFO task started task_id=id-001 worker=same-worker epoch=1 kind=index
+2026/10/15 11:30:10 INFO task started task_id=id-001 worker=same-worker epoch=2 kind=index
+2026/10/15 11:30:10 INFO task submitted task_id=id-001 kind=download title=下载 pack_id="" max_attempts=3 idempotent=true
+2026/10/15 11:30:10 INFO task submitted task_id=id-001 kind=download title=下载 pack_id=pack-a max_attempts=3 idempotent=true
+2026/10/15 11:30:10 INFO task submitted task_id=id-001 kind=build title=构建 pack_id="" max_attempts=3 idempotent=false
+2026/10/15 11:30:11 INFO task started task_id=id-001 worker=worker-a epoch=1 kind=build
+2026/10/15 11:30:11 INFO task succeeded task_id=id-001 message="handler owned the outcome"
+2026/10/15 11:30:11 INFO task submitted task_id=id-001 kind=build title=构建 pack_id="" max_attempts=3 idempotent=false
+2026/10/15 11:30:11 INFO task started task_id=id-001 worker=worker-a epoch=1 kind=build
+2026/10/15 11:30:11 ERROR task failed task_id=id-001 code=domain_rejected err=领域校验失败 attempt=1 max_attempts=3 retryable=false
+2026/10/15 11:30:11 INFO task submitted task_id=id-001 kind=build title=构建 pack_id="" max_attempts=3 idempotent=false
+2026/10/15 11:30:11 INFO task started task_id=id-001 worker=worker-a epoch=1 kind=build
+2026/10/15 11:30:11 WARN task handler outlived its turn; supervising leftover work task_id=id-001 epoch=1 kind=build worker=worker-a
+2026/10/15 11:30:11 WARN supervised task handler work exited task_id=id-001 epoch=1 kind=build worker=worker-a state=draining alive=9.832ms
+2026/10/15 11:30:11 INFO skip stale cancellation task_id=id-001 worker=worker-a epoch=1
+2026/10/15 11:30:11 INFO task submitted task_id=id-001 kind=build title=构建 pack_id="" max_attempts=3 idempotent=false
+2026/10/15 11:30:11 INFO task started task_id=id-001 worker=worker-a epoch=1 kind=build
+2026/10/15 11:30:11 ERROR task handler panicked task_id=id-001 kind=build panic="handler bug"
+2026/10/15 11:30:11 ERROR task failed task_id=id-001 code=task_panic err="task handler panicked: handler bug" attempt=1 max_attempts=3 retryable=false
+2026/10/15 11:30:11 INFO task submitted task_id=id-001 kind=build title=构建 pack_id="" max_attempts=3 idempotent=false
+2026/10/15 11:30:11 INFO task started task_id=id-001 worker=worker-a epoch=1 kind=build
+2026/10/15 11:30:11 WARN task handler outlived its turn; supervising leftover work task_id=id-001 epoch=1 kind=build worker=worker-a
+2026/10/15 11:30:11 ERROR task failed task_id=id-001 code=task_execution_timeout err="task execution deadline exceeded" attempt=1 max_attempts=3 retryable=false
+2026/10/15 11:30:11 WARN supervised task handler work exited task_id=id-001 epoch=1 kind=build worker=worker-a state=draining alive=9.5509ms
+2026/10/15 11:30:11 INFO task submitted task_id=id-001 kind=build title=构建 pack_id="" max_attempts=3 idempotent=false
+2026/10/15 11:30:11 INFO task started task_id=id-001 worker=worker-a epoch=1 kind=build
+2026/10/15 11:30:11 INFO task submitted task_id=p4-id-b kind=index title="index fixture" pack_id="" max_attempts=1 idempotent=false
+2026/10/15 11:30:11 INFO task started task_id=p4-id-b worker=worker-a epoch=1 kind=index
+2026/10/15 11:30:11 INFO task succeeded task_id=p4-id-b message=succeeded
+2026/10/15 11:30:11 INFO task submitted task_id=p4-id-b kind=download title="fenced fixture" pack_id="" max_attempts=3 idempotent=false
+2026/10/15 11:30:11 INFO task started task_id=p4-id-b worker=worker-a epoch=1 kind=download
+2026/10/15 11:30:12 INFO task submitted task_id=p4-id-b kind=resolve title=resolve pack_id="" max_attempts=3 idempotent=true
+2026/10/15 11:30:12 INFO task submitted task_id=concurrent-b kind=index title=concurrent pack_id="" max_attempts=3 idempotent=true
+2026/10/15 11:30:12 INFO task submitted task_id=p4-id-b kind=build title="pause fixture" pack_id="" max_attempts=1 idempotent=false
+2026/10/15 11:30:12 INFO task started task_id=p4-id-b worker=worker-a epoch=1 kind=build
+2026/10/15 11:30:12 INFO task submitted task_id=p4-id-k kind=import title="recovery fixture" pack_id="" max_attempts=3 idempotent=false
+2026/10/15 11:30:12 WARN expired task leases recovered count=1
+2026/10/15 11:30:12 INFO task submitted task_id=p4-id-b kind=index title="run once" pack_id="" max_attempts=3 idempotent=false
+2026/10/15 11:30:12 INFO task started task_id=p4-id-b worker=worker-run epoch=1 kind=index
+2026/10/15 11:30:12 INFO task succeeded task_id=p4-id-b message=succeeded
+2026/10/15 11:30:12 INFO task submitted task_id=t-1792035012827285600-16 kind=build title="silent work" pack_id="" max_attempts=3 idempotent=false
+2026/10/15 11:30:12 INFO task started task_id=t-1792035012827285600-16 worker=worker epoch=1 kind=build
+2026/10/15 11:30:15 INFO task succeeded task_id=t-1792035012827285600-16 message=succeeded
+2026/10/15 11:30:15 INFO task submitted task_id=t-1792035015844502200-21 kind=build title="pause work" pack_id="" max_attempts=3 idempotent=false
+2026/10/15 11:30:15 INFO task started task_id=t-1792035015844502200-21 worker=worker epoch=1 kind=build
+2026/10/15 11:30:15 INFO task submitted task_id=id-001 kind=build title="overlap fixture" pack_id="" max_attempts=3 idempotent=false
+2026/10/15 11:30:15 INFO task started task_id=id-001 worker=worker-a epoch=1 kind=build
+2026/10/15 11:30:15 WARN task handler outlived its turn; supervising leftover work task_id=id-001 epoch=1 kind=build worker=worker-a
+2026/10/15 11:30:15 ERROR task failed task_id=id-001 code=task_execution_timeout err="task execution deadline exceeded" attempt=1 max_attempts=3 retryable=false
+2026/10/15 11:30:15 INFO task started task_id=id-001 worker=worker-a epoch=2 kind=build
+2026/10/15 11:30:16 ERROR task handler work is quarantined: it did not exit within the drain grace task_id=id-001 epoch=1 kind=build worker=worker-a grace=80ms
+2026/10/15 11:30:16 ERROR refusing to start an attempt while previous handler work is active task_id=id-001 kind=build epoch=2 error="previous handler work is still active: task id-001 epoch 1 exceeded the 80ms drain grace"
+2026/10/15 11:30:16 WARN task failed, retry scheduled task_id=id-001 code=task_orphan_work_active err="previous handler work is still active: task id-001 epoch 1 exceeded the 80ms drain grace" attempt=1 max_attempts=3 delay_ms=1000 retryable=true
+2026/10/15 11:30:16 WARN supervised task handler work exited task_id=id-001 epoch=1 kind=build worker=worker-a state=quarantined alive=100.5979ms
+2026/10/15 11:30:16 INFO task submitted task_id=id-001 kind=build title="late commit fixture" pack_id="" max_attempts=3 idempotent=false
+2026/10/15 11:30:16 INFO task started task_id=id-001 worker=worker-a epoch=1 kind=build
+2026/10/15 11:30:16 WARN task handler outlived its turn; supervising leftover work task_id=id-001 epoch=1 kind=build worker=worker-a
+2026/10/15 11:30:16 ERROR task failed task_id=id-001 code=task_execution_timeout err="task execution deadline exceeded" attempt=1 max_attempts=3 retryable=false
+2026/10/15 11:30:16 WARN supervised task handler work exited task_id=id-001 epoch=1 kind=build worker=worker-a state=draining alive=4.7812ms
+2026/10/15 11:30:16 INFO task submitted task_id=id-001 kind=build title="owner fixture" pack_id="" max_attempts=3 idempotent=false
+2026/10/15 11:30:16 INFO task started task_id=id-001 worker=worker-a epoch=1 kind=build
+2026/10/15 11:30:16 WARN task handler outlived its turn; supervising leftover work task_id=id-001 epoch=1 kind=build worker=worker-a
+2026/10/15 11:30:16 ERROR task failed task_id=id-001 code=task_execution_timeout err="task execution deadline exceeded" attempt=1 max_attempts=3 retryable=false
+2026/10/15 11:30:16 WARN supervised task handler work exited task_id=id-001 epoch=1 kind=build worker=worker-a state=draining alive=3.8564ms
+2026/10/15 11:30:16 INFO task submitted task_id=id-001 kind=build title="quarantine fixture" pack_id="" max_attempts=3 idempotent=false
+2026/10/15 11:30:16 INFO task started task_id=id-001 worker=worker-a epoch=1 kind=build
+2026/10/15 11:30:16 WARN task handler outlived its turn; supervising leftover work task_id=id-001 epoch=1 kind=build worker=worker-a
+2026/10/15 11:30:16 ERROR task failed task_id=id-001 code=task_execution_timeout err="task execution deadline exceeded" attempt=1 max_attempts=3 retryable=false
+2026/10/15 11:30:16 ERROR task handler work is quarantined: it did not exit within the drain grace task_id=id-001 epoch=1 kind=build worker=worker-a grace=300ms
+2026/10/15 11:30:16 WARN supervised task handler work exited task_id=id-001 epoch=1 kind=build worker=worker-a state=quarantined alive=304.1244ms
+2026/10/15 11:30:16 INFO task submitted task_id=id-001 kind=build title="unwind fixture" pack_id="" max_attempts=3 idempotent=false
+2026/10/15 11:30:16 INFO task started task_id=id-001 worker=worker-a epoch=1 kind=build
+2026/10/15 11:30:16 WARN task handler outlived its turn; supervising leftover work task_id=id-001 epoch=1 kind=build worker=worker-a
+2026/10/15 11:30:16 INFO task started task_id=id-001 worker=worker-a epoch=2 kind=build
+2026/10/15 11:30:16 WARN supervised task handler work exited task_id=id-001 epoch=1 kind=build worker=worker-a state=draining alive=120.2149ms
+2026/10/15 11:30:16 INFO task succeeded task_id=id-001 message=succeeded
+2026/10/15 11:30:16 INFO task submitted task_id=id-001 kind=build title="drain fixture" pack_id="" max_attempts=3 idempotent=false
+2026/10/15 11:30:16 INFO task started task_id=id-001 worker=worker-a epoch=1 kind=build
+2026/10/15 11:30:16 WARN task handler outlived its turn; supervising leftover work task_id=id-001 epoch=1 kind=build worker=worker-a
+2026/10/15 11:30:16 ERROR task failed task_id=id-001 code=task_execution_timeout err="task execution deadline exceeded" attempt=1 max_attempts=3 retryable=false
+2026/10/15 11:30:16 ERROR task handler work is quarantined: it did not exit within the drain grace task_id=id-001 epoch=1 kind=build worker=worker-a grace=150ms
+2026/10/15 11:30:16 ERROR task handler work still running at drain task_id=id-001 epoch=1 kind=build worker=worker-a state=quarantined
+2026/10/15 11:30:16 WARN supervised task handler work exited task_id=id-001 epoch=1 kind=build worker=worker-a state=quarantined alive=154.6238ms
+2026/10/15 11:30:16 INFO task submitted task_id=id-001 kind=build title="heartbeat fixture" pack_id="" max_attempts=3 idempotent=false
+2026/10/15 11:30:16 INFO task started task_id=id-001 worker=worker-a epoch=1 kind=build
+2026/10/15 11:30:16 INFO task succeeded task_id=id-001 message="completed business operation"
+2026/10/15 11:30:17 WARN task handler outlived its turn; supervising leftover work task_id=id-001 epoch=1 kind=build worker=worker-a
+2026/10/15 11:30:17 WARN supervised task handler work exited task_id=id-001 epoch=1 kind=build worker=worker-a state=draining alive=0s
+2026/10/15 11:30:17 INFO task submitted task_id=id-001 kind=build title="lease loss fixture" pack_id="" max_attempts=3 idempotent=false
+2026/10/15 11:30:17 INFO task started task_id=id-001 worker=worker-a epoch=1 kind=build
+2026/10/15 11:30:17 WARN task handler outlived its turn; supervising leftover work task_id=id-001 epoch=1 kind=build worker=worker-a
+2026/10/15 11:30:17 WARN supervised task handler work exited task_id=id-001 epoch=1 kind=build worker=worker-a state=draining alive=0s
+2026/10/15 11:30:17 INFO task submitted task_id=id-001 kind=download title=下载测试 pack_id="" max_attempts=3 idempotent=true
+2026/10/15 11:30:17 INFO task started task_id=id-001 worker=worker-a epoch=1 kind=download
+2026/10/15 11:30:17 INFO task submitted task_id=id-001 kind=resolve title=解析 pack_id="" max_attempts=3 idempotent=true
+2026/10/15 11:30:17 INFO task submitted task_id=id-001 kind=index title=索引 pack_id="" max_attempts=2 idempotent=false
+2026/10/15 11:30:17 INFO task started task_id=id-001 worker=worker-a epoch=1 kind=index
+2026/10/15 11:30:17 WARN task failed, retry scheduled task_id=id-001 code=upstream_timeout err=上游超时 attempt=1 max_attempts=2 delay_ms=1000 retryable=true
+2026/10/15 11:30:17 INFO task started task_id=id-001 worker=worker-b epoch=2 kind=index
+2026/10/15 11:30:17 ERROR task failed task_id=id-001 code=permanent err=最终失败 attempt=2 max_attempts=2 retryable=false
+2026/10/15 11:30:17 INFO task started task_id=id-001 worker=worker-c epoch=3 kind=index
+2026/10/15 11:30:17 WARN expired task leases recovered count=1
+2026/10/15 11:30:17 INFO task submitted task_id=id-001 kind=build title=构建 pack_id="" max_attempts=3 idempotent=false
+2026/10/15 11:30:17 INFO task started task_id=id-001 worker=worker-a epoch=1 kind=build
+2026/10/15 11:30:17 INFO task succeeded task_id=id-001 message=succeeded
+FAIL
+FAIL	mpackstation/internal/task	8.859s
+ok  	mpackstation/tools/index-mount-demo	1.530s
+FAIL

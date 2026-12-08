@@ -15,11 +15,50 @@ use crate::download::Downloader;
 use crate::error::{LauncherError, Result};
 use crate::java::JavaRegistry;
 use crate::lock::InstallContext;
+use crate::process_output::{bounded_lines, OwnedChild};
 
 pub mod fabric;
 pub mod forge;
 pub mod neoforge;
 pub mod quilt;
+
+use crate::download::cache::fetch_metadata;
+use crate::mrpack::{archive::checked_target, valid_digest, validate_version_component};
+
+async fn metadata_json<T: serde::de::DeserializeOwned>(url: &str) -> Result<T> {
+    serde_json::from_slice(&fetch_metadata(url).await?).map_err(|error| {
+        LauncherError::LoaderInstallFailed(format!("Invalid loader metadata: {error}"))
+    })
+}
+
+async fn metadata_text(url: &str) -> Result<String> {
+    String::from_utf8(fetch_metadata(url).await?)
+        .map_err(|_| LauncherError::LoaderInstallFailed("Invalid loader metadata encoding".into()))
+}
+
+async fn installer_digest(url: &str) -> Result<String> {
+    let checksum = metadata_text(&format!("{url}.sha1")).await?;
+    let digest = checksum.split_whitespace().next().unwrap_or_default();
+    if !valid_digest(digest, 40) {
+        return Err(LauncherError::LoaderInstallFailed(
+            "Installer checksum is unavailable".into(),
+        ));
+    }
+    Ok(digest.to_owned())
+}
+
+fn validate_profile_target(minecraft_dir: &Path, version: &str) -> Result<()> {
+    validate_version_component(version)?;
+    checked_target(minecraft_dir, &Path::new("versions").join(version), true)?;
+    checked_target(
+        minecraft_dir,
+        &Path::new("versions")
+            .join(version)
+            .join(format!("{version}.json")),
+        false,
+    )?;
+    Ok(())
+}
 
 /// 加载器类型
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -153,6 +192,7 @@ pub(crate) async fn ensure_vanilla_installed(
     mirror: crate::download::Mirror,
     context: &InstallContext,
 ) -> Result<()> {
+    validate_profile_target(minecraft_dir, mc_version)?;
     let json = minecraft_dir
         .join("versions")
         .join(mc_version)
@@ -181,7 +221,7 @@ const INSTALLER_OUTPUT_TAIL_LINES: usize = 25;
 /// mPackStation 自己就是启动器，不该依赖官方启动器留下的文件：
 /// 缺失时补一份最小可用骨架；**已存在则原样不动**，绝不覆盖用户已有的档案。
 pub(crate) fn ensure_launcher_profiles(minecraft_dir: &Path) -> Result<()> {
-    let path = minecraft_dir.join("launcher_profiles.json");
+    let path = checked_target(minecraft_dir, Path::new("launcher_profiles.json"), false)?;
     if path.is_file() {
         return Ok(());
     }
@@ -237,28 +277,30 @@ fn format_installer_failure(
 pub(crate) fn run_installer(invocation: &InstallerInvocation) -> Result<()> {
     ensure_launcher_profiles(&invocation.minecraft_dir)?;
 
-    let mut child = std::process::Command::new(&invocation.java_executable)
+    let mut command = std::process::Command::new(&invocation.java_executable);
+    command
         .args(installer_command_args(invocation))
-        // installer 会把 installer.log 落在 CWD，钉到实例目录便于事后翻。
         .current_dir(&invocation.minecraft_dir)
+        .stdin(std::process::Stdio::null())
         .stdout(std::process::Stdio::piped())
-        .stderr(std::process::Stdio::piped())
-        .spawn()
-        .map_err(|e| {
-            LauncherError::LoaderInstallFailed(format!(
-                "{:?}: 启动 installer 失败: {e}",
-                invocation.loader
-            ))
-        })?;
+        .stderr(std::process::Stdio::piped());
+    let mut child = OwnedChild::spawn(&mut command).map_err(|e| {
+        LauncherError::LoaderInstallFailed(format!(
+            "{:?}: 启动 installer 失败: {e}",
+            invocation.loader
+        ))
+    })?;
 
     let tail: std::sync::Arc<std::sync::Mutex<std::collections::VecDeque<String>>> =
         Default::default();
     let pumps: Vec<std::thread::JoinHandle<()>> = [
         child
+            .child
             .stdout
             .take()
             .map(|s| Box::new(s) as Box<dyn std::io::Read + Send>),
         child
+            .child
             .stderr
             .take()
             .map(|s| Box::new(s) as Box<dyn std::io::Read + Send>),
@@ -268,29 +310,22 @@ pub(crate) fn run_installer(invocation: &InstallerInvocation) -> Result<()> {
     .map(|stream| {
         let tail = std::sync::Arc::clone(&tail);
         std::thread::spawn(move || {
-            use std::io::BufRead;
-            for line in std::io::BufReader::new(stream)
-                .lines()
-                .map_while(std::result::Result::ok)
-            {
+            let _ = bounded_lines(stream, |line| {
                 eprintln!("[installer] {line}");
                 let mut tail = tail.lock().unwrap_or_else(|e| e.into_inner());
                 push_tail_line(&mut tail, line);
-            }
+            });
         })
     })
     .collect();
 
-    let status = child.wait().map_err(|e| {
-        LauncherError::LoaderInstallFailed(format!(
-            "{:?}: 等待 installer 失败: {e}",
-            invocation.loader
-        ))
-    })?;
+    let status = child.wait(std::time::Duration::from_secs(600));
     for pump in pumps {
         let _ = pump.join();
     }
-
+    let status = status.map_err(|error| {
+        LauncherError::LoaderInstallFailed(format!("{:?}: installer: {error}", invocation.loader))
+    })?;
     if status.success() {
         return Ok(());
     }

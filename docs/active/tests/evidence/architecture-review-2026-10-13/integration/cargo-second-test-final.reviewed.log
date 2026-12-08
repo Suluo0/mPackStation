@@ -1,0 +1,40 @@
+   Compiling mpack-launcher v0.1.0 (<repo>\launcherCore)
+warning: unused import: `super::*`
+  --> src\loader\fabric.rs:77:9
+   |
+77 |     use super::*;
+   |         ^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `super::*`
+  --> src\loader\quilt.rs:77:9
+   |
+77 |     use super::*;
+   |         ^^^^^^^^
+
+error[E0277]: `StagedFile` doesn't implement `Debug`
+   --> src\download\cache.rs:775:28
+    |
+775 |         assert!(task.await.unwrap_err().is_cancelled());
+    |                            ^^^^^^^^^^ the trait `Debug` is not implemented for `StagedFile`
+    |
+help: the trait `Debug` is conditionally implemented for `std::result::Result<T, E>`
+   --> /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library\core\src\result.rs:552:15
+   ::: /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library\core\src\result.rs:557:16
+    |
+    = note: unsatisfied requirement introduced here: `StagedFile: Debug`
+    = note: required for `std::result::Result<StagedFile, error::LauncherError>` to implement `Debug`
+note: required by a bound in `std::result::Result::<T, E>::unwrap_err`
+   --> /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library\core\src\result.rs:1322:4
+help: consider annotating `StagedFile` with `#[derive(Debug)]`
+   --> src\download\owned_io.rs:125:1
+    |
+125 + #[derive(Debug)]
+126 | pub(crate) struct StagedFile {
+    |
+
+For more information about this error, try `rustc --explain E0277`.
+warning: `mpack-launcher` (lib test) generated 2 warnings
+error: could not compile `mpack-launcher` (lib test) due to 1 previous error; 2 warnings emitted
+warning: build failed, waiting for other jobs to finish...

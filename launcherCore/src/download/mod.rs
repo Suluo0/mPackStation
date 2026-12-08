@@ -15,7 +15,7 @@ mod owned_io;
 pub use mirror::Mirror;
 
 use std::collections::HashMap;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use mc_launcher_core::core::maven::MavenCoordinate;
 use mc_launcher_core::core::rules::{evaluate_rules, FeatureSet};
@@ -24,6 +24,9 @@ use mc_launcher_core::platform::Platform;
 use serde::Deserialize;
 
 use crate::error::LauncherError;
+use crate::mrpack::{
+    archive::checked_target, safe_join_relative, valid_digest, validate_version_component,
+};
 use crate::Result;
 
 use self::concurrent::{ConcurrentDownloader, DownloadGroup};
@@ -76,10 +79,20 @@ impl Downloader {
 
         // 3. 下载并解析 asset index，然后下载 assets
         if let Some(asset_index) = &version.asset_index {
-            let assets_dir = minecraft_dir.join("assets");
-            let index_path = assets_dir
-                .join("indexes")
-                .join(format!("{}.json", asset_index.id));
+            validate_version_component(&asset_index.id)?;
+            if !valid_digest(&asset_index.sha1, 40)
+                || asset_index.size <= 0
+                || asset_index.size as usize > cache::MAX_METADATA_BYTES
+            {
+                return Err(LauncherError::InvalidArgument(
+                    "Invalid asset index verification metadata".into(),
+                ));
+            }
+            let index_path = checked_target(
+                minecraft_dir,
+                &Path::new("assets/indexes").join(format!("{}.json", asset_index.id)),
+                false,
+            )?;
 
             // 下载 asset index
             let index_item = DownloadItem::new(
@@ -103,12 +116,21 @@ impl Downloader {
             let mut asset_items = Vec::new();
             for (_path, obj) in &asset_index_data.objects {
                 let hash = &obj.hash;
-                let prefix = &hash[..2.min(hash.len())];
+                if !valid_digest(hash, 40) {
+                    return Err(LauncherError::InvalidArgument(
+                        "Invalid Minecraft asset hash".into(),
+                    ));
+                }
+                let prefix = &hash[..2];
                 let url = format!(
                     "https://resources.download.minecraft.net/{}/{}",
                     prefix, hash
                 );
-                let destination = assets_dir.join("objects").join(prefix).join(hash);
+                let destination = checked_target(
+                    minecraft_dir,
+                    &Path::new("assets/objects").join(prefix).join(hash),
+                    false,
+                )?;
 
                 asset_items.push((
                     DownloadItem::new(url, destination, format!("asset {}", &hash[..8]))
@@ -149,11 +171,17 @@ fn plan_libraries_and_client(
 
     // client.jar
     if let Some(client) = version.downloads.get("client") {
-        let version_id = version.id.as_deref().unwrap_or("unknown");
-        let destination = minecraft_dir
-            .join("versions")
-            .join(version_id)
-            .join(format!("{}.jar", version_id));
+        let version_id = version.id.as_deref().ok_or_else(|| {
+            LauncherError::InvalidArgument("Missing version ID for client download".into())
+        })?;
+        validate_version_component(version_id)?;
+        let destination = checked_target(
+            minecraft_dir,
+            &Path::new("versions")
+                .join(version_id)
+                .join(format!("{version_id}.jar")),
+            false,
+        )?;
         items.push((
             DownloadItem::new(
                 &client.url,
@@ -175,7 +203,7 @@ fn plan_libraries_and_client(
         // 主 artifact
         if let Some(downloads) = &library.downloads {
             if let Some(artifact) = &downloads.artifact {
-                let destination = minecraft_dir.join("libraries").join(&artifact.path);
+                let destination = library_target(minecraft_dir, &artifact.path)?;
                 items.push((
                     DownloadItem::new(&artifact.url, destination, format!("lib {}", library.name))
                         .with_sha1(&artifact.sha1)
@@ -192,8 +220,7 @@ fn plan_libraries_and_client(
                     let arch_suffix = if platform.is_32_bit() { "" } else { "64" };
                     let classifier = classifier_template.replace("${arch}", arch_suffix);
                     if let Some(native_artifact) = downloads.classifiers.get(&classifier) {
-                        let destination =
-                            minecraft_dir.join("libraries").join(&native_artifact.path);
+                        let destination = library_target(minecraft_dir, &native_artifact.path)?;
                         items.push((
                             DownloadItem::new(
                                 &native_artifact.url,
@@ -234,7 +261,7 @@ fn plan_libraries_and_client(
             items.push((
                 DownloadItem::new(
                     url,
-                    minecraft_dir.join("libraries").join(&path),
+                    library_target(minecraft_dir, &path.to_string_lossy())?,
                     format!("lib {}", library.name),
                 ),
                 DownloadGroup::Libraries,
@@ -243,6 +270,11 @@ fn plan_libraries_and_client(
     }
 
     Ok(items)
+}
+
+fn library_target(minecraft_dir: &Path, path: &str) -> Result<PathBuf> {
+    let relative = safe_join_relative(Path::new(""), path)?;
+    checked_target(minecraft_dir, &Path::new("libraries").join(relative), false)
 }
 
 /// asset index JSON 结构
@@ -259,6 +291,18 @@ struct AssetObject {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn library_metadata_destination_must_stay_in_the_instance() {
+        let instance = crate::test_temp_dir("library-path-fixture").unwrap();
+        assert!(library_target(&instance, r"..\../../outside.jar").is_err());
+        assert!(library_target(&instance, "D:/outside.jar").is_err());
+        assert_eq!(
+            library_target(&instance, "test/module.jar").unwrap(),
+            instance.join("libraries/test/module.jar")
+        );
+        std::fs::remove_dir(&instance).unwrap();
+    }
+
     use super::*;
 
     /// 真实 fabric profile 的形状：library 只有 name+url，没有 downloads。

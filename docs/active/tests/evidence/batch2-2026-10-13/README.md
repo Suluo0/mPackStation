@@ -21,7 +21,7 @@ go test -count=1 -timeout 60s \
 | TestPrimaryReviewTimedOutHandlerCannotOverlapRetry | FAIL（重试与旧工作重叠） | PASS |
 | TestPrimaryReviewTerminalCommitSurvivesHeartbeat | FAIL（DB succeeded 但 runner 报 lease lost） | PASS |
 
-日志：`independent-regressions.log`（前，见上级目录）与本目录的复跑输出。
+日志：[修复前的五项失败记录](../repair-completion-check-2026-10-13/independent-regressions.log)与本目录的复跑输出。
 
 ## 2. 新增正式回归
 

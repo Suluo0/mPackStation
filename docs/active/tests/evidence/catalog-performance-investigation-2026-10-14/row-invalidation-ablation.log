@@ -1,0 +1,11 @@
+=== RUN   TestRealPackParseAndCatalogPerformance
+    mod_content_performance_test.go:162: diagnostic only: row invalidation triggers removed in disposable fixture
+    mod_content_performance_test.go:170: persisted=25/75 elapsed=9.4668879s
+    mod_content_performance_test.go:170: persisted=50/75 elapsed=24.852166s
+    mod_content_performance_test.go:170: persisted=75/75 elapsed=41.2139248s
+    mod_content_performance_test.go:174: parse_and_persist_completed mods=75 elapsed_ms=41213
+    mod_content_performance_test.go:176: diagnostic parse-only completion; excludes catalog; total_ms=41213
+    mod_content_performance_test.go:190: diagnostic_storage definitions=114174 definition_payload_bytes=175305578 legacy_rows=114174 legacy_payload_bytes=175305578 db_bytes=859652096
+--- PASS: TestRealPackParseAndCatalogPerformance (42.29s)
+PASS
+ok  	mpackstation/internal/service	43.053s
