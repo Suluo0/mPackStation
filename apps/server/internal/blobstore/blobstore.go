@@ -2,6 +2,7 @@
 package blobstore
 
 import (
+	"bytes"
 	"crypto/sha1"
 	"encoding/hex"
 	"errors"
@@ -96,6 +97,32 @@ func (s *Store) Put(r io.Reader) (string, int64, error) {
 		return "", 0, err
 	}
 	return digest, n, nil
+}
+
+// PutBytes reuses a complete verified blob without opening or syncing a
+// temporary file. It is intended for callers that already hold bounded data.
+func (s *Store) PutBytes(data []byte) (string, error) {
+	sum := sha1.Sum(data)
+	digest := hex.EncodeToString(sum[:])
+	file, err := s.Open(digest)
+	if errors.Is(err, os.ErrNotExist) {
+		if _, _, err := s.Put(bytes.NewReader(data)); err != nil {
+			return "", err
+		}
+		file, err = s.Open(digest)
+	}
+	if err != nil {
+		return "", err
+	}
+	defer file.Close()
+	existing, err := io.ReadAll(io.LimitReader(file, int64(len(data))+1))
+	if err != nil {
+		return "", err
+	}
+	if !bytes.Equal(data, existing) {
+		return "", errors.New("stored blob does not match content address " + digest)
+	}
+	return digest, nil
 }
 
 // Open opens an addressed blob for reading.
