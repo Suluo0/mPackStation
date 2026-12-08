@@ -127,7 +127,9 @@ async fn execute(command: Command) -> Result<(), LauncherError> {
                             Ok(status) => status.code().unwrap_or(-1),
                             Err(error) => {
                                 tracing::warn!(%error, "Could not observe the managed game exit");
-                                return Err(error);
+                                // A started event has already been delivered.
+                                // EOF without exit lets the observer mark it as lost.
+                                return Ok(());
                             }
                         };
                         if let Some(path) = &identity {
