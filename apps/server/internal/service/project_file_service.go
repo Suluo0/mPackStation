@@ -348,43 +348,6 @@ func (a *API) CreateProjectFile(ctx context.Context, packID string, in CreatePro
 	return a.createProjectFileEntry(ctx, b, target, in)
 }
 
-// createProjectDirectory makes one directory and registers its identity. The registration is deliberately
-// last: the store port writes one row and touches no filesystem, so a refused INSERT cannot undo the disk
-// change, and the next replay of the same key fills the row in.
-func (a *API) createProjectDirectory(ctx context.Context, b *boundProjectFiles, target string, in CreateProjectFileInput) (ProjectFileEntry, bool, error) {
-	payload := projectFileFingerprint([]byte("directory\x00" + target))
-	stored, ambiguous, err := b.repo.ProjectFileDirectoryByOrigin(ctx, b.packID, b.rootID, in.IdempotencyKey)
-	if err != nil {
-		return ProjectFileEntry{}, false, projectFileFailure(err)
-	}
-	if ambiguous || (stored != nil && stored.PayloadSHA256 != payload) {
-		return ProjectFileEntry{}, false, projectFileIdempotencyConflict(in.IdempotencyKey)
-	}
-	if stored != nil {
-		return projectFileDirectoryEntry(*stored), true, nil
-	}
-	// A directory the host registered under another key already answers for this path; a second id is not
-	// possible (the id is a function of root+path) and creating on disk again is not wanted.
-	if existing, err := b.repo.ProjectFileDirectoryByPath(ctx, b.packID, b.rootID, target); err == nil {
-		return projectFileDirectoryEntry(existing), true, nil
-	} else if !errors.Is(err, store.ErrProjectFileDirectoryNotFound) {
-		return ProjectFileEntry{}, false, projectFileFailure(err)
-	}
-	if _, err = b.project.CreateDirectory(ctx, target); err != nil {
-		return ProjectFileEntry{}, false, b.writeFailure(ctx, target, "", err)
-	}
-	rec, reused, err := b.repo.RegisterProjectFileDirectory(ctx, store.ProjectFileDirectoryRecord{
-		PackID: b.packID, RootID: b.rootID,
-		DirectoryID: store.NewProjectFileDirectoryID(b.packID, b.rootID, target),
-		Path:        target, OriginKey: in.IdempotencyKey, PayloadSHA256: payload,
-		CreatedAt: b.now().UnixMilli(),
-	})
-	if err != nil {
-		return ProjectFileEntry{}, false, projectFileFailure(err)
-	}
-	return projectFileDirectoryEntry(rec), reused, nil
-}
-
 func (a *API) createProjectFileEntry(ctx context.Context, b *boundProjectFiles, target string, in CreateProjectFileInput) (ProjectFileEntry, bool, error) {
 	record, found, err := b.journal.Operation(ctx, b.rootID, in.IdempotencyKey)
 	if err != nil {
