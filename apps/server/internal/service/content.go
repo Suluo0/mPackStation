@@ -251,7 +251,17 @@ func (a *API) ApplyContent(ctx context.Context, packID, documentID, revisionID, 
 	if issues := validateContentSemantics(d.Kind, []byte(target.Payload)); isBlocking(issues) {
 		return ContentRevision{}, &ValidationError{Domain: "content", Issues: issues}
 	}
-	if err := a.repo.ApplyContent(ctx, packID, documentID, revisionID, requestID, time.Now().UnixMilli()); err != nil {
+	err := a.commitRepo(ctx, func(ctx context.Context, repo *store.Repository) error {
+		doc, latest, err := repo.GetContentDocument(ctx, packID, documentID)
+		if err != nil {
+			return err
+		}
+		if latest.ID != target.ID || latest.Payload != target.Payload || latest.State != target.State || doc.Kind != d.Kind {
+			return ErrRevisionConflict
+		}
+		return repo.ApplyContent(ctx, packID, documentID, target.ID, requestID, a.nowMillis())
+	})
+	if err != nil {
 		return ContentRevision{}, err
 	}
 	target.State = "applied"
@@ -373,7 +383,7 @@ func jsonWithinBounds(v any, depth int) bool {
 
 func validateContentSemantics(kind string, raw []byte) []ValidationIssue {
 	var m map[string]any
-	if json.Unmarshal(raw, &m) != nil {
+	if json.Unmarshal(raw, &m) != nil || m == nil || !jsonWithinBounds(m, 0) {
 		return []ValidationIssue{{Code: "invalid_json", Severity: "error", Path: "$", Message: "payload must be an object"}}
 	}
 	issues := []ValidationIssue{}
@@ -381,21 +391,78 @@ func validateContentSemantics(kind string, raw []byte) []ValidationIssue {
 	if !ok || sv < 1 || sv != float64(int(sv)) {
 		issues = append(issues, ValidationIssue{Code: "schema_version_required", Severity: "error", Path: "$.schema_version", Message: "schema_version must be a positive integer"})
 	}
-	required := map[string][]string{"recipe": {"type", "input", "output"}, "structure": {"file", "size"}, "ore": {"dimension", "block", "min_y", "max_y"}}
-	for _, k := range required[kind] {
-		if _, ok := m[k]; !ok {
-			issues = append(issues, ValidationIssue{Code: "field_required", Severity: "error", Path: "$." + k, Message: "required field is missing"})
+	require := func(key, expected string, valid bool) {
+		if valid {
+			return
 		}
+		if m[key] == nil {
+			issues = append(issues, ValidationIssue{Code: "field_required", Severity: "error", Path: "$." + key, Message: "required field is missing"})
+			return
+		}
+		issues = append(issues, ValidationIssue{Code: "invalid_field_type", Severity: "error", Path: "$." + key, Message: "expected " + expected})
 	}
-	if kind == "ore" {
-		min, mok := m["min_y"].(float64)
-		max, xok := m["max_y"].(float64)
-		if mok && xok && min > max {
+	switch kind {
+	case "recipe":
+		require("type", "a non-empty string", nonEmptyContentString(m["type"]))
+		require("input", "an array or object", contentCollection(m["input"]))
+		require("output", "an item, array or object", contentCollection(m["output"]) || nonEmptyContentString(m["output"]))
+	case "structure":
+		require("file", "a non-empty string", nonEmptyContentString(m["file"]))
+		require("size", "three positive integer dimensions", validStructureSize(m["size"]))
+	case "ore":
+		require("dimension", "a non-empty string", nonEmptyContentString(m["dimension"]))
+		require("block", "a non-empty string", nonEmptyContentString(m["block"]))
+		min, minOK := contentInteger(m["min_y"])
+		max, maxOK := contentInteger(m["max_y"])
+		require("min_y", "an integer", minOK)
+		require("max_y", "an integer", maxOK)
+		if minOK && maxOK && min > max {
 			issues = append(issues, ValidationIssue{Code: "ore_range_invalid", Severity: "error", Path: "$.min_y", Message: "min_y must not exceed max_y"})
 		}
+	default:
+		issues = append(issues, ValidationIssue{Code: "invalid_content_kind", Severity: "error", Path: "$", Message: "unknown document kind"})
 	}
 	return issues
 }
+func nonEmptyContentString(value any) bool {
+	text, ok := value.(string)
+	return ok && strings.TrimSpace(text) != ""
+}
+
+func contentCollection(value any) bool {
+	switch value.(type) {
+	case []any, map[string]any:
+		return true
+	default:
+		return false
+	}
+}
+
+func contentInteger(value any) (float64, bool) {
+	number, ok := value.(float64)
+	return number, ok && number >= -2147483648 && number <= 2147483647 && number == float64(int64(number))
+}
+
+func validStructureSize(value any) bool {
+	var axes []any
+	switch size := value.(type) {
+	case map[string]any:
+		axes = []any{size["x"], size["y"], size["z"]}
+	case []any:
+		axes = size
+	}
+	if len(axes) != 3 {
+		return false
+	}
+	for _, axis := range axes {
+		number, ok := contentInteger(axis)
+		if !ok || number <= 0 {
+			return false
+		}
+	}
+	return true
+}
+
 func isBlocking(x []ValidationIssue) bool {
 	for _, i := range x {
 		if i.Severity == "error" {
@@ -694,12 +761,32 @@ func (a *API) ApplyQuest(ctx context.Context, packID, requestID string) (QuestVa
 	if isBlocking(issues) {
 		return QuestValidationResult{}, &ValidationError{Domain: "quest", Issues: issues}
 	}
-	if e = a.repo.ApplyQuest(ctx, packID, b.Revision.ID, requestID, time.Now().UnixMilli()); e != nil {
+	e = a.commitRepo(ctx, func(ctx context.Context, repo *store.Repository) error {
+		view := *a
+		view.repo = repo
+		current, err := view.GetQuest(ctx, packID)
+		if err != nil {
+			return err
+		}
+		before, _ := json.Marshal(b.Revision.Draft)
+		after, _ := json.Marshal(current.Revision.Draft)
+		if current.Revision.ID != b.Revision.ID || current.Revision.State != b.Revision.State || !bytes.Equal(before, after) {
+			return store.ErrConflict
+		}
+		issues, err = view.validateQuest(ctx, packID, current.Revision.Draft)
+		if err != nil {
+			return err
+		}
+		if isBlocking(issues) {
+			return &ValidationError{Domain: "quest", Issues: issues}
+		}
+		return repo.ApplyQuest(ctx, packID, b.Revision.ID, requestID, a.nowMillis())
+	})
+	if e != nil {
 		if IsConflict(e) {
 			return QuestValidationResult{}, &DomainError{
-				Status:  409,
-				Code:    "quest_apply_conflict",
-				Message: "当前修订无法应用（状态可能已是 applied，请先保存新草稿再应用）",
+				Status: 409, Code: "quest_apply_conflict",
+				Message: "任务书已变更或修订不可应用，请重新加载后重试",
 			}
 		}
 		return QuestValidationResult{}, e
