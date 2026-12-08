@@ -59,7 +59,7 @@ func (r *Repository) CatalogContributions(ctx context.Context, input CatalogInpu
 				row.ParserVersion, row.EnvironmentSHA256 = source.parserVersion, source.environmentSHA256
 				row.SourceRulesVersion, row.ConditionRulesVersion = source.sourceRulesVersion, source.conditionRulesVersion
 				row.Enabled, row.Condition = source.enabled, source.condition
-				row.OrderEvidence = append(json.RawMessage(nil), source.orderEvidence...)
+				row.OrderEvidence = source.orderEvidence
 				var conditions, payload string
 				if err := rows.Scan(&row.DefinitionID, &row.InputNo, &row.ContentSHA256, &row.ParseStatus, &row.RuntimeStatus, &conditions,
 					&row.Kind, &row.Registry, &row.ResourceKey, &row.Qualifier, &row.Path, &payload); err != nil {
