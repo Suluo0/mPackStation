@@ -2,7 +2,6 @@ package service
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"time"
 
@@ -56,20 +55,9 @@ func (a *API) HandleCacheGCTask(ctx context.Context, execution *task.Execution) 
 		return fmt.Errorf("prune abandoned icon stages: %w", err)
 	}
 	cutoff := now.Add(-24 * time.Hour).UnixMilli()
-	importStages, collectErr := a.collectExpiredImportStages(ctx, cutoff)
-	if len(importStages) > 0 {
-		err := execution.CommitEffect(ctx, authority, input, func(commitCtx context.Context, repo *store.Repository) error {
-			for _, stage := range importStages {
-				if err := repo.ForgetCollectedImportStage(commitCtx, stage, cutoff); err != nil {
-					return err
-				}
-			}
-			return nil
-		})
-		collectErr = errors.Join(collectErr, err)
-	}
+	importStages, collectErr := a.collectExpiredImportStages(ctx, execution, authority, input, cutoff)
 	if collectErr != nil {
 		return fmt.Errorf("prune expired import stages: %w", collectErr)
 	}
-	return execution.Progress(ctx, 100, fmt.Sprintf("已清理 %d 个图标暂存、%d 条导入暂存记录、%d 条过期投递记录和 %d 条失败目录记录", stages, len(importStages), delivered, projections))
+	return execution.Progress(ctx, 100, fmt.Sprintf("已清理 %d 个图标暂存、%d 条导入暂存记录、%d 条过期投递记录和 %d 条失败目录记录", stages, importStages, delivered, projections))
 }
