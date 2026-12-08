@@ -63,6 +63,10 @@ func vcsCommitHash(hash string) bool {
 }
 
 func vcsRestoreError(code, message string, err error) error {
+	if errors.Is(err, platform.ErrGitPathUnavailable) {
+		code = "vcs_git_path_unavailable"
+		message = "当前 Git 无法处理此路径。将实例移到更短的路径并重新绑定后重试。"
+	}
 	return &DomainError{Status: 409, Code: code, Message: message, Wrapped: err}
 }
 
