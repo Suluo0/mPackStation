@@ -205,6 +205,7 @@ export function RunBar({packId, sessionId}: {packId?: string | null; sessionId?:
             onClick={() => void controlSession('confirm')}>确认游戏已关闭</button>}
           <button type="button" className="p-btn" onClick={() => { void refresh(); setReload(value => value + 1); }}>刷新</button>
         </div>
+        {current?.canStop && <div className="p-row sub">如需保留进度，请在 Minecraft 菜单中保存并退出。</div>}
         {sessions.length > 1 && (
           <div className="p-row">
             <select className="p-input" value={selected ?? ''}
