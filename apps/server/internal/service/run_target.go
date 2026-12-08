@@ -196,14 +196,18 @@ func instanceVersionID(dir, loader string) string {
 	}
 	var fallback string
 	for _, e := range entries {
+		name := e.Name()
 		if !e.IsDir() {
 			continue
 		}
-		name := e.Name()
-		if loader != "" && strings.HasPrefix(strings.ToLower(name), strings.ToLower(loader)+"-") {
+		profile, err := os.Stat(filepath.Join(dir, "versions", name, name+".json"))
+		if err != nil || !profile.Mode().IsRegular() {
+			continue
+		}
+		if loader != "" && (strings.HasPrefix(strings.ToLower(name), strings.ToLower(loader)+"-") || (loader == "forge" && strings.Contains(strings.ToLower(name), "-forge-"))) {
 			return name
 		}
-		if fallback == "" {
+		if fallback == "" && (loader == "" || loader == "vanilla") {
 			fallback = name
 		}
 	}

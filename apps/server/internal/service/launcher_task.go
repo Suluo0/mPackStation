@@ -4,9 +4,11 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log/slog"
 	"os"
+	"path/filepath"
 	"strings"
 	"time"
 
@@ -543,12 +545,26 @@ func (a *API) resolveLaunchVersion(ctx context.Context, p *LauncherLaunchPayload
 		return &DomainError{Status: 503, Code: "database_unavailable", Message: "repository not configured"}
 	}
 	rec, err := a.repo.LatestLauncherInstall(ctx, p.PackID, p.MinecraftDir)
-	if err != nil {
-		return &DomainError{Status: 409, Code: "launcher_not_installed",
-			Message: fmt.Sprintf("该目录里还没有装好的 Minecraft 版本，请先执行安装: %s", p.MinecraftDir), Wrapped: err}
+	if err == nil {
+		p.Version = rec.VersionID
+		return nil
 	}
-	p.Version = rec.VersionID
-	return nil
+	if !errors.Is(err, store.ErrNotFound) {
+		return err
+	}
+	// Imported or manually bound instances may never have used our installer.
+	if p.PackID != "" {
+		target, err := a.PackRunTarget(ctx, p.PackID)
+		if err != nil {
+			return err
+		}
+		if target.InstalledVersionID != "" && sameInstanceDirectory(target.MinecraftDir, p.MinecraftDir) {
+			p.Version = target.InstalledVersionID
+			return nil
+		}
+	}
+	return &DomainError{Status: 409, Code: "launcher_not_installed",
+		Message: "该目录里没有可启动的 Minecraft 版本，请先安装游戏文件"}
 }
 
 // launcherInputVersion 指纹化启动器操作的输入：版本、制品、制品落盘路径与实例
@@ -557,4 +573,14 @@ func (a *API) resolveLaunchVersion(ctx context.Context, p *LauncherLaunchPayload
 // 所以这里同样按长度前缀摘要。
 func launcherInputVersion(version, artifactID, artifactPath, minecraftDir string) string {
 	return digestFields([]byte(version), []byte(artifactID), []byte(artifactPath), []byte(minecraftDir))
+}
+
+// sameInstanceDirectory also recognizes symlink/junction aliases to an existing instance.
+func sameInstanceDirectory(first, second string) bool {
+	if filepath.Clean(first) == filepath.Clean(second) {
+		return true
+	}
+	a, aerr := os.Stat(first)
+	b, berr := os.Stat(second)
+	return aerr == nil && berr == nil && os.SameFile(a, b)
 }
