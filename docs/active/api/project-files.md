@@ -250,3 +250,7 @@
 当前实现支持 Minecraft 1.21.1、NeoForge 21.1、已启用且已选定的 KubeJS 2101 组合，以及有形和无形工作台配方。1.21.1 的数据包格式为 48，原生配方目录为单数 `recipe`。KubeJS 负责将 `kubejs/data` 挂载为运行时数据源，无需创建独立 `pack.mcmeta`。[KubeJS 数据目录文档](https://kubejs.com/wiki/folder-structure/data) · [KubeJS 2101 加载顺序](https://github.com/KubeJS-Mods/KubeJS/blob/2101/src/main/java/dev/latvian/mods/kubejs/server/ServerScriptManager.java#L58-L74)。
 
 保存复用项目文件日志并创建可导航目录身份。文件解析完成后自动排队刷新目录。移除覆盖也会自动排队。可通过已有刷新入口重新提交失败的刷新。静态发布只证明项目覆盖相对于模组归档的顺序，同层模组之间仍可未决，也不能预判世界专属数据包和运行时脚本。双端导出的 `.mrpack` 从现有文件修订读取同一字节至 `overrides/kubejs/data/…`，删除后新版本导出不再携带该文件。
+
+### 创建目录后的恢复
+
+创建目录先持久化请求的幂等键、路径和所有权证明。目录创建后若登记失败，重试同一个请求或服务启动时会完成登记并复用目录身份。若目标已存在且没有该请求的所有权证明，返回目标占用。若进程在建目录与落盘证明之间终止，系统将按无证明的目录处理，使用现有的文件登记入口可以显式确认该目录。

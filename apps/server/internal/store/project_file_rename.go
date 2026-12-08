@@ -72,7 +72,8 @@ func (j *ProjectFileJournal) entryAt(ctx context.Context, r *Repository, name st
 // three callers happened to arrive first.
 func (j *ProjectFileJournal) unfinishedPaths(ctx context.Context, r *Repository, fromKey, toKey string) (int, error) {
 	var count int
-	err := r.db.QueryRowContext(ctx, `SELECT (SELECT count(*) FROM project_file_operations WHERE pack_id=? AND root_id=? AND status='prepared' AND path_key IN (?,?)) + (SELECT count(*) FROM project_file_renames WHERE pack_id=? AND root_id=? AND status='prepared' AND (from_key IN (?,?) OR to_key IN (?,?))) + (SELECT count(*) FROM project_file_deletes WHERE pack_id=? AND root_id=? AND status='prepared' AND path_key IN (?,?))`, j.packID, j.rootID, fromKey, toKey, j.packID, j.rootID, fromKey, toKey, fromKey, toKey, j.packID, j.rootID, fromKey, toKey).Scan(&count)
+	err := r.db.QueryRowContext(ctx, `SELECT (SELECT count(*) FROM project_file_operations WHERE pack_id=? AND root_id=? AND status='prepared' AND path_key IN (?,?)) + (SELECT count(*) FROM project_file_renames WHERE pack_id=? AND root_id=? AND status='prepared' AND (from_key IN (?,?) OR to_key IN (?,?))) + (SELECT count(*) FROM project_file_deletes WHERE pack_id=? AND root_id=? AND status='prepared' AND path_key IN (?,?))
+		+ (SELECT count(*) FROM project_file_directory_creates WHERE pack_id=? AND root_id=? AND status='prepared' AND path_key IN (?,?))`, j.packID, j.rootID, fromKey, toKey, j.packID, j.rootID, fromKey, toKey, fromKey, toKey, j.packID, j.rootID, fromKey, toKey, j.packID, j.rootID, fromKey, toKey).Scan(&count)
 	return count, err
 }
 
