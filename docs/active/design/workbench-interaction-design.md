@@ -426,7 +426,7 @@
 | 编排态画布与来源栏争空间 | 编排态左栏换成章节 rail（来源栏收起为顶部一个「来源」筛选器）；这是退路的半步，先试 |
 | 焦点进 URL 导致 history 爆炸（下钻一次一条记录） | 态与焦点用 `replace` 更新，只有跨态切换才 `push`；浏览器后退 = 退回上一个态，不是退回每一次下钻 |
 | 删 5 条路由打断已有书签/文档链接 | 全部保留重定向（§3.1），并同步改 `docs/active/api/contract.md` 之外的前端文档与 README 截图 |
-| 合并后回归面变大 | 每阶段跑 `bash scripts/chain-test-run.sh`（173 例，隔离环境 18872/5273）+ `npx tsc --noEmit` + `npx vite build`；P4/P6 各加一条守护用例；UI 侧按 `docs/active/tests/ui-click-regression-2026-09-18.md` 的口径重跑一遍点击级回归 |
+| 合并后回归面变大 | 每阶段跑 `bash scripts/chain-test-run.sh`（进程内 HTTP 和前端契约夹具）+ `npx tsc --noEmit` + `npx vite build`；P4/P6 各加一条守护用例；UI 侧按 `docs/active/tests/ui-click-regression-2026-09-18.md` 的口径重跑一遍点击级回归 |
 | 任务书退路 | 若编排态实测拥挤，提升为第 4 项 `/packs/:id/quests`，但 §7-E 的联动动作必须保留 |
 
 **后续（不在本轮）**：任务书/内容/仅本机 jar 的模组落进 `.mrpack` 的 `overrides/`（缺陷 O1 残余）；删包 9.6s 的异步化或索引（O5，待拍板）；内核 O16 后半/O17/O18/O19 的 Rust 专属单测。
@@ -448,4 +448,4 @@
 9. 界面上没有点了没反应的按钮、没有写死的数字、没有拿不到数据却显示成功的块。
 10. 任意状态刷新页面，所见完全一致（URL 是单一事实源）。
 11. 全仓 `grep -rn "后续版本提供\|敬请期待" apps/web/src` 零命中。
-12. `npx tsc --noEmit` 零错误、`npx vite build` 通过、`go test ./... -count=1` 全绿、`scripts/chain-test-run.sh` 不退化（≥ PASS 172 / FAIL 0）。
+12. `npx tsc --noEmit` 零错误、`npx vite build` 通过、`go test ./... -count=1` 全绿、`scripts/chain-test-run.sh` 通过当前无端口契约回归。

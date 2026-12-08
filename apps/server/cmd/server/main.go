@@ -63,6 +63,17 @@ func main() {
 		log.Fatalf("create data dir: %v", err)
 	}
 
+	// 单实例锁：避免两个进程同时写同一个 SQLite 数据库。
+	lock, err := instlock.Acquire(cfg.DataDir)
+	if err != nil {
+		log.Fatalf("acquire instance lock: %v", err)
+	}
+	defer func() {
+		if err := lock.Release(); err != nil {
+			log.Printf("release instance lock: %v", err)
+		}
+	}()
+
 	// 日志底座（B1）：分级 + 按天落文件 + stdout + 环形缓冲供 /api/logs/tail。
 	// 放在数据目录建好之后、其余装配之前，这样从 provider 探测到任务执行
 	// 的每一条都进得了文件。写不开日志目录不致命 —— 退回只进内存与 stdout。
@@ -82,25 +93,15 @@ func main() {
 		"version", version, "data_dir", cfg.DataDir,
 		"log_level", logger.Level().String(), "listen", cfg.ListenAddr)
 
-	// 单实例锁：避免两个进程同时写同一个 SQLite 数据库。
-	lock, err := instlock.Acquire(cfg.DataDir)
-	if err != nil {
-		log.Fatalf("acquire instance lock: %v", err)
-	}
-	defer func() {
-		if err := lock.Release(); err != nil {
-			log.Printf("release instance lock: %v", err)
-		}
-	}()
-
 	databaseStarted := time.Now()
-	log.Printf("database upgrade and integrity verification starting (schema target: %d)", store.CurrentSchemaVersion)
+	log.Printf("startup_phase=%s database upgrade and integrity verification starting (schema target: %d)", (databaseStartupObservation{}).phase(), store.CurrentSchemaVersion)
 	db, err := store.Open(filepath.Join(cfg.DataDir, "mpackstation.db"))
+	observed := databaseStartupObservation{Finished: true, Duration: time.Since(databaseStarted), Err: err}
 	if err != nil {
-		log.Fatalf("open db: %v", err)
+		log.Fatalf("startup_phase=%s open db: %v", observed.phase(), err)
 	}
 	defer db.Close()
-	log.Printf("database upgrade and integrity verification complete (schema: %d, elapsed: %s)", store.CurrentSchemaVersion, time.Since(databaseStarted).Round(time.Millisecond))
+	log.Printf("startup_phase=%s database upgrade and integrity verification complete (schema: %d, elapsed: %s)", observed.phase(), store.CurrentSchemaVersion, observed.Duration.Round(time.Millisecond))
 	reader, err := store.OpenReadOnly(filepath.Join(cfg.DataDir, "mpackstation.db"))
 	if err != nil {
 		log.Fatalf("open database readers: %v", err)
