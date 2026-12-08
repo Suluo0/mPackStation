@@ -359,8 +359,7 @@ mod instance_directory_tests {
 
     #[test]
     fn launch_resolves_root_imports_and_version_isolated_installs() {
-        let path =
-            std::env::temp_dir().join(format!("mpack-instance-layout-{}", uuid::Uuid::new_v4()));
+        let path = crate::test_temp_dir("instance-layout").expect("create launcher test directory");
         let version = "neoforge-21.1.247";
         let isolated = path.join("versions").join(version);
         std::fs::create_dir_all(isolated.join("mods")).unwrap();
