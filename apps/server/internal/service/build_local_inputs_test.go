@@ -10,12 +10,12 @@ import (
 )
 
 func TestBuildLocalModUsesBoundSelectionAndRejectsSameNameReplacements(t *testing.T) {
-	for _, current := range []bool{false, true} {
-		name := "legacy-indexed"
-		if current {
-			name = "selected-input"
-		}
-		t.Run(name, func(t *testing.T) {
+	for _, scenario := range []struct{ name, path string }{
+		{"legacy-indexed", ""},
+		{"selected-basename", "collision.jar"},
+		{"selected-relative", "mods/collision.jar"},
+	} {
+		t.Run(scenario.name, func(t *testing.T) {
 			ctx := context.Background()
 			db, app, packID, versionID := newP7Fixture(t)
 			defer db.Close()
@@ -44,13 +44,14 @@ func TestBuildLocalModUsesBoundSelectionAndRejectsSameNameReplacements(t *testin
 			if err != nil {
 				t.Fatal(err)
 			}
-			if current {
+			if scenario.path != "" {
 				member, err := app.repo.GetPackModInPack(ctx, packID, mod.ID)
 				if err != nil {
 					t.Fatal(err)
 				}
 				member.ModID = "local_collision"
 				selection := verifiedPackSelection(member, "1.0", sha256, sha512, "", int64(len(body)), app.nowMillis())
+				selection.LogicalPath = scenario.path
 				if err := app.repo.EnsurePackSelection(ctx, selection); err != nil {
 					t.Fatal(err)
 				}
@@ -58,7 +59,7 @@ func TestBuildLocalModUsesBoundSelectionAndRejectsSameNameReplacements(t *testin
 			pack, _ := app.repo.GetPack(ctx, packID)
 			version, _ := app.repo.GetPackVersion(ctx, packID, versionID)
 			sources, err := app.repo.ListPackAssemblySources(ctx, packID)
-			if err != nil || len(sources) != 1 || (current && sources[0].LocalFileID == "") {
+			if err != nil || len(sources) != 1 || (scenario.path != "" && (sources[0].LocalFileID == "" || sources[0].LogicalPath != scenario.path)) {
 				t.Fatalf("sources = %+v, %v", sources, err)
 			}
 			files, err := app.assembleFromPackAuthority(ctx, pack, version)
@@ -81,6 +82,15 @@ func TestBuildLocalModUsesBoundSelectionAndRejectsSameNameReplacements(t *testin
 				t.Fatal(err)
 			}
 			assertRejected()
+			if scenario.path == "mods/collision.jar" {
+				if err := os.WriteFile(path, body, 0600); err != nil {
+					t.Fatal(err)
+				}
+				mustExec(t, db, `INSERT INTO version_files(version_id,role,logical_path,file_id,required)
+					SELECT version_id,role,'mods/nested/collision.jar',file_id,required FROM version_files
+					WHERE logical_path='mods/collision.jar' AND role='primary'`)
+				assertRejected()
+			}
 		})
 	}
 }
