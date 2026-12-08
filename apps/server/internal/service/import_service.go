@@ -356,9 +356,18 @@ func (s *ImportService) handleImportTask(ctx context.Context, ex *task.Execution
 	if err := ex.Progress(ctx, 5, "parsing manifest"); err != nil {
 		return err
 	}
-	mft, err := parseImportManifest(p.StagedPath)
+	archive, err := zip.OpenReader(p.StagedPath)
+	if err != nil {
+		return ErrImportUnsafeArchive
+	}
+	defer archive.Close()
+	mft, err := parseImportManifestZip(&archive.Reader)
 	if err != nil {
 		return &task.TaskError{Code: "import_parse_failed", Message: "pack archive could not be parsed: " + err.Error()}
+	}
+	overrides, err := planImportOverrides(&archive.Reader, mft)
+	if err != nil {
+		return &task.TaskError{Code: "import_unsafe_path", Message: "整合包随包文件路径或大小不受支持"}
 	}
 	// 项目目录（2026-10-05 用户定稿）：导入的整合包按「每个项目一个目录」落盘，
 	// 模组文件直接放进 mods/，并写我们自己的 metadata.json 记录。项目根目录
@@ -528,10 +537,7 @@ func (s *ImportService) handleImportTask(ctx context.Context, ex *task.Execution
 			Message: fmt.Sprintf("下载未完成：%d/%d", done, total)}
 	}
 
-	// overrides/：构建产物把平台之外的 jar 直接放在包里（overrides/mods/*.jar），
-	// 这部分不联网，解压落盘即可。顺序固定先 overrides/ 后 client-overrides/，
-	// 同路径后者胜出（mrpack 规范）。
-	if _, err := extractOverrides(p.StagedPath, projDir); err != nil {
+	if err := commitImportOverrides(ctx, operation, projDir, overrides); err != nil {
 		return &task.TaskError{Code: "import_overrides_failed", Message: err.Error()}
 	}
 
@@ -759,6 +765,7 @@ func readZipEntry(f *zip.File) ([]byte, error) {
 // CurseForge 的 manifest.json（zip 包里本来就带，2026-10-05 确认）。字段对齐后
 // 下游（下载/记录/写 metadata）不再关心来源差异。
 type importManifest struct {
+	Overrides     string
 	Kind          string // modrinth_index | curseforge_manifest
 	Name          string
 	MCVersion     string
@@ -792,7 +799,11 @@ func parseImportManifest(path string) (*importManifest, error) {
 		return nil, e
 	}
 	defer r.Close()
-	out := &importManifest{Name: "Imported pack", MCVersion: "1.20.1", Loader: "fabric"}
+	return parseImportManifestZip(&r.Reader)
+}
+
+func parseImportManifestZip(r *zip.Reader) (*importManifest, error) {
+	out := &importManifest{Name: "Imported pack", MCVersion: "1.20.1", Loader: "fabric", Overrides: "overrides"}
 	seen := false
 	for _, f := range r.File {
 		name := strings.TrimPrefix(f.Name, "/")
@@ -865,6 +876,12 @@ func parseImportManifest(path string) (*importManifest, error) {
 			}
 		case "manifest.json":
 			out.Kind = "curseforge_manifest"
+			if dir := jsonStr(raw["overrides"]); dir != "" {
+				if !validPackAssetPath(dir) {
+					return nil, ErrImportUnsafeArchive
+				}
+				out.Overrides = dir
+			}
 			if m, ok := raw["minecraft"].(map[string]any); ok {
 				if v, ok := m["version"].(string); ok && v != "" {
 					out.MCVersion = v
@@ -1237,62 +1254,4 @@ func safeImportPath(root, rel string) (string, error) {
 		return "", ErrImportUnsafeArchive
 	}
 	return dest, nil
-}
-
-// extractOverrides 把 mrpack 的 overrides/ 与 client-overrides/ 解到实例根目录，
-// 返回落盘文件数。macOS 的 .DS_Store 一类垃圾条目跳过。
-func extractOverrides(archivePath, destRoot string) (int, error) {
-	r, err := zip.OpenReader(archivePath)
-	if err != nil {
-		return 0, ErrImportUnsafeArchive
-	}
-	defer r.Close()
-	root := filepath.Clean(destRoot)
-	count := 0
-	for _, group := range []string{"overrides/", "client-overrides/"} {
-		for _, f := range r.File {
-			if !strings.HasPrefix(f.Name, group) || f.FileInfo().IsDir() {
-				continue
-			}
-			if err := validateArchiveName(f.Name); err != nil {
-				return count, err
-			}
-			rel := strings.TrimPrefix(f.Name, group)
-			if rel == "" || strings.HasSuffix(rel, ".DS_Store") {
-				continue
-			}
-			dest, perr := safeImportPath(root, rel)
-			if perr != nil {
-				return count, perr
-			}
-			if err := os.MkdirAll(filepath.Dir(dest), 0o755); err != nil {
-				return count, err
-			}
-			if err := writeZipEntryToFile(f, dest); err != nil {
-				return count, err
-			}
-			count++
-		}
-	}
-	return count, nil
-}
-
-// writeZipEntryToFile 流式落盘一个 zip 条目（overrides 里可能有几十 MB 的 jar，
-// 不能用 readZipEntry 的 1MB 上限）。
-func writeZipEntryToFile(f *zip.File, dest string) error {
-	src, err := f.Open()
-	if err != nil {
-		return err
-	}
-	defer src.Close()
-	out, err := os.Create(dest)
-	if err != nil {
-		return err
-	}
-	if _, err := io.Copy(out, io.LimitReader(src, 1<<30)); err != nil {
-		_ = out.Close()
-		_ = os.Remove(dest)
-		return err
-	}
-	return out.Close()
 }
