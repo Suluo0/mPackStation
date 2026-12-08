@@ -161,6 +161,18 @@ func registerPublishRoutes(mux *http.ServeMux, app *service.API, taskAPI *servic
 		}
 		WriteJSON(w, http.StatusOK, map[string]any{"items": v, "next_cursor": nil, "total": len(v)})
 	})
+	mux.HandleFunc("GET /api/packs/{packId}/artifacts/{artifactId}/inputs", func(w http.ResponseWriter, r *http.Request) {
+		if err := p7Ready(p7); err != nil {
+			writeError(w, r, err)
+			return
+		}
+		manifest, err := p7.ArtifactInputs(r.Context(), r.PathValue("packId"), r.PathValue("artifactId"))
+		if err != nil {
+			writeError(w, r, err)
+			return
+		}
+		WriteJSON(w, http.StatusOK, manifest)
+	})
 	mux.HandleFunc("GET /api/packs/{packId}/artifacts/{artifactId}/download", func(w http.ResponseWriter, r *http.Request) {
 		if err := p7Ready(p7); err != nil {
 			writeError(w, r, err)

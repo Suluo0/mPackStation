@@ -43,13 +43,14 @@ type BuildFile struct {
 
 // DeliveryCheck is the service representation of a readiness gate.
 type DeliveryCheck struct {
-	Kind   string `json:"kind"`
-	Status string `json:"status"`
-	Detail string `json:"detail"`
+	Kind             string `json:"kind"`
+	Status           string `json:"status"`
+	Detail           string `json:"detail"`
+	InputFingerprint string `json:"inputFingerprint,omitempty"`
 }
 
 func deliveryCheckDTO(c store.DeliveryCheckRecord) DeliveryCheck {
-	return DeliveryCheck{Kind: c.Kind, Status: c.Status, Detail: c.Detail}
+	return DeliveryCheck{Kind: c.Kind, Status: c.Status, Detail: c.Detail, InputFingerprint: c.InputFingerprint}
 }
 
 // BuildInput contains all inputs that affect a reproducible archive.
@@ -217,35 +218,46 @@ func (a *API) ListDeliveryChecks(ctx context.Context, packID, versionID string) 
 		return nil, err
 	}
 	out := make([]DeliveryCheck, 0, len(rows))
+	var runID, fingerprint string
+	if versionID != "" && len(rows) != 0 {
+		runID, fingerprint, err = a.currentDeliveryFingerprint(ctx, packID, versionID, rows)
+		if err != nil {
+			return nil, err
+		}
+	}
 	for _, r := range rows {
+		if runID != "" && (runID != r.RunID || (fingerprint != "" && fingerprint != r.InputFingerprint)) {
+			r.Status = "stale"
+			r.Detail = `{"message":"构建输入已变更，请重新检查"}`
+		}
 		out = append(out, deliveryCheckDTO(r))
 	}
 	return out, nil
 }
 
-// RunDeliveryChecks persists an explicit readiness run; actual domain checks
-// remain owned by the corresponding services and are supplied as findings.
+// RunDeliveryChecks uses the same pack inputs as BuildPack. Supplemental
+// findings are accepted for compatibility and may only strengthen a result.
 func (a *API) RunDeliveryChecks(ctx context.Context, packID, versionID string, checks []DeliveryCheck) ([]DeliveryCheck, error) {
 	if err := a.ready(); err != nil {
 		return nil, err
 	}
-	now := a.nowMillis()
-	rows := make([]store.DeliveryCheckRecord, 0, len(checks))
-	fp := hashJSON([]byte(packID + ":" + versionID))
-	for _, c := range checks {
-		if !validDeliveryCheck(c.Kind, c.Status) {
-			return nil, ErrInvalidBuildInput
-		}
-		d, err := normalizeSnapshot(json.RawMessage(c.Detail))
-		if err != nil {
-			return nil, err
-		}
-		rows = append(rows, store.DeliveryCheckRecord{ID: newID("delivery"), PackID: packID, PackVersionID: versionID, Kind: c.Kind, Status: c.Status, Detail: string(d), InputFingerprint: fp, RunID: fp[:16], CheckedAt: now})
-	}
-	if err := a.repo.SaveDeliveryChecks(ctx, packID, versionID, rows); err != nil {
+	inputs, err := a.prepareDelivery(ctx, BuildInput{PackID: packID, PackVersionID: versionID, Checks: checks})
+	if err != nil {
 		return nil, err
 	}
-	return a.ListDeliveryChecks(ctx, packID, versionID)
+	if err := a.commitRepo(ctx, func(ctx context.Context, repo *store.Repository) error {
+		if err := inputs.verifyAuthority(ctx, repo); err != nil {
+			return err
+		}
+		return repo.SaveDeliveryChecks(ctx, packID, versionID, inputs.checks)
+	}); err != nil {
+		return nil, err
+	}
+	out := make([]DeliveryCheck, 0, len(inputs.checks))
+	for _, c := range inputs.checks {
+		out = append(out, deliveryCheckDTO(c))
+	}
+	return out, nil
 }
 
 func (a *API) ListArtifacts(ctx context.Context, packID, versionID string) ([]Artifact, error) {
@@ -288,7 +300,7 @@ func (a *API) ReadArtifact(ctx context.Context, packID, artifactID string) (Arti
 }
 
 // BuildPack creates a deterministic local zip and registers it only after the
-// complete file is closed, synced, validated, and atomically renamed.
+// complete file is closed, synced, validated, and placed without overwriting.
 func (a *API) BuildPack(ctx context.Context, in BuildInput) (BuildResult, error) {
 	if err := a.ready(); err != nil {
 		return BuildResult{}, err
@@ -296,43 +308,17 @@ func (a *API) BuildPack(ctx context.Context, in BuildInput) (BuildResult, error)
 	if err := validateBuildInput(in); err != nil {
 		return BuildResult{}, err
 	}
-	version, err := a.repo.GetPackVersion(ctx, in.PackID, in.PackVersionID)
+	inputs, err := a.prepareDelivery(ctx, in)
 	if err != nil {
-		if IsNotFound(err) {
-			return BuildResult{}, NotFoundError("pack_version_not_found", "pack version not found")
-		}
 		return BuildResult{}, err
 	}
-	// A version with a designated lock must build from that exact immutable
-	// snapshot. This prevents callers from silently supplying an unrelated lock.
-	if version.LockID.Valid {
-		lock, lerr := a.repo.GetLock(ctx, in.PackID, version.LockID.String)
-		if lerr != nil {
-			return BuildResult{}, lerr
-		}
-		provided, nerr := normalizeSnapshot(in.LockSnapshot)
-		if nerr != nil {
-			return BuildResult{}, nerr
-		}
-		providedHash := hashJSON(provided)
-		// 两侧都要归一化再比。存量的 SnapshotJSON 是结构体声明顺序
-		// （schemaVersion/packId/mods/dependencies/conflicts），而调用方按提示
-		// 先 GET /locks 再把 snapshot 原样 POST 回来时，服务端会把它当 map 重排成
-		// 键序，字节不同 → 哈希不同 → 判「快照不一致」。结果是版本一旦绑上锁就
-		// 永远构建不出去。归一化后比对，同时保留与原始字节/入库 SHA256 的兼容比较。
-		canonicalStored := []byte(lock.SnapshotJSON)
-		if normalized, serr := normalizeSnapshot(canonicalStored); serr == nil {
-			canonicalStored = normalized
-		}
-		canonicalLockHash := hashJSON(canonicalStored)
-		if providedHash != canonicalLockHash && providedHash != lock.SnapshotSHA256 {
-			// 以前这里塌成裸 400 invalid_argument，调用方看不出是"版本绑定的锁快照没带上/不一致"。
-			return BuildResult{}, &DomainError{Status: 422, Code: "build_lock_mismatch",
-				Message: "该版本已绑定锁快照 " + version.LockID.String +
-					"，构建必须带一致的 lockSnapshot（先 GET /api/packs/{packId}/locks 取回再原样提交）",
-				Details: map[string]any{"lockId": version.LockID.String, "providedHash": providedHash}}
-		}
+	if err := a.assertPackBuildable(ctx, in.PackID); err != nil {
+		return BuildResult{}, err
 	}
+	if inputs.assemblyErr != nil {
+		return BuildResult{}, inputs.assemblyErr
+	}
+	version := inputs.version
 	dir, err := a.repo.GetExportDir(ctx, in.ExportDirName)
 	if err != nil {
 		return BuildResult{}, ErrExportDirNotAllowed
@@ -341,55 +327,38 @@ func (a *API) BuildPack(ctx context.Context, in BuildInput) (BuildResult, error)
 		return BuildResult{}, ErrExportDirNotAllowed
 	}
 
-	// 调用方没有自带 files[] 时，由包的权威清单装配出真正的 .mrpack。
-	artifactKind := "zip"
-	artifactExt := ".zip"
-	if len(in.Files) == 0 {
-		if err := a.assertPackBuildable(ctx, in.PackID); err != nil {
-			return BuildResult{}, err
-		}
-		pack, perr := a.repo.GetPack(ctx, in.PackID)
-		if perr != nil {
-			if IsNotFound(perr) {
-				return BuildResult{}, NotFoundError("pack_not_found", "pack not found")
-			}
-			return BuildResult{}, perr
-		}
-		assembled, aerr := a.assembleFromPackAuthority(ctx, pack, version)
-		if aerr != nil {
-			return BuildResult{}, aerr
-		}
-		in.Files = assembled
-		artifactKind = "mrpack"
-		artifactExt = ".mrpack"
-	}
-
-	normalized, fingerprint, inputRows, checks, err := buildManifest(in, a.nowMillis())
-	if err != nil {
-		return BuildResult{}, err
-	}
-	for _, check := range checks {
+	artifactKind := inputs.kind
+	artifactExt := "." + artifactKind
+	normalized, fingerprint := inputs.files, inputs.fingerprint
+	for _, check := range inputs.checks {
 		if check.Status == "blocked" {
 			return BuildResult{}, ErrDeliveryBlocked
 		}
 	}
-	if len(checks) == 0 {
-		blocked, berr := a.repo.HasBlockedDeliveryCheck(ctx, in.PackID, in.PackVersionID)
-		if berr != nil {
-			return BuildResult{}, berr
-		}
-		if blocked {
-			return BuildResult{}, ErrDeliveryBlocked
-		}
+	blocked, err := a.repo.HasBlockedDeliveryCheck(ctx, in.PackID, in.PackVersionID, fingerprint)
+	if err != nil {
+		return BuildResult{}, err
 	}
+	if blocked {
+		return BuildResult{}, ErrDeliveryBlocked
+	}
+	fileName := safeVersionName(version.Version) + "-" + fingerprint[:16] + artifactExt
+	finalPath := filepath.Join(dir.AbsolutePath, fileName)
 	if old, err := a.repo.GetArtifactByFingerprint(ctx, in.PackID, in.PackVersionID, artifactKind, fingerprint); err == nil {
 		if old.Status != "ready" {
 			return BuildResult{}, ErrArtifactMissing
 		}
-		if err := verifyArtifactFile(old.Path, old.SHA256, old.SizeBytes); err != nil {
+		if verifyArtifactFile(old.Path, old.SHA256, old.SizeBytes) == nil {
+			if err := inputs.verifyAuthority(ctx, a.repo); err != nil {
+				return BuildResult{}, err
+			}
+			return BuildResult{Artifact: artifactDTO(old), SourceFingerprint: fingerprint}, nil
+		}
+		// The same registered output can be regenerated at its original
+		// destination if the file went missing. Never replace other bytes.
+		if _, err := os.Lstat(old.Path); !errors.Is(err, os.ErrNotExist) || old.Path != finalPath {
 			return BuildResult{}, ErrArtifactMissing
 		}
-		return BuildResult{Artifact: artifactDTO(old), SourceFingerprint: fingerprint}, nil
 	} else if !errors.Is(err, store.ErrNotFound) {
 		return BuildResult{}, err
 	}
@@ -401,7 +370,10 @@ func (a *API) BuildPack(ctx context.Context, in BuildInput) (BuildResult, error)
 	// under the task's fenced commit transaction when a handler drives the
 	// build, so a build whose turn ended cannot admit new inputs (B-14).
 	if err := a.commitRepo(ctx, func(ctx context.Context, repo *store.Repository) error {
-		return repo.RecordBuildInputs(ctx, in.PackID, in.PackVersionID, inputRows, checks)
+		if err := inputs.verifyAuthority(ctx, repo); err != nil {
+			return err
+		}
+		return repo.RecordBuildInputs(ctx, in.PackID, in.PackVersionID, inputs.inputs, inputs.checks)
 	}); err != nil {
 		if errors.Is(err, store.ErrConflict) {
 			// 同一版本已经用另一份输入构建过。塌成裸 409 "resource conflict" 时，
@@ -413,18 +385,15 @@ func (a *API) BuildPack(ctx context.Context, in BuildInput) (BuildResult, error)
 		}
 		return BuildResult{}, err
 	}
-	fileName := safeVersionName(version.Version) + "-" + fingerprint[:16] + artifactExt
+
 	tmp, err := os.CreateTemp(dir.AbsolutePath, ".mpackstation-build-*.tmp")
 	if err != nil {
 		return BuildResult{}, ErrExportDirNotAllowed
 	}
 	tmpName := tmp.Name()
-	committed := false
 	defer func() {
 		_ = tmp.Close()
-		if !committed {
-			_ = os.Remove(tmpName)
-		}
+		_ = os.Remove(tmpName)
 	}()
 	if err := writeDeterministicZip(tmp, normalized); err != nil {
 		return BuildResult{}, ErrInvalidBuildInput
@@ -438,43 +407,33 @@ func (a *API) BuildPack(ctx context.Context, in BuildInput) (BuildResult, error)
 	if err := verifyZip(tmpName, normalized); err != nil {
 		return BuildResult{}, ErrInvalidBuildInput
 	}
-	finalPath := filepath.Join(dir.AbsolutePath, fileName)
-	if err := os.Rename(tmpName, finalPath); err != nil {
-		// Another builder may have committed the same deterministic artifact.
-		if existing, eerr := a.repo.GetArtifactByFingerprint(ctx, in.PackID, in.PackVersionID, artifactKind, fingerprint); eerr == nil {
-			if verr := verifyArtifactFile(existing.Path, existing.SHA256, existing.SizeBytes); verr == nil {
-				return BuildResult{Artifact: artifactDTO(existing), SourceFingerprint: fingerprint}, nil
-			}
-		}
+	sha, size, err := hashFile(tmpName)
+	if err != nil {
 		return BuildResult{}, ErrExportDirNotAllowed
 	}
-	committed = true
-	sha, size, err := hashFile(finalPath)
-	if err != nil {
-		_ = os.Remove(finalPath)
-		return BuildResult{}, ErrExportDirNotAllowed
+	// A concurrent or interrupted build may already have placed these bytes.
+	// Never overwrite or remove a destination that another attempt can register.
+	if err := os.Link(tmpName, finalPath); err != nil {
+		if !errors.Is(err, os.ErrExist) || verifyArtifactFile(finalPath, sha, size) != nil {
+			return BuildResult{}, ErrExportDirNotAllowed
+		}
 	}
 	row := store.ArtifactRecord{ID: newID("artifact"), PackID: in.PackID, PackVersionID: in.PackVersionID, TaskID: in.TaskID, Path: finalPath, FileName: fileName, SHA256: sha, SizeBytes: size, SourceFingerprint: fingerprint, Status: "ready", Kind: artifactKind, CreatedAt: a.nowMillis()}
 	// Registering the artifact is the durable proof that the file on disk is the
 	// build's output. It shares the fence with the build's admission write: an
-	// invocation that lost its turn may leave a renamed file behind, but it may
+	// invocation that lost its turn may leave an unregistered file, but it may
 	// not make that file the recorded artifact (B-14).
 	var registered store.ArtifactRecord
 	err = a.commitRepo(ctx, func(ctx context.Context, repo *store.Repository) error {
+		if err := inputs.verifyAuthority(ctx, repo); err != nil {
+			return err
+		}
 		var rerr error
 		registered, rerr = repo.RegisterArtifact(ctx, row)
 		return rerr
 	})
 	if err != nil {
-		_ = os.Remove(finalPath)
 		return BuildResult{}, err
-	}
-	if registered.ID != row.ID {
-		// A concurrent builder won the idempotency race. Its file is canonical;
-		// this duplicate file is safe to remove because it is not registered.
-		if registered.Path != finalPath {
-			_ = os.Remove(finalPath)
-		}
 	}
 	return BuildResult{Artifact: artifactDTO(registered), SourceFingerprint: fingerprint}, nil
 }
@@ -516,7 +475,7 @@ func validateBuildInput(in BuildInput) error {
 	return nil
 }
 
-func buildManifest(in BuildInput, now int64) ([]normalizedBuildFile, string, []store.PackVersionInputRecord, []store.DeliveryCheckRecord, error) {
+func buildManifest(in BuildInput, authority json.RawMessage, artifactKind string, assemblyErr error, runID string, now int64) ([]normalizedBuildFile, string, []store.PackVersionInputRecord, []store.DeliveryCheckRecord, error) {
 	files := make([]normalizedBuildFile, 0, len(in.Files))
 	for _, f := range in.Files {
 		path, err := safeArchivePath(f.Path)
@@ -543,18 +502,26 @@ func buildManifest(in BuildInput, now int64) ([]normalizedBuildFile, string, []s
 	if err != nil {
 		return nil, "", nil, nil, err
 	}
+	var buildError *DomainError
+	failureCode := ""
+	if errors.As(assemblyErr, &buildError) {
+		failureCode = buildError.Code
+	}
 	type fileFingerprint struct {
 		Path string `json:"path"`
 		Hash string `json:"sha256"`
 		Size int    `json:"size"`
 	}
 	manifest := struct {
-		Files   []fileFingerprint `json:"files"`
-		Lock    json.RawMessage   `json:"lock"`
-		Content json.RawMessage   `json:"content"`
-		Quest   json.RawMessage   `json:"quest"`
-		Config  json.RawMessage   `json:"config"`
-	}{Lock: lock, Content: content, Quest: quest, Config: config}
+		Authority   json.RawMessage   `json:"authority"`
+		Kind        string            `json:"kind"`
+		FailureCode string            `json:"failureCode,omitempty"`
+		Files       []fileFingerprint `json:"files"`
+		Lock        json.RawMessage   `json:"lock"`
+		Content     json.RawMessage   `json:"content"`
+		Quest       json.RawMessage   `json:"quest"`
+		Config      json.RawMessage   `json:"config"`
+	}{Authority: authority, Kind: artifactKind, FailureCode: failureCode, Lock: lock, Content: content, Quest: quest, Config: config}
 	manifest.Files = make([]fileFingerprint, 0, len(files))
 	for _, file := range files {
 		hash := sha256.Sum256(file.Data)
@@ -570,7 +537,7 @@ func buildManifest(in BuildInput, now int64) ([]normalizedBuildFile, string, []s
 		{ID: newID("input"), Kind: "lock", SourceID: "snapshot", InputHash: hashJSON(lock), Payload: string(lock), CreatedAt: now},
 		{ID: newID("input"), Kind: "content", SourceID: "snapshot", InputHash: hashJSON(content), Payload: string(content), CreatedAt: now},
 		{ID: newID("input"), Kind: "quest", SourceID: "snapshot", InputHash: hashJSON(quest), Payload: string(quest), CreatedAt: now},
-		{ID: newID("input"), Kind: "build_config", SourceID: "snapshot", InputHash: hashJSON(config), Payload: string(config), CreatedAt: now},
+		{ID: newID("input"), Kind: "build_config", SourceID: "manifest:v1", InputHash: fingerprint, Payload: string(canonical), CreatedAt: now},
 	}
 	checks := make([]store.DeliveryCheckRecord, 0, len(in.Checks))
 	for _, check := range in.Checks {
@@ -581,7 +548,7 @@ func buildManifest(in BuildInput, now int64) ([]normalizedBuildFile, string, []s
 		if err != nil {
 			return nil, "", nil, nil, err
 		}
-		checks = append(checks, store.DeliveryCheckRecord{ID: newID("delivery"), PackID: in.PackID, PackVersionID: in.PackVersionID, Kind: check.Kind, Status: check.Status, Detail: string(detail), InputFingerprint: fingerprint, RunID: fingerprint[:16], CheckedAt: now})
+		checks = append(checks, store.DeliveryCheckRecord{ID: newID("delivery"), PackID: in.PackID, PackVersionID: in.PackVersionID, Kind: check.Kind, Status: check.Status, Detail: string(detail), InputFingerprint: fingerprint, RunID: runID, CheckedAt: now})
 	}
 	return files, fingerprint, inputRows, checks, nil
 }

@@ -127,6 +127,25 @@ func (s *P7Service) ReadArtifact(ctx context.Context, packID, artifactID string)
 	return a.ReadArtifact(ctx, packID, artifactID)
 }
 
+// ArtifactInputs returns the canonical source manifest for a registered artifact.
+func (s *P7Service) ArtifactInputs(ctx context.Context, packID, artifactID string) (json.RawMessage, error) {
+	if err := s.ready(); err != nil {
+		return nil, err
+	}
+	artifact, err := s.repo.GetArtifact(ctx, artifactID)
+	if IsNotFound(err) || (err == nil && artifact.PackID != packID) {
+		return nil, NotFoundError("artifact_not_found", "artifact not found")
+	}
+	if err != nil {
+		return nil, err
+	}
+	manifest, err := s.repo.BuiltSourceManifest(ctx, artifact)
+	if IsNotFound(err) {
+		return nil, NotFoundError("artifact_inputs_unavailable", "artifact inputs are unavailable")
+	}
+	return manifest, err
+}
+
 // SetProviderRegistry injects normalized CurseForge/Modrinth adapters.
 func (s *P7Service) SetProviderRegistry(registry *provider.Registry) {
 	if s != nil {

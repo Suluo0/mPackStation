@@ -90,9 +90,9 @@ func (r *Repository) SaveDeliveryChecks(ctx context.Context, packID, versionID s
 	})
 }
 
-func (r *Repository) HasBlockedDeliveryCheck(ctx context.Context, packID, versionID string) (bool, error) {
+func (r *Repository) HasBlockedDeliveryCheck(ctx context.Context, packID, versionID, fingerprint string) (bool, error) {
 	var n int
-	err := r.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM delivery_checks WHERE pack_id=? AND pack_version_id=? AND status='blocked'`, packID, versionID).Scan(&n)
+	err := r.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM delivery_checks WHERE pack_id=? AND pack_version_id=? AND status='blocked' AND input_fingerprint=?`, packID, versionID, fingerprint).Scan(&n)
 	if err != nil {
 		return false, fmt.Errorf("check blocked delivery: %w", err)
 	}
