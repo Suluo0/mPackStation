@@ -61,7 +61,10 @@ func TestHTTPRegistersAllProcessHandlersOnSharedQueue(t *testing.T) {
 	if importTask == nil || importTask.Kind != task.KindImport {
 		t.Fatalf("unexpected import task: %#v", importTask)
 	}
-	kinds := []task.Kind{task.KindToolInstall, task.KindLauncherInstall, task.KindLauncherLaunch, task.KindParseModContent, task.KindCatalogInit, task.KindBuild, task.KindPublish, task.KindImport, task.KindIndex}
+	if err := services.API.ScheduleCacheGC(context.Background()); err != nil {
+		t.Fatalf("cache GC scheduler did not receive process queue: %v", err)
+	}
+	kinds := []task.Kind{task.KindCacheGC, task.KindToolInstall, task.KindLauncherInstall, task.KindLauncherLaunch, task.KindParseModContent, task.KindCatalogInit, task.KindBuild, task.KindPublish, task.KindImport, task.KindIndex}
 	for _, kind := range kinds {
 		if !queue.HasHandler(kind) {
 			t.Errorf("handler for %s was not registered on the shared queue", kind)
