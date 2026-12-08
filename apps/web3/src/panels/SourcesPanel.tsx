@@ -561,7 +561,7 @@ function ModContent({mod, ns}: {mod: Mod; ns: string}) {
     <div key={k.kind} className="p-row click"
       onClick={() => patch(k.kind === 'item_model' || k.kind === 'item_icon'
         ? {ns, src: null, mode: 'index', type: null, q: null, item: null}
-        : {ns, src: modId, mode: 'index', type: k.kind, item: null})}
+        : {ns, src: modId, mode: 'index', type: k.kind, item: null, aid: null})}
       title={`在索引中浏览这个模组的${kindLabel(k.kind)}`}>
       <span className="grow">{kindLabel(k.kind)}</span>
       <span className="sub">{k.kind === 'item_model' || k.kind === 'item_icon' ? itemCount ?? '—' : k.count}</span>

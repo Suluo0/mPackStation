@@ -69,6 +69,7 @@ export function useUrlState() {
          （mod-xxx，模组内容解析 API 的路径参数）。两者并存：树下钻同时写这两个。 */
       src: params.get('src'),
       type: params.get('type'),
+      advancementKey: params.get('aid'),
       view: (params.get('view') === 'table' ? 'table' : 'grid') as 'table' | 'grid',
       /* 复杂过滤器：?f=kind:value:on,...（value 可含冒号）+ ?fmode=and|or + ?fs=1 开关 */
       f: params.get('f'),
