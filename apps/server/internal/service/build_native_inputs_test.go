@@ -6,6 +6,8 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+
+	"mpackstation/internal/store"
 )
 
 func TestBuildTracksRegisteredNativeResourceBytesAndPaths(t *testing.T) {
@@ -97,6 +99,52 @@ func TestBuildTracksRegisteredNativeResourceBytesAndPaths(t *testing.T) {
 	for _, entry := range final.input.Files {
 		if entry.Path == target("moved") {
 			t.Fatal("deleted resource stayed in artifact")
+		}
+	}
+}
+
+func TestBuildDoesNotRestoreDeletedImportedNativeFileFromCache(t *testing.T) {
+	f := newProjectIndexFixture(t)
+	ctx := t.Context()
+	seedPack(t, f.db, f.packID, false)
+	const name = "data/demo/recipes/imported.json"
+	body := []byte(projectTestRecipe)
+	if err := os.WriteFile(filepath.Join(f.directory, filepath.FromSlash(name)), body, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	imported := measuredImportAsset(f.packID, name, body, f.app.nowMillis())
+	if err := f.app.repo.RegisterPackAsset(ctx, imported); err != nil {
+		t.Fatal(err)
+	}
+	if err := f.app.cacheAssetBytes(ctx, imported, body); err != nil {
+		t.Fatal(err)
+	}
+	bound, err := f.app.boundProjectFiles(ctx, f.packID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer bound.Close()
+	observed, err := bound.root.Inspect(ctx, name, imported.File.SHA256)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := bound.journal.RegisterObservedEntries(ctx, bound.rootID, "import-observation", projectFileFingerprint([]byte(name)), []store.ProjectObservedEntry{{Path: name, File: observed}}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := f.files.Delete(ctx, "remove-imported-native", name, observed.Revision); err != nil {
+		t.Fatal(err)
+	}
+	version, err := f.app.CreatePackVersion(ctx, f.packID, "2.1.1", "draft", "", "manual")
+	if err != nil {
+		t.Fatal(err)
+	}
+	plan, err := f.app.prepareDelivery(ctx, BuildInput{PackID: f.packID, PackVersionID: version.ID})
+	if err != nil || plan.assemblyErr != nil {
+		t.Fatalf("build preparation: %v %v", err, plan.assemblyErr)
+	}
+	for _, entry := range plan.input.Files {
+		if entry.Path == "overrides/"+name {
+			t.Fatal("deleted imported bytes were restored from cache")
 		}
 	}
 }

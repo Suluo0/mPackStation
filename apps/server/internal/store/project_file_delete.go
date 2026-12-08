@@ -147,6 +147,14 @@ func (j *ProjectFileJournal) CompleteDelete(ctx context.Context, scope string, o
 		if _, err = tx.db.ExecContext(ctx, `DELETE FROM project_file_entries WHERE pack_id=? AND root_id=? AND path=?`, j.packID, j.rootID, op.Path); err != nil {
 			return err
 		}
+		// An unchanged imported file can be explicitly registered without
+		// changing its original acquisition metadata. Once deleted, retain the
+		// source as project history so its cached bytes cannot re-enter assembly.
+		if _, err = tx.db.ExecContext(ctx, `UPDATE pack_content_sources
+			SET descriptor=json_set(descriptor,'$.project_root_id',?)
+			WHERE pack_id=? AND id=?`, j.rootID, j.packID, source.sourceID); err != nil {
+			return err
+		}
 		// Which files a project holds is part of what a generation reports, so the
 		// published configuration changes even though no content version did.
 		if _, err = tx.db.ExecContext(ctx, `UPDATE packs SET config_revision=config_revision+1,last_edited_at=? WHERE id=?`, at, j.packID); err != nil {
