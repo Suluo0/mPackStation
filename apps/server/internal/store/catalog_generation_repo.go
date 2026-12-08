@@ -768,37 +768,49 @@ ORDER BY r.created_at DESC,r.id DESC LIMIT 1`, packID, sourceID, parserVersion, 
 	return runID, err
 }
 
+const catalogSelectedDefinitionsSQL = `SELECT d.key_id,d.id,d.run_id,r.source_id,d.conditions,COALESCE(d.raw_text,'')
+FROM json_each(?) selected
+CROSS JOIN parse_runs r
+CROSS JOIN content_definitions d
+WHERE r.pack_id=? AND r.id=selected.value AND d.pack_id=r.pack_id AND d.run_id=r.id
+  AND d.parse_status IN('parsed','partial')`
+
 // catalogDefinitionWinners resolves only definitions from this generation's
 // selected source snapshots. Parse time and row IDs are never precedence.
 func (r *Repository) catalogDefinitionWinners(ctx context.Context, packID string, sources []catalogSourceRun) (map[string]string, map[string]catalogresolver.Decision, error) {
 	type sourceInput struct {
-		runID, enabled, condition string
-		order                     catalogresolver.SourceOrder
+		enabled, condition string
+		order              catalogresolver.SourceOrder
 	}
 	byRun := make(map[string]sourceInput, len(sources))
 	for _, source := range sources {
 		if source.runID != "" {
-			byRun[source.runID] = sourceInput{runID: source.runID, enabled: source.enabled, condition: source.condition, order: catalogOrderFromEvidence(source.orderEvidence)}
+			byRun[source.runID] = sourceInput{enabled: source.enabled, condition: source.condition, order: catalogOrderFromEvidence(source.orderEvidence)}
 		}
 	}
+	runIDs := make([]string, 0, len(byRun))
+	for runID := range byRun {
+		runIDs = append(runIDs, runID)
+	}
+	sort.Strings(runIDs)
+	selected, err := json.Marshal(runIDs)
+	if err != nil {
+		return nil, nil, err
+	}
 	var candidates []catalogresolver.Contribution
-	rows, err := r.db.QueryContext(ctx, `SELECT d.key_id,d.id,d.run_id,r.source_id,d.parse_status,d.runtime_status FROM content_definitions d JOIN parse_runs r ON r.pack_id=d.pack_id AND r.id=d.run_id WHERE d.pack_id=? AND d.parse_status IN('parsed','partial')`, packID)
+	rows, err := r.db.QueryContext(ctx, catalogSelectedDefinitionsSQL, string(selected), packID)
 	if err != nil {
 		return nil, nil, err
 	}
 	defer rows.Close()
 	for rows.Next() {
-		var keyID, id, runID, sourceID, parseStatus, runtimeStatus string
-		if err := rows.Scan(&keyID, &id, &runID, &sourceID, &parseStatus, &runtimeStatus); err != nil {
+		var keyID, id, runID, sourceID, conditionExpression string
+		var raw []byte
+		if err := rows.Scan(&keyID, &id, &runID, &sourceID, &conditionExpression, &raw); err != nil {
 			return nil, nil, err
 		}
-		input, ok := byRun[runID]
-		if !ok {
-			continue
-		}
-		_ = parseStatus // parse/runtime completeness is not a load-condition evaluation.
-		_ = runtimeStatus
-		candidates = append(candidates, catalogresolver.Contribution{Key: keyID, Definition: id, SourceID: sourceID, Enabled: catalogTruth(input.enabled), Condition: catalogTruth(input.condition), Order: input.order})
+		input := byRun[runID]
+		candidates = append(candidates, catalogresolver.Contribution{Key: keyID, Definition: id, SourceID: sourceID, Enabled: catalogTruth(input.enabled), Condition: catalogresolver.DefinitionCondition(catalogTruth(input.condition), []byte(conditionExpression), raw), Order: input.order})
 	}
 	if err := rows.Err(); err != nil {
 		return nil, nil, err

@@ -135,8 +135,8 @@ func TestHTTPAdapterMetadataAndDownloadJSON(t *testing.T) {
 	if streamed.String() != "fixture-jar!" || receipt.Size != int64(streamed.Len()) || receipt.SHA1 == "" || receipt.SHA256 == "" {
 		t.Fatalf("streamed=%q receipt=%#v", streamed.String(), receipt)
 	}
-	if authCalls < 5 {
-		t.Fatalf("authenticated upstream calls=%d, want at least 5", authCalls)
+	if authCalls != 4 {
+		t.Fatalf("authenticated upstream calls=%d, want two metadata and two download calls", authCalls)
 	}
 }
 

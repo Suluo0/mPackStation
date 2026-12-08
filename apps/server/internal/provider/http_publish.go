@@ -165,7 +165,7 @@ func (h *HTTPAdapter) RemoteStatus(ctx context.Context, id string) (RemoteStatus
 		return RemoteStatus{}, ErrNotFound
 	}
 	var version modrinthPublication
-	if err := h.call(ctx, http.MethodGet, "/v2/version/"+url.PathEscape(id), nil, &version); err != nil {
+	if err := h.call(FreshMetadata(ctx), http.MethodGet, "/v2/version/"+url.PathEscape(id), nil, &version); err != nil {
 		return RemoteStatus{}, err
 	}
 	if version.ID != id {
@@ -187,7 +187,7 @@ func (h *HTTPAdapter) FindPublication(ctx context.Context, in PublishRequest) (R
 		return RemoteStatus{}, ErrPublishRejected
 	}
 	var versions []modrinthPublication
-	if err := h.call(ctx, http.MethodGet, "/v2/project/"+url.PathEscape(in.ProjectID)+"/version", nil, &versions); err != nil {
+	if err := h.call(FreshMetadata(ctx), http.MethodGet, "/v2/project/"+url.PathEscape(in.ProjectID)+"/version", nil, &versions); err != nil {
 		if errors.Is(err, ErrNotFound) {
 			return RemoteStatus{}, ErrUnavailable
 		}
@@ -224,7 +224,7 @@ func (h *HTTPAdapter) ResolvePublicationProject(ctx context.Context, id string) 
 		ID   string `json:"id"`
 		Type string `json:"project_type"`
 	}
-	if err := h.call(ctx, http.MethodGet, "/v2/project/"+url.PathEscape(id), nil, &project); err != nil {
+	if err := h.call(FreshMetadata(ctx), http.MethodGet, "/v2/project/"+url.PathEscape(id), nil, &project); err != nil {
 		return "", err
 	}
 	if !modrinthPublishID.MatchString(project.ID) || project.Type != "modpack" {
