@@ -12,7 +12,6 @@ import (
 )
 
 const projectExternalObservationBatch = 12
-const projectExternalObservationMaxBytes = 16 << 20
 
 type projectExternalObservationResult struct {
 	After                                  store.ProjectObservationCursor
@@ -92,7 +91,7 @@ func observeExternalProjectFile(ctx context.Context, b *boundProjectFiles, entry
 	}
 	// The registered digest is authoritative even if a writer preserved both
 	// modification time and length.
-	file, err := b.root.InspectBounded(ctx, entry.Path, "", projectExternalObservationMaxBytes)
+	file, err := b.root.Inspect(ctx, entry.Path, "")
 	if err != nil {
 		return false, false, err
 	}
