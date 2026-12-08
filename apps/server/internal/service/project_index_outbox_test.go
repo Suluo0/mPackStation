@@ -25,6 +25,9 @@ WHEN NEW.event_type='project.file.changed' BEGIN SELECT RAISE(ABORT,'outbox ack 
 	}
 	projectIndexCount(t, f.db, `SELECT count(*) FROM tasks WHERE kind='index'`, 0)
 	projectIndexCount(t, f.db, `SELECT count(*) FROM outbox_events WHERE event_type='project.file.changed' AND delivered_at IS NULL AND attempts=1 AND last_error_code='project_index_enqueue_failed'`, 1)
+	if _, count, err := f.app.dispatchProjectChanges(ctx, 0, true); count != 0 || err != nil {
+		t.Fatalf("recovery attempted to bypass undelivered event: %d %v", count, err)
+	}
 	if _, err := f.db.Exec(`DROP TRIGGER fail_project_outbox_ack`); err != nil {
 		t.Fatal(err)
 	}
@@ -49,6 +52,10 @@ WHEN NEW.event_type='project.file.changed' BEGIN SELECT RAISE(ABORT,'outbox ack 
 	}
 	projectIndexCount(t, f.db, `SELECT count(*) FROM tasks WHERE kind='index'`, 1)
 	projectIndexCount(t, f.db, `SELECT count(*) FROM outbox_events WHERE event_type='project.file.changed' AND delivered_at IS NOT NULL AND attempts=2 AND last_error_code=''`, 1)
+	if _, count, err := reopened.dispatchProjectChanges(ctx, 0, true); count != 1 || err != nil {
+		t.Fatalf("acknowledged change is unavailable for parser recovery: %d %v", count, err)
+	}
+	projectIndexCount(t, f.db, `SELECT count(*) FROM tasks WHERE kind='index'`, 1)
 	f.queue = reopenedQueue
 	now = time.Now()
 	f.run(t, task.StatusSucceeded)
