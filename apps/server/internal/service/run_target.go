@@ -17,7 +17,7 @@ import (
 // 运行面板打开时先问这个端点，把目录、安装记录、可装产物一次拿齐。
 type PackRunTarget struct {
 	MinecraftDir string           `json:"minecraftDir"`
-	Source       string           `json:"source"` // install | default
+	Source       string           `json:"source"` // bound | install | project | default
 	Install      *LauncherInstall `json:"install,omitempty"`
 	// ArtifactID 是该包最新的 ready mrpack 构建产物。没有安装记录时，
 	// 「安装游戏文件」带它走整合包导入安装（LauncherInstallPayload.ArtifactID），

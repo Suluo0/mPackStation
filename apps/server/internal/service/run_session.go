@@ -32,17 +32,20 @@ type RunSessionLine struct {
 
 // RunSessionState is the wire form of a session for the run bar.
 type RunSessionState struct {
-	ID           string `json:"id"`
-	PackID       string `json:"packId"`
-	MinecraftDir string `json:"minecraftDir"`
-	VersionID    string `json:"versionId"`
-	PID          int    `json:"pid"`
-	Status       string `json:"status"` // starting|running|exited|failed|lost
-	StartedAt    int64  `json:"startedAt"`
-	EndedAt      *int64 `json:"endedAt"`
-	ExitCode     *int   `json:"exitCode"`
-	Error        string `json:"error"`
-	LineCount    int64  `json:"lineCount"`
+	ID               string `json:"id"`
+	PackID           string `json:"packId"`
+	MinecraftDir     string `json:"minecraftDir"`
+	VersionID        string `json:"versionId"`
+	PID              int    `json:"pid"`
+	Status           string `json:"status"` // starting|running|exited|failed|lost
+	StartedAt        int64  `json:"startedAt"`
+	EndedAt          *int64 `json:"endedAt"`
+	ExitCode         *int   `json:"exitCode"`
+	Error            string `json:"error"`
+	LineCount        int64  `json:"lineCount"`
+	Observing        bool   `json:"observing"`
+	CanStop          bool   `json:"canStop"`
+	CanConfirmClosed bool   `json:"canConfirmClosed"`
 }
 
 // RunSessionReplay keeps the existing lines payload while making bounded
@@ -84,11 +87,13 @@ func parseMinecraftLevel(line string) string {
 // fan-out to SSE subscribers. Sessions are per-process; the log file is the
 // durable part, so a server restart can still replay what happened.
 type RunSessionHub struct {
-	mu      sync.Mutex
-	dir     string
-	seqs    map[string]int64
-	live    map[string]map[chan RunSessionLine]struct{}
-	closing map[string]struct{}
+	mu        sync.Mutex
+	dir       string
+	bornAt    time.Time
+	observers map[string]struct{}
+	seqs      map[string]int64
+	live      map[string]map[chan RunSessionLine]struct{}
+	closing   map[string]struct{}
 }
 
 // NewRunSessionHub creates the hub and its log directory.
@@ -96,11 +101,17 @@ func NewRunSessionHub(dataDir string) *RunSessionHub {
 	dir := filepath.Join(dataDir, "run-sessions")
 	_ = os.MkdirAll(dir, 0o755)
 	return &RunSessionHub{
-		dir:     dir,
-		seqs:    map[string]int64{},
-		live:    map[string]map[chan RunSessionLine]struct{}{},
-		closing: map[string]struct{}{},
+		dir:       dir,
+		bornAt:    time.Now(),
+		observers: map[string]struct{}{},
+		seqs:      map[string]int64{},
+		live:      map[string]map[chan RunSessionLine]struct{}{},
+		closing:   map[string]struct{}{},
 	}
+}
+
+func (h *RunSessionHub) identityPath(sessionID string) string {
+	return filepath.Join(h.dir, sessionID+".identity")
 }
 
 func (h *RunSessionHub) path(sessionID string) string {
@@ -188,6 +199,7 @@ func (h *RunSessionHub) CloseSession(sessionID string) {
 		close(ch)
 	}
 	delete(h.live, sessionID)
+	delete(h.observers, sessionID)
 	h.closing[sessionID] = struct{}{}
 }
 
@@ -198,7 +210,7 @@ func (h *RunSessionHub) IsLive(sessionID string) bool {
 	}
 	h.mu.Lock()
 	defer h.mu.Unlock()
-	_, ok := h.live[sessionID]
+	_, ok := h.observers[sessionID]
 	return ok
 }
 
@@ -332,6 +344,7 @@ func (h *RunSessionHub) StartSession(sessionID string) {
 		h.live[sessionID] = map[chan RunSessionLine]struct{}{}
 	}
 	delete(h.closing, sessionID)
+	h.observers[sessionID] = struct{}{}
 	if _, ok := h.seqs[sessionID]; !ok {
 		h.seqs[sessionID] = 0
 	}

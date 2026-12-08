@@ -9,6 +9,7 @@ package httpapi
 //	GET /api/run-sessions/{id}/stream     SSE push of new lines (B2)
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"net/http"
@@ -22,9 +23,6 @@ import (
 func registerRunSessionRoutes(mux *http.ServeMux, app *service.API) {
 	mux.HandleFunc("GET /api/run-sessions", func(w http.ResponseWriter, r *http.Request) {
 		limit, _ := strconv.Atoi(r.URL.Query().Get("limit"))
-		// 顺带把「上一进程留下的 running 会话」收敛掉，否则运行栏会一直显示一个
-		// 早就死掉的会话在跑。
-		_ = app.StaleRunSessions(r.Context(), r.URL.Query().Get("packId"))
 		sessions, err := app.ListRunSessions(r.Context(), r.URL.Query().Get("packId"), limit)
 		if err != nil {
 			writeError(w, r, err)
@@ -41,6 +39,20 @@ func registerRunSessionRoutes(mux *http.ServeMux, app *service.API) {
 		}
 		WriteJSON(w, http.StatusOK, st)
 	})
+
+	for route, action := range map[string]func(context.Context, string) (service.RunSessionState, error){
+		"POST /api/run-sessions/{id}/stop":           app.StopRunSession,
+		"POST /api/run-sessions/{id}/confirm-closed": app.ConfirmRunSessionClosed,
+	} {
+		mux.HandleFunc(route, func(w http.ResponseWriter, r *http.Request) {
+			state, err := action(r.Context(), r.PathValue("id"))
+			if err != nil {
+				writeError(w, r, err)
+				return
+			}
+			WriteJSON(w, http.StatusOK, state)
+		})
+	}
 
 	mux.HandleFunc("GET /api/run-sessions/{id}/log", func(w http.ResponseWriter, r *http.Request) {
 		since, _ := strconv.ParseInt(r.URL.Query().Get("since"), 10, 64)
@@ -65,7 +77,8 @@ func registerRunSessionRoutes(mux *http.ServeMux, app *service.API) {
 	// 客户端断了（r.Context().Done()）就退订，不留悬挂的 channel。
 	mux.HandleFunc("GET /api/run-sessions/{id}/stream", func(w http.ResponseWriter, r *http.Request) {
 		id := r.PathValue("id")
-		if _, err := app.GetRunSession(r.Context(), id); err != nil {
+		state, err := app.GetRunSession(r.Context(), id)
+		if err != nil {
 			writeError(w, r, err)
 			return
 		}
@@ -133,6 +146,10 @@ func registerRunSessionRoutes(mux *http.ServeMux, app *service.API) {
 			return true
 		}
 		if !deliver(replay) {
+			return
+		}
+		if !state.Observing {
+			_ = send("end", state)
 			return
 		}
 

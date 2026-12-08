@@ -1,6 +1,6 @@
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {
-  fetchRunSessionReplay, fetchRunSessions, subscribeRunSession,
+  confirmRunSessionClosed, fetchRunSessionReplay, fetchRunSessions, stopRunSession, subscribeRunSession,
   type RunSession, type RunSessionLine,
 } from '../api/launcher';
 import {useContextMenu} from '../ui/useContextMenu';
@@ -42,6 +42,9 @@ export function RunBar({packId, sessionId}: {packId?: string | null; sessionId?:
   const [replayGap, setReplayGap] = useState(false);
   const [streamError, setStreamError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [controlError, setControlError] = useState<string | null>(null);
+  const [controlling, setControlling] = useState(false);
+  const pendingControl = useRef(false);
   const [reload, setReload] = useState(0);
   const bodyRef = useRef<HTMLDivElement>(null);
   const stickRef = useRef(true);
@@ -87,7 +90,26 @@ export function RunBar({packId, sessionId}: {packId?: string | null; sessionId?:
     if (sessionId && sessions.some(s => s.id === sessionId)) setSelected(sessionId);
   }, [sessionId, sessions]);
   const current = useMemo(() => sessions.find(s => s.id === selected) ?? null, [sessions, selected]);
-  const live = current?.status === 'running' || current?.status === 'starting';
+  const inProgress = current?.status === 'running' || current?.status === 'starting';
+  const live = inProgress && current?.observing !== false;
+  const controlSession = async (action: 'stop' | 'confirm') => {
+    if (!current || pendingControl.current) return;
+    const message = action === 'stop'
+      ? '强制结束 Minecraft 可能丢失未保存的进度。确定结束此会话？'
+      : '请先退出该实例的所有 Minecraft 窗口。确定游戏已经关闭？';
+    if (!window.confirm(message)) return;
+    pendingControl.current = true;
+    setControlling(true); setControlError(null);
+    try {
+      await (action === 'stop' ? stopRunSession : confirmRunSessionClosed)(current.id);
+      await refresh();
+    } catch (e) {
+      setControlError(e instanceof Error ? e.message : String(e));
+    } finally {
+      pendingControl.current = false;
+      setControlling(false);
+    }
+  };
   const sessionScope = current?.packId;
 
   /* Historical replay has its own cursor. A newer SSE line cannot advance it
@@ -152,6 +174,7 @@ export function RunBar({packId, sessionId}: {packId?: string | null; sessionId?:
     return {warn, err};
   }, [lines]);
   const sessionNotice = runSessionNotice(current?.status, replayGap);
+  const recoveredNotice = inProgress && current?.observing === false ? '已恢复运行状态。可回看已有日志。' : null;
 
   return (
     <div className="run-bar">
@@ -176,6 +199,10 @@ export function RunBar({packId, sessionId}: {packId?: string | null; sessionId?:
           </span>
           {counts.warn > 0 && <span className="sub" style={{color: 'var(--mc-orange)'}}>WARN {counts.warn}</span>}
           {counts.err > 0 && <span className="sub" style={{color: 'var(--mc-fail)'}}>ERROR {counts.err}</span>}
+          {current?.canStop && <button type="button" className="p-btn" disabled={controlling}
+            onClick={() => void controlSession('stop')}>强制结束游戏</button>}
+          {current?.canConfirmClosed && <button type="button" className="p-btn" disabled={controlling}
+            onClick={() => void controlSession('confirm')}>确认游戏已关闭</button>}
           <button type="button" className="p-btn" onClick={() => { void refresh(); setReload(value => value + 1); }}>刷新</button>
         </div>
         {sessions.length > 1 && (
@@ -203,8 +230,8 @@ export function RunBar({packId, sessionId}: {packId?: string | null; sessionId?:
           {query && <button type="button" className="p-btn" onClick={() => setQuery('')}>清除搜索</button>}
           <span className="sub">{loading ? '读取中 · ' : ''}{shown.length} / {lines.length} 行</span>
         </div>
-        {(current?.error || error || logError || streamError || clipboard.error || sessionNotice) && <div role="alert" className="run-feedback">
-          {[current?.status === 'lost' ? null : current?.error, sessionNotice, error, logError, streamError, clipboard.error].filter(Boolean).join('；')}
+        {(current?.error || error || logError || streamError || clipboard.error || sessionNotice || recoveredNotice || controlError) && <div role="alert" className="run-feedback">
+          {[current?.status === 'lost' ? null : current?.error, sessionNotice, recoveredNotice, controlError, error, logError, streamError, clipboard.error].filter(Boolean).join('；')}
         </div>}
       </div>
       <div className="dock-log-body run-log-lines" ref={bodyRef} role="region" tabIndex={0} aria-label="运行日志"
