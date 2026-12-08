@@ -5,8 +5,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"log/slog"
-	"os"
-	"path/filepath"
 	"sort"
 	"strings"
 
@@ -86,64 +84,28 @@ func (a *API) assembleFromPackAuthority(ctx context.Context, pack store.PackReco
 		return nil, err
 	}
 	unresolved := make([]string, 0, 4)
-	// 未解决的模组要回实例目录找 jar，得记住它对应的文件名。
-	unresolvedSources := make(map[string]store.PackAssemblySource, 4)
+	overrides := make([]BuildFile, 0, 4)
 	files := make([]mrpackFile, 0, len(sources))
 	for _, s := range sources {
 		if s.Status == "disabled" {
-			continue // 用户关掉的模组不进包。
+			continue
 		}
 		if s.DownloadURL == "" || s.FileName == "" {
-			name := displayOrID(s.DisplayName, s.ModID)
-			unresolved = append(unresolved, name)
-			unresolvedSources[name] = s
+			file, err := a.readSelectedBuildMod(ctx, pack, s)
+			if err != nil {
+				unresolved = append(unresolved, displayOrID(s.DisplayName, s.MemberID))
+				continue
+			}
+			overrides = append(overrides, file)
 			continue
 		}
 		files = append(files, mrpackFile{
-			Path: "mods/" + s.FileName,
-			// sha512 来自添加模组时下载字节的实测值（见 pack_scoped_identity.go 的
-			// validateMeasuredDownload）。老数据（改动之前添加的模组）库里没有 sha512,
-			// 此时留空串而不是伪造值——安装方按 sha1 校验仍可用,但要对外兼容需重加模组刷新。
+			Path:      "mods/" + s.FileName,
 			Hashes:    mrpackHashes{SHA1: s.SHA1, SHA512: s.SHA512},
 			Env:       mrpackEnv{Client: "required", Server: "required"},
 			Downloads: []string{s.DownloadURL},
 			FileSize:  s.SizeBytes,
 		})
-	}
-	// 没有可下载地址的模组，只要 jar 还在实例目录里，就按 mrpack 规范塞进
-	// overrides/mods/ 直接随包发布 —— 安装方不需要联网也能装上。
-	// 以前这里一律兜成 422，于是「十几个冷门模组没找到直链」会让整个包构建不出来；
-	// 实际上这些模组是本地就有字节的，只是平台侧没有可复现的 URL。
-	// 本地也没有字节的才真的算未解决（那确实装不出来）。
-	overrides := make([]BuildFile, 0, len(unresolved))
-	if len(unresolved) > 0 {
-		modsDir := a.packModsDir(ctx, pack.ID, pack.Name)
-		remaining := make([]string, 0, len(unresolved))
-		// 台账里没有「这个条目属于哪个子目录」这一列（导入时也没分开登记，
-		// 于是资源包会和模组一起躺在 pack_mods 里）。所以按约定目录依次找：
-		// 找到哪个目录，就放回 overrides/ 下的同一个目录 —— 装回去才在正确的位置。
-		instanceRoot := filepath.Dir(modsDir)
-		for _, name := range unresolved {
-			src := unresolvedSources[name]
-			base := filepath.Base(src.FileName) // 只取基名，防目录穿越
-			var placed string
-			for _, sub := range overrideSearchDirs {
-				p := filepath.Join(instanceRoot, sub, base)
-				b, rerr := os.ReadFile(p)
-				if rerr != nil || len(b) == 0 {
-					continue
-				}
-				overrides = append(overrides, BuildFile{Path: "overrides/" + sub + "/" + base, Content: b})
-				placed = sub
-				slog.Info("build: shipping file without download url as override",
-					"pack_id", pack.ID, "file", base, "dir", sub, "bytes", len(b))
-				break
-			}
-			if placed == "" {
-				remaining = append(remaining, name)
-			}
-		}
-		unresolved = remaining
 	}
 	if len(unresolved) > 0 {
 		sort.Strings(unresolved)
@@ -258,12 +220,6 @@ func newMrpackManifest(pack store.PackRecord, version string, files []mrpackFile
 		Files: files, Dependencies: deps,
 	}
 }
-
-// overrideSearchDirs 是「包内携带的文件」在实例目录里可能的存放位置。
-// 顺序即优先级：mods 在前，因为台账里的绝大多数条目确实是模组。
-// 资源包、光影包被一并登记进 pack_mods（导入时没按声明路径分流），
-// 装回去时要放回各自的目录，塞进 mods/ 会装出一个坏包。
-var overrideSearchDirs = []string{"mods", "resourcepacks", "shaderpacks"}
 
 func displayOrID(name, id string) string {
 	if strings.TrimSpace(name) != "" {
