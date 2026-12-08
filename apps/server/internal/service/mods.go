@@ -1219,6 +1219,10 @@ func (a *API) AddImportedPackMod(ctx context.Context, packID string, in Imported
 	if !validHash(sha1, 40) || strings.TrimSpace(in.DisplayName) == "" || strings.TrimSpace(in.FileName) == "" || in.Size < 0 {
 		return Mod{}, ErrInvalidArgument
 	}
+	localPath := strings.TrimSpace(in.LocalPath)
+	if localPath != "" && (!validPackAssetPath(localPath) || importFileKind(localPath) != "mod") {
+		return Mod{}, ErrInvalidArgument
+	}
 	// 平台身份要么完整、要么不给：schema 不允许「source=modrinth 但 project_id 为空」。
 	source, projectID, versionID := "local", "", ""
 	if in.PlanSource == "modrinth" || in.PlanSource == "curseforge" {
@@ -1242,6 +1246,11 @@ func (a *API) AddImportedPackMod(ctx context.Context, packID string, in Imported
 		}
 		if err := tx.AddPackMod(ctx, &m); err != nil {
 			return err
+		}
+		if localPath != "" {
+			if err := tx.SetImportedPackModPath(ctx, packID, m.ID, localPath); err != nil {
+				return err
+			}
 		}
 		// 来源留存：把「以后从哪儿还能取到这份字节」写进 file_locations。
 		// 直链与实例内路径各记一条，任一条可用下游就能恢复字节。
