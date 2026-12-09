@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"context"
 	"crypto/sha256"
+	"database/sql"
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
@@ -21,17 +22,28 @@ import (
 	"mpackstation/internal/store"
 )
 
-// Opt-in real-byte validation uses the production service and HTTP router with
-// a disposable test database. Existing selected JARs are opened read-only.
-func TestRealOriginalArchiveProductionAccess(t *testing.T) {
+type realArchiveManifest struct {
+	Inputs                                                                         []struct{ ModID, File, SHA1 string }
+	MinecraftJar, MinecraftLanguage, MCVersion, Loader, LoaderVersion, InstanceDir string
+}
+
+type realArchiveFixture struct {
+	manifest realArchiveManifest
+	work     string
+	db       *sql.DB
+	app      *service.API
+	pack     service.Pack
+}
+
+// Opt-in real-byte checks share the source manifest but each has its own empty
+// database. The selected JARs are opened read-only.
+func openRealArchiveFixture(t *testing.T, ctx context.Context) realArchiveFixture {
+	t.Helper()
 	manifestFile := os.Getenv("MPACK_REAL_ARCHIVE_INPUTS")
 	if manifestFile == "" {
 		t.Skip("opt-in real selected-archive manifest")
 	}
-	var manifest struct {
-		Inputs                                                                         []struct{ ModID, File, SHA1 string }
-		MinecraftJar, MinecraftLanguage, MCVersion, Loader, LoaderVersion, InstanceDir string
-	}
+	var manifest realArchiveManifest
 	body, err := os.ReadFile(manifestFile)
 	if err != nil {
 		t.Fatal(err)
@@ -39,16 +51,14 @@ func TestRealOriginalArchiveProductionAccess(t *testing.T) {
 	if err = json.Unmarshal(body, &manifest); err != nil || len(manifest.Inputs) != 194 {
 		t.Fatal("complete real manifest required", err)
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
-	defer cancel()
 	work := t.TempDir()
 	db, err := store.Open(filepath.Join(work, "real.db"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer db.Close()
+	t.Cleanup(func() { _ = db.Close() })
 	app := service.New(db)
-	defer app.CloseArchiveIndexes()
+	t.Cleanup(app.CloseArchiveIndexes)
 	pack, err := app.CreatePack(ctx, service.CreatePackInput{Name: "Real archive fixture", MCVersion: manifest.MCVersion, Loader: manifest.Loader, LoaderVersion: manifest.LoaderVersion}, "real")
 	if err != nil {
 		t.Fatal(err)
@@ -78,6 +88,15 @@ func TestRealOriginalArchiveProductionAccess(t *testing.T) {
 			t.Fatal(e)
 		}
 	}
+	return realArchiveFixture{manifest, work, db, app, pack}
+}
+
+func TestRealOriginalArchiveProductionAccess(t *testing.T) {
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
+	defer cancel()
+	fixture := openRealArchiveFixture(t, ctx)
+	manifest, work, db, app, pack := fixture.manifest, fixture.work, fixture.db, fixture.app, fixture.pack
+	repo := store.NewRepository(db)
 	router := newRouter(app, nil, nil, nil, "real-test")
 	readHTTP := func(mod, name, revision string) []byte {
 		t.Helper()
