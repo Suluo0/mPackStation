@@ -309,6 +309,15 @@ func TestRealPackParseAndCatalogPerformance(t *testing.T) {
 		t.Logf("diagnostic_storage definitions=%d definition_payload_bytes=%d legacy_rows=%d legacy_payload_bytes=%d db_bytes=%d", definitions, definitionBytes, legacy, legacyBytes, pageSize*pageCount)
 		return
 	}
+	if os.Getenv("MPACK_REAL_INDEX_INTERACTION") == "1" {
+		for i, archive := range input.Inputs {
+			if archive.ModID == "mekanism" {
+				checkRealSearchDuringPublication(t, ctx, api, db, pack.ID, fmt.Sprintf("probe-mod-%d", i))
+				return
+			}
+		}
+		t.Fatal("interactive measurement requires the selected Mekanism archive")
+	}
 	catalogAt := time.Now()
 	catalog, err := api.RebuildItemCatalog(ctx, pack.ID, "zh_cn", "real-byte-probe")
 	if err != nil {
