@@ -89,6 +89,10 @@ func newRouter(app *service.API, taskAPI *service.TaskAPI, p7 *service.P7Service
 	registerContentRoutes(mux, app)
 	registerModContentRoutes(mux, app)
 	registerArchiveRoutes(mux, app)
+	mux.HandleFunc("POST /api/index-activity", func(w http.ResponseWriter, r *http.Request) {
+		app.NoteIndexActivity()
+		w.WriteHeader(http.StatusNoContent)
+	})
 	registerRunSessionRoutes(mux, app)
 	registerVCSRoutes(mux, app)
 	registerCatalogRoutes(mux, app)

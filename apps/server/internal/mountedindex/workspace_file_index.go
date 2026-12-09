@@ -50,7 +50,7 @@ func (w *workspace) resolveParts(idx *Index) ([]*Index, error) {
 	}
 	return parts, nil
 }
-func (w *workspace) buildFile(job *indexJob, s *archiveSession, baseKey, languageSHA string, zh map[string]string, pinyinCache map[string]catalogtext.PinyinForm) (sourceBinding, bool, error) {
+func (w *workspace) buildFile(ctx context.Context, job *indexJob, s *archiveSession, baseKey, languageSHA string, zh map[string]string, pinyinCache map[string]catalogtext.PinyinForm) (sourceBinding, bool, error) {
 	input := w.inputs[job.source]
 	wrap := func(idx *Index, key string, segment segmentInfo, built bool) (sourceBinding, bool, error) {
 		return sourceBinding{Mounted: Mounted{input, idx}, Observed: s.info, Key: key, Segment: segment, Parts: []*Index{idx}}, built, nil
@@ -90,7 +90,7 @@ func (w *workspace) buildFile(job *indexJob, s *archiveSession, baseKey, languag
 		return sourceBinding{}, false, os.ErrNotExist
 	}
 	var diagnostic Timing
-	idx, err := buildIndexSelection(w.ctx, s.reader, "", zh, pinyinCache, &diagnostic, func(path string) bool { return path == job.path })
+	idx, err := buildIndexSelection(ctx, s.reader, "", zh, pinyinCache, &diagnostic, func(path string) bool { return path == job.path })
 	if err != nil {
 		return sourceBinding{}, false, err
 	}

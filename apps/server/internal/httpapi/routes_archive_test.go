@@ -103,9 +103,15 @@ func TestArchiveRoutesOriginalBytesWithoutSemanticParse(t *testing.T) {
 	}
 	fixtures["index"] = append([]byte(nil), start.Body.Bytes()...)
 	searchURL := "/api/packs/" + pack.ID + "/archive/search?source=" + mod.ID + "&q=simple"
-	deadline := time.Now().Add(5 * time.Second)
+	cold := request("GET", searchURL, "")
+	var partial service.ArchiveSearch
+	if cold.Code != 200 || json.Unmarshal(cold.Body.Bytes(), &partial) != nil || partial.Complete ||
+		len(partial.Items) != 1 || partial.Items[0].Path != name || partial.Items[0].Revision != directory.Revision {
+		t.Fatal("cold source search must return partial original hits", cold.Code, cold.Body.String())
+	}
+	deadline := time.Now().Add(8 * time.Second)
 	for {
-		response := request("GET", searchURL, "")
+		response := request("GET", searchURL+"&poll=1", "")
 		if response.Code != 200 {
 			t.Fatal(response.Code, response.Body.String())
 		}

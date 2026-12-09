@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"mpackstation/internal/catalogtext"
+	"mpackstation/internal/workgate"
 )
 
 const workspaceIndexVersion = version + "-all-files-segment-v4"
@@ -26,6 +27,7 @@ type indexJob struct {
 	order, epoch uint64
 	state        string
 	done         chan struct{}
+	cancelSweep  context.CancelFunc
 	err          error
 }
 type sourceBinding struct {
@@ -81,9 +83,13 @@ type workspace struct {
 	extraZH            map[string]string
 	languageSHA        string
 	languageSource     string
+	languageFile       string
 	ctx                context.Context
 	cancel             context.CancelFunc
 	wake               chan struct{}
+	backgroundWake     chan struct{}
+	backgroundContext  func(context.Context) context.Context
+	backgroundPool     archivePool
 	startOnce          sync.Once
 	wg                 sync.WaitGroup
 	jobs               map[string]*indexJob
@@ -151,17 +157,7 @@ func openWorkspace(manifest Manifest, indexFile string, openFile func(context.Co
 		w.inputs[input.ModID] = input
 		w.order = append(w.order, input.ModID)
 	}
-	if manifest.MinecraftLanguage != "" {
-		language, err := os.ReadFile(manifest.MinecraftLanguage)
-		if err != nil {
-			return nil, err
-		}
-		if err := json.Unmarshal(language, &w.extraZH); err != nil {
-			return nil, err
-		}
-		sum := sha256.Sum256(language)
-		w.languageSHA = hex.EncodeToString(sum[:])
-	}
+	w.languageFile = manifest.MinecraftLanguage
 	w.indexFile = indexFile
 	if !lazy {
 		if err := w.ensureStore(); err != nil {
@@ -174,7 +170,10 @@ func openWorkspace(manifest Manifest, indexFile string, openFile func(context.Co
 func (w *workspace) ensureStore() error {
 	w.storeInit.Do(func() {
 		var store *indexContainer
-		err := os.MkdirAll(filepath.Dir(w.indexFile), 0700)
+		err := w.loadLanguage()
+		if err == nil {
+			err = os.MkdirAll(filepath.Dir(w.indexFile), 0700)
+		}
 		if err == nil {
 			store, err = openContainer(w.indexFile)
 		}
@@ -185,6 +184,30 @@ func (w *workspace) ensureStore() error {
 	return w.storeErr
 }
 
+func (w *workspace) loadLanguage() error {
+	if w.languageFile == "" {
+		return nil
+	}
+	language, err := os.ReadFile(w.languageFile)
+	if err != nil {
+		return err
+	}
+	if err := json.Unmarshal(language, &w.extraZH); err != nil {
+		return err
+	}
+	sum := sha256.Sum256(language)
+	w.languageSHA = hex.EncodeToString(sum[:])
+	return nil
+}
+
+// SetBackgroundContext partitions source sweeps from explicit source/file
+// requests. Call before publishing the workspace or starting either worker.
+func (w *workspace) SetBackgroundContext(bind func(context.Context) context.Context) {
+	w.backgroundContext = bind
+	w.backgroundWake = make(chan struct{}, 1)
+	w.backgroundPool.openFile = w.pool.openFile
+}
+
 func (w *workspace) start() {
 	w.startOnce.Do(func() {
 		w.mu.Lock()
@@ -193,13 +216,23 @@ func (w *workspace) start() {
 			return
 		}
 		w.wg.Add(1)
-		go w.worker()
+		go w.worker(w.ctx, false)
+		if w.backgroundContext != nil {
+			w.wg.Add(1)
+			go w.worker(w.backgroundContext(w.ctx), true)
+		}
 	})
 }
 func (w *workspace) signal() {
 	select {
 	case w.wake <- struct{}{}:
 	default:
+	}
+	if w.backgroundWake != nil {
+		select {
+		case w.backgroundWake <- struct{}{}:
+		default:
+		}
 	}
 }
 func (w *workspace) enqueue(source string, priority int) (*indexJob, error) {
@@ -208,6 +241,14 @@ func (w *workspace) enqueue(source string, priority int) (*indexJob, error) {
 func (w *workspace) enqueueWork(source, name string, priority int) (*indexJob, error) {
 	w.mu.Lock()
 	defer w.mu.Unlock()
+	job, err := w.enqueueLocked(source, name, priority)
+	if err == nil {
+		w.signal()
+	}
+	return job, err
+}
+
+func (w *workspace) enqueueLocked(source, name string, priority int) (*indexJob, error) {
 	if err := w.ctx.Err(); err != nil {
 		return nil, err
 	}
@@ -219,33 +260,74 @@ func (w *workspace) enqueueWork(source, name string, priority int) (*indexJob, e
 		jobKey += "\x00" + name
 	}
 	if prior := w.jobs[jobKey]; prior != nil && (prior.state == "queued" || prior.state == "running" || prior.state == "ready") {
-		if prior.state == "queued" && priority > prior.priority {
+		if priority > prior.priority && (prior.state == "queued" || prior.cancelSweep != nil) {
 			prior.priority = priority
+			if prior.cancelSweep != nil && priority > 0 {
+				prior.cancelSweep()
+			}
 		}
-		w.signal()
 		return prior, nil
 	}
 	w.sequence++
 	job := &indexJob{source: source, path: name, priority: priority, order: w.sequence, epoch: w.epoch[source], state: "queued", done: make(chan struct{})}
 	w.jobs[jobKey] = job
-	w.signal()
 	return job, nil
 }
-func (w *workspace) queueAll() error {
+func (w *workspace) queueAll(retry bool) error {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	changed := false
 	for _, source := range w.order {
-		if _, err := w.enqueue(source, 0); err != nil {
+		prior := w.jobs[source]
+		if _, ready := w.ready[source]; ready || prior != nil && (!retry || prior.state != "failed") {
+			continue
+		}
+		if _, err := w.enqueueLocked(source, "", -100); err != nil {
 			return err
 		}
+		changed = true
+	}
+	if changed {
+		w.signal()
 	}
 	return nil
 }
 func (w *workspace) StartBackground() error {
-	if err := w.queueAll(); err != nil {
+	return w.startBackground(true)
+}
+
+// StartProgressive schedules missing source jobs without retrying failed inputs on polls.
+func (w *workspace) StartProgressive() error {
+	return w.startBackground(false)
+}
+
+func (w *workspace) startBackground(retry bool) error {
+	if err := w.queueAll(retry); err != nil {
 		return err
 	}
 	w.start()
 	return nil
 }
+
+// RequestSourceInIdle gives selected sources precedence within the idle lane.
+// Only an explicit request retries a failed source.
+func (w *workspace) RequestSourceInIdle(source string, retry bool) error {
+	w.mu.Lock()
+	prior := w.jobs[source]
+	_, ready := w.ready[source]
+	if !ready && (prior == nil || retry || prior.state != "failed") {
+		_, err := w.enqueueLocked(source, "", 0)
+		if err != nil {
+			w.mu.Unlock()
+			return err
+		}
+		w.signal()
+	}
+	w.mu.Unlock()
+	w.start()
+	return nil
+}
+
 func (w *workspace) Request(source string, priority int) error {
 	_, err := w.enqueue(source, priority)
 	if err == nil {
@@ -268,8 +350,12 @@ func (w *workspace) Ensure(ctx context.Context, source string, priority int) err
 		return job.err
 	}
 }
-func (w *workspace) worker() {
+func (w *workspace) worker(ctx context.Context, background bool) {
 	defer w.wg.Done()
+	wake := w.wake
+	if background {
+		wake = w.backgroundWake
+	}
 	pinyinCache := map[string]catalogtext.PinyinForm{}
 	for {
 		if w.ctx.Err() != nil {
@@ -278,32 +364,49 @@ func (w *workspace) worker() {
 		w.mu.Lock()
 		var chosen *indexJob
 		for _, job := range w.jobs {
-			if job.state == "queued" && (chosen == nil || job.priority > chosen.priority || job.priority == chosen.priority && job.order < chosen.order) {
+			if job.state == "queued" && (w.backgroundWake == nil || background == (job.priority <= 0)) && (chosen == nil || job.priority > chosen.priority || job.priority == chosen.priority && job.order < chosen.order) {
 				chosen = job
 			}
 		}
+		jobCtx := ctx
+		cancelJob := func() {}
 		if chosen != nil {
 			chosen.state = "running"
+			if background {
+				jobCtx, cancelJob = context.WithCancel(ctx)
+				chosen.cancelSweep = cancelJob
+			}
 		}
 		w.mu.Unlock()
 		if chosen == nil {
 			select {
 			case <-w.ctx.Done():
 				return
-			case <-w.wake:
+			case <-wake:
 				continue
 			}
 		}
-		var err error
-		if w.beforeBuild != nil {
-			err = w.beforeBuild(w.ctx, chosen.source)
+		err := workgate.Checkpoint(jobCtx)
+		if err == nil && w.beforeBuild != nil {
+			err = w.beforeBuild(jobCtx, chosen.source)
 		}
 		var binding sourceBinding
 		var built bool
 		if err == nil {
-			binding, built, err = w.build(chosen, pinyinCache)
+			binding, built, err = w.build(jobCtx, chosen, pinyinCache, background)
 		}
+		cancelJob()
 		w.mu.Lock()
+		chosen.cancelSweep = nil
+		if err != nil && background && chosen.priority > 0 && chosen.epoch == w.epoch[chosen.source] && w.ctx.Err() == nil {
+			// A selected-source request must not wait for the global sweep.
+			// Hand the same job to the foreground worker once the old attempt
+			// has released its resources. Existing Wait callers stay attached.
+			chosen.state = "queued"
+			w.signal()
+			w.mu.Unlock()
+			continue
+		}
 		if err == nil && chosen.epoch != w.epoch[chosen.source] {
 			err = errArchiveChanged
 		}
@@ -359,26 +462,23 @@ func (w *workspace) worker() {
 		}
 	}
 }
-func (w *workspace) build(job *indexJob, pinyinCache map[string]catalogtext.PinyinForm) (sourceBinding, bool, error) {
+func (w *workspace) build(ctx context.Context, job *indexJob, pinyinCache map[string]catalogtext.PinyinForm, background bool) (sourceBinding, bool, error) {
 	if err := w.ensureStore(); err != nil {
 		return sourceBinding{}, false, err
 	}
 	input := w.inputs[job.source]
-	s, release, err := w.pool.acquire(w.ctx, input)
+	pool := &w.pool
+	if background {
+		pool = &w.backgroundPool
+	}
+	s, release, err := pool.acquire(ctx, input)
 	if err != nil {
 		return sourceBinding{}, false, err
 	}
 	defer release()
-	langSHA := ""
-	var zh map[string]string
-	if job.source == w.languageSource {
-		langSHA = w.languageSHA
-		zh = w.extraZH
-	}
-	identity := sha256.Sum256([]byte(workspaceIndexVersion + "\x00" + s.sha + "\x00" + langSHA))
-	key := hex.EncodeToString(identity[:])
+	key, langSHA, zh := w.segmentIdentity(job.source, s.sha)
 	if job.path != "" {
-		return w.buildFile(job, s, key, langSHA, zh, pinyinCache)
+		return w.buildFile(ctx, job, s, key, langSHA, zh, pinyinCache)
 	}
 	idx, segment, reused := w.store.Lookup(key)
 	built := false
@@ -394,7 +494,7 @@ func (w *workspace) build(job *indexJob, pinyinCache map[string]catalogtext.Piny
 		for _, part := range parts {
 			skip[part.Index.PartialPath] = true
 		}
-		idx, err = buildIndexSelection(w.ctx, s.reader, "", zh, pinyinCache, &diagnostic, func(path string) bool { return !skip[path] && !s.ambiguous[path] })
+		idx, err = buildIndexSelection(ctx, s.reader, "", zh, pinyinCache, &diagnostic, func(path string) bool { return !skip[path] && !s.ambiguous[path] })
 		if err != nil {
 			return sourceBinding{}, false, err
 		}
@@ -405,7 +505,7 @@ func (w *workspace) build(job *indexJob, pinyinCache map[string]catalogtext.Piny
 		if err := s.validate(); err != nil {
 			return sourceBinding{}, false, err
 		}
-		if err := w.ctx.Err(); err != nil {
+		if err := workgate.Checkpoint(ctx); err != nil {
 			return sourceBinding{}, false, err
 		}
 		segment, built, err = w.store.Append(key, idx)
@@ -424,6 +524,16 @@ func (w *workspace) build(job *indexJob, pinyinCache map[string]catalogtext.Piny
 	}
 	return sourceBinding{Mounted: Mounted{input, idx}, Observed: s.info, Key: key, Segment: segment, Parts: parts}, built, nil
 }
+func (w *workspace) segmentIdentity(source, archiveSHA string) (key, langSHA string, zh map[string]string) {
+	if source == w.languageSource {
+		langSHA = w.languageSHA
+		zh = w.extraZH
+	}
+	identity := sha256.Sum256([]byte(workspaceIndexVersion + "\x00" + archiveSHA + "\x00" + langSHA))
+	key = hex.EncodeToString(identity[:])
+	return key, langSHA, zh
+}
+
 func (w *workspace) WaitAll(ctx context.Context) error {
 	ticker := time.NewTicker(5 * time.Millisecond)
 	defer ticker.Stop()
@@ -460,6 +570,9 @@ func (w *workspace) invalidate(source string) {
 	delete(w.ready, source)
 	for key, job := range w.jobs {
 		if key == source || strings.HasPrefix(key, source+"\x00") {
+			if job.cancelSweep != nil {
+				job.cancelSweep()
+			}
 			if job.state == "queued" {
 				job.err = errArchiveChanged
 				job.state = "failed"
@@ -763,6 +876,7 @@ func (w *workspace) Close() error {
 	w.signal()
 	w.wg.Wait()
 	w.pool.close()
+	w.backgroundPool.close()
 	if w.store == nil {
 		return nil
 	}

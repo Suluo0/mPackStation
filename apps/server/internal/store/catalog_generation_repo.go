@@ -13,6 +13,7 @@ import (
 
 	"mpackstation/internal/catalogresolver"
 	"mpackstation/internal/catalogtext"
+	"mpackstation/internal/workgate"
 )
 
 // PublishCatalogGeneration builds an unpublished immutable generation in bounded
@@ -64,6 +65,9 @@ func (r *Repository) publishCatalogGeneration(ctx context.Context, packID string
 	var winnerDecisions map[string]catalogresolver.Decision
 	var existingKeys map[string]string
 	stage("inputs_and_winners")
+	if err := workgate.Checkpoint(ctx); err != nil {
+		return err
+	}
 	if err := r.WithTx(ctx, func(tx *Repository) error {
 		if err := tx.checkCatalogPublicationAuthority(ctx, packID, configRevision, authority); err != nil {
 			return err
@@ -118,15 +122,6 @@ func (r *Repository) publishCatalogGeneration(ctx context.Context, packID string
 				return err
 			}
 		}
-		// Resolve winners once instead of repeating source joins for every row.
-		winners, winnerDecisions, err = tx.catalogDefinitionWinners(ctx, packID, sources)
-		if err != nil {
-			return err
-		}
-		existingKeys, err = tx.catalogContentKeyIDs(ctx, packID)
-		if err != nil {
-			return err
-		}
 		return nil
 	}); err != nil {
 		return err
@@ -157,6 +152,21 @@ func (r *Repository) publishCatalogGeneration(ctx context.Context, packID string
 		diagnostics, _ := json.Marshal(map[string]any{"warnings": catalog.Warnings, "error": resultErr.Error()})
 		_, _ = r.db.ExecContext(cleanupCtx, `UPDATE catalog_generations SET status='failed',finished_at=?,diagnostics=? WHERE pack_id=? AND id=? AND status='building'`, time.Now().UnixMilli(), string(diagnostics), packID, generationID)
 	}()
+	if err := workgate.Checkpoint(ctx); err != nil {
+		return err
+	}
+	// Source runs are immutable. Resolve winners from the recorded inputs
+	// outside the exclusive writer; the final switch still verifies the inputs.
+	if err := r.WithReadTx(ctx, func(read *Repository) error {
+		winners, winnerDecisions, err = read.catalogDefinitionWinners(ctx, packID, sources)
+		if err != nil {
+			return err
+		}
+		existingKeys, err = read.catalogContentKeyIDs(ctx, packID)
+		return err
+	}); err != nil {
+		return err
+	}
 	// Project-defined recipes may introduce keys absent from the legacy builder.
 	// Their presentation and edges must also come from the selected body, not
 	// from a compatibility recipe that happens to share its resource ID.
@@ -396,6 +406,9 @@ func (r *Repository) publishCatalogGeneration(ctx context.Context, packID string
 		return err
 	}
 	stage("final_input_fence")
+	if err := workgate.Checkpoint(ctx); err != nil {
+		return err
+	}
 	return r.WithTx(ctx, func(tx *Repository) error {
 		if err := tx.checkCatalogPublicationAuthority(ctx, packID, configRevision, authority); err != nil {
 			return err
@@ -493,7 +506,7 @@ func (w *catalogBatchWriter) addSized(bytes int64, operation func(*Repository) e
 }
 
 func (w *catalogBatchWriter) enqueue(operation catalogWriteOperation) error {
-	if err := w.ctx.Err(); err != nil {
+	if err := workgate.Checkpoint(w.ctx); err != nil {
 		return err
 	}
 	bytes := operation.bytes + int64(len(operation.query)) + 64
@@ -535,6 +548,9 @@ func (w *catalogBatchWriter) flush() error {
 		now = time.Now
 	}
 	for len(operations) > 0 {
+		if err := workgate.Checkpoint(w.ctx); err != nil {
+			return err
+		}
 		count := 0
 		transactionAt := time.Now()
 		var writeDuration time.Duration

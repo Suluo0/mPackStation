@@ -1,4 +1,5 @@
 import {useEffect, useRef, useState} from 'react';
+import {noteIndexSearchActivity} from '../api/indexActivity';
 import {useCatalog} from './CatalogState';
 import {useCatalogSearch} from './useCatalogSearch';
 import {PublishedItemIcon} from './PublishedItemIcon';
@@ -42,7 +43,7 @@ export function ItemIdInput({value, onChange, placeholder}: {
         value={value}
         placeholder={placeholder}
         role="combobox" aria-expanded={open && (hits.length > 0 || unknown || loading || !!error)}
-        onChange={e => { onChange(e.target.value.trim()); setOpen(true); setHi(-1); }}
+        onChange={e => { if(packId&&e.target.value.trim())noteIndexSearchActivity(); onChange(e.target.value.trim()); setOpen(true); setHi(-1); }}
         onFocus={() => { if (blurTimer.current !== null) { window.clearTimeout(blurTimer.current); blurTimer.current = null; } setOpen(true); }}
         onBlur={() => { blurTimer.current = window.setTimeout(() => setOpen(false), 150); }}
         onKeyDown={e => {

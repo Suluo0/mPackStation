@@ -18,6 +18,7 @@ import (
 	"time"
 
 	"mpackstation/internal/store"
+	"mpackstation/internal/workgate"
 )
 
 // Kind is the stable internal task kind.
@@ -304,8 +305,8 @@ func WithTaskDeadline(deadline time.Duration) Option {
 }
 
 // WithExecutionTimeout bounds a single handler invocation independent of the
-// recovery deadline. A non-positive value keeps the recovery deadline, so a
-// handler can never outlive the window in which recovery would fail it anyway.
+// recovery deadline. Idle workers count execution time outside foreground waits.
+// A non-positive value keeps the default execution budget.
 func WithExecutionTimeout(timeout time.Duration) Option {
 	return func(q *Queue) {
 		if timeout > 0 {
@@ -548,6 +549,10 @@ func (q *Queue) Events(ctx context.Context, id string) ([]Event, error) {
 
 // Lease atomically claims one ready queued task for workerID and increments its epoch.
 func (q *Queue) Lease(ctx context.Context, workerID string) (*Task, error) {
+	return q.lease(ctx, workerID, nil, false)
+}
+
+func (q *Queue) lease(ctx context.Context, workerID string, kinds []string, exclude bool) (*Task, error) {
 	if workerID == "" {
 		return nil, errors.New("worker id is empty")
 	}
@@ -560,7 +565,7 @@ func (q *Queue) Lease(ctx context.Context, workerID string) (*Task, error) {
 	}
 	defer func() { _ = tx.Rollback() }()
 	now := q.clock.Now().UnixMilli()
-	id, err := tx.NextQueued(ctx, now)
+	id, err := tx.NextQueued(ctx, now, kinds, exclude)
 	if errors.Is(err, store.ErrTaskRowMissing) {
 		return nil, ErrNoTaskAvailable
 	}
@@ -910,7 +915,13 @@ func (q *Queue) Recover(ctx context.Context) (int, error) {
 // handler commits through Succeed/Fail, the runner must not commit again: a
 // second terminal write is fenced out and used to surface as a spurious
 // ErrLeaseLost on a task whose durable state was already correct (B-18).
+// IdleOnly reports whether this invocation belongs to a dedicated idle worker.
+func (e *Execution) IdleOnly() bool {
+	return e.idleOnly
+}
+
 type Execution struct {
+	idleOnly    bool
 	queue       *Queue
 	Task        *Task
 	WorkerID    string
@@ -1440,7 +1451,11 @@ func (q *Queue) Drain(ctx context.Context) []SupervisedExecution {
 
 // RunOnce leases and executes one task. It returns ErrNoTaskAvailable when idle.
 func (q *Queue) RunOnce(ctx context.Context, workerID string) (*Task, error) {
-	task, err := q.Lease(ctx, workerID)
+	return q.runOnce(ctx, workerID, nil, false, false)
+}
+
+func (q *Queue) runOnce(ctx context.Context, workerID string, kinds []string, exclude, idleOnly bool) (*Task, error) {
+	task, err := q.lease(ctx, workerID, kinds, exclude)
 	if err != nil {
 		return nil, err
 	}
@@ -1473,9 +1488,13 @@ func (q *Queue) RunOnce(ctx context.Context, workerID string) (*Task, error) {
 	defer func() { q.stopRunningEpoch(task.ID, task.LeaseEpoch) }()
 	// The execution deadline is independent of the user-facing pause/cancel
 	// channel: a handler that ignores cancellation still loses its lease here.
-	execCtx, stopExec := context.WithTimeout(workCtx, q.executionTimeout)
+	newTimeout := context.WithTimeout
+	if idleOnly {
+		newTimeout = workgate.WithWorkTimeout
+	}
+	execCtx, stopExec := newTimeout(workCtx, q.executionTimeout)
 	defer stopExec()
-	execution := &Execution{queue: q, Task: task, WorkerID: workerID, Epoch: task.LeaseEpoch}
+	execution := &Execution{queue: q, Task: task, WorkerID: workerID, Epoch: task.LeaseEpoch, idleOnly: idleOnly}
 	// Lease ownership is a runner responsibility, independent of whether the
 	// domain handler happens to emit progress during a long extraction/download.
 	heartbeatCtx, stopHeartbeat := context.WithCancel(workCtx)
@@ -1530,7 +1549,7 @@ func (q *Queue) RunOnce(ctx context.Context, workerID string) (*Task, error) {
 	if renewErr != nil {
 		return task, renewErr
 	}
-	if timedOut {
+	if timedOut || (idleOnly && err != nil && errors.Is(execCtx.Err(), context.DeadlineExceeded)) {
 		return task, q.Fail(ctx, task.ID, workerID, task.LeaseEpoch, &TaskError{
 			Code: "task_execution_timeout", Message: ErrExecutionTimeout.Error(), Retryable: false,
 		})

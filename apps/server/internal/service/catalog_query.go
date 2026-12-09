@@ -101,6 +101,7 @@ func catalogQueryFailure(err error) error {
 // QueryCatalogResources calls the independent read-only View. It never opens a
 // directory, builds the catalog or falls back to downloading a full snapshot.
 func (a *API) QueryCatalogResources(ctx context.Context, packID string, q resourcefs.Query) (CatalogResourcePage, error) {
+	defer a.beginIndexForeground()()
 	var result CatalogResourcePage
 	if err := a.ready(); err != nil {
 		return result, err
@@ -149,6 +150,7 @@ func (a *API) QueryCatalogResources(ctx context.Context, packID string, q resour
 
 // GetCatalogDefinition reads one exact winning definition and input version.
 func (a *API) GetCatalogDefinition(ctx context.Context, packID, generation, keyID string) (CatalogDefinitionView, error) {
+	defer a.beginIndexForeground()()
 	var result CatalogDefinitionView
 	if err := a.ready(); err != nil {
 		return result, err

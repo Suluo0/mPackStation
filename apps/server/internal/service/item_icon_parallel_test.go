@@ -16,6 +16,8 @@ import (
 	"sync/atomic"
 	"testing"
 	"time"
+
+	"mpackstation/internal/workgate"
 )
 
 func TestIconsParallelMatchesSerialBytesOrderAndMissingReasons(t *testing.T) {
@@ -212,4 +214,53 @@ func TestIconRenderSmallFixtureTiming(t *testing.T) {
 		t.Fatalf("parallel fixture: icons=%d missing=%d err=%v", len(icons), len(missing), err)
 	}
 	t.Logf("small 16-item synthetic fixture: serial=%s bounded_parallel=%s (behavior fixture only; not a package performance claim)", serial, parallel)
+}
+
+func TestForegroundActivityDoesNotPauseAnUnfinishedParallelIconRender(t *testing.T) {
+	oldProcs := runtime.GOMAXPROCS(2)
+	defer runtime.GOMAXPROCS(oldProcs)
+	guard, cancelGuard := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancelGuard()
+	ctx, stop := workgate.WithWorkTimeout(guard, 150*time.Millisecond)
+	defer stop()
+	gate := workgate.New(0)
+	begun, siblingFinished := make(chan struct{}), make(chan struct{})
+	unblock := make(chan struct{})
+	done := make(chan error, 1)
+	defer func() { close(unblock); <-done }()
+	go func() {
+		_, err := renderIconResults(gate.Bind(ctx), []string{"blocked", "finishes", "must-not-start"}, func(key string) iconRenderResult {
+			switch key {
+			case "blocked":
+				close(begun)
+				<-unblock
+			case "finishes":
+				close(siblingFinished)
+			default:
+				t.Error("another icon began with a stalled sibling during foreground work")
+			}
+			return iconRenderResult{id: key}
+		})
+		done <- err
+	}()
+	select {
+	case <-begun:
+	case <-guard.Done():
+		t.Fatal(guard.Err())
+	}
+	select {
+	case <-siblingFinished:
+	case <-guard.Done():
+		t.Fatal(guard.Err())
+	}
+	stopSearching := gate.Begin()
+	defer stopSearching()
+	select {
+	case <-ctx.Done():
+		if ctx.Err() != context.DeadlineExceeded {
+			t.Fatal(ctx.Err())
+		}
+	case <-time.After(time.Second):
+		t.Fatal("the active decoder was exempted from the work budget")
+	}
 }

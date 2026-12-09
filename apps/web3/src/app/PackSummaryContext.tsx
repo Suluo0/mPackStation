@@ -21,6 +21,7 @@ function computeScore(h: PackHealth | null, p: DashboardPack | null): number {
 }
 
 /* Conflict.status 是自由字符串；resolve/ignore 会写 'resolved'/'ignored'，其余算待解决。 */
+const EMPTY_TASKS: Task[] = [];
 const SETTLED = new Set(['resolved', 'ignored']);
 
 export function PackSummaryProvider({children}: {children: ReactNode}) {
@@ -30,7 +31,7 @@ export function PackSummaryProvider({children}: {children: ReactNode}) {
   const [health, setHealth] = useState<PackHealth | null>(null);
   const [locks, setLocks] = useState<Lock[]>([]);
   const [pending, setPending] = useState<Conflict[]>([]);
-  const [tasks, setTasks] = useState<Task[]>([]);
+  const [tasks, setTasks] = useState<Task[] | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const request = useRef(0);
@@ -108,7 +109,7 @@ export function PackSummaryProvider({children}: {children: ReactNode}) {
     pack: loadedPackId === packId ? pack : null,
     health: loadedPackId === packId ? health : null,
     locks: loadedPackId === packId ? locks : [],
-    pendingConflicts: loadedPackId === packId ? pending : [], tasks,
+    pendingConflicts: loadedPackId === packId ? pending : [], tasks: tasks ?? EMPTY_TASKS, tasksLoaded: tasks !== null,
     score: loadedPackId === packId ? computeScore(health, pack) : 100,
     alertCount: loadedPackId === packId ? (health?.pendingErrors ?? 0) + (pack?.alerts.crashes ?? 0) : 0,
     loading: loading || loadedPackId !== packId,

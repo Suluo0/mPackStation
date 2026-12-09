@@ -1,4 +1,5 @@
 import {useEffect,useRef,useState} from 'react';
+import {noteIndexSearchActivity} from '../api/indexActivity';
 import {useCatalog} from '../app/CatalogState';
 import {useCatalogRead} from '../app/useCatalogRead';
 import {useCatalogResourceWindow} from '../app/useCatalogWindow';
@@ -112,7 +113,7 @@ export function ItemRecipeEditor({packId,itemId}:{packId:string;itemId:string}) 
     <div className="ed-toolbar ire-toolbar"><span className="title">魔改 · {name}</span><span className="grow"/><button className="p-btn" onClick={()=>patch({mode:'graph',doc:null})}>查看物品关系</button></div>
     {(version.error||names.error)&&<div className="p-empty" role="alert">{version.error??names.error}</div>}
     <div className="ire-workspace"><nav className="ire-list" aria-label="相关配方"><div className="ire-controls">
-      <label className="q-field">选择要修改的配方<input className="p-input" aria-label="搜索相关配方" placeholder="搜索配方 ID" value={query} onChange={e=>setQuery(e.target.value)}/></label>
+      <label className="q-field">选择要修改的配方<input className="p-input" aria-label="搜索相关配方" placeholder="搜索配方 ID" value={query} onChange={e=>{if(e.target.value.trim())noteIndexSearchActivity();setQuery(e.target.value);}}/></label>
       <select className="p-input" aria-label="配方与物品关系" value={direction} onChange={e=>setDirection(e.target.value as typeof direction)}><option value="output">合成它</option><option value="input">用它合成</option><option value="mention">相关配方 · 暂无预览</option><option value="all">全部相关配方</option></select>
       <button className="p-btn" disabled={busy} onClick={()=>choose('new')}>为这个物品新增配方</button>
     </div>

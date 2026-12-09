@@ -1,4 +1,5 @@
 import type {CatalogQuery, CatalogResourcePage, CatalogResourceSummary} from '../api/catalogQuery';
+import {ApiError} from '../api/http';
 import type {CatalogStats} from '../api/catalogMetadata';
 import type {CatalogListItem} from './catalogResourceClient';
 
@@ -7,7 +8,7 @@ export const catalogWindowMaxPages = 3;
 export type CatalogWindowState<T = CatalogListItem> = {
   items: T[]; start: number; visibleStart: number; total: number; generation: string;
   totals: CatalogStats | null; hasPrevious: boolean; hasNext: boolean; retainedPages: number;
-  loading: 'first' | 'last' | 'next' | 'previous' | 'locate' | null; error: string | null;
+  loading: 'first' | 'last' | 'next' | 'previous' | 'locate' | null; error: string | null; errorCode?: string;
   stale: boolean; completeness: 'complete' | 'partial' | 'unresolved';
   position: 'first' | 'last' | null;
 };
@@ -92,7 +93,7 @@ export class CatalogItemWindow<T extends CatalogResourceSummary = CatalogListIte
   private run(direction: Direction, location?: RecipeLocation): Promise<void> {
     const epoch = this.epoch, signal = this.lifetime.signal;
     if (location) this.lastLocation = location;
-    this.publish({...this.state, loading: direction, error: null});
+    this.publish({...this.state, loading: direction, error: null, errorCode: undefined});
     const promise = (async () => {
       try {
         const totals = this.state.totals ?? await this.reader.getTotals(signal);
@@ -129,7 +130,7 @@ export class CatalogItemWindow<T extends CatalogResourceSummary = CatalogListIte
       } catch (error) {
         if (!signal.aborted && epoch === this.epoch) {
           this.failed = direction;
-          this.publish({...this.state, error: error instanceof Error ? error.message : String(error)});
+          this.publish({...this.state, error: error instanceof Error ? error.message : String(error), errorCode: error instanceof ApiError ? error.code : undefined});
         }
         throw error;
       } finally {

@@ -6,6 +6,7 @@ import (
 )
 
 func (a *API) GetCatalogAnnotations(ctx context.Context, pack, generation, key, view, cursor string, limit int) (store.CatalogAnnotationPage, error) {
+	defer a.beginIndexForeground()()
 	if err := a.ready(); err != nil {
 		return store.CatalogAnnotationPage{}, err
 	}

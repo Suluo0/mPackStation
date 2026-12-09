@@ -4,6 +4,8 @@ import (
 	"context"
 	"runtime"
 	"sync"
+
+	"mpackstation/internal/workgate"
 )
 
 // Bound process-wide render concurrency. A single accepted texture may decode
@@ -44,6 +46,7 @@ func renderIconResults(ctx context.Context, keys []string, render func(string) i
 		workers = len(keys)
 	}
 	jobs := make(chan int)
+	completed := make(chan struct{}, workers)
 	var group sync.WaitGroup
 	group.Add(workers)
 	for worker := 0; worker < workers; worker++ {
@@ -67,23 +70,42 @@ func renderIconResults(ctx context.Context, keys []string, render func(string) i
 					return
 				}
 				results[index] = result
+				completed <- struct{}{}
 			}
 		}()
 	}
 
-	dispatchDone := false
-	for index := range keys {
-		select {
-		case jobs <- index:
-		case <-ctx.Done():
-			dispatchDone = true
-		}
-		if dispatchDone {
+	// Only the coordinator enters a foreground checkpoint. Finish the current
+	// wave before parking, so an unfinished decoder continues to count toward
+	// the execution timeout even if another icon is ready.
+	var dispatchErr error
+dispatch:
+	for first := 0; first < len(keys); first += workers {
+		if dispatchErr = workgate.Checkpoint(ctx); dispatchErr != nil {
 			break
 		}
+		last := min(first+workers, len(keys))
+		for index := first; index < last; index++ {
+			select {
+			case jobs <- index:
+			case <-ctx.Done():
+				break dispatch
+			}
+		}
+		for range last - first {
+			select {
+			case <-completed:
+			case <-ctx.Done():
+				break dispatch
+			}
+		}
 	}
+
 	close(jobs)
 	group.Wait()
+	if dispatchErr != nil {
+		return nil, dispatchErr
+	}
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}

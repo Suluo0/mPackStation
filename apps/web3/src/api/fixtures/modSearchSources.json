@@ -1,0 +1,41 @@
+{
+  "items": [
+    {
+      "id": "legacy-source",
+      "packId": "pack-629017648307e43d58955819",
+      "namespaceIds": [
+        "mekanism",
+        "mekanismtools"
+      ],
+      "displayName": "Mekanism",
+      "nameZh": "通用机械",
+      "fileName": "Mekanism.jar",
+      "status": "installed",
+      "origin": "manual"
+    },
+    {
+      "id": "minecraft-pack-629017648307e43d58955819",
+      "packId": "pack-629017648307e43d58955819",
+      "namespaceIds": [
+        "minecraft"
+      ],
+      "displayName": "Minecraft",
+      "nameZh": "我的世界",
+      "fileName": "",
+      "status": "pending",
+      "origin": "builtin"
+    },
+    {
+      "id": "canonical-source",
+      "packId": "pack-629017648307e43d58955819",
+      "namespaceIds": [
+        "demo"
+      ],
+      "displayName": "本地模组",
+      "nameZh": "",
+      "fileName": "demo.jar",
+      "status": "installed",
+      "origin": "manual"
+    }
+  ]
+}

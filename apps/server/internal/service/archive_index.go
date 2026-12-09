@@ -13,6 +13,7 @@ import (
 	"sort"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/Suluo0/mPackStation/modules/resourcefs"
@@ -30,9 +31,14 @@ type archiveIndexSlot struct {
 	used      time.Time
 }
 type archiveIndexManager struct {
-	mu     sync.Mutex
-	slots  map[string]*archiveIndexSlot
-	closed bool
+	mu          sync.Mutex
+	slots       map[string]*archiveIndexSlot
+	closed      bool
+	recipeScans atomic.Int32
+}
+
+func activeArchiveSelection(mod store.PackModRecord) bool {
+	return mod.Status == "installed" || (mod.ModID == "minecraft" && mod.Status == "pending")
 }
 
 // ArchiveEntry is a locator inside an original selected archive, not a parsed row.
@@ -118,7 +124,7 @@ func (a *API) archiveWorkspace(ctx context.Context, packID string) (*mountedinde
 	selected := map[string]store.PackModRecord{}
 	modsDir := a.packModsDir(ctx, packID, pack.Name)
 	for _, m := range members {
-		if m.Status != "installed" && m.ModID != "minecraft" {
+		if !activeArchiveSelection(m) {
 			continue
 		}
 		file := filepath.Join(modsDir, m.FileName)
@@ -197,7 +203,7 @@ func (a *API) archiveWorkspace(ctx context.Context, packID string) (*mountedinde
 					return nil, os.ErrNotExist
 				}
 				actual, e := a.repo.GetPackModInPack(openCtx, packID, in.ModID)
-				if e != nil || actual.SHA1 != expected.SHA1 || actual.FileName != expected.FileName || (actual.Status != "installed" && actual.ModID != "minecraft") {
+				if e != nil || actual.SHA1 != expected.SHA1 || actual.FileName != expected.FileName || !activeArchiveSelection(actual) {
 					return nil, mountedindex.ErrArchiveChanged
 				}
 				if actual.ModID == "minecraft" {
@@ -213,6 +219,9 @@ func (a *API) archiveWorkspace(ctx context.Context, packID string) (*mountedinde
 				slot.mu.Unlock()
 				unpin()
 				return nil, nil, archiveError(openErr)
+			}
+			if a.indexActivity != nil {
+				w.SetBackgroundContext(a.indexActivity.Bind)
 			}
 			slot.workspace, slot.key = w, key
 		}
@@ -252,6 +261,7 @@ func (a *API) CloseArchiveIndexes() {
 
 // ListArchiveDirectory needs no parse run, catalog generation or body extraction.
 func (a *API) ListArchiveDirectory(ctx context.Context, packID, modID, prefix, cursor, revision string, limit int) (ArchiveDirectory, error) {
+	defer a.beginIndexForeground()()
 	out := ArchiveDirectory{Items: []ArchiveEntry{}}
 	if (cursor != "" && revision == "") || limit < 1 || limit > 100 || (prefix != "" && resourcefs.ValidatePath(prefix) != nil) || (cursor != "" && resourcefs.ValidatePath(cursor) != nil) {
 		return out, ErrInvalidArgument
@@ -285,6 +295,7 @@ func (a *API) ListArchiveDirectory(ctx context.Context, packID, modID, prefix, c
 
 // ReadArchiveFile opens exact bytes via a revision-bound archive locator.
 func (a *API) ReadArchiveFile(ctx context.Context, packID, modID, name, revision string) (ArchiveFile, error) {
+	defer a.beginIndexForeground()()
 	out := ArchiveFile{Path: name}
 	if resourcefs.ValidatePath(name) != nil {
 		return out, ErrInvalidArgument
@@ -320,7 +331,7 @@ func (a *API) IndexArchiveContent(ctx context.Context, packID, modID, name strin
 	case name != "":
 		err = w.RequestFile(modID, name, 100)
 	default:
-		err = w.Request(modID, 100)
+		err = w.RequestSourceInIdle(modID, true)
 	}
 	if err != nil {
 		return ArchiveSearch{}, archiveError(err)
@@ -330,6 +341,18 @@ func (a *API) IndexArchiveContent(ctx context.Context, packID, modID, name strin
 
 // SearchArchiveContent searches locators and reports still-pending sources.
 func (a *API) SearchArchiveContent(ctx context.Context, packID, modID, text, kind string, limit int) (ArchiveSearch, error) {
+	return a.searchArchiveContent(ctx, packID, modID, text, kind, limit, strings.TrimSpace(text) != "")
+}
+
+// PollArchiveContent returns the progressive snapshot for an existing search.
+func (a *API) PollArchiveContent(ctx context.Context, packID, modID, text, kind string, limit int) (ArchiveSearch, error) {
+	return a.searchArchiveContent(ctx, packID, modID, text, kind, limit, false)
+}
+
+func (a *API) searchArchiveContent(ctx context.Context, packID, modID, text, kind string, limit int, foreground bool) (ArchiveSearch, error) {
+	if foreground {
+		defer a.beginIndexForeground()()
+	}
 	if len(text) > 512 || limit < 1 || limit > 100 {
 		return ArchiveSearch{}, ErrInvalidArgument
 	}
@@ -339,16 +362,16 @@ func (a *API) SearchArchiveContent(ctx context.Context, packID, modID, text, kin
 	}
 	defer release()
 	if modID != "" {
-		if _, _, e := w.ListOriginal(ctx, modID, ""); e != nil {
-			return ArchiveSearch{}, archiveError(e)
+		result, err := w.SearchSource(ctx, modID, text, kind, limit)
+		if err != nil {
+			return ArchiveSearch{}, archiveError(err)
 		}
-		err = w.Request(modID, 100)
-	} else {
-		err = w.StartBackground()
+		return archiveSearchDTO(w, result, modID), nil
 	}
-	if err != nil {
+	if err := w.StartProgressive(); err != nil {
 		return ArchiveSearch{}, archiveError(err)
 	}
+
 	if err := w.ValidateSources(ctx); err != nil {
 		return ArchiveSearch{}, archiveError(err)
 	}

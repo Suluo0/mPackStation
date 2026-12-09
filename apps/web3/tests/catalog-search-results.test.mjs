@@ -20,13 +20,16 @@ const compiled = await build({
     }
   `, resolveDir:appRoot, loader:'js'},
   bundle:true, write:false, platform:'node', format:'esm', packages:'external',
+  outfile:join(appRoot, 'search.mjs'),
 });
 const nodeModules = resolve(appRoot, 'node_modules');
 const temporary = await mkdtemp(join(nodeModules, '.mpack-search-test-'));
 let renderResults;
 try {
   const path = join(temporary, 'search.mjs');
-  await writeFile(path, compiled.outputFiles[0].text);
+  const module = compiled.outputFiles.find(output => output.path.endsWith('.mjs'));
+  assert.ok(module, 'esbuild emitted a JavaScript module alongside the CSS');
+  await writeFile(path, module.text);
   ({renderResults} = await import(pathToFileURL(path).href));
 } finally {
   assert.ok(resolve(temporary).startsWith(nodeModules + '/') || resolve(temporary).startsWith(nodeModules + '\\'));

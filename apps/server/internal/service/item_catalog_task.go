@@ -8,6 +8,7 @@ import (
 
 	"mpackstation/internal/store"
 	"mpackstation/internal/task"
+	"mpackstation/internal/workgate"
 )
 
 type catalogInitPayload struct {
@@ -35,6 +36,10 @@ func (a *API) SubmitCatalogInit(ctx context.Context, packID, locale string) (*ta
 
 // HandleCatalogInitTask imports version resources and atomically publishes the catalog.
 func (a *API) HandleCatalogInitTask(ctx context.Context, execution *task.Execution) (runErr error) {
+	ctx = a.indexWorkContext(ctx, execution)
+	if err := workgate.Checkpoint(ctx); err != nil {
+		return err
+	}
 	var payload catalogInitPayload
 	if err := json.Unmarshal(execution.Task.Payload, &payload); err != nil {
 		return &task.TaskError{Code: "invalid_payload", Message: "catalog task payload is invalid"}

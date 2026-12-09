@@ -8,6 +8,8 @@ import (
 	"strings"
 	"sync/atomic"
 	"time"
+
+	"mpackstation/internal/workgate"
 )
 
 const catalogNameOrderCopyBatch = 2048
@@ -44,7 +46,7 @@ func (w *catalogBatchWriter) queryNameOrders(pack, generation string) error {
 
 func (w *catalogBatchWriter) stageNameOrders(pack, generation string) error {
 	stage := fmt.Sprintf("catalog_name_orders_%x", catalogNameOrderStageSequence.Add(1))
-	if _, err := w.repo.db.ExecContext(w.ctx, "CREATE TEMP TABLE "+stage+` AS SELECT key_id,locale,kind,registry,name_order,base_order FROM main.catalog_query_name_orders WHERE 0`); err != nil {
+	if _, err := w.repo.db.ExecContext(w.ctx, catalogNameOrderStageSQL(stage)); err != nil {
 		return err
 	}
 	defer func() {
@@ -58,6 +60,9 @@ func (w *catalogBatchWriter) stageNameOrders(pack, generation string) error {
 	seenLocales := map[string]bool{}
 	last := ""
 	for {
+		if err := workgate.Checkpoint(w.ctx); err != nil {
+			return err
+		}
 		rows, err := w.repo.db.QueryContext(w.ctx, `SELECT key_id,resource_id,kind,registry,sort_key FROM catalog_query_entries WHERE pack_id=? AND generation_id=? AND key_id>? ORDER BY key_id LIMIT 64`, pack, generation, last)
 		if err != nil {
 			return err
@@ -153,53 +158,63 @@ func (w *catalogBatchWriter) stageNameOrders(pack, generation string) error {
 				}
 			}
 		}
-		// Sparse rows are first written to the private, unindexed TEMP table. Main
-		// table indexes are populated later in key order, avoiding hash-order
-		// random writes across the three persistent name-order indexes.
+		// The private TEMP table maintains copy order as each bounded batch arrives.
 		last = entries[len(entries)-1].key
 	}
 }
 
-const catalogNameOrderColumns = "key_id,locale,kind,registry,name_order,base_order"
+const catalogNameOrderColumns = "locale,kind,registry,name_order,base_order,key_id"
 
-func catalogNameOrderWindowSQL(stage string) string {
-	return "SELECT ?,?," + catalogNameOrderColumns + " FROM temp." + stage + " WHERE rowid BETWEEN ? AND ? ORDER BY rowid"
+func catalogNameOrderStageSQL(stage string) string {
+	return "CREATE TEMP TABLE " + stage + ` (
+		locale TEXT NOT NULL, kind TEXT NOT NULL, registry TEXT NOT NULL,
+		name_order TEXT NOT NULL, base_order TEXT NOT NULL, key_id TEXT NOT NULL,
+		PRIMARY KEY (` + catalogNameOrderColumns + `)) WITHOUT ROWID`
 }
 
-// Materialize the deterministic order once. A CREATE TABLE AS SELECT assigns
-// contiguous rowids in result order, so each copy visits only its exact range
-// without seeking a composite text tuple shared by many translated names.
+func catalogNameOrderWindowSQL(stage string) string {
+	return " FROM temp." + stage + " WHERE (" + catalogNameOrderColumns + ")>(?,?,?,?,?,?) ORDER BY " + catalogNameOrderColumns + " LIMIT ?"
+}
+
+// The TEMP B-tree maintains its order incrementally. The single canonical
+// writer is returned to the pool between bounded copies and can serve edits
+// while this generation waits at a checkpoint.
 func (w *catalogBatchWriter) copyNameOrderStage(stage, pack, generation string) error {
 	if err := w.flush(); err != nil {
 		return err
 	}
-	ordered := stage + "_ordered"
-	if _, err := w.repo.db.ExecContext(w.ctx, "CREATE TEMP TABLE "+ordered+" AS SELECT "+catalogNameOrderColumns+
-		" FROM temp."+stage+" ORDER BY locale,kind,registry,name_order,base_order,key_id"); err != nil {
-		return err
-	}
-	defer func() {
-		cleanupCtx, cancel := context.WithTimeout(context.WithoutCancel(w.ctx), 2*time.Second)
-		defer cancel()
-		_, _ = w.repo.db.ExecContext(cleanupCtx, "DROP TABLE IF EXISTS temp."+ordered)
-	}()
-	var total int64
-	if err := w.repo.db.QueryRowContext(w.ctx, "SELECT COALESCE(MAX(rowid),0) FROM temp."+ordered).Scan(&total); err != nil {
-		return err
-	}
-	const insert = "INSERT INTO main.catalog_query_name_orders(pack_id,generation_id,key_id,locale,kind,registry,name_order,base_order) "
-	query := insert + catalogNameOrderWindowSQL(ordered)
-	for first := int64(1); first <= total; first += catalogNameOrderCopyBatch {
-		if err := w.ctx.Err(); err != nil {
+	var cursor [6]string
+	window := catalogNameOrderWindowSQL(stage)
+	const insert = "INSERT INTO main.catalog_query_name_orders(pack_id,generation_id," + catalogNameOrderColumns + ") SELECT ?,?," + catalogNameOrderColumns
+	for {
+		if err := workgate.Checkpoint(w.ctx); err != nil {
 			return err
 		}
-		last := min(total, first+catalogNameOrderCopyBatch-1)
+		args := []any{cursor[0], cursor[1], cursor[2], cursor[3], cursor[4], cursor[5], catalogNameOrderCopyBatch}
+		rows, err := w.repo.db.QueryContext(w.ctx, "SELECT "+catalogNameOrderColumns+window, args...)
+		if err != nil {
+			return err
+		}
+		count := 0
+		for rows.Next() {
+			if err := rows.Scan(&cursor[0], &cursor[1], &cursor[2], &cursor[3], &cursor[4], &cursor[5]); err != nil {
+				rows.Close()
+				return err
+			}
+			count++
+		}
+		if err := errors.Join(rows.Err(), rows.Close()); err != nil || count == 0 {
+			return err
+		}
+		if err := workgate.Checkpoint(w.ctx); err != nil {
+			return err
+		}
 		transactionAt := time.Now()
 		var writeDuration time.Duration
-		err := w.repo.WithTx(w.ctx, func(tx *Repository) error {
+		err = w.repo.WithTx(w.ctx, func(tx *Repository) error {
 			writeAt := time.Now()
 			defer func() { writeDuration = time.Since(writeAt) }()
-			result, err := tx.db.ExecContext(w.ctx, query, pack, generation, first, last)
+			result, err := tx.db.ExecContext(w.ctx, insert+window, append([]any{pack, generation}, args...)...)
 			w.metrics.Statements++
 			if err != nil {
 				return err
@@ -208,8 +223,8 @@ func (w *catalogBatchWriter) copyNameOrderStage(stage, pack, generation string) 
 			if err != nil {
 				return err
 			}
-			if copied != last-first+1 {
-				return fmt.Errorf("name order stage copied %d rows instead of %d", copied, last-first+1)
+			if copied != int64(count) {
+				return fmt.Errorf("name order stage copied %d rows instead of %d", copied, count)
 			}
 			if err := w.ctx.Err(); err != nil {
 				return err
@@ -220,9 +235,8 @@ func (w *catalogBatchWriter) copyNameOrderStage(stage, pack, generation string) 
 		w.metrics.WriteTime += writeDuration
 		w.metrics.CommitTime += time.Since(transactionAt) - writeDuration
 		w.metrics.Transactions++
-		if err != nil {
+		if err != nil || count < catalogNameOrderCopyBatch {
 			return err
 		}
 	}
-	return nil
 }

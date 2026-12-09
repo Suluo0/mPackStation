@@ -22,9 +22,25 @@ export function previewArchiveFile(pack:string,source:string,path:string,signal:
 export function archiveDownloadUrl(pack:string,source:string,path:string,revision:string){
   return `${sourceBase(pack,source)}/file?${query({path,revision})}`;
 }
-export function searchArchiveContent(pack:string,source:string,q:string,signal:AbortSignal){
-  return get(`${packBase(pack)}/search?${query({source,q,limit:'100'})}`,archiveSearchSchema,{signal,cache:'no-store'});
+export function searchArchiveContent(pack:string,source:string|undefined,q:string,signal:AbortSignal,poll=false){
+  return get(`${packBase(pack)}/search?${query({source,q,limit:'100',poll:poll?'1':undefined})}`,archiveSearchSchema,{signal,cache:'no-store'});
 }
 export function indexArchiveContent(pack:string,source?:string,path?:string){
   return post(`${packBase(pack)}/index`,{source:source??'',path:path??''},archiveSearchSchema);
+}
+
+export const archiveRecipePageSchema = z.object({
+  source: z.string().min(1),
+  revision: z.string().min(1),
+  items: z.array(z.object({
+    source: z.string(), revision: z.string(), id: z.string(), kind: z.literal('recipe'),
+    path: z.string(), nameEn: z.string(), nameZh: z.string(),
+    type: z.string(), parseStatus: z.string(),
+  })),
+  next_cursor: z.string().nullable(),
+});
+export type ArchiveRecipePage = z.infer<typeof archiveRecipePageSchema>;
+
+export function listArchiveRecipes(pack: string, source: string, q: string, signal: AbortSignal, cursor?: string, revision?: string) {
+  return get(`${sourceBase(pack, source)}/recipes?${query({q, cursor, revision, limit: '50'})}`, archiveRecipePageSchema, {signal, cache: 'no-store'});
 }

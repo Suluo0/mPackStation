@@ -2,14 +2,20 @@ import {useCatalogSearch} from '../app/useCatalogSearch';
 import {useCatalogRead} from '../app/useCatalogRead';
 import {PublishedItemIcon} from '../app/PublishedItemIcon';
 import {useFocus, useUrlPatch, useUrlState} from '../app/url';
+import {catalogNeedsSearchPreparation} from '../api/catalog';
+import {ModRecipeSearch} from './ModRecipeSearch';
 import type {CatalogSearchResult} from '../app/catalogResourceClient';
 
 /* A ranked preview page with full matching totals, fixed-version names and icons. */
-export function CatalogSearchResults({q}: {q: string}) {
+export function CatalogSearchResults({q, offerModSearch}: {q: string; offerModSearch?: boolean}) {
   const isTag = q.trim().startsWith('#'), tagQ = isTag ? q.trim().slice(1) : '';
-  const {result, loading, error} = useCatalogSearch(q, 30, !!q.trim() && (!isTag || !!tagQ), true);
+  const {result, loading, error, errorCode} = useCatalogSearch(q, 30, !!q.trim() && (!isTag || !!tagQ), true);
   const hints = useCatalogRead(['searchTags', tagQ], (client, signal) => client.suggestions(`#${tagQ}`, signal), isTag && !!tagQ && result?.total === 0);
-  return <CatalogSearchResultsView q={q} result={result} loading={loading} error={error} hints={hints}/>;
+  const cold = catalogNeedsSearchPreparation(errorCode, result?.stale);
+  return <>
+    {offerModSearch && <ModRecipeSearch query={q} archiveFallback={cold} semanticSearch={cold || !!result} generation={result?.generation}/>}
+    <CatalogSearchResultsView q={q} result={result} loading={loading} error={error} hints={hints}/>
+  </>;
 }
 
 /** Presentation also caps rows; it never infers whole-query totals from the page size. */

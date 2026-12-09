@@ -18,6 +18,7 @@ import (
 	"mpackstation/internal/provider"
 	"mpackstation/internal/store"
 	"mpackstation/internal/task"
+	"mpackstation/internal/workgate"
 )
 
 const modContentParserVersion = catalogresolver.ModContentParserVersion
@@ -225,7 +226,7 @@ func (a *API) HandleParsePackContentTask(ctx context.Context, ex *task.Execution
 	}
 	summary := PackParseSummary{Failures: []string{}}
 	for i, mod := range mods {
-		if err := ctx.Err(); err != nil {
+		if err := workgate.Checkpoint(ctx); err != nil {
 			return err
 		}
 		if len(wanted) > 0 && !wanted[mod.ID] {
@@ -291,6 +292,10 @@ func (a *API) HandleParsePackContentTask(ctx context.Context, ex *task.Execution
 
 // HandleParseModContentTask is the queue worker for KindParseModContent.
 func (a *API) HandleParseModContentTask(ctx context.Context, ex *task.Execution) error {
+	ctx = a.indexWorkContext(ctx, ex)
+	if err := workgate.Checkpoint(ctx); err != nil {
+		return err
+	}
 	var probe struct {
 		Batch bool `json:"batch"`
 	}
@@ -471,6 +476,9 @@ func (a *API) parseAndPersistModContentOpts(ctx context.Context, packID, modID, 
 		selection.SelectionID = store.NewScopedID("selection", packID, mod.ID+"\x00"+selection.VersionID)
 		selection.SourceID = store.NewScopedID("source", packID, selection.SelectionID)
 	}
+	if err := workgate.Checkpoint(ctx); err != nil {
+		return nil, err
+	}
 	if err := a.repo.WithTx(ctx, func(tx *store.Repository) error {
 		current, err := tx.GetPackModInPack(ctx, mod.PackID, mod.ID)
 		if err != nil {
@@ -539,19 +547,23 @@ func (a *API) parseAndPersistModContentOpts(ctx context.Context, packID, modID, 
 		DeclaredModID: canonicalModID, DeclaredVersion: declaredVersion, DescriptorPath: descriptorPath,
 		CreatedAt: now, Definitions: scopedDefinitions(packID, runID, records),
 	}
-	if err := a.repo.PersistScopedParse(ctx, scoped); err != nil {
+	if err := workgate.RetryWhenIdle(ctx, func(commitCtx context.Context) error {
+		return a.repo.PersistScopedParse(commitCtx, scoped)
+	}); err != nil {
 		a.finishModContentRun(ctx, runID, mod.PackID, mod.ID, mod.SHA1, "failed", 0, 0, 0, 0, "scoped database write failed", now)
 		return nil, &task.TaskError{Code: "db_error", Message: "failed to persist versioned parse evidence: " + err.Error()}
 	}
 	// Atomically replace content rows and mark run as succeeded in one
 	// transaction so the two can never diverge.
-	if err := a.repo.ReplaceModContentAndFinishRun(ctx, mod.PackID, mod.ID, records, store.ModContentRunRecord{
-		ID: runID, PackID: mod.PackID, ModID: mod.ID, SHA1: mod.SHA1,
-		Status:     "succeeded",
-		TotalFiles: extracted.Stats.TotalFiles, ParsedCount: extracted.Stats.ParsedCount,
-		DynamicCount: extracted.Stats.DynamicCount, ErrorCount: extracted.Stats.ErrorCount,
-		StartedAt: now, FinishedAt: finishedAt,
-	}, scoped.Definitions...); err != nil {
+	if err := workgate.RetryWhenIdle(ctx, func(commitCtx context.Context) error {
+		return a.repo.ReplaceModContentAndFinishRun(commitCtx, mod.PackID, mod.ID, records, store.ModContentRunRecord{
+			ID: runID, PackID: mod.PackID, ModID: mod.ID, SHA1: mod.SHA1,
+			Status:     "succeeded",
+			TotalFiles: extracted.Stats.TotalFiles, ParsedCount: extracted.Stats.ParsedCount,
+			DynamicCount: extracted.Stats.DynamicCount, ErrorCount: extracted.Stats.ErrorCount,
+			StartedAt: now, FinishedAt: finishedAt,
+		}, scoped.Definitions...)
+	}); err != nil {
 		a.finishModContentRun(ctx, runID, mod.PackID, mod.ID, mod.SHA1, "failed", 0, 0, 0, 0, "database write failed", now)
 		return nil, &task.TaskError{Code: "db_error", Message: "failed to persist extracted content"}
 	}

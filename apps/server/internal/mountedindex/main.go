@@ -25,6 +25,7 @@ import (
 
 	"github.com/Suluo0/mPackStation/modules/resourcefs"
 	"mpackstation/internal/catalogtext"
+	"mpackstation/internal/workgate"
 )
 
 const version = "mounted-search-demo-v2"
@@ -300,7 +301,7 @@ func buildIndexSelection(ctx context.Context, zr *zip.Reader, source string, ext
 	idx := &Index{Source: source, Postings: map[uint64][]uint32{}}
 	translations := map[string]map[string]string{"en_us": {}, "zh_cn": {}}
 	for _, file := range zr.File {
-		if err := ctx.Err(); err != nil {
+		if err := workgate.Checkpoint(ctx); err != nil {
 			return nil, err
 		}
 		parts := strings.Split(file.Name, "/")
@@ -334,7 +335,7 @@ func buildIndexSelection(ctx context.Context, zr *zip.Reader, source string, ext
 		translations["zh_cn"][key] = value
 	}
 	for ordinal, file := range zr.File {
-		if err := ctx.Err(); err != nil {
+		if err := workgate.Checkpoint(ctx); err != nil {
 			return nil, err
 		}
 		if keep != nil && !keep(file.Name) {

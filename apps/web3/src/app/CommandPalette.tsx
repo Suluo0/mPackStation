@@ -2,6 +2,8 @@ import {useMemo, useState} from 'react';
 import {Modal, Input} from 'antd';
 import {useUrlPatch, useUrlState, useFocus, MODES, TOOLS} from './url';
 import {StubItemSearch} from './StubItemSearch';
+import {ModRecipeDialog, ModRecipeSearch, type ModRecipeMatch} from '../panels/ModRecipeSearch';
+import {noteIndexSearchActivity} from '../api/indexActivity';
 import {usePackSummaryOptional} from './PackSummaryState';
 
 type Props = {open: boolean; onOpenChange: (v: boolean) => void};
@@ -10,6 +12,7 @@ type Props = {open: boolean; onOpenChange: (v: boolean) => void};
    全局键盘在 useHotkeys，本组件只受控。 */
 export function CommandPalette({open, onOpenChange}: Props) {
   const [query, setQuery] = useState('');
+  const [recipe, setRecipe] = useState<ModRecipeMatch | null>(null);
   const {packId} = useUrlState();
   const anchor = usePackSummaryOptional()?.anchorPackId ?? packId;
   const patch = useUrlPatch();
@@ -37,9 +40,9 @@ export function CommandPalette({open, onOpenChange}: Props) {
 
   const showItems = packId !== null && query.trim() !== '';
 
-  return (
+  return (<>
     <Modal open={open} onCancel={close} footer={null} title="命令面板" width={560}>
-      <Input autoFocus placeholder="输入命令或物品名…" value={query} onChange={e => setQuery(e.target.value)}/>
+      <Input autoFocus placeholder="输入命令、模组或物品名…" value={query} onChange={e => {if(packId&&e.target.value.trim())noteIndexSearchActivity(); setQuery(e.target.value);}}/>
       <div className="palette-group">
         <div className="palette-group-title">命令</div>
         {hits.map(c => (
@@ -48,14 +51,16 @@ export function CommandPalette({open, onOpenChange}: Props) {
             {focus && <span className="pi-sub">保留当前焦点</span>}
           </div>
         ))}
-        {hits.length === 0 && <div className="palette-empty">{showItems ? '没有匹配的命令，下面是物品。' : '没有匹配的命令。'}</div>}
+        {hits.length === 0 && <div className="palette-empty">{showItems ? '没有匹配的命令。' : '没有匹配的命令。'}</div>}
       </div>
-      {showItems && (
+      {open && showItems && <ModRecipeSearch query={query} onPick={match => {setRecipe(match); close();}}/>}
+      {open && showItems && (
         <div className="palette-group">
           <div className="palette-group-title">物品</div>
           <StubItemSearch query={query} onPick={pickItem}/>
         </div>
       )}
     </Modal>
-  );
+    {recipe && <ModRecipeDialog match={recipe} onClose={() => setRecipe(null)}/>}
+  </>);
 }

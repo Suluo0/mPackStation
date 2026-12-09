@@ -22,6 +22,7 @@ import (
 	"mpackstation/internal/provider"
 	"mpackstation/internal/store"
 	"mpackstation/internal/task"
+	"mpackstation/internal/workgate"
 )
 
 var ErrUnavailable = errors.New("service unavailable")
@@ -54,6 +55,7 @@ type API struct {
 	openDirectory    func(context.Context, string) error
 	modDescriptions  *modDescriptionCache
 	archiveIndexes   *archiveIndexManager
+	indexActivity    *workgate.Gate
 	directDownloader *provider.DirectDownloadExecutor
 	launcherFactory  func(string) (launcherTaskRunner, bool)
 	// commitFn is immutable after construction. Only an invocation-local copy
@@ -129,7 +131,7 @@ func (a *API) SetTaskQueue(q *task.Queue) {
 
 // New creates the local single-instance service.
 func New(db *sql.DB, readers ...*sql.DB) *API {
-	api := &API{now: time.Now, openDirectory: platform.OpenDirectory, modDescriptions: &modDescriptionCache{}, archiveIndexes: &archiveIndexManager{}, directDownloader: provider.NewDirectDownloadExecutor(provider.URLPolicy{}, nil)}
+	api := &API{now: time.Now, openDirectory: platform.OpenDirectory, modDescriptions: &modDescriptionCache{}, archiveIndexes: &archiveIndexManager{}, indexActivity: workgate.New(indexIdleGrace), directDownloader: provider.NewDirectDownloadExecutor(provider.URLPolicy{}, nil)}
 	if db == nil {
 		return api
 	}
