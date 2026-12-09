@@ -13,6 +13,11 @@ type Worker struct {
 	ID      string
 	IdleMin time.Duration
 	IdleMax time.Duration
+	// Kinds restricts this worker to a queue partition. ExcludeKinds reverses
+	// the filter for the ordinary worker sharing the same durable queue.
+	Kinds        []Kind
+	ExcludeKinds bool
+	WaitForIdle  func(context.Context) error
 }
 
 // NewWorker creates a safe, cancellable worker loop.
@@ -42,9 +47,18 @@ func (w *Worker) Run(ctx context.Context) error {
 	if max < min {
 		max = min
 	}
+	kinds := make([]string, len(w.Kinds))
+	for i, kind := range w.Kinds {
+		kinds[i] = string(kind)
+	}
 	delay := min
 	for {
-		_, err := w.queue.RunOnce(ctx, w.ID)
+		if w.WaitForIdle != nil {
+			if err := w.WaitForIdle(ctx); err != nil {
+				return err
+			}
+		}
+		_, err := w.queue.runOnce(ctx, w.ID, kinds, w.ExcludeKinds, w.WaitForIdle != nil)
 		if err == nil {
 			delay = min
 			continue

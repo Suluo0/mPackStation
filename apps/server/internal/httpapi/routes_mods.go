@@ -10,6 +10,15 @@ import (
 )
 
 func registerModRoutes(mux *http.ServeMux, app *service.API) {
+	mux.HandleFunc("GET /api/packs/{packId}/mods/search-sources", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "no-store")
+		items, err := app.ListModSearchSources(r.Context(), r.PathValue("packId"))
+		if err != nil {
+			writeError(w, r, err)
+			return
+		}
+		WriteJSON(w, http.StatusOK, map[string]any{"items": items})
+	})
 	mux.HandleFunc("GET /api/packs/{packId}/mods/{modId}/description", func(w http.ResponseWriter, r *http.Request) {
 		value, err := app.GetModDescription(r.Context(), r.PathValue("packId"), r.PathValue("modId"))
 		if err != nil {

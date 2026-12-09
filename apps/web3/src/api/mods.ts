@@ -172,6 +172,14 @@ export const listMods = (packId: string) =>
   get(`/api/packs/${encodeURIComponent(packId)}/mods`, page(modSchema)).then(v => v.items);
 export const listContentSources = (packId: string,signal?:AbortSignal) =>
   get(`/api/packs/${encodeURIComponent(packId)}/mods?includeBuiltin=true`, page(modSchema),{signal}).then(v => v.items);
+export const modSearchSourceSchema = z.object({
+  id: z.string(), packId: z.string(), namespaceIds: z.array(z.string()),
+  displayName: z.string(), nameZh: z.string(), fileName: z.string(), status: z.string(), origin: z.string(),
+});
+export type ModSearchSource = z.infer<typeof modSearchSourceSchema>;
+const modSearchSourcesSchema = z.object({items:z.array(modSearchSourceSchema)});
+export const listModSearchSources = (packId: string, signal: AbortSignal) =>
+  get(`/api/packs/${encodeURIComponent(packId)}/mods/search-sources`, modSearchSourcesSchema, {signal}).then(result => result.items);
 export const searchMods = (packId: string, query: ModSearchQuery) =>
   get(`/api/packs/${encodeURIComponent(packId)}/mod-search?${qsOf(query)}`, modSearchSchema);
 export const searchAllMods = (packId: string, query: ModSearchQuery) =>

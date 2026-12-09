@@ -94,7 +94,7 @@ func runWorkspaceSmoke(ctx context.Context, manifest, cache string, resume bool)
 				}
 			}
 		}
-		if err := w.queueAll(); err != nil {
+		if err := w.queueAll(true); err != nil {
 			return result, err
 		}
 		if _, err := w.enqueue("mekanism", 100); err != nil {

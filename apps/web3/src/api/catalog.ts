@@ -2,6 +2,10 @@ import {z} from 'zod';
 import {get, post, ApiError} from './http';
 import {compactCatalogSchema} from './catalogWire';
 
+export function catalogNeedsSearchPreparation(errorCode?: string, stale = false) {
+  return stale || errorCode === 'catalog_not_built' || errorCode === 'catalog_query_not_built' || errorCode === 'catalog_stale';
+}
+
 const nameSchema = z.object({locale:z.string(),name:z.string(),key:z.string(),source:z.string()});
 export const catalogItemSchema = z.object({id:z.string(),keyId:z.string().optional(),generation:z.string().optional(),displayName:z.string(),resolvedLocale:z.string(),evidence:z.string(),modelPath:z.string(),iconStatus:z.string(),iconReason:z.string(),names:z.array(nameSchema),tags:z.array(z.string())});
 export const catalogBlockSchema = z.object({id:z.string(),displayName:z.string(),resolvedLocale:z.string(),evidence:z.string(),blockstatePath:z.string(),names:z.array(nameSchema),tags:z.array(z.string()),itemIds:z.array(z.string())});
@@ -30,4 +34,7 @@ export const getWorkbenchCatalog=async(packId:string,locale='zh_cn',signal?:Abor
 };
 export const getCatalogItem=(packId:string,itemId:string,locale='zh_cn')=>get(`${base(packId)}/items/${encodeURIComponent(itemId)}?locale=${encodeURIComponent(locale)}`,catalogItemSchema);
 export const getCatalogStatus=(packId:string,signal?:AbortSignal)=>get(`${base(packId)}/status`,catalogStatusSchema,{signal});
+const catalogSearchAdmissionSchema = z.object({accepted:z.literal(true), state:z.enum(['ready','pending','attempted'])});
+export type CatalogSearchAdmission = z.infer<typeof catalogSearchAdmissionSchema>;
+export const prepareCatalogSearch=(packId:string)=>post(`${base(packId)}/prepare-search`, undefined, catalogSearchAdmissionSchema, {signal:AbortSignal.timeout(4000)});
 export const rebuildItemCatalog=(packId:string,locale='zh_cn')=>post(`${base(packId)}/rebuild?locale=${encodeURIComponent(locale)}`,{},z.object({taskId:z.string(),status:z.string()}));

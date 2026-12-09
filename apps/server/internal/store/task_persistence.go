@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"strings"
 	"time"
 )
 
@@ -242,9 +243,23 @@ func (w *TaskWrite) InsertIdempotency(ctx context.Context, key, kind, hash, task
 	return err
 }
 
-func (w *TaskWrite) NextQueued(ctx context.Context, at int64) (string, error) {
+func (w *TaskWrite) NextQueued(ctx context.Context, at int64, kinds []string, exclude bool) (string, error) {
+	statement := `SELECT id FROM tasks WHERE status='queued' AND updated_at<=?`
+	args := []any{at}
+	if len(kinds) > 0 {
+		operator := " IN "
+		if exclude {
+			operator = " NOT IN "
+		}
+		placeholders := make([]string, len(kinds))
+		for i, kind := range kinds {
+			placeholders[i] = "?"
+			args = append(args, kind)
+		}
+		statement += " AND kind" + operator + "(" + strings.Join(placeholders, ",") + ")"
+	}
 	var id string
-	err := w.tx.QueryRowContext(ctx, `SELECT id FROM tasks WHERE status='queued' AND updated_at<=? ORDER BY created_at,id LIMIT 1`, at).Scan(&id)
+	err := w.tx.QueryRowContext(ctx, statement+` ORDER BY created_at,id LIMIT 1`, args...).Scan(&id)
 	return id, missingTaskRow(err)
 }
 

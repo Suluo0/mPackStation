@@ -12,6 +12,7 @@ export type PackSummary = {
   locks: Lock[];
   pendingConflicts: Conflict[];
   tasks: Task[];
+  tasksLoaded?: boolean;
   score: number;
   alertCount: number;
   loading: boolean;

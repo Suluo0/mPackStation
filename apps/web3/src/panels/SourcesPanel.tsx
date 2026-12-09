@@ -17,6 +17,7 @@ import {createPortal} from 'react-dom';
 import {usePackSummary} from '../app/PackSummaryState';
 import {contentChangedEvent, type DeletedContent} from '../app/contentEvents';
 import {useCatalogRead} from '../app/useCatalogRead';
+import {noteIndexSearchActivity} from '../api/indexActivity';
 import {CatalogSearchResults} from './CatalogSearchResults';
 import {Icon} from '../ui/Icon';
 import {useContextMenu} from '../ui/useContextMenu';
@@ -307,8 +308,8 @@ function SourceTree() {
           <>
             <input className="head-input" autoFocus
               value={q}
-              placeholder="搜物品：中英文名 / ID / 缩写…"
-              onChange={e => patch({q: e.target.value || null})}
+              placeholder="搜模组或物品…"
+              onChange={e => {if(e.target.value.trim())noteIndexSearchActivity(); patch({q: e.target.value || null});}}
               onKeyDown={e => {
                 if (e.key === 'Escape') {
                   e.preventDefault(); e.stopPropagation(); setMode(null);
@@ -331,8 +332,8 @@ function SourceTree() {
           onClick={() => void parseAll()}>
           <Icon name="layers" size={14}/>
         </button>
-        <button type="button" className={`tp-icon-btn${mode === 'search' ? ' on' : ''}`} aria-label="搜索物品"
-          title="搜索包内物品（本地目录，支持中英文名 / ID / 来源缩写）"
+        <button type="button" className={`tp-icon-btn${mode === 'search' ? ' on' : ''}`} aria-label="搜索模组或物品"
+          title="搜索包内模组或物品"
           onClick={() => setMode(m => (m === 'search' ? null : 'search'))}><Icon name="search" size={14}/></button>
         {/* 「添加模组」的加号按钮已移除：商店面板（tool=store）有完整的
             模组搜索 + 兼容版本选择 + 降级说明，这里的入口只会重复。 */}
@@ -371,7 +372,7 @@ function SourceTree() {
                 </div>
               </>
             )}
-        {mode !== null && <div className="head-dd"><CatalogSearchResults q={q}/></div>}
+        {mode !== null && <div className="head-dd"><CatalogSearchResults q={q} offerModSearch/></div>}
       </div>
   );
 
@@ -463,7 +464,7 @@ function ModRow({mod, expanded, onToggleExpand, onContextMenu, badge}: {
               原版行由后端给定）。就算一个内容条目都没有的模组也有展开区 ——
               「它是干嘛的」这句话就住在这里（2026-10-05 用户反馈）。 */}
           <ModDescriptionRow mod={mod}/>
-          {packId&&<ArchiveBrowser pack={packId} source={mod.id} label={mod.nameZh??mod.displayName}/>}
+          {packId===mod.packId&&<ArchiveBrowser pack={packId} source={mod.id} label={mod.nameZh??mod.displayName}/>}
           <button type="button" className="p-row click archive-open" onClick={()=>setSemanticOpen(v=>!v)} aria-expanded={semanticOpen}>
             <Icon name={semanticOpen?'caretDown':'caretRight'} size={12}/>配方与物品分析
           </button>

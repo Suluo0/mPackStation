@@ -12,6 +12,16 @@ import (
 )
 
 func registerArchiveRoutes(mux *http.ServeMux, app *service.API) {
+	mux.HandleFunc("GET /api/packs/{packId}/mods/{modId}/archive/recipes", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "no-store")
+		q := r.URL.Query()
+		v, err := app.SearchArchiveRecipes(r.Context(), r.PathValue("packId"), r.PathValue("modId"), q.Get("q"), q.Get("cursor"), q.Get("revision"), queryLimit(r, "limit", 50))
+		if err != nil {
+			writeError(w, r, err)
+			return
+		}
+		WriteJSON(w, http.StatusOK, v)
+	})
 	mux.HandleFunc("GET /api/packs/{packId}/mods/{modId}/archive", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
 		limit := queryLimit(r, "limit", 50)
@@ -75,7 +85,12 @@ func registerArchiveRoutes(mux *http.ServeMux, app *service.API) {
 	})
 	mux.HandleFunc("GET /api/packs/{packId}/archive/search", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
-		v, err := app.SearchArchiveContent(r.Context(), r.PathValue("packId"), r.URL.Query().Get("source"), r.URL.Query().Get("q"), r.URL.Query().Get("kind"), queryLimit(r, "limit", 50))
+		query := r.URL.Query()
+		search := app.SearchArchiveContent
+		if query.Get("poll") == "1" {
+			search = app.PollArchiveContent
+		}
+		v, err := search(r.Context(), r.PathValue("packId"), query.Get("source"), query.Get("q"), query.Get("kind"), queryLimit(r, "limit", 50))
 		if err != nil {
 			writeError(w, r, err)
 			return

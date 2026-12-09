@@ -14,6 +14,7 @@ import (
 	"mpackstation/internal/catalogrecipe"
 	"mpackstation/internal/catalogresolver"
 	"mpackstation/internal/store"
+	"mpackstation/internal/workgate"
 )
 
 var catalogIDPattern = regexp.MustCompile(`^[a-z0-9_.-]+:[a-z0-9_./-]+$`)
@@ -299,8 +300,16 @@ func (b *catalogBuilder) names(keys ...string) []store.CatalogName {
 }
 
 func (b *catalogBuilder) finish() store.Catalog {
+	catalog, _ := b.finishContext(context.Background())
+	return catalog
+}
+
+func (b *catalogBuilder) finishContext(ctx context.Context) (store.Catalog, error) {
 	edges := map[string][]catalogEdge{}
 	for key, tag := range b.tags {
+		if err := workgate.Checkpoint(ctx); err != nil {
+			return store.Catalog{}, err
+		}
 		ordered := orderCatalogTagDefinitions(tag, b.tagOrders[key])
 		if !ordered {
 			tag.MemberCertainty = "possible"
@@ -371,6 +380,9 @@ func (b *catalogBuilder) finish() store.Catalog {
 		}
 	}
 	for key, values := range edges {
+		if err := workgate.Checkpoint(ctx); err != nil {
+			return store.Catalog{}, err
+		}
 		registry := b.tags[key].Registry
 		for _, edge := range values {
 			if edge.tag {
@@ -379,20 +391,23 @@ func (b *catalogBuilder) finish() store.Catalog {
 		}
 	}
 	state := map[string]int{}
-	var visit func(string, int) map[string]bool
-	visit = func(key string, depth int) map[string]bool {
+	var visit func(string, int) (map[string]bool, error)
+	visit = func(key string, depth int) (map[string]bool, error) {
+		if err := workgate.Checkpoint(ctx); err != nil {
+			return nil, err
+		}
 		tag := b.tags[key]
 		result := map[string]bool{}
 		if state[key] == 1 || depth > 128 {
 			tag.Status = "invalid"
 			catalogDiagnostic(tag, "标签循环引用或嵌套过深")
-			return result
+			return result, nil
 		}
 		if state[key] == 2 {
 			for _, member := range tag.Members {
 				result[member] = true
 			}
-			return result
+			return result, nil
 		}
 		state[key] = 1
 		positive := map[string]bool{}
@@ -401,7 +416,11 @@ func (b *catalogBuilder) finish() store.Catalog {
 			if edge.tag {
 				childKey := tagMapKey(tag.Registry, edge.id)
 				child := b.tags[childKey]
-				members = visit(childKey, depth+1)
+				var err error
+				members, err = visit(childKey, depth+1)
+				if err != nil {
+					return nil, err
+				}
 				if child.MemberCertainty == "possible" {
 					tag.MemberCertainty = "possible"
 				}
@@ -438,7 +457,7 @@ func (b *catalogBuilder) finish() store.Catalog {
 		}
 		sort.Strings(tag.Members)
 		state[key] = 2
-		return result
+		return result, nil
 	}
 	tagKeys := make([]string, 0, len(b.tags))
 	for key := range b.tags {
@@ -446,10 +465,15 @@ func (b *catalogBuilder) finish() store.Catalog {
 	}
 	sort.Strings(tagKeys)
 	for _, key := range tagKeys {
-		visit(key, 0)
+		if _, err := visit(key, 0); err != nil {
+			return store.Catalog{}, err
+		}
 	}
 	catalog := store.Catalog{Items: []store.CatalogItem{}, Blocks: []store.CatalogBlock{}, Tags: []store.CatalogTag{}, Recipes: []store.CatalogRecipe{}, Warnings: []string{}}
 	for _, key := range tagKeys {
+		if err := workgate.Checkpoint(ctx); err != nil {
+			return store.Catalog{}, err
+		}
 		tag := b.tags[key]
 		dotted := strings.NewReplacer(":", ".", "/", ".").Replace(tag.ID)
 		tag.Names = b.names("tag." + tag.Registry + "." + dotted)
@@ -472,6 +496,9 @@ func (b *catalogBuilder) finish() store.Catalog {
 	// （/give 给不出、JEI 不显示），按清单排除；water、lava、fire、cave_air、
 	// void_air、moving_piston 这些同样无物品形态的方块没有 item 模型，天然落在规则外。
 	for id, block := range b.blocks {
+		if err := workgate.Checkpoint(ctx); err != nil {
+			return store.Catalog{}, err
+		}
 		if _, excluded := blocksWithoutItemForm[id]; excluded {
 			continue
 		}
@@ -483,6 +510,9 @@ func (b *catalogBuilder) finish() store.Catalog {
 		b.item(id, "lang", block.Source, modelPath)
 	}
 	for id, item := range b.items {
+		if err := workgate.Checkpoint(ctx); err != nil {
+			return store.Catalog{}, err
+		}
 		dotted := strings.ReplaceAll(id, ":", ".")
 		item.Names = b.names("item."+dotted, "block."+dotted, "item."+strings.ReplaceAll(dotted, "/", "."), "block."+strings.ReplaceAll(dotted, "/", "."))
 		if item.ModelPath == "" {
@@ -502,18 +532,24 @@ func (b *catalogBuilder) finish() store.Catalog {
 		catalog.Items = append(catalog.Items, *item)
 	}
 	for id, block := range b.blocks {
+		if err := workgate.Checkpoint(ctx); err != nil {
+			return store.Catalog{}, err
+		}
 		dotted := strings.ReplaceAll(id, ":", ".")
 		// 方块名优先取 block. 键；原版少数方块（glow_item_frame）只在 item. 键下有文案。
 		block.Names = b.names("block."+dotted, "block."+strings.ReplaceAll(dotted, "/", "."), "item."+dotted, "item."+strings.ReplaceAll(dotted, "/", "."))
 		catalog.Blocks = append(catalog.Blocks, *block)
 	}
 	for _, recipe := range b.recipes {
+		if err := workgate.Checkpoint(ctx); err != nil {
+			return store.Catalog{}, err
+		}
 		catalog.Recipes = append(catalog.Recipes, *recipe)
 	}
 	sort.Slice(catalog.Items, func(i, j int) bool { return catalog.Items[i].ID < catalog.Items[j].ID })
 	sort.Slice(catalog.Blocks, func(i, j int) bool { return catalog.Blocks[i].ID < catalog.Blocks[j].ID })
 	sort.Slice(catalog.Recipes, func(i, j int) bool { return catalog.Recipes[i].ID < catalog.Recipes[j].ID })
-	return catalog
+	return catalog, nil
 }
 
 type CatalogItemView struct {
@@ -652,6 +688,9 @@ func (a *API) rebuildItemCatalog(ctx context.Context, packID, locale, requestID 
 	stage, stageAt := "minecraft_input", time.Now()
 	advance := func(next string) error {
 		slog.Info("catalog stage completed", "pack_id", packID, "request_id", requestID, "stage", stage, "elapsed_ms", time.Since(stageAt).Milliseconds())
+		if err := workgate.Checkpoint(ctx); err != nil {
+			return err
+		}
 		stage, stageAt = next, time.Now()
 		slog.Info("catalog stage started", "pack_id", packID, "request_id", requestID, "stage", stage)
 		if report != nil {
@@ -713,6 +752,9 @@ func (a *API) rebuildItemCatalog(ctx context.Context, packID, locale, requestID 
 	}
 	modResources := &ExtractedContent{}
 	for _, row := range selected {
+		if err := workgate.Checkpoint(ctx); err != nil {
+			return ItemCatalog{}, err
+		}
 		resource := catalogResource{source: row.SourceID, path: row.Path, payload: row.Payload}
 		if row.Kind == "lang" || row.Kind == "tag" {
 			resource = catalogContribution(row)
@@ -729,7 +771,10 @@ func (a *API) rebuildItemCatalog(ctx context.Context, packID, locale, requestID 
 		}
 	}
 	resources.addContent(modResources)
-	catalog := builder.finish()
+	catalog, err := builder.finishContext(ctx)
+	if err != nil {
+		return ItemCatalog{}, err
+	}
 	catalog.Unresolved = unresolvedCatalogResources(contributions, unresolved)
 	if err := advance("render_icons"); err != nil {
 		return ItemCatalog{}, err
@@ -811,6 +856,7 @@ func (a *API) GetWorkbenchCatalog(ctx context.Context, packID, locale string) (I
 }
 
 func (a *API) getItemCatalog(ctx context.Context, packID, locale string, workbench bool) (ItemCatalog, error) {
+	defer a.beginIndexForeground()()
 	locale = catalogLocale(locale)
 	if !catalogLocalePattern.MatchString(locale) {
 		return ItemCatalog{}, ErrInvalidArgument
@@ -859,6 +905,7 @@ func (a *API) GetCatalogStatus(ctx context.Context, packID string) (CatalogStatu
 }
 
 func (a *API) GetCatalogItem(ctx context.Context, packID, itemID, locale string) (CatalogItemView, error) {
+	defer a.beginIndexForeground()()
 	locale = catalogLocale(locale)
 	if !catalogLocalePattern.MatchString(locale) || !catalogIDPattern.MatchString(itemID) {
 		return CatalogItemView{}, ErrInvalidArgument
@@ -901,6 +948,7 @@ func (a *API) GetCatalogItem(ctx context.Context, packID, itemID, locale string)
 }
 
 func (a *API) GetCatalogTag(ctx context.Context, packID, registry, tagID, locale string) (CatalogTagView, error) {
+	defer a.beginIndexForeground()()
 	if registry == "" {
 		registry = "item"
 	}

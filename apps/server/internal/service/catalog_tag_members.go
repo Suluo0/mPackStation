@@ -91,6 +91,7 @@ func catalogTagMemberView(m store.CatalogTagMember) CatalogTagMemberView {
 // The tag is addressed by key ID, never by resource ID, so a caller cannot get a
 // same-named tag from another registry or a newer generation by accident.
 func (a *API) ListCatalogTagMembers(ctx context.Context, packID, generation, tagKeyID, locale, cursor string, limit int, wantTotal bool) (CatalogTagMemberPage, error) {
+	defer a.beginIndexForeground()()
 	var result CatalogTagMemberPage
 	if err := a.ready(); err != nil {
 		return result, err

@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/Suluo0/mPackStation/modules/resourcefs"
+	"mpackstation/internal/workgate"
 )
 
 var errArchiveChanged = errors.New("archive input changed; refresh this source")
@@ -48,7 +49,7 @@ type archiveContextReader struct {
 }
 
 func (r archiveContextReader) Read(b []byte) (int, error) {
-	if err := r.ctx.Err(); err != nil {
+	if err := workgate.Checkpoint(r.ctx); err != nil {
 		return 0, err
 	}
 	return r.r.Read(b)
@@ -63,7 +64,6 @@ func openArchiveSession(ctx context.Context, input Input) (*archiveSession, erro
 }
 
 func archiveSessionFromFile(ctx context.Context, input Input, f *os.File) (*archiveSession, error) {
-	input.File = f.Name()
 	ok := false
 	defer func() {
 		if !ok {
@@ -88,7 +88,7 @@ func archiveSessionFromFile(ctx context.Context, input Input, f *os.File) (*arch
 	ambiguous := map[string]bool{}
 	var declared uint64
 	for _, entry := range zr.File {
-		if err := ctx.Err(); err != nil {
+		if err := workgate.Checkpoint(ctx); err != nil {
 			return nil, err
 		}
 		name := strings.TrimSuffix(entry.Name, "/")
@@ -151,6 +151,17 @@ func (s *archiveSession) read(ctx context.Context, name string) ([]byte, error) 
 	if entry == nil || entry.FileInfo().IsDir() {
 		return nil, os.ErrNotExist
 	}
+	b, err := readArchiveEntry(ctx, entry)
+	if err != nil {
+		return nil, err
+	}
+	if err := s.validate(); err != nil {
+		return nil, err
+	}
+	return b, nil
+}
+
+func readArchiveEntry(ctx context.Context, entry *zip.File) ([]byte, error) {
 	r, err := entry.Open()
 	if err != nil {
 		return nil, err
@@ -162,9 +173,6 @@ func (s *archiveSession) read(ctx context.Context, name string) ([]byte, error) 
 	}
 	if len(b) > 32<<20 {
 		return nil, errors.New("entry exceeds demo read budget")
-	}
-	if err := s.validate(); err != nil {
-		return nil, err
 	}
 	return b, nil
 }
@@ -242,6 +250,16 @@ func (p *archivePool) acquire(ctx context.Context, input Input) (*archiveSession
 	}
 	if future.err != nil {
 		release()
+		// A newer search may have joined a cold open that was canceled by a
+		// superseded request. The canceled opener must not fail this search.
+		if !creator && ctx.Err() == nil && (errors.Is(future.err, context.Canceled) || errors.Is(future.err, context.DeadlineExceeded)) {
+			p.mu.Lock()
+			if p.entries[input.ModID] == future {
+				delete(p.entries, input.ModID)
+			}
+			p.mu.Unlock()
+			return p.acquire(ctx, input)
+		}
 		return nil, nil, future.err
 	}
 	if err := future.session.validate(); err != nil {

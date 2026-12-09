@@ -150,7 +150,12 @@ func main() {
 	if err != nil {
 		log.Fatalf("recover project files: %v", err)
 	}
+	indexKinds := []task.Kind{task.KindParseModContent, task.KindCatalogInit}
 	worker := task.NewWorker(queue, "server-worker")
+	worker.Kinds, worker.ExcludeKinds = indexKinds, true
+	idleWorker := task.NewWorker(queue, "index-worker")
+	idleWorker.Kinds, idleWorker.WaitForIdle = indexKinds, projectFiles.WaitForIndexIdle
+	idleWorker.IdleMax = time.Second
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	projectDispatchDone := make(chan struct{})
@@ -187,11 +192,16 @@ func main() {
 		}
 	}()
 	defer func() { stop(); <-recoverDone }()
-	go func() {
-		if err := worker.Run(ctx); err != nil && ctx.Err() == nil {
-			log.Printf("task worker stopped: %v", err)
-		}
-	}()
+	for _, current := range []*task.Worker{worker, idleWorker} {
+		done := make(chan struct{})
+		go func() {
+			defer close(done)
+			if err := current.Run(ctx); err != nil && ctx.Err() == nil {
+				log.Printf("task worker %s stopped: %v", current.ID, err)
+			}
+		}()
+		defer func() { stop(); <-done }()
+	}
 
 	// 启动后探测一次双平台可达性并写入 settings, 让状态卡片反映真实结果
 	// 而不是永远停在"未探测"。尽力而为, 失败不影响启动。

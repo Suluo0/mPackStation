@@ -10,6 +10,15 @@ import (
 )
 
 func registerCatalogRoutes(mux *http.ServeMux, app *service.API) {
+	mux.HandleFunc("POST /api/packs/{packId}/catalog/prepare-search", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "no-store")
+		state, err := app.PrepareCatalogSearch(r.Context(), r.PathValue("packId"))
+		if err != nil {
+			writeError(w, r, err)
+			return
+		}
+		WriteJSON(w, http.StatusAccepted, state)
+	})
 	mux.HandleFunc("GET /api/packs/{packId}/catalog/recipe-override", func(w http.ResponseWriter, r *http.Request) {
 		state, err := app.GetRecipeOverride(r.Context(), r.PathValue("packId"), r.URL.Query().Get("id"))
 		if err != nil {

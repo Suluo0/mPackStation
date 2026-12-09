@@ -111,6 +111,7 @@ func catalogDetailGeneration(generation string) error {
 // requested generation. A key that generation never published is a 404: reading
 // the newest catalog instead would splice an old page onto a new detail.
 func (a *API) GetCatalogResourceDetail(ctx context.Context, packID, generation, keyID, locale string) (CatalogResourceDetailView, error) {
+	defer a.beginIndexForeground()()
 	var result CatalogResourceDetailView
 	if err := a.ready(); err != nil {
 		return result, err
@@ -138,6 +139,7 @@ func (a *API) GetCatalogResourceDetail(ctx context.Context, packID, generation, 
 // status for one generation. It reads published rows only, so it neither opens a
 // directory nor falls back to the mutable compatibility snapshot.
 func (a *API) ResolveCatalogNames(ctx context.Context, packID string, ids []string, kind, registry, locale, generation string) (CatalogNamesResponse, error) {
+	defer a.beginIndexForeground()()
 	var result CatalogNamesResponse
 	if err := a.ready(); err != nil {
 		return result, err

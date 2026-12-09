@@ -14,6 +14,7 @@ import (
 
 	"mpackstation/internal/blobstore"
 	"mpackstation/internal/store"
+	"mpackstation/internal/workgate"
 )
 
 type packedCatalogIcon struct {
@@ -52,7 +53,7 @@ func (a *API) recordCatalogIconBlobs(ctx context.Context, catalog *store.Catalog
 			return bytes.Compare(shard[i].digest[:], shard[j].digest[:]) < 0
 		})
 		for len(shard) > 0 {
-			if err := ctx.Err(); err != nil {
+			if err := workgate.Checkpoint(ctx); err != nil {
 				return nil, err
 			}
 			left, written, count, size, err := recordIconPackChunk(ctx, blobs, catalog.Icons, shard)

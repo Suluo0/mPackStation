@@ -18,6 +18,13 @@ const executablePath = process.env.MPACK_CHROME_PATH ?? candidates[process.platf
 const origin = 'http://workbench.test';
 const stamp = '2026-11-16T00:00:00.000Z';
 const version = 'neoforge-21.1.247';
+const earlyArchive = JSON.parse(await readFile(new URL('../src/api/fixtures/archive.json', import.meta.url), 'utf8'));
+const scopedRecipes = {
+  source: earlyArchive.search.items[0].source,
+  revision: earlyArchive.preview.revision,
+  items: [{...earlyArchive.search.items[0], type: 'minecraft:crafting_shapeless', parseStatus: 'parsed'}],
+  next_cursor: null,
+};
 const instance = 'C:/Fixture/Instances/AE2';
 const pack = {
   id: 'qa', name: 'AE2 验收包', iconUrl: null, mcVersion: '1.21.1', loader: 'neoforge', packVersion: '0.1.0',
@@ -46,6 +53,22 @@ try {
   page.setDefaultTimeout(7_500);
   const errors = [], launchRequests = [], stopRequests = [], recoverRequests = [], exportWrites = [];
   page.on('pageerror', error => errors.push(error.message));
+  let scopedSearch = false;
+  let failRecipeRead = false;
+  const recipeRequests = [], indexActivity = [], broadRequests = [], prepareRequests = [];
+  let catalogScenario = 'cold';
+  let sourceRevision = 1;
+  let generation = 'qa-catalog';
+  let admissionFails = false;
+  let heavyModReads = 0;
+  const fixtureMod = (id, canonicalModId, displayName, nameZh) => ({
+    id, canonicalModId, displayName, nameZh, packId: pack.id, selectionId: id, source: 'local',
+    projectId: null, versionId: null, fileName: canonicalModId + '.jar', sha1: 'a'.repeat(40), status: 'installed',
+    required: true, mirrorSource: null, mirrorProjectId: null, origin: 'manual',
+    addedAt: stamp, updatedAt: stamp, description: null, contentKinds: {},
+  });
+  const modSources = [fixtureMod(scopedRecipes.source, 'testmod', 'Test Mod', '测试模组'),
+    fixtureMod('mod-second', '', 'Second Mod', null), fixtureMod('mod-chests', 'ironchests', 'Iron Chests', null)];
   let scenario = 'bound';
   let onboarding = {...steps};
   let task = null;
@@ -75,10 +98,62 @@ try {
     let body;
     if (path === '/api/dashboard') body = {packs: [pack], lastEditedPackId: pack.id, todayResolvedCount: 0};
     else if (path === '/api/readyz') body = {status: 'ready', db: true};
-    else if (path.endsWith('/catalog/stats')) body = {generation: 'qa-catalog', stale: false, completeness: 'complete', items: 0, recipes: 0, craftableItems: 0};
-    else if (path.endsWith('/catalog/status')) body = {sourceRevision: 1, builtRevision: 1, status: 'succeeded', builtAt: 1763000000, lastError: '', warnings: [], stale: false};
-    else if (path.endsWith('/catalog/resources')) body = {generation: 'qa-catalog', stale: false, completeness: 'complete', resources: [], nextCursor: '', previousCursor: '', total: 0, locale: 'zh_cn'};
-    else if (path.endsWith('/catalog/namespaces')) body = {generation: 'qa-catalog', stale: false, completeness: 'complete', kind: 'item', registry: 'item', prefix: '', nextCursor: '', namespaces: []};
+    else if (path === '/api/index-activity') {
+      assert.equal(request.method(), 'POST');
+      indexActivity.push(Date.now());
+      return route.fulfill({status: 204});
+    } else if (path === '/api/packs/qa/mods/search-sources') {
+      body = {items: modSources.map(({id, packId, canonicalModId, displayName, nameZh, fileName, status, origin}, i) => ({
+        id, packId, namespaceIds: i === 0 ? [canonicalModId, 'testmod_alias'] : [i === 1 ? 'second' : canonicalModId],
+        displayName, nameZh: nameZh ?? '', fileName, status, origin,
+      }))};
+    } else if (path === '/api/packs/qa/mods' && scopedSearch) {
+      heavyModReads++;
+      body = {...empty, items: modSources, total: modSources.length};
+    } else if (path.endsWith('/catalog/stats') && scopedSearch && (catalogScenario === 'cold' || catalogScenario === 'network')) {
+      status = catalogScenario === 'cold' ? 409 : 503;
+      body = {error: {code: catalogScenario === 'cold' ? 'catalog_not_built' : 'unavailable', message: '整包目录尚未准备好'}};
+    } else if (path.endsWith('/catalog/prepare-search')) {
+      assert.equal(request.method(), 'POST');
+      prepareRequests.push(Date.now());
+      status = admissionFails ? 503 : 202;
+      body = admissionFails ? {error: {code: 'fixture_busy', message: '稍后再试'}}
+        : {accepted: true, state: catalogScenario === 'ready' ? 'ready' : catalogScenario === 'attempted' ? 'attempted' : 'pending'};
+    } else if (path.endsWith('/archive/search')) {
+      const q = url.searchParams.get('q');
+      const poll = url.searchParams.get('poll') === '1';
+      assert.equal(url.searchParams.has('source'), false);
+      broadRequests.push({q, poll});
+      const complete = q === 'steel' && poll && Date.now() - indexActivity.at(-1) >= 3800;
+      const items = [{...earlyArchive.search.items[0], id: 'testmod:steel'}];
+      if (complete) items.push({...items[0], source: modSources[1].id, id: 'second:steel'});
+      body = {...earlyArchive.search, items, total: items.length, complete,
+        ready: complete ? modSources.map(mod => mod.id) : [modSources[0].id],
+        pending: complete ? [] : [modSources[1].id]};
+    } else if (path.endsWith('/archive/recipes')) {
+      const mod = modSources.find(row => path.includes('/mods/' + row.id + '/'));
+      assert.ok(mod, path);
+      const q = url.searchParams.get('q') ?? '';
+      recipeRequests.push({mod: mod.id, q});
+      if (failRecipeRead) {
+        failRecipeRead = false;
+        status = 503;
+        body = {error: {code: 'fixture_busy', message: '暂时无法读取配方'}};
+      } else {
+        const matching = mod === modSources[0] && (!q || q === 'minecraft:dirt' || q === 'simple');
+        const next = q === 'simple' && !url.searchParams.has('cursor') ? earlyArchive.preview.path : null;
+        if (url.searchParams.has('cursor')) assert.equal(url.searchParams.get('revision'), earlyArchive.preview.revision);
+        body = {...scopedRecipes, source: mod.id, items: matching ? scopedRecipes.items : [], next_cursor: next};
+      }
+    } else if (path.endsWith('/archive/preview')) {
+      assert.equal(url.searchParams.get('path'), earlyArchive.preview.path);
+      assert.equal(url.searchParams.get('revision'), earlyArchive.preview.revision);
+      body = earlyArchive.preview;
+    }
+    else if (path.endsWith('/catalog/stats')) body = {generation, stale: scopedSearch && catalogScenario === 'stale', completeness: 'complete', items: 0, recipes: 0, craftableItems: 0};
+    else if (path.endsWith('/catalog/status')) body = {sourceRevision, builtRevision: 1, status: 'succeeded', builtAt: 1763000000, lastError: '', warnings: [], stale: false};
+    else if (path.endsWith('/catalog/resources')) body = {generation, stale: false, completeness: 'complete', resources: [], nextCursor: '', previousCursor: '', total: 0, locale: 'zh_cn'};
+    else if (path.endsWith('/catalog/namespaces')) body = {generation, stale: false, completeness: 'complete', kind: 'item', registry: 'item', prefix: '', nextCursor: '', namespaces: []};
     else if (path === '/api/tasks') body = task ? {...empty, items: [task], total: 1} : empty;
     else if (path === '/api/packs/qa/health') body = {packId: pack.id, mods: 3, installed: 3, pendingWarnings: 0, pendingErrors: 0, healthy: true};
     else if (path === '/api/meta/mc-versions') body = [pack.mcVersion];
@@ -261,6 +336,182 @@ try {
   await stop.waitFor({state: 'hidden'});
   await page.getByText(/已结束 · neoforge/).waitFor();
   assert.equal(stopRequests.length, 1);
+  // Enter through the production toolbar while the pack catalog is unavailable.
+  scopedSearch = true;
+  await page.goto(origin + '/?pack=qa&panel=0');
+  const indexSearch = page.getByRole('textbox', {name: '索引搜索'});
+  await indexSearch.fill('Test Mod');
+  const firstMatch = page.getByRole('button', {name: /Test Mod · 查看配方/});
+  await firstMatch.waitFor();
+  assert.deepEqual(recipeRequests, [], 'source suggestions do not scan an archive');
+  assert.equal(heavyModReads, 0, 'ordinary search uses the lightweight source list');
+  await page.waitForFunction(() => document.querySelector('input[aria-label="索引搜索"]')?.value === 'Test Mod');
+  assert.ok(indexActivity.length > 0, 'local mod lookup signals typing before an archive request');
+  await indexSearch.fill('@testmod_alias minecraft:dirt');
+  failRecipeRead = true;
+  await firstMatch.click();
+  const scoped = page.locator('.archive-browser');
+  const recipeQuery = scoped.getByRole('textbox', {name: '搜索模组配方'});
+  assert.equal(await recipeQuery.inputValue(), 'minecraft:dirt');
+  await scoped.getByText('暂时无法读取配方', {exact: false}).waitFor();
+  await scoped.getByRole('button', {name: '重试', exact: true}).click();
+  await scoped.getByRole('button', {name: 'testmod:simple', exact: true}).click();
+  await scoped.locator('pre').getByText(/testmod:magic_dirt/).waitFor();
+  assert.deepEqual(recipeRequests.map(row => row.q), ['minecraft:dirt', 'minecraft:dirt']);
+  assert.ok(recipeRequests.every(row => row.mod === modSources[0].id));
+  await recipeQuery.fill('abandoned-keyword');
+  await scoped.getByRole('button', {name: '清除搜索', exact: true}).click();
+  await scoped.getByRole('button', {name: 'testmod:simple', exact: true}).waitFor();
+  assert.equal(await recipeQuery.inputValue(), '');
+  assert.equal(await scoped.locator('pre').count(), 0);
+  assert.ok(recipeRequests.every(row => row.q !== 'abandoned-keyword'));
+  await scoped.getByRole('button', {name: '关闭模组配方', exact: true}).click();
+  await scoped.waitFor({state: 'hidden'});
+
+  await indexSearch.fill('testmod:simple');
+  await firstMatch.click();
+  assert.equal(await recipeQuery.inputValue(), 'simple');
+  const recipeList = scoped.getByRole('navigation', {name: '模组配方列表'});
+  await recipeList.getByRole('button', {name: 'testmod:simple', exact: true}).waitFor();
+  assert.deepEqual(recipeRequests.at(-1), {mod: modSources[0].id, q: 'simple'});
+  assert.equal(await recipeList.getByRole('button').first().innerText(), 'testmod:simple');
+  await recipeList.getByRole('button', {name: '下一页', exact: true}).click();
+  await recipeList.getByRole('button', {name: '返回首页', exact: true}).waitFor();
+  await scoped.getByRole('button', {name: '关闭模组配方', exact: true}).click();
+
+  await indexSearch.fill('second:missing');
+  await page.getByRole('button', {name: /Second Mod · 查看配方/}).click();
+  await scoped.getByText('没有找到配方。', {exact: true}).waitFor();
+  assert.deepEqual(recipeRequests.at(-1), {mod: modSources[1].id, q: 'missing'});
+  await page.keyboard.press('Escape');
+  await scoped.waitFor({state: 'hidden'});
+
+  await page.keyboard.press('Control+k');
+  await palette.getByRole('textbox').fill('测试模组');
+  await palette.getByRole('button', {name: /Test Mod · 查看配方/}).click();
+  await scoped.getByRole('button', {name: 'testmod:simple', exact: true}).click();
+  await scoped.locator('pre').getByText(/testmod:magic_dirt/).waitFor();
+  await palette.waitFor({state: 'hidden'});
+  await scoped.getByRole('button', {name: '关闭模组配方', exact: true}).click();
+  await page.goto(origin + '/?pack=qa&tool=sources&panel=1');
+  await panel.getByRole('button', {name: '搜索模组或物品', exact: true}).click();
+  await panel.getByPlaceholder('搜模组或物品…').fill('testmod:minecraft:dirt');
+  await panel.getByRole('button', {name: /Test Mod · 查看配方/}).click();
+  assert.equal(await recipeQuery.inputValue(), 'minecraft:dirt');
+  await scoped.getByRole('button', {name: 'testmod:simple', exact: true}).click();
+  await scoped.locator('pre').getByText(/testmod:magic_dirt/).waitFor();
+  await scoped.getByRole('button', {name: '关闭模组配方', exact: true}).click();
+  await delay(250); // Let any trailing activity from the last input settle.
+  const activityAfterClose = indexActivity.length;
+  await delay(500);
+  assert.equal(indexActivity.length, activityAfterClose, 'a closed search emits no refresh or heartbeat');
+  assert.deepEqual(broadRequests, [], 'explicit mod queries only read the selected archive');
+  assert.deepEqual(prepareRequests, [], 'explicit mod queries do not request semantic indexing');
+
+  await page.goto(origin + '/?pack=qa&panel=0');
+  await indexSearch.fill('steel');
+  const broad = page.getByRole('region', {name: '整包原文件搜索结果'});
+  await broad.getByRole('button', {name: /testmod:steel/}).waitFor();
+  await broad.getByText(/一个来源仍在准备|1 个来源仍在准备/).waitFor();
+  assert.deepEqual(broadRequests[0], {q: 'steel', poll: false});
+  await broad.getByRole('button', {name: /testmod:steel/}).click();
+  await page.locator('.archive-preview-only pre').getByText(/testmod:magic_dirt/).waitFor();
+  await page.getByRole('button', {name: '关闭原文件预览', exact: true}).click();
+  await broad.getByRole('button', {name: /second:steel/}).waitFor();
+  assert.equal(await broad.getByText(/仍在准备/).count(), 0);
+  assert.ok(broadRequests.slice(1).every(call => call.poll && call.q === 'steel'));
+  assert.equal(prepareRequests.length, 1);
+
+  await indexSearch.fill('waiting');
+  await broad.getByText(/仍在准备/).waitFor();
+  const waitingCount = broadRequests.filter(call => call.q === 'waiting').length;
+  await indexSearch.fill('Second Mod');
+  await broad.waitFor({state: 'hidden'});
+  await page.getByRole('button', {name: /Second Mod · 查看配方/}).waitFor();
+  await delay(1400);
+  assert.equal(broadRequests.filter(call => call.q === 'waiting').length, waitingCount, 'switching to a mod cancels pending cross-source polls');
+  await page.getByRole('button', {name: '清除搜索', exact: true}).click();
+  await page.waitForFunction(() => document.querySelector('input[aria-label="索引搜索"]')?.value === '');
+  assert.equal(prepareRequests.length, 1, 'multiple terms share one semantic demand');
+
+  const receivedAdmission = status => page.waitForResponse(
+    response => response.url().endsWith('/catalog/prepare-search') && response.status() === status);
+  // A fast semantic batch can finish between the first two task snapshots.
+  await indexSearch.fill('transition');
+  await broad.getByText(/仍在准备/).waitFor();
+  const finishedAdmission = receivedAdmission(202);
+  catalogScenario = 'ready';
+  task = latestTask('semantic-search', 'parse_mod_content');
+  await broad.waitFor({state: 'hidden'});
+  await finishedAdmission;
+  task = null;
+
+  catalogScenario = 'stale';
+  sourceRevision = 2;
+  admissionFails = true;
+  const refreshCatalog = () => page.evaluate(() => window.dispatchEvent(new Event('mpack:service-reconnected')));
+  const beforeRevisionChange = prepareRequests.length;
+  const failedAdmission = receivedAdmission(503);
+  await refreshCatalog();
+  await broad.getByRole('button', {name: /testmod:steel/}).waitFor();
+  await failedAdmission;
+  assert.equal(prepareRequests.length, beforeRevisionChange + 1, 'a new source revision triggers a fresh admission request');
+  admissionFails = false;
+  const retriedAdmission = receivedAdmission(202);
+  await indexSearch.fill('retried ordinary search');
+  await retriedAdmission;
+  assert.equal(prepareRequests.length, beforeRevisionChange + 2, 'a rejected admission can retry on the next search');
+  const verifiedCoverage = receivedAdmission(202);
+  catalogScenario = 'ready';
+  generation = 'qa-full';
+  await refreshCatalog();
+  await verifiedCoverage;
+  await broad.waitFor({state: 'hidden'});
+  await indexSearch.fill('same current generation');
+  await delay(850);
+  assert.equal(prepareRequests.length, beforeRevisionChange + 3, 'after a new generation checks coverage, further typing does not readmit it');
+
+  for (const scenario of ['network', 'ready']) {
+    catalogScenario = scenario;
+    const before = broadRequests.length;
+    await page.goto(origin + '/?pack=qa&panel=0');
+    const readyAdmission = scenario === 'ready' ? receivedAdmission(202) : null;
+    await indexSearch.fill('ordinary query');
+    if (readyAdmission) await readyAdmission;
+    await delay(350);
+    assert.equal(await broad.isVisible(), false);
+    assert.equal(broadRequests.length, before, `${scenario} must not start raw fallback`);
+  }
+  // A vanilla-only generation is queryable but does not cover all installed mods.
+  catalogScenario = 'vanilla-only';
+  generation = 'qa-vanilla';
+  const beforeFuzzySearch = broadRequests.length;
+  const beforeFuzzyAdmission = prepareRequests.length;
+  await page.goto(origin + '/?pack=qa&panel=0');
+  await indexSearch.fill('iron');
+  await page.getByRole('button', {name: /Iron Chests · 查看配方/}).waitFor();
+  await delay(850);
+  assert.equal(broadRequests.length, beforeFuzzySearch, 'fuzzy mod suggestions do not silently request a broad search');
+  assert.equal(prepareRequests.length, beforeFuzzyAdmission);
+  await page.getByRole('button', {name: '在整包中搜索', exact: true}).click();
+  await broad.getByText('物品目录还在补齐，现有目录结果可先使用。').waitFor();
+  await broad.getByRole('button', {name: /testmod:steel/}).waitFor();
+  assert.deepEqual(broadRequests[beforeFuzzySearch], {q: 'iron', poll: false});
+  await page.getByRole('button', {name: /Iron Chests · 查看配方/}).waitFor();
+
+  const attempted = receivedAdmission(202);
+  catalogScenario = 'attempted';
+  generation = 'qa-vanilla-attempted';
+  await refreshCatalog();
+  await attempted;
+  await broad.getByText('物品目录尚未覆盖所有模组，可先查看原文件。').waitFor();
+
+  const completeCoverage = receivedAdmission(202);
+  catalogScenario = 'ready';
+  generation = 'qa-full-after-vanilla';
+  await refreshCatalog();
+  await completeCoverage;
+  await broad.waitFor({state: 'hidden'});
   assert.deepEqual(errors, []);
   console.log('Run workbench browser regression passed.');
 } finally {

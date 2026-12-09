@@ -136,3 +136,9 @@ export async function putVoid(url: string, body: unknown): Promise<void> {
   const response = await fetch(url, {method: 'PUT', headers: writeHeaders(), body: JSON.stringify(body)});
   if (!response.ok) throw await readError(response);
 }
+
+export async function postNoContent(url: string, options: RequestOptions = {}): Promise<void> {
+  const response = await fetch(url, {method: 'POST', headers: {...writeHeaders(), ...options.headers}, signal: options.signal});
+  if (!response.ok) throw await readError(response);
+  if (response.status !== 204) throw new Error('操作没有返回有效确认。');
+}

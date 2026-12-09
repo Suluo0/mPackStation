@@ -137,6 +137,7 @@ func (a *API) GetCatalogStats(ctx context.Context, packID, generation string) (C
 // ordered by count then namespace. The prefix form matches the old cross-source
 // hint: a case-insensitive substring of the namespace segment.
 func (a *API) ListCatalogNamespaces(ctx context.Context, packID string, kind, registry, prefix, generation, cursor string, limit int) (CatalogNamespaceListing, error) {
+	defer a.beginIndexForeground()()
 	var result CatalogNamespaceListing
 	if err := a.ready(); err != nil {
 		return result, err
@@ -164,6 +165,7 @@ func (a *API) ListCatalogNamespaces(ctx context.Context, packID string, kind, re
 
 // SuggestCatalogTags ranks tags by confirmed membership in one generation.
 func (a *API) SuggestCatalogTags(ctx context.Context, packID, registry, needle, generation string, limit int) (CatalogTagSuggestions, error) {
+	defer a.beginIndexForeground()()
 	var result CatalogTagSuggestions
 	if err := a.ready(); err != nil {
 		return result, err
@@ -193,6 +195,7 @@ func (a *API) SuggestCatalogTags(ctx context.Context, packID, registry, needle, 
 // Conditions run through the same SQL predicates as the resource page query, so
 // a condition cannot show two different numbers in two panels.
 func (a *API) CountCatalogFilters(ctx context.Context, packID string, q resourcefs.Query) (CatalogFilterCountResult, error) {
+	defer a.beginIndexForeground()()
 	var result CatalogFilterCountResult
 	if err := a.ready(); err != nil {
 		return result, err

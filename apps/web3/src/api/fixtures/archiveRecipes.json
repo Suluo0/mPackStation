@@ -1,0 +1,18 @@
+{
+  "source": "example-source",
+  "revision": "e01d41a5e3e241f3f2090246a33d471ea78ce1811cbb19d426bcf0584aed1b6b",
+  "items": [
+    {
+      "source": "example-source",
+      "id": "example:z_item",
+      "kind": "recipe",
+      "path": "data/example/recipes/z_item.json",
+      "nameEn": "",
+      "nameZh": "",
+      "revision": "e01d41a5e3e241f3f2090246a33d471ea78ce1811cbb19d426bcf0584aed1b6b",
+      "type": "minecraft:crafting_shapeless",
+      "parseStatus": "parsed"
+    }
+  ],
+  "next_cursor": "data/example/recipes/z_item.json"
+}

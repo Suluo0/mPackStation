@@ -9,9 +9,12 @@ import {PublishedItemIcon} from '../app/PublishedItemIcon';
 import {ItemQuickView} from '../editor/ItemGrid';
 import {PublishedRecipeCard} from '../editor/PublishedRecipeCard';
 import {machineOf} from '../editor/recipeView';
+import {noteIndexSearchActivity} from '../api/indexActivity';
+import {catalogNeedsSearchPreparation} from '../api/catalog';
 import {SearchInput} from '../ui/SearchInput';
 import {useContextMenu} from '../ui/useContextMenu';
 import {useCopyText} from '../ui/useCopyText';
+import {ModRecipeSearch} from './ModRecipeSearch';
 
 type Window = ReturnType<typeof useCatalogResourceWindow>;
 function activeRows(value: Window) {
@@ -45,7 +48,7 @@ export function ItemsPanel() {
   if (!packId) return null;
   return <div className="tp-body"><div className="p-section">
     <div className="p-title">物品 <span className="count">{state?.generation ? state.total : '…'}</span></div>
-    <SearchInput value={q} onChange={setQ} onSubmit={() => undefined} placeholder="物品 ID / 名称…" busy={!!state?.loading}/>
+    <SearchInput value={q} onChange={next => {if(next.trim())noteIndexSearchActivity();setQ(next);}} onSubmit={() => undefined} placeholder="物品 ID / 名称…" busy={!!state?.loading}/>
     {(menu.error || icons.error) && <div className="p-empty" role="alert">{menu.error ?? icons.error}</div>}
     {state?.stale && <div className="p-empty">内容已更新。<button className="p-btn" onClick={() => void reload()}>刷新</button></div>}
     {rows.map(row => <div key={row.keyId} className="p-row click" onContextMenu={e => menu.open(e,row.id,row.displayName)}
@@ -73,9 +76,11 @@ export function RecipesPanel() {
   const {reload} = useCatalog();
   if (!packId) return null;
   const current = selected?.scope===value.scope ? selected.row : null;
+  const cold = catalogNeedsSearchPreparation(state?.errorCode, state?.stale);
   return <div className="tp-body"><div className="p-section">
     <div className="p-title">目录配方 <span className="count">{state?.generation ? state.total : '…'}</span></div>
-    <SearchInput value={q} onChange={setQ} onSubmit={() => undefined} placeholder="产物 ID / 名称…" busy={!!state?.loading}/>
+    <SearchInput value={q} onChange={next => {if(next.trim())noteIndexSearchActivity();setQ(next);}} onSubmit={() => undefined} placeholder="模组名或产物 ID / 名称…" busy={!!state?.loading}/>
+    <ModRecipeSearch query={q} archiveFallback={cold} semanticSearch={cold || !!state?.generation && !state.error} generation={state?.generation || undefined}/>
     {(clipboard.error || names.error) && <div className="p-empty" role="alert">{clipboard.error ?? names.error}</div>}
     {state?.stale && <div className="p-empty">内容已更新。<button className="p-btn" onClick={() => void reload()}>刷新</button></div>}
     {rows.map(row => {

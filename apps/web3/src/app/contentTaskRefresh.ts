@@ -15,11 +15,12 @@ export function contentTasksFinished(previous: Task[] | null, current: Task[], p
 }
 
 export function useContentTaskRefresh(packId: string | null, refresh: () => void) {
-  const {tasks} = usePackSummary();
+  const {tasks, tasksLoaded = true} = usePackSummary();
   const previous = useRef<{packId: string | null; tasks: Task[] | null}>({packId, tasks: null});
   useEffect(() => {
+    if (!tasksLoaded) return;
     const prior = previous.current.packId === packId ? previous.current.tasks : null;
-    previous.current = {packId, tasks: tasks.length ? tasks : prior};
+    previous.current = {packId, tasks};
     if (contentTasksFinished(prior, tasks, packId)) refresh();
-  }, [tasks, packId, refresh]);
+  }, [tasks, tasksLoaded, packId, refresh]);
 }

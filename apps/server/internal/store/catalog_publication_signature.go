@@ -8,6 +8,8 @@ import (
 	"io"
 	"reflect"
 	"strconv"
+
+	"mpackstation/internal/workgate"
 )
 
 // catalogPublicationSignature captures every catalog field except the build
@@ -25,7 +27,7 @@ func catalogPublicationSignature(ctx context.Context, catalog Catalog) (string, 
 	}
 	var writeValue func(reflect.Value) error
 	writeValue = func(value reflect.Value) error {
-		if err := ctx.Err(); err != nil {
+		if err := workgate.Checkpoint(ctx); err != nil {
 			return err
 		}
 		if err := writeText(value.Type().String()); err != nil {
@@ -83,7 +85,7 @@ func catalogPublicationSignature(ctx context.Context, catalog Catalog) (string, 
 		if name == "BuiltAt" {
 			continue
 		}
-		if err := ctx.Err(); err != nil {
+		if err := workgate.Checkpoint(ctx); err != nil {
 			return "", err
 		}
 		if err := writeText(name); err != nil {

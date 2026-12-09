@@ -9,6 +9,9 @@ import {useItemContextMenu} from '../app/itemContextMenu';
 import {ItemQuickView} from './ItemGrid';
 import {Icon} from '../ui/Icon';
 import {AdvancementBrowser} from './AdvancementBrowser';
+import {catalogNeedsSearchPreparation} from '../api/catalog';
+import {ModRecipeSearch} from '../panels/ModRecipeSearch';
+import {noteIndexSearchActivity} from '../api/indexActivity';
 import {WorldgenBrowser} from './WorldgenBrowser';
 
 /* 索引态（3A 升级）：网格（图标 + 方向键走格，Enter 进关系）/ 表格两视图（D-3B 决策）。
@@ -35,6 +38,8 @@ function CatalogTable({q, ns, view}: {q: string; ns: string | null; view: 'grid'
   const itemMenu = useItemContextMenu();
   const {focus, setFocus, quick, setQuick} = itemMenu;
   const openItemMenu = itemMenu.open;
+  const cold = catalogNeedsSearchPreparation(state?.errorCode, state?.stale);
+  const broad = !ns && !f;
   const items = state?.items ?? [];
   const totals = state?.totals;
   const loading = !!dataWindow && (!state?.generation && !state?.error || !!state?.loading);
@@ -44,8 +49,8 @@ function CatalogTable({q, ns, view}: {q: string; ns: string | null; view: 'grid'
       <div className="ed-toolbar">
         <span className="title">索引</span>
         {/* 简单搜索：JEI 式前缀（#标签 @来源 /正则 裸词），始终可见 */}
-        <input className="p-input ed-search" value={q} placeholder="搜：#标签 @来源 /正则 文本…"
-          onChange={e => patch({q: e.target.value || null})}/>
+        <input className="p-input ed-search" value={q} aria-label="索引搜索" placeholder="搜模组、物品或 #标签…"
+          onChange={e => {if(e.target.value.trim())noteIndexSearchActivity(); patch({q: e.target.value || null});}}/>
         {q && (
           <button type="button" className="ctx-clear" style={{color: 'var(--mc-muted)'}}
             aria-label="清除搜索" onClick={() => patch({q: null})}>✕</button>
@@ -106,6 +111,7 @@ function CatalogTable({q, ns, view}: {q: string; ns: string | null; view: 'grid'
       </div>
       {itemMenu.error && <div className="p-empty" role="alert">{itemMenu.error}</div>}
       <div className="ed-scroll">
+        <ModRecipeSearch query={q} archiveFallback={broad && cold} semanticSearch={broad && (cold || !!state?.generation && !state.error)} generation={state?.generation || undefined}/>
         {!dataWindow && <div className="ed-placeholder">选择一个整合包查看物品。</div>}
         {state?.error && <div className="p-empty" role="alert">{state.error}
           <button type="button" className="p-btn" onClick={() => void dataWindow?.retry().catch(() => {})}>重试</button>
@@ -129,7 +135,7 @@ function CatalogTable({q, ns, view}: {q: string; ns: string | null; view: 'grid'
             }}/>
         )}
         {state?.generation && items.length === 0 && !loading && !state.error && <div className="ed-placeholder">
-          当前来源{ns ? `（${ns}）` : ''}没有找到匹配「{q}」的物品。
+          当前物品目录{ns ? `（来源 ${ns}）` : ''}没有找到匹配「{q}」的物品。
           {ns && q && <button type="button" className="p-btn" onClick={() => patch({ns: null, type: null})}>在全部来源中搜索</button>}
           <div>支持 ID、中文名、英文名、拼音和来源缩写。</div>
         </div>}

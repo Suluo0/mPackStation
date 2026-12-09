@@ -16,6 +16,8 @@ import (
 	"path"
 	"regexp"
 	"strings"
+
+	"mpackstation/internal/workgate"
 )
 
 const (
@@ -102,7 +104,7 @@ func extractModContentArchive(ctx context.Context, r io.ReaderAt, size int64) (*
 }
 
 func extractModContentArchiveLevel(ctx context.Context, r io.ReaderAt, size int64, allowLibrary bool) (*ExtractedContent, error) {
-	if err := ctx.Err(); err != nil {
+	if err := workgate.Checkpoint(ctx); err != nil {
 		return nil, err
 	}
 	if size > modContentMaxJarBytes {
@@ -124,7 +126,7 @@ func extractModContentArchiveLevel(ctx context.Context, r io.ReaderAt, size int6
 	// Fail before reading entries rather than returning a truncated success.
 	var totalDecompressed uint64
 	for _, f := range zr.File {
-		if err := ctx.Err(); err != nil {
+		if err := workgate.Checkpoint(ctx); err != nil {
 			return nil, err
 		}
 		if isUnsafeZipPath(f.Name) {
@@ -142,7 +144,7 @@ func extractModContentArchiveLevel(ctx context.Context, r io.ReaderAt, size int6
 	out := &ExtractedContent{}
 
 	for _, f := range zr.File {
-		if err := ctx.Err(); err != nil {
+		if err := workgate.Checkpoint(ctx); err != nil {
 			return nil, err
 		}
 		name := f.Name
@@ -193,8 +195,7 @@ func extractModContentArchiveLevel(ctx context.Context, r io.ReaderAt, size int6
 	}
 
 	// Post-process: generate item_icon (inventory-rendered icons) from item_models + textures.
-	generateItemIcons(out)
-	if err := ctx.Err(); err != nil {
+	if err := generateItemIconsContext(ctx, out); err != nil {
 		return nil, err
 	}
 
@@ -520,7 +521,13 @@ func extractTomlString(data []byte, pattern string) string {
 
 // generateItemIcons resolves item model inheritance without confusing block IDs.
 func generateItemIcons(out *ExtractedContent) {
+	_ = generateItemIconsContext(context.Background(), out)
+}
+
+func generateItemIconsContext(ctx context.Context, out *ExtractedContent) error {
 	r := newIconResources()
 	r.addContent(out)
-	out.ItemIcons, _ = r.icons()
+	icons, _, err := r.iconsContext(ctx)
+	out.ItemIcons = icons
+	return err
 }

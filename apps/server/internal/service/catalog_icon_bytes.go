@@ -120,6 +120,7 @@ type CatalogIconBytes struct {
 // about the icon itself, and a caller that shows one message for all four is lying about
 // something it did not look up.
 func (a *API) ReadCatalogIconBytes(ctx context.Context, packID, generation, keyID string) (CatalogIconBytes, error) {
+	defer a.beginIndexForeground()()
 	var result CatalogIconBytes
 	if err := a.ready(); err != nil {
 		return result, err

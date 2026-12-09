@@ -13,20 +13,21 @@ import (
 	"github.com/Suluo0/mPackStation/modules/resourcefs"
 	"modernc.org/sqlite"
 	"mpackstation/internal/catalogtext"
+	"mpackstation/internal/workgate"
 )
 
 var catalogStageCancelSequence atomic.Uint64
 
-func TestNameOrderStageTransferSeeksRowIDRange(t *testing.T) {
+func TestNameOrderStageTransferSeeksCompositeIndex(t *testing.T) {
 	f := newProjectJournalFixture(t, true)
-	if _, err := f.db.Exec(`CREATE TEMP TABLE name_order_plan(key_id,locale,kind,registry,name_order,base_order)`); err != nil {
+	if _, err := f.db.Exec(catalogNameOrderStageSQL("name_order_plan")); err != nil {
 		t.Fatal(err)
 	}
 	var id, parent, unused int
 	var detail string
-	if err := f.db.QueryRow(`EXPLAIN QUERY PLAN `+catalogNameOrderWindowSQL("name_order_plan"), "pack", "gen", 1, catalogNameOrderCopyBatch).
-		Scan(&id, &parent, &unused, &detail); err != nil || !strings.Contains(detail, "USING INTEGER PRIMARY KEY (rowid>? AND rowid<?)") {
-		t.Fatalf("name order copy does not seek a fixed rowid range: %s, %v", detail, err)
+	if err := f.db.QueryRow(`EXPLAIN QUERY PLAN SELECT `+catalogNameOrderColumns+catalogNameOrderWindowSQL("name_order_plan"), "", "", "", "", "", "", catalogNameOrderCopyBatch).
+		Scan(&id, &parent, &unused, &detail); err != nil || !strings.Contains(detail, "USING PRIMARY KEY") {
+		t.Fatalf("name order copy does not seek a composite key: %s, %v", detail, err)
 	}
 }
 
@@ -115,7 +116,6 @@ func TestNameOrderStageMatchesDirectProjectionAcrossWindows(t *testing.T) {
 	if err := f.db.QueryRow(`SELECT current_generation_id FROM packs WHERE id='journal-pack'`).Scan(&generation); err != nil {
 		t.Fatal(err)
 	}
-	// Operations/statements also include unindexed TEMP generation; the extra
 	// Every sparse row is staged and copied across two main-table transactions.
 	if nameOrderMetrics.Operations != int64(len(items)*4) || nameOrderMetrics.Statements < 3 || nameOrderMetrics.Transactions < 3 || nameOrderMetrics.WriteTime <= 0 || nameOrderMetrics.CommitTime < 0 {
 		t.Fatalf("name order metrics omit copy work: %#v", nameOrderMetrics)
@@ -297,5 +297,72 @@ func assertNoNameOrderStageTables(t *testing.T, f *projectJournalFixture) {
 	}
 	if leaked != 0 {
 		t.Fatalf("staging tables leaked: %d", leaked)
+	}
+}
+
+func TestForegroundActivityYieldsDuringCatalogPublication(t *testing.T) {
+	f := newProjectJournalFixture(t, true)
+	f.db.SetMaxOpenConns(1)
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+	old := publishQueryFixture(t, f, Catalog{BuiltAt: 1, Items: []CatalogItem{{ID: "demo:old"}}}, "old")
+	catalog := stagedTestCatalog(100)
+	state, err := f.repo.ReadCatalogState(ctx, "journal-pack")
+	if err != nil {
+		t.Fatal(err)
+	}
+	catalog.Revision = state.SourceRevision
+	revision, err := f.repo.GetPackConfigRevision(ctx, "journal-pack")
+	if err != nil {
+		t.Fatal(err)
+	}
+	gate := workgate.New(0)
+	foreground := make(chan func(), 1)
+	completed := make(chan error, 1)
+	go func() {
+		observed := ObserveCatalogPublication(gate.Bind(ctx), func(progress CatalogPublicationProgress) {
+			if progress.Phase == "items" {
+				foreground <- gate.Begin()
+			}
+		})
+		completed <- f.repo.PublishCatalogGeneration(observed, "journal-pack", revision, catalog, "test", "pause")
+	}()
+	var release func()
+	select {
+	case release = <-foreground:
+	case err := <-completed:
+		t.Fatalf("publication exited before checkpoint: %v", err)
+	case <-ctx.Done():
+		t.Fatal(ctx.Err())
+	}
+	defer release()
+	writeCtx, stopWrite := context.WithTimeout(ctx, 2*time.Second)
+	defer stopWrite()
+	if _, err := f.db.ExecContext(writeCtx, "UPDATE packs SET last_edited_at=1234 WHERE id='journal-pack'"); err != nil {
+		t.Fatalf("foreground write blocked by parked publisher: %v", err)
+	}
+	var active string
+	var staged int
+	if err := f.db.QueryRowContext(writeCtx, `SELECT current_generation_id,
+		(SELECT count(*) FROM catalog_entries e JOIN catalog_generations g ON e.generation_id=g.id AND e.pack_id=g.pack_id WHERE g.status='building')
+		FROM packs WHERE id='journal-pack'`).Scan(&active, &staged); err != nil || active != old || staged != len(catalog.Items) {
+		t.Fatalf("active=%q staged=%d err=%v", active, staged, err)
+	}
+	select {
+	case err := <-completed:
+		t.Fatalf("publication switched generations during foreground activity: %v", err)
+	default:
+	}
+	release()
+	select {
+	case err := <-completed:
+		if err != nil {
+			t.Fatal(err)
+		}
+	case <-ctx.Done():
+		t.Fatal(ctx.Err())
+	}
+	if err := f.db.QueryRowContext(ctx, "SELECT current_generation_id FROM packs WHERE id='journal-pack'").Scan(&active); err != nil || active == old {
+		t.Fatalf("generation did not resume: %q, %v", active, err)
 	}
 }
