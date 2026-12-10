@@ -249,6 +249,46 @@
       "model_source_rows_before_and_after": [105468, 105468]
     }
   },
+  "demand_loading_2026_12_09": {
+    "date": "2026-12-09",
+    "branch": "DEV_2612-WK2",
+    "commits": ["f901809", "ab1562d", "455b73a"],
+    "verified_head": "455b73a",
+    "reports": [
+      "docs/active/tests/demand-loading-2026-12-09.md",
+      "docs/active/tests/recipe-lookup-and-catalog-cost-2026-12-09.md"
+    ],
+    "scope": "配方合成/用途与单模组配方搜索直接从原 JAR 分段读取，不等待整包语义目录；后台索引与目录发布让路前台操作。真实 194 模组包、空测试库、离屏 Chromium 与进程内 HTTP 路由验收，共享开发库与游戏会话未参与。",
+    "archive_recipe_relations": {
+      "first_steel_casing_lookup_http_ms": 140,
+      "all_195_sources_ready_seconds": 9.05,
+      "iron_ingot_uses_http_ms": 21,
+      "iron_ingot_uses_count": 697,
+      "single_mod_replacement_all_sources_ready_seconds": 6.504,
+      "single_mod_replacement_appended_segment_bytes": 14583
+    },
+    "real_chinese_catalog": {
+      "measurement_scope": "从空测试数据库解析并发布 194 个模组、原版与中文名称，含前台打断",
+      "baseline_commit": "ab1562d",
+      "baseline_cold_seconds": 704.49,
+      "candidate_cold_seconds": 491.85,
+      "candidate_parse_seconds": 144.87,
+      "candidate_publication_seconds": 325.13,
+      "candidate_name_sort_seconds": 84.07,
+      "published_items": 37447,
+      "published_recipes": 43216,
+      "database_bytes_approx": "6.15 GB",
+      "target_seconds": 60,
+      "target_met": false
+    },
+    "gates_rerun_2026_12_10": "go vet ./... 与 go test ./...（apps/server）、npm run build（apps/web3）通过",
+    "not_covered": [
+      "工作台启动游戏与 AI 调试实机验收",
+      "物品页改配方追到游戏结果",
+      "游戏运行时注册配方与整合包实际覆盖",
+      "完整语义目录 60 秒目标"
+    ]
+  },
   "checkpoint": {
     "id": "cp-2026-10-13-primary-audit-delivered",
     "context_completeness": "partial",
