@@ -83,6 +83,16 @@ func registerArchiveRoutes(mux *http.ServeMux, app *service.API) {
 		}
 		WriteJSON(w, http.StatusAccepted, v)
 	})
+	mux.HandleFunc("GET /api/packs/{packId}/archive/recipe-relations", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "no-store")
+		q := r.URL.Query()
+		v, err := app.SearchArchiveRecipeRelations(r.Context(), r.PathValue("packId"), q.Get("item"), q.Get("role"), queryLimit(r, "limit", 30), q.Get("poll") == "1", q.Get("cursor"))
+		if err != nil {
+			writeError(w, r, err)
+			return
+		}
+		WriteJSON(w, http.StatusOK, v)
+	})
 	mux.HandleFunc("GET /api/packs/{packId}/archive/search", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
 		query := r.URL.Query()

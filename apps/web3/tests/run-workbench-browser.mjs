@@ -19,12 +19,17 @@ const origin = 'http://workbench.test';
 const stamp = '2026-11-16T00:00:00.000Z';
 const version = 'neoforge-21.1.247';
 const earlyArchive = JSON.parse(await readFile(new URL('../src/api/fixtures/archive.json', import.meta.url), 'utf8'));
+const laterPreview = { ...earlyArchive.preview, path: 'data/testmod/recipe/later.json', revision: 'f'.repeat(64), text: '{"type":"testmod:later"}' };
 const scopedRecipes = {
   source: earlyArchive.search.items[0].source,
   revision: earlyArchive.preview.revision,
   items: [{...earlyArchive.search.items[0], type: 'minecraft:crafting_shapeless', parseStatus: 'parsed'}],
   next_cursor: null,
 };
+const catalogDetails = JSON.parse(await readFile(new URL('../src/api/fixtures/catalog-resource-detail.json', import.meta.url), 'utf8'));
+const catalogPage = JSON.parse(await readFile(new URL('../src/api/fixtures/catalog-query-page.json', import.meta.url), 'utf8'));
+const canonicalItem = {...catalogPage.resources[0], id:'minecraft:stick', keyId: catalogDetails.names.resolved[0].keyId,
+  displayName: 'Stick', kind: 'item_model', registry: 'item', relations: []};
 const instance = 'C:/Fixture/Instances/AE2';
 const pack = {
   id: 'qa', name: 'AE2 验收包', iconUrl: null, mcVersion: '1.21.1', loader: 'neoforge', packVersion: '0.1.0',
@@ -55,7 +60,8 @@ try {
   page.on('pageerror', error => errors.push(error.message));
   let scopedSearch = false;
   let failRecipeRead = false;
-  const recipeRequests = [], indexActivity = [], broadRequests = [], prepareRequests = [];
+  const recipeRequests = [], indexActivity = [], broadRequests = [], prepareRequests = [], relationRequests = [];
+  let failRelationRead = true, staleRelationCursor = false;
   let catalogScenario = 'cold';
   let sourceRevision = 1;
   let generation = 'qa-catalog';
@@ -119,6 +125,42 @@ try {
       status = admissionFails ? 503 : 202;
       body = admissionFails ? {error: {code: 'fixture_busy', message: '稍后再试'}}
         : {accepted: true, state: catalogScenario === 'ready' ? 'ready' : catalogScenario === 'attempted' ? 'attempted' : 'pending'};
+    } else if (path.endsWith('/catalog/search-coverage')) {
+      assert.equal(request.method(), 'GET');
+      body = {current: catalogScenario !== 'stale', missingModSources: catalogScenario === 'vanilla-only'};
+    } else if (path.endsWith('/archive/recipe-relations')) {
+      const item = url.searchParams.get('item');
+      const role = url.searchParams.get('role');
+      const poll = url.searchParams.get('poll') === '1';
+      const cursor = url.searchParams.get('cursor');
+      assert.equal(request.method(), 'GET');
+      assert.equal(url.searchParams.get('limit'), '30');
+      assert.match(item, /^(testmod:simple|testmod_alias:another|minecraft:stick)$/);
+      assert.ok(role === 'input' || role === 'output');
+      relationRequests.push({item, role, poll, cursor});
+      if (role === 'input' && failRelationRead) {
+        failRelationRead = false;
+        status = 503;
+        body = {error: {code: 'archive_busy', message: '暂时无法读取原包配方'}};
+      } else if (cursor && staleRelationCursor) {
+        staleRelationCursor = false;
+        status = 409;
+        body = {error: {code: 'archive_changed', message: '原包来源已变化'}};
+      } else {
+        const hit = {...earlyArchive.search.items[0], id: role === 'input' ? 'testmod:use' : 'testmod:simple'};
+        const pageable = item === 'testmod:simple' && role === 'output';
+        const wasSettled = relationRequests.some(call => call.item === item && call.role === role && call.poll);
+        const complete = role === 'output' ? wasSettled : poll;
+        const items = cursor
+          ? [{...hit, id: 'testmod:later', source: modSources[1].id, revision: laterPreview.revision, path: laterPreview.path}]
+          : pageable ? [hit, ...Array.from({length: 29}, (_, i) => ({...hit, id: `testmod:extra_${i}`, path: `data/testmod/recipe/extra_${i}.json`}))] : [hit];
+        if (cursor) assert.equal(cursor, 'opaque-later-page');
+        body = {...earlyArchive.search, items, total: pageable ? 31 : 1, complete,
+          ...(pageable && complete && !cursor ? {next_cursor: 'opaque-later-page'} : {}),
+          ready: complete ? modSources.slice(0, 2).map(mod => mod.id) : [modSources[0].id],
+          pending: complete ? [] : [modSources[1].id],
+          failed: role === 'input' ? {[modSources[2].id]: 'fixture archive unavailable'} : {}};
+      }
     } else if (path.endsWith('/archive/search')) {
       const q = url.searchParams.get('q');
       const poll = url.searchParams.get('poll') === '1';
@@ -146,13 +188,32 @@ try {
         body = {...scopedRecipes, source: mod.id, items: matching ? scopedRecipes.items : [], next_cursor: next};
       }
     } else if (path.endsWith('/archive/preview')) {
-      assert.equal(url.searchParams.get('path'), earlyArchive.preview.path);
-      assert.equal(url.searchParams.get('revision'), earlyArchive.preview.revision);
-      body = earlyArchive.preview;
+      const requested = url.searchParams.get('path');
+      body = requested === laterPreview.path ? laterPreview : earlyArchive.preview;
+      assert.equal(requested, body.path);
+      assert.equal(url.searchParams.get('revision'), body.revision);
+      if (body === laterPreview) assert.ok(path.includes('/mods/' + modSources[1].id + '/'));
+
     }
-    else if (path.endsWith('/catalog/stats')) body = {generation, stale: scopedSearch && catalogScenario === 'stale', completeness: 'complete', items: 0, recipes: 0, craftableItems: 0};
+    else if (path.endsWith('/catalog/stats')) body = {generation, stale: scopedSearch && catalogScenario === 'stale',
+      completeness: catalogScenario === 'partial-relations' ? 'partial' : 'complete', items: 0, recipes: 0, craftableItems: 0};
     else if (path.endsWith('/catalog/status')) body = {sourceRevision, builtRevision: 1, status: 'succeeded', builtAt: 1763000000, lastError: '', warnings: [], stale: false};
-    else if (path.endsWith('/catalog/resources')) body = {generation, stale: false, completeness: 'complete', resources: [], nextCursor: '', previousCursor: '', total: 0, locale: 'zh_cn'};
+    else if (path.endsWith('/catalog/names')) {
+      const ids = url.searchParams.get('ids').split(',');
+      const resolved = catalogScenario === 'partial-relations' ? catalogDetails.names.resolved.filter(row => ids.includes(row.id)) : [];
+      body = {generation, stale: false, completeness: 'complete', locale: 'zh_cn', kind: 'item_model', registry: 'item',
+        resolved, missing: ids.filter(id => !resolved.some(row => row.id === id))};
+    } else if (path.endsWith('/catalog/resources')) {
+      const role = url.searchParams.get('role');
+      const relatedTo = url.searchParams.get('relatedTo');
+      const resources = catalogScenario === 'partial-relations'
+        ? relatedTo === canonicalItem.id && role === 'output' ? catalogPage.resources
+          : url.searchParams.get('kind') === 'item_model' ? [canonicalItem] : [] : [];
+      body = {generation, stale: false, completeness: catalogScenario === 'partial-relations' ? 'partial' : 'complete', resources,
+        nextCursor: '', previousCursor: '', total: resources.length, locale: 'zh_cn'};
+    } else if (path.endsWith('/catalog/resources/' + catalogDetails.recipeDetail.keyId)) {
+      body = {...catalogDetails.recipeDetail, generation};
+    }
     else if (path.endsWith('/catalog/namespaces')) body = {generation, stale: false, completeness: 'complete', kind: 'item', registry: 'item', prefix: '', nextCursor: '', namespaces: []};
     else if (path === '/api/tasks') body = task ? {...empty, items: [task], total: 1} : empty;
     else if (path === '/api/packs/qa/health') body = {packId: pack.id, mods: 3, installed: 3, pendingWarnings: 0, pendingErrors: 0, healthy: true};
@@ -512,6 +573,114 @@ try {
   await refreshCatalog();
   await completeCoverage;
   await broad.waitFor({state: 'hidden'});
+  const beforeRelationAdmission = prepareRequests.length;
+  catalogScenario = 'cold';
+  await page.goto(origin + '/?pack=qa&panel=0');
+  await indexSearch.fill('testmod:bad:id');
+  await page.getByRole('button', {name: /Test Mod · 查看配方/}).waitFor();
+  assert.equal(await page.getByRole('region', {name: '按物品 ID 查看配方'}).count(), 0);
+  await indexSearch.fill('testmod:simple');
+  await page.getByRole('button', {name: /Test Mod · 查看配方/}).waitFor();
+  await page.getByRole('button', {name: '在整包中搜索', exact: true}).waitFor();
+  await page.getByRole('button', {name: '查看合成 R'}).click();
+  const originalOutput = page.getByRole('region', {name: '原包配方 · 作为产物'});
+  const originalInput = page.getByRole('region', {name: '原包配方 · 作为原料'});
+  const resultButton = originalOutput.getByRole('button', {name: /testmod:simple/});
+  const pager = originalOutput.getByRole('navigation', {name: '原包配方分页'});
+  await originalOutput.getByText(/来源在准备/).waitFor();
+  assert.equal(await pager.getByRole('button', {name: '下一页', exact: true}).isDisabled(), true);
+  await resultButton.click();
+  const rawPreview = page.getByLabel('配方原文', {exact: true}).locator('pre');
+  await rawPreview.getByText(/testmod:magic_dirt/).waitFor();
+  await page.getByRole('button', {name: '关闭原文件预览', exact: true}).click();
+  await rawPreview.waitFor({state: 'detached'});
+  await resultButton.click();
+  await rawPreview.getByText(/testmod:magic_dirt/).waitFor();
+  await page.getByRole('button', {name: '关闭原文件预览', exact: true}).click();
+  await originalOutput.getByText(/来源在准备/).waitFor({state: 'hidden'});
+  assert.ok(relationRequests.some(call => call.item === 'testmod:simple' && call.role === 'output' && call.poll));
+
+  await pager.getByRole('button', {name: '下一页', exact: true}).click();
+  await pager.getByText('第 31—31 条 / 共 31 条', {exact: true}).waitFor();
+  await originalOutput.getByRole('button', {name: /testmod:later/}).click();
+  await rawPreview.getByText(/testmod:later/).waitFor();
+  await page.getByRole('button', {name: '关闭原文件预览', exact: true}).click();
+  await pager.getByRole('button', {name: '上一页', exact: true}).click();
+  await resultButton.waitFor();
+  staleRelationCursor = true;
+  await pager.getByRole('button', {name: '下一页', exact: true}).click();
+  await originalOutput.getByText('配方来源已变化，已返回第一页。').waitFor();
+  await resultButton.waitFor();
+  await pager.getByRole('button', {name: '下一页', exact: true}).click();
+  await originalOutput.getByRole('button', {name: /testmod:later/}).waitFor();
+
+  await page.getByRole('group', {name: '关系方向'}).getByRole('button', {name: /作为原料/}).click();
+  await originalInput.getByRole('alert').getByText(/暂时无法读取原包配方/).waitFor();
+  await originalInput.getByRole('button', {name: '重试查找原包配方'}).click();
+  await originalInput.getByRole('button', {name: /testmod:use/}).waitFor();
+  await originalInput.getByText(/1 个来源读取失败/).waitFor();
+  const inputReads = relationRequests.filter(call => call.role === 'input').length;
+  await page.getByRole('group', {name: '关系方向'}).getByRole('button', {name: /作为产物/}).click();
+  await originalInput.waitFor({state: 'detached'});
+  await resultButton.waitFor();
+  await delay(1350);
+  assert.equal(relationRequests.filter(call => call.role === 'input').length, inputReads, 'changing direction cancels the earlier poll');
+  await pager.getByRole('button', {name: '下一页', exact: true}).click();
+  await originalOutput.getByRole('button', {name: /testmod:later/}).waitFor();
+  await page.locator('.eh-lenses').getByRole('button', {name: '索引', exact: true}).click();
+  await indexSearch.fill('testmod_alias:another');
+  await page.getByRole('button', {name: '查看用途 U'}).click();
+  await originalInput.getByRole('button', {name: /testmod:use/}).waitFor();
+  assert.deepEqual(relationRequests.find(call => call.item === 'testmod_alias:another'),
+    {item: 'testmod_alias:another', role: 'input', poll: false, cursor: null});
+
+  for (const scenario of ['ready', 'vanilla-only', 'stale']) {
+    catalogScenario = scenario;
+    const before = relationRequests.length;
+    await page.goto(origin + '/?pack=qa&panel=0');
+    await indexSearch.fill('testmod_alias:another');
+    await page.getByRole('button', {name: /Test Mod · 查看配方/}).waitFor();
+    await page.getByRole('button', {name: '查看用途 U'}).click();
+    if (scenario === 'ready') {
+      await page.getByText('此目录没有以它为原料的配方。').waitFor();
+      assert.equal(await originalInput.count(), 0, 'fully sourced canonical catalog does not request raw candidates');
+      assert.equal(relationRequests.length, before);
+    } else {
+      await originalInput.getByRole('button', {name: /testmod:use/}).waitFor();
+    }
+  }
+  catalogScenario = 'partial-relations';
+  generation = 'qa-full-source-partial-semantics';
+  await page.goto(origin + '/?pack=qa&panel=0&mode=graph&item=testmod_alias%3Aanother&rd=in');
+  await page.getByText('此目录没有以它为原料的配方。').waitFor();
+  await originalInput.getByRole('button', {name: /testmod:use/}).waitFor();
+  await page.getByRole('button', {name:'收起原包配方', exact:true}).click();
+  await originalInput.waitFor({state:'hidden'});
+
+  const beforeNonempty = relationRequests.length;
+  await page.goto(origin + '/?pack=qa&panel=0&mode=graph&item=minecraft%3Astick');
+  await page.getByText(/第 1 \/ 1 条/).waitFor();
+  await delay(350);
+  assert.equal(relationRequests.length, beforeNonempty, 'current nonempty canonical direction does not scan raw archives automatically');
+  await page.getByRole('button', {name:'查看原包配方', exact:true}).click();
+  await resultButton.waitFor();
+  await resultButton.click();
+  await rawPreview.getByText(/testmod:magic_dirt/).waitFor();
+  await page.getByRole('button', {name:'关闭原文件预览', exact:true}).click();
+  await page.getByText(/第 1 \/ 1 条/).waitFor();
+
+  await page.goto(origin + '/?pack=qa&panel=0');
+  await page.getByRole('gridcell', {name:/Stick/}).click();
+  const quick = page.locator('.qv');
+  await quick.getByText('目录配方 · 作为产物', {exact:false}).waitFor();
+  await quick.getByRole('button', {name:'查看原包配方', exact:true}).first().click();
+  await quick.getByRole('region', {name:'原包配方 · 作为产物'}).getByRole('button', {name:/testmod:simple/}).click();
+  await rawPreview.getByText(/testmod:magic_dirt/).waitFor();
+  await page.getByRole('button', {name:'关闭原文件预览', exact:true}).click();
+  assert.equal(await quick.isVisible(), true, 'closing the raw preview keeps the quick view open');
+  assert.ok(relationRequests.some(call => call.item === 'testmod_alias:another' && call.role === 'input' && call.cursor === null),
+    'exact resource namespace stays intact while the JAR alias remains discoverable');
+  assert.equal(prepareRequests.length, beforeRelationAdmission, 'R/U and exact item navigation do not request semantic indexing');
   assert.deepEqual(errors, []);
   console.log('Run workbench browser regression passed.');
 } finally {

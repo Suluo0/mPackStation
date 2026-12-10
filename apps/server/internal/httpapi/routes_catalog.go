@@ -10,6 +10,15 @@ import (
 )
 
 func registerCatalogRoutes(mux *http.ServeMux, app *service.API) {
+	mux.HandleFunc("GET /api/packs/{packId}/catalog/search-coverage", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "no-store")
+		state, err := app.GetCatalogSearchCoverage(r.Context(), r.PathValue("packId"))
+		if err != nil {
+			writeError(w, r, err)
+			return
+		}
+		WriteJSON(w, http.StatusOK, state)
+	})
 	mux.HandleFunc("POST /api/packs/{packId}/catalog/prepare-search", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
 		state, err := app.PrepareCatalogSearch(r.Context(), r.PathValue("packId"))

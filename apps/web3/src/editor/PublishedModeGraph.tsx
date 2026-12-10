@@ -1,6 +1,10 @@
 import {commandShortcutLabel} from '../app/shortcutLabels';
 import {useCallback, useContext, useEffect, useRef, useState} from 'react';
 import type {CatalogResourceSummary} from '../api/catalogQuery';
+import {catalogNeedsSearchPreparation} from '../api/catalog';
+import {isQualifiedRecipeItem} from '../api/archive';
+import {getCatalogSearchCoverage} from '../api/catalogMetadata';
+import {ArchiveRecipeDisclosure} from '../panels/ArchiveRecipeRelations';
 import {useFocus, useUrlPatch, useUrlState} from '../app/url';
 import {useCatalog} from '../app/CatalogState';
 import {useCatalogRead} from '../app/useCatalogRead';
@@ -22,8 +26,9 @@ export function ModeGraph() {
   const patch = useUrlPatch();
   const navigation = useContext(UrlPendingContext);
   const settling = useRef(new Set<() => void>());
-  const {reload} = useCatalog();
+  const {reload, status} = useCatalog();
   const id = focus?.kind === 'item' ? focus.id : null;
+  const qualified = !!id && isQualifiedRecipeItem(id);
   const version = useCatalogRead(['graph-version', id], (client, signal) => client.getTotals(signal), !!id, 0);
   const generation = version.value?.generation ?? '';
   const [otherOpen, setOtherOpen] = useState(false);
@@ -32,7 +37,13 @@ export function ModeGraph() {
   const mentions = useRecipeWindow(id, 'mention', generation);
   const other = useRecipeWindow(id, 'mention', generation, true, otherOpen);
   const active = rd === 'in' ? inputs : outputs;
+  const rawNeeded = catalogNeedsSearchPreparation(version.errorCode, version.value?.stale || active.state?.stale || status?.stale);
+  const coverage = useCatalogRead(['recipe-source-coverage', status?.sourceRevision, generation],
+    (client, signal) => getCatalogSearchCoverage(client.pack, signal), qualified && !!generation && !rawNeeded, 0);
+  const showOriginalRecipes = rawNeeded || !!coverage.value && (!coverage.value.current || coverage.value.missingModSources);
   const state = active.state;
+  const partialZero = !!state?.generation && !state.loading && !state.error && state.total === 0 &&
+    (state.completeness !== 'complete' || (version.value && version.value.completeness !== 'complete'));
   const trail = rpath.split(',').filter(Boolean).slice(-12);
   const ids = [...new Set([...(id ? [id] : []), ...trail])];
   const labels = useCatalogRead(['graph-labels', generation, ids],
@@ -142,6 +153,9 @@ export function ModeGraph() {
       {labels.error && <div className="p-empty" role="alert">{labels.error}</div>}
       <div className="rg-crumbs">{[...trail, id].map((entry, index) => <button className="p-btn" key={`${entry}:${index}`} onClick={() => setFocus({kind: 'item', id: entry}, {patch: {rpath: trail.slice(0, index).join(',') || null, r: null, rkey: null}})}>{names.get(entry)?.displayName ?? entry.split(':').pop()}</button>)}
         {!!trail.length && <button className="p-btn" onClick={up}>↰ 返回上层</button>}</div>
+      {qualified && (generation || showOriginalRecipes) && <ArchiveRecipeDisclosure key={JSON.stringify([packId,id,rd,status?.sourceRevision])}
+        pack={packId} item={id} role={rd === 'in' ? 'input' : 'output'} autoOpen={Boolean(showOriginalRecipes || partialZero)}/>}
+      {generation && <h3 className="p-title">目录配方</h3>}
       {rv === 'canvas' ? <>
         {notice(active)}
         {row && <div className="rg-cols"><div className="rg-main">{render(row, generation, true)}<div className="rg-pos">第 {position + 1} / {state!.total} 条 · ← → 换配方 · 点材料继续查看</div></div>

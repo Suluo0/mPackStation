@@ -41,17 +41,50 @@ func (a *API) PrepareCatalogSearch(ctx context.Context, packID string) (CatalogS
 	return CatalogSearchAdmission{}, &DomainError{Status: 409, Code: "catalog_search_config_changed", Message: "整合包配置已变化，请重新搜索"}
 }
 
+// CatalogSearchCoverageView describes which current inputs the published
+// semantic catalog covers. Unsupported recipes can still make it partial.
+type CatalogSearchCoverageView struct {
+	Current           bool `json:"current"`
+	MissingModSources bool `json:"missingModSources"`
+}
+
+func (a *API) GetCatalogSearchCoverage(ctx context.Context, packID string) (CatalogSearchCoverageView, error) {
+	var result CatalogSearchCoverageView
+	if err := a.ready(); err != nil {
+		return result, err
+	}
+	err := a.repo.WithReadTx(ctx, func(tx *store.Repository) error {
+		coverage, _, err := readCatalogSearchCoverage(ctx, tx, packID)
+		if err != nil {
+			return err
+		}
+		result = CatalogSearchCoverageView{Current: coverage.Current, MissingModSources: coverage.MissingMods}
+		return nil
+	})
+	if IsNotFound(err) {
+		return result, NotFoundError("pack_not_found", "pack not found")
+	}
+	return result, err
+}
+
+func readCatalogSearchCoverage(ctx context.Context, repo *store.Repository, packID string) (store.CatalogSearchCoverage, store.CatalogSourceExpectation, error) {
+	var parser store.CatalogSourceExpectation
+	pack, err := repo.GetPack(ctx, packID)
+	if err != nil {
+		return store.CatalogSearchCoverage{}, parser, err
+	}
+	setModCatalogParserExpectation(&parser, pack)
+	coverage, err := repo.ReadCatalogSearchCoverage(ctx, packID, parser)
+	return coverage, parser, err
+}
+
 func (a *API) prepareCatalogSearch(ctx context.Context, packID string) (string, error) {
 	var coverage store.CatalogSearchCoverage
 	var parser store.CatalogSourceExpectation
 	var idempotencyKey, state string
 	err := a.repo.WithReadTx(ctx, func(tx *store.Repository) error {
-		pack, err := tx.GetPack(ctx, packID)
-		if err != nil {
-			return err
-		}
-		setModCatalogParserExpectation(&parser, pack)
-		coverage, err = tx.ReadCatalogSearchCoverage(ctx, packID, parser)
+		var err error
+		coverage, parser, err = readCatalogSearchCoverage(ctx, tx, packID)
 		if err != nil {
 			return err
 		}

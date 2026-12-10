@@ -31,17 +31,17 @@ export function ModRecipeDialog({match, onClose}: {match: ModRecipeMatch; onClos
     : null;
 }
 
-export function ModRecipeSearch({query, onPick, archiveFallback, semanticSearch, generation}: {query: string; archiveFallback?: boolean; semanticSearch?: boolean; generation?: string; onPick?: (match: ModRecipeMatch) => void}) {
+export function ModRecipeSearch({query, onPick, archiveFallback, semanticSearch, generation, requireBroadIntent}: {query: string; archiveFallback?: boolean; semanticSearch?: boolean; generation?: string; requireBroadIntent?: boolean; onPick?: (match: ModRecipeMatch) => void}) {
   const {packId} = useUrlState();
-  return packId && <ModRecipeHits key={packId} pack={packId} query={query} onPick={onPick} archiveFallback={archiveFallback} semanticSearch={semanticSearch} generation={generation}/>;
+  return packId && <ModRecipeHits key={packId} pack={packId} query={query} onPick={onPick} archiveFallback={archiveFallback} semanticSearch={semanticSearch} generation={generation} requireBroadIntent={requireBroadIntent}/>;
 }
 
-function ModRecipeHits({pack, query, onPick, archiveFallback, semanticSearch, generation}: {pack: string; query: string; archiveFallback?: boolean; semanticSearch?: boolean; generation?: string; onPick?: (match: ModRecipeMatch) => void}) {
+function ModRecipeHits({pack, query, onPick, archiveFallback, semanticSearch, generation, requireBroadIntent}: {pack: string; query: string; archiveFallback?: boolean; semanticSearch?: boolean; generation?: string; requireBroadIntent?: boolean; onPick?: (match: ModRecipeMatch) => void}) {
   const [mods, setMods] = useState<ModSearchSource[]>();
   const [error, setError] = useState('');
   const [retry, setRetry] = useState(0);
   const [selected, setSelected] = useState<ModRecipeMatch | null>(null);
-  const [explicitBroad, setExplicitBroad] = useState(false);
+  const [broadQuery, setBroadQuery] = useState('');
   const active = !!query.trim() && !/^[#/]/.test(query.trim());
   const hasSources = mods !== undefined;
   useEffect(() => {
@@ -58,9 +58,12 @@ function ModRecipeHits({pack, query, onPick, archiveFallback, semanticSearch, ge
   const members = (mods ?? []).filter(mod => mod.packId === pack);
   const hits = active ? findMods(members, query) : [];
   const text = query.trim();
-  useEffect(() => setExplicitBroad(false), [text]);
+  const explicitBroad = broadQuery === text;
+  useEffect(() => setBroadQuery(''), [text]);
   const canSearchBroad = (archiveFallback !== undefined || semanticSearch !== undefined) && !text.startsWith('@');
   const fuzzyOnly = hits.length > 0 && hits.every(match => match.rank !== 0);
+  const showBroadOption = requireBroadIntent || fuzzyOnly;
+  const showBroadResults = showBroadOption ? explicitBroad : !hits.length;
   return <>
     {active && !hasSources && (error
       ? <div className="p-empty" role="alert">{error} <button type="button" className="p-btn" onClick={() => setRetry(n => n + 1)}>重试查找模组</button></div>
@@ -73,9 +76,9 @@ function ModRecipeHits({pack, query, onPick, archiveFallback, semanticSearch, ge
         {match.mod.displayName} · 查看配方
       </button>)}
     </section>}
-    {canSearchBroad && (archiveFallback || semanticSearch) && fuzzyOnly && !explicitBroad && <button type="button" className="p-btn"
-      onClick={() => setExplicitBroad(true)}>在整包中搜索</button>}
-    {active && hasSources && canSearchBroad && (!hits.length || (fuzzyOnly && explicitBroad)) && <ArchiveSearchFallback
+    {canSearchBroad && (archiveFallback || semanticSearch) && showBroadOption && !explicitBroad && <button type="button" className="p-btn"
+      onClick={() => setBroadQuery(text)}>在整包中搜索</button>}
+    {active && hasSources && canSearchBroad && showBroadResults && <ArchiveSearchFallback
       key={text} pack={pack} query={text} sources={members} cold={!!archiveFallback} semanticSearch={!!semanticSearch} generation={generation}/>}
     {selected && <ModRecipeDialog match={selected} onClose={() => setSelected(null)}/>}
   </>;

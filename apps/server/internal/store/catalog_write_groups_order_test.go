@@ -64,55 +64,36 @@ const (
 	catalogWriteQueryTermsName = `INSERT INTO catalog_query_terms(pack_id,generation_id,key_id,term_no,role,locale,value,normalized,grams,source_name) VALUES(?,?,?,?,'name',?,?,?,?,?)`
 )
 
-func TestCatalogPinyinInsertSelectMergesWithBoundedBindingsAndStableArgs(t *testing.T) {
-	input := make([]catalogWriteOperation, 65)
-	payload := []byte{0, 1, 2, 255}
-	for i := range input {
-		input[i] = catalogWriteOperation{query: catalogPinyinInsertSelect, args: []any{i, "p", "g", i, "full", "initials", payload}}
-	}
-	got := catalogWriteOrderGroups(input)
-	if len(got) != 2 {
-		t.Fatalf("merged into %d ops, want 64+1 bounded groups", len(got))
-	}
-	if got[0].logicalOperations != 64 || got[1].logicalOperations != 0 {
-		t.Fatal("merged writes lost their original logical operation counts")
-	}
-	if count := strings.Count(got[0].query, " UNION ALL "); count != 63 {
-		t.Fatalf("first group has %d UNION ALL operators, want 63", count)
-	}
-	if count := strings.Count(got[0].query, "SELECT "); count != 64 {
-		t.Fatalf("compound insert contains %d SELECTs, want 64", count)
-	}
-	if len(got[0].args) != 64*7 || len(got[1].args) != 7 {
-		t.Fatalf("binding counts=%d,%d; want 448,7", len(got[0].args), len(got[1].args))
-	}
-	for i := 0; i < 64; i++ {
-		if got[0].args[i*7] != i || !bytes.Equal(got[0].args[i*7+6].([]byte), payload) {
-			t.Fatalf("merged argument group %d changed order or bytes", i)
+func TestCatalogPinyinWritesGroupWithBoundedBindingsAndStableArgs(t *testing.T) {
+	for _, tc := range []struct {
+		query, tuple string
+	}{
+		{catalogPinyinInsertSelect, "(?,?,?,?,?,?,?)"},
+		{catalogPinyinSyllablesInsertSelect, "(?,?,?,?,?)"},
+	} {
+		input := make([]catalogWriteOperation, 65)
+		arity := strings.Count(tc.tuple, "?")
+		payload := []byte{0, 1, 2, 255}
+		for i := range input {
+			args := make([]any, arity)
+			args[0], args[arity-1] = i, payload
+			input[i] = catalogWriteOperation{query: tc.query, args: args}
 		}
-	}
-	if !bytes.Equal(payload, []byte{0, 1, 2, 255}) {
-		t.Fatal("merge mutated caller-owned byte arguments")
-	}
-}
-
-func TestCatalogPinyinSyllableInsertMustMatchGeneratedShape(t *testing.T) {
-	valid := `WITH syllables(ordinal,value,initial) AS (VALUES (?,?,?),(?,?,?))
- INSERT INTO catalog_query_pinyin_syllables(term_id,pack_id,generation_id,syllable_no,syllable,first_letter)
- SELECT t.id,t.pack_id,t.generation_id,s.ordinal,s.value,s.initial FROM catalog_query_terms t CROSS JOIN syllables s
- WHERE t.pack_id=? AND t.generation_id=? AND t.key_id=? AND t.role='name' AND t.locale=?`
-	validOp := catalogWriteOperation{query: valid, args: make([]any, 10)}
-	if rank, ok := catalogWriteOperationRank(validOp); !ok || rank != 70 {
-		t.Fatal("generated syllable insert was not recognized")
-	}
-	for _, invalid := range []string{valid + ` LIMIT 1`, strings.Replace(valid, "(?,?,?)", "(1,?,?,?)", 1), strings.Replace(valid, "catalog_query_terms", "custom_table", 1)} {
-		if _, ok := catalogPinyinSyllableCount(invalid); ok {
-			t.Fatalf("unsupported SQL was recognized: %s", invalid)
+		ordered := catalogWriteOrderGroups(input)
+		grouped, count := catalogWriteGroup(ordered)
+		if count != 64 || len(grouped.args) != 64*arity || strings.Count(grouped.query, tc.tuple) != 64 {
+			t.Fatalf("first group includes %d rows, %d bindings", count, len(grouped.args))
 		}
-	}
-	wrongArgs := validOp
-	wrongArgs.args = wrongArgs.args[:9]
-	if _, ok := catalogWriteOperationRank(wrongArgs); ok {
-		t.Fatal("syllable SQL with a mismatched binding count was recognized")
+		for i := 0; i < count; i++ {
+			if grouped.args[i*arity] != i || !bytes.Equal(grouped.args[i*arity+arity-1].([]byte), payload) {
+				t.Fatalf("merged argument group %d changed order or bytes", i)
+			}
+		}
+		if !bytes.Equal(payload, []byte{0, 1, 2, 255}) {
+			t.Fatal("merge mutated caller-owned byte arguments")
+		}
+		if _, ok := catalogWriteOperationRank(catalogWriteOperation{query: tc.query, args: make([]any, arity-1)}); ok {
+			t.Fatal("SQL with mismatched binding count was recognized")
+		}
 	}
 }

@@ -47,3 +47,5 @@ go test ./internal/service -run '^TestRealPackParseAndCatalogPerformance$' -coun
 生产页面交互回归使用 `apps/web3` 的 `npm run build` 和 `npm run test:run-workbench`，覆盖单源、歧义关键词、跨源结果、目录切换、失败恢复和原文预览。这两项、204 项前端测试、`apps/server` 的 `go test ./...` 和 `go vet ./...`、`modules/resourcefs` 的 Go 测试均已通过。
 
 现有真实原文件回归另行遍历了全部 496,021 个唯一文件，对 196 次 HTTP 读取按字节核对。重开后复用已有索引，新增索引字节数为零。
+
+随后补验了跨模组合成与用途、标签、单模组更换，以及同包完整目录的前后对照。[跨模组配方与目录耗时实测](recipe-lookup-and-catalog-cost-2026-12-09.md)

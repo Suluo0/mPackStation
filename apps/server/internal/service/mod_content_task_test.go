@@ -126,6 +126,41 @@ func TestHandleParseModContentTask_Idempotent(t *testing.T) {
 	}
 }
 
+func TestParseModContentRetriesUnpublishedLegacyResult(t *testing.T) {
+	a, packID, modID := modContentFixture(t)
+	ctx := context.Background()
+	runParse(t, a, packID, modID)
+	mod, err := a.repo.GetPackModInPack(ctx, packID, modID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	run, err := a.repo.GetModContentRunBySHA(ctx, modID, mod.SHA1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Model a database left by the old split commit: scoped evidence
+	// succeeded, but the directory projection did not publish.
+	run.Status = "failed"
+	if err := a.repo.UpsertModContentRun(ctx, run); err != nil {
+		t.Fatal(err)
+	}
+	if err := a.repo.ReplaceModContent(ctx, packID, modID, nil); err != nil {
+		t.Fatal(err)
+	}
+	result, err := a.ParseModContentSync(ctx, packID, modID)
+	if err != nil || result == nil || result.ParsedCount != run.ParsedCount {
+		t.Fatalf("parse did not rebuild the unpublished result: %+v, %v", result, err)
+	}
+	items, _, total, publishedRun, err := a.ListModContent(ctx, packID, modID, "", 100, "")
+	if err != nil || total == 0 || len(items) != total || publishedRun.Status != "succeeded" {
+		t.Fatalf("directory result: total=%d run=%+v err=%v", total, publishedRun, err)
+	}
+	a.SetProviderRegistry(provider.NewRegistry())
+	if reused, err := a.ParseModContentSync(ctx, packID, modID); err != nil || reused == nil || *reused != *result {
+		t.Fatalf("completed parse was not reusable offline: %+v, %v", reused, err)
+	}
+}
+
 func TestSubmitParseModContent_QueueUnavailable(t *testing.T) {
 	db, err := store.Open(filepath.Join(t.TempDir(), "db.sqlite"))
 	if err != nil {

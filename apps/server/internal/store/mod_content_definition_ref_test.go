@@ -64,15 +64,39 @@ func TestModContentDefinitionReferencePreservesDirectoryBodies(t *testing.T) {
 	file := PackScopedFile{ID: "file", SHA256: strings.Repeat("a", 64), SizeBytes: 1, MediaType: "application/zip", Verified: true}
 	check(repo.EnsurePackSelection(ctx, PackScopedSelection{PackID: "p", PackModID: "m", ModID: "demo", SelectionID: "selection", VersionID: "version", SourceID: "source", ManifestSHA256: file.SHA256, Acquisition: "local", VersionStatus: "ready", CreatedAt: 1}))
 	definition := ScopedDefinition{ID: "definition", KeyID: "key", Kind: record.Kind, Registry: "item", ResourceKey: record.Key, ArchivePath: record.Path, Payload: json.RawMessage(record.Payload), ParseStatus: "parsed", RuntimeStatus: "static"}
-	check(repo.PersistScopedParse(ctx, ScopedParse{PackID: "p", RunID: "run", SourceID: "source", ParserVersion: "test", File: file, InputSHA256: file.SHA256, ConfigRevision: 1, CreatedAt: 2, Definitions: []ScopedDefinition{definition}}))
+	parse := ScopedParse{PackID: "p", RunID: "run", SourceID: "source", ParserVersion: "test", File: file, InputSHA256: file.SHA256, ConfigRevision: 1, CreatedAt: 2, Definitions: []ScopedDefinition{definition}}
 	run := ModContentRunRecord{ID: "run", PackID: "p", ModID: "m", SHA1: strings.Repeat("b", 40), Status: "succeeded", StartedAt: 1, FinishedAt: 2}
 	badRecord := record
 	badRecord.Key = "demo:other"
-	if err := repo.ReplaceModContentAndFinishRun(ctx, "p", "m", []ModContentRecord{badRecord}, run, definition); err == nil {
-		t.Fatal("linked body with mismatched key")
+	if err := repo.PublishModContentParse(ctx, parse, []ModContentRecord{badRecord}, run, "parse-request", nil); err == nil {
+		t.Fatal("published a linked body with mismatched key")
 	}
 	assertOriginalBytes()
-	check(repo.ReplaceModContentAndFinishRun(ctx, "p", "m", []ModContentRecord{record}, run, definition))
+	current, err := repo.HasCurrentScopedParse(ctx, "p", "m", "test", "")
+	check(err)
+	if current {
+		t.Fatal("failed projection retained reusable scoped evidence")
+	}
+	if _, err := repo.GetModContentRunBySHA(ctx, "m", run.SHA1); err != ErrNotFound {
+		t.Fatalf("failed projection persisted a completed run: %v", err)
+	}
+	check(repo.PublishModContentParse(ctx, parse, []ModContentRecord{record}, run, "parse-request", nil))
+	current, err = repo.HasCurrentScopedParse(ctx, "p", "m", "test", "")
+	check(err)
+	if !current {
+		t.Fatal("successful retry was not reusable")
+	}
+	for _, query := range []string{
+		`SELECT count(*) FROM activities WHERE pack_id='p' AND kind='content' AND action='mod_content.parsed'`,
+		`SELECT count(*) FROM outbox_events WHERE pack_id='p' AND event_type='mod_content.parsed'`,
+		`SELECT count(*) FROM audit_events WHERE pack_id='p' AND action='mod_content.parsed'`,
+	} {
+		var count int
+		check(db.QueryRow(query).Scan(&count))
+		if count != 1 {
+			t.Fatalf("successful parse evidence count %d for %s", count, query)
+		}
+	}
 	var inline string
 	check(db.QueryRow(`SELECT payload FROM mod_content WHERE id='c'`).Scan(&inline))
 	if inline != "{}" {

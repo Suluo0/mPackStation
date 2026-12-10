@@ -25,6 +25,20 @@ export function archiveDownloadUrl(pack:string,source:string,path:string,revisio
 export function searchArchiveContent(pack:string,source:string|undefined,q:string,signal:AbortSignal,poll=false){
   return get(`${packBase(pack)}/search?${query({source,q,limit:'100',poll:poll?'1':undefined})}`,archiveSearchSchema,{signal,cache:'no-store'});
 }
+export type ArchiveRecipeRole = 'input' | 'output';
+
+export function isQualifiedRecipeItem(id: string) {
+  return id.length <= 512 && id === id.trim() && /^[a-z0-9_.-]+:[a-z0-9_./-]+$/.test(id);
+}
+
+const archiveRecipeRelationsSchema = archiveSearchSchema.extend({next_cursor: z.string().min(1).optional()});
+export type ArchiveRecipeRelationsPage = z.infer<typeof archiveRecipeRelationsSchema>;
+
+export function searchArchiveRecipeRelations(pack: string, item: string, role: ArchiveRecipeRole, signal: AbortSignal, poll = false, cursor?: string) {
+  return get(`${packBase(pack)}/recipe-relations?${query({item,role,limit:'30',poll:poll?'1':undefined,cursor})}`,
+    archiveRecipeRelationsSchema, {signal,cache:'no-store'});
+}
+
 export function indexArchiveContent(pack:string,source?:string,path?:string){
   return post(`${packBase(pack)}/index`,{source:source??'',path:path??''},archiveSearchSchema);
 }

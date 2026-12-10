@@ -73,3 +73,61 @@ func TestPublisherBatchesActualItemProjection(t *testing.T) {
 		t.Fatalf("published entries=%d, %v", entries, err)
 	}
 }
+
+func TestPublisherBatchesMixedProjections(t *testing.T) {
+	f, old := newTagMemberFixture(t)
+	ctx := context.Background()
+	state, err := f.repo.ReadCatalogState(ctx, "journal-pack")
+	if err != nil {
+		t.Fatal(err)
+	}
+	revision, err := f.repo.GetPackConfigRevision(ctx, "journal-pack")
+	if err != nil {
+		t.Fatal(err)
+	}
+	catalog := Catalog{Revision: state.SourceRevision, BuiltAt: 2}
+	tag := CatalogTag{ID: tagMemberEvidenceTag, Registry: "item", Status: "partial", MemberCertainty: "possible"}
+	const resources = 1800
+	for i := 0; i < resources; i++ {
+		id := fmt.Sprintf("mixed:item_%04d", i)
+		names := []CatalogName{
+			{Locale: "en_us", Name: fmt.Sprintf("Copper crate %04d", i)},
+			{Locale: "zh_cn", Name: fmt.Sprintf("有色金属工具 %04d", i)},
+			{Locale: "zh_tw", Name: fmt.Sprintf("有色金屬工具 %04d", i)},
+			{Locale: "de_de", Name: fmt.Sprintf("Kupferkiste %04d", i)},
+		}
+		catalog.Items = append(catalog.Items, CatalogItem{ID: id, Names: names})
+		catalog.Blocks = append(catalog.Blocks, CatalogBlock{ID: id, Names: names})
+		catalog.Recipes = append(catalog.Recipes, CatalogRecipe{ID: id, Status: "resolved", Payload: []byte(`{"type":"minecraft:smelting","ingredient":{"item":"minecraft:iron_ore"},"result":"minecraft:iron_ingot"}`), Refs: []CatalogRecipeRef{{Role: "output", Kind: "item", ID: id, Count: 1}}})
+		catalog.Icons = append(catalog.Icons, CatalogIcon{ItemID: id, Data: []byte(id), Location: fmt.Sprintf("assets/%d.png", i), Mime: "image/png", Width: 16, Height: 16})
+		tag.Members = append(tag.Members, id)
+	}
+	catalog.Tags = append(catalog.Tags, tag)
+	metrics := map[string]CatalogPublicationProgress{}
+	ctx = ObserveCatalogPublication(ctx, func(p CatalogPublicationProgress) { metrics[p.Phase] = p })
+	if err = f.repo.PublishCatalogGeneration(ctx, "journal-pack", revision, catalog, "test", "mixed-batching"); err != nil {
+		t.Fatal(err)
+	}
+	for _, phase := range []string{"project_recipes", "items", "blocks", "recipes", "tags", "icons", "name_orders"} {
+		p := metrics[phase]
+		t.Logf("%s: %s, operations=%d statements=%d transactions=%d write=%s transaction_overhead=%s", phase, p.Elapsed, p.Operations, p.Statements, p.Transactions, p.WriteTime, p.CommitTime)
+	}
+	for phase, maximum := range map[string]int64{"items": 600, "blocks": 450, "tags": 100, "icons": 110} {
+		if got := metrics[phase].Statements; got == 0 || got > maximum {
+			t.Errorf("%s used %d statements, want 1–%d", phase, got, maximum)
+		}
+	}
+	var generation string
+	if err = f.db.QueryRow(`SELECT current_generation_id FROM packs WHERE id='journal-pack'`).Scan(&generation); err != nil || generation == old {
+		t.Fatal(generation, old, err)
+	}
+	for table, want := range map[string]int{
+		"catalog_query_terms": 11*resources + 1, "catalog_query_pinyin": 4 * resources,
+		"catalog_query_pinyin_syllables": 24 * resources, "catalog_tag_member_evidence": resources,
+		"catalog_icons": resources,
+	} {
+		if got := tagMemberRows(t, f.db, `SELECT count(*) FROM `+table+` WHERE pack_id='journal-pack' AND generation_id=?`, generation); got != want {
+			t.Errorf("%s rows=%d, want %d", table, got, want)
+		}
+	}
+}

@@ -48,3 +48,21 @@ func TestMalformedTermDoesNotBecomeAConfirmedQuantity(t *testing.T) {
 		t.Fatal(r, err)
 	}
 }
+
+func TestArchiveOnlyQuartzCuttingLayout(t *testing.T) {
+	body := []byte(`{"type":"ae2:quartz_cutting","ingredients":[{"tag":"ae2:knife"},{"tag":"ae2:metal_ingots"}],"result":{"id":"ae2:cable_anchor","count":4}}`)
+	legacy, err := Parse(body)
+	if err != nil || legacy.Status != "unsupported" || len(legacy.References) != 0 {
+		t.Fatalf("existing parser changed: %+v, %v", legacy, err)
+	}
+	archive, err := ParseArchiveRelations(body)
+	if err != nil || archive.Status != "parsed" || len(archive.References) != 3 {
+		t.Fatalf("archive parser did not read QuartzCuttingRecipe codec: %+v, %v", archive, err)
+	}
+	first, second, result := archive.References[0], archive.References[1], archive.References[2]
+	if first.Role != "input" || first.Kind != "item_tag" || first.ID != "ae2:knife" ||
+		second.Role != "input" || second.Kind != "item_tag" || second.ID != "ae2:metal_ingots" ||
+		result.Role != "output" || result.Kind != "item" || result.ID != "ae2:cable_anchor" || result.Count != 4 {
+		t.Fatalf("wrong typed references: %+v", archive.References)
+	}
+}

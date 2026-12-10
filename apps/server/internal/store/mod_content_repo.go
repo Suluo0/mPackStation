@@ -10,6 +10,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"strings"
 	"sync/atomic"
 )
 
@@ -38,8 +39,8 @@ type ModContentRunRecord struct {
 func ModContentEvidence(packID, requestID string, at int64, action, aggregateID string, detail any) (ActivityRecord, []any, []any) {
 	detailJSON, _ := json.Marshal(detail)
 	seq := atomic.AddUint64(&modContentSeq, 1)
-	return ActivityRecord{ID: fmt.Sprintf("activity-modcontent-%s-%d-%d", aggregateID, at, seq), PackID: packID, Kind: "mod_content", Action: action, Text: action, At: at},
-		[]any{fmt.Sprintf("outbox-modcontent-%s-%d-%d", aggregateID, at, seq), packID, "pack_mod", aggregateID, "mod_content." + action, string(detailJSON), 0, at},
+	return ActivityRecord{ID: fmt.Sprintf("activity-modcontent-%s-%d-%d", aggregateID, at, seq), PackID: packID, Kind: "content", Action: action, Text: action, At: at},
+		[]any{fmt.Sprintf("outbox-modcontent-%s-%d-%d", aggregateID, at, seq), packID, "pack_mod", aggregateID, action, string(detailJSON), 0, at},
 		[]any{fmt.Sprintf("audit-modcontent-%s-%s-%d-%d", action, aggregateID, at, seq), packID, action, string(detailJSON), requestID, at}
 }
 
@@ -113,42 +114,79 @@ func (r *Repository) ReplaceModContentAndFinishRun(ctx context.Context, packID, 
 		return ErrInvalidArgument
 	}
 	return r.WithTx(ctx, func(tx *Repository) error {
-		return tx.withPreparedWrites(func(tx *Repository) error {
-			if _, err := tx.execPrepared(ctx, `DELETE FROM mod_content WHERE mod_id=?`, modID); err != nil {
-				return fmt.Errorf("delete old mod_content: %w", err)
-			}
-			for _, it := range items {
-				payload := it.Payload
-				if len(definitions) != 0 {
-					payload = "{}"
-				}
-				if _, err := tx.execPrepared(ctx, `INSERT INTO mod_content(id,pack_id,mod_id,modid,version,kind,path,key,payload,is_dynamic,parse_error,parsed_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`,
-					it.ID, it.PackID, it.ModID, it.Modid, it.Version, it.Kind, it.Path, it.Key, payload, it.IsDynamic, it.ParseError, it.ParsedAt); err != nil {
-					return fmt.Errorf("insert mod_content %s: %w", it.Path, err)
-				}
-			}
-			for start := 0; start < len(definitions); start += 512 {
-				end := min(start+512, len(definitions))
-				pairs := make([][2]string, 0, end-start)
-				for i := start; i < end; i++ {
-					pairs = append(pairs, [2]string{items[i].ID, definitions[i].ID})
-				}
-				batch, err := json.Marshal(pairs)
-				if err != nil {
-					return err
-				}
-				if _, err := tx.execPrepared(ctx, `INSERT INTO mod_content_definition_refs(mod_content_id,pack_id,definition_id)
-					SELECT json_extract(value,'$[0]'),?,json_extract(value,'$[1]') FROM json_each(?)`, packID, string(batch)); err != nil {
-					return fmt.Errorf("link mod content definitions: %w", err)
-				}
-			}
-			if _, err := tx.execPrepared(ctx, `INSERT INTO mod_content_runs(id,pack_id,mod_id,sha1,status,total_files,parsed_count,dynamic_count,error_count,error_message,started_at,finished_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(mod_id,sha1) DO UPDATE SET status=excluded.status,total_files=excluded.total_files,parsed_count=excluded.parsed_count,dynamic_count=excluded.dynamic_count,error_count=excluded.error_count,error_message=excluded.error_message,finished_at=excluded.finished_at`,
-				run.ID, run.PackID, run.ModID, run.SHA1, run.Status, run.TotalFiles, run.ParsedCount, run.DynamicCount, run.ErrorCount, run.ErrorMessage, run.StartedAt, nullInt64(run.FinishedAt)); err != nil {
-				return fmt.Errorf("upsert mod_content_runs: %w", err)
-			}
-			return nil
+		return tx.withPreparedWrites(func(view *Repository) error {
+			return view.replaceModContentAndFinishRun(ctx, packID, modID, items, run, definitions)
 		})
 	})
+}
+
+// PublishModContentParse commits immutable evidence, the directory projection,
+// and the succeeded run together. A failed projection cannot leave eligible
+// immutable evidence behind and make the next attempt skip publication.
+func (r *Repository) PublishModContentParse(ctx context.Context, parse ScopedParse, items []ModContentRecord, run ModContentRunRecord, requestID string, detail any) error {
+	if len(parse.Definitions) != len(items) || parse.PackID != run.PackID || parse.RunID != run.ID {
+		return ErrInvalidArgument
+	}
+	return r.WithTx(ctx, func(tx *Repository) error {
+		return tx.withPreparedWrites(func(view *Repository) error {
+			if err := view.persistScopedParse(ctx, parse); err != nil {
+				return err
+			}
+			if err := view.replaceModContentAndFinishRun(ctx, parse.PackID, run.ModID, items, run, parse.Definitions); err != nil {
+				return err
+			}
+			return AddModContentEvidence(ctx, view, parse.PackID, requestID, parse.CreatedAt, "mod_content.parsed", run.ModID, detail)
+		})
+	})
+}
+
+func (tx *Repository) replaceModContentAndFinishRun(ctx context.Context, packID, modID string, items []ModContentRecord, run ModContentRunRecord, definitions []ScopedDefinition) error {
+	if _, err := tx.execPrepared(ctx, `DELETE FROM mod_content WHERE mod_id=?`, modID); err != nil {
+		return fmt.Errorf("delete old mod_content: %w", err)
+	}
+	for start := 0; start < len(items); start += parseWriteBatchSize {
+		batch := items[start:min(start+parseWriteBatchSize, len(items))]
+		args := make([]any, 0, len(batch)*12)
+		for _, it := range batch {
+			payload := it.Payload
+			if len(definitions) != 0 {
+				payload = "{}"
+			}
+			args = append(args, it.ID, it.PackID, it.ModID, it.Modid, it.Version, it.Kind, it.Path, it.Key, payload, it.IsDynamic, it.ParseError, it.ParsedAt)
+		}
+		if _, err := tx.execPrepared(ctx, `INSERT INTO mod_content(id,pack_id,mod_id,modid,version,kind,path,key,payload,is_dynamic,parse_error,parsed_at) VALUES `+
+			parseWriteValues("(?,?,?,?,?,?,?,?,?,?,?,?)", len(batch)), args...); err != nil {
+			return fmt.Errorf("insert mod_content batch beginning at %s: %w", batch[0].Path, err)
+		}
+	}
+	for start := 0; start < len(definitions); start += 512 {
+		end := min(start+512, len(definitions))
+		pairs := make([][2]string, 0, end-start)
+		for i := start; i < end; i++ {
+			pairs = append(pairs, [2]string{items[i].ID, definitions[i].ID})
+		}
+		batch, err := json.Marshal(pairs)
+		if err != nil {
+			return err
+		}
+		if _, err := tx.execPrepared(ctx, `INSERT INTO mod_content_definition_refs(mod_content_id,pack_id,definition_id)
+			SELECT json_extract(value,'$[0]'),?,json_extract(value,'$[1]') FROM json_each(?)`, packID, string(batch)); err != nil {
+			return fmt.Errorf("link mod content definitions: %w", err)
+		}
+	}
+	if _, err := tx.execPrepared(ctx, `INSERT INTO mod_content_runs(id,pack_id,mod_id,sha1,status,total_files,parsed_count,dynamic_count,error_count,error_message,started_at,finished_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(mod_id,sha1) DO UPDATE SET status=excluded.status,total_files=excluded.total_files,parsed_count=excluded.parsed_count,dynamic_count=excluded.dynamic_count,error_count=excluded.error_count,error_message=excluded.error_message,finished_at=excluded.finished_at`,
+		run.ID, run.PackID, run.ModID, run.SHA1, run.Status, run.TotalFiles, run.ParsedCount, run.DynamicCount, run.ErrorCount, run.ErrorMessage, run.StartedAt, nullInt64(run.FinishedAt)); err != nil {
+		return fmt.Errorf("upsert mod_content_runs: %w", err)
+	}
+	return nil
+}
+
+// Limit the number of bound parameters in a single insert. The statements
+// still use ordinary row constraints and require no conversion of raw bodies.
+const parseWriteBatchSize = 64
+
+func parseWriteValues(tuple string, size int) string {
+	return strings.Repeat(tuple+",", size-1) + tuple
 }
 
 // ListModContent returns paginated content rows for a mod, optionally filtered

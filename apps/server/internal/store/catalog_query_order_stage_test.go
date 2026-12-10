@@ -18,16 +18,47 @@ import (
 
 var catalogStageCancelSequence atomic.Uint64
 
-func TestNameOrderStageTransferSeeksCompositeIndex(t *testing.T) {
+func TestNameOrderStageBoundarySeeksCompositeIndex(t *testing.T) {
 	f := newProjectJournalFixture(t, true)
 	if _, err := f.db.Exec(catalogNameOrderStageSQL("name_order_plan")); err != nil {
 		t.Fatal(err)
 	}
 	var id, parent, unused int
 	var detail string
-	if err := f.db.QueryRow(`EXPLAIN QUERY PLAN SELECT `+catalogNameOrderColumns+catalogNameOrderWindowSQL("name_order_plan"), "", "", "", "", "", "", catalogNameOrderCopyBatch).
+	if err := f.db.QueryRow(`EXPLAIN QUERY PLAN SELECT `+catalogNameOrderStageColumns+catalogNameOrderWindowSQL("name_order_plan")+" OFFSET ?", "", []byte{}, "", 1, catalogNameOrderCopyBatch-1).
 		Scan(&id, &parent, &unused, &detail); err != nil || !strings.Contains(detail, "USING PRIMARY KEY") {
 		t.Fatalf("name order copy does not seek a composite key: %s, %v", detail, err)
+	}
+}
+
+func TestNameOrderStageCopyUsesEntryKey(t *testing.T) {
+	f := newProjectJournalFixture(t, true)
+	const stage = "name_order_plan"
+	if _, err := f.db.Exec(catalogNameOrderStageSQL(stage)); err != nil {
+		t.Fatal(err)
+	}
+	rows, err := f.db.Query("EXPLAIN QUERY PLAN "+catalogNameOrderCopySQL(catalogNameOrderWindowSQL(stage)), "", []byte{}, "", catalogNameOrderCopyBatch, "journal-pack", "example")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer rows.Close()
+	plan := make([]string, 0, 4)
+	var stageSeek, entrySeek bool
+	for rows.Next() {
+		var id, parent, unused int
+		var detail string
+		if err := rows.Scan(&id, &parent, &unused, &detail); err != nil {
+			t.Fatal(err)
+		}
+		plan = append(plan, detail)
+		stageSeek = stageSeek || strings.Contains(detail, stage+" USING PRIMARY KEY")
+		entrySeek = entrySeek || strings.Contains(detail, "pack_id=? AND generation_id=? AND key_id=?")
+		if strings.Contains(detail, "USE TEMP B-TREE") {
+			t.Fatalf("copy sorts staged rows a second time: %s", detail)
+		}
+	}
+	if err = rows.Err(); err != nil || !stageSeek || !entrySeek {
+		t.Fatalf("copy does not seek both stage and entry keys: %v, %v", plan, err)
 	}
 }
 

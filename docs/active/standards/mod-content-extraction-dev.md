@@ -129,8 +129,8 @@ func (a *API) GetModContentRun(ctx, packID, modID string) (*ModContentRun, error
 3. 幂等检查：`LatestModContentRun(modID)` 若同 sha1 且 succeeded → 直接 succeed
 4. 获取 jar 字节：`a.fetchModJarBytes(ctx, mod)`（内部方法，先 blobstore 后 provider）
 5. 调用 `ExtractModContent(bytes.NewReader(jarBytes))`
-6. 事务落库：`ReplaceModContent` + 更新 run 状态
-7. 写 activity/outbox/audit（kind=`mod_content`，action=`mod_content.parsed`）
+6. 同一事务写入不可变解析结果、目录记录及定义引用，并更新 run 状态。
+7. 在同一事务写 activity/outbox/audit（activity kind=`content`，action=`mod_content.parsed`）。
 8. `ex.Succeed(ctx, "extracted N items")`
 
 ### 步骤 6：HTTP 路由

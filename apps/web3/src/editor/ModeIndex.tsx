@@ -10,6 +10,7 @@ import {ItemQuickView} from './ItemGrid';
 import {Icon} from '../ui/Icon';
 import {AdvancementBrowser} from './AdvancementBrowser';
 import {catalogNeedsSearchPreparation} from '../api/catalog';
+import {isQualifiedRecipeItem} from '../api/archive';
 import {ModRecipeSearch} from '../panels/ModRecipeSearch';
 import {noteIndexSearchActivity} from '../api/indexActivity';
 import {WorldgenBrowser} from './WorldgenBrowser';
@@ -40,6 +41,10 @@ function CatalogTable({q, ns, view}: {q: string; ns: string | null; view: 'grid'
   const openItemMenu = itemMenu.open;
   const cold = catalogNeedsSearchPreparation(state?.errorCode, state?.stale);
   const broad = !ns && !f;
+  const exactItem = isQualifiedRecipeItem(q.trim()) ? q.trim() : null;
+  const openItemRelations = (direction: 'in' | 'out') => {
+    if (exactItem) setFocus({kind: 'item', id: exactItem}, {mode: 'graph', patch: {rd: direction === 'in' ? 'in' : null, r: null, rkey: null, rpath: null}});
+  };
   const items = state?.items ?? [];
   const totals = state?.totals;
   const loading = !!dataWindow && (!state?.generation && !state?.error || !!state?.loading);
@@ -111,7 +116,13 @@ function CatalogTable({q, ns, view}: {q: string; ns: string | null; view: 'grid'
       </div>
       {itemMenu.error && <div className="p-empty" role="alert">{itemMenu.error}</div>}
       <div className="ed-scroll">
-        <ModRecipeSearch query={q} archiveFallback={broad && cold} semanticSearch={broad && (cold || !!state?.generation && !state.error)} generation={state?.generation || undefined}/>
+        {packId && exactItem && <section aria-label="按物品 ID 查看配方">
+          <span className="sub">{exactItem}</span>{' '}
+          <button type="button" className="p-btn" onClick={() => openItemRelations('out')}>查看合成 <kbd>R</kbd></button>{' '}
+          <button type="button" className="p-btn" onClick={() => openItemRelations('in')}>查看用途 <kbd>U</kbd></button>
+        </section>}
+        <ModRecipeSearch query={q} archiveFallback={broad && cold} requireBroadIntent={!!exactItem}
+          semanticSearch={broad && (cold || !!state?.generation && !state.error)} generation={state?.generation || undefined}/>
         {!dataWindow && <div className="ed-placeholder">选择一个整合包查看物品。</div>}
         {state?.error && <div className="p-empty" role="alert">{state.error}
           <button type="button" className="p-btn" onClick={() => void dataWindow?.retry().catch(() => {})}>重试</button>

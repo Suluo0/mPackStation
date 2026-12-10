@@ -19,7 +19,7 @@ func TestWriterPageCacheAndDurabilitySurviveConnectionReplacement(t *testing.T) 
 		if err != nil {
 			t.Fatal(err)
 		}
-		for pragma, want := range map[string]int{"cache_size": -writerPageCacheKiB, "wal_autocheckpoint": writerWALCheckpointPages, "foreign_keys": 1, "synchronous": 1, "busy_timeout": 5000} {
+		for pragma, want := range map[string]int{"cache_size": -writerPageCacheKiB, "temp.cache_size": -writerTempPageCacheKiB, "wal_autocheckpoint": writerWALCheckpointPages, "foreign_keys": 1, "synchronous": 1, "busy_timeout": 5000} {
 			var value int
 			if err = conn.QueryRowContext(context.Background(), "PRAGMA "+pragma).Scan(&value); err != nil || value != want {
 				t.Errorf("%s %s=%d, want %d: %v", phase, pragma, value, want, err)

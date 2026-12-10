@@ -5,6 +5,10 @@ import {PublishedItemIcon} from '../app/PublishedItemIcon';
 import {buildRecipeView, type IngredientSlot} from './recipeView';
 import {hoverProps} from '../app/hoverTarget';
 import {useCatalog} from '../app/CatalogState';
+import {catalogNeedsSearchPreparation} from '../api/catalog';
+import {isQualifiedRecipeItem} from '../api/archive';
+import {ArchiveRecipeDisclosure} from '../panels/ArchiveRecipeRelations';
+import {getCatalogSearchCoverage} from '../api/catalogMetadata';
 
 export function ItemQuickView({packId, itemId, anchor, onClose, onOpenGraph}: {
   packId: string; itemId: string; anchor: {x: number; y: number};
@@ -12,12 +16,20 @@ export function ItemQuickView({packId, itemId, anchor, onClose, onOpenGraph}: {
 }) {
   const box = useRef<HTMLDivElement>(null);
   const close = useRef(onClose); close.current = onClose;
-  const {resourceClient, reload} = useCatalog();
+  const {resourceClient, reload, status} = useCatalog();
   const totals = useCatalogRead(['quick-version', itemId], (client, signal) => client.getTotals(signal), resourceClient?.pack === packId, 0);
   const generation = totals.value?.generation ?? '';
+  const rawNeeded = catalogNeedsSearchPreparation(totals.errorCode, totals.value?.stale || status?.stale);
+  const coverage = useCatalogRead(['recipe-source-coverage', status?.sourceRevision, generation],
+    (client, signal) => getCatalogSearchCoverage(client.pack, signal), !!generation && !rawNeeded, 0);
+  const showOriginalRecipes = rawNeeded || !!coverage.value && (!coverage.value.current || coverage.value.missingModSources);
   const name = useCatalogRead(['quick-name', generation, itemId], (client, signal) => client.names(generation, [itemId], 'item_model', signal), !!generation, 0);
   useEffect(() => {
-    const down = (e: MouseEvent) => {if (box.current && !box.current.contains(e.target as Node)) close.current();};
+    const down = (e: MouseEvent) => {
+      const target = e.target;
+      if (target instanceof Element && target.closest('.archive-browser')) return;
+      if (box.current && target instanceof Node && !box.current.contains(target)) close.current();
+    };
     const key = (e: KeyboardEvent) => {if (e.key === 'Escape') close.current();};
     document.addEventListener('mousedown', down); document.addEventListener('keydown', key);
     return () => {document.removeEventListener('mousedown', down); document.removeEventListener('keydown', key);};
@@ -35,7 +47,8 @@ export function ItemQuickView({packId, itemId, anchor, onClose, onOpenGraph}: {
       <button type="button" className="ctx-clear" aria-label="关闭" onClick={onClose}>✕</button>
     </div>
     <div className="qv-body">
-      {totals.error && <div className="p-empty" role="alert">{totals.error} <button className="p-btn" onClick={() => void reload()}>重试</button></div>}
+      {showOriginalRecipes && <div className="p-empty">可通过看合成或看用途查看原包配方。</div>}
+      {totals.error && !showOriginalRecipes && <div className="p-empty" role="alert">{totals.error} <button className="p-btn" onClick={() => void reload()}>重试</button></div>}
       {name.error && <div className="p-empty" role="alert">{name.error}</div>}
       {totals.loading && <div className="p-empty" role="status">正在查询物品…</div>}
       {totals.value && totals.value.completeness !== 'complete' && <div className="p-empty">部分内容尚未解析，查询结果可能不完整。</div>}
@@ -50,19 +63,21 @@ export function ItemQuickView({packId, itemId, anchor, onClose, onOpenGraph}: {
 
 function QuickRecipes({packId, itemId, generation, role, onOpenGraph}: {packId: string; itemId: string; generation: string;
   role: 'input' | 'output'; onOpenGraph: (id: string, rd: 'out' | 'in', recipeKey?: string) => void}) {
-  const {reload} = useCatalog();
+  const {reload, status} = useCatalog();
   const page = useCatalogRead(['quick-page', generation, itemId, role], (client, signal) => readRecipePage(client, generation, itemId, role, '', signal), true, 0);
   const rows = page.value?.resources;
   const cards = useCatalogRead(['quick-cards', generation, rows?.map(row => row.keyId)],
     (client, signal) => readRecipeCards(client, generation, rows!, signal), !!rows?.length, 0);
   const direction = role === 'input' ? 'in' : 'out';
   return <>
-    <div className="p-title">{role === 'input' ? '能干什么 · 作为原料' : '怎么合成 · 作为产物'} <span className="count">{page.value?.total ?? '…'}</span></div>
+    <div className="p-title">{role === 'input' ? '目录配方 · 作为原料' : '目录配方 · 作为产物'} <span className="count">{page.value?.total ?? '…'}</span></div>
     {(page.loading || cards.loading) && <div className="p-empty" role="status">正在查询配方…</div>}
     {(page.error || cards.error) && <div className="p-empty" role="alert">{page.error ?? cards.error} <button className="p-btn" onClick={() => void reload()}>重试</button></div>}
     {page.value?.stale && <div className="p-empty">内容已更新。<button className="p-btn" onClick={() => void reload()}>刷新配方</button></div>}
     {page.value?.total === 0 && <div className="p-empty">此目录没有以它为{role === 'input' ? '原料' : '产物'}的配方。</div>}
     {cards.value && <QuickRows packId={packId} data={cards.value} onOpen={recipeKey => onOpenGraph(itemId, direction, recipeKey)}/>}
+    {isQualifiedRecipeItem(itemId) && <ArchiveRecipeDisclosure
+      key={JSON.stringify([packId,itemId,role,status?.sourceRevision])} pack={packId} item={itemId} role={role}/>}
     {!!page.value?.nextCursor && <button className="p-btn" onClick={() => onOpenGraph(itemId, direction)}>查看全部 {page.value.total} 条{role === 'input' ? '用途' : '合成'}</button>}
   </>;
 }

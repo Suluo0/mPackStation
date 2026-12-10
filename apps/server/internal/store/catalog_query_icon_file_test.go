@@ -63,6 +63,43 @@ func TestVerifiedIconRegistrationCompletesOldObjectMetadataWithoutReplacingIdent
 	}
 }
 
+func TestBatchIconConflictRollsBackAndPreservesCurrentGeneration(t *testing.T) {
+	f := newProjectJournalFixture(t, true)
+	ctx := context.Background()
+	catalog := iconFileCatalog([]byte("icon-file-identity"), true)
+	old := publishQueryFixture(t, f, catalog, "icon-valid")
+	first := catalog.Icons[0]
+	catalog.BuiltAt++
+	catalog.Icons[0].SHA1 = "b" + first.SHA1[1:]
+	if catalog.Icons[0].SHA1 == first.SHA1 {
+		catalog.Icons[0].SHA1 = "a" + first.SHA1[1:]
+	}
+	catalog.Icons = append([]CatalogIcon{{
+		ItemID: "demo:planks", Data: []byte("new-file-in-conflicting-batch"),
+		Location: "assets/new-icon.png", Mime: "image/png", Width: 16, Height: 16,
+	}}, catalog.Icons...)
+	state, err := f.repo.ReadCatalogState(ctx, "journal-pack")
+	if err != nil {
+		t.Fatal(err)
+	}
+	catalog.Revision = state.SourceRevision
+	revision, err := f.repo.GetPackConfigRevision(ctx, "journal-pack")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = f.repo.PublishCatalogGeneration(ctx, "journal-pack", revision, catalog, "test", "icon-conflict"); !errors.Is(err, ErrConflict) {
+		t.Fatalf("bulk registration accepted a conflicting digest: %v", err)
+	}
+	current, err := readIconFile(t, f, "", "demo:door")
+	if err != nil || current.Generation != old || current.SHA1 != first.SHA1 {
+		t.Fatalf("active icon changed after failed publication: %#v, %v", current, err)
+	}
+	newFile := sha256.Sum256(catalog.Icons[0].Data)
+	if got := tagMemberRows(t, f.db, `SELECT count(*) FROM file_objects WHERE sha256=?`, hex.EncodeToString(newFile[:])); got != 0 {
+		t.Fatalf("a sibling registration escaped the failing transaction: %d", got)
+	}
+}
+
 func readIconFile(t *testing.T, f *projectJournalFixture, generation, id string) (CatalogIconFile, error) {
 	t.Helper()
 	return f.repo.ReadCatalogIconFile(context.Background(), "journal-pack", generation, detailKeyID("item_model", "item", id))
