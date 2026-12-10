@@ -178,21 +178,16 @@ func (r *Repository) publishCatalogGeneration(ctx context.Context, packID string
 	unresolvedKeys := map[string]bool{}
 	generationCompleteness := completeness
 	for _, resource := range catalog.Unresolved {
-		unresolvedKeys[resource.Kind+"\x00"+resource.Registry+"\x00"+resource.ResourceKey+"\x00"+resource.Qualifier] = true
+		unresolvedKeys[catalogEntryIdentity(resource.Kind, resource.Registry, resource.ResourceKey, resource.Qualifier)] = true
 	}
-	var ensureEntryQualified func(kind, registry, resourceKey, qualifier, availability, resourceType, source, path string) (string, error)
-	ensureEntryQualified = func(kind, registry, resourceKey, qualifier, availability, resourceType, source, path string) (string, error) {
-		mapKey := kind + "\x00" + registry + "\x00" + resourceKey
-		if qualifier != "" {
-			mapKey += "\x00" + qualifier
-		}
+	ensureEntryQualified := func(kind, registry, resourceKey, qualifier, availability, resourceType, source, path string) (string, error) {
+		mapKey := catalogEntryIdentity(kind, registry, resourceKey, qualifier)
 		if id := entryKeys[mapKey]; id != "" {
 			return id, nil
 		}
-		keyID := NewScopedID("key", packID, mapKey)
-		if existing := existingKeys[mapKey]; existing != "" {
-			keyID = existing
-		} else {
+		keyID := existingKeys[mapKey]
+		if keyID == "" {
+			keyID = NewScopedID("key", packID, mapKey)
 			if err := writer.exec(catalogWriteQualifiedContentKey, packID, keyID, kind, registry, resourceKey, qualifier); err != nil {
 				return "", err
 			}
@@ -200,7 +195,7 @@ func (r *Repository) publishCatalogGeneration(ctx context.Context, packID string
 		winner := winners[keyID]
 		decision := winnerDecisions[keyID]
 		entryCompleteness := "complete"
-		if unresolvedKeys[kind+"\x00"+registry+"\x00"+resourceKey+"\x00"+qualifier] {
+		if unresolvedKeys[mapKey] {
 			winner = ""
 			availability = "pending"
 			entryCompleteness = "partial"
@@ -321,7 +316,7 @@ func (r *Repository) publishCatalogGeneration(ctx context.Context, packID string
 		}
 		if tag.MemberCertainty == "possible" || tag.Status == "partial" {
 			generationCompleteness = "partial"
-			if err := writer.exec(`UPDATE catalog_entries SET completeness='partial' WHERE pack_id=? AND generation_id=? AND key_id=?`, packID, generationID, tagKey); err != nil {
+			if err := writer.exec(catalogWriteTagPartial, packID, generationID, tagKey); err != nil {
 				return err
 			}
 		}
@@ -346,7 +341,7 @@ func (r *Repository) publishCatalogGeneration(ctx context.Context, packID string
 			}
 			if tagDefinition != "" {
 				evidenceID := NewScopedID("tag-evidence", packID, generationID+"\x00"+tag.Registry+"\x00"+tag.ID+"\x00"+member)
-				if err := writer.exec(`INSERT OR IGNORE INTO catalog_tag_member_evidence(pack_id,generation_id,id,tag_key_id,member_key_id,definition_id,entry_ordinal) VALUES(?,?,?,?,?,?,0)`, packID, generationID, evidenceID, tagKey, memberKey, tagDefinition); err != nil {
+				if err := writer.exec(catalogWriteTagMemberEvidence, packID, generationID, evidenceID, tagKey, memberKey, tagDefinition); err != nil {
 					return err
 				}
 			}
@@ -370,10 +365,13 @@ func (r *Repository) publishCatalogGeneration(ctx context.Context, packID string
 		sha := sha256.Sum256(icon.Data)
 		shaHex := hex.EncodeToString(sha[:])
 		fileID := NewGlobalID("file", shaHex)
-		if err := writer.addSized(int64(len(icon.Data)), func(tx *Repository) error {
-			return tx.registerScopedFile(ctx, PackScopedFile{ID: fileID, SHA256: shaHex, SHA1: icon.SHA1, Location: icon.Location, SizeBytes: int64(len(icon.Data)), MediaType: icon.Mime, Verified: true}, catalog.BuiltAt)
-		}); err != nil {
+		if err := writer.exec(catalogWriteVerifiedFileObject, fileID, shaHex, nullString(icon.SHA1), int64(len(icon.Data)), icon.Mime, catalog.BuiltAt); err != nil {
 			return err
+		}
+		if icon.Location != "" {
+			if err := writer.exec(catalogWriteAvailableFileLocation, fileID, icon.Location, catalog.BuiltAt); err != nil {
+				return err
+			}
 		}
 		if err := writer.exec(`INSERT INTO catalog_icons(pack_id,generation_id,key_id,view_kind,status,file_id,width,height,mime,source_kind,renderer_version,input_sha256) VALUES(?,?,?,'inventory','ready',?,?,?,?,?,?,?)`, packID, generationID, keyID, fileID, icon.Width, icon.Height, icon.Mime, icon.Source, catalogIconRendererVersion, shaHex); err != nil {
 			return err
@@ -473,12 +471,20 @@ const (
 	catalogBatchWriteTime          = 150 * time.Millisecond
 )
 
+func catalogEntryIdentity(kind, registry, resourceKey, qualifier string) string {
+	if qualifier != "" {
+		return kind + "\x00" + registry + "\x00" + resourceKey + "\x00" + qualifier
+	}
+	return kind + "\x00" + registry + "\x00" + resourceKey
+}
+
 type catalogBatchWriter struct {
-	sorter       *catalogtext.Sorter
-	repo         *Repository
-	ctx          context.Context
-	pending      []catalogWriteOperation
-	pendingBytes int64
+	gramPack, gramGeneration, gramScope string
+	sorter                              *catalogtext.Sorter
+	repo                                *Repository
+	ctx                                 context.Context
+	pending                             []catalogWriteOperation
+	pendingBytes                        int64
 	// Tests can advance this clock to prove that a long batch yields its writer.
 	now     func() time.Time
 	metrics CatalogPublicationProgress
@@ -570,8 +576,20 @@ func (w *catalogBatchWriter) flush() error {
 					if err := op.apply(tx); err != nil {
 						return err
 					}
-				} else if _, err := writes.exec(w.ctx, op.query, op.args...); err != nil {
-					return err
+				} else {
+					result, err := writes.exec(w.ctx, op.query, op.args...)
+					if err != nil {
+						return err
+					}
+					if operations[count].query == catalogWriteVerifiedFileObject {
+						rows, err := result.RowsAffected()
+						if err != nil {
+							return err
+						}
+						if rows != int64(grouped) {
+							return fmt.Errorf("register file object identity mismatch: %w", ErrConflict)
+						}
+					}
 				}
 				for _, original := range operations[count : count+grouped] {
 					w.metrics.Operations += int64(max(1, original.logicalOperations))

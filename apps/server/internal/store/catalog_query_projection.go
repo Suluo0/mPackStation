@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
+	"encoding/json"
 	"sort"
 	"strings"
 	"unicode/utf8"
@@ -26,10 +27,7 @@ func (r *Repository) catalogContentKeyIDs(ctx context.Context, pack string) (map
 		if err = rows.Scan(&id, &kind, &registry, &key, &qualifier); err != nil {
 			return nil, err
 		}
-		out[kind+"\x00"+registry+"\x00"+key+"\x00"+qualifier] = id
-		if qualifier == "" {
-			out[kind+"\x00"+registry+"\x00"+key] = id
-		}
+		out[catalogEntryIdentity(kind, registry, key, qualifier)] = id
 	}
 	return out, rows.Err()
 }
@@ -42,24 +40,41 @@ func catalogQueryNormalize(value string) string { return strings.ToLower(strings
 // dependent on a word tokenizer. Exact substring verification removes gram
 // false positives; queries never scan all resource bodies or labels.
 func catalogQueryGrams(value string, all bool) []string {
-	runes := []rune(value)
-	set := map[string]bool{}
-	lengths := []int{min(3, len(runes))}
-	if all {
-		lengths = []int{1, 2, 3}
+	raw := catalogQueryRawGrams(value, all)
+	out := make([]string, 0, len(raw))
+	for _, gram := range raw {
+		out = append(out, "g"+hex.EncodeToString([]byte(gram)))
 	}
-	for _, n := range lengths {
-		if n < 1 {
-			continue
-		}
-		for i := 0; i+n <= len(runes); i++ {
-			set[string(runes[i:i+n])] = true
+	return out
+}
+
+func catalogQueryRawGrams(value string, all bool) []string {
+	if !utf8.ValidString(value) {
+		// Preserve the original rune decoding for callers with ill-formed bytes.
+		value = string([]rune(value))
+	}
+	var offsets []int
+	for offset := range value {
+		offsets = append(offsets, offset)
+	}
+	count := len(offsets)
+	offsets = append(offsets, len(value))
+	longest := min(3, count)
+	shortest := longest
+	if all {
+		shortest = 1
+	}
+	set := make(map[string]struct{}, count)
+	for n := max(1, shortest); n <= longest; n++ {
+		for i := 0; i+n <= count; i++ {
+			set[value[offsets[i]:offsets[i+n]]] = struct{}{}
 		}
 	}
 	out := make([]string, 0, len(set))
-	for g := range set {
-		out = append(out, "g"+hex.EncodeToString([]byte(g)))
+	for gram := range set {
+		out = append(out, gram)
 	}
+	// ASCII hex encoding preserves byte-lexical order.
 	sort.Strings(out)
 	return out
 }
@@ -68,8 +83,28 @@ func catalogQueryScopeToken(pack, generation string) string {
 	sum := sha256.Sum256([]byte(pack + "\x00" + generation))
 	return "scope" + hex.EncodeToString(sum[:])
 }
-func catalogQueryGramText(pack, generation, norm string) string {
-	return catalogQueryScopeToken(pack, generation) + " " + strings.Join(catalogQueryGrams(norm, true), " ")
+
+func (w *catalogBatchWriter) queryGramText(pack, generation, text, initials string) string {
+	if w.gramScope == "" || w.gramPack != pack || w.gramGeneration != generation {
+		w.gramPack, w.gramGeneration = pack, generation
+		w.gramScope = catalogQueryScopeToken(pack, generation)
+	}
+	grams := appendCatalogGramText(append([]byte(nil), w.gramScope...), text)
+	if initials != "" {
+		grams = appendCatalogGramText(grams, initials)
+	}
+	return string(grams)
+}
+
+func appendCatalogGramText(dst []byte, value string) []byte {
+	grams := catalogQueryRawGrams(value, true)
+	if len(grams) == 0 {
+		return append(dst, ' ')
+	}
+	for _, gram := range grams {
+		dst = hex.AppendEncode(append(dst, ' ', 'g'), []byte(gram))
+	}
+	return dst
 }
 
 func (w *catalogBatchWriter) queryEntry(pack, generation, key, kind, registry, id, resourceType, source, path string, names []CatalogName) error {
@@ -109,7 +144,7 @@ func (w *catalogBatchWriter) queryEntry(pack, generation, key, kind, registry, i
 		if !utf8.ValidString(term.Name) || utf8.RuneCountInString(term.Name) > 1024 || !utf8.ValidString(norm) || utf8.RuneCountInString(norm) > 1024 {
 			return ErrInvalidArgument
 		}
-		if err := w.exec(`INSERT INTO catalog_query_terms(pack_id,generation_id,key_id,term_no,role,locale,value,normalized,grams,source_name) VALUES(?,?,?,?,?,?,?,?,?,?)`, pack, generation, key, i, role, term.Locale, term.Name, norm, catalogQueryGramText(pack, generation, norm), term.Source); err != nil {
+		if err := w.exec(`INSERT INTO catalog_query_terms(pack_id,generation_id,key_id,term_no,role,locale,value,normalized,grams,source_name) VALUES(?,?,?,?,?,?,?,?,?,?)`, pack, generation, key, i, role, term.Locale, term.Name, norm, w.queryGramText(pack, generation, norm, ""), term.Source); err != nil {
 			return err
 		}
 		if role == "name" {
@@ -144,7 +179,7 @@ func (w *catalogBatchWriter) queryTranslatedNames(pack, generation, key string, 
 		if !utf8.ValidString(name.Name) || utf8.RuneCountInString(name.Name) > 1024 || !utf8.ValidString(norm) || utf8.RuneCountInString(norm) > 1024 {
 			return ErrInvalidArgument
 		}
-		if err := w.exec(`INSERT INTO catalog_query_terms(pack_id,generation_id,key_id,term_no,role,locale,value,normalized,grams,source_name) VALUES(?,?,?,?,'name',?,?,?,?,?)`, pack, generation, key, i+1, name.Locale, name.Name, norm, catalogQueryGramText(pack, generation, norm), name.Source); err != nil {
+		if err := w.exec(`INSERT INTO catalog_query_terms(pack_id,generation_id,key_id,term_no,role,locale,value,normalized,grams,source_name) VALUES(?,?,?,?,'name',?,?,?,?,?)`, pack, generation, key, i+1, name.Locale, name.Name, norm, w.queryGramText(pack, generation, norm, ""), name.Source); err != nil {
 			return err
 		}
 		if err := w.queryPinyin(pack, generation, key, name.Locale, name.Name); err != nil {
@@ -162,30 +197,15 @@ func (w *catalogBatchWriter) queryPinyin(pack, generation, key, locale, name str
 	if len(form.Syllables) == 0 {
 		return nil
 	}
-	grams := catalogQueryGramText(pack, generation, form.Full) + " " + strings.Join(catalogQueryGrams(form.Initials, true), " ")
-	if err = w.exec(`INSERT INTO catalog_query_pinyin(term_id,pack_id,generation_id,key_id,full_text,initials,grams) SELECT id,pack_id,generation_id,key_id,?,?,? FROM catalog_query_terms WHERE pack_id=? AND generation_id=? AND key_id=? AND role='name' AND locale=?`, form.Full, form.Initials, grams, pack, generation, key, locale); err != nil {
+	grams := w.queryGramText(pack, generation, form.Full, form.Initials)
+	if err = w.exec(catalogPinyinInsertSelect, pack, generation, key, locale, form.Full, form.Initials, grams); err != nil {
 		return err
 	}
-	// Lookup the term once per bounded group, rather than once per syllable.
-	// Keep scope triggers and the original syllable ordinals intact.
-	for start := 0; start < len(form.Syllables); start += 64 {
-		end := min(start+64, len(form.Syllables))
-		values := make([]string, end-start)
-		args := make([]any, 0, 3*(end-start)+4)
-		for i := start; i < end; i++ {
-			syllable := form.Syllables[i]
-			first, _ := utf8.DecodeRuneInString(syllable)
-			values[i-start] = "(?,?,?)"
-			args = append(args, i, syllable, string(first))
-		}
-		args = append(args, pack, generation, key, locale)
-		query := `WITH syllables(ordinal,value,initial) AS (VALUES ` + strings.Join(values, ",") + `)
- INSERT INTO catalog_query_pinyin_syllables(term_id,pack_id,generation_id,syllable_no,syllable,first_letter)
- SELECT t.id,t.pack_id,t.generation_id,s.ordinal,s.value,s.initial FROM catalog_query_terms t CROSS JOIN syllables s
- WHERE t.pack_id=? AND t.generation_id=? AND t.key_id=? AND t.role='name' AND t.locale=?`
-		if err = w.exec(query, args...); err != nil {
-			return err
-		}
+	// The ordered array lets SQLite resolve the scoped name once, then expand
+	// its syllables without generating SQL specific to the length of the name.
+	syllables, err := json.Marshal(form.Syllables)
+	if err != nil {
+		return err
 	}
-	return nil
+	return w.exec(catalogPinyinSyllablesInsertSelect, pack, generation, key, locale, string(syllables))
 }

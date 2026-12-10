@@ -25,7 +25,7 @@ type archiveSession struct {
 	reader    *zip.Reader
 	info      os.FileInfo
 	input     Input
-	sha       string
+	sha, sha1 string
 	entries   map[string]*zip.File
 	ambiguous map[string]bool
 }
@@ -113,10 +113,11 @@ func archiveSessionFromFile(ctx context.Context, input Input, f *os.File) (*arch
 	if _, err := io.Copy(io.MultiWriter(h256, h1), archiveContextReader{ctx, f}); err != nil {
 		return nil, err
 	}
-	if input.SHA1 != "" && hex.EncodeToString(h1.Sum(nil)) != input.SHA1 {
+	observedSHA1 := hex.EncodeToString(h1.Sum(nil))
+	if input.SHA1 != "" && observedSHA1 != input.SHA1 {
 		return nil, errors.New("selected archive SHA1 mismatch")
 	}
-	s := &archiveSession{file: f, reader: zr, info: info, input: input, sha: hex.EncodeToString(h256.Sum(nil)), entries: entries, ambiguous: ambiguous}
+	s := &archiveSession{file: f, reader: zr, info: info, input: input, sha: hex.EncodeToString(h256.Sum(nil)), sha1: observedSHA1, entries: entries, ambiguous: ambiguous}
 	if err := s.validate(); err != nil {
 		return nil, err
 	}
@@ -162,16 +163,20 @@ func (s *archiveSession) read(ctx context.Context, name string) ([]byte, error) 
 }
 
 func readArchiveEntry(ctx context.Context, entry *zip.File) ([]byte, error) {
+	return readArchiveEntryLimit(ctx, entry, 32<<20)
+}
+
+func readArchiveEntryLimit(ctx context.Context, entry *zip.File, limit int64) ([]byte, error) {
 	r, err := entry.Open()
 	if err != nil {
 		return nil, err
 	}
 	defer r.Close()
-	b, err := io.ReadAll(io.LimitReader(archiveContextReader{ctx, r}, 32<<20+1))
+	b, err := io.ReadAll(io.LimitReader(archiveContextReader{ctx, r}, limit+1))
 	if err != nil {
 		return nil, err
 	}
-	if len(b) > 32<<20 {
+	if int64(len(b)) > limit {
 		return nil, errors.New("entry exceeds demo read budget")
 	}
 	return b, nil

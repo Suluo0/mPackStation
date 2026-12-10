@@ -89,6 +89,9 @@ func (w *workspace) mountCachedSource(session *archiveSession, source string, ep
 	if err := w.ensureStore(); err != nil {
 		return false, err
 	}
+	if err := w.ensureLanguage(); err != nil {
+		return false, err
+	}
 	key, language, _ := w.segmentIdentity(source, session.sha)
 	index, segment, exists := w.store.Lookup(key)
 	if !exists {

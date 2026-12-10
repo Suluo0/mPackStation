@@ -26,6 +26,11 @@ func NewSorter() *Sorter {
 
 // NameKey returns a durable, binary-comparable Chinese collation key.
 func (s *Sorter) NameKey(value string) string {
+	return hex.EncodeToString(s.NameKeyBytes(value))
+}
+
+// NameKeyBytes returns the compact collation key before its hex encoding.
+func (s *Sorter) NameKeyBytes(value string) []byte {
 	s.buffer.Reset()
 	key := s.name.KeyFromString(&s.buffer, value)
 	supplementary := map[uint32]bool{}
@@ -38,7 +43,7 @@ func (s *Sorter) NameKey(value string) string {
 			supplementary[weight] = true
 		}
 	}
-	return hex.EncodeToString(chineseScriptOrder(key, supplementary))
+	return chineseScriptOrder(key, supplementary)
 }
 
 // IDKey returns a durable, binary-comparable ID collation key.

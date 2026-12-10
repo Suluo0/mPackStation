@@ -27,12 +27,21 @@ func modContentEnvironment(pack store.PackRecord) ([]byte, string) {
 	return catalogresolver.ModContentEnvironment(pack.MCVersion, pack.Loader, pack.LoaderVersion)
 }
 
-func (a *API) hasCurrentModContentParse(ctx context.Context, pack store.PackRecord, modID string) (bool, error) {
-	environment, environmentSHA256 := modContentEnvironment(pack)
-	if len(environment) == 0 || environmentSHA256 == "" {
-		return false, store.ErrInvalidArgument
+func (a *API) currentModContentRun(ctx context.Context, mod store.PackModRecord, environmentSHA256 string) (store.ModContentRunRecord, bool, error) {
+	if mod.SHA1 == "" {
+		return store.ModContentRunRecord{}, false, nil
 	}
-	return a.repo.HasCurrentScopedParse(ctx, pack.ID, modID, modContentParserVersion, environmentSHA256)
+	current, err := a.repo.HasCurrentScopedParse(ctx, mod.PackID, mod.ID, modContentParserVersion, environmentSHA256)
+	if err != nil || !current {
+		return store.ModContentRunRecord{}, false, err
+	}
+	run, err := a.repo.GetModContentRunBySHA(ctx, mod.ID, mod.SHA1)
+	if errors.Is(err, store.ErrNotFound) {
+		// Older versions could commit scoped evidence before the directory
+		// projection. Treat a missing legacy result as retryable work.
+		return store.ModContentRunRecord{}, false, nil
+	}
+	return run, err == nil && run.Status == "succeeded", err
 }
 
 var (
@@ -109,7 +118,8 @@ func (a *API) SubmitParseModContentOpts(ctx context.Context, packID, modID strin
 		if packErr != nil {
 			return nil, false, packErr
 		}
-		current, currentErr := a.hasCurrentModContentParse(ctx, pack, modID)
+		_, environmentSHA256 := modContentEnvironment(pack)
+		_, current, currentErr := a.currentModContentRun(ctx, mod, environmentSHA256)
 		if currentErr != nil {
 			return nil, false, currentErr
 		}
@@ -224,6 +234,7 @@ func (a *API) HandleParsePackContentTask(ctx context.Context, ex *task.Execution
 	for _, id := range p.ModIDs {
 		wanted[id] = true
 	}
+	_, environmentSHA256 := modContentEnvironment(pack)
 	summary := PackParseSummary{Failures: []string{}}
 	for i, mod := range mods {
 		if err := workgate.Checkpoint(ctx); err != nil {
@@ -237,7 +248,7 @@ func (a *API) HandleParsePackContentTask(ctx context.Context, ex *task.Execution
 		}
 		summary.Total++
 		if !p.Force {
-			current, currentErr := a.hasCurrentModContentParse(ctx, pack, mod.ID)
+			_, current, currentErr := a.currentModContentRun(ctx, mod, environmentSHA256)
 			if currentErr != nil {
 				return currentErr
 			}
@@ -357,15 +368,12 @@ func (a *API) parseAndPersistModContentOpts(ctx context.Context, packID, modID, 
 
 	// Idempotency: same sha1 already succeeded.
 	if !force && mod.SHA1 != "" {
-		current, currentErr := a.repo.HasCurrentScopedParse(ctx, packID, modID, modContentParserVersion, environmentSHA256)
-		if currentErr != nil {
-			return nil, currentErr
+		run, current, err := a.currentModContentRun(ctx, mod, environmentSHA256)
+		if err != nil {
+			return nil, err
 		}
 		if current {
-			if run, err := a.repo.GetModContentRunBySHA(ctx, mod.ID, mod.SHA1); err == nil && run.Status == "succeeded" {
-				return &ParseResult{TotalFiles: run.TotalFiles, ParsedCount: run.ParsedCount, DynamicCount: run.DynamicCount, ErrorCount: run.ErrorCount}, nil
-			}
-			return &ParseResult{}, nil
+			return &ParseResult{TotalFiles: run.TotalFiles, ParsedCount: run.ParsedCount, DynamicCount: run.DynamicCount, ErrorCount: run.ErrorCount}, nil
 		}
 	}
 
@@ -510,15 +518,12 @@ func (a *API) parseAndPersistModContentOpts(ctx context.Context, packID, modID, 
 
 	// Re-check after resolving the archive's measured identity and hash.
 	if !force {
-		current, currentErr := a.repo.HasCurrentScopedParse(ctx, packID, modID, modContentParserVersion, environmentSHA256)
-		if currentErr != nil {
-			return nil, currentErr
+		run, current, err := a.currentModContentRun(ctx, mod, environmentSHA256)
+		if err != nil {
+			return nil, err
 		}
 		if current {
-			if run, err := a.repo.GetModContentRunBySHA(ctx, mod.ID, mod.SHA1); err == nil && run.Status == "succeeded" {
-				return &ParseResult{TotalFiles: run.TotalFiles, ParsedCount: run.ParsedCount, DynamicCount: run.DynamicCount, ErrorCount: run.ErrorCount}, nil
-			}
-			return &ParseResult{}, nil
+			return &ParseResult{TotalFiles: run.TotalFiles, ParsedCount: run.ParsedCount, DynamicCount: run.DynamicCount, ErrorCount: run.ErrorCount}, nil
 		}
 	}
 
@@ -547,34 +552,25 @@ func (a *API) parseAndPersistModContentOpts(ctx context.Context, packID, modID, 
 		DeclaredModID: canonicalModID, DeclaredVersion: declaredVersion, DescriptorPath: descriptorPath,
 		CreatedAt: now, Definitions: scopedDefinitions(packID, runID, records),
 	}
-	if err := workgate.RetryWhenIdle(ctx, func(commitCtx context.Context) error {
-		return a.repo.PersistScopedParse(commitCtx, scoped)
-	}); err != nil {
-		a.finishModContentRun(ctx, runID, mod.PackID, mod.ID, mod.SHA1, "failed", 0, 0, 0, 0, "scoped database write failed", now)
-		return nil, &task.TaskError{Code: "db_error", Message: "failed to persist versioned parse evidence: " + err.Error()}
+	run := store.ModContentRunRecord{
+		ID: runID, PackID: mod.PackID, ModID: mod.ID, SHA1: mod.SHA1,
+		Status:     "succeeded",
+		TotalFiles: extracted.Stats.TotalFiles, ParsedCount: extracted.Stats.ParsedCount,
+		DynamicCount: extracted.Stats.DynamicCount, ErrorCount: extracted.Stats.ErrorCount,
+		StartedAt: now, FinishedAt: finishedAt,
 	}
-	// Atomically replace content rows and mark run as succeeded in one
-	// transaction so the two can never diverge.
+	detail := map[string]any{
+		"mod_id": mod.ID, "sha1": mod.SHA1,
+		"parsed_count":  extracted.Stats.ParsedCount,
+		"dynamic_count": extracted.Stats.DynamicCount,
+		"error_count":   extracted.Stats.ErrorCount,
+	}
 	if err := workgate.RetryWhenIdle(ctx, func(commitCtx context.Context) error {
-		return a.repo.ReplaceModContentAndFinishRun(commitCtx, mod.PackID, mod.ID, records, store.ModContentRunRecord{
-			ID: runID, PackID: mod.PackID, ModID: mod.ID, SHA1: mod.SHA1,
-			Status:     "succeeded",
-			TotalFiles: extracted.Stats.TotalFiles, ParsedCount: extracted.Stats.ParsedCount,
-			DynamicCount: extracted.Stats.DynamicCount, ErrorCount: extracted.Stats.ErrorCount,
-			StartedAt: now, FinishedAt: finishedAt,
-		}, scoped.Definitions...)
+		return a.repo.PublishModContentParse(commitCtx, scoped, records, run, "task:"+taskID, detail)
 	}); err != nil {
 		a.finishModContentRun(ctx, runID, mod.PackID, mod.ID, mod.SHA1, "failed", 0, 0, 0, 0, "database write failed", now)
-		return nil, &task.TaskError{Code: "db_error", Message: "failed to persist extracted content"}
+		return nil, &task.TaskError{Code: "db_error", Message: "failed to persist extracted content: " + err.Error()}
 	}
-
-	_ = store.AddModContentEvidence(ctx, a.repo, mod.PackID, "task:"+taskID, now,
-		"mod_content.parsed", mod.ID, map[string]any{
-			"mod_id": mod.ID, "sha1": mod.SHA1,
-			"parsed_count":  extracted.Stats.ParsedCount,
-			"dynamic_count": extracted.Stats.DynamicCount,
-			"error_count":   extracted.Stats.ErrorCount,
-		})
 
 	return &ParseResult{
 		TotalFiles:   extracted.Stats.TotalFiles,

@@ -29,6 +29,16 @@ type Recipe struct {
 // Parse interprets only known recipe layouts. Other types retain their body as
 // opaque evidence; callers may separately index mentions, never guessed edges.
 func Parse(body json.RawMessage) (Recipe, error) {
+	return parse(body, false)
+}
+
+// ParseArchiveRelations includes known archive-only layouts while callers of
+// Parse retain their versioned semantic output.
+func ParseArchiveRelations(body json.RawMessage) (Recipe, error) {
+	return parse(body, true)
+}
+
+func parse(body json.RawMessage, archiveLayouts bool) (Recipe, error) {
 	result := Recipe{Status: "parsed", Diagnostics: []string{}, References: []Reference{}}
 	if len(body) > 16<<20 {
 		return result, ErrBudget
@@ -108,7 +118,13 @@ func Parse(body json.RawMessage) (Recipe, error) {
 		}
 		return nil
 	}
-	switch result.Type {
+	layout := result.Type
+	// AE2 QuartzCuttingRecipe.CODEC encodes Ingredient.CODEC_NONEMPTY's
+	// ingredients list and ItemStack.STRICT_CODEC's result stack.
+	if archiveLayouts && layout == "ae2:quartz_cutting" {
+		layout = "minecraft:crafting_shapeless"
+	}
+	switch layout {
 	case "minecraft:crafting_shaped":
 		var key map[string]json.RawMessage
 		var pattern []string

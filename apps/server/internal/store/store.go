@@ -44,6 +44,10 @@ const CurrentSchemaVersion = 57
 // index-page eviction during publication; it is not a total-process heap cap.
 const writerPageCacheKiB = 64 * 1024
 
+// The writer keeps up to a suggested 32 MiB of TEMP pages per connection.
+// Name-order staging reuses pages in its private B-tree and still spills to disk.
+const writerTempPageCacheKiB = 32 * 1024
+
 // Amortize checkpoint I/O over 32 MiB of WAL pages rather than every 4 MiB.
 // Active readers can keep a larger WAL alive; this is a trigger, not a size cap.
 const writerWALCheckpointPages = 8192
@@ -62,7 +66,7 @@ func Open(path string) (*sql.DB, error) {
 	if err != nil {
 		return nil, fmt.Errorf("resolve database path: %w", err)
 	}
-	db, err := sql.Open("sqlite", absPath+fmt.Sprintf("?_pragma=busy_timeout(5000)&_pragma=foreign_keys(1)&_pragma=journal_mode(WAL)&_pragma=synchronous(NORMAL)&_pragma=cache_size(-%d)&_pragma=wal_autocheckpoint(%d)", writerPageCacheKiB, writerWALCheckpointPages))
+	db, err := sql.Open("sqlite", absPath+fmt.Sprintf("?_pragma=busy_timeout(5000)&_pragma=foreign_keys(1)&_pragma=journal_mode(WAL)&_pragma=synchronous(NORMAL)&_pragma=cache_size(-%d)&_pragma=temp.cache_size(-%d)&_pragma=wal_autocheckpoint(%d)", writerPageCacheKiB, writerTempPageCacheKiB, writerWALCheckpointPages))
 	if err != nil {
 		return nil, fmt.Errorf("open sqlite: %w", err)
 	}
@@ -107,6 +111,7 @@ func configure(db *sql.DB) error {
 		"PRAGMA journal_mode = WAL",
 		"PRAGMA synchronous = NORMAL",
 		fmt.Sprintf("PRAGMA cache_size = -%d", writerPageCacheKiB),
+		fmt.Sprintf("PRAGMA temp.cache_size = -%d", writerTempPageCacheKiB),
 		fmt.Sprintf("PRAGMA wal_autocheckpoint = %d", writerWALCheckpointPages),
 	} {
 		if _, err := db.Exec(pragma); err != nil {

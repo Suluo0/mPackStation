@@ -201,10 +201,7 @@ func (r *Repository) registerScopedFile(ctx context.Context, f PackScopedFile, a
 	if f.ID == "" || len(f.SHA256) != 64 {
 		return fmt.Errorf("invalid scoped file identity")
 	}
-	registered, err := r.db.ExecContext(ctx, `INSERT INTO file_objects(id,sha256,sha1,size_bytes,media_type,created_at) VALUES(?,?,?,?,?,?)
- ON CONFLICT(id) DO UPDATE SET sha1=CASE WHEN file_objects.sha1 IS NULL AND ? THEN excluded.sha1 ELSE file_objects.sha1 END
- WHERE file_objects.sha256=excluded.sha256 AND file_objects.size_bytes=excluded.size_bytes
- AND (file_objects.sha1 IS NULL OR excluded.sha1 IS NULL OR lower(file_objects.sha1)=lower(excluded.sha1))`, f.ID, f.SHA256, nullString(f.SHA1), f.SizeBytes, f.MediaType, at, f.Verified)
+	registered, err := r.db.ExecContext(ctx, catalogWriteFileObjectPrefix+`(?,?,?,?,?,?)`+catalogWriteFileObjectConflict+`?`+catalogWriteFileObjectConflictEnd, f.ID, f.SHA256, nullString(f.SHA1), f.SizeBytes, f.MediaType, at, f.Verified)
 	if err != nil {
 		return fmt.Errorf("register file object: %w", err)
 	}
@@ -220,7 +217,7 @@ func (r *Repository) registerScopedFile(ctx context.Context, f PackScopedFile, a
 		if f.Verified {
 			availability = "available"
 		}
-		if _, err := r.db.ExecContext(ctx, `INSERT INTO file_locations(file_id,location,availability,verified_at) VALUES(?,?,?,?) ON CONFLICT(file_id,location) DO UPDATE SET availability=excluded.availability,verified_at=excluded.verified_at`, f.ID, f.Location, availability, at); err != nil {
+		if _, err := r.db.ExecContext(ctx, catalogWriteFileLocationPrefix+`(?,?,?,?)`+catalogWriteFileLocationSuffix, f.ID, f.Location, availability, at); err != nil {
 			return fmt.Errorf("register file location: %w", err)
 		}
 	}
@@ -380,8 +377,23 @@ func (r *Repository) persistScopedParse(ctx context.Context, p ScopedParse) erro
 			return fmt.Errorf("record mod declaration: %w", err)
 		}
 	}
+	// Many recipes and tags reference the same vanilla materials. Within
+	// this transaction an already recorded reference key needs no SQL.
+	type key struct{ kind, registry, resource string }
+	referenceKeys := make(map[key]string)
+	ensureReferenceKey := func(ctx context.Context, packID, kind, registry, resource string) (string, error) {
+		k := key{kind, registry, resource}
+		if id, ok := referenceKeys[k]; ok {
+			return id, nil
+		}
+		id, err := r.ensureContentKey(ctx, packID, kind, registry, resource)
+		if err == nil {
+			referenceKeys[k] = id
+		}
+		return id, err
+	}
 	for _, d := range p.Definitions {
-		if err := r.PersistScopedDefinition(ctx, p.PackID, p.RunID, d); err != nil {
+		if err := r.persistScopedDefinition(ctx, p.PackID, p.RunID, d, ensureReferenceKey); err != nil {
 			return err
 		}
 	}
@@ -413,6 +425,10 @@ func (r *Repository) persistScopedParse(ctx context.Context, p ScopedParse) erro
 }
 
 func (r *Repository) PersistScopedDefinition(ctx context.Context, packID, runID string, d ScopedDefinition) error {
+	return r.persistScopedDefinition(ctx, packID, runID, d, r.ensureContentKey)
+}
+
+func (r *Repository) persistScopedDefinition(ctx context.Context, packID, runID string, d ScopedDefinition, ensureReferenceKey func(context.Context, string, string, string, string) (string, error)) error {
 	if d.ID == "" || d.KeyID == "" || d.ResourceKey == "" {
 		return ErrInvalidArgument
 	}
@@ -442,7 +458,7 @@ func (r *Repository) PersistScopedDefinition(ctx context.Context, packID, runID 
 		if err != nil {
 			return fmt.Errorf("create recipe definition: %w", err)
 		}
-		if err := r.persistRecipeTerms(ctx, packID, d.ID, d.Payload); err != nil {
+		if err := r.persistRecipeTerms(ctx, packID, d.ID, d.Payload, ensureReferenceKey); err != nil {
 			return err
 		}
 	case "tag":
@@ -482,7 +498,7 @@ func (r *Repository) PersistScopedDefinition(ctx context.Context, packID, runID 
 				if target == "" {
 					continue
 				}
-				targetKeyID, err := r.ensureContentKey(ctx, packID, keyKind, d.Registry, target)
+				targetKeyID, err := ensureReferenceKey(ctx, packID, keyKind, d.Registry, target)
 				if err != nil {
 					return err
 				}
@@ -503,9 +519,15 @@ func (r *Repository) PersistScopedDefinition(ctx context.Context, packID, runID 
 				keys = append(keys, key)
 			}
 			sort.Strings(keys)
-			for ordinal, key := range keys {
-				if _, err := r.execPrepared(ctx, `INSERT INTO content_text_bindings(pack_id,definition_id,role,ordinal,translation_key,evidence) VALUES(?,?,'translation',?,?,?)`, packID, d.ID, ordinal, key, `{"source":"language_file"}`); err != nil {
-					return fmt.Errorf("create language binding: %w", err)
+			for start := 0; start < len(keys); start += parseWriteBatchSize {
+				batch := keys[start:min(start+parseWriteBatchSize, len(keys))]
+				args := make([]any, 0, len(batch)*4)
+				for offset, key := range batch {
+					args = append(args, packID, d.ID, start+offset, key)
+				}
+				if _, err := r.execPrepared(ctx, `INSERT INTO content_text_bindings(pack_id,definition_id,role,ordinal,translation_key,evidence) VALUES `+
+					parseWriteValues(`(?,?,'translation',?,?,'{"source":"language_file"}')`, len(batch)), args...); err != nil {
+					return fmt.Errorf("create language bindings: %w", err)
 				}
 			}
 		}
@@ -524,7 +546,7 @@ func (r *Repository) ensureContentKey(ctx context.Context, packID, kind, registr
 	return id, err
 }
 
-func (r *Repository) persistRecipeTerms(ctx context.Context, packID, definitionID string, payload json.RawMessage) error {
+func (r *Repository) persistRecipeTerms(ctx context.Context, packID, definitionID string, payload json.RawMessage, ensureReferenceKey func(context.Context, string, string, string, string) (string, error)) error {
 	parsed, err := catalogrecipe.Parse(payload)
 	if err != nil {
 		return err
@@ -534,7 +556,7 @@ func (r *Repository) persistRecipeTerms(ctx context.Context, packID, definitionI
 		if ref.Kind == "item_tag" {
 			kind = "tag"
 		}
-		keyID, err := r.ensureContentKey(ctx, packID, kind, "item", ref.ID)
+		keyID, err := ensureReferenceKey(ctx, packID, kind, "item", ref.ID)
 		if err != nil {
 			return err
 		}

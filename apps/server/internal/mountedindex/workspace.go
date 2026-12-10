@@ -21,14 +21,16 @@ import (
 const workspaceIndexVersion = version + "-all-files-segment-v4"
 
 type indexJob struct {
-	source       string
-	path         string
-	priority     int
-	order, epoch uint64
-	state        string
-	done         chan struct{}
-	cancelSweep  context.CancelFunc
-	err          error
+	source          string
+	path            string
+	recipeRelations bool
+	recipeObserved  os.FileInfo
+	priority        int
+	order, epoch    uint64
+	state           string
+	done            chan struct{}
+	cancelSweep     context.CancelFunc
+	err             error
 }
 type sourceBinding struct {
 	Mounted
@@ -52,17 +54,18 @@ type previewResult struct {
 	SemanticStatus string
 }
 type workspaceStats struct {
-	Ready, Total, Queued, Running  int
-	Built, Reused                  int
-	FileBuilt, FileReused          int
-	FileBuildsByPath               map[string]int
-	BuildsBySource                 map[string]int
-	BuildsByIdentity               map[string]int
-	PublishOrder                   []string
-	Revision                       uint64
-	Segments                       int
-	IndexBytes, RecoveredTailBytes int64
-	BufferParses                   int
+	Ready, Total, Queued, Running               int
+	Built, Reused                               int
+	FileBuilt, FileReused                       int
+	FileBuildsByPath                            map[string]int
+	BuildsBySource                              map[string]int
+	BuildsByIdentity                            map[string]int
+	RecipeRelationsBuilt, RecipeRelationsReused int
+	PublishOrder                                []string
+	Revision                                    uint64
+	Segments                                    int
+	IndexBytes, RecoveredTailBytes              int64
+	BufferParses                                int
 }
 type workspaceSearch struct {
 	SourceRevisions              map[string]string
@@ -73,6 +76,7 @@ type workspaceSearch struct {
 	FailedSources                map[string]string
 	Total                        int
 	Hits                         []Hit
+	NextCursor                   string
 }
 type workspace struct {
 	mu                 sync.Mutex
@@ -95,9 +99,16 @@ type workspace struct {
 	jobs               map[string]*indexJob
 	ready              map[string]sourceBinding
 	partial            map[string]map[string]sourceBinding
+	recipeProbes       map[string]immediateRecipeProbe
+	recipeProbeClock   uint64
+	relationReady      map[string]sourceBinding
+	sourceNamespaces   map[string]string
+	sourceSelections   map[string]string
+	relationOrder      []string
 	epoch              map[string]uint64
 	buffers            map[string]editBuffer
 	sequence, revision uint64
+	relationRevision   uint64
 	stats              workspaceStats
 	// Smoke hooks are nil in the interactive demo. They pause real work at
 	// boundaries to verify priority and foreground access deterministically.
@@ -106,6 +117,8 @@ type workspace struct {
 	indexFile    string
 	storeInit    sync.Once
 	storeErr     error
+	languageInit sync.Once
+	languageErr  error
 }
 
 func newWorkspace(manifestFile, indexFile string) (*workspace, error) {
@@ -141,6 +154,9 @@ func openWorkspace(manifest Manifest, indexFile string, openFile func(context.Co
 	}
 	w := &workspace{inputs: map[string]Input{}, jobs: map[string]*indexJob{}, ready: map[string]sourceBinding{}, epoch: map[string]uint64{}, buffers: map[string]editBuffer{}, wake: make(chan struct{}, 1)}
 	w.pool.openFile = openFile
+	w.relationReady = make(map[string]sourceBinding)
+	w.sourceNamespaces = manifest.SourceNamespaces
+	w.sourceSelections = manifest.SourceSelections
 	w.languageSource = manifest.MinecraftSource
 	if w.languageSource == "" {
 		w.languageSource = "minecraft"
@@ -157,9 +173,14 @@ func openWorkspace(manifest Manifest, indexFile string, openFile func(context.Co
 		w.inputs[input.ModID] = input
 		w.order = append(w.order, input.ModID)
 	}
+	w.relationOrder = append([]string(nil), w.order...)
+	sort.Strings(w.relationOrder)
 	w.languageFile = manifest.MinecraftLanguage
 	w.indexFile = indexFile
 	if !lazy {
+		if err := w.ensureLanguage(); err != nil {
+			return nil, err
+		}
 		if err := w.ensureStore(); err != nil {
 			return nil, err
 		}
@@ -170,10 +191,7 @@ func openWorkspace(manifest Manifest, indexFile string, openFile func(context.Co
 func (w *workspace) ensureStore() error {
 	w.storeInit.Do(func() {
 		var store *indexContainer
-		err := w.loadLanguage()
-		if err == nil {
-			err = os.MkdirAll(filepath.Dir(w.indexFile), 0700)
-		}
+		err := os.MkdirAll(filepath.Dir(w.indexFile), 0700)
 		if err == nil {
 			store, err = openContainer(w.indexFile)
 		}
@@ -182,6 +200,11 @@ func (w *workspace) ensureStore() error {
 		w.mu.Unlock()
 	})
 	return w.storeErr
+}
+
+func (w *workspace) ensureLanguage() error {
+	w.languageInit.Do(func() { w.languageErr = w.loadLanguage() })
+	return w.languageErr
 }
 
 func (w *workspace) loadLanguage() error {
@@ -392,6 +415,10 @@ func (w *workspace) worker(ctx context.Context, background bool) {
 		}
 		var binding sourceBinding
 		var built bool
+		var recipeObserved os.FileInfo
+		if err == nil && chosen.recipeRelations {
+			recipeObserved, _ = os.Stat(w.inputs[chosen.source].File)
+		}
 		if err == nil {
 			binding, built, err = w.build(jobCtx, chosen, pinyinCache, background)
 		}
@@ -413,7 +440,21 @@ func (w *workspace) worker(ctx context.Context, background bool) {
 		if err == nil && w.ctx.Err() != nil {
 			err = w.ctx.Err()
 		}
-		if err == nil {
+		if chosen.recipeRelations && w.relationReady[chosen.source].Index != nil {
+			// A verified foreground cache hit may have mounted the same source
+			// while this background job was queued or checking the archive.
+			chosen.state = "ready"
+			err = nil
+		} else if err == nil && chosen.recipeRelations {
+			w.relationReady[chosen.source] = binding
+			w.relationRevision++
+			chosen.state = "ready"
+			if built {
+				w.stats.RecipeRelationsBuilt++
+			} else {
+				w.stats.RecipeRelationsReused++
+			}
+		} else if err == nil {
 			if chosen.path == "" {
 				w.ready[chosen.source] = binding
 			} else {
@@ -453,11 +494,15 @@ func (w *workspace) worker(ctx context.Context, background bool) {
 			w.stats.PublishOrder = append(w.stats.PublishOrder, event)
 		} else {
 			chosen.state = "failed"
+			if chosen.recipeRelations {
+				chosen.recipeObserved = recipeObserved
+				w.relationRevision++
+			}
 		}
 		chosen.err = err
 		close(chosen.done)
 		w.mu.Unlock()
-		if err == nil && w.afterPublish != nil {
+		if err == nil && !chosen.recipeRelations && w.afterPublish != nil {
 			w.afterPublish(w.ctx, chosen.source)
 		}
 	}
@@ -472,10 +517,20 @@ func (w *workspace) build(ctx context.Context, job *indexJob, pinyinCache map[st
 		pool = &w.backgroundPool
 	}
 	s, release, err := pool.acquire(ctx, input)
+	if job.recipeRelations && errors.Is(err, errArchiveChanged) && ctx.Err() == nil {
+		// acquire drops a pinned handle when its archive was replaced.
+		s, release, err = pool.acquire(ctx, input)
+	}
 	if err != nil {
 		return sourceBinding{}, false, err
 	}
 	defer release()
+	if job.recipeRelations {
+		return w.buildRecipeRelations(ctx, s)
+	}
+	if err := w.ensureLanguage(); err != nil {
+		return sourceBinding{}, false, err
+	}
 	key, langSHA, zh := w.segmentIdentity(job.source, s.sha)
 	if job.path != "" {
 		return w.buildFile(ctx, job, s, key, langSHA, zh, pinyinCache)
@@ -542,7 +597,7 @@ func (w *workspace) WaitAll(ctx context.Context) error {
 		ready := len(w.ready)
 		var failed error
 		for source, job := range w.jobs {
-			if job.state == "failed" && job.path == "" {
+			if job.state == "failed" && job.path == "" && !job.recipeRelations {
 				failed = fmt.Errorf("%s: %w", source, job.err)
 				break
 			}
@@ -566,8 +621,16 @@ func (w *workspace) WaitAll(ctx context.Context) error {
 func (w *workspace) invalidate(source string) {
 	w.mu.Lock()
 	defer w.mu.Unlock()
+	w.invalidateLocked(source)
+}
+
+func (w *workspace) invalidateLocked(source string) {
 	w.epoch[source]++
 	delete(w.ready, source)
+	if w.relationReady[source].Index != nil || w.jobs[source+recipeRelationJobSuffix] != nil {
+		delete(w.relationReady, source)
+		w.relationRevision++
+	}
 	for key, job := range w.jobs {
 		if key == source || strings.HasPrefix(key, source+"\x00") {
 			if job.cancelSweep != nil {

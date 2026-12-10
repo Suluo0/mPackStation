@@ -76,13 +76,14 @@ type ArchiveHit struct {
 
 // ArchiveSearch distinguishes incomplete coverage from an actual empty result.
 type ArchiveSearch struct {
-	Revision uint64            `json:"revision"`
-	Complete bool              `json:"complete"`
-	Ready    []string          `json:"ready"`
-	Pending  []string          `json:"pending"`
-	Failed   map[string]string `json:"failed"`
-	Items    []ArchiveHit      `json:"items"`
-	Total    int               `json:"total"`
+	Revision   uint64            `json:"revision"`
+	Complete   bool              `json:"complete"`
+	Ready      []string          `json:"ready"`
+	Pending    []string          `json:"pending"`
+	Failed     map[string]string `json:"failed"`
+	Items      []ArchiveHit      `json:"items"`
+	Total      int               `json:"total"`
+	NextCursor string            `json:"next_cursor,omitempty"`
 }
 
 func archiveError(err error) error {
@@ -120,7 +121,7 @@ func (a *API) archiveWorkspace(ctx context.Context, packID string) (*mountedinde
 	if err != nil {
 		return nil, nil, err
 	}
-	manifest := mountedindex.Manifest{}
+	manifest := mountedindex.Manifest{SourceNamespaces: map[string]string{}, SourceSelections: map[string]string{}}
 	selected := map[string]store.PackModRecord{}
 	modsDir := a.packModsDir(ctx, packID, pack.Name)
 	for _, m := range members {
@@ -141,6 +142,8 @@ func (a *API) archiveWorkspace(ctx context.Context, packID string) (*mountedinde
 		}
 		manifest.Inputs = append(manifest.Inputs, mountedindex.Input{ModID: m.ID, File: file, SHA1: m.SHA1})
 		selected[m.ID] = m
+		manifest.SourceNamespaces[m.ID] = m.ModID
+		manifest.SourceSelections[m.ID] = m.CurrentSelectionID
 	}
 	sort.Slice(manifest.Inputs, func(i, j int) bool { return manifest.Inputs[i].ModID < manifest.Inputs[j].ModID })
 	body, _ := json.Marshal(struct {
@@ -203,7 +206,7 @@ func (a *API) archiveWorkspace(ctx context.Context, packID string) (*mountedinde
 					return nil, os.ErrNotExist
 				}
 				actual, e := a.repo.GetPackModInPack(openCtx, packID, in.ModID)
-				if e != nil || actual.SHA1 != expected.SHA1 || actual.FileName != expected.FileName || !activeArchiveSelection(actual) {
+				if e != nil || actual.SHA1 != expected.SHA1 || actual.FileName != expected.FileName || actual.CurrentSelectionID != expected.CurrentSelectionID || !activeArchiveSelection(actual) {
 					return nil, mountedindex.ErrArchiveChanged
 				}
 				if actual.ModID == "minecraft" {
@@ -379,7 +382,7 @@ func (a *API) searchArchiveContent(ctx context.Context, packID, modID, text, kin
 }
 
 func archiveSearchDTO(w *mountedindex.Workspace, result mountedindex.SearchResult, source string) ArchiveSearch {
-	out := ArchiveSearch{Revision: result.Revision, Complete: result.Complete, Ready: append([]string{}, result.ReadySources...), Pending: append([]string{}, result.PendingSources...), Failed: map[string]string{}, Items: []ArchiveHit{}, Total: result.Total}
+	out := ArchiveSearch{Revision: result.Revision, Complete: result.Complete, Ready: append([]string{}, result.ReadySources...), Pending: append([]string{}, result.PendingSources...), Failed: map[string]string{}, Items: []ArchiveHit{}, Total: result.Total, NextCursor: result.NextCursor}
 	for id := range result.FailedSources {
 		out.Failed[id] = "无法索引原文件，请检查文件后重试"
 	}
@@ -406,4 +409,38 @@ func archiveSearchDTO(w *mountedindex.Workspace, result mountedindex.SearchResul
 		}
 	}
 	return out
+}
+
+// SearchArchiveRecipeRelations reads known-layout static references directly
+// from the mounted archive relation index, independently of catalog generation.
+func (a *API) SearchArchiveRecipeRelations(ctx context.Context, packID, item, role string, limit int, poll bool, cursor string) (ArchiveSearch, error) {
+	if !mountedindex.ValidRecipeRelationQuery(item, role) || limit < 1 || limit > 100 {
+		return ArchiveSearch{}, ErrInvalidArgument
+	}
+	if !poll {
+		defer a.beginIndexForeground()()
+	}
+	workspace, release, err := a.archiveWorkspace(ctx, packID)
+	if err != nil {
+		return ArchiveSearch{}, err
+	}
+	defer release()
+	if !poll && cursor == "" {
+		if err := workspace.MountCachedRecipeRelationSource(ctx, item); err != nil {
+			return ArchiveSearch{}, archiveError(err)
+		}
+		if role == "output" {
+			if err := workspace.ProbeRecipeOutput(ctx, item); err != nil {
+				return ArchiveSearch{}, archiveError(err)
+			}
+		}
+	}
+	result, err := workspace.SearchRecipeRelationsPage(ctx, item, role, limit, cursor)
+	if errors.Is(err, mountedindex.ErrInvalidRecipeRelationQuery) {
+		return ArchiveSearch{}, ErrInvalidArgument
+	}
+	if err != nil {
+		return ArchiveSearch{}, archiveError(err)
+	}
+	return archiveSearchDTO(workspace, result, ""), nil
 }

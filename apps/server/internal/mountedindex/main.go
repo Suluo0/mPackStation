@@ -36,6 +36,8 @@ type Manifest struct {
 	Missing                         []string
 	MinecraftJar, MinecraftLanguage string
 	MinecraftSource                 string
+	SourceNamespaces                map[string]string
+	SourceSelections                map[string]string
 }
 type Document struct {
 	ID, Kind, Path, NameEN, NameZH, Pinyin, Initials, Search string
@@ -45,6 +47,10 @@ type Index struct {
 	Version, SHA256, LanguageSHA256, Source string
 	Documents                               []Document
 	Postings                                map[uint64][]uint32
+	RecipeRelations                         map[string][]uint32
+	RecipeArchiveSHA1                       string
+	RecipeRelationTags                      recipeRelationTagIndex
+	recipeRelationError                     error
 	PartialPath                             string
 	Dependencies                            []string
 }

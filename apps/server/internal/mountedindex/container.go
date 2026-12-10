@@ -51,14 +51,15 @@ func (s *indexContainer) Parts(prefix string) []cachedPart {
 // indexContainer is the demo's one physical index file. A complete immutable
 // frame is its commit unit; readers never see a partly written segment.
 type indexContainer struct {
-	mu            sync.Mutex
-	file          *os.File
-	indexes       map[string]*Index
-	segments      map[string]segmentInfo
-	end           int64
-	decodedBytes  int64
-	compressor    *zlib.Writer
-	recoveredTail int64
+	mu                sync.Mutex
+	file              *os.File
+	indexes           map[string]*Index
+	recipeArchiveKeys map[string]string
+	segments          map[string]segmentInfo
+	end               int64
+	decodedBytes      int64
+	compressor        *zlib.Writer
+	recoveredTail     int64
 }
 
 func openContainer(file string) (*indexContainer, error) {
@@ -70,7 +71,7 @@ func openContainer(file string) (*indexContainer, error) {
 		f.Close()
 		return nil, fmt.Errorf("index already owned by another writer: %w", err)
 	}
-	s := &indexContainer{file: f, indexes: map[string]*Index{}, segments: map[string]segmentInfo{}}
+	s := &indexContainer{file: f, indexes: map[string]*Index{}, segments: map[string]segmentInfo{}, recipeArchiveKeys: map[string]string{}}
 	if err := s.recover(); err != nil {
 		s.Close()
 		return nil, err
@@ -153,7 +154,11 @@ func (s *indexContainer) recover() error {
 		if _, exists := s.indexes[record.Key]; exists {
 			return errors.New("duplicate committed index segment")
 		}
+		if record.Index.Version == recipeRelationsVersion {
+			record.Index.recipeRelationError = validateRecipeRelationPostings(record.Index)
+		}
 		s.indexes[record.Key] = record.Index
+		s.recordRecipeArchiveKey(record.Key, record.Index)
 		s.segments[record.Key] = segmentInfo{record.Key, offset, int64(n) + 48}
 		offset += int64(n) + 48
 	}
@@ -166,6 +171,19 @@ func (s *indexContainer) recover() error {
 		return s.file.Sync()
 	}
 	return nil
+}
+
+func (s *indexContainer) recordRecipeArchiveKey(key string, index *Index) {
+	if index.Version == recipeRelationsVersion && index.RecipeArchiveSHA1 != "" {
+		s.recipeArchiveKeys[index.RecipeArchiveSHA1] = key
+	}
+}
+
+func (s *indexContainer) lookupRecipeArchive(sha1 string) (string, *Index, segmentInfo) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	key := s.recipeArchiveKeys[sha1]
+	return key, s.indexes[key], s.segments[key]
 }
 
 func (s *indexContainer) Lookup(key string) (*Index, segmentInfo, bool) {

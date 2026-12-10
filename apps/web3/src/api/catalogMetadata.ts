@@ -56,3 +56,8 @@ export function suggestCatalogTags(pack:string,query:CatalogTagSuggestionQuery={
 export function countCatalogFilters(pack:string,query:CatalogFilterCountQuery,signal?:AbortSignal):Promise<CatalogFilterCountResult> {
   return get(`${base(pack)}/filter-counts?${params(query)}`,catalogFilterCountResultSchema,{signal});
 }
+
+const catalogSearchCoverageSchema = z.object({current: z.boolean(), missingModSources: z.boolean()});
+export function getCatalogSearchCoverage(pack: string, signal: AbortSignal) {
+  return get(`${base(pack)}/search-coverage`, catalogSearchCoverageSchema, {signal, cache: 'no-store'});
+}

@@ -18,6 +18,10 @@ func TestCatalogSearchPreparationCompletesVanillaOnlyPublication(t *testing.T) {
 	if current, err := f.app.repo.CatalogIsCurrent(ctx, f.packID); err != nil || !current {
 		t.Fatalf("fixture requires a current vanilla-only generation: %t %v", current, err)
 	}
+	coverage, err := f.app.GetCatalogSearchCoverage(ctx, f.packID)
+	if err != nil || !coverage.Current || !coverage.MissingModSources {
+		t.Fatalf("published vanilla-only coverage: %+v %v", coverage, err)
+	}
 	f.assertIdle(t)
 	type preparation struct {
 		admission CatalogSearchAdmission
@@ -41,6 +45,10 @@ func TestCatalogSearchPreparationCompletesVanillaOnlyPublication(t *testing.T) {
 	page, err := f.app.QueryCatalogResources(ctx, f.packID, resourcefs.Query{Kind: "item_model", Registry: "item", Text: "anchor", Limit: 20})
 	if err != nil || len(page.Resources) != 2 || page.Resources[0].ID != "alpha:anchor" || page.Resources[1].ID != "bravo:anchor" {
 		t.Fatalf("published cross-source query: %+v %v", page, err)
+	}
+	coverage, err = f.app.GetCatalogSearchCoverage(ctx, f.packID)
+	if err != nil || !coverage.Current || coverage.MissingModSources {
+		t.Fatalf("published mod coverage: %+v %v", coverage, err)
 	}
 	admission, err := f.app.PrepareCatalogSearch(ctx, f.packID)
 	if err != nil || !admission.Accepted || admission.State != "ready" {

@@ -11,6 +11,7 @@
 | GET | `/mods/{modId}/archive/preview` | 原文件预览；文本原样保留，支持常见光栅图；超过 1MiB 提示下载 |
 | GET | `/mods/{modId}/archive/recipes` | 单一来源的静态配方查询；`q`、`limit=1..100`、`cursor`、`revision` |
 | POST | `/archive/index` | JSON `{source:"",path:""}`：全包后台索引、空闲时优先补齐指定来源，或指定文件索引；202 |
+| GET | `/archive/recipe-relations` | `item`、`role=input\|output`、`limit=1..100`、`poll=1`、`cursor`；按物品查看归档静态配方 |
 | GET | `/archive/search` | `source`、`q`、`kind`、`limit=1..100`；已就绪结果及 ready/pending/failed/complete |
 
 目录响应是 `{items:[{path,name,directory,ambiguous}],next_cursor,total,revision}`。后续页必须携带初页 revision。搜索每条结果包含稳定来源 ID、原始路径和归档 revision；用它读取字节，不使用解析行 ID。指定来源搜索的 complete 只描述该来源。
@@ -26,6 +27,20 @@
 每个请求最多处理 4,000 个配方正文或 64 MiB 的解压字节。到达分页预算时，`items` 即使为空仍可携带有效续页游标。超出单文件 16 MiB 或解析限制返回 `422 archive_unavailable`。服务最多同时执行两个单模组扫描，繁忙时返回 `503 archive_busy`。已失效的归档版本返回 `409 archive_changed`。
 
 [真实 Go 响应 fixture](../../../apps/web3/src/api/fixtures/archiveRecipes.json)
+
+## 整包物品配方关系
+
+`item` 接受最多 512 字节的精确 `namespace:id`。`role=output` 查询静态产出，`role=input` 查询静态用途。输入也能用 URL 编码的 `#namespace:id` 查询显式标签引用。普通物品用途先返回直接引用。所有来源就绪后，补充由当前选中归档的静态物品标签能够解析到的标签用途，包括可解析的嵌套标签。遇到覆盖、移除和无法确定的标签定义时保留直接结果。结果反映原包定义中的静态声明，加载条件、游戏内覆盖和运行时生成需要在游戏内确认。未支持布局和无效定义没有可查询的槽位。AE2 石英切割的已知材料列表及产出字段同样可查。
+
+响应沿用 `{revision,complete,ready,pending,failed,items,total}`。原始定位保留 `source`、`path` 及该 JAR 的 SHA-256 `revision`，同一个配方文件的多槽命中合并。来源正在补齐时，`total` 统计此时可显示的结果，可能继续变化。来源失败时，`failed` 报告对应来源，其他已读取来源继续可查。全部来源就绪时 `complete=true`。`poll=1` 获取新结果且不延长后台等待窗口。
+
+结果按来源 ID、归档路径排序，每页默认 30 条。没有待处理来源且存在后续结果时返回 `next_cursor`。续页带相同 `item`、`role` 和返回的 `cursor`，`total` 保持全结果计数。游标绑定当前来源选择及验证过的归档修订。查询或来源改变后旧游标返回 `409 archive_changed`，格式有误返回 400。
+
+首次主动查询产出时，如果对应命名空间的分段还未就绪，会在该选中 JAR 内核对同名路径 `data/<namespace>/recipe/<id>.json` 和 `data/<namespace>/recipes/<id>.json`。每份正文最多读取 1 MiB，只有解析出的实际产出 ID 相符才立即返回。这个来源仍显示待准备，轮询会保留已验证的原文定位，再以完成后去重的结果为准。其他路径及跨来源命中由空闲索引继续找全。
+
+关系索引只在请求该入口时启动。它在空闲时优先准备对应命名空间的来源，并为每个来源在 `main.midx` 保存可复用的版本化分段。对应命名空间存在已选摘要匹配的分段时，重开后首个请求可先校验并立即使用该分段。普通原文件路径搜索不会发起关系构建。关系分段保留原文件定位和关系，按原始路径预览时仍核对选中归档修订。每来源最多读取 128 MiB 的配方正文，单正文不超过 16 MiB，保存最多 250,000 条去重后的关系。预算超限、归档校验失败或配方路径重复时，该来源报告失败。轮询可在失败来源的文件出现或改变后重新准备该来源。
+
+[真实 Go 关系响应 fixture](../../../apps/web3/src/api/fixtures/archiveRecipeRelations.json)
 
 ## 渐进归档索引
 

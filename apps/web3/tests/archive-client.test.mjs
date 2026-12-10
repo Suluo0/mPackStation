@@ -5,13 +5,16 @@ import {readFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 
 const compiled=await build({
-  stdin: {contents: "export * from './src/api/archive'; export {listModSearchSources} from './src/api/mods'; export {prepareCatalogSearch} from './src/api/catalog';",
+  stdin: {contents: "export * from './src/api/archive'; export {listModSearchSources} from './src/api/mods'; export {prepareCatalogSearch} from './src/api/catalog'; export {getCatalogSearchCoverage} from './src/api/catalogMetadata';",
     resolveDir: fileURLToPath(new URL('../', import.meta.url)), loader: 'js'},
   bundle:true, write:false, platform:'node', format:'esm',
 });
 const api=await import('data:text/javascript;base64,'+Buffer.from(compiled.outputFiles[0].text).toString('base64'));
-const fixture=JSON.parse(await readFile(new URL('../src/api/fixtures/archive.json',import.meta.url),'utf8'));
-fixture.recipes=JSON.parse(await readFile(new URL('../src/api/fixtures/archiveRecipes.json',import.meta.url),'utf8'));
+const loadFixture = async name => JSON.parse(await readFile(new URL(`../src/api/fixtures/${name}.json`, import.meta.url), 'utf8'));
+const [fixture, recipes, relations, coverageFixture] = await Promise.all([
+  loadFixture('archive'), loadFixture('archiveRecipes'), loadFixture('archiveRecipeRelations'), loadFixture('catalogSearchCoverage'),
+]);
+fixture.recipes = recipes;
 async function mocked(run,fetcher){
   const oldFetch=globalThis.fetch,oldWindow=globalThis.window;
   globalThis.window={setTimeout,clearTimeout};globalThis.fetch=fetcher;
@@ -68,8 +71,7 @@ test('progressive archive polling can refresh without signalling new search acti
 });
 
 test('foreground source discovery and semantic admission accept actual Go HTTP fixtures', async () => {
-  const load = async name => JSON.parse(await readFile(new URL(`../src/api/fixtures/${name}.json`, import.meta.url), 'utf8'));
-  const [sourceFixture, admissionFixture] = await Promise.all([load('modSearchSources'), load('catalogSearchAdmission')]);
+  const [sourceFixture, admissionFixture] = await Promise.all([loadFixture('modSearchSources'), loadFixture('catalogSearchAdmission')]);
   const pack = sourceFixture.items[0].packId;
   await mocked(async () => {
     const members = await api.listModSearchSources(pack, new AbortController().signal);
@@ -85,4 +87,65 @@ test('foreground source discovery and semantic admission accept actual Go HTTP f
     assert.equal(options.body, undefined);
     return Response.json(admissionFixture, {status: 202});
   });
+});
+
+
+test('archive relation reads retain pending source revisions, encode tag roles and page with the returned cursor', async () => {
+  const signal = new AbortController().signal;
+  const pack = '包 /';
+  const cases = [
+    {item: 'ae2:dense_plate', role: 'output', poll: false, expected: relations.provisional},
+    {item: 'ae2:dense_plate', role: 'output', poll: true, expected: relations.provisionalPoll},
+    {item: '#ae2:metal_ingots', role: 'input', poll: true, expected: relations.explicitTag},
+    {item: 'demo:page_input', role: 'input', poll: false, expected: relations.firstPage},
+    {item: 'demo:page_input', role: 'input', poll: true, cursor: relations.firstPage.next_cursor, expected: relations.secondPage},
+  ];
+  const provisional = relations.provisional.items[0];
+  assert.ok(relations.provisional.pending.includes(provisional.source));
+  assert.ok(!relations.provisional.ready.includes(provisional.source));
+  assert.match(provisional.revision, /^[a-f0-9]{64}$/);
+  assert.equal(relations.provisionalPoll.items[0].revision, provisional.revision);
+  assert.ok(relations.firstPage.next_cursor);
+  for (const {item, role, poll, cursor, expected} of cases) {
+    await mocked(async () => {
+      const result = await api.searchArchiveRecipeRelations(pack, item, role, signal, poll, cursor);
+      assert.deepEqual(result, expected);
+    }, async (url, options) => {
+      const request = new URL(url, 'http://localhost');
+      assert.equal(request.pathname, '/api/packs/%E5%8C%85%20%2F/archive/recipe-relations');
+      assert.equal(request.hash, '');
+      assert.deepEqual(Object.fromEntries(request.searchParams), {
+        item, role, limit: '30', ...(poll ? {poll: '1'} : {}), ...(cursor ? {cursor} : {}),
+      });
+      assert.equal(options.method ?? 'GET', 'GET');
+      assert.equal(options.body, undefined);
+      assert.equal(options.cache, 'no-store');
+      assert.ok(options.signal instanceof AbortSignal);
+      return Response.json(expected);
+    });
+  }
+  await mocked(async () => {
+    await assert.rejects(api.searchArchiveRecipeRelations(pack, 'demo:page_input', 'input', signal, false, relations.firstPage.next_cursor),
+      error => error.status === 409 && error.code === 'archive_changed');
+  }, async () => Response.json(fixture.stale, {status: 409}));
+});
+
+test('catalog search coverage is a read-only GET with both status booleans', async () => {
+  const signal = new AbortController().signal;
+  await mocked(async () => {
+    const coverage = await api.getCatalogSearchCoverage('包 /', signal);
+    assert.deepEqual(coverage, coverageFixture);
+    assert.equal(coverage.current, false);
+    assert.equal(coverage.missingModSources, true);
+  }, async (url, options) => {
+    assert.equal(url, '/api/packs/%E5%8C%85%20%2F/catalog/search-coverage');
+    assert.equal(options.method ?? 'GET', 'GET');
+    assert.equal(options.body, undefined);
+    assert.equal(options.cache, 'no-store');
+    assert.ok(options.signal instanceof AbortSignal);
+    return Response.json(coverageFixture);
+  });
+  await mocked(async () => {
+    await assert.rejects(api.getCatalogSearchCoverage('p', signal), /expected boolean/);
+  }, async () => Response.json({current: false}));
 });

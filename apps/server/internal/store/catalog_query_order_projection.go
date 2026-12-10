@@ -2,6 +2,7 @@ package store
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 	"fmt"
 	"sort"
@@ -63,19 +64,19 @@ func (w *catalogBatchWriter) stageNameOrders(pack, generation string) error {
 		if err := workgate.Checkpoint(w.ctx); err != nil {
 			return err
 		}
-		rows, err := w.repo.db.QueryContext(w.ctx, `SELECT key_id,resource_id,kind,registry,sort_key FROM catalog_query_entries WHERE pack_id=? AND generation_id=? AND key_id>? ORDER BY key_id LIMIT 64`, pack, generation, last)
+		rows, err := w.repo.db.QueryContext(w.ctx, `SELECT key_id,resource_id FROM catalog_query_entries WHERE pack_id=? AND generation_id=? AND key_id>? ORDER BY key_id LIMIT 64`, pack, generation, last)
 		if err != nil {
 			return err
 		}
 		type entry struct {
-			key, id, kind, registry, base string
-			names                         map[string]string
+			key, id string
+			names   map[string]string
 		}
 		entries := []entry{}
 		positions := map[string]int{}
 		for rows.Next() {
 			var item entry
-			if err = rows.Scan(&item.key, &item.id, &item.kind, &item.registry, &item.base); err != nil {
+			if err = rows.Scan(&item.key, &item.id); err != nil {
 				rows.Close()
 				return err
 			}
@@ -130,7 +131,7 @@ func (w *catalogBatchWriter) stageNameOrders(pack, generation string) error {
 			if fallback == "" {
 				fallback = item.id
 			}
-			cache := map[string]string{}
+			cache := map[string][]byte{}
 			locales := []string{""}
 			for locale := range item.names {
 				if locale != "" {
@@ -150,10 +151,10 @@ func (w *catalogBatchWriter) stageNameOrders(pack, generation string) error {
 				}
 				key, ok := cache[value]
 				if !ok {
-					key = w.sorter.NameKey(value)
+					key = w.sorter.NameKeyBytes(value)
 					cache[value] = key
 				}
-				if err = w.exec(`INSERT INTO `+"temp."+stage+`(key_id,locale,kind,registry,name_order,base_order) VALUES(?,?,?,?,?,?)`, item.key, locale, item.kind, item.registry, key, item.base); err != nil {
+				if err = w.exec(`INSERT INTO `+"temp."+stage+`(key_id,locale,name_order) VALUES(?,?,?)`, item.key, locale, key); err != nil {
 					return err
 				}
 			}
@@ -163,17 +164,26 @@ func (w *catalogBatchWriter) stageNameOrders(pack, generation string) error {
 	}
 }
 
-const catalogNameOrderColumns = "locale,kind,registry,name_order,base_order,key_id"
+const catalogNameOrderStageColumns = "locale,name_order,key_id"
 
 func catalogNameOrderStageSQL(stage string) string {
 	return "CREATE TEMP TABLE " + stage + ` (
-		locale TEXT NOT NULL, kind TEXT NOT NULL, registry TEXT NOT NULL,
-		name_order TEXT NOT NULL, base_order TEXT NOT NULL, key_id TEXT NOT NULL,
-		PRIMARY KEY (` + catalogNameOrderColumns + `)) WITHOUT ROWID`
+		locale TEXT NOT NULL,
+		name_order BLOB NOT NULL, key_id TEXT NOT NULL,
+		PRIMARY KEY (` + catalogNameOrderStageColumns + `)) WITHOUT ROWID`
 }
 
 func catalogNameOrderWindowSQL(stage string) string {
-	return " FROM temp." + stage + " WHERE (" + catalogNameOrderColumns + ")>(?,?,?,?,?,?) ORDER BY " + catalogNameOrderColumns + " LIMIT ?"
+	return " FROM temp." + stage + " WHERE (" + catalogNameOrderStageColumns + ")>(?,?,?) ORDER BY " + catalogNameOrderStageColumns + " LIMIT ?"
+}
+
+// Use the existing entry key to recover immutable metadata as each compact
+// window is copied. Hex restores the durable TEXT key's bytewise ordering.
+func catalogNameOrderCopySQL(window string) string {
+	return `INSERT INTO main.catalog_query_name_orders(pack_id,generation_id,key_id,locale,kind,registry,name_order,base_order)
+		SELECT q.pack_id,q.generation_id,n.key_id,n.locale,q.kind,q.registry,lower(hex(n.name_order)),q.sort_key
+		FROM (SELECT ` + catalogNameOrderStageColumns + window + `) n
+		CROSS JOIN catalog_query_entries q WHERE q.pack_id=? AND q.generation_id=? AND q.key_id=n.key_id`
 }
 
 // The TEMP B-tree maintains its order incrementally. The single canonical
@@ -183,27 +193,24 @@ func (w *catalogBatchWriter) copyNameOrderStage(stage, pack, generation string) 
 	if err := w.flush(); err != nil {
 		return err
 	}
-	var cursor [6]string
+	var locale, key string
+	name := []byte{}
 	window := catalogNameOrderWindowSQL(stage)
-	const insert = "INSERT INTO main.catalog_query_name_orders(pack_id,generation_id," + catalogNameOrderColumns + ") SELECT ?,?," + catalogNameOrderColumns
+	insert := catalogNameOrderCopySQL(window)
 	for {
 		if err := workgate.Checkpoint(w.ctx); err != nil {
 			return err
 		}
-		args := []any{cursor[0], cursor[1], cursor[2], cursor[3], cursor[4], cursor[5], catalogNameOrderCopyBatch}
-		rows, err := w.repo.db.QueryContext(w.ctx, "SELECT "+catalogNameOrderColumns+window, args...)
-		if err != nil {
-			return err
+		args := []any{locale, name, key, catalogNameOrderCopyBatch}
+		// SQLite can walk the indexed window without decoding and returning
+		// every row to Go just to retain the final composite key.
+		cursorArgs := []any{locale, name, key, 1, catalogNameOrderCopyBatch - 1}
+		err := w.repo.db.QueryRowContext(w.ctx, "SELECT "+catalogNameOrderStageColumns+window+" OFFSET ?", cursorArgs...).Scan(&locale, &name, &key)
+		count := catalogNameOrderCopyBatch
+		if errors.Is(err, sql.ErrNoRows) {
+			err = w.repo.db.QueryRowContext(w.ctx, "SELECT count(*) FROM (SELECT 1"+window+")", args...).Scan(&count)
 		}
-		count := 0
-		for rows.Next() {
-			if err := rows.Scan(&cursor[0], &cursor[1], &cursor[2], &cursor[3], &cursor[4], &cursor[5]); err != nil {
-				rows.Close()
-				return err
-			}
-			count++
-		}
-		if err := errors.Join(rows.Err(), rows.Close()); err != nil || count == 0 {
+		if err != nil || count == 0 {
 			return err
 		}
 		if err := workgate.Checkpoint(w.ctx); err != nil {
@@ -214,7 +221,7 @@ func (w *catalogBatchWriter) copyNameOrderStage(stage, pack, generation string) 
 		err = w.repo.WithTx(w.ctx, func(tx *Repository) error {
 			writeAt := time.Now()
 			defer func() { writeDuration = time.Since(writeAt) }()
-			result, err := tx.db.ExecContext(w.ctx, insert+window, append([]any{pack, generation}, args...)...)
+			result, err := tx.db.ExecContext(w.ctx, insert, append(args, pack, generation)...)
 			w.metrics.Statements++
 			if err != nil {
 				return err
