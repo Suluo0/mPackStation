@@ -40,6 +40,7 @@ type ArtifactRecord struct {
 	ID, PackID, PackVersionID, TaskID, Path, FileName, SHA256, SourceFingerprint, Status, Kind string
 	SizeBytes                                                                                  int64
 	CreatedAt                                                                                  int64
+	LatestBuild                                                                                bool // list projection, never part of the artifact identity
 }
 
 // ExportDirRecord is a user-approved absolute directory for generated files.
@@ -99,8 +100,47 @@ func (r *Repository) HasBlockedDeliveryCheck(ctx context.Context, packID, versio
 	return n > 0, nil
 }
 
+// SelectRunArtifact runs inside the successful build's commit, including for
+// a verified cache hit. Other export formats do not affect game installation.
+func (r *Repository) SelectRunArtifact(ctx context.Context, artifact ArtifactRecord) error {
+	if artifact.Kind != "mrpack" {
+		return nil
+	}
+	result, err := r.db.ExecContext(ctx, `INSERT INTO pack_run_artifacts(pack_id,artifact_id)
+		SELECT pack_id,id FROM artifacts WHERE pack_id=? AND id=? AND status='ready' AND kind='mrpack'
+		AND source_fingerprint=? AND sha256=?
+		ON CONFLICT(pack_id) DO UPDATE SET artifact_id=excluded.artifact_id`,
+		artifact.PackID, artifact.ID, artifact.SourceFingerprint, artifact.SHA256)
+	if err != nil {
+		return fmt.Errorf("select run artifact: %w", err)
+	}
+	if count, err := result.RowsAffected(); err != nil {
+		return err
+	} else if count != 1 {
+		return ErrConflict
+	}
+	return nil
+}
+
+// RunArtifactID preserves the most recent ready output for legacy projects
+// that have not recorded a successful build since migration 58.
+func (r *Repository) RunArtifactID(ctx context.Context, packID string) (string, error) {
+	var id string
+	err := r.db.QueryRowContext(ctx, `SELECT COALESCE(
+		(SELECT a.id FROM pack_run_artifacts p JOIN artifacts a ON a.pack_id=p.pack_id AND a.id=p.artifact_id
+		 WHERE p.pack_id=? AND a.kind='mrpack' AND a.status='ready'),
+		(SELECT id FROM artifacts WHERE pack_id=? AND kind='mrpack' AND status='ready'
+		 ORDER BY created_at DESC,id DESC LIMIT 1), '')`, packID, packID).Scan(&id)
+	return id, err
+}
+
 func (r *Repository) ListArtifacts(ctx context.Context, packID, versionID string) ([]ArtifactRecord, error) {
-	rows, err := r.db.QueryContext(ctx, `SELECT id,pack_id,COALESCE(pack_version_id,''),COALESCE(task_id,''),path,file_name,sha256,size_bytes,source_fingerprint,status,kind,created_at FROM artifacts WHERE pack_id=? AND (?='' OR pack_version_id=?) ORDER BY created_at DESC,id DESC`, packID, versionID, versionID)
+	rows, err := r.db.QueryContext(ctx, `SELECT id,pack_id,COALESCE(pack_version_id,''),COALESCE(task_id,''),
+		path,file_name,sha256,size_bytes,source_fingerprint,status,kind,created_at,
+		kind='mrpack' AND status='ready' AND EXISTS(
+			SELECT 1 FROM pack_run_artifacts p WHERE p.pack_id=a.pack_id AND p.artifact_id=a.id
+		)
+		FROM artifacts a WHERE pack_id=? AND (?='' OR pack_version_id=?) ORDER BY created_at DESC,id DESC`, packID, versionID, versionID)
 	if err != nil {
 		return nil, fmt.Errorf("list artifacts: %w", err)
 	}
@@ -108,7 +148,7 @@ func (r *Repository) ListArtifacts(ctx context.Context, packID, versionID string
 	var out []ArtifactRecord
 	for rows.Next() {
 		var a ArtifactRecord
-		if err := rows.Scan(&a.ID, &a.PackID, &a.PackVersionID, &a.TaskID, &a.Path, &a.FileName, &a.SHA256, &a.SizeBytes, &a.SourceFingerprint, &a.Status, &a.Kind, &a.CreatedAt); err != nil {
+		if err := rows.Scan(&a.ID, &a.PackID, &a.PackVersionID, &a.TaskID, &a.Path, &a.FileName, &a.SHA256, &a.SizeBytes, &a.SourceFingerprint, &a.Status, &a.Kind, &a.CreatedAt, &a.LatestBuild); err != nil {
 			return nil, err
 		}
 		out = append(out, a)

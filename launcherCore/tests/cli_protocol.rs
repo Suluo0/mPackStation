@@ -90,7 +90,7 @@ fn launch_uses_java_metadata_and_emits_only_one_outcome_for_each_invocation() {
         b"fixture, never opened",
     )
     .unwrap();
-    for (major, should_start) in [(17, false), (21, true)] {
+    for (major, should_start) in [(0, false), (17, false), (21, true)] {
         #[cfg(windows)]
         let (extension, script) = (
             "cmd",
@@ -102,6 +102,15 @@ fn launch_uses_java_metadata_and_emits_only_one_outcome_for_each_invocation() {
             format!("#!/bin/sh\nif [ \"$1\" = -version ]; then\n  echo 'openjdk version \"{major}.0.1\"' >&2\n  exit 0\nfi\nprintf 'fixture launch %s\\n' \"$*\"\nexit 7\n"),
         );
         let java = root.join(format!("java-{major}.{extension}"));
+        let script = if major == 0 {
+            if cfg!(windows) {
+                "@exit /b 1\r\n".to_string()
+            } else {
+                "#!/bin/sh\nexit 1\n".to_string()
+            }
+        } else {
+            script
+        };
         fs::write(&java, script).unwrap();
         #[cfg(unix)]
         {
@@ -140,7 +149,12 @@ fn launch_uses_java_metadata_and_emits_only_one_outcome_for_each_invocation() {
             assert_eq!(events.last().unwrap()["type"], "exit");
             assert_eq!(events.last().unwrap()["code"], 7);
         } else {
-            assert_eq!(results[0]["error"], "JavaVersionIncompatible", "{events:?}");
+            let expected = if major == 0 {
+                "JavaProbeFailed"
+            } else {
+                "JavaVersionIncompatible"
+            };
+            assert_eq!(results[0]["error"], expected, "{events:?}");
             assert!(!events
                 .iter()
                 .any(|event| event["type"] == "log" || event["type"] == "exit"));

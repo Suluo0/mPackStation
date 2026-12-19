@@ -42,6 +42,9 @@ pub enum LauncherError {
     #[error("Java 版本不兼容: 找到 {found}, 需要 {required}+")]
     JavaVersionIncompatible { found: String, required: u32 },
 
+    #[error("检测到 Java，但无法确认版本。请检查 Java 是否能正常启动。")]
+    JavaProbeFailed,
+
     // --- 认证错误 (5x) ---
     #[error("未登录，请先执行 auth login")]
     NotLoggedIn,
@@ -86,6 +89,7 @@ impl LauncherError {
             Self::UnsafePath(_) => 33,
             Self::JavaNotFound { .. } => 40,
             Self::JavaVersionIncompatible { .. } => 41,
+            Self::JavaProbeFailed => 42,
             Self::NotLoggedIn => 50,
             Self::AuthFailed(_) => 51,
             Self::TokenRefreshFailed => 52,
@@ -116,6 +120,9 @@ impl LauncherError {
             Self::JavaVersionIncompatible { .. } => {
                 Some("Java 版本不兼容，请安装对应版本的 Java 或使用 --java 指定")
             }
+            Self::JavaProbeFailed => {
+                Some("请运行 java -version 检查 Java，或使用 --java 指定可用的程序")
+            }
             Self::NotLoggedIn => Some("请先执行 mpack-launcher auth login 登录"),
             Self::TokenRefreshFailed => Some("Token 刷新失败，请重新登录"),
             Self::LoaderIncompatible { .. } => {
@@ -140,6 +147,7 @@ impl LauncherError {
             Self::UnsafePath(_) => "UnsafePath",
             Self::JavaNotFound { .. } => "JavaNotFound",
             Self::JavaVersionIncompatible { .. } => "JavaVersionIncompatible",
+            Self::JavaProbeFailed => "JavaProbeFailed",
             Self::NotLoggedIn => "NotLoggedIn",
             Self::AuthFailed(_) => "AuthFailed",
             Self::TokenRefreshFailed => "TokenRefreshFailed",

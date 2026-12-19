@@ -50,7 +50,8 @@ export function mergeRunLog<T extends {seq: number}>(collected: Map<number, T>, 
 }
 
 export const levelOf = (line: {level: string}) => line.level.trim().toUpperCase() || 'RAW';
-export function runSessionStatusText(status: string): string {
+export function runSessionStatusText(status: string, stoppedByUser = false): string {
+  if (status === 'exited' && stoppedByUser) return '已强制结束';
   const labels: Record<string, string> = {
     starting: '启动中', running: '运行中', exited: '已结束', failed: '异常结束', lost: '运行状态未知',
   };

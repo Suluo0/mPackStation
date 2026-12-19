@@ -7,7 +7,7 @@ import {get, post} from './http';
 
 export type LauncherInstallInput = {
   // 已装过的目录走重装/修复：给 versionId。
-  // 首次安装：给 artifactId（该包构建出的 mrpack），版本信息由包内 manifest 决定。
+  // 首次安装或主动更新整合包时给 artifactId，版本信息由包内 manifest 决定。
   version?: string;
   loader?: string;
   // 加载器版本（如 0.16.14）；留空由启动器取 latest。
@@ -109,7 +109,7 @@ export const memoryPlanSchema = z.object({
   max_mb: z.number(),
   xms_mb: z.number(),
   jvm_args: z.array(z.string()),
-  notes: z.array(z.string()),
+  notes: z.array(z.string()).nullable().transform(notes => notes ?? []),
 });
 export type MemoryPlan = z.infer<typeof memoryPlanSchema>;
 
@@ -181,6 +181,7 @@ export const runSessionSchema = z.object({
   observing: z.boolean().optional(),
   canStop: z.boolean().optional(),
   canConfirmClosed: z.boolean().optional(),
+  stoppedByUser: z.boolean().optional(),
 });
 export type RunSession = z.infer<typeof runSessionSchema>;
 

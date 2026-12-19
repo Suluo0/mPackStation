@@ -4,6 +4,7 @@ use crate::mrpack::{archive::checked_target, safe_join_relative};
 use crate::Result;
 use serde::{de::DeserializeOwned, Deserialize, Serialize};
 use sha2::{Digest, Sha256};
+use std::collections::BTreeMap;
 use std::fs::{self, File, OpenOptions};
 use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
@@ -25,11 +26,12 @@ struct Fingerprint {
     sha256: [u8; 32],
 }
 
-#[derive(Serialize, Deserialize)]
+#[derive(Clone, Serialize, Deserialize)]
 struct FileChange {
     path: String,
     before: Option<Fingerprint>,
-    after: Fingerprint,
+    // None is a removal. Older journals always contain a concrete fingerprint.
+    after: Option<Fingerprint>,
 }
 
 #[derive(Serialize, Deserialize)]
@@ -38,6 +40,66 @@ struct Journal {
     input: String,
     receipt: serde_json::Value,
     files: Vec<FileChange>,
+    #[serde(
+        default,
+        alias = "managed_recipes",
+        skip_serializing_if = "BTreeMap::is_empty"
+    )]
+    managed_data: BTreeMap<String, Fingerprint>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    runtime_proof: Option<String>,
+}
+
+// Only a clean loader installation with a pinned version and pack content
+// confined to separate directories may supply a reusable runtime.
+struct PackRuntime {
+    key: String,
+    vanilla: String,
+    profile: String,
+    retained: Vec<FileChange>,
+}
+
+impl PackRuntime {
+    fn contains(&self, path: &str) -> bool {
+        path.starts_with("assets/")
+            || path.starts_with("libraries/")
+            || path.starts_with(&self.vanilla)
+            || matches!(path.strip_prefix(&self.profile), Some(".json" | ".jar"))
+    }
+
+    // Bind the selection to the entire sorted manifest. A truncated list
+    // must not appear valid just because all remaining files still match.
+    fn proof(&self, files: &[FileChange]) -> Option<String> {
+        let mut entries = BTreeMap::new();
+        for file in files.iter().filter(|file| self.contains(&file.path)) {
+            let expected = file.after.as_ref()?;
+            if entries.insert(file.path.as_str(), expected).is_some() {
+                return None;
+            }
+        }
+        let mc = self.vanilla.strip_prefix("versions/")?.strip_suffix('/')?;
+        for base in [&format!("{}{mc}", self.vanilla), &self.profile] {
+            for extension in [".json", ".jar"] {
+                if !entries.contains_key(format!("{base}{extension}").as_str()) {
+                    return None;
+                }
+            }
+        }
+        if !entries.keys().any(|path| path.starts_with("assets/"))
+            || !entries.keys().any(|path| path.starts_with("libraries/"))
+        {
+            return None;
+        }
+        let mut digest = Sha256::new();
+        digest.update(self.key.as_bytes());
+        for (path, fingerprint) in entries {
+            digest.update((path.len() as u64).to_le_bytes());
+            digest.update(path.as_bytes());
+            digest.update(fingerprint.size.to_le_bytes());
+            digest.update(fingerprint.sha256);
+        }
+        Some(hex_digest(digest))
+    }
 }
 
 pub(crate) struct InstallTransaction {
@@ -46,6 +108,7 @@ pub(crate) struct InstallTransaction {
     input: String,
     pub(crate) context: InstallContext,
     source_snapshot: Option<PathBuf>,
+    runtime: Option<PackRuntime>,
 }
 
 impl InstallTransaction {
@@ -120,6 +183,7 @@ impl InstallTransaction {
             input,
             context,
             source_snapshot,
+            runtime: None,
         })
     }
 
@@ -150,7 +214,7 @@ impl InstallTransaction {
         }
         for file in &journal.files {
             let path = target(&self.root, &file.path)?;
-            if fingerprint(&path)?.as_ref() != Some(&file.after) {
+            if fingerprint(&path)? != file.after {
                 return Ok(None);
             }
         }
@@ -159,21 +223,78 @@ impl InstallTransaction {
             .map_err(journal_error)
     }
 
+    pub(crate) fn reuse_pack_runtime(
+        &mut self,
+        key: String,
+        mc: &str,
+        version: &str,
+    ) -> Result<bool> {
+        crate::mrpack::validate_version_component(mc)?;
+        crate::mrpack::validate_version_component(version)?;
+        if fs::read_dir(self.stage())?.next().transpose()?.is_some() {
+            // A retry may have resumed a partial install. Never certify its
+            // contents as a clean runtime for another pack.
+            return Ok(false);
+        }
+        let runtime = self.runtime.insert(PackRuntime {
+            key,
+            vanilla: format!("versions/{mc}/"),
+            profile: format!("versions/{version}/{version}"),
+            retained: Vec::new(),
+        });
+        let Some(previous) = read_marker::<Journal>(&self.work.join(COMPLETE))? else {
+            return Ok(false);
+        };
+        if previous.receipt["version_id"].as_str() != Some(version)
+            || previous.runtime_proof.is_none()
+            || previous.runtime_proof != runtime.proof(&previous.files)
+        {
+            return Ok(false);
+        }
+        let mut verified = Vec::new();
+        for mut file in previous
+            .files
+            .into_iter()
+            .filter(|file| runtime.contains(&file.path))
+        {
+            if fingerprint(&target(&self.root, &file.path)?)? != file.after {
+                return Ok(false);
+            }
+            file.before = file.after.clone();
+            verified.push(file);
+        }
+        runtime.retained = verified;
+        Ok(true)
+    }
+
     pub(crate) fn commit<T: Serialize>(&self, receipt: &T) -> Result<()> {
-        self.commit_with(receipt, |_| Ok(()))
+        self.commit_with(receipt, None, |_| Ok(()))
+    }
+
+    pub(crate) fn commit_pack(&self, report: &crate::mrpack::ImportReport) -> Result<()> {
+        self.commit_with(report, Some(&report.version_id), |_| Ok(()))
     }
 
     fn commit_with<T: Serialize>(
         &self,
         receipt: &T,
+        pack_version: Option<&str>,
         mut checkpoint: impl FnMut(&str) -> io::Result<()>,
     ) -> Result<()> {
         let mut files = Vec::new();
         let staged = self.work.join(STAGE);
         collect_files(&staged, &staged, &self.root, &mut files)?;
+        let managed_data = self.reconcile_data(pack_version, &mut files)?;
+        let retained = self.runtime.as_ref().map_or(&[][..], |r| &r.retained[..]);
+        if files.len() + retained.len() > MAX_FILES {
+            return Err(LauncherError::Internal(
+                "install plan has too many files".into(),
+            ));
+        }
         let mut unique = std::collections::HashSet::new();
         if files
             .iter()
+            .chain(retained)
             .any(|file| !unique.insert(crate::mrpack::archive::target_key(Path::new(&file.path))))
         {
             return Err(LauncherError::UnsafePath(
@@ -191,18 +312,84 @@ impl InstallTransaction {
                 .cmp(&profile_path(&b.path))
                 .then(a.path.cmp(&b.path))
         });
-        let journal = Journal {
+        let mut journal = Journal {
             id: Uuid::new_v4().to_string(),
             input: self.input.clone(),
             receipt: serde_json::to_value(receipt).map_err(journal_error)?,
             files,
+            managed_data,
+            runtime_proof: None,
         };
         fs::create_dir_all(checked_target(&self.work, Path::new(BACKUP), true)?)?;
         write_marker(&self.work, PENDING, &journal)?;
         checkpoint("pending")?;
         apply(&self.root, &self.work, &journal, &mut checkpoint)?;
         checkpoint("before-completion")?;
+        // No retained file was touched, so none belongs in the rollback
+        // plan. Recheck them and include them in the final receipt only.
+        for file in retained {
+            if fingerprint(&target(&self.root, &file.path)?)? != file.after {
+                return Err(conflict(&file.path));
+            }
+        }
+        journal.files.extend_from_slice(retained);
+        journal.runtime_proof = self.runtime.as_ref().and_then(|r| r.proof(&journal.files));
         finish(&self.work, &journal)
+    }
+
+    // An exported recipe or item tag can disappear after undo. Only retire files this
+    // installer created in this isolated profile and whose bytes still match.
+    // Repairing Minecraft itself must not revoke a pack's ownership history.
+    fn reconcile_data(
+        &self,
+        version: Option<&str>,
+        files: &mut Vec<FileChange>,
+    ) -> Result<BTreeMap<String, Fingerprint>> {
+        let mut owned = read_marker::<Journal>(&self.work.join(COMPLETE))?
+            .map(|journal| journal.managed_data)
+            .unwrap_or_default();
+        let Some(version) = version else {
+            return Ok(owned);
+        };
+        crate::mrpack::validate_version_component(version)?;
+        let marker = format!("versions/{version}/.mpack-isolated-profile");
+        if !files.iter().any(|f| f.path == marker) {
+            return Err(conflict(&marker));
+        }
+        let prefix = format!("versions/{version}/kubejs/data/");
+        let managed = |path: &str| path.strip_prefix(&prefix).is_some_and(managed_data_path);
+        let mut next = BTreeMap::new();
+        for file in files.iter().filter(|f| managed(&f.path)) {
+            let previous = owned.remove(&file.path);
+            if file.before.is_some() && file.before != previous {
+                // An identical preexisting file is usable but never adopted.
+                if file.before == file.after {
+                    continue;
+                }
+                return Err(conflict(&file.path));
+            }
+            if let Some(after) = &file.after {
+                next.insert(file.path.clone(), after.clone());
+            }
+        }
+        for (path, last) in owned {
+            if !managed(&path) {
+                next.insert(path, last);
+                continue;
+            }
+            let Some(current) = fingerprint(&target(&self.root, &path)?)? else {
+                continue;
+            };
+            if current != last || files.len() >= MAX_FILES {
+                return Err(conflict(&path));
+            }
+            files.push(FileChange {
+                path,
+                before: Some(last),
+                after: None,
+            });
+        }
+        Ok(next)
     }
 }
 
@@ -362,10 +549,10 @@ fn apply(
             return Err(conflict(&change.path));
         }
         let staged = target(&work.join(STAGE), &change.path)?;
-        if fingerprint(&staged)?.as_ref() != Some(&change.after) {
+        if fingerprint(&staged)? != change.after {
             return Err(conflict(&change.path));
         }
-        if change.before.as_ref() == Some(&change.after) {
+        if change.before == change.after {
             continue;
         }
         let backup = checked_target(&work.join(BACKUP), &PathBuf::from(index.to_string()), false)?;
@@ -376,7 +563,9 @@ fn apply(
             rename_durable(&destination, &backup)?;
             checkpoint("backup")?;
         }
-        rename_durable(&staged, &destination)?;
+        if change.after.is_some() {
+            rename_durable(&staged, &destination)?;
+        }
         checkpoint("publish")?;
     }
     Ok(())
@@ -396,7 +585,7 @@ fn restore(root: &Path, work: &Path, journal: &Journal) -> Result<()> {
             return Err(conflict(&change.path));
         }
         if let Some(identity) = current {
-            if identity != change.after || fingerprint(&staged)?.is_some() {
+            if Some(&identity) != change.after.as_ref() || fingerprint(&staged)?.is_some() {
                 return Err(conflict(&change.path));
             }
             if let Some(parent) = staged.parent() {
@@ -478,13 +667,36 @@ fn collect_files(
             files.push(FileChange {
                 path: key,
                 before,
-                after,
+                after: Some(after),
             });
         } else {
             return Err(conflict(&entry.file_name().to_string_lossy()));
         }
     }
     Ok(())
+}
+
+// Only the canonical 1.21.1 paths emitted by the workbench are eligible for
+// removal. In particular, never follow a prefix or a traversal from a journal.
+fn managed_data_path(path: &str) -> bool {
+    let Some((namespace, path)) = path.split_once('/') else {
+        return false;
+    };
+    let Some(name) = path
+        .strip_prefix("recipe/")
+        .or_else(|| path.strip_prefix("tags/item/"))
+        .and_then(|p| p.strip_suffix(".json"))
+    else {
+        return false;
+    };
+    std::iter::once(namespace).chain(name.split('/')).all(|p| {
+        !p.is_empty()
+            && !p.starts_with('.')
+            && !p.ends_with('.')
+            && p.bytes().all(|b| {
+                b.is_ascii_lowercase() || b.is_ascii_digit() || matches!(b, b'_' | b'-' | b'.')
+            })
+    })
 }
 
 fn normalized_profile_marker(path: &str) -> bool {
@@ -728,6 +940,222 @@ mod tests {
         fs::write(path, value).unwrap();
     }
 
+    const PROFILE: &str = "versions/test/.mpack-isolated-profile";
+    const RECIPE: &str = "versions/test/kubejs/data/minecraft/recipe/iron_block.json";
+    const TAG: &str = "versions/test/kubejs/data/c/tags/item/ingots/osmium.json";
+
+    fn stage_pack(dir: &Path, input: &str) -> InstallTransaction {
+        let txn = InstallTransaction::begin(dir, source_identity(&[input])).unwrap();
+        write(&txn.stage(), PROFILE, b"1");
+        write(&txn.stage(), "versions/test/test.json", b"{}");
+        txn
+    }
+
+    const RUNTIME: &[&str] = &[
+        "versions/mc/mc.json",
+        "versions/mc/mc.jar",
+        "versions/mc/natives/lib",
+        "versions/test/test.json",
+        "versions/test/test.jar",
+        "assets/objects/ab/c",
+        "libraries/a.jar",
+        "libraries/b.jar",
+    ];
+
+    fn install_test_runtime(dir: &Path) {
+        let mut txn = InstallTransaction::begin(dir, "base".into()).unwrap();
+        assert!(!txn.reuse_pack_runtime("key".into(), "mc", "test").unwrap());
+        for path in RUNTIME {
+            write(&txn.stage(), path, path.as_bytes());
+        }
+        write(&txn.stage(), PROFILE, b"1");
+        write(&txn.stage(), TAG, b"override");
+        txn.commit_with(
+            &serde_json::json!({"version_id":"test"}),
+            Some("test"),
+            |_| Ok(()),
+        )
+        .unwrap();
+    }
+
+    #[test]
+    fn pack_runtime_reuse_verifies_every_file_and_preserves_undo() {
+        let dir = crate::test_temp_dir("reuse-runtime").unwrap();
+        install_test_runtime(&dir);
+        for (key, version) in [("different", "test"), ("key", "another")] {
+            let mut txn = InstallTransaction::begin(&dir, key.into()).unwrap();
+            assert!(!txn.reuse_pack_runtime(key.into(), "mc", version).unwrap());
+        }
+        for input in ["undo", "edit"] {
+            let mut txn = InstallTransaction::begin(&dir, input.into()).unwrap();
+            assert!(txn.reuse_pack_runtime("key".into(), "mc", "test").unwrap());
+            write(&txn.stage(), PROFILE, b"1");
+            write(&txn.stage(), RECIPE, input.as_bytes());
+            txn.commit_with(
+                &serde_json::json!({"version_id":"test"}),
+                Some("test"),
+                |_| Ok(()),
+            )
+            .unwrap();
+            assert!(!dir.join(TAG).exists());
+            assert_eq!(fs::read(dir.join(RECIPE)).unwrap(), input.as_bytes());
+            assert!(txn.completed::<serde_json::Value>().unwrap().is_some());
+        }
+        for path in RUNTIME {
+            for bytes in [Some(b"edited"), None] {
+                let mut txn = InstallTransaction::begin(&dir, "edit".into()).unwrap();
+                if let Some(bytes) = bytes {
+                    write(&dir, path, bytes);
+                } else {
+                    fs::remove_file(dir.join(path)).unwrap();
+                }
+                assert!(txn.completed::<serde_json::Value>().unwrap().is_none());
+                assert!(
+                    !txn.reuse_pack_runtime("key".into(), "mc", "test").unwrap(),
+                    "{path}"
+                );
+                write(&dir, path, path.as_bytes());
+            }
+        }
+    }
+
+    #[test]
+    fn pack_runtime_reuse_rejects_legacy_or_incomplete_proof_and_dirty_stage() {
+        let dir = crate::test_temp_dir("runtime-proof").unwrap();
+        install_test_runtime(&dir);
+        let mut txn = InstallTransaction::begin(&dir, "next".into()).unwrap();
+        write(&txn.stage(), "libraries/partial", b"partial");
+        assert!(!txn.reuse_pack_runtime("key".into(), "mc", "test").unwrap());
+        drop(txn);
+        let mut txn = InstallTransaction::begin(&dir, "new".into()).unwrap();
+        let mut receipt = read_marker::<Journal>(&txn.work.join(COMPLETE))
+            .unwrap()
+            .unwrap();
+        receipt.files.retain(|f| f.path != "libraries/b.jar");
+        write_marker(&txn.work, COMPLETE, &receipt).unwrap();
+        assert!(!txn.reuse_pack_runtime("key".into(), "mc", "test").unwrap());
+        receipt.runtime_proof = None;
+        write_marker(&txn.work, COMPLETE, &receipt).unwrap();
+        assert!(!txn.reuse_pack_runtime("key".into(), "mc", "test").unwrap());
+    }
+
+    #[test]
+    fn runtime_changed_during_publish_aborts_and_recovers_only_pack_files() {
+        let dir = crate::test_temp_dir("runtime-conflict").unwrap();
+        install_test_runtime(&dir);
+        let mut txn = InstallTransaction::begin(&dir, "undo".into()).unwrap();
+        assert!(txn.reuse_pack_runtime("key".into(), "mc", "test").unwrap());
+        write(&txn.stage(), PROFILE, b"1");
+        let result = txn.commit_with(&"undo", Some("test"), |phase| {
+            if phase == "before-completion" {
+                write(&dir, "libraries/a.jar", b"external");
+            }
+            Ok(())
+        });
+        assert!(result.is_err());
+        drop(txn);
+        let _next = InstallTransaction::begin(&dir, "retry".into()).unwrap();
+        assert_eq!(fs::read(dir.join(TAG)).unwrap(), b"override");
+        assert_eq!(fs::read(dir.join("libraries/a.jar")).unwrap(), b"external");
+    }
+
+    #[test]
+    fn pack_data_ownership_only_covers_native_recipe_and_item_tag_paths() {
+        for path in [
+            "c/tags/item/ingots/osmium.json",
+            "demo-2.0/recipe/a/b_c.json",
+        ] {
+            assert!(managed_data_path(path), "{path}");
+        }
+        for path in [
+            "../recipe/a.json",
+            "./recipe/a.json",
+            "a/recipe/../b.json",
+            "a/recipe//b.json",
+            "a/b/recipe/c.json",
+            "a/recipe/.json",
+            "a/tags/items/x.json",
+            "a/tags/block/x.json",
+            "a/tags/item/x.json.bak",
+            "a/tags/item/./x.json",
+            "a/tags/item/x:stream.json",
+            "a/recipe/b\\c.json",
+            "a/recipe/mysql.js",
+        ] {
+            assert!(!managed_data_path(path), "{path}");
+        }
+    }
+
+    #[test]
+    fn pack_undo_rolls_back_interrupted_recipe_retirement_and_survives_repair() {
+        let dir = crate::test_temp_dir("recipe-undo").unwrap();
+        let txn = stage_pack(&dir, "create");
+        write(&txn.stage(), RECIPE, b"created");
+        txn.commit_with(&"create", Some("test"), |_| Ok(()))
+            .unwrap();
+        drop(txn);
+        let txn = stage_pack(&dir, "edit");
+        write(&txn.stage(), RECIPE, b"edited");
+        write(&txn.stage(), TAG, b"tag");
+        txn.commit_with(&"edit", Some("test"), |_| Ok(())).unwrap();
+        drop(txn);
+        let repair = InstallTransaction::begin(&dir, source_identity(&["repair"])).unwrap();
+        write(&repair.stage(), "libraries/verified.jar", b"library");
+        repair.commit(&"repair").unwrap();
+        drop(repair);
+        let txn = stage_pack(&dir, "undo");
+        let result = txn.commit_with(&"undo", Some("test"), |phase| {
+            if phase == "before-completion" {
+                return Err(io::Error::other("interrupted"));
+            }
+            Ok(())
+        });
+        assert!(result.is_err());
+        assert!(!dir.join(RECIPE).exists());
+        assert!(!dir.join(TAG).exists());
+        drop(txn);
+        let txn = stage_pack(&dir, "undo");
+        assert_eq!(fs::read(dir.join(RECIPE)).unwrap(), b"edited");
+        assert_eq!(fs::read(dir.join(TAG)).unwrap(), b"tag");
+        txn.commit_with(&"undo", Some("test"), |_| Ok(())).unwrap();
+        assert!(!dir.join(RECIPE).exists());
+        assert!(!dir.join(TAG).exists());
+        assert_eq!(txn.completed::<String>().unwrap().as_deref(), Some("undo"));
+        assert_eq!(
+            fs::read(dir.join("libraries/verified.jar")).unwrap(),
+            b"library"
+        );
+    }
+
+    #[test]
+    fn pack_undo_does_not_adopt_or_remove_player_edits() {
+        let dir = crate::test_temp_dir("recipe-owned").unwrap();
+        let custom = "versions/test/kubejs/data/demo/recipe/local.json";
+        let other = "versions/other/kubejs/data/demo/recipe/keep.json";
+        write(&dir, custom, b"identical");
+        write(&dir, other, b"other profile");
+        let txn = stage_pack(&dir, "pack");
+        write(&txn.stage(), RECIPE, b"mine");
+        write(&txn.stage(), custom, b"identical");
+        txn.commit_with(&"pack", Some("test"), |_| Ok(())).unwrap();
+        drop(txn);
+        write(&dir, RECIPE, b"hand edited");
+        for (label, value) in [("remove", None), ("replace", Some(b"new"))] {
+            let txn = stage_pack(&dir, label);
+            if let Some(bytes) = value {
+                write(&txn.stage(), RECIPE, bytes);
+            }
+            assert!(txn.commit_with(&label, Some("test"), |_| Ok(())).is_err());
+            assert_eq!(fs::read(dir.join(RECIPE)).unwrap(), b"hand edited");
+            assert!(!dir.join(WORK).join(PENDING).exists());
+        }
+        write(&dir, RECIPE, b"mine");
+        let txn = stage_pack(&dir, "undo");
+        txn.commit_with(&"undo", Some("test"), |_| Ok(())).unwrap();
+        assert_eq!(fs::read(dir.join(custom)).unwrap(), b"identical");
+        assert_eq!(fs::read(dir.join(other)).unwrap(), b"other profile");
+    }
+
     const CRASH_FIXTURE: &str = "MPACK_JOURNAL_CRASH_FIXTURE";
 
     #[test]
@@ -739,7 +1167,7 @@ mod tests {
         let txn = InstallTransaction::begin(&root, source_identity(&["child-crash"])).unwrap();
         write(&txn.stage(), "libraries/existing.jar", b"incoming");
         write(&txn.stage(), "versions/fixture/fixture.json", b"{}");
-        let _ = txn.commit_with(&"fixture", |phase| {
+        let _ = txn.commit_with(&"fixture", None, |phase| {
             if phase == "before-completion" {
                 std::process::exit(91);
             }
@@ -784,7 +1212,7 @@ mod tests {
         write(&stage, "libraries/a-new.jar", b"new library");
         write(&stage, "versions/fixture/fixture.json", b"verified profile");
         write(&stage, "versions/fixture/.mpack-isolated-profile", b"1");
-        let result = txn.commit_with(&"fixture", |phase| {
+        let result = txn.commit_with(&"fixture", None, |phase| {
             if phase == checkpoint {
                 Err(io::Error::other("injected interruption"))
             } else {

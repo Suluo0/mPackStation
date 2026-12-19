@@ -1,7 +1,7 @@
-import {useCallback, useEffect, useState} from 'react';
+import {useCallback, useEffect, useRef, useState} from 'react';
 import {
   buildPack, createVersion, listArtifacts, listDeliveryChecks, listReleases, listVersions, pollRelease, publishPack, retryRelease, runDeliveryChecks,
-  type Artifact, type DeliveryCheck, type PackVersion, type Release,
+  publicationTarget, type Artifact, type DeliveryCheck, type PackVersion, type Release,
 } from '../api/releases';
 import {listExportDirs, registerExportDir, type ExportDir} from '../api/fs';
 import {registerExistingImportOverrides} from '../api/imports';
@@ -41,7 +41,11 @@ export function BuildPanel() {
   const {status: catalogStatus, rebuild} = useCatalog();
   const [versions, setVersions] = useState<PackVersion[]>([]);
   const [artifacts, setArtifacts] = useState<Artifact[]>([]);
+  const [artifactState, setArtifactState] = useState<'loading' | 'ready' | 'error'>('loading');
+  const artifactRequest = useRef(0);
   const [releases, setReleases] = useState<Release[]>([]);
+  const [releaseState, setReleaseState] = useState<'loading' | 'ready' | 'error'>('loading');
+  const releaseRequest = useRef(0);
   const [checks, setChecks] = useState<DeliveryCheck[] | null>(null);
   const [version, setVersion] = useState('');
   const [selectedVersion, setSelectedVersion] = useState<PackVersion | null>(null);
@@ -55,16 +59,42 @@ export function BuildPanel() {
   const [msg, setMsg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  const loadReleases = useCallback(() => {
+    if (!packId) return;
+    const request = ++releaseRequest.current;
+    setReleaseState('loading');
+    listReleases(packId).then(rows => {
+      if (releaseRequest.current !== request) return;
+      setReleases(rows);
+      setReleaseState('ready');
+    }).catch(() => {
+      if (releaseRequest.current === request) setReleaseState('error');
+    });
+  }, [packId]);
+
+  const loadArtifacts = useCallback(() => {
+    if (!packId) return;
+    const request = ++artifactRequest.current;
+    setArtifactState('loading');
+    listArtifacts(packId).then(rows => {
+      if (artifactRequest.current !== request) return;
+      setArtifacts(rows);
+      setArtifactState('ready');
+    }).catch(() => {
+      if (artifactRequest.current === request) setArtifactState('error');
+    });
+  }, [packId]);
+
   const load = useCallback(() => {
     if (!packId) return;
     listVersions(packId).then(setVersions).catch(e => setError(String(e)));
-    listArtifacts(packId).then(setArtifacts).catch(e => setError(String(e)));
-    listReleases(packId).then(setReleases).catch(() => setReleases([]));
+    loadArtifacts();
+    loadReleases();
     listExportDirs().then(list => {
       setDirs(list);
       setDirName(cur => list.some(d => d.name === cur) ? cur : (list[0]?.name ?? ''));
     }).catch(() => setDirs([]));
-  }, [packId]);
+  }, [packId, loadArtifacts, loadReleases]);
   useEffect(load, [load]);
   useEffect(() => { setOriginalArchive(''); }, [packId]);
   useEffect(() => { if (dirName) localStorage.setItem(DIR_KEY, dirName); }, [dirName]);
@@ -94,7 +124,16 @@ export function BuildPanel() {
   const gated = errorConflicts > 0;
   /* 构建的版本：优先选中的，否则第一个正式版，再否则任意一个。 */
   const uploadable = artifacts.filter(a => a.status === 'ready' && a.kind === 'mrpack' && a.packVersionId === target?.id && target?.channel === 'release');
-  const upload = uploadable.find(a => a.id === publishArtifactId) ?? uploadable[0];
+  const upload = uploadable.find(a => a.id === publishArtifactId)
+    ?? uploadable.find(a => a.latestBuild)
+    ?? (uploadable.length === 1 ? uploadable[0] : undefined);
+  const releaseRows = releases.map(release => ({release, destination: publicationTarget(release)}));
+  const existingRelease = releaseRows.find(({release, destination}) =>
+    release.provider === 'modrinth' && release.status !== 'pending' && destination &&
+    destination.versionId === target?.version &&
+    [destination.projectId, destination.submittedProjectId].includes(modrinthProject.trim()));
+  const canPublish = !busy && artifactState === 'ready' && !!upload &&
+    releaseState === 'ready' && !existingRelease && !!modrinthProject.trim();
 
   /* 四个动作各自需要的前置条件不同：只有产物落盘才需要目录，只有产物才需要版本；
      检查与重建不写文件，不该被目录卡住。 */
@@ -119,6 +158,7 @@ export function BuildPanel() {
     setBusy('release'); setError(null); setMsg(null);
     try {
       const r = await buildPack(packId, {packVersionId: target!.id, exportDirName: dirName});
+      setPublishArtifactId(r.artifact.id);
       setMsg(`发布包已生成：${r.artifact.fileName}（${Math.max(1, Math.round(r.artifact.sizeBytes / 1024))} KB，${r.artifact.kind}）`);
       load(); refresh(); setCheckRefresh(value => value + 1);
     } catch (e) { setError(e instanceof Error ? e.message : String(e)); } finally { setBusy(null); }
@@ -163,13 +203,13 @@ export function BuildPanel() {
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
-      load();
+      loadReleases();
       setBusy(null);
     }
   };
 
   const publishToModrinth = () => {
-    if (!target || !upload || !modrinthProject.trim()) return;
+    if (!target || !upload || !canPublish) return;
     void updateRelease(() => publishPack(packId, 'modrinth', {
       artifactId: upload.id,
       packVersionId: target.id,
@@ -290,7 +330,7 @@ export function BuildPanel() {
           {gated && <div className="p-empty">有 {errorConflicts} 条 error 级冲突未解决，构建闸门已禁用本段动作。</div>}
           {versions.map(v => (
             <div key={v.id} className={`p-row click${target?.id === v.id ? ' on' : ''}`}
-              onClick={() => setSelectedVersion(v)} title="点击选中此版本进行构建">
+              onClick={() => { setSelectedVersion(v); setPublishArtifactId(''); }} title="点击选中此版本进行构建">
               <span className="grow">{v.version}</span>
               <span className="sub">{v.channel}</span>
             </div>
@@ -330,42 +370,65 @@ export function BuildPanel() {
 
         <div className="p-section">
           <div className="p-title">Modrinth 发布</div>
-          {upload ? (
+          {artifactState === 'error' ? (
+            <div className="p-row">
+              <span className="grow" role="alert">未能读取构建文件。</span>
+              <button type="button" className="p-btn" onClick={loadArtifacts}>重新读取文件</button>
+            </div>
+          ) : artifactState === 'loading' ? (
+            <div className="sub">正在读取构建文件…</div>
+          ) : uploadable.length > 0 ? (
             <>
               <div className="p-row">
-                <select className="p-input grow" aria-label="发布产物" value={upload.id}
+                <select className="p-input grow" aria-label="发布产物" value={upload?.id ?? ''}
                   onChange={e => setPublishArtifactId(e.target.value)} disabled={!!busy}>
-                  {uploadable.map(a => <option key={a.id} value={a.id}>{a.fileName}</option>)}
+                  {!upload && <option value="" disabled>选择要发布的文件</option>}
+                  {uploadable.map(a => <option key={a.id} value={a.id}>{a.fileName}{a.latestBuild ? '（最近构建）' : ''}</option>)}
                 </select>
               </div>
               <div className="p-row">
                 <input className="p-input grow" aria-label="Modrinth 项目" placeholder="Modrinth 项目 ID 或 slug"
                   value={modrinthProject} onChange={e => setModrinthProject(e.target.value)} disabled={!!busy}/>
-                <button type="button" className="p-btn primary" disabled={!!busy || !modrinthProject.trim()}
+                <button type="button" className="p-btn primary" disabled={!canPublish}
                   onClick={publishToModrinth}>发布 {target?.version}</button>
               </div>
+              {existingRelease && <div className="sub">
+                {existingRelease.release.status === 'succeeded' ? '该版本已发布。'
+                  : existingRelease.release.status === 'publishing' ? '该版本正在等待确认，请在发布记录中核对结果。'
+                  : '该版本已有发布记录，请从原记录重试。'}
+              </div>}
             </>
           ) : <div className="p-empty">选择正式版本并构建发布包后，即可发布到 Modrinth。</div>}
         </div>
 
         <div className="p-section">
           <div className="p-title">发布记录 <span className="count">{releases.length}</span></div>
-          {releases.map(r => (
+          {releaseState === 'error' && <div className="p-row">
+            <span className="grow" role="alert">未能读取发布记录。</span>
+            <button type="button" className="p-btn" onClick={loadReleases}>重新读取</button>
+          </div>}
+          {releaseState === 'loading' && <div className="sub">正在读取发布记录…</div>}
+          {releaseRows.map(({release: r, destination}) => (
             <div key={r.id} className="p-row">
-              <span className="grow">{r.provider}</span>
+              <span className="grow" style={{overflowWrap:'anywhere'}}>
+                {[r.provider === 'modrinth' ? 'Modrinth' : r.provider,
+                  destination?.submittedProjectId || destination?.projectId,
+                  destination?.versionId ?? versions.find(v => v.id === r.packVersionId)?.version,
+                ].filter(Boolean).join(' · ')}
+              </span>
               <span className="sub">{r.status === 'publishing' ? '待核对' : r.status === 'succeeded' ? '已发布'
                 : r.status === 'failed' ? '失败' : '待提交'}{r.remoteId ? ` · ${r.remoteId}` : ''}</span>
               {r.provider === 'modrinth' && r.status === 'publishing' && (
-                <button type="button" className="p-btn" disabled={!!busy}
+                <button type="button" className="p-btn" disabled={!!busy || releaseState !== 'ready'}
                   onClick={() => void updateRelease(() => pollRelease(r.id))}>核对结果</button>
               )}
               {r.provider === 'modrinth' && r.status === 'failed' && (
-                <button type="button" className="p-btn" disabled={!!busy}
+                <button type="button" className="p-btn" disabled={!!busy || releaseState !== 'ready'}
                   onClick={() => void updateRelease(() => retryRelease(r.id, {}))}>重试</button>
               )}
             </div>
           ))}
-          {releases.length === 0 && (
+          {releaseState === 'ready' && releases.length === 0 && (
             <div className="p-empty">还没有发布记录。</div>
           )}
         </div>

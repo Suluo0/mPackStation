@@ -149,6 +149,11 @@ fn test_error_exit_codes() {
         32
     );
     assert_eq!(LauncherError::JavaNotFound { required: 17 }.exit_code(), 40);
+    assert_eq!(LauncherError::JavaProbeFailed.exit_code(), 42);
+    assert_eq!(
+        LauncherError::JavaProbeFailed.error_type(),
+        "JavaProbeFailed"
+    );
     assert_eq!(LauncherError::NotLoggedIn.exit_code(), 50);
     assert_eq!(LauncherError::TokenRefreshFailed.exit_code(), 52);
     assert_eq!(

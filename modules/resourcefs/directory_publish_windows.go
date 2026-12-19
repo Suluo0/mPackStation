@@ -44,7 +44,10 @@ func renameDirectoryNoReplace(parent *os.File, source, target string) error {
 	info.RootDirectory = root
 	info.FileNameLength = uint32((len(name) - 1) * 2)
 	copy(info.FileName[:], name)
-	size := uint32(unsafe.Offsetof(info.FileName)) + info.FileNameLength
+	// The native minimum includes alignment after the first UTF-16 unit.
+	// Pass the whole zero-initialized buffer even for one-character names.
+	// FileNameLength still describes only the name, excluding its terminator.
+	size := uint32(unsafe.Sizeof(info))
 	return directoryRenameError(windows.NtSetInformationFile(staged, &status, (*byte)(unsafe.Pointer(&info)), size, windows.FileRenameInformation))
 }
 

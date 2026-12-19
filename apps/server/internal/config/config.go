@@ -47,6 +47,9 @@ func Default() Config {
 	if runtime.GOOS == "windows" {
 		data = filepath.Join(os.TempDir(), "mpack-data")
 	}
+	if root := os.Getenv("MPACK_DEV_ROOT"); filepath.IsAbs(root) {
+		data = filepath.Join(root, "data")
+	}
 	return Config{ListenAddr: ListenAddr, DataDir: data, FrontendOrigin: FrontendOrigin,
 		ReadOnlySideEffectQPS: 4, DownloadConcurrency: 4, TaskRecoverInterval: 30 * time.Second,
 		HTTPReadHeaderTimeout: 5 * time.Second, HTTPReadTimeout: 30 * time.Second, HTTPWriteTimeout: 10 * time.Minute, LogLevel: "info"}
@@ -63,6 +66,9 @@ func Default() Config {
 // The file may not exist at all — that is normal. The path is only where Load
 // looks by default; a missing file means "use built-in defaults".
 func DefaultPath() string {
+	if root := os.Getenv("MPACK_DEV_ROOT"); filepath.IsAbs(root) {
+		return filepath.Join(root, "config", "config.toml")
+	}
 	base, err := os.UserConfigDir()
 	if err != nil || strings.TrimSpace(base) == "" {
 		return "" // 无用户配置目录的极端环境：退化为「没有默认配置文件」

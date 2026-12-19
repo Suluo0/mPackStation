@@ -36,7 +36,11 @@ impl JavaRuntime {
             .stdin(Stdio::null())
             .stdout(Stdio::null())
             .stderr(Stdio::piped());
-        let mut child = OwnedChild::spawn(&mut command).ok()?;
+        let mut child = OwnedChild::spawn(&mut command)
+            .inspect_err(
+                |error| tracing::warn!(?executable, %error, "Java version probe could not start"),
+            )
+            .ok()?;
         let stderr = child.child.stderr.take()?;
         let reader = std::thread::spawn(move || {
             let mut lines = Vec::new();
@@ -50,10 +54,19 @@ impl JavaRuntime {
         });
         let status = child.wait(Duration::from_secs(5));
         let stderr = reader.join().ok()??;
-        if !status.ok()?.success() {
+        let status = status
+            .inspect_err(
+                |error| tracing::warn!(?executable, %error, "Java version probe did not finish"),
+            )
+            .ok()?;
+        if !status.success() {
+            tracing::warn!(?executable, %status, "Java version probe failed");
             return None;
         }
-        let version_info = parse_java_version_output(&stderr)?;
+        let version_info = parse_java_version_output(&stderr).or_else(|| {
+            tracing::warn!(?executable, "Unrecognized Java version output");
+            None
+        })?;
 
         Some(Self {
             executable: executable.to_path_buf(),
@@ -134,6 +147,12 @@ fn parse_java_version_output(output: &str) -> Option<ParsedVersion> {
 /// 快速路径：JAVA_HOME + PATH + 注册表 + 常见目录 + runtime目录
 /// 不包含深度扫描（深度扫描由 `deep_scan_java` 单独提供，用户主动触发）
 pub fn scan_system_java() -> Vec<JavaRuntime> {
+    scan_candidates(false).0
+}
+
+// A path is added to seen only once it names an existing file. Keep that
+// signal even when every version probe fails.
+pub(super) fn scan_candidates(deep: bool) -> (Vec<JavaRuntime>, bool) {
     let mut runtimes = Vec::new();
     let mut seen = std::collections::HashSet::new();
 
@@ -160,11 +179,7 @@ pub fn scan_system_java() -> Vec<JavaRuntime> {
     // 3. Windows 注册表
     #[cfg(windows)]
     {
-        for rt in scan_registry_java() {
-            if seen.insert(rt.executable.to_string_lossy().to_lowercase()) {
-                runtimes.push(rt);
-            }
-        }
+        scan_registry_java(&mut seen, &mut runtimes);
     }
 
     // 4. 常见厂商目录
@@ -201,7 +216,13 @@ pub fn scan_system_java() -> Vec<JavaRuntime> {
         }
     }
 
-    runtimes
+    if deep {
+        for root in available_drives() {
+            scan_depth(&root, 1, &mut runtimes, &mut seen);
+        }
+    }
+    let probes_failed = runtimes.is_empty() && !seen.is_empty();
+    (runtimes, probes_failed)
 }
 
 /// 深度扫描：全盘3层目录扫描 + 跳过规则 + 关键词前缀匹配
@@ -209,18 +230,7 @@ pub fn scan_system_java() -> Vec<JavaRuntime> {
 /// 此操作较慢（约0.2秒），应在用户主动触发或首次启动时调用，
 /// 不应在每次启动时自动执行。
 pub fn deep_scan_java() -> Vec<JavaRuntime> {
-    let mut runtimes = scan_system_java(); // 先跑快速路径
-    let mut seen: std::collections::HashSet<String> = runtimes
-        .iter()
-        .map(|r| r.executable.to_string_lossy().to_lowercase())
-        .collect();
-
-    // 遍历所有可用盘符
-    for root in available_drives() {
-        scan_depth(&root, 1, &mut runtimes, &mut seen);
-    }
-
-    runtimes
+    scan_candidates(true).0
 }
 
 /// 递归扫描指定深度的目录
@@ -472,12 +482,12 @@ fn common_java_dirs() -> Vec<PathBuf> {
 // ==================== Windows 注册表扫描 ====================
 
 #[cfg(windows)]
-fn scan_registry_java() -> Vec<JavaRuntime> {
+fn scan_registry_java(
+    seen: &mut std::collections::HashSet<String>,
+    runtimes: &mut Vec<JavaRuntime>,
+) {
     use winreg::enums::{HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE};
     use winreg::RegKey;
-
-    let mut runtimes = Vec::new();
-    let mut seen = std::collections::HashSet::new();
 
     let hives = [HKEY_LOCAL_MACHINE, HKEY_CURRENT_USER];
     // JDK 1.9+ 使用 JavaSoft\JDK，JDK 1.8 使用 JavaSoft\Java Development Kit
@@ -498,7 +508,7 @@ fn scan_registry_java() -> Vec<JavaRuntime> {
                             let java_exe = PathBuf::from(&java_home)
                                 .join("bin")
                                 .join(java_executable_name());
-                            if let Some(rt) = check_and_add(&java_exe, &mut seen) {
+                            if let Some(rt) = check_and_add(&java_exe, seen) {
                                 runtimes.push(rt);
                             }
                         }
@@ -507,8 +517,6 @@ fn scan_registry_java() -> Vec<JavaRuntime> {
             }
         }
     }
-
-    runtimes
 }
 
 #[cfg(test)]

@@ -437,7 +437,7 @@ func (w *workspace) buildRecipeRelations(ctx context.Context, session *archiveSe
 		if err = workgate.Checkpoint(ctx); err != nil {
 			return sourceBinding{}, false, err
 		}
-		segment, built, err = w.store.Append(key, index)
+		segment, built, err = w.appendSegment(ctx, session, key, index)
 		if err != nil {
 			return sourceBinding{}, false, err
 		}

@@ -22,9 +22,11 @@ var (
 )
 
 var modrinthPublishID = regexp.MustCompile(`^[A-Za-z0-9_-]{1,64}$`)
+var publicationSHA512 = regexp.MustCompile(`^[0-9a-fA-F]{128}$`)
 
 type modrinthPublication struct {
 	ID            string `json:"id"`
+	ProjectID     string `json:"project_id"`
 	VersionNumber string `json:"version_number"`
 	Status        string `json:"status"`
 	Files         []struct {
@@ -34,12 +36,12 @@ type modrinthPublication struct {
 	} `json:"files"`
 }
 
-func (v modrinthPublication) hasSHA512(want string) bool {
-	if len(want) != 128 {
+func (v modrinthPublication) matches(in PublishRequest) bool {
+	if v.ProjectID != in.ProjectID || v.VersionNumber != in.VersionID || !publicationSHA512.MatchString(in.SHA512) {
 		return false
 	}
 	for _, file := range v.Files {
-		if strings.EqualFold(file.Hashes.SHA512, want) {
+		if strings.EqualFold(file.Hashes.SHA512, in.SHA512) {
 			return true
 		}
 	}
@@ -98,7 +100,7 @@ func (h *HTTPAdapter) Publish(ctx context.Context, in PublishRequest) (PublishRe
 	if err != nil {
 		return PublishResult{}, ErrPublishRejected
 	}
-	if in.FileBody == nil || in.FileSize <= 0 || len(in.SHA512) != 128 {
+	if in.FileBody == nil || in.FileSize <= 0 || !publicationSHA512.MatchString(in.SHA512) {
 		return PublishResult{}, ErrPublishRejected
 	}
 
@@ -147,17 +149,30 @@ func (h *HTTPAdapter) Publish(ctx context.Context, in PublishRequest) (PublishRe
 		return PublishResult{}, ErrPublishUnknown
 	}
 	var version modrinthPublication
-	if err := json.NewDecoder(io.LimitReader(resp.Body, 1<<20)).Decode(&version); err != nil {
+	receipt, err := io.ReadAll(io.LimitReader(resp.Body, (1<<20)+1))
+	if err != nil || len(receipt) > 1<<20 || json.Unmarshal(receipt, &version) != nil {
 		return PublishResult{}, ErrPublishUnknown
 	}
 	remote, err := version.remoteStatus()
-	if err != nil || version.VersionNumber != in.VersionID || !version.hasSHA512(in.SHA512) {
+	if err != nil || !version.matches(in) {
 		return PublishResult{}, ErrPublishUnknown
 	}
 	return PublishResult{RemoteID: remote.ID, Status: remote.Status}, nil
 }
 
 func (h *HTTPAdapter) RemoteStatus(ctx context.Context, id string) (RemoteStatus, error) {
+	return h.publicationStatus(ctx, id, nil)
+}
+
+// VerifyPublication checks the durable target even when a receipt ID is known.
+func (h *HTTPAdapter) VerifyPublication(ctx context.Context, id string, in PublishRequest) (RemoteStatus, error) {
+	if !modrinthPublishID.MatchString(in.ProjectID) || strings.TrimSpace(in.VersionID) == "" {
+		return RemoteStatus{}, ErrPublishRejected
+	}
+	return h.publicationStatus(ctx, id, &in)
+}
+
+func (h *HTTPAdapter) publicationStatus(ctx context.Context, id string, in *PublishRequest) (RemoteStatus, error) {
 	if h.name != Modrinth {
 		return RemoteStatus{}, ErrPublishUnsupported
 	}
@@ -168,7 +183,7 @@ func (h *HTTPAdapter) RemoteStatus(ctx context.Context, id string) (RemoteStatus
 	if err := h.call(FreshMetadata(ctx), http.MethodGet, "/v2/version/"+url.PathEscape(id), nil, &version); err != nil {
 		return RemoteStatus{}, err
 	}
-	if version.ID != id {
+	if version.ID != id || (in != nil && !version.matches(*in)) {
 		return RemoteStatus{}, ErrUnavailable
 	}
 	return version.remoteStatus()
@@ -183,7 +198,7 @@ func (h *HTTPAdapter) FindPublication(ctx context.Context, in PublishRequest) (R
 	if h.token == "" {
 		return RemoteStatus{}, ErrUnauthorized
 	}
-	if !modrinthPublishID.MatchString(in.ProjectID) || len(in.SHA512) != 128 {
+	if !modrinthPublishID.MatchString(in.ProjectID) || strings.TrimSpace(in.VersionID) == "" || !publicationSHA512.MatchString(in.SHA512) {
 		return RemoteStatus{}, ErrPublishRejected
 	}
 	var versions []modrinthPublication
@@ -193,15 +208,29 @@ func (h *HTTPAdapter) FindPublication(ctx context.Context, in PublishRequest) (R
 		}
 		return RemoteStatus{}, err
 	}
+	// Only a well-formed project list can establish absence before a POST.
+	if versions == nil {
+		return RemoteStatus{}, ErrUnavailable
+	}
 	var foundVersion bool
+	var match *modrinthPublication
 	for _, version := range versions {
+		if version.ProjectID != in.ProjectID || !modrinthPublishID.MatchString(version.ID) || strings.TrimSpace(version.VersionNumber) == "" {
+			return RemoteStatus{}, ErrUnavailable
+		}
 		if version.VersionNumber != in.VersionID {
 			continue
 		}
 		foundVersion = true
-		if version.hasSHA512(in.SHA512) {
-			return version.remoteStatus()
+		if version.matches(in) {
+			if match != nil && match.ID != version.ID {
+				return RemoteStatus{}, ErrUnavailable
+			}
+			match = &version
 		}
+	}
+	if match != nil {
+		return match.remoteStatus()
 	}
 	if foundVersion {
 		return RemoteStatus{}, ErrPublishTargetConflict

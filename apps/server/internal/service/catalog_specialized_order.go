@@ -47,39 +47,40 @@ func resolveCatalogLanguage(values []catalogLanguage) (catalogLanguage, bool) {
 	return winner, true
 }
 
-// Non-destructive tag additions commute. Replace/remove can only be applied
-// when every contributor has a strictly ordered, comparable source position.
+// Plain additions at the same rank commute. A replace or removal must still
+// have a strictly ordered position relative to every other contributor.
 func orderCatalogTagDefinitions(tag *store.CatalogTag, orders []catalogresolver.SourceOrder) bool {
 	if len(tag.Definitions) < 2 {
 		return true
 	}
-	destructive := false
-	for _, definition := range tag.Definitions {
+	destructive := make(map[int]bool)
+	for i, definition := range tag.Definitions {
 		var body struct {
 			Replace bool
 			Remove  []json.RawMessage
 		}
 		if json.Unmarshal(definition.Payload, &body) == nil && (body.Replace || len(body.Remove) > 0) {
-			destructive = true
-			break
+			destructive[i] = true
 		}
 	}
-	if !destructive {
+	if len(destructive) == 0 {
 		return true
 	}
 	indices := make([]int, len(orders))
 	ranks := make(map[int64]bool, len(orders))
 	comparable := len(orders) == len(tag.Definitions)
 	for i, order := range orders {
-		comparable = comparable && order.Known && order.Scheme != "" && order.Scheme == orders[0].Scheme && !ranks[order.Rank]
+		previousDestructive, tied := ranks[order.Rank]
+		comparable = comparable && order.Known && order.Scheme != "" && order.Scheme == orders[0].Scheme &&
+			(!tied || (!previousDestructive && !destructive[i]))
 		indices[i] = i
-		ranks[order.Rank] = true
+		ranks[order.Rank] = destructive[i]
 	}
 	if !comparable {
 		catalogDiagnostic(tag, "多来源标签的覆盖或移除需要已确认的加载顺序")
 		return false
 	}
-	sort.Slice(indices, func(i, j int) bool { return orders[indices[i]].Rank < orders[indices[j]].Rank })
+	sort.SliceStable(indices, func(i, j int) bool { return orders[indices[i]].Rank < orders[indices[j]].Rank })
 	sorted := make([]store.CatalogDefinition, len(indices))
 	for i, index := range indices {
 		sorted[i] = tag.Definitions[index]

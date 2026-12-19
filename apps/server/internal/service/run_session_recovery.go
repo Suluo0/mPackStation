@@ -115,13 +115,14 @@ func (a *API) refreshRunSession(ctx context.Context, rec store.RunSessionRecord)
 		Observing:        observing && (rec.Status == "starting" || rec.Status == "running"),
 		CanStop:          canStop && (rec.Status == "starting" || rec.Status == "running"),
 		CanConfirmClosed: canConfirm && rec.Status == "lost",
+		StoppedByUser:    rec.Status == "exited" && rec.ExitCode != nil && launcher.IsGameStop(*rec.ExitCode),
 	}, nil
 }
 
 func (a *API) finishRecoveredSession(ctx context.Context, id string, pid int, code *int) error {
 	now := a.nowMillis()
 	status := "exited"
-	if code != nil && *code != 0 {
+	if code != nil && *code != 0 && !launcher.IsGameStop(*code) {
 		status = "failed"
 	}
 	changed, err := a.repo.TransitionRunSessionStatus(ctx, id, openRunStates, status, pid, code, &now, "")

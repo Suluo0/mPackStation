@@ -1,5 +1,7 @@
 # 固定版本的标签成员分页与匹配证据契约
 
+2026-12-12 补充。已验证 Minecraft 1.21.1、NeoForge 和启用的 KubeJS 2101 时，工程内 `kubejs/data/<命名空间>/tags/item/` 的生效顺序晚于模组内的标签。并列层级只有纯追加可以合并。同层替换、删除、未确认的加载顺序及未知条件继续保留不确定性。定义查询仍返回工程中的实际路径。[实机对照](../tests/workbench-local-2026-12-12.md)
+
 记录时间：2026-10-10 20:31:40；修订 2026-10-10 21:04：补齐成员行的定义身份字段、写清游标的绑定范围与不静默跨版本的规则，并把 service 层契约测试列入回归入口；修订 2026-10-10 22:45：成员图标随 `/catalog/names` 扩为三态（`ready`/`missing`/`none`，见[固定版本的资源摘要、批量名称与图标状态契约](catalog-resource-detail.md)「图标状态的真实含义」），本端点依旧一条都不写，失败行由发布器在新 generation 里写入。本机时区：Asia/Hong_Kong。分支：`DEV_2610-WK2`。核对 HEAD：`e683b07db64bce838964451e31f8267a0db4f3db`。
 
 关联：[固定版本的资源摘要、批量名称与图标状态契约](catalog-resource-detail.md)、[分页查询契约](catalog-resources.md)、[统计与搜索辅助契约](catalog-metadata.md)、[完整方案](../architecture/backend-project-filesystem.md)、[接力手册 H02](../architecture/resourcefs-agent-playbook.md)。本文是 H02 的第二段（标签替代成员的有界读取与 `viaTag` 匹配证据），交付不等于 H02 验收通过。

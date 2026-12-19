@@ -104,7 +104,7 @@ func (w *workspace) buildFile(ctx context.Context, job *indexJob, s *archiveSess
 	if err := w.ctx.Err(); err != nil {
 		return sourceBinding{}, false, err
 	}
-	segment, built, err := w.store.Append(key, idx)
+	segment, built, err := w.appendSegment(ctx, s, key, idx)
 	if err != nil {
 		return sourceBinding{}, false, err
 	}

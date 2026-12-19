@@ -49,6 +49,8 @@ DIRECTION = {"type": "string", "enum": ["up", "down", "north", "south", "east", 
 METHODS.update({
     "mc_recipes": ("Read active recipes from the integrated server. Pass output for an exact item ID (for example minecraft:iron_ingot), or type for a recipe type. Use match to filter recipe IDs.",
                    {"type": {"type": "string"}, "match": {"type": "string"}, "limit": {"type": "integer"}, "output": ITEM}, []),
+    "mc_item_probe": ("Read the default stack's current unculled model sprites and optionally check one integrated-server item tag (without #). Tag members are sorted and limited to 256. Custom renderers may have no static sprites.",
+                      {"item": ITEM, "tag": ITEM}, ["item"]),
     "mc_environment": ("Set weather and time in the authorized local test world.",
                    {"time": {"type": "integer", "minimum": 0, "maximum": 23999},
                     "weather": {"type": "string", "enum": ["clear", "rain", "thunder"]}}, []),

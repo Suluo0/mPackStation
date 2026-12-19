@@ -3,27 +3,19 @@
 # macOS / Linux；Windows 用 scripts/dev.ps1（同端口、同数据目录口径，2026-10-05 对齐）。
 set -u
 
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-DATA=/tmp/mpack-data          # 唯一开发数据目录（空库可直接跑，迎新流程会引导建包）
+. "$(dirname "$0")/dev-local.sh"
 if [ -d "$DATA" ] && [ ! -f "$DATA/mpackstation.db" ] && [ -n "$(find "$DATA" -mindepth 1 -maxdepth 1 -print -quit)" ]; then
   echo "[dev] mpackstation.db is missing from a nonempty data directory. Existing files were preserved." >&2
   exit 1
 fi
-LOGDIR="$ROOT/.tmp/dev"
-for owner_file in "$DATA/server.lock" "$LOGDIR/server.pid" "$LOGDIR/web.pid"; do
-  if [ -f "$owner_file" ]; then
-    owner_pid=""
-    read -r owner_pid < "$owner_file" || :
-    case "$owner_pid" in
-      ''|*[!0-9]*) ;;
-      *) if [ "$owner_pid" -gt 0 ] && kill -0 "$owner_pid" 2>/dev/null; then
-           echo "[dev] 当前开发实例正在启动或运行（PID $owner_pid）。查看 $LOGDIR 中的日志。"
-           exit 0
-         fi ;;
-    esac
+for name in server web; do
+  if owner_pid="$(dev_owner "$name")"; then
+    echo "[dev] 当前工作树的 $name 正在启动或运行（PID $owner_pid）。查看 $LOGDIR 中的日志。"
+    exit 0
   fi
 done
-mkdir -p "$LOGDIR"
+mkdir -p "$LOGDIR" || exit 1
+command -v lsof >/dev/null || { echo '[dev] lsof is required to check local ports.' >&2; exit 1; }
 
 port_busy() { lsof -t -nP -iTCP:"$1" -sTCP:LISTEN >/dev/null 2>&1; }
 
@@ -49,39 +41,56 @@ if [ -n "$sys_proxy" ]; then
     export https_proxy="${https_proxy:-$HTTPS_PROXY}"
     export NO_PROXY="${NO_PROXY:-127.0.0.1,localhost}"
     export no_proxy="${no_proxy:-$NO_PROXY}"
-    echo "[dev] proxy: $HTTPS_PROXY  (NO_PROXY=$NO_PROXY)"
+    echo "[dev] 已启用代理。"
   else
     unset HTTP_PROXY HTTPS_PROXY http_proxy https_proxy ALL_PROXY all_proxy
-    echo "[dev] WARNING: 检测到代理 $sys_proxy 但它没有响应，已剥离代理环境变量再启动后端" \
+    echo "[dev] WARNING: 代理没有响应，已移除代理环境变量再启动后端。" \
          "（直连平台；如果你确实需要走代理，请先把代理拉起来）"
   fi
 fi
 
-echo "[dev] starting backend  (go run, 127.0.0.1:18872, data $DATA)"
-(cd "$ROOT/apps/server" && exec go run ./cmd/server -addr 127.0.0.1:18872 -data "$DATA" \
+# The parent of the development database now lives below .tmp. Point the
+# backend at this checkout's launcher explicitly, just like dev.ps1.
+if [ -x "$ROOT/.tools/launcher/mpack-launcher" ] && [ -f "$ROOT/.tools/launcher/mpack-launcher" ]; then
+  export MPACK_LAUNCHER_BIN="$ROOT/.tools/launcher/mpack-launcher"
+fi
+echo "[dev] starting backend  (127.0.0.1:18872, data $DATA)"
+# Record the actual long-lived processes, not go run / npm wrapper PIDs.
+(cd "$ROOT/apps/server" && go build -o "$MPACK_DEV_ROOT/server" ./cmd/server) || exit 1
+(cd "$ROOT/apps/server" && exec "$MPACK_DEV_ROOT/server" -addr 127.0.0.1:18872 -data "$DATA" \
   > "$LOGDIR/server.log" 2>&1) &
 server_pid=$!
-printf "%s\n" "$server_pid" > "$LOGDIR/server.pid"
+dev_record server "$server_pid" || { kill "$server_pid" 2>/dev/null; exit 1; }
 
 # 无鉴权模式（用户 2026-10-03 定调）：本机单用户 IDE，前后端都只监听回环，
 # 不再需要写令牌 —— 曾经那条「前端怎么拿到令牌」的链路本身就是 401 的根源。
 echo "[dev] starting frontend (vite, 127.0.0.1:5271)"
 # 唯一前端入口 = apps/web3（IDE 式单页，docs/active/design/web3-ide-shell-v3.md）。
 # 不传 --host：交给 vite.config.ts 的 server.host（回环），命令行会覆盖它。
-(cd "$ROOT/apps/web3" && exec npm run dev \
+(cd "$ROOT/apps/web3" && exec node ./node_modules/vite/bin/vite.js \
   > "$LOGDIR/web.log" 2>&1) &
 web_pid=$!
-printf "%s\n" "$web_pid" > "$LOGDIR/web.pid"
+dev_record web "$web_pid" || { kill "$web_pid" "$server_pid" 2>/dev/null; exit 1; }
 
-for i in $(seq 1 45); do
+ready_started=$SECONDS
+next_report=30
+while (( SECONDS - ready_started < 300 )); do
   if ! kill -0 "$server_pid" 2>/dev/null || ! kill -0 "$web_pid" 2>/dev/null; then break; fi
   srv="$(curl -s -m 2 -o /dev/null -w '%{http_code}' --noproxy '*' http://127.0.0.1:18872/api/health 2>/dev/null)"
-  if [ "$srv" = "200" ] && port_busy 5271; then
+  if [ "$srv" = "200" ] && curl -fsS -m 2 --noproxy '*' -o /dev/null http://127.0.0.1:5271/ 2>/dev/null; then
     echo "[dev] backend  ready  http://127.0.0.1:18872"
     echo "[dev] frontend ready  http://127.0.0.1:5271"
     echo "[dev] logs: $LOGDIR"
     echo "[dev] stop: scripts/dev-stop.sh"
     exit 0
+  fi
+  if (( SECONDS - ready_started >= next_report )); then
+    if grep 'startup_phase=' "$LOGDIR/server.log" | tail -1 | grep -q 'startup_phase=database_check '; then
+      echo "[dev] 正在检查本机数据库，已等待 $((SECONDS - ready_started)) 秒。"
+    else
+      echo "[dev] 正在等待服务就绪，已等待 $((SECONDS - ready_started)) 秒。"
+    fi
+    next_report=$((next_report + 30))
   fi
   sleep 2
 done
@@ -95,3 +104,4 @@ case "$phase" in
   *) echo "[dev] 前后端仍在启动。" ;;
 esac
 echo "[dev] logs: $LOGDIR"
+exit 1

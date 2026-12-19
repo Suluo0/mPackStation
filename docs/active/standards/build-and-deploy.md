@@ -2,6 +2,8 @@
 
 ## 统一入口
 
+开发脚本最多等待 5 分钟，检查后端健康接口与前端页面的 HTTP 响应。等待期间约每 30 秒提示启动阶段。大型本机库首次检查可能超过 90 秒，保留原进程和完整性检查，按工作树内的日志判断状态。
+
 所有工程构建命令从仓库根目录执行。macOS/Linux 用 bash 脚本，Windows 用 PowerShell/bat，两套入口端口、数据目录、代理口径完全一致（2026-10-05 对齐）：
 
 ```bash
@@ -11,7 +13,7 @@
 
 ```powershell
 ./scripts/dev.ps1                # Windows：同口径
-./scripts/dev.ps1 -DataDir D:\mpack-data
+./scripts/dev-stop.ps1           # 只停止本工作树登记的进程
 ./scripts/build.ps1 -Version 0.1.0-dev
 ./scripts/build-launcher.ps1     # 编译启动器内核 → .tools/launcher/
 ./scripts/dev-reset.ps1          # 归档并清空测试数据，回到干净起点
@@ -36,11 +38,13 @@
 
 ## 开发环境
 
-`dev.sh` / `dev.ps1` 检查 18872 与 5271 是否空闲；任一端口被占用即失败，不会停止既有服务。它会启动本次开发服务并将日志写入 `.tmp/dev/`，不会自动终止进程。开发者必须自行确认 PID 后结束自己启动的进程，或用 `dev-stop.sh` / `dev-stop.ps1` 收尾。
+`dev.sh` 和 `dev.ps1` 在当前工作树启动开发服务。它们检查 18872 与 5271，若端口被其他进程占用则停止操作。`dev-stop.sh` 和 `dev-stop.ps1` 只停止当前工作树已登记且 PID 与启动时刻相符的进程。旧调用方即使传入 `-ByPort` 也不能按端口终止其他服务。
 
-开发数据目录：macOS/Linux 为 `/tmp/mpack-data`，Windows 为 `%TEMP%\mpack-data`（可用 `MPACK_DEV_DATA` 或 `-DataDir` 覆盖）。测试数据全部可再生产——包记录、模组台账、任务日志、导入暂存、项目实例目录都能从整合包重新生成。要回到干净起点用 `dev-reset.ps1`（归档而非直接删），不要手工挑单个文件删，否则容易出现「目录删了、库里还留着包记录」的半清理状态。
+脚本固定将 `MPACK_DEV_ROOT` 设为当前工作树的 `.tmp/dev-local`。数据库与缓存位于 `data/`，默认项目位于 `projects/`，配置与凭据位于 `config/`，启动日志和进程归属位于 `logs/`。调试桥和 MCP 使用同一根目录下的 `ai-debug/`，调用 MCP 时将 `MPACK_AI_DEBUG_DIR` 设为该目录的绝对路径。脚本忽略旧的 `MPACK_DEV_DATA`，拒绝指向其他目录的 `-DataDir`。不读取或迁移共享库。原有文件需要保留，仅在明确要求重置时使用 `dev-reset.ps1` 将本地开发数据归档到同一根目录的 `archive/` 下。
 
-`dev.ps1` 会先探测启动器内核并注入 `MPACK_LAUNCHER_BIN`。内核查找顺序：环境变量 → `<数据目录的父目录>/.tools/launcher/mpack-launcher[.exe]` → PATH。内核缺失只影响「安装整合包 / 启动游戏」两个任务（提交时同步返回 503），其余能力正常。
+两端脚本都会检查本地目录和数据库文件、日志、配置等固定文件名，拒绝链接重定向。可用 `pwsh -NoProfile -File scripts/test-dev-local.ps1` 或 `bash scripts/test-dev-local.sh` 验证路径检查，无需启动服务。启动过程中每 30 秒报告一次状态，最多等待 300 秒。若仍未就绪，命令返回失败并保留进程与日志，先检查当前目录的日志，避免重复启动。
+
+脚本优先将当前工作树的 `.tools/launcher/mpack-launcher[.exe]` 传给后端。没有本地内核时仍按原有的环境变量、相邻安装目录和 PATH 查找。找不到内核时，「安装整合包」和「启动游戏」在提交时返回 503，其他功能可继续使用。
 
 ## 部署边界
 
@@ -51,10 +55,9 @@
 - 卸载程序不删除用户数据和导出物。
 - 正式部署验收必须在干净临时目录执行 [单机部署 Smoke 验收](../deploy/smoke-test.md)。
 
-## 当前已知限制
+## 配置与验收边界
 
-当前服务仍只有健康/就绪探针，尚未具备 v7 的完整业务 API、正式 migration runner、静态资源服务和任务恢复能力。因此本规范提供的是工程入口和验收边界，不宣称这些业务能力已经完成。
-
+开发脚本检查服务就绪与页面响应。项目读写、构建、安装恢复和发布需要分别验收，范围见[本机工作台记录](../tests/workbench-local-2026-12-12.md)。
 
 有效配置按默认值、用户配置文件、环境变量、显式命令行参数合并后再校验。后端拒绝其他监听地址，Vite 拒绝其他 Host 或端口及自动换端口。后端代理目标固定为 `127.0.0.1:18872`。两端配置通过后才进入服务启动。旧外部代理与绕过平台起停入口的重启脚本已停止启动进程。
 
@@ -62,4 +65,4 @@
 
 双端只通过标准脚本启动。经过首轮观察后，健康检查通过才显示就绪。数据库迁移或完整性检查仍在进行时，脚本报告启动中并保留已启动进程。确认退出才报失败。已有活动进程或数据库锁时，脚本报告当前实例状态。主库缺失且目录存在其他文件时，启动前拒绝并保留现场。
 
-`scripts/verify-contract.sh` 和 `scripts/chain-test-run.sh` 使用无产品监听的 Go HTTP 夹具与前端契约测试。`scripts/verify-terminal-chain.sh` 使用 Go 启动器契约与 Rust 内核测试。真实安装和游戏验收另走标准工作台。
+`scripts/verify-contract.sh` 和 `scripts/chain-test-run.sh` 使用无产品监听的 Go HTTP 夹具与前端契约测试。`scripts/verify-terminal-chain.sh` 使用 Go 启动器契约与 Rust 内核测试。本机日常测试不启动游戏，使用模拟进程、离线数据和已有记录复验。

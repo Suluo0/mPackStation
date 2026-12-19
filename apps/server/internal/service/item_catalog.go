@@ -23,7 +23,29 @@ var catalogLocalePattern = regexp.MustCompile(`^[a-z]{2,3}_[a-z0-9]{2,8}$`)
 // catalogResolverVersion 标记目录是哪一版解析规则产出的。v3 把物品条目从
 // 「models/item 下有这个文件」改成「语言键/被引用/方块的物品形态」；v4 再加一道收口：
 // 光有语言键不算物品，必须同时有模型资产或被配方/标签引用。
-const catalogResolverVersion = "catalog-v6"
+// v7 includes verified KubeJS item tag precedence and stable diagnostics.
+const catalogResolverVersion = "catalog-v7"
+
+const unresolvedCatalogWarning = "部分资源暂时无法确认，相关物品、标签或配方可能不完整。"
+
+// Older generations appended every unresolved raw identity to one warning.
+// Keep their stored evidence intact without copying megabytes to each poll.
+func catalogWarnings(warnings []string) []string {
+	const legacy = "部分普通资源存在无法证明的来源覆盖顺序，已保留为未决资源："
+	var summary []string
+	for i, warning := range warnings {
+		if strings.HasPrefix(warning, legacy) {
+			if summary == nil {
+				summary = append([]string(nil), warnings...)
+			}
+			summary[i] = unresolvedCatalogWarning
+		}
+	}
+	if summary != nil {
+		return summary
+	}
+	return warnings
+}
 
 func catalogLocale(value string) string {
 	if value == "" {
@@ -198,7 +220,13 @@ func (b *catalogBuilder) add(resource catalogResource) {
 		}
 		return
 	}
-	if registry, id, ok := catalogTagPath(resource.path); ok {
+	// Strip the loader prefix only for the verified project source. Keep its
+	// original path for definition lookup and editing.
+	tagPath := resource.path
+	if order := resource.bound.Order; order.Known && order.Scheme == kubeJSDataOrder && order.Rank == 1 {
+		tagPath = strings.TrimPrefix(tagPath, "kubejs/")
+	}
+	if registry, id, ok := catalogTagPath(tagPath); ok {
 		if tag := b.tag(registry, id); tag != nil {
 			tag.Status = "resolved"
 			key := tagMapKey(registry, id)
@@ -475,6 +503,10 @@ func (b *catalogBuilder) finishContext(ctx context.Context) (store.Catalog, erro
 			return store.Catalog{}, err
 		}
 		tag := b.tags[key]
+		// Source IDs are scoped to a pack. Commutative additions can visit
+		// children in different orders without changing the tag's meaning.
+		// Only order the messages, never the definitions or their operations.
+		sort.Strings(tag.Diagnostics)
 		dotted := strings.NewReplacer(":", ".", "/", ".").Replace(tag.ID)
 		tag.Names = b.names("tag." + tag.Registry + "." + dotted)
 		for _, member := range tag.Members {
@@ -617,7 +649,7 @@ func catalogName(names []store.CatalogName, locale, fallback string) (string, st
 	return fallback, ""
 }
 func catalogView(c store.Catalog, locale string) ItemCatalog {
-	view := ItemCatalog{Revision: c.Revision, BuiltAt: c.BuiltAt, Locale: locale, AvailableLocales: []string{}, Warnings: c.Warnings, Items: []CatalogItemView{}, Blocks: []CatalogBlockView{}, Tags: []CatalogTagView{}, Recipes: []CatalogRecipeView{}}
+	view := ItemCatalog{Revision: c.Revision, BuiltAt: c.BuiltAt, Locale: locale, AvailableLocales: []string{}, Warnings: catalogWarnings(c.Warnings), Items: []CatalogItemView{}, Blocks: []CatalogBlockView{}, Tags: []CatalogTagView{}, Recipes: []CatalogRecipeView{}}
 	locales, itemViews, blockViews := map[string]bool{}, map[string]CatalogItemView{}, map[string]CatalogBlockView{}
 	for _, locale := range c.AvailableLocales {
 		locales[locale] = true
@@ -748,7 +780,8 @@ func (a *API) rebuildItemCatalog(ctx context.Context, packID, locale, requestID 
 	resources := newIconResources()
 	selected, unresolved := selectOverlayContributions(contributions)
 	if len(unresolved) > 0 {
-		warnings = append(warnings, "部分普通资源存在无法证明的来源覆盖顺序，已保留为未决资源："+strings.Join(unresolved, ", "))
+		// The generation still publishes every pending resource below.
+		warnings = append(warnings, unresolvedCatalogWarning)
 	}
 	modResources := &ExtractedContent{}
 	for _, row := range selected {
@@ -901,7 +934,7 @@ func (a *API) GetCatalogStatus(ctx context.Context, packID string) (CatalogStatu
 	if err != nil {
 		return CatalogStatus{}, err
 	}
-	return CatalogStatus{SourceRevision: state.SourceRevision, BuiltRevision: state.BuiltRevision, Status: state.Status, BuiltAt: state.BuiltAt, LastError: state.LastError, Warnings: state.Warnings, Stale: !current}, nil
+	return CatalogStatus{SourceRevision: state.SourceRevision, BuiltRevision: state.BuiltRevision, Status: state.Status, BuiltAt: state.BuiltAt, LastError: state.LastError, Warnings: catalogWarnings(state.Warnings), Stale: !current}, nil
 }
 
 func (a *API) GetCatalogItem(ctx context.Context, packID, itemID, locale string) (CatalogItemView, error) {

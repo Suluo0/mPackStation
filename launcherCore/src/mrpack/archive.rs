@@ -143,6 +143,28 @@ impl Archive {
         })
     }
 
+    // Root overrides can replace a loader profile or jar. Such packs still
+    // follow the normal installer path, but cannot create a reuse proof.
+    pub(super) fn profile_content_only(&self, downloads: &[ModDownload]) -> bool {
+        let content = |path: &Path| {
+            [
+                "mods",
+                "kubejs",
+                "config",
+                "defaultconfigs",
+                "resourcepacks",
+                "shaderpacks",
+            ]
+            .iter()
+            .any(|dir| path.starts_with(dir))
+        };
+        self.overrides.iter().all(|entry| content(&entry.path))
+            && self.directories.iter().all(|path| content(path))
+            && downloads
+                .iter()
+                .all(|item| content(Path::new(&item.relative_path)))
+    }
+
     pub(super) fn validate_downloads(&self, downloads: &[ModDownload]) -> Result<()> {
         let overrides: HashSet<_> = self
             .overrides

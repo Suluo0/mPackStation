@@ -5,6 +5,14 @@
     "goal": "Minecraft 整合包工作台:模板开局 → 模组/依赖锁定 → 内容/任务书 → 构建 .mrpack → 部署冒烟 → 便携 Prism 导入并启动 Minecraft。流水线终局必须通向启动一个 Minecraft,否则前面工作没有意义(用户 2026-08-30 定调)。",
     "goal_source": "user",
     "active_iteration": {
+      "name": "2612 WK2",
+      "goal": "本机完成工作台启动与编辑链路、原包性能、安装恢复、构建检查、任务队列与平台发布回归。",
+      "report": "docs/active/project-state/weekly-2026-12-07.md",
+      "branch": "DEV_2612-WK2",
+      "handoff": "docs/active/project-state/HANDOFF.md",
+      "environment": "仅当前工作树。使用 .tmp/dev-local，不使用共享库。本机不启动游戏。"
+    },
+    "iteration_2610_wk2": {
       "name": "2610 WK2",
       "goal": "优先修复物品与配方界面的严重卡顿及内存占用，再按真实操作链路处理第二轮右键目录、Git入口、进度、配方、群系地形和物品驱动魔改问题。",
       "report": "docs/active/issues/workbench-iteration-2026-10-08-wk2.md",
@@ -249,6 +257,25 @@
       "model_source_rows_before_and_after": [105468, 105468]
     }
   },
+  "local_workbench_2026_12_13": {
+    "date": "2026-12-13",
+    "branch": "DEV_2612-WK2",
+    "base_head": "6ff8eedc9ca21cedae19e08cd393d9bb2b55ea3c",
+    "report": "docs/active/tests/workbench-local-2026-12-12.md",
+    "environment": "当前工作树 .tmp/dev-local，Windows 本机回环服务，已停止。未使用共享库。",
+    "verified": [
+      "本机开发库从 58 迁至 59，数据检查、前后端就绪及制品选择复验通过",
+      "工作台普通启动、AI 调试重开、拒绝同实例并发、日志回放及 AE2 样板合成",
+      "配方和物品标签从项目、目录、制品到真实游戏的修改与撤销，动态图标实机对照",
+      "安装恢复及最近成功构建目标，Windows 子进程认领，B-19 交付输入和 B-10 队列回归",
+      "原包增量索引压缩与连续 1200 次替换，B-20 本机 HTTP 及 Chromium 回归"
+    ],
+    "open": [
+      "原始 194 模组完整语义目录冷建 1218.676 秒，仍超过 60 秒。轻量索引实测 195 个来源。",
+      "用户要求本机不再启动游戏。完整回读来自同源 5 模组。大包仅测试副本补入 Bookshelf 后进入世界，未回读大包合成、标签与时钟。",
+      "未在真实 Modrinth 项目对外发布。"
+    ]
+  },
   "demand_loading_2026_12_09": {
     "date": "2026-12-09",
     "branch": "DEV_2612-WK2",
@@ -297,6 +324,7 @@
     "updated_at": "2026-10-28T00:03:17+08:00"
   },
   "repository": {
+    "snapshot_scope": "下列分支、进程及文件状态来自十月历史快照。十二月工作树见 local_workbench_2026_12_13。",
     "path": "D:\\workIn\\mPackStation",
     "is_git": true,
     "initial_commit": "0c6edbe",
@@ -8051,6 +8079,27 @@
       "delivery": "working_tree",
       "ownership": "session_owned",
       "scope": "project"
+    },
+    {
+      "id": "task-local-workbench-20261213",
+      "kind": "task",
+      "title": "本机工作台和大包索引验收",
+      "status": "implemented",
+      "summary": "工作台、配方编辑、标签覆盖与撤销、索引回收、安装恢复、构建检查、队列和发布回归见本周清单。完整目录冷建未达标，未向真实项目发布。",
+      "evidence": [
+        {
+          "type": "report",
+          "level": "observed",
+          "claim": "记录实机、离线和模拟测试的不同范围以及尚未覆盖的结果",
+          "source": "docs/active/tests/workbench-local-2026-12-12.md"
+        }
+      ],
+      "updated_at": "2026-12-13T09:11:11Z",
+      "verification": "partial",
+      "acceptance": "pending",
+      "delivery": "working_tree",
+      "ownership": "session_owned",
+      "scope": "project"
     }
   ],
   "issues": [
@@ -9276,6 +9325,20 @@
     }
   ],
   "next_session": {
+    "recommended_item": "task-local-workbench-20261213",
+    "read_first": [
+      "AGENTS.md",
+      "docs/active/project-state/weekly-2026-12-07.md",
+      "docs/active/tests/workbench-local-2026-12-12.md",
+      "docs/active/decisions/ADR-2026-10-14-parse-and-publication-write-amplification.md"
+    ],
+    "first_action": "在本工作树核对本周清单与尚未通过的指标。避开共享库，不启动游戏，优先利用已有采样和小型离线回归。",
+    "queue": [
+      "完整目录冷建耗时和数据库写放大",
+      "真实平台发布仍缺授权的测试项目和凭据，保留本机模拟验收"
+    ]
+  },
+  "next_session_2026_10": {
     "recommended_item": "task-architecture-review-20261013",
     "read_first": [
       "docs/active/tests/demo-workspace-smoke-2026-10-15.md",

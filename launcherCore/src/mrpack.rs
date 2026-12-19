@@ -363,7 +363,7 @@ pub async fn install_from_mrpack(
     mirror: Mirror,
     java_registry: &JavaRegistry,
 ) -> Result<ImportReport> {
-    let transaction = crate::install::journal::InstallTransaction::begin_file(
+    let mut transaction = crate::install::journal::InstallTransaction::begin_file(
         minecraft_dir,
         zip_path,
         &["mrpack", &format!("{mirror:?}")],
@@ -371,29 +371,23 @@ pub async fn install_from_mrpack(
     if let Some(receipt) = transaction.completed()? {
         return Ok(receipt);
     }
-    let report = install_from_mrpack_unlocked(
-        &transaction.stage(),
-        transaction.source().expect("verified mrpack snapshot"),
-        mirror,
-        java_registry,
-        &transaction.context,
-    )
-    .await?;
-    transaction.commit(&report)?;
+    let report = install_from_mrpack_unlocked(&mut transaction, mirror, java_registry).await?;
+    transaction.commit_pack(&report)?;
     Ok(report)
 }
 
 /// Implementation for the install coordinator that already holds the
 /// instance lock from planning through the final file verification.
-pub(crate) async fn install_from_mrpack_unlocked(
-    minecraft_dir: &Path,
-    zip_path: &Path,
+async fn install_from_mrpack_unlocked(
+    transaction: &mut crate::install::journal::InstallTransaction,
     mirror: Mirror,
     java_registry: &JavaRegistry,
-    context: &crate::lock::InstallContext,
 ) -> Result<ImportReport> {
     Protocol::phase(protocol::phase::RESOLVING_VERSION, "正在解析 .mrpack");
-    let zip = zip_path.to_path_buf();
+    let zip = transaction
+        .source()
+        .expect("verified mrpack snapshot")
+        .to_path_buf();
     let (archive, manifest, plan) = tokio::task::spawn_blocking(move || -> Result<_> {
         let mut archive = Archive::open(&zip)?;
         let manifest = archive.manifest()?;
@@ -414,29 +408,60 @@ pub(crate) async fn install_from_mrpack_unlocked(
     );
 
     // 1. 加载器（或原版）
-    Protocol::phase(protocol::phase::INSTALLING_LOADER, "正在安装加载器");
-    let version_id = match plan.loader {
-        Some(kind) => {
-            LoaderInstaller::new(minecraft_dir, mirror)
-                .install_unlocked(
+    let mut reused = None;
+    if let (Some(LoaderType::NeoForge), Some(pinned)) =
+        (plan.loader, plan.loader_version.as_deref())
+    {
+        if archive.profile_content_only(&plan.mods) {
+            let version = mc_launcher_core::loader::neoforge::neoforge_installed_version_id(
+                &plan.mc_version,
+                pinned,
+            );
+            let key = crate::install::journal::source_identity(&[
+                "pack-runtime-v1",
+                &plan.mc_version,
+                "neoforge",
+                pinned,
+                &format!("{mirror:?}"),
+                std::env::consts::OS,
+                std::env::consts::ARCH,
+            ]);
+            if transaction.reuse_pack_runtime(key, &plan.mc_version, &version)? {
+                reused = Some(version);
+            }
+        }
+    }
+    let stage = transaction.stage();
+    let minecraft_dir = stage.as_path();
+    let context = &transaction.context;
+    let version_id = if let Some(version) = reused {
+        Protocol::phase(protocol::phase::INSTALLING_LOADER, "已校验现有游戏文件");
+        version
+    } else {
+        Protocol::phase(protocol::phase::INSTALLING_LOADER, "正在安装加载器");
+        match plan.loader {
+            Some(kind) => {
+                LoaderInstaller::new(minecraft_dir, mirror)
+                    .install_unlocked(
+                        &plan.mc_version,
+                        kind,
+                        plan.loader_version.as_deref(),
+                        java_registry,
+                        context,
+                    )
+                    .await?
+            }
+            // 原版包：install_vanilla 只发 phase，result 由 main.rs 统一打一条
+            //（协议规定整场只有一条 result）。
+            None => {
+                crate::install::install_vanilla_unlocked(
+                    minecraft_dir,
                     &plan.mc_version,
-                    kind,
-                    plan.loader_version.as_deref(),
-                    java_registry,
+                    mirror,
                     context,
                 )
                 .await?
-        }
-        // 原版包：install_vanilla 只发 phase，result 由 main.rs 统一打一条
-        //（协议规定整场只有一条 result）。
-        None => {
-            crate::install::install_vanilla_unlocked(
-                minecraft_dir,
-                &plan.mc_version,
-                mirror,
-                context,
-            )
-            .await?
+            }
         }
     };
 
@@ -696,6 +721,26 @@ mod tests {
             writer.write_all(content).unwrap();
         }
         writer.finish().unwrap();
+    }
+
+    #[test]
+    fn runtime_reuse_excludes_profile_and_root_overrides() {
+        let dir = crate::test_temp_dir("profile-content").unwrap();
+        let zip = dir.join("test.mrpack");
+        for (path, eligible) in [
+            ("overrides/mods/test.jar", true),
+            ("overrides/kubejs/data/c/recipe/item.json", true),
+            ("overrides/neoforge-21.1.247.jar", false),
+            ("client-overrides/neoforge-21.1.247.json", false),
+            ("overrides/mods-other/file", false),
+        ] {
+            override_fixture(&zip, &[(path, b"value")]);
+            assert_eq!(
+                Archive::open(&zip).unwrap().profile_content_only(&[]),
+                eligible,
+                "{path}"
+            );
+        }
     }
 
     #[test]

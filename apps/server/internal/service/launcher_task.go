@@ -11,7 +11,6 @@ import (
 	"path/filepath"
 	"runtime"
 	"strings"
-	"time"
 
 	"mpackstation/internal/service/launcher"
 	"mpackstation/internal/store"
@@ -57,9 +56,8 @@ type LauncherLaunchPayload struct {
 	AIDebug bool     `json:"ai_debug,omitempty"`
 }
 
-// phaseToProgress maps a launcher phase to a rough progress percentage.
-// The binary emits phase events only (no progress bar), so we map phases
-// to a monotonic sequence for the task UI.
+// The binary emits phases, not byte counts. A nested installer may revisit
+// earlier phases (e.g. PREPARING after installing NeoForge).
 var phaseProgress = map[string]float64{
 	"preparing":             5,
 	"resolving_version":     15,
@@ -71,6 +69,16 @@ var phaseProgress = map[string]float64{
 	"await_user":            35,
 	"authenticated":         40,
 	"launching":             95,
+}
+
+// Phase events come from one protocol reader. Keep the last reported progress
+// while still showing new messages. Queue.Run already renews silent workers.
+func launcherPhaseReporter(initial float64, report func(float64, string)) func(string, string) {
+	high := initial
+	return func(phase, message string) {
+		high = max(high, phaseProgress[phase])
+		report(high, message)
+	}
 }
 
 // HandleLauncherInstallTask installs a Minecraft version via mPackLauncher.
@@ -128,31 +136,9 @@ func (a *API) HandleLauncherInstallTask(ctx context.Context, ex *task.Execution)
 	}
 	_ = ex.Progress(ctx, 2, "starting mpack-launcher install")
 
-	// Heartbeat: downloads can be silent for tens of seconds.
-	done := make(chan struct{})
-	defer close(done)
-	go func() {
-		ticker := time.NewTicker(10 * time.Second)
-		defer ticker.Stop()
-		for {
-			select {
-			case <-done:
-				return
-			case <-ctx.Done():
-				return
-			case <-ticker.C:
-				_ = ex.Progress(ctx, 50, "downloading…")
-			}
-		}
-	}()
-
-	onPhase := func(phase, message string) {
-		if pct, ok := phaseProgress[phase]; ok {
-			_ = ex.Progress(ctx, pct, message)
-		} else {
-			_ = ex.Progress(ctx, 50, message)
-		}
-	}
+	onPhase := launcherPhaseReporter(2, func(pct float64, message string) {
+		_ = ex.Progress(ctx, pct, message)
+	})
 	var (
 		installed json.RawMessage
 		err       error
@@ -301,7 +287,6 @@ func (a *API) HandleLauncherLaunchTask(ctx context.Context, ex *task.Execution) 
 	_ = ex.Progress(ctx, 10, "starting mpack-launcher launch")
 
 	// 内存与 JVM 调优：调用方没给值时用推荐算法兜底，并把决策依据写进任务日志。
-	// 放在心跳之前，免得这条记录立刻被心跳的「launching…」冲掉。
 	plan := launcher.PlanForVersion(p.MinecraftDir, p.Version)
 	if p.XmxMB <= 0 {
 		p.XmxMB = int(plan.RecommendedMB)
@@ -353,26 +338,6 @@ func (a *API) HandleLauncherLaunchTask(ctx context.Context, ex *task.Execution) 
 	a.RunSessions().StartSession(sessionID)
 	a.RunSessions().note(sessionID, fmt.Sprintf("启动 %s（%s）-Xms%dM/-Xmx%dM", p.Version, p.MinecraftDir, p.XmsMB, p.XmxMB))
 
-	// 心跳：租约只有 30s，而断租的后果不是「重试一次」而是**再启动一个游戏进程**
-	// （Recover 会把过期的 running 任务重新排队，见 task.Queue.Recover）。
-	// 这条路上任何一次停顿都不该换来第二个游戏窗口，所以和 install 一样续租。
-	done := make(chan struct{})
-	defer close(done)
-	go func() {
-		ticker := time.NewTicker(10 * time.Second)
-		defer ticker.Stop()
-		for {
-			select {
-			case <-done:
-				return
-			case <-ctx.Done():
-				return
-			case <-ticker.C:
-				_ = ex.Progress(ctx, 95, "launching…")
-			}
-		}
-	}()
-
 	hub := a.RunSessions()
 	start, err := runner.LaunchManaged(ctx, launcher.LaunchSpec{
 		Version:      p.Version,
@@ -385,14 +350,12 @@ func (a *API) HandleLauncherLaunchTask(ctx context.Context, ex *task.Execution) 
 		AIDebug:      p.AIDebug,
 		IdentityFile: hub.identityPath(sessionID),
 	}, launcher.ManagedHandlers{
-		OnPhase: func(phase, message string) {
-			if pct, ok := phaseProgress[phase]; ok {
-				_ = ex.Progress(ctx, pct, message)
-			}
+		OnPhase: launcherPhaseReporter(20, func(pct float64, message string) {
+			_ = ex.Progress(ctx, pct, message)
 			if sessionID != "" {
 				hub.note(sessionID, message)
 			}
-		},
+		}),
 		OnLog: func(stream, line string) {
 			if sessionID == "" {
 				return
@@ -409,7 +372,11 @@ func (a *API) HandleLauncherLaunchTask(ctx context.Context, ex *task.Execution) 
 			if sessionID == "" {
 				return
 			}
-			hub.note(sessionID, fmt.Sprintf("游戏已退出，code=%d", code))
+			if launcher.IsGameStop(code) {
+				hub.note(sessionID, "已按你的要求强制结束游戏")
+			} else {
+				hub.note(sessionID, fmt.Sprintf("游戏已退出，code=%d", code))
+			}
 			if ferr := a.FinishRunSession(context.Background(), sessionID, code, ""); ferr != nil {
 				slog.Warn("run session finish failed", "session", sessionID, "err", ferr.Error())
 			}

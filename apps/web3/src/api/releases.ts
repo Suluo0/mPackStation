@@ -18,6 +18,7 @@ export const artifactSchema = z.object({
   fileName: z.string(),
   sha256: z.string(),
   sourceFingerprint: z.string(),
+  latestBuild: z.boolean().optional(),
   status: z.string(),
   kind: z.string(),
   sizeBytes: z.number(),
@@ -54,6 +55,24 @@ export const releaseSchema = z.object({
   updatedAt: z.iso.datetime(),
 });
 export type Release = z.infer<typeof releaseSchema>;
+
+const publicationTargetSchema = z.object({
+  request: z.object({
+    projectId: z.string().min(1),
+    submittedProjectId: z.string().optional(),
+    versionId: z.string().min(1),
+  }),
+});
+
+/** Older release records may predate durable publication targets. */
+export function publicationTarget(release: Release) {
+  try {
+    const target = publicationTargetSchema.safeParse(JSON.parse(release.remoteState));
+    return target.success ? target.data.request : undefined;
+  } catch {
+    return undefined;
+  }
+}
 
 const page = <T extends z.ZodTypeAny>(item: T) => z.object({
   items: z.array(item),

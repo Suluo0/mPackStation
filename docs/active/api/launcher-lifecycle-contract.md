@@ -18,7 +18,7 @@ installation, recovered-session controls, onboarding actions and narrow layout.
 
 | Entry point | Behavior | Evidence for this change |
 | --- | --- | --- |
-| Workbench offline launch | Normal and AI entries resolve the selected instance profile. The AI bridge currently supports Minecraft 1.21.1 with NeoForge 21.1.x. | Production UI fixtures and Windows process lifecycle fixtures. Actual gameplay through the current workbench and the AE2 bridge is pending. |
+| Workbench offline launch | Normal and AI entries resolve the selected instance profile. The AI bridge currently supports Minecraft 1.21.1 with NeoForge 21.1.x. | Production UI fixtures, Windows process lifecycle fixtures and a [local workbench run with AE2](../tests/workbench-local-2026-12-12.md). |
 | Fabric, Quilt, Forge and NeoForge | CLI setup and installation paths exist. Vendor metadata is fetched within a deadline and byte limit. Forge and NeoForge verify the vendor installer checksum before executing it. | Planner, Java selection and file verification regressions. Each loader/platform pairing requires its own end-to-end acceptance. |
 | Java | A declared major version takes precedence. A default or explicitly chosen executable must meet that requirement. The fallback table is limited to known releases missing Java metadata. | Tests for pre-release metadata, missing metadata, incompatible Java and child deadlines. |
 | Windows game session recovery | An owned process can be reclaimed and verified for force-close. Older sessions without proof require manual confirmation. | Windows child fixture with PID identity mismatch, verified recovery and process close. |
@@ -50,6 +50,12 @@ ownership immediately. A PID is evidence that a process was started, not proof
 that Minecraft finished loading.
 
 ## JSON Lines events
+
+Java selection distinguishes a missing runtime (`JavaNotFound`, 40), an
+incompatible verified runtime (`JavaVersionIncompatible`, 41) and existing
+executables whose version checks all failed (`JavaProbeFailed`, 42).
+An explicit executable that fails its probe also returns the latter code.
+These failures produce a single unsuccessful result before game launch.
 
 The existing `type` values remain wire compatible:
 
@@ -105,6 +111,13 @@ response fields `observing`, `canStop`, and `canConfirmClosed` describe the
 available controls. Both actions accept an empty object and obtain identity
 from the session ID, not from client-supplied process information.
 
+On Windows the verified stop uses a dedicated process exit code (`0x4d505354`).
+When the observer or the persisted exit proof reports that code, the session
+has `status: "exited"`, keeps its raw exit code and includes `stoppedByUser: true`.
+The workbench shows 已强制结束. A request alone is insufficient to infer that
+result. A crash such as exit code 1 remains a failure. Older records without
+proof of a deliberate stop are unchanged.
+
 ## Session replay and reconnect
 
 The log endpoint keeps its `{lines}` field and adds `replayGap`, `earliestSeq`,
@@ -136,6 +149,28 @@ file digests. On restart, the instance lock protects rollback of an interrupted
 publication and cleanup after a recorded completion. Recovery refuses to
 replace an external change or resume from a changed installation source. A launcher-owned version-isolated layout keeps mods, AI bridge and
 the game working directory aligned. Existing imported root layouts remain usable.
+
+The run panel can update the pack on an instance installed for that pack after
+confirmation. The run target includes the most recent successful ready mrpack,
+including verified reuse of an older artifact. Pending recovery takes precedence.
+The installer records fingerprints for native KubeJS recipes and item tags it
+created in the selected isolated profile. Removing an override from the next
+build retires only an owned file whose current bytes still match. Pre-existing
+identical files remain unowned. An external edit prevents replacement or
+retirement. The pending journal covers backups, file removals and rollback.
+
+For pinned NeoForge builds with pack files confined to separate content
+directories, a clean installation records a digest of the runtime manifest.
+The identity includes Minecraft, loader version, source policy, OS and CPU
+architecture. Updating the pack checks all recorded assets, libraries, base
+version files and the loader profile and jar against the previous receipt.
+Legacy receipts, incomplete manifests, dirty staging directories, changed
+inputs or missing files use the full install path. Retained files are checked
+again before completion and never become rollback targets. Pack downloads and
+overrides still go through the regular checks and staged publication.
+
+Automatic selection checks the version manifest and requested profile before
+using a source. An explicit mirror selection still limits the request to it.
 
 Downloads write to identity-scoped partial files. A partial becomes the target
 only after HTTP range semantics, expected size when available, and expected hash

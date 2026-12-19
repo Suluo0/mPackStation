@@ -38,6 +38,53 @@ func newProjectParseFixture(t *testing.T) (*projectJournalFixture, *ProjectParse
 	return f, sink, file, []resourcefs.ParsedResource{{Resource: resourcefs.Resource{ID: "demo:a", Kind: "recipe", Registry: "recipe", File: file}, Definition: body}}
 }
 
+func TestProjectParseRecreatedIdenticalFileKeepsHistoryAndReindexesOnce(t *testing.T) {
+	f, sink, file, resources := newProjectParseFixture(t)
+	_, project := f.files(t)
+	ctx := context.Background()
+	if err := sink.PublishFile(ctx, "instance", file, "v1", resources); err != nil {
+		t.Fatal(err)
+	}
+	var previous string
+	if err := f.db.QueryRow("SELECT run_id FROM project_file_parses").Scan(&previous); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := project.Delete(ctx, "remove", file.Path, file.Revision); err != nil {
+		t.Fatal(err)
+	}
+	tableCount(t, f.db, "project_file_parses", 0)
+	tableCount(t, f.db, "parse_runs", 1)
+	restored, err := project.Save(ctx, "again", file.Path, "", resources[0].Definition)
+	if err != nil || restored.Revision != file.Revision {
+		t.Fatal(restored, err)
+	}
+	if err = sink.PublishFile(ctx, "instance", restored, "v1", resources); !errors.Is(err, resourcefs.ErrConflict) {
+		t.Fatalf("old revision accepted: %v", err)
+	}
+	sink.lease.ConfigRevision, err = f.repo.GetPackConfigRevision(ctx, "journal-pack")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for range 2 {
+		if err = sink.PublishFile(ctx, "instance", restored, "v1", resources); err != nil {
+			t.Fatal(err)
+		}
+	}
+	tableCount(t, f.db, "project_file_parses", 1)
+	tableCount(t, f.db, "parse_runs", 2)
+	var current string
+	if err = f.db.QueryRow("SELECT run_id FROM project_file_parses").Scan(&current); err != nil || current == previous {
+		t.Fatal(previous, current, err)
+	}
+	var matched int
+	if err = f.db.QueryRow("SELECT COUNT(*) FROM project_file_changes WHERE status='pending' AND parse_run_id=?", current).Scan(&matched); err != nil || matched != 1 {
+		t.Fatal(matched, err)
+	}
+	if err = CheckIntegrity(f.db); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func TestProjectParseCacheReuseVersionScopeAndDeletion(t *testing.T) {
 	f, sink, file, resources := newProjectParseFixture(t)
 	ctx := context.Background()

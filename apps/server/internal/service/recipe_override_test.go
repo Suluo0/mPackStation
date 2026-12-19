@@ -150,6 +150,26 @@ func TestRecipeOverrideCatalogGitAndMrpackUseSameBytes(t *testing.T) {
 	if published.RawText != changed || published.DefinitionPath != opened.Path {
 		t.Fatalf("published wrong bytes: %+v", published)
 	}
+	checkItemRecipe := func(want string) {
+		t.Helper()
+		full, err := reopened.GetItemCatalog(ctx, pack.ID, "en_us")
+		if err != nil {
+			t.Fatal(err)
+		}
+		matches := 0
+		for _, recipe := range full.Recipes {
+			if recipe.ID == id {
+				matches++
+				if string(recipe.Payload) != want {
+					t.Fatalf("item catalog recipe uses different bytes: %s, want %s", recipe.Payload, want)
+				}
+			}
+		}
+		if matches != 1 {
+			t.Fatalf("item catalog contains %d recipes for %s, want 1", matches, id)
+		}
+	}
+	checkItemRecipe(changed)
 
 	status, err := reopened.VCSStatus(ctx, pack.ID)
 	if err != nil || len(status.Changes) != 1 || status.Changes[0].Path != opened.Path {
@@ -183,14 +203,52 @@ func TestRecipeOverrideCatalogGitAndMrpackUseSameBytes(t *testing.T) {
 	if got := lookup(reopened); got.RawText != original.RawText || got.DefinitionPath != original.DefinitionPath {
 		t.Fatalf("undo did not restore original catalog bytes: %+v", got)
 	}
-	mrpackContains(t, app, pack.ID, "1.0.2", opened.Path, "")
+	checkItemRecipe(original.RawText)
+	restored := mrpackContains(t, app, pack.ID, "1.0.2", opened.Path, "")
+	other := mrpackContains(t, app, pack.ID, "1.0.3", opened.Path, "")
+	assertTarget := func(want string) {
+		t.Helper()
+		target, err := New(db).PackRunTarget(ctx, pack.ID)
+		if err != nil || target.ArtifactID != want {
+			t.Fatalf("run target = %+v, want most recent successful build %s, err = %v", target, want, err)
+		}
+		files, err := app.ListArtifacts(ctx, pack.ID, "")
+		if err != nil {
+			t.Fatal(err)
+		}
+		var selected string
+		for _, file := range files {
+			if file.LatestBuild {
+				if selected != "" {
+					t.Fatal("multiple latest artifacts")
+				}
+				selected = file.ID
+			}
+		}
+		if selected != want {
+			t.Fatalf("publish selection %q disagrees with run target %q", selected, want)
+		}
+	}
+	assertTarget(other.ID)
+	replay := BuildInput{PackID: pack.ID, PackVersionID: restored.PackVersionID, ExportDirName: "fixture"}
+	reused, err := app.BuildPack(ctx, replay)
+	if err != nil || reused.Artifact.ID != restored.ID || reused.Artifact.CreatedAt != restored.CreatedAt {
+		t.Fatalf("expected exact artifact reuse: %+v, %v", reused, err)
+	}
+	assertTarget(restored.ID)
+	replay.PackVersionID = other.PackVersionID
+	replay.ExportDirName = "unknown"
+	if _, err = app.BuildPack(ctx, replay); err == nil {
+		t.Fatal("invalid export target accepted")
+	}
+	assertTarget(restored.ID)
 	status, err = reopened.VCSStatus(ctx, pack.ID)
 	if err != nil || len(status.Changes) != 0 {
 		t.Fatalf("undo left Git changes: %+v %v", status, err)
 	}
 }
 
-func mrpackContains(t *testing.T, app *API, pack, number, target, want string) {
+func mrpackContains(t *testing.T, app *API, pack, number, target, want string) Artifact {
 	t.Helper()
 	ctx := context.Background()
 	version, err := app.CreatePackVersion(ctx, pack, number, "release", "", "manual")
@@ -225,4 +283,5 @@ func mrpackContains(t *testing.T, app *API, pack, number, target, want string) {
 	if found != (want != "") {
 		t.Fatalf("archive override presence=%v expected=%v", found, want != "")
 	}
+	return result.Artifact
 }

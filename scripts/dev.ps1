@@ -15,7 +15,7 @@ if ($WebPort -ne 5271 -or $ServerPort -ne 18872) {
 $go = Get-GoCommand
 $npm = Get-NpmCommand
 
-if (-not $DataDir) { $DataDir = Get-DevDataDir }
+$DataDir = Get-DevDataDir -Requested $DataDir
 if ((Test-Path -LiteralPath $DataDir -PathType Container) -and
     -not (Test-Path -LiteralPath (Join-Path $DataDir "mpackstation.db") -PathType Leaf) -and
     (Get-ChildItem -LiteralPath $DataDir -Force | Select-Object -First 1)) {
@@ -26,17 +26,14 @@ if (-not (Test-Path -LiteralPath $DataDir)) {
 }
 $dataPath = (Resolve-Path -LiteralPath $DataDir).Path
 
-$logDir = Join-Path $script:RepoRoot '.tmp/dev'
-# A backend doing an integrity check may have no listener yet. Check ownership
-# before spawning a second copy, including a backend from another worktree.
-foreach ($ownerPath in @((Join-Path $dataPath 'server.lock'), (Join-Path $logDir 'server.pid'), (Join-Path $logDir 'web.pid'))) {
+$logDir = Join-Path $script:DevRoot 'logs'
+foreach ($name in @('server','web')) {
+    $ownerPath = Join-Path $logDir "$name.owner.json"
     if (-not (Test-Path -LiteralPath $ownerPath -PathType Leaf)) { continue }
-    $ownerId = 0
-    $recorded = ([string](Get-Content -LiteralPath $ownerPath -Raw -ErrorAction SilentlyContinue)).Trim()
-    if ([int]::TryParse($recorded, [ref]$ownerId) -and $ownerId -gt 0 -and
-        (Get-Process -Id $ownerId -ErrorAction SilentlyContinue)) {
-        Write-Host "[dev] 当前开发实例正在启动或运行（PID $ownerId）。查看 $logDir 中的日志。"
-        exit 0
+    $owner = Get-DevOwner (Get-Content -LiteralPath $ownerPath -Raw | ConvertFrom-Json)
+    if ($owner) {
+        Write-Host "[dev] 当前工作树的 $name 正在启动或运行（PID $($owner.Id)）。查看 $logDir 中的日志。"
+        return
     }
 }
 Assert-PortFree $WebPort
@@ -64,10 +61,10 @@ if ($sysProxy) {
         $env:HTTP_PROXY = $sysProxy
         $env:HTTPS_PROXY = $sysProxy
         if (-not $env:NO_PROXY) { $env:NO_PROXY = '127.0.0.1,localhost' }
-        Write-Host "[dev] proxy: $sysProxy  (NO_PROXY=$($env:NO_PROXY))"
+        Write-Host "[dev] 已启用代理。"
     } else {
         Remove-Item Env:HTTP_PROXY, Env:HTTPS_PROXY -ErrorAction SilentlyContinue
-        Write-Host "[dev] WARNING: 检测到代理 $sysProxy 但它没有响应，已剥离代理环境变量再启动后端" -ForegroundColor Yellow
+        Write-Host "[dev] WARNING: 代理没有响应，已移除代理环境变量再启动后端。" -ForegroundColor Yellow
     }
 }
 
@@ -95,17 +92,28 @@ $serverArgs = @('run', './cmd/server', '-addr', "127.0.0.1:$ServerPort", '-data'
 Write-Host "[dev] starting frontend (vite, 127.0.0.1:$WebPort)"
 $webArgs = @('run', 'dev')
 
-$server = Start-Process -FilePath $go -ArgumentList $serverArgs -WorkingDirectory $script:ServerDir -RedirectStandardOutput $serverLog -RedirectStandardError $serverError -WindowStyle Hidden -PassThru
+$oldRoot = $env:MPACK_DEV_ROOT
+$oldDebug = $env:MPACK_AI_DEBUG_DIR
+try {
+    $env:MPACK_DEV_ROOT = $script:DevRoot
+    $env:MPACK_AI_DEBUG_DIR = Join-Path $script:DevRoot 'ai-debug'
+    $server = Start-Process -FilePath $go -ArgumentList $serverArgs -WorkingDirectory $script:ServerDir -RedirectStandardOutput $serverLog -RedirectStandardError $serverError -WindowStyle Hidden -PassThru
+    Save-DevOwner 'server' $server
+} finally {
+    $env:MPACK_DEV_ROOT = $oldRoot
+    $env:MPACK_AI_DEBUG_DIR = $oldDebug
+}
 $web = Start-Process -FilePath $npm -ArgumentList $webArgs -WorkingDirectory $script:WebDir -RedirectStandardOutput $webLog -RedirectStandardError $webError -WindowStyle Hidden -PassThru
-
-Set-Content -LiteralPath (Join-Path $logDir 'server.pid') -Value $server.Id -NoNewline
-Set-Content -LiteralPath (Join-Path $logDir 'web.pid') -Value $web.Id -NoNewline
+Save-DevOwner 'web' $web
 
 # Wait for real readiness instead of declaring success at spawn time.
 $serverReady = $false
 $webReady = $false
-$deadline = (Get-Date).AddSeconds(90)
-while ((Get-Date) -lt $deadline -and -not ($serverReady -and $webReady)) {
+# Large local catalogs can need over 90 seconds for compilation and SQLite
+# integrity checks. Keep the checks intact and report progress while waiting.
+$timer = [Diagnostics.Stopwatch]::StartNew()
+$nextReport = 30
+while ($timer.Elapsed.TotalSeconds -lt 300 -and -not ($serverReady -and $webReady)) {
     if ($server.HasExited -or $web.HasExited) { break }
     if (-not $serverReady) {
         try {
@@ -114,7 +122,20 @@ while ((Get-Date) -lt $deadline -and -not ($serverReady -and $webReady)) {
         } catch { }
     }
     if (-not $webReady) {
-        $webReady = [bool](Get-NetTCPConnection -LocalPort $WebPort -State Listen -ErrorAction SilentlyContinue)
+        try {
+            $resp = Invoke-WebRequest -Uri "http://127.0.0.1:$WebPort/" -TimeoutSec 2 -UseBasicParsing
+            if ($resp.StatusCode -eq 200) { $webReady = $true }
+        } catch { }
+    }
+    if (-not ($serverReady -and $webReady) -and $timer.Elapsed.TotalSeconds -ge $nextReport) {
+        $phase = Get-Content -LiteralPath $serverLog -Tail 50 -ErrorAction SilentlyContinue |
+            Select-String 'startup_phase=' | Select-Object -Last 1
+        if ($phase -match 'startup_phase=database_check\b') {
+            Write-Host "[dev] 正在检查本机数据库，已等待 $([int]$timer.Elapsed.TotalSeconds) 秒。"
+        } else {
+            Write-Host "[dev] 正在等待服务就绪，已等待 $([int]$timer.Elapsed.TotalSeconds) 秒。"
+        }
+        $nextReport += 30
     }
     if (-not ($serverReady -and $webReady)) { Start-Sleep -Seconds 2 }
 }
@@ -138,3 +159,4 @@ Write-Host "  server pid=$($server.Id)  http://127.0.0.1:$ServerPort  ready=$ser
 Write-Host "  web    pid=$($web.Id)  http://127.0.0.1:$WebPort  ready=$webReady"
 Write-Host "Logs: $logDir"
 Write-Host "Stop with: scripts/dev-stop.ps1"
+if (-not ($serverReady -and $webReady)) { exit 1 }

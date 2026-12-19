@@ -157,7 +157,9 @@ func registerModRoutes(mux *http.ServeMux, app *service.API) {
 			apiError(w, r, http.StatusBadRequest, "invalid_argument", "provider and projectId are required")
 			return
 		}
-		v, err := app.ModVersions(r.Context(), r.PathValue("packId"), provider, projectID)
+		rawInc := strings.TrimSpace(r.URL.Query().Get("includeIncompatible"))
+		includeIncompatible := strings.EqualFold(rawInc, "true") || rawInc == "1"
+		v, err := app.ModVersionsWithOptions(r.Context(), r.PathValue("packId"), provider, projectID, includeIncompatible)
 		if err != nil {
 			writeError(w, r, err)
 			return

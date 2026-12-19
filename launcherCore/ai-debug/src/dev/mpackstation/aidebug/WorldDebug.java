@@ -7,10 +7,13 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.TagKey;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.ItemStack;
@@ -40,6 +43,7 @@ final class WorldDebug {
             case "ae2" -> Ae2Debug.dispatch(client, arguments);
             case "environment" -> environment(client, arguments);
             case "recipes" -> server(client, level -> recipes(level, arguments));
+            case "item_probe" -> itemProbe(client, arguments);
             case "inspect_block" -> server(client, level -> inspect(level, position(arguments)));
             case "menu" -> menu(client, arguments);
             case "slot_click" -> slotClick(client, arguments);
@@ -69,6 +73,37 @@ final class WorldDebug {
             }
             return query.apply(level);
         }).get(5, TimeUnit.SECONDS);
+    }
+
+    // The renderer resolves clock/compass predicates on the client thread.
+    // Tag membership comes from the integrated server after data pack loading.
+    private static Map<String, ?> itemProbe(Minecraft client, JsonObject args) throws Exception {
+        ResourceLocation id = ResourceLocation.parse(args.get("item").getAsString());
+        if (!BuiltInRegistries.ITEM.containsKey(id) || id.toString().equals("minecraft:air")) {
+            throw new IllegalArgumentException("Choose a registered non-air item");
+        }
+        var stack = new ItemStack(BuiltInRegistries.ITEM.get(id));
+        var model = client.getItemRenderer().getModel(stack, client.level, client.player, 0);
+        var result = new LinkedHashMap<String, Object>();
+        result.put("item", id.toString());
+        result.put("dimension", client.level.dimension().location().toString());
+        result.put("dayTime", client.level.getDayTime());
+        result.put("customRenderer", model.isCustomRenderer());
+        result.put("sprites", model.getQuads(null, null, RandomSource.create(42L))
+                .stream().map(quad -> quad.getSprite().contents().name().toString()).distinct().limit(64).toList());
+        if (args.has("tag")) {
+            var tag = TagKey.create(Registries.ITEM, ResourceLocation.parse(args.get("tag").getAsString()));
+            result.put("tag", server(client, level -> {
+                var registry = level.registryAccess().registryOrThrow(Registries.ITEM);
+                var holders = registry.getTag(tag);
+                var members = holders.stream().flatMap(set -> set.stream())
+                        .map(holder -> registry.getKey(holder.value()).toString()).sorted().toList();
+                return Map.of("id", tag.location().toString(), "present", holders.isPresent(),
+                        "contains", members.contains(id.toString()), "total", members.size(),
+                        "members", members.subList(0, Math.min(256, members.size())));
+            }));
+        }
+        return result;
     }
 
     private static Map<String, ?> recipes(ServerLevel level, JsonObject arguments) {

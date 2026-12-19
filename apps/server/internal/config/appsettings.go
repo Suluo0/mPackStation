@@ -23,6 +23,9 @@ type AppSettings struct {
 // Projects（对齐 docs/active/design/pack-project-dir.md 的调研结论——用户主动创建的
 // 工程放 Documents，应用配置放 AppData，两者不混）。
 func DefaultProjectRoot() string {
+	if root := os.Getenv("MPACK_DEV_ROOT"); filepath.IsAbs(root) {
+		return filepath.Join(root, "projects")
+	}
 	home, err := os.UserHomeDir()
 	if err != nil || home == "" {
 		return ""

@@ -217,9 +217,7 @@ async fn download_java_unlocked(
     }
 
     let installed =
-        crate::java::JavaRuntime::detect_from(&java_exe).ok_or(LauncherError::JavaNotFound {
-            required: major_version,
-        })?;
+        crate::java::JavaRuntime::detect_from(&java_exe).ok_or(LauncherError::JavaProbeFailed)?;
     if installed.major_version < major_version {
         return Err(LauncherError::JavaVersionIncompatible {
             found: installed.version_string,

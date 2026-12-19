@@ -429,7 +429,11 @@ func (s *P7Service) PollRelease(ctx context.Context, releaseID string) (Release,
 	}
 	var remote provider.RemoteStatus
 	if rel.RemoteID != "" {
-		remote, err = adapter.RemoteStatus(ctx, rel.RemoteID)
+		if verifier, ok := adapter.(provider.PublicationVerifier); ok {
+			remote, err = verifier.VerifyPublication(ctx, rel.RemoteID, publicationRequest(rel).providerRequest())
+		} else {
+			remote, err = adapter.RemoteStatus(ctx, rel.RemoteID)
+		}
 	} else if lookup, ok := adapter.(provider.PublicationLookup); ok {
 		remote, err = lookup.FindPublication(ctx, publicationRequest(rel).providerRequest())
 	} else {

@@ -39,6 +39,11 @@ shaderpacks/
 versions/
 libraries/
 assets/
+# 启动器的安装记录、锁与下载缓存，限定在实例根目录
+/.mpack-install/
+/.mpack-launcher.lock
+/cache/*-installer.jar
+/*-installer.jar.log
 # 运行时产物
 logs/
 crash-reports/

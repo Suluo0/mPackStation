@@ -402,6 +402,11 @@ func (w *workspace) worker(ctx context.Context, background bool) {
 		}
 		w.mu.Unlock()
 		if chosen == nil {
+			if background || w.backgroundWake == nil {
+				// Optional maintenance must never fail a published search result.
+				// Failed attempts are retried when the next batch becomes idle.
+				_ = w.reclaim(ctx, nil)
+			}
 			select {
 			case <-w.ctx.Done():
 				return
@@ -502,6 +507,12 @@ func (w *workspace) worker(ctx context.Context, background bool) {
 		chosen.err = err
 		close(chosen.done)
 		w.mu.Unlock()
+		if !background && w.backgroundWake != nil && err == nil {
+			select {
+			case w.backgroundWake <- struct{}{}:
+			default:
+			}
+		}
 		if err == nil && !chosen.recipeRelations && w.afterPublish != nil {
 			w.afterPublish(w.ctx, chosen.source)
 		}
@@ -563,7 +574,7 @@ func (w *workspace) build(ctx context.Context, job *indexJob, pinyinCache map[st
 		if err := workgate.Checkpoint(ctx); err != nil {
 			return sourceBinding{}, false, err
 		}
-		segment, built, err = w.store.Append(key, idx)
+		segment, built, err = w.appendSegment(ctx, s, key, idx)
 		if err != nil {
 			return sourceBinding{}, false, err
 		}

@@ -9,9 +9,26 @@ import (
 )
 
 const (
-	catalogSourceRulesVersion    = "source-adapter-v2"
+	catalogSourceRulesVersion    = "source-adapter-v3"
 	catalogConditionRulesVersion = "mc-condition-evidence-v2"
+	kubeJSDataOrder              = "neoforge-2101-static"
 )
+
+func orderedKubeJSData(path string) bool {
+	if !strings.HasPrefix(path, recipeOverridePrefix) {
+		return false
+	}
+	kind, registry, id, ok := projectResourceIdentity(path)
+	if !ok {
+		return false
+	}
+	if kind == "tag" && registry == "item" {
+		ns, key, found := strings.Cut(id, ":")
+		return found && path == recipeOverridePrefix+ns+"/tags/item/"+key+".json"
+	}
+	canonical, err := recipeOverridePath(id)
+	return kind == "recipe" && err == nil && canonical == path
+}
 
 func catalogInputSet(snapshot store.CatalogHostSnapshot) store.CatalogInputSet {
 	input := store.CatalogInputSet{PackID: snapshot.Pack.ID, ConfigRevision: snapshot.ConfigRevision, ManifestFingerprint: snapshot.ManifestFingerprint, Sources: make([]store.CatalogSourceExpectation, 0, len(snapshot.Sources))}
@@ -40,14 +57,11 @@ func catalogInputSet(snapshot store.CatalogHostSnapshot) store.CatalogInputSet {
 		if kubeJS {
 			switch {
 			case member.Kind == "mod":
-				order = map[string]any{"known": true, "scheme": "neoforge-2101-static", "rank": 0}
+				order = map[string]any{"known": true, "scheme": kubeJSDataOrder, "rank": 0}
 			case member.Kind == "document":
-				kind, _, id, ok := projectResourceIdentity(member.ProjectPath)
-				canonical, err := recipeOverridePath(id)
-				if ok && kind == "recipe" && err == nil && canonical == member.ProjectPath &&
-					strings.HasPrefix(member.ProjectPath, recipeOverridePrefix) && member.EnabledResult != "false" {
+				if member.EnabledResult != "false" && member.ConditionResult != "false" && orderedKubeJSData(member.ProjectPath) {
 					expectation.EnabledResult, expectation.ConditionResult = "true", "true"
-					order = map[string]any{"known": true, "scheme": "neoforge-2101-static", "rank": 1}
+					order = map[string]any{"known": true, "scheme": kubeJSDataOrder, "rank": 1}
 				}
 			}
 		}

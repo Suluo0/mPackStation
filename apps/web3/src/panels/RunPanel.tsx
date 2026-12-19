@@ -121,16 +121,31 @@ function PackRunPanel({packId}: {packId: string}) {
   const canInstall = !activeInstall && !resolving && !resolveError && !!dir.trim() && knownTarget?.launcherReady === true && (pendingInstall ? !!recoverTask : !!artifactId || canInstallByVersion);
   const canLaunch = !activeInstall && !pendingInstall && !resolving && !resolveError && !!installedVersion && !!username.trim() && knownTarget?.launcherReady === true;
   const buildArtifact = artifactId && !installedVersion ? artifactId : undefined;
+  const canUpdatePack = !!artifactId && !pendingInstall && !!installedVersion && knownTarget?.install?.packId === packId;
   const sourceLabel = buildArtifact ? '使用该项目构建的整合包'
     : canInstallByVersion ? `按项目配置安装 Minecraft ${knownTarget?.mcVersion}${knownTarget?.loaderVersion ? ` · ${knownTarget.loader} ${knownTarget.loaderVersion}` : ''}` : '';
 
-  const doInstall = async () => {
+  const doInstall = async (updatePack = false) => {
     if (!canInstall || submitLock.current) return;
+    if (updatePack && (!canUpdatePack || !window.confirm(
+      `将最新构建安装到 ${dir.trim()}？\n同名文件会被替换，已撤销的配方和物品标签也会从游戏中移除。请先退出游戏。`
+    ))) return;
     submitLock.current = true;
     setBusy(true); setError(null); setSessionConflict(false);
     try {
-      const task = recoverTask ? await recoverLauncherInstall(recoverTask) : await installLauncher(buildArtifact
-          ? {artifactId: buildArtifact, minecraftDir: dir.trim(), packId}
+      let selectedArtifact = buildArtifact;
+      if (updatePack) {
+        // Another tab can finish a build while this panel stays open.
+        const latest = await fetchRunTarget(packId, dir.trim());
+        if (latest.minecraftDir !== dir.trim() || latest.install?.packId !== packId ||
+            latest.installPending || !latest.artifactId || !latest.launcherReady) {
+          resolve(dir.trim());
+          throw new Error('安装目标已变化，请核对当前目录和安装状态后重试。');
+        }
+        selectedArtifact = latest.artifactId;
+      }
+      const task = recoverTask ? await recoverLauncherInstall(recoverTask) : await installLauncher(selectedArtifact
+          ? {artifactId: selectedArtifact, minecraftDir: dir.trim(), packId}
           : {
             version: knownTarget?.mcVersion ?? '',
             loader: knownTarget?.loader ?? '',
@@ -268,6 +283,8 @@ function PackRunPanel({packId}: {packId: string}) {
         <div style={{display: 'flex', flexWrap: 'wrap', gap: 4}}>
           <button type="button" className="p-btn" disabled={!canInstall || busy} onClick={() => void doInstall()}
             title={sourceLabel}>{recoverTask ? '恢复安装' : installedVersion ? '按项目配置安装游戏文件' : '安装游戏文件'}</button>
+          {canUpdatePack && <button type="button" className="p-btn" disabled={!canInstall || busy}
+            onClick={() => void doInstall(true)}>安装最新构建</button>}
           <button type="button" className="p-btn primary" disabled={!canLaunch || busy}
             onClick={() => void doLaunch()}>▶ 启动 Minecraft</button>
           {runTarget?.loader === 'neoforge' && runTarget.mcVersion === '1.21.1' && (

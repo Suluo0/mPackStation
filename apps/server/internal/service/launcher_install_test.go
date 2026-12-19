@@ -12,6 +12,28 @@ import (
 	"mpackstation/internal/store"
 )
 
+func TestLauncherProgressKeepsNestedPhasesInOrder(t *testing.T) {
+	var got []float64
+	report := launcherPhaseReporter(20, func(pct float64, message string) {
+		if message == "" {
+			t.Error("missing phase message")
+		}
+		got = append(got, pct)
+	})
+	for _, phase := range []string{"preparing", "installing_loader", "resolving_version", "verifying", "preparing", "download_mods", "launching"} {
+		report(phase, phase)
+	}
+	want := []float64{20, 80, 80, 90, 90, 90, 95}
+	if len(got) != len(want) {
+		t.Fatal("lost phase", got)
+	}
+	for i := range got {
+		if got[i] != want[i] {
+			t.Fatalf("phase progress = %v, want %v", got, want)
+		}
+	}
+}
+
 func TestInstalledVersionID(t *testing.T) {
 	cases := []struct {
 		name     string

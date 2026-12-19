@@ -5,22 +5,25 @@ import (
 	"crypto/sha512"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"strings"
 	"sync/atomic"
 	"testing"
+	"time"
 
 	"mpackstation/internal/provider"
 	"mpackstation/internal/store"
 )
 
 func TestP7RecoversRealHTTPUploadWithoutRepeatingIt(t *testing.T) {
-	for _, status := range []int{http.StatusOK, http.StatusGatewayTimeout} {
-		t.Run(http.StatusText(status), func(t *testing.T) {
+	for _, outcome := range []string{"truncated", "gateway-timeout", "client-timeout", "processing"} {
+		t.Run(outcome, func(t *testing.T) {
 			ctx := context.Background()
 			db, _, packID, versionID := newP7Fixture(t)
 			defer db.Close()
@@ -63,7 +66,14 @@ func TestP7RecoversRealHTTPUploadWithoutRepeatingIt(t *testing.T) {
 			}
 
 			var posts atomic.Int64
-			version := fmt.Sprintf(`{"id":"remote1","version_number":"v1","status":"listed","files":[{"hashes":{"sha512":%q}}]}`, archiveSHA512)
+			var verified atomic.Bool
+			version := fmt.Sprintf(`{"id":"remote1","project_id":"canonical","version_number":"v1","status":"listed","files":[{"hashes":{"sha512":%q}}]}`, archiveSHA512)
+			receipt := func() string {
+				if verified.Load() {
+					return version
+				}
+				return strings.Replace(version, "canonical", "anotherProject", 1)
+			}
 			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				switch r.Method + " " + r.URL.Path {
 				case "GET /v2/project/my-pack", "GET /v2/project/canonical":
@@ -77,8 +87,10 @@ func TestP7RecoversRealHTTPUploadWithoutRepeatingIt(t *testing.T) {
 						}
 						_, _ = io.WriteString(w, "[]")
 					} else {
-						_, _ = io.WriteString(w, "["+version+"]")
+						_, _ = io.WriteString(w, "["+receipt()+"]")
 					}
+				case "GET /v2/version/remote1":
+					_, _ = io.WriteString(w, receipt())
 				case "POST /v2/version":
 					if err := r.ParseMultipartForm(1 << 20); err != nil {
 						t.Error(err)
@@ -95,15 +107,30 @@ func TestP7RecoversRealHTTPUploadWithoutRepeatingIt(t *testing.T) {
 						t.Errorf("upload did not use the staged artifact: %v", err)
 					}
 					posts.Add(1)
-					w.WriteHeader(status)
-					// A successful request can still have a missing/truncated receipt.
-					_, _ = io.WriteString(w, "{")
+					switch outcome {
+					case "truncated":
+						_, _ = io.WriteString(w, "{")
+					case "gateway-timeout":
+						w.WriteHeader(http.StatusGatewayTimeout)
+					case "client-timeout":
+						select {
+						case <-r.Context().Done():
+						case <-time.After(5 * time.Second):
+							t.Error("upload connection stayed open after deadline")
+						}
+					case "processing":
+						_, _ = io.WriteString(w, strings.Replace(version, "listed", "processing", 1))
+					}
 				default:
 					w.WriteHeader(http.StatusNotFound)
 				}
 			}))
 			defer server.Close()
-			adapter, err := provider.NewHTTPAdapterWithPolicy(provider.Modrinth, server.URL, "test-token", server.Client(), provider.URLPolicy{AllowPrivateNetworks: true})
+			client := server.Client()
+			if outcome == "client-timeout" {
+				client.Timeout = time.Second
+			}
+			adapter, err := provider.NewHTTPAdapterWithPolicy(provider.Modrinth, server.URL, "test-token", client, provider.URLPolicy{AllowPrivateNetworks: true})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -111,8 +138,15 @@ func TestP7RecoversRealHTTPUploadWithoutRepeatingIt(t *testing.T) {
 			p7.SetProviderRegistry(provider.NewRegistry(adapter))
 			input := PublishInput{PackID: packID, PackVersionID: versionID, Provider: "modrinth", ArtifactID: "artifact-test", IdempotencyKey: "first", ProjectID: "my-pack", VersionID: "v1"}
 			rel, err := p7.PublishPack(ctx, input)
-			if err != nil || rel.Status != "publishing" || rel.ErrorCode != "publish_outcome_unknown" {
+			if err != nil || rel.Status != "publishing" || posts.Load() != 1 {
 				t.Fatalf("upload = %+v, %v", rel, err)
+			}
+			if outcome == "processing" {
+				if rel.RemoteID != "remote1" || rel.ErrorCode != "" {
+					t.Fatalf("processing receipt = %+v", rel)
+				}
+			} else if rel.ErrorCode != "publish_outcome_unknown" || rel.RemoteID != "" {
+				t.Fatalf("uncertain upload = %+v", rel)
 			}
 			if err := os.WriteFile(path, archiveBytes, 0600); err != nil {
 				t.Fatal(err)
@@ -130,6 +164,11 @@ func TestP7RecoversRealHTTPUploadWithoutRepeatingIt(t *testing.T) {
 			}
 			reopened := NewP7Service(db)
 			reopened.SetProviderRegistry(provider.NewRegistry(adapter))
+			unverified, err := reopened.RetryPublish(ctx, rel.ID, "", "")
+			if !errors.Is(err, ErrProviderStatusUnavailable) || unverified.Status != "publishing" || unverified.RemoteID != rel.RemoteID || posts.Load() != 1 {
+				t.Fatalf("foreign receipt = %+v, %v with %d writes", unverified, err, posts.Load())
+			}
+			verified.Store(true)
 			recovered, err := reopened.RetryPublish(ctx, rel.ID, "", "")
 			if err != nil || recovered.RemoteID != "remote1" || recovered.Status != "succeeded" || posts.Load() != 1 {
 				t.Fatalf("recovery = %+v, %v with %d writes", recovered, err, posts.Load())

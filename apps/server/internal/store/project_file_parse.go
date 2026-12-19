@@ -7,6 +7,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"strconv"
 
 	"github.com/Suluo0/mPackStation/modules/resourcefs"
 )
@@ -131,7 +132,10 @@ func (s *ProjectParseStore) PublishFileWithEnvironment(ctx context.Context, scop
 			return err
 		}
 		if errors.Is(err, sql.ErrNoRows) {
-			runID = NewScopedID("project-parse", s.packID, s.rootID+"\x00"+f.Path+"\x00"+f.Revision+"\x00"+version)
+			// Deletion retires the entry's cache binding but preserves immutable
+			// runs. Recreating the same path and bytes is a new configuration.
+			// Retries still find the binding above, even after unrelated edits.
+			runID = NewScopedID("project-parse", s.packID, s.rootID+"\x00"+f.Path+"\x00"+f.Revision+"\x00"+version+"\x00"+strconv.FormatInt(s.lease.ConfigRevision, 10))
 			for i := range defs {
 				defs[i].ID = NewScopedID("definition", s.packID, runID+"\x00"+defs[i].KeyID)
 			}

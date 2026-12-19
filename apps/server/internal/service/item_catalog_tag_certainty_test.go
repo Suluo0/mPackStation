@@ -7,6 +7,87 @@ import (
 	"mpackstation/internal/store"
 )
 
+func TestKubeJSItemTagOverridesModAdditions(t *testing.T) {
+	const tag = "c:ingots/osmium"
+	const path = "data/c/tags/item/ingots/osmium.json"
+	snapshot := store.CatalogHostSnapshot{
+		Pack: store.PackRecord{MCVersion: "1.21.1", Loader: "neoforge", LoaderVersion: "21.1.247"},
+		Sources: []store.CatalogSourceManifest{
+			{Kind: "document", SourceID: "project", ProjectPath: "kubejs/" + path, EnabledResult: "unknown", ConditionResult: "unknown"},
+			{Kind: "mod", SourceID: "mekanism", EnabledResult: "true", ConditionResult: "true"},
+			{Kind: "mod", SourceID: "nuclearcraft", EnabledResult: "true", ConditionResult: "true"},
+			{Kind: "mod", SourceID: "lodestone", EnabledResult: "true", ConditionResult: "true"},
+			{Kind: "mod", SourceID: "kubejs", KubeJS2101: true, EnabledResult: "true", ConditionResult: "true"},
+		},
+	}
+	input := catalogInputSet(snapshot)
+	// The raw pack has two non-empty additions and an empty definition.
+	// Check both directions and the project-file removal without launching Java.
+	for _, reverse := range []bool{false, true} {
+		contributions := []store.CatalogContributionRecord{}
+		for i, payload := range []string{
+			`{"replace":true,"values":["minecraft:diamond"]}`,
+			`{"values":["mekanism:ingot_osmium"]}`,
+			`{"values":["nuclearcraft:osmium_ingot"]}`,
+			`{"values":[]}`,
+		} {
+			src := input.Sources[i]
+			logical := path
+			if i == 0 {
+				logical = "kubejs/" + path
+			}
+			contributions = append(contributions, store.CatalogContributionRecord{SourceID: src.SourceID,
+				Kind: "tag", Registry: "item", ResourceKey: tag, Path: logical, Payload: []byte(payload),
+				Enabled: src.EnabledResult, Condition: src.ConditionResult, OrderEvidence: src.OrderEvidence})
+		}
+		if reverse {
+			slices.Reverse(contributions)
+		}
+		for _, override := range []bool{true, false} {
+			rows := slices.Clone(contributions)
+			want := []string{"minecraft:diamond"}
+			if !override {
+				rows = slices.DeleteFunc(rows, func(r store.CatalogContributionRecord) bool { return r.SourceID == "project" })
+				want = []string{"mekanism:ingot_osmium", "nuclearcraft:osmium_ingot"}
+			}
+			selected, unresolved := selectOverlayContributions(rows)
+			if len(unresolved) != 0 || len(selected) != len(rows) {
+				t.Fatalf("selected %d of %d sources, unresolved %v", len(selected), len(rows), unresolved)
+			}
+			builder := newCatalogBuilder()
+			for _, record := range selected {
+				builder.add(catalogContribution(record))
+			}
+			c := builder.finish()
+			if len(c.Tags) != 1 || c.Tags[0].MemberCertainty == "possible" ||
+				!slices.Equal(c.Tags[0].Members, want) || len(c.Tags[0].Definitions) != len(rows) {
+				t.Fatalf("override=%t reverse=%t: wrong membership or lost provenance: %+v", override, reverse, c.Tags)
+			}
+			last := c.Tags[0].Definitions[len(rows)-1]
+			if last.Replace != override || (override && last.Path != "kubejs/"+path) {
+				t.Fatalf("override=%t reverse=%t: unexpected final operation %+v", override, reverse, last)
+			}
+		}
+	}
+	for _, change := range []func(*store.CatalogHostSnapshot){
+		func(s *store.CatalogHostSnapshot) { s.Pack.Loader = "fabric" },
+		func(s *store.CatalogHostSnapshot) { s.Sources[4].EnabledResult = "false" },
+		func(s *store.CatalogHostSnapshot) { s.Sources[0].EnabledResult = "false" },
+		func(s *store.CatalogHostSnapshot) { s.Sources[0].ConditionResult = "false" },
+		func(s *store.CatalogHostSnapshot) { s.Sources[0].ProjectPath = path },
+		func(s *store.CatalogHostSnapshot) {
+			s.Sources[0].ProjectPath = "kubejs/data/c/tags/items/ingots/osmium.json"
+		},
+	} {
+		test := snapshot
+		test.Sources = slices.Clone(snapshot.Sources)
+		change(&test)
+		if catalogSourceOrder(catalogInputSet(test).Sources[0].OrderEvidence).Known {
+			t.Fatalf("inferred order without evidence: %+v", test)
+		}
+	}
+}
+
 func TestCatalogUnknownTagOrderKeepsCandidatesAndRawOperations(t *testing.T) {
 	tagPath := func(id string) string { return "data/demo/tags/item/" + id + ".json" }
 	resources := []catalogResource{

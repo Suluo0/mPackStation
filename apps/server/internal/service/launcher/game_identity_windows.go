@@ -10,6 +10,12 @@ import (
 	"golang.org/x/sys/windows"
 )
 
+// The verified stop uses a distinct process exit code. The observer and
+// persisted exit proof can then distinguish it from a Java crash (often 1).
+const gameStopCode = 0x4d505354 // MPST
+
+func IsGameStop(code int) bool { return code == gameStopCode }
+
 // InspectGame uses the same process handle for identity, liveness and termination.
 // PID reuse between OpenProcess and TerminateProcess cannot change that handle.
 func InspectGame(identity GameIdentity, stop bool) (bool, error) {
@@ -47,7 +53,7 @@ func InspectGame(identity GameIdentity, stop bool) (bool, error) {
 		return false, fmt.Errorf("unexpected game process wait state: %d", state)
 	}
 	if stop {
-		if err := windows.TerminateProcess(process, 1); err != nil {
+		if err := windows.TerminateProcess(process, gameStopCode); err != nil {
 			// The process may have closed normally after the wait; verify that
 			// on the same handle before treating the stop request as satisfied.
 			state, waitErr := windows.WaitForSingleObject(process, 0)

@@ -216,6 +216,12 @@ type PublishRequest struct {
 type PublicationLookup interface {
 	FindPublication(context.Context, PublishRequest) (RemoteStatus, error)
 }
+
+// PublicationVerifier validates an existing receipt against the original upload.
+type PublicationVerifier interface {
+	VerifyPublication(context.Context, string, PublishRequest) (RemoteStatus, error)
+}
+
 type PublishResult struct{ RemoteID, Status, URL string }
 type RemoteStatus struct{ ID, Status, URL, Detail string }
 

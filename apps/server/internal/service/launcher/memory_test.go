@@ -1,9 +1,17 @@
 package launcher
 
 import (
+	"encoding/json"
 	"strings"
 	"testing"
 )
+
+func TestMemoryPlanNoWarningsIsAnArray(t *testing.T) {
+	data, err := json.Marshal(RecommendMemory(32293, 6407, 3))
+	if err != nil || !strings.Contains(string(data), `"notes":[]`) {
+		t.Fatalf("memory plan without warnings must include an empty array: %s (%v)", data, err)
+	}
+}
 
 // 校准用例：本机 31.5 GB 物理内存 + 189 个 jar（游戏内展开成 253 个 mod）。
 // 实测常驻工作集 8.77 GB，公式给出 8.5 GB —— 只要这条断言还在，

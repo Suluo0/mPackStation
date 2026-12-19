@@ -7,6 +7,7 @@ import {extname, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {setTimeout as delay} from 'node:timers/promises';
 import {chromium} from 'playwright-core';
+import {exercisePublication} from './workbench-publication.mjs';
 
 const dist = process.env.MPACK_ACCEPT_DIST ?? fileURLToPath(new URL('../dist/', import.meta.url));
 const candidates = {
@@ -15,7 +16,9 @@ const candidates = {
   linux: ['/usr/bin/chromium', '/usr/bin/google-chrome'],
 };
 const executablePath = process.env.MPACK_CHROME_PATH ?? candidates[process.platform]?.find(existsSync);
-const origin = 'http://workbench.test';
+// Playwright intercepts every request. Match the secure context of loopback
+// so browser-generated idempotency keys use the real crypto.randomUUID API.
+const origin = 'https://workbench.test';
 const stamp = '2026-11-16T00:00:00.000Z';
 const version = 'neoforge-21.1.247';
 const earlyArchive = JSON.parse(await readFile(new URL('../src/api/fixtures/archive.json', import.meta.url), 'utf8'));
@@ -56,7 +59,7 @@ try {
   // This fixture checks the Windows keyboard labels on all CI hosts.
   await page.addInitScript(() => Object.defineProperty(navigator, 'platform', {value: 'Win32'}));
   page.setDefaultTimeout(7_500);
-  const errors = [], launchRequests = [], stopRequests = [], recoverRequests = [], exportWrites = [];
+  const errors = [], launchRequests = [], stopRequests = [], recoverRequests = [], installRequests = [], exportWrites = [];
   page.on('pageerror', error => errors.push(error.message));
   let scopedSearch = false;
   let failRecipeRead = false;
@@ -76,6 +79,7 @@ try {
   const modSources = [fixtureMod(scopedRecipes.source, 'testmod', 'Test Mod', '测试模组'),
     fixtureMod('mod-second', '', 'Second Mod', null), fixtureMod('mod-chests', 'ironchests', 'Iron Chests', null)];
   let scenario = 'bound';
+  let latestArchive = 'edited-archive';
   let onboarding = {...steps};
   let task = null;
   let sessions = [];
@@ -231,6 +235,10 @@ try {
         loader: pack.loader, mcVersion: pack.mcVersion, loaderVersion: '21.1.247', launcherReady: scenario !== 'missing',
         // Older Go responses are valid: source=bound with no version field.
         ...(dir === instance && scenario === 'installed' ? {installedVersionId: version} : {}),
+        ...(dir === instance && (scenario === 'rebuilt' || scenario === 'recover') ? {
+          artifactId: latestArchive, install: {id:'previous-install',minecraftDir:dir,versionId:version,
+            loader:pack.loader,mcVersion:pack.mcVersion,packId:pack.id,taskId:'first-install',installedAt:stamp},
+        } : {}),
         ...(scenario === 'recover' ? {installPending: true, recoverInstallTaskId: 'previous-task'} : {}),
       };
     } else if (path === '/api/launcher/installs') {
@@ -244,7 +252,7 @@ try {
         memoryFails = false;
         status = 503;
         body = {error: {code: 'fixture_memory_busy', message: '暂时无法读取内存建议'}};
-      } else body = memory;
+      } else body = scenario === 'fresh' ? {...memory, notes: null} : memory;
     } else if (path === '/api/fs/browse') {
       const dir = url.searchParams.get('path') ?? 'C:/Fixture';
       body = {
@@ -261,6 +269,10 @@ try {
       task = latestTask(`task-${id}`, 'launcher_launch');
       sessions.unshift(session(id, 'exited'));
       status = 202; body = {taskId: task.id};
+    } else if (path === '/api/launcher/install' && request.method() === 'POST') {
+      installRequests.push(request.postDataJSON());
+      task = latestTask('updated-pack-task', 'launcher_install');
+      status = 202; body = {taskId: task.id};
     } else if (path === '/api/launcher/install/previous-task/recover' && request.method() === 'POST') {
       recoverRequests.push(path);
       task = latestTask('recovery-task', 'launcher_install');
@@ -268,7 +280,7 @@ try {
       status = 202; body = {taskId: task.id};
     } else if (path === '/api/run-sessions/recovered/stop' && request.method() === 'POST') {
       stopRequests.push(path);
-      body = session('recovered', 'exited');
+      body = session('recovered', 'exited', {stoppedByUser:true,exitCode:0x4d505354});
       sessions = [body];
     } else if (path === '/api/run-sessions') body = {sessions};
     else if (path.startsWith('/api/run-sessions/') && path.endsWith('/log')) {
@@ -324,6 +336,7 @@ try {
 
   await openRun('fresh');
   await waitEnabled(install);
+  await panel.getByText('自动 4 GB', {exact: true}).waitFor();
   assert.equal(await normal.isEnabled(), false);
   assert.equal(await debug.isEnabled(), false);
   await openRun('missing');
@@ -375,7 +388,25 @@ try {
   assert.deepEqual(launchRequests.map(request => request.path), ['/api/launcher/launch', '/api/launcher/launch-ai-debug']);
   assert.ok(launchRequests.every(({input}) => input.version === '' && input.minecraft_dir === instance));
 
+  const updatePack = panel.getByRole('button',{name:'安装最新构建',exact:true});
+  assert.equal(await updatePack.count(), 0);
+  await openRun('rebuilt');
+  await waitEnabled(updatePack);
+  const warnings = [];
+  page.once('dialog', async dialog => { warnings.push(dialog.message()); await dialog.dismiss(); });
+  await updatePack.click();
+  assert.ok(warnings[0].includes(instance));
+  assert.equal(installRequests.length,0);
+  latestArchive = 'reused-archive';
+  page.once('dialog', async dialog => dialog.accept());
+  const updateSent = page.waitForResponse(r => new URL(r.url()).pathname === '/api/launcher/install');
+  await updatePack.click();
+  await updateSent;
+  assert.deepEqual(installRequests.map(r => [r.minecraft_dir,r.artifact_id,r.pack_id,r.version]),[[instance,'reused-archive',pack.id,'']]);
+
   await openRun('recover');
+  await panel.getByRole('button',{name:'恢复安装',exact:true}).waitFor();
+  assert.equal(await updatePack.count(),0,'a pending installation must recover its own artifact');
   const recovery = panel.getByRole('button', {name: '恢复安装', exact: true});
   await waitEnabled(recovery);
   assert.equal(await normal.isEnabled(), false);
@@ -395,8 +426,10 @@ try {
   page.once('dialog', async dialog => dialog.accept());
   await stop.click();
   await stop.waitFor({state: 'hidden'});
-  await page.getByText(/已结束 · neoforge/).waitFor();
+  await page.getByText(/已强制结束 · neoforge/).waitFor();
+  assert.doesNotMatch(await page.locator('.run-tools').innerText(), /退出码/);
   assert.equal(stopRequests.length, 1);
+  await exercisePublication(page, origin, pack.id, stamp);
   // Enter through the production toolbar while the pack catalog is unavailable.
   scopedSearch = true;
   await page.goto(origin + '/?pack=qa&panel=0');

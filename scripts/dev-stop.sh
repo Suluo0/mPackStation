@@ -1,6 +1,15 @@
 #!/usr/bin/env bash
-# 停唯一标准服务（18872 / 5271）+ 外部访问代理（ext-proxy 也听 5271，只是绑在
-# EasyTier 虚拟 IP 上，同端口一并收掉）。
-lsof -t -nP -iTCP:18872 -sTCP:LISTEN 2>/dev/null | xargs kill 2>/dev/null
-lsof -t -nP -iTCP:5271  -sTCP:LISTEN 2>/dev/null | xargs kill 2>/dev/null
-echo "[dev-stop] done"
+set -u
+. "$(dirname "$0")/dev-local.sh"
+for name in web server; do
+  if pid="$(dev_owner "$name")"; then
+    kill -TERM "$pid" || exit 1
+    for i in $(seq 1 100); do
+      dev_owner "$name" >/dev/null || break
+      sleep 0.1
+    done
+    if dev_owner "$name" >/dev/null; then echo "[dev] $name still running" >&2; exit 1; fi
+    rm -f -- "$LOGDIR/$name.pid" "$LOGDIR/$name.start"
+  fi
+done
+echo "[dev] stopped local services"

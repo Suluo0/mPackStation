@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 
+	"mpackstation/internal/service/launcher"
 	"mpackstation/internal/store"
 )
 
@@ -61,7 +62,7 @@ func (a *API) FinishRunSession(ctx context.Context, id string, exitCode int, err
 		return err
 	}
 	status := "exited"
-	if exitCode != 0 || errText != "" {
+	if (exitCode != 0 && !launcher.IsGameStop(exitCode)) || errText != "" {
 		status = "failed"
 	}
 	now := a.nowMillis()

@@ -5,7 +5,7 @@ use std::path::Path;
 
 use mc_launcher_core::core::version::VersionJson;
 
-use super::detect::{deep_scan_java, scan_system_java, JavaRuntime};
+use super::detect::{scan_candidates, JavaRuntime};
 use crate::error::LauncherError;
 use crate::Result;
 
@@ -39,6 +39,7 @@ impl JavaRequirement {
 pub struct JavaRegistry {
     /// 已检测到的 Java 运行时列表
     runtimes: Vec<JavaRuntime>,
+    probes_failed: bool,
 }
 
 impl JavaRegistry {
@@ -46,13 +47,16 @@ impl JavaRegistry {
     pub fn new() -> Self {
         Self {
             runtimes: Vec::new(),
+            probes_failed: false,
         }
     }
 
     /// 扫描系统并创建注册表
     pub fn detect() -> Self {
+        let (runtimes, probes_failed) = scan_candidates(false);
         Self {
-            runtimes: scan_system_java(),
+            runtimes,
+            probes_failed,
         }
     }
 
@@ -63,10 +67,11 @@ impl JavaRegistry {
         let executable = path
             .canonicalize()
             .map_err(|_| LauncherError::InvalidArgument("指定的 Java 可执行文件不存在".into()))?;
-        let runtime = JavaRuntime::detect_from(&executable)
-            .ok_or_else(|| LauncherError::InvalidArgument("无法核实指定 Java 的版本".into()))?;
+        let runtime =
+            JavaRuntime::detect_from(&executable).ok_or(LauncherError::JavaProbeFailed)?;
         Ok(Self {
             runtimes: vec![runtime],
+            probes_failed: false,
         })
     }
 
@@ -85,6 +90,9 @@ impl JavaRegistry {
                 required: requirement.major,
             });
         }
+        if self.probes_failed {
+            return Err(LauncherError::JavaProbeFailed);
+        }
         Err(LauncherError::JavaNotFound {
             required: requirement.major,
         })
@@ -92,8 +100,10 @@ impl JavaRegistry {
 
     /// 深度扫描系统并创建注册表（全盘3层目录扫描，较慢但更全面）
     pub fn detect_deep() -> Self {
+        let (runtimes, probes_failed) = scan_candidates(true);
         Self {
-            runtimes: deep_scan_java(),
+            runtimes,
+            probes_failed,
         }
     }
 
@@ -232,6 +242,24 @@ mod tests {
         for id in ["1.20.5-pre1", "1.20.5.2", "26w01a", "26.1"] {
             assert!(JavaRequirement::from_version(&unknown, id).is_err(), "{id}");
         }
+    }
+
+    #[test]
+    fn unavailable_runtime_is_distinct_from_failed_verification() {
+        let mut registry = JavaRegistry::new();
+        let requirement = JavaRequirement {
+            major: 21,
+            component: None,
+        };
+        assert!(matches!(
+            registry.select(&requirement),
+            Err(LauncherError::JavaNotFound { required: 21 })
+        ));
+        registry.probes_failed = true;
+        assert!(matches!(
+            registry.select(&requirement),
+            Err(LauncherError::JavaProbeFailed)
+        ));
     }
 
     #[test]

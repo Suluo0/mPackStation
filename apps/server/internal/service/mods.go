@@ -288,16 +288,26 @@ func (a *API) p5Adapter(name string) (provider.Adapter, error) {
 	return ad, nil
 }
 
-// ModVersions lists a project's versions on a provider so the UI can offer a
-// real version choice before AddPackMod. Read-only; no download happens here.
+// ModVersions lists a project's versions on a provider that are compatible with
+// the pack's MC version and loader so callers do not accidentally pick an
+// incompatible release. Read-only; no download happens here.
 func (a *API) ModVersions(ctx context.Context, packID, providerName, projectID string) ([]provider.Version, error) {
+	return a.ModVersionsWithOptions(ctx, packID, providerName, projectID, false)
+}
+
+// ModVersionsWithOptions lists a project's versions on a provider. When
+// includeIncompatible is false (the default), results are filtered to match the
+// pack's MC version and loader; empty metadata dimensions on a provider version
+// are treated as unknown rather than negative evidence.
+func (a *API) ModVersionsWithOptions(ctx context.Context, packID, providerName, projectID string, includeIncompatible bool) ([]provider.Version, error) {
 	if err := a.ready(); err != nil {
 		return nil, err
 	}
 	if strings.TrimSpace(projectID) == "" {
 		return nil, ErrInvalidArgument
 	}
-	if _, err := a.repo.GetPack(ctx, packID); err != nil {
+	pack, err := a.repo.GetPack(ctx, packID)
+	if err != nil {
 		return nil, err
 	}
 	ad, err := a.p5Adapter(providerName)
@@ -308,7 +318,29 @@ func (a *API) ModVersions(ctx context.Context, packID, providerName, projectID s
 	if err != nil {
 		return nil, mapProviderError(err)
 	}
-	return v, nil
+	if includeIncompatible {
+		return v, nil
+	}
+	return filterCompatibleModVersions(v, pack), nil
+}
+
+func filterCompatibleModVersions(versions []provider.Version, pack store.PackRecord) []provider.Version {
+	wantMC := strings.TrimSpace(pack.MCVersion)
+	wantLoader := packSearchLoader(pack.Loader)
+	if wantMC == "" && wantLoader == "" {
+		return versions
+	}
+	out := make([]provider.Version, 0, len(versions))
+	for _, ver := range versions {
+		if wantMC != "" && len(ver.GameVersions) > 0 && !declaresLoader(ver.GameVersions, wantMC) {
+			continue
+		}
+		if wantLoader != "" && len(ver.Loaders) > 0 && !declaresLoader(ver.Loaders, wantLoader) {
+			continue
+		}
+		out = append(out, ver)
+	}
+	return out
 }
 func mapProviderError(err error) error {
 	switch {

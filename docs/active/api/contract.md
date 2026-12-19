@@ -993,14 +993,8 @@ CHECK 枚举；在此之前它被 `conflict()` 的白名单悄悄改写成 `depe
   Modrinth 的 `files[].hashes` 实测给 `{sha1,sha512}`，解析器已把它接住
   （`provider.File.SHA512`）；CurseForge 只给 sha1/sha256，那部分由实测补算。
   2026-09-30 之前入库的旧行没有 sha512（manifest 里是空串），需要重新添加模组才有。
-- 包内有任何一个模组拿不到下载地址（只有本机 jar、或没有 ready 选中项）→ **422
-  `build_mod_source_unresolved`**，`details.mods` 列出名字，且**不产出任何 artifact 行**；
-- 一个可装配模组都没有 → **422 `build_no_mods`**。
-- 只有本机 jar、没有平台选中项的本地模组（`pack_mods.current_selection_id IS NULL`）也算「无可下载地址」：
-  取来源用 `LEFT JOIN pack_mod_selections` 而不是 `JOIN`，否则它会从装配清单里凭空消失，
-  产出"构建成功但包里没有它"的包。当前 `.mrpack` 不嵌入本地 jar 字节，所以只能阻塞；
-  把本机 jar 装进 `overrides/mods/` 是后续项。
-- 禁止静默产出"构建成功但缺模组"的包：这两条 422 是 D1 的反向保障。
+- 没有可用下载地址时，按绑定项目的逻辑路径读取选中模组。只有文件来源、大小和摘要校验通过的本地 JAR 才可放入 `overrides/mods/`。
+- 启用的模组缺少可核验来源时返回 **422 `build_mod_source_unresolved`**，`details.mods` 列出名字，不产生制品记录。下载项和覆盖文件都为空时返回 **422 `build_no_mods`**。
 
 **(c) 异常处理**
 
@@ -1022,6 +1016,8 @@ CHECK 枚举；在此之前它被 `conflict()` 的白名单悄悄改写成 `depe
 #### `GET /api/packs/{packId}/artifacts`
 
 产物列表。query `packVersionId` 可选。出参信封 `{items: Artifact[], ...}`。
+
+列表按制品创建时间倒序。最近一次成功构建选中的就绪 `.mrpack` 在列表中带 `latestBuild: true`，复用已有制品也更新该选择。若筛选了其他版本、旧包未登记构建目标或目标已失效，可没有标记。发布面板优先选择本次明确指定的文件或上述构建结果。多个文件均无标记时需选择文件。此标记不改变制品身份和创建时间。
 
 #### `GET /api/packs/{packId}/artifacts/{artifactId}/download`
 
@@ -1204,6 +1200,8 @@ CHECK 枚举；在此之前它被 `conflict()` 的白名单悄悄改写成 `depe
 创建整合包或修改 Minecraft／加载器版本后，服务自动提交 `catalog_init` 任务。任务先把 Minecraft 当作内置模组写入精确版本、文件、来源和解析批次，再由相同的包内解析来源生成目录。模组内容成功解析后也会提交目录重建。目录同时使用 source/built revision 与 pack config generation；过期目录读取返回 `409 catalog_stale`，构建失败不会发布为当前代次。
 
 - `GET /api/packs/{packId}/catalog/status`：返回 `sourceRevision`、`builtRevision`、`status`、`builtAt`、`lastError`、`warnings` 和 `stale`。
+  状态、完整目录与工作台共用简短的未决资源提示。旧目录读取时也会把包含全部原始路径的长提示转换为同一提示，历史记录不变。每个未决资源仍参与发布指纹与目录状态判定，仍按原身份保存待确认条目。新建目录对同一标签的诊断信息按文本排序，定义和替换、移除操作沿用已核实的来源顺序。
+  迁移 0059 仅在相同包、相同构建时间的历史目录保有完全相同的警告数组时，缩短当前状态缓存中旧版生成的路径列表。未找到历史副本、原文不一致或其他类型的提示都保留原值。历史代次、条目、构建状态和修订号不变。
 - `POST /api/packs/{packId}/catalog/rebuild?locale=zh_cn`：提交持久化重建任务，返回 `202 {taskId,status}`。同包同语言的初始化或重建任务仍在排队且从未被领取时，重复请求返回同一 `taskId`，任务领取后读取最新输入。已被领取的任务可以有一个尚未领取的后继，供处理期间发生的变更继续发布。任务进入终态后可以再次提交。写入遵循 [Host/Origin 校验](auth.md)。
 - `GET /api/packs/{packId}/catalog?locale=zh_cn`：返回物品、方块、两类标签、配方、可用语言和构建警告。
 - `GET /api/packs/{packId}/catalog?view=workbench&locale=zh_cn`：物品工作台投影，保留全部物品、全部配方原始定义及引用、全部物品标签和完整可用语言列表；名称只取请求语言与 `en_us`，`blocks=[]`，不加载方块标签或标签原始定义。响应字段沿用目录结构，未截断物品或配方；默认不带 `view` 的完整目录语义不变。工作台的跨语言名称搜索限当前语言与英文；切换语言会重新加载投影。
@@ -1266,6 +1264,7 @@ CHECK 枚举；在此之前它被 `conflict()` 的白名单悄悄改写成 `depe
 - `pack_id` 只作发起上下文：`launcher_installs` 的唯一键是 `(minecraft_dir, version_id)`，
   随包删除置空（`0022_launcher_installs.sql`）。
 - `GET /api/packs/{packId}/run-target?minecraftDir=`：可选指定目录进行探测，不改变项目绑定。
+  `artifactId` 对应最近一次成功构建返回的可用 `.mrpack`，包括复用的旧制品。详见[构建记录](delivery-checks.md)。
   对应来源 `source` 可为 `bound`、`install`、`project`、`default` 或 `selected`。
   `installPending` 表示该目录仍有安装需要核对或继续，`recoverInstallTaskId` 只返回属于该包
   且已结束的可恢复任务 ID。
@@ -1274,7 +1273,7 @@ CHECK 枚举；在此之前它被 `conflict()` 的白名单悄悄改写成 `depe
   安装仍在执行时返回 `409 launcher_install_in_progress`。
   工作线程在启动内核前再次核对来源和制品校验值。
 - `GET /api/launcher/memory?minecraftDir=&version=`：可选提供具体版本目录 ID。
-  对版本隔离的整合包按实际游戏目录中的模组计算推荐值。
+  对版本隔离的整合包按实际游戏目录中的模组计算推荐值。`notes` 为提示字符串数组，没有提示时返回 `[]`。工作台也可读取旧服务的 `null`。
 - 写入遵循全站回环策略及 Host/Origin 校验。
 
 ### 8.2 响应

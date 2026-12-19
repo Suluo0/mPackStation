@@ -192,9 +192,9 @@ export function RunBar({packId, sessionId}: {packId?: string | null; sessionId?:
           }}/>
           <span className="grow sub">
             {current
-              ? `${runSessionStatusText(current.status)} · ${current.versionId || '未知版本'}` +
+              ? `${runSessionStatusText(current.status, current.stoppedByUser)} · ${current.versionId || '未知版本'}` +
                 (current.pid ? ` · pid ${current.pid}` : '') +
-                (current.exitCode != null && current.exitCode !== 0 ? ` · 退出码 ${current.exitCode}` : '')
+                (!current.stoppedByUser && current.exitCode != null && current.exitCode !== 0 ? ` · 退出码 ${current.exitCode}` : '')
               : '还没有运行会话'}
           </span>
           {counts.warn > 0 && <span className="sub" style={{color: 'var(--mc-orange)'}}>WARN {counts.warn}</span>}
@@ -212,7 +212,7 @@ export function RunBar({packId, sessionId}: {packId?: string | null; sessionId?:
               onChange={e => { manualSelection.current = true; setSelected(e.target.value); }}>
               {sessions.map(s => (
                 <option key={s.id} value={s.id}>
-                  {clock(s.startedAt)} · {runSessionStatusText(s.status)} · {s.lineCount ?? 0} 行
+                  {clock(s.startedAt)} · {runSessionStatusText(s.status, s.stoppedByUser)} · {s.lineCount ?? 0} 行
                 </option>
               ))}
             </select>

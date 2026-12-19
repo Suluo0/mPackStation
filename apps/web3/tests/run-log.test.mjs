@@ -73,6 +73,9 @@ test('all levels including unknown and RAW are on by default; search combines wi
 
 test('lost and truncated replay have explicit user-facing notices', () => {
   assert.equal(runSessionStatusText('lost'), '运行状态未知');
+  assert.equal(runSessionStatusText('exited', true), '已强制结束');
+  assert.equal(runSessionStatusText('exited'), '已结束');
+  assert.equal(runSessionStatusText('failed', true), '异常结束');
   assert.equal(runSessionNotice('lost', true), '运行状态未知，服务已失去对该进程的观察；部分较早日志无法读取');
   assert.equal(runSessionNotice('running', false), null);
 });

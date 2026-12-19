@@ -14,7 +14,7 @@ import (
 
 func TestModrinthPublishHTTP(t *testing.T) {
 	hash := strings.Repeat("a", 128)
-	version := fmt.Sprintf(`{"id":"remote1","version_number":"1.2.0","status":"listed","files":[{"hashes":{"sha512":%q}}]}`, hash)
+	version := fmt.Sprintf(`{"id":"remote1","project_id":"project","version_number":"1.2.0","status":"listed","files":[{"hashes":{"sha512":%q}}]}`, hash)
 	for _, outcome := range []string{"success", "lost-receipt", "http-timeout", "rejected"} {
 		t.Run(outcome, func(t *testing.T) {
 			added := false
@@ -64,7 +64,7 @@ func TestModrinthPublishHTTP(t *testing.T) {
 						_, _ = io.WriteString(w, "[]")
 						return
 					}
-					first := strings.Replace(version, hash, strings.Repeat("c", 128), 1)
+					first := strings.Replace(strings.Replace(version, hash, strings.Repeat("c", 128), 1), "remote1", "remote2", 1)
 					_, _ = io.WriteString(w, "["+first+","+version+"]")
 				case "GET /v2/version/remote1":
 					_, _ = io.WriteString(w, version)
@@ -108,5 +108,59 @@ func TestModrinthPublishHTTP(t *testing.T) {
 				t.Fatalf("remote status = %+v, %v", status, err)
 			}
 		})
+	}
+}
+
+func TestPublicationRequiresTrustworthyProjectVersionAndDigest(t *testing.T) {
+	hash := strings.Repeat("a", 128)
+	version := fmt.Sprintf(`{"id":"r1","project_id":"target","version_number":"v1","files":[{"hashes":{"sha512":%q}}],"status":"listed"}`, hash)
+	ctx := context.Background()
+	for _, tc := range []struct{ name, receipt, list string }{
+		{"foreign", strings.Replace(version, "target", "other", 1), ""},
+		{"missing-project", strings.Replace(version, `"project_id":"target",`, "", 1), ""},
+		{"missing-number", strings.Replace(version, `"version_number":"v1",`, "", 1), ""},
+		{"invalid-id", strings.Replace(version, "r1", "..", 1), ""},
+		{"null", "null", "null"},
+		{"ambiguous", version + "{}", "[" + version + "," + strings.Replace(version, "r1", "r2", 1) + "]"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				if r.URL.Path == "/v2/project/target/version" {
+					list := tc.list
+					if list == "" {
+						list = "[" + tc.receipt + "]"
+					}
+					_, _ = io.WriteString(w, list)
+					return
+				}
+				_, _ = io.WriteString(w, tc.receipt)
+			}))
+			defer server.Close()
+			h, err := NewHTTPAdapterWithPolicy(Modrinth, server.URL, "token", server.Client(), URLPolicy{AllowPrivateNetworks: true})
+			if err != nil {
+				t.Fatal(err)
+			}
+			in := PublishRequest{ProjectID: "target", VersionID: "v1", FileName: "test.mrpack", FileSize: 1,
+				FileBody: strings.NewReader("x"), SHA512: hash, GameVersion: "1.21.1", Loader: "fabric"}
+			if _, err := h.Publish(ctx, in); !errors.Is(err, ErrPublishUnknown) {
+				t.Fatalf("invalid receipt must remain uncertain, got %v", err)
+			}
+			if _, err := h.FindPublication(ctx, in); !errors.Is(err, ErrUnavailable) {
+				t.Fatalf("untrusted list must not permit a write, got %v", err)
+			}
+			if _, err := h.VerifyPublication(ctx, "r1", in); err == nil {
+				t.Fatal("invalid receipt passed verification")
+			}
+		})
+	}
+	// Local validation must run before any remote request.
+	h := &HTTPAdapter{name: Modrinth, token: "token"}
+	in := PublishRequest{ProjectID: "target", VersionID: "v1", FileName: "test.mrpack", FileSize: 1,
+		FileBody: strings.NewReader("x"), SHA512: strings.Repeat("z", 128), GameVersion: "1.21.1", Loader: "fabric"}
+	if _, err := h.Publish(ctx, in); !errors.Is(err, ErrPublishRejected) {
+		t.Fatalf("invalid digest before upload = %v", err)
+	}
+	if _, err := h.FindPublication(ctx, in); !errors.Is(err, ErrPublishRejected) {
+		t.Fatalf("invalid digest before lookup = %v", err)
 	}
 }

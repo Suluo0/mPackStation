@@ -13,21 +13,67 @@ $script:WebDir = Join-Path $script:RepoRoot 'apps/web3'
 $script:LauncherDir = Join-Path $script:RepoRoot 'launcherCore'
 $script:DistRoot = Join-Path $script:RepoRoot 'dist'
 
-# 唯一开发数据目录（对应 macOS/Linux 的 /tmp/mpack-data）。
-# 空库可直接跑，迎新流程会引导建包；要重置换一个目录或删掉即可。
+$script:DevRoot = Join-Path $script:RepoRoot '.tmp/dev-local'
+
+# Check each ancestor before accessing descendants. An old junction must not
+# redirect startup, logs or reset into a different checkout.
+function Assert-DevPaths {
+    foreach ($path in @((Join-Path $script:RepoRoot '.tmp'), $script:DevRoot) +
+        @('data','projects','config','logs','ai-debug','archive',
+          'data/blobs','data/cache','data/logs','data/run-sessions','data/tmp','data/vcs-export') |
+        ForEach-Object { if ([IO.Path]::IsPathRooted($_)) { $_ } else { Join-Path $script:DevRoot $_ } }) {
+        try { $item = Get-Item -LiteralPath $path -Force -ErrorAction Stop }
+        catch [System.Management.Automation.ItemNotFoundException] { continue }
+        if (-not $item.PSIsContainer -or ($item.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+            throw "Expected a local directory, found an unsafe path: $path"
+        }
+    }
+    # A local directory can contain a linked SQLite sidecar or redirected
+    # stdout file. Check the actual names before reading or truncating them.
+    foreach ($file in @('data/mpackstation.db','data/mpackstation.db-wal','data/mpackstation.db-shm',
+        'data/mpackstation.db-journal','data/server.lock','config/config.toml','config/appsettings.json',
+        'config/secrets.json','config/secretbox.key','logs/server.log','logs/server.error.log',
+        'logs/server.owner.json','logs/web.log','logs/web.error.log','logs/web.owner.json')) {
+        $path = Join-Path $script:DevRoot $file
+        try { $item = Get-Item -LiteralPath $path -Force -ErrorAction Stop }
+        catch [System.Management.Automation.ItemNotFoundException] { continue }
+        if ($item.PSIsContainer -or ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -or
+            $item.LinkType -eq 'HardLink') {
+            throw "Expected a local file, found an unsafe path: $path"
+        }
+    }
+}
+
 function Get-DevDataDir {
-    if ($env:MPACK_DEV_DATA) { return $env:MPACK_DEV_DATA }
-    return (Join-Path $env:TEMP 'mpack-data')
+    param([string]$Requested)
+    $local = Join-Path $script:DevRoot 'data'
+    if ($Requested -and [IO.Path]::GetFullPath($Requested) -ne $local) {
+        throw "Development data must stay in $local"
+    }
+    Assert-DevPaths
+    return $local
+}
+
+function Get-DevOwner {
+    param([Parameter(Mandatory)]$Record)
+    if ($Record.root -ne $script:RepoRoot -or $Record.pid -le 0) { return }
+    $owner = Get-Process -Id $Record.pid -ErrorAction SilentlyContinue
+    if ($owner -and $owner.StartTime -and $owner.StartTime.ToFileTimeUtc() -eq [long]$Record.started) {
+        return $owner
+    }
+}
+
+function Save-DevOwner {
+    param([string]$Name, [System.Diagnostics.Process]$Process)
+    $record = @{root=$script:RepoRoot; pid=$Process.Id; started=$Process.StartTime.ToFileTimeUtc()}
+    $record | ConvertTo-Json -Compress | Set-Content -LiteralPath (Join-Path $script:DevRoot "logs/$Name.owner.json")
 }
 
 # 后端 / 前端 标准端口（AGENTS.md 定稿，勿散落成字面量）。
 $script:ServerPort = 18872
 $script:WebPort = 5271
 
-# 启动器内核的分发位置。注意后端自己的查找口径是 `<数据目录的父目录>/.tools/launcher/`
-# （service/api.go 的 workbenchRoot = Dir(dataDir)），数据目录落在 %TEMP% 时那个推导
-# 会指向 %TEMP%\.tools，很不直观。所以这里固定放仓库内，并由 dev 脚本通过
-# MPACK_LAUNCHER_BIN 显式指给后端（该环境变量优先级最高）。
+# 开发脚本通过 MPACK_LAUNCHER_BIN 使用当前工作树编译的启动器。
 function Get-LauncherExePath {
     return (Join-Path $script:RepoRoot '.tools/launcher/mpack-launcher.exe')
 }

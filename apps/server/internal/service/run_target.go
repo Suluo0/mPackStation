@@ -19,7 +19,7 @@ type PackRunTarget struct {
 	MinecraftDir string           `json:"minecraftDir"`
 	Source       string           `json:"source"` // bound | install | project | default | selected
 	Install      *LauncherInstall `json:"install,omitempty"`
-	// ArtifactID 是该包最新的 ready mrpack 构建产物。没有安装记录时，
+	// ArtifactID 是该包最近一次成功构建返回的可用 mrpack（包括复用）。没有安装记录时，
 	// 「安装游戏文件」带它走整合包导入安装（LauncherInstallPayload.ArtifactID），
 	// mc/loader 版本与模组清单都来自包内 manifest，玩家全程不用碰版本号。
 	ArtifactID string `json:"artifactId,omitempty"`
@@ -142,15 +142,9 @@ func (a *API) PackRunTargetForDirectory(ctx context.Context, packID, directory s
 			}
 		}
 	}
-	arts, err := a.repo.ListArtifacts(ctx, packID, "")
+	out.ArtifactID, err = a.repo.RunArtifactID(ctx, packID)
 	if err != nil {
 		return nil, err
-	}
-	for _, art := range arts {
-		if art.Kind == "mrpack" && art.Status == "ready" {
-			out.ArtifactID = art.ID
-			break
-		}
 	}
 	if err := a.addInstallRecovery(ctx, packID, out); err != nil {
 		return nil, err

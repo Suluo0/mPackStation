@@ -99,8 +99,33 @@ func TestRecoverAndStopOwnedWindowsProcess(t *testing.T) {
 		t.Fatal(err)
 	}
 	_ = cmd.Wait()
+	code := cmd.ProcessState.ExitCode()
+	if !launcher.IsGameStop(code) || launcher.IsGameStop(1) {
+		t.Fatalf("verified stop not distinguishable from a crash, exit=%d", code)
+	}
 	closed, err := second.GetRunSession(ctx, next.ID)
 	if err != nil || closed.Status != "exited" || closed.CanStop || closed.ExitCode != nil {
 		t.Fatalf("recovered exit = %+v, %v", closed, err)
+	}
+
+	// Replay both forms of terminal evidence, the observer event and the
+	// persisted exit used after reconnect. No inference from a stop request.
+	for _, recovered := range []bool{false, true} {
+		session, err := second.StartRunSession(ctx, "", t.TempDir(), "1.21.1")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if recovered {
+			err = second.finishRecoveredSession(ctx, session.ID, identity.PID, &code)
+		} else {
+			err = second.FinishRunSession(ctx, session.ID, code, "")
+		}
+		if err != nil {
+			t.Fatal(err)
+		}
+		state, err := New(db).GetRunSession(ctx, session.ID)
+		if err != nil || state.Status != "exited" || !state.StoppedByUser || state.ExitCode == nil || *state.ExitCode != code {
+			t.Fatalf("recovered=%v, deliberate exit = %+v, %v", recovered, state, err)
+		}
 	}
 }

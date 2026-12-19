@@ -33,7 +33,7 @@ export function ToolPanel({width, minWidth, maxWidth, onResize}: {
       {tool === 'sources' && <NavTree/>}
       {tool === 'quest' && <QuestPanel/>}
       {tool === 'store' && <StorePanel/>}
-      {tool === 'build' && <BuildPanel/>}
+      {tool === 'build' && <BuildPanel key={packId}/>}
       {tool === 'run' && <RunPanel/>}
       {tool === 'content' && <ContentPanel/>}
       {(tool === 'vcs' || tool === 'releases') && <VcsPanel key={tool} initialTab={tool === 'releases' ? 'releases' : 'commit'}/>}

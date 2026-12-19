@@ -135,6 +135,30 @@ func TestVCSSelectedCommitExcludesStagedFilesAndLiteralPaths(t *testing.T) {
 	}
 }
 
+func TestVCSDefaultIgnoreKeepsLauncherFilesOutOfRecipeChanges(t *testing.T) {
+	a, packID, dir := vcsFixture(t)
+	ctx := context.Background()
+	if _, err := a.VCSInit(ctx, packID); err != nil {
+		t.Fatal(err)
+	}
+	const recipe = "kubejs/data/minecraft/recipe/iron_block.json"
+	for _, name := range []string{
+		".mpack-install/complete.json", ".mpack-install/stage/source",
+		".mpack-launcher.lock", "cache/neoforge-21.1.247-installer.jar",
+		"neoforge-21.1.247-installer.jar.log", "forge-1.20.1-installer.jar.log",
+		recipe,
+	} {
+		if err := os.MkdirAll(filepath.Dir(filepath.Join(dir, name)), 0700); err != nil {
+			t.Fatal(err)
+		}
+		vcsWrite(t, dir, name, "{}")
+	}
+	status, err := a.VCSStatus(ctx, packID)
+	if err != nil || len(status.Changes) != 1 || status.Changes[0].Path != recipe {
+		t.Fatalf("expected only project recipe: %+v %v", status.Changes, err)
+	}
+}
+
 func TestVCSRenameDeleteAndGitignorePreserved(t *testing.T) {
 	a, packID, dir := vcsFixture(t)
 	ctx := context.Background()

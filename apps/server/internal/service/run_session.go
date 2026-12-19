@@ -46,6 +46,7 @@ type RunSessionState struct {
 	Observing        bool   `json:"observing"`
 	CanStop          bool   `json:"canStop"`
 	CanConfirmClosed bool   `json:"canConfirmClosed"`
+	StoppedByUser    bool   `json:"stoppedByUser,omitempty"`
 }
 
 // RunSessionReplay keeps the existing lines payload while making bounded

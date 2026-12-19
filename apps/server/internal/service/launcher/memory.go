@@ -104,6 +104,7 @@ func RecommendMemory(totalMB, availMB uint64, modCount int) MemoryPlan {
 		AvailableMB: availMB,
 		ModCount:    modCount,
 		JvmArgs:     GameJVMArgs(),
+		Notes:       []string{},
 	}
 
 	effectiveTotal := totalMB

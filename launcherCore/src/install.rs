@@ -61,7 +61,7 @@ pub(crate) async fn install_vanilla_unlocked(
     // 2. 磁盘空间预检（预估 500MB，实际可能更多）
     ensure_disk_space(minecraft_dir, 500)?;
 
-    // 3. 解析版本元数据（从 BMCLAPI 获取，避免直连 Mojang）
+    // 3. 按镜像选择解析并验证版本元数据。
     Protocol::phase(protocol::phase::RESOLVING_VERSION, "正在解析版本元数据");
     let version = fetch_version_metadata(version_id, mirror).await?;
 
@@ -314,6 +314,25 @@ pub fn list_installed_versions(minecraft_dir: &Path) -> Result<Vec<String>> {
 /// 2. 找到对应版本的 URL
 /// 3. 下载版本 JSON（BMCLAPI 时重写域名）
 async fn fetch_version_metadata(version_id: &str, mirror: Mirror) -> Result<VersionJson> {
+    select_version_source(mirror, |source| fetch_version_from(version_id, source)).await
+}
+
+// Each source must validate its own catalog entry and profile before winning.
+// Dropping the other future cancels the losing reads without a detached task.
+async fn select_version_source<T, F>(mirror: Mirror, fetch: impl Fn(Mirror) -> F) -> Result<T>
+where
+    F: std::future::Future<Output = Result<T>>,
+{
+    if mirror != Mirror::Auto {
+        return fetch(mirror).await;
+    }
+    let sources = [fetch(Mirror::Bmclapi), fetch(Mirror::Mojang)];
+    futures_util::future::select_ok(sources.map(Box::pin))
+        .await
+        .map(|(validated, _)| validated)
+}
+
+async fn fetch_version_from(version_id: &str, mirror: Mirror) -> Result<VersionJson> {
     let manifest_url = match mirror {
         Mirror::Mojang => "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json",
         _ => "https://bmclapi2.bangbang93.com/mc/game/version_manifest_v2.json",
@@ -360,6 +379,34 @@ async fn fetch_version_metadata(version_id: &str, mirror: Mirror) -> Result<Vers
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[tokio::test]
+    async fn automatic_metadata_waits_for_a_valid_profile() {
+        for failing in [Mirror::Bmclapi, Mirror::Mojang] {
+            let winner = select_version_source(Mirror::Auto, |source| async move {
+                if source == failing {
+                    return Err(LauncherError::InvalidArgument("bad profile".into()));
+                }
+                tokio::task::yield_now().await;
+                Ok(source)
+            })
+            .await
+            .unwrap();
+            assert_ne!(winner, failing);
+            assert_ne!(winner, Mirror::Auto);
+            let error = select_version_source(failing, |source| async move {
+                assert_eq!(source, failing);
+                Err::<(), _>(LauncherError::VersionNotFound("missing".into()))
+            })
+            .await;
+            assert!(error.is_err());
+        }
+        assert!(select_version_source(Mirror::Auto, |_| async {
+            Err::<(), _>(LauncherError::VersionNotFound("missing".into()))
+        })
+        .await
+        .is_err());
+    }
 
     #[test]
     fn test_list_installed_empty_dir() {

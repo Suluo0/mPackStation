@@ -21,9 +21,14 @@ const maxSegmentBytes = 128 << 20
 const maxContainerBytes = 512 << 20
 const compressedSegmentFlag uint64 = 1 << 63
 
+var errContainerBudget = errors.New("index container exceeds resident budget")
+
 type segmentInfo struct {
 	Key           string
 	Offset, Bytes int64
+	Decoded       int64
+	Digest        [sha256.Size]byte
+	Flags         uint64
 }
 type segmentRecord struct {
 	Key   string
@@ -48,22 +53,25 @@ func (s *indexContainer) Parts(prefix string) []cachedPart {
 	return parts
 }
 
-// indexContainer is the demo's one physical index file. A complete immutable
+// indexContainer is the pack's one physical index file. A complete immutable
 // frame is its commit unit; readers never see a partly written segment.
 type indexContainer struct {
 	mu                sync.Mutex
+	maintenance       sync.Mutex
+	path              string
 	file              *os.File
 	indexes           map[string]*Index
 	recipeArchiveKeys map[string]string
 	segments          map[string]segmentInfo
 	end               int64
+	revision          uint64
 	decodedBytes      int64
 	compressor        *zlib.Writer
 	recoveredTail     int64
 }
 
 func openContainer(file string) (*indexContainer, error) {
-	f, err := os.OpenFile(file, os.O_RDWR|os.O_CREATE, 0600)
+	f, err := openIndexFile(file, false)
 	if err != nil {
 		return nil, err
 	}
@@ -71,7 +79,11 @@ func openContainer(file string) (*indexContainer, error) {
 		f.Close()
 		return nil, fmt.Errorf("index already owned by another writer: %w", err)
 	}
-	s := &indexContainer{file: f, indexes: map[string]*Index{}, segments: map[string]segmentInfo{}, recipeArchiveKeys: map[string]string{}}
+	if err := checkIndexFile(file, f); err != nil {
+		f.Close()
+		return nil, err
+	}
+	s := &indexContainer{file: f, path: file, indexes: map[string]*Index{}, segments: map[string]segmentInfo{}, recipeArchiveKeys: map[string]string{}}
 	if err := s.recover(); err != nil {
 		s.Close()
 		return nil, err
@@ -159,7 +171,7 @@ func (s *indexContainer) recover() error {
 		}
 		s.indexes[record.Key] = record.Index
 		s.recordRecipeArchiveKey(record.Key, record.Index)
-		s.segments[record.Key] = segmentInfo{record.Key, offset, int64(n) + 48}
+		s.segments[record.Key] = segmentInfo{record.Key, offset, int64(n) + 48, int64(len(payload)), digest, size & compressedSegmentFlag}
 		offset += int64(n) + 48
 	}
 	s.end = offset
@@ -213,14 +225,14 @@ func (s *indexContainer) Append(key string, idx *Index) (segmentInfo, bool, erro
 	}
 	decodedSize := int64(buffer.Len())
 	if s.decodedBytes+decodedSize > maxContainerBytes {
-		return segmentInfo{}, false, errors.New("decoded index exceeds resident budget")
+		return segmentInfo{}, false, errContainerBudget
 	}
 	payload, flag, err := compressSegment(buffer.Bytes(), &s.compressor)
 	if err != nil {
 		return segmentInfo{}, false, err
 	}
 	if s.end+int64(len(payload))+48 > maxContainerBytes {
-		return segmentInfo{}, false, errors.New("index container exceeds resident budget")
+		return segmentInfo{}, false, errContainerBudget
 	}
 	header := make([]byte, 40)
 	binary.LittleEndian.PutUint64(header[:8], uint64(len(payload))|flag)
@@ -244,10 +256,12 @@ func (s *indexContainer) Append(key string, idx *Index) (segmentInfo, bool, erro
 	if err := s.file.Sync(); err != nil {
 		return rollback(err)
 	}
-	info := segmentInfo{key, at, int64(len(payload) + 48)}
+	info := segmentInfo{key, at, int64(len(payload) + 48), decodedSize, digest, flag}
+	s.revision++
 	s.end += info.Bytes
 	s.decodedBytes += decodedSize
 	s.indexes[key] = idx
+	s.recordRecipeArchiveKey(key, idx)
 	s.segments[key] = info
 	return info, true, nil
 }
@@ -257,6 +271,8 @@ func (s *indexContainer) Stats() (int, int64, int64) {
 	return len(s.segments), s.end, s.recoveredTail
 }
 func (s *indexContainer) Close() error {
+	s.maintenance.Lock()
+	defer s.maintenance.Unlock()
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if s.file == nil {

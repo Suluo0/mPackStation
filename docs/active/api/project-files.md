@@ -116,6 +116,8 @@
 
 ## DELETE /api/packs/{packId}/project-files/{entryId}
 
+删除会撤销当前路径的解析缓存绑定，保留原解析记录。以后在同一路径重新创建内容相同的文件时，按当前项目修订创建独立的解析批次。对同一次编辑重试继续复用已经接纳的批次。旧修订和过期租约不能提交结果。
+
 删除一个**空文件或已登记文件**条目。请求头必须带 `If-Match` 与 `Idempotency-Key`。成功 `204`，响应体必须为空（§4.1）。对应 `Project.Delete(ctx, id, name, expected)`（`modules/resourcefs/delete.go:270`），删除前先把字节移进 `.resourcefs-…deleted` 恢复副本，意图与 tombstone 见 `0041:13-15,32`。
 
 - 删除非空目录不在本契约内，而且**在递归的规模预算与中断恢复定下来之前不得加入**：一次递归删除就是无界破坏面。

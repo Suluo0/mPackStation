@@ -44,6 +44,9 @@ type SecretBox struct {
 // DefaultSecretKeyPath returns the OS user-config location of the sealing key.
 // An empty string means the platform has no writable user config directory.
 func DefaultSecretKeyPath() string {
+	if root := os.Getenv("MPACK_DEV_ROOT"); filepath.IsAbs(root) {
+		return filepath.Join(root, "config", "secretbox.key")
+	}
 	dir, err := os.UserConfigDir()
 	if err != nil || dir == "" {
 		return ""

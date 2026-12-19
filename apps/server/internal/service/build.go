@@ -79,6 +79,7 @@ type Artifact struct {
 	Path              string `json:"-"`
 	SizeBytes         int64  `json:"sizeBytes"`
 	CreatedAt         string `json:"createdAt"`
+	LatestBuild       bool   `json:"latestBuild,omitempty"`
 }
 
 // BuildResult includes both the generated artifact and the exact input
@@ -349,7 +350,12 @@ func (a *API) BuildPack(ctx context.Context, in BuildInput) (BuildResult, error)
 			return BuildResult{}, ErrArtifactMissing
 		}
 		if verifyArtifactFile(old.Path, old.SHA256, old.SizeBytes) == nil {
-			if err := inputs.verifyAuthority(ctx, a.repo); err != nil {
+			if err := a.commitRepo(ctx, func(ctx context.Context, repo *store.Repository) error {
+				if err := inputs.verifyAuthority(ctx, repo); err != nil {
+					return err
+				}
+				return repo.SelectRunArtifact(ctx, old)
+			}); err != nil {
 				return BuildResult{}, err
 			}
 			return BuildResult{Artifact: artifactDTO(old), SourceFingerprint: fingerprint}, nil
@@ -430,7 +436,10 @@ func (a *API) BuildPack(ctx context.Context, in BuildInput) (BuildResult, error)
 		}
 		var rerr error
 		registered, rerr = repo.RegisterArtifact(ctx, row)
-		return rerr
+		if rerr != nil {
+			return rerr
+		}
+		return repo.SelectRunArtifact(ctx, registered)
 	})
 	if err != nil {
 		return BuildResult{}, err
@@ -446,7 +455,7 @@ func (a *API) nowMillis() int64 {
 }
 
 func artifactDTO(a store.ArtifactRecord) Artifact {
-	return Artifact{ID: a.ID, PackID: a.PackID, PackVersionID: a.PackVersionID, FileName: a.FileName, Path: a.Path, SHA256: a.SHA256, SizeBytes: a.SizeBytes, SourceFingerprint: a.SourceFingerprint, Status: a.Status, Kind: a.Kind, CreatedAt: iso(a.CreatedAt)}
+	return Artifact{ID: a.ID, PackID: a.PackID, PackVersionID: a.PackVersionID, FileName: a.FileName, Path: a.Path, SHA256: a.SHA256, SizeBytes: a.SizeBytes, SourceFingerprint: a.SourceFingerprint, Status: a.Status, Kind: a.Kind, CreatedAt: iso(a.CreatedAt), LatestBuild: a.LatestBuild}
 }
 
 type normalizedBuildFile struct {
