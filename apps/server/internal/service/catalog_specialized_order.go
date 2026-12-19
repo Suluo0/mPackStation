@@ -49,12 +49,25 @@ func resolveCatalogLanguage(values []catalogLanguage) (catalogLanguage, bool) {
 
 // Plain additions at the same rank commute. A replace or removal must still
 // have a strictly ordered position relative to every other contributor.
-func orderCatalogTagDefinitions(tag *store.CatalogTag, orders []catalogresolver.SourceOrder) bool {
+func orderCatalogTagDefinitions(tag *store.CatalogTag, orders []catalogresolver.SourceOrder, decoded ...map[string]segmentTag) bool {
 	if len(tag.Definitions) < 2 {
 		return true
 	}
 	destructive := make(map[int]bool)
 	for i, definition := range tag.Definitions {
+		if len(decoded) > 0 {
+			if fact, ok := decoded[0][definition.Source+"\x00"+definition.Path]; ok {
+				if fact.Replace {
+					destructive[i] = true
+				}
+				for _, entry := range fact.Entries {
+					if entry.Operation == "remove" {
+						destructive[i] = true
+					}
+				}
+				continue
+			}
+		}
 		var body struct {
 			Replace bool
 			Remove  []json.RawMessage

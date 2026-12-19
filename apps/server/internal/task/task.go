@@ -244,6 +244,10 @@ func (q *Queue) HasHandler(kind Kind) bool {
 
 // Queue is the durable task state machine.
 type Queue struct {
+	// A broadcast wakes all worker partitions. Claims and recovery still
+	// depend solely on committed tasks, so losing a signal is harmless.
+	notifyMu    sync.Mutex
+	notify      chan struct{}
 	persistence *store.TaskStore
 	clock       Clock
 	id          IDGenerator
@@ -465,6 +469,12 @@ func (q *Queue) submit(ctx context.Context, request SubmitRequest, reuse submiss
 	}
 	result, _, err := commitSubmission(ctx, tx, persisted, false, effect)
 	if err == nil && result != nil {
+		q.notifyMu.Lock()
+		if q.notify != nil {
+			close(q.notify)
+			q.notify = nil
+		}
+		q.notifyMu.Unlock()
 		// 任务入队是「产生后端处理的交互行为」的起点（B1 / C4）：
 		// 每条任务都留一条，含 kind 与 pack，便于按包回溯整轮操作。
 		slog.Info("task submitted", "task_id", id, "kind", string(request.Kind),

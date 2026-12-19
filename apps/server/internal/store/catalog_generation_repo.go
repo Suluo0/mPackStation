@@ -103,28 +103,8 @@ func (r *Repository) publishCatalogGeneration(ctx context.Context, packID string
 		if err != nil {
 			return err
 		}
-		for _, source := range sources {
-			condition := source.condition
-			status := "included"
-			var run any = source.runID
-			if source.enabled == "false" || condition == "false" {
-				status = "excluded"
-			} else if source.enabled == "unknown" || condition == "unknown" {
-				status = "pending"
-			}
-			if source.runID == "" {
-				run = nil
-				if source.enabled != "false" && condition != "false" {
-					status = "pending"
-				}
-			}
-			evidence := source.orderEvidence
-			if len(evidence) == 0 {
-				evidence, _ = json.Marshal(map[string]any{"enabled_result": source.enabled, "order": map[string]any{"known": false}})
-			}
-			if _, err := tx.db.ExecContext(ctx, `INSERT INTO catalog_generation_sources(pack_id,generation_id,source_id,run_id,inclusion_status,priority,order_evidence,condition_result,expected_parser_version,expected_environment_sha256,source_rules_version,condition_rules_version) VALUES(?,?,?,?,?,NULL,?,?,?,?,?,?)`, packID, generationID, source.sourceID, run, status, string(evidence), condition, source.parserVersion, source.environmentSHA256, source.sourceRulesVersion, source.conditionRulesVersion); err != nil {
-				return err
-			}
+		if err := tx.bindGenerationSources(ctx, packID, generationID, sources); err != nil {
+			return err
 		}
 		return nil
 	}); err != nil {
@@ -755,6 +735,14 @@ func (r *Repository) catalogGenerationInputs(ctx context.Context, packID string,
 	if len(inputSets) > 0 {
 		_, _ = digest.Write([]byte(inputSets[0].ManifestFingerprint))
 	}
+	ids := make([]string, len(sources))
+	for i := range sources {
+		ids[i] = sources[i].sourceID
+	}
+	parts, err := r.catalogInputTuples(ctx, packID, ids)
+	if err != nil {
+		return nil, "", "", err
+	}
 	for i := range sources {
 		source := &sources[i]
 		if len(inputSets) > 0 {
@@ -762,14 +750,19 @@ func (r *Repository) catalogGenerationInputs(ctx context.Context, packID string,
 			if !ok {
 				return nil, "", "", ErrConflict
 			}
+			// The SELECT above already checked both directions of the input
+			// binding and unique input ordinals under the descriptor's rules.
+			// A host override must still be checked under its own expectation.
+			if source.parserVersion != expectation.ParserVersion || source.environmentSHA256 != expectation.EnvironmentSHA256 || expectation.EnvironmentSHA256 == "" {
+				source.runID, err = r.currentCatalogParseRun(ctx, packID, source.sourceID, expectation.ParserVersion, expectation.EnvironmentSHA256)
+				if err != nil {
+					return nil, "", "", err
+				}
+			}
 			source.parserVersion, source.environmentSHA256 = expectation.ParserVersion, expectation.EnvironmentSHA256
 			source.sourceRulesVersion, source.conditionRulesVersion = expectation.SourceRulesVersion, expectation.ConditionRulesVersion
 			source.enabled, source.condition = expectation.EnabledResult, expectation.ConditionResult
 			source.orderEvidence = append(json.RawMessage(nil), expectation.OrderEvidence...)
-			source.runID, err = r.currentCatalogParseRun(ctx, packID, source.sourceID, source.parserVersion, source.environmentSHA256)
-			if err != nil {
-				return nil, "", "", err
-			}
 			_, _ = digest.Write([]byte(expectation.ParserVersion + "\x00" + expectation.EnvironmentSHA256 + "\x00" +
 				expectation.CompatibleParserVersion + "\x00" + expectation.CompatibleEnvironmentSHA256 + "\x00"))
 			if source.runID == "" && expectation.CompatibleParserVersion != "" {
@@ -789,26 +782,7 @@ func (r *Repository) catalogGenerationInputs(ctx context.Context, packID string,
 		_, _ = digest.Write(source.orderEvidence)
 		// Include declared bytes even when no current run exists. Otherwise two
 		// different unresolved inputs could have the same publication signature.
-		inputs, err := r.db.QueryContext(ctx, `SELECT i.input_no,i.role,i.logical_path,f.sha256 FROM source_inputs i JOIN file_objects f ON f.id=i.file_id WHERE i.pack_id=? AND i.source_id=? ORDER BY i.input_no`, packID, source.sourceID)
-		if err != nil {
-			return nil, "", "", err
-		}
-		for inputs.Next() {
-			var n int
-			var role, name, sha string
-			if err = inputs.Scan(&n, &role, &name, &sha); err != nil {
-				inputs.Close()
-				return nil, "", "", err
-			}
-			// JSON tuples preserve boundaries even if imported names contain NUL.
-			part, _ := json.Marshal([]any{n, role, name, sha})
-			_, _ = digest.Write(part)
-		}
-		inputErr := inputs.Err()
-		closeErr := inputs.Close()
-		if err = errors.Join(inputErr, closeErr); err != nil {
-			return nil, "", "", err
-		}
+		_, _ = digest.Write(parts[source.sourceID])
 		if source.enabled == "unknown" || source.condition == "unknown" || source.parserVersion == "" || source.environmentSHA256 == "" || source.sourceRulesVersion == "" || source.conditionRulesVersion == "" || (source.enabled == "true" && source.condition == "true" && source.runID == "") {
 			completeness = "partial"
 		}
@@ -959,4 +933,31 @@ func mapTagAvailability(status string) string {
 		return "dynamic"
 	}
 	return "available"
+}
+
+func (tx *Repository) bindGenerationSources(ctx context.Context, packID, generationID string, sources []catalogSourceRun) error {
+	for _, source := range sources {
+		condition := source.condition
+		status := "included"
+		var run any = source.runID
+		if source.enabled == "false" || condition == "false" {
+			status = "excluded"
+		} else if source.enabled == "unknown" || condition == "unknown" {
+			status = "pending"
+		}
+		if source.runID == "" {
+			run = nil
+			if source.enabled != "false" && condition != "false" {
+				status = "pending"
+			}
+		}
+		evidence := source.orderEvidence
+		if len(evidence) == 0 {
+			evidence, _ = json.Marshal(map[string]any{"enabled_result": source.enabled, "order": map[string]any{"known": false}})
+		}
+		if _, err := tx.db.ExecContext(ctx, `INSERT INTO catalog_generation_sources(pack_id,generation_id,source_id,run_id,inclusion_status,priority,order_evidence,condition_result,expected_parser_version,expected_environment_sha256,source_rules_version,condition_rules_version) VALUES(?,?,?,?,?,NULL,?,?,?,?,?,?)`, packID, generationID, source.sourceID, run, status, string(evidence), condition, source.parserVersion, source.environmentSHA256, source.sourceRulesVersion, source.conditionRulesVersion); err != nil {
+			return err
+		}
+	}
+	return nil
 }

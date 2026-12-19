@@ -38,8 +38,8 @@ const params=(query:Record<string,string|number|undefined>)=>{
 };
 
 /** Whole-generation totals for the current version; never a page or filtered count. */
-export function getCatalogStats(pack:string,generation?:string,signal?:AbortSignal):Promise<CatalogStats> {
-  return get(`${base(pack)}/stats?${params({generation})}`,catalogStatsSchema,{signal});
+export function getCatalogStats(pack:string,generation?:string,signal?:AbortSignal,locale?:string):Promise<CatalogStats> {
+  return get(`${base(pack)}/stats?${params({generation,locale})}`,catalogStatsSchema,{signal});
 }
 
 /** One bounded namespace page, ordered by count then namespace. */

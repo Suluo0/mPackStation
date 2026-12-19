@@ -1336,6 +1336,7 @@ func validHash(v string, n int) bool {
 	return err == nil
 }
 func (a *API) UpdatePackMod(ctx context.Context, packID, modID string, in UpdateModInput, requestID string) (Mod, error) {
+	defer a.wakeProjectDispatcher()
 	if err := a.ready(); err != nil {
 		return Mod{}, err
 	}
@@ -1491,6 +1492,7 @@ func invalidateModCatalog(ctx context.Context, tx *store.Repository, packID, mod
 }
 
 func (a *API) RemovePackMod(ctx context.Context, packID, modID, requestID string) error {
+	defer a.wakeProjectDispatcher()
 	if err := a.ready(); err != nil {
 		return err
 	}

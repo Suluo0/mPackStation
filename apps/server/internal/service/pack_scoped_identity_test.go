@@ -65,8 +65,23 @@ func TestPackScopedMinecraftLifecycleAndGenerationInvalidation(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if readyVersion != 1 || selections != 1 || sources != 1 || runs != 1 || definitions == 0 || recipeTerms == 0 || tagEntries == 0 || textBindings == 0 || tagMembers == 0 || readyGeneration != 1 {
+	if readyVersion != 1 || selections != 1 || sources != 1 || runs != 1 || definitions != 0 || recipeTerms != 0 || tagEntries != 0 || textBindings != 0 || tagMembers != 0 || readyGeneration != 1 {
 		t.Fatalf("version=%d selections=%d sources=%d runs=%d definitions=%d recipeTerms=%d tagEntries=%d textBindings=%d tagMembers=%d generation=%d", readyVersion, selections, sources, runs, definitions, recipeTerms, tagEntries, textBindings, tagMembers, readyGeneration)
+	}
+	mounted := api.mounts.active.Load().catalog.Data
+	if len(mounted.Recipes) == 0 || len(mounted.Recipes[0].Refs) != 10 || len(mounted.Tags) == 0 || len(mounted.Items) == 0 {
+		t.Fatal("missing mounted relationships")
+	}
+	var entries, names, memberships int
+	for _, tag := range mounted.Tags {
+		entries += len(tag.Entries)
+		memberships += len(tag.Members)
+	}
+	for _, item := range mounted.Items {
+		names += len(item.Names)
+	}
+	if entries == 0 || names == 0 || memberships == 0 {
+		t.Fatal("missing tag or language evidence")
 	}
 	nextVersion := "1.21.2"
 	if _, err = api.UpdatePack(context.Background(), pack.ID, UpdatePackInput{MCVersion: &nextVersion}, "switch"); err != nil {

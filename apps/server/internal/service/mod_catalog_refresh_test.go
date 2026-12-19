@@ -10,9 +10,9 @@ import (
 	"testing"
 
 	"github.com/Suluo0/mPackStation/modules/resourcefs"
+
 	"mpackstation/internal/provider"
 	"mpackstation/internal/store"
-	"mpackstation/internal/store/storetest"
 	"mpackstation/internal/task"
 )
 
@@ -351,7 +351,7 @@ func (p modCatalogReleaseProvider) Download(_ context.Context, request provider.
 func TestModCatalogSelectionRefreshUsesCurrentlySelectedRelease(t *testing.T) {
 	f := newModCatalogFixture(t, true)
 	ctx := t.Context()
-	previous := storetest.CurrentGeneration(t, f.db, f.packID)
+	previous := f.app.mounts.active.Load()
 	archives := map[string][]byte{}
 	for version, name := range map[string]string{"1": "First Release", "2": "Second Release"} {
 		archives[version] = libraryTestJar(t, map[string][]byte{
@@ -377,10 +377,17 @@ func TestModCatalogSelectionRefreshUsesCurrentlySelectedRelease(t *testing.T) {
 		t.Fatalf("current release not visible: %+v, %v", item, err)
 	}
 	f.assertItem(t, "bravo", true)
-	// Switching one selection reuses the untouched sources' search rows.
-	storetest.RequireTermOwner(t, f.db, f.packID, "alpha:anchor", previous)
-	storetest.RequireTermOwner(t, f.db, f.packID, "bravo:anchor", previous)
-	storetest.RequireTermOwner(t, f.db, f.packID, "versioned:anchor", "")
+	// Unchanged selections must reuse their decoded segments, and the
+	// new selection must publish an independent segment.
+	next := f.app.mounts.active.Load()
+	for source, prior := range previous.sources {
+		if now := next.sources[source]; now == nil || prior.seg != now.seg {
+			t.Fatalf("segment replaced for %s", source)
+		}
+	}
+	if len(next.sources) != len(previous.sources)+1 {
+		t.Fatal("missing new release segment")
+	}
 	var runs int
 	if err := f.db.QueryRow("SELECT count(*) FROM mod_content_runs WHERE pack_id=? AND mod_id=? AND status='succeeded'", f.packID, mod.ID).Scan(&runs); err != nil || runs != 1 {
 		t.Fatalf("intermediate release was parsed: count=%d, %v", runs, err)

@@ -41,6 +41,12 @@ func (r *Repository) ReadCatalogAnnotations(ctx context.Context, pack, generatio
 	if generation == "" || key == "" || len(generation) > 256 || len(key) > 256 || strings.ContainsRune(key, 0) || (view != "names" && view != "tags") || limit < 1 || limit > 200 || len(cursor) > 8192 {
 		return result, ErrInvalidArgument
 	}
+
+	if m, e := r.mount(ctx, pack, generation, ""); e != nil {
+		return result, e
+	} else if m != nil {
+		return m.annotations(key, view, cursor, limit)
+	}
 	var position annotationCursor
 	if cursor != "" {
 		bytes, e := base64.RawURLEncoding.DecodeString(cursor)

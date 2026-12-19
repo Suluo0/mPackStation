@@ -17,7 +17,7 @@ type Request = {view: 'stats'; generation?: string} | {view: 'page'; query: Cata
   {view: 'counts'; generation: string; f: string; fmode: 'and' | 'or'};
 type Answer = CatalogStats | CatalogResourcePage | CatalogNames | CatalogNamespaceListing | CatalogTagSuggestions | CatalogFilterCountResult | CatalogResourceDetail | CatalogTagMemberPage | CatalogResourceDefinition | CatalogAnnotationPage;
 export type CatalogSearchResult = {generation: string; hits: CatalogNames['resolved']; stale: boolean; total?: number};
-export type CatalogListItem = CatalogResourcePage['resources'][number] & {icon: CatalogNames['resolved'][number]['icon']};
+export type CatalogListItem = CatalogResourcePage['resources'][number] & {icon?: CatalogNames['resolved'][number]['icon']};
 export type CatalogItemPage = Omit<CatalogResourcePage, 'resources'> & {items: CatalogListItem[]};
 
 /** A pack/locale owner for bounded reads. Reload cancels the old session and drops its cache. */
@@ -39,7 +39,7 @@ export class CatalogResourceClient {
       let answer: Answer;
       let generation: string | undefined;
       switch (request.view) {
-        case 'stats': generation = request.generation; answer = await getCatalogStats(this.pack, generation, signal); break;
+        case 'stats': generation = request.generation; answer = await getCatalogStats(this.pack, generation, signal, this.locale); break;
         case 'page':
           generation = request.query.generation;
           answer = await queryCatalogResources(this.pack, {...request.query, locale: this.locale}, signal);
@@ -175,11 +175,14 @@ export class CatalogResourceClient {
     return out;
   }
 
-  async itemPage(query: CatalogQuery & {generation: string}, signal?: AbortSignal): Promise<CatalogItemPage> {
+  async itemPage(query: CatalogQuery & {generation: string}, signal?: AbortSignal, deferIcons = false): Promise<CatalogItemPage> {
     if (!query.generation) throw new Error('内容尚未准备，请刷新后重试。');
     signal = signal ? AbortSignal.any([signal, this.lifetime.signal]) : this.lifetime.signal;
     const page = await this.read<CatalogResourcePage>({view: 'page', query: {...query, kind: 'item_model', registry: 'item'}}, signal);
     if (page.resources.length > (query.limit ?? 50)) throw new Error('返回的物品数量超出请求范围，请刷新后重试。');
+    // PagedItemList already has display names in the summaries. Its
+    // viewport observer resolves icon states separately, after first paint.
+    if (deferIcons) return {...page, items: page.resources};
     if (!page.resources.length) return {...page, items: []};
     const names = await this.read<CatalogNames>({view: 'names', generation: page.generation, ids: page.resources.map(row => row.id)}, signal);
     const resolved = new Map(names.resolved.map(row => [row.keyId, row]));

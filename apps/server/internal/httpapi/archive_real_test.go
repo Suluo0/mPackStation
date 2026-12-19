@@ -39,6 +39,11 @@ type realArchiveFixture struct {
 // database. The selected JARs are opened read-only.
 func openRealArchiveFixture(t *testing.T, ctx context.Context) realArchiveFixture {
 	t.Helper()
+	return createRealArchiveFixture(t, ctx, false)
+}
+
+func createRealArchiveFixture(t *testing.T, ctx context.Context, writable bool) realArchiveFixture {
+	t.Helper()
 	manifestFile := os.Getenv("MPACK_REAL_ARCHIVE_INPUTS")
 	if manifestFile == "" {
 		t.Skip("opt-in real selected-archive manifest")
@@ -52,6 +57,32 @@ func openRealArchiveFixture(t *testing.T, ctx context.Context) realArchiveFixtur
 		t.Fatal("complete real manifest required", err)
 	}
 	work := t.TempDir()
+	if writable {
+		// The browser editor must never point at the manifest's instance.
+		manifest.InstanceDir = filepath.Join(work, "instance")
+		dir := filepath.Join(manifest.InstanceDir, "mods")
+		if err := os.MkdirAll(dir, 0700); err != nil {
+			t.Fatal(err)
+		}
+		for i, m := range manifest.Inputs {
+			dst := filepath.Join(dir, filepath.Base(m.File))
+			src, e := os.Open(m.File)
+			if e != nil {
+				t.Fatal(e)
+			}
+			f, e := os.OpenFile(dst, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
+			if e != nil {
+				src.Close()
+				t.Fatal(e)
+			}
+			_, e = f.ReadFrom(src)
+			src.Close()
+			if closeErr := f.Close(); e != nil || closeErr != nil {
+				t.Fatal(e, closeErr)
+			}
+			manifest.Inputs[i].File = dst
+		}
+	}
 	db, err := store.Open(filepath.Join(work, "real.db"))
 	if err != nil {
 		t.Fatal(err)
@@ -72,6 +103,9 @@ func openRealArchiveFixture(t *testing.T, ctx context.Context) realArchiveFixtur
 			t.Fatal(err)
 		}
 		m := store.PackModRecord{ID: input.ModID, PackID: pack.ID, Source: "local", FileName: filepath.Base(input.File), SHA1: input.SHA1, Status: "installed", DisplayName: input.ModID, Origin: "manual"}
+		if writable {
+			m.ModID = input.ModID
+		}
 		if err = repo.AddPackMod(ctx, &m); err != nil {
 			t.Fatal(err)
 		}

@@ -10,6 +10,16 @@ const catalogResourceNameMax = 512
 // one pinned generation. The bound keeps a malformed projection from turning a
 // single-resource detail request into an unbounded scan/response.
 func (r *Repository) ReadCatalogResourceNames(ctx context.Context, packID, generation, keyID string) (names []CatalogName, err error) {
+
+	if m, e := r.mount(ctx, packID, generation, ""); e != nil {
+		return nil, e
+	} else if m != nil {
+		row := m.byKey(keyID)
+		if row == nil {
+			return nil, ErrCatalogKeyNotFound
+		}
+		return row.names, nil
+	}
 	names = []CatalogName{}
 	err = r.WithReadTx(ctx, func(tx *Repository) error {
 		g, e := tx.queryGeneration(ctx, packID, generation)

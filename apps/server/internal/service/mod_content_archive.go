@@ -2,10 +2,11 @@ package service
 
 import (
 	"context"
+	"crypto/sha1"
+	"encoding/hex"
 	"fmt"
 	"io"
 	"os"
-	"path/filepath"
 	"strings"
 
 	"mpackstation/internal/store"
@@ -38,7 +39,8 @@ func (a *API) readInstanceModArchive(ctx context.Context, mod store.PackModRecor
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
-	if _, _, _, err := validateMeasuredDownload(mod.SHA1, "", data); err != nil {
+	sum := sha1.Sum(data)
+	if mod.SHA1 != "" && !strings.EqualFold(mod.SHA1, hex.EncodeToString(sum[:])) {
 		return nil, fmt.Errorf("本地模组文件校验不匹配")
 	}
 	return data, nil
@@ -62,19 +64,28 @@ func (a *API) openInstanceModArchive(ctx context.Context, mod store.PackModRecor
 	if dir == "" {
 		return nil, fmt.Errorf("实例模组目录不可用")
 	}
-	root, err := filepath.EvalSymlinks(dir)
+	return openModInDir(dir, name)
+}
+
+func openModInDir(dir, name string) (*os.File, error) {
+	if dir == "" || name == "" || name == "." || name == ".." || strings.ContainsAny(name, `/\:`) {
+		return nil, ErrJarInvalid
+	}
+	root, err := os.OpenRoot(dir)
 	if err != nil {
 		return nil, fmt.Errorf("实例模组目录不可读取")
 	}
-	filePath, err := filepath.EvalSymlinks(filepath.Join(dir, name))
-	if err != nil {
-		return nil, fmt.Errorf("实例中缺少该模组文件")
+	defer root.Close()
+	return openModAt(root, name)
+}
+
+// Use a pinned parent directory for batch reads. Root.Open confines symlink
+// traversal to the selected directory even during a concurrent rename.
+func openModAt(root *os.Root, name string) (*os.File, error) {
+	if name == "" || name == "." || name == ".." || strings.ContainsAny(name, "/\\:") {
+		return nil, ErrJarInvalid
 	}
-	rel, err := filepath.Rel(root, filePath)
-	if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) || filepath.IsAbs(rel) {
-		return nil, fmt.Errorf("模组文件超出实例目录")
-	}
-	file, err := os.Open(filePath)
+	file, err := root.Open(name)
 	if err != nil {
 		return nil, fmt.Errorf("模组文件不可读取")
 	}

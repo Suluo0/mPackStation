@@ -1,5 +1,5 @@
 [
-  {"path":"/api/packs/p/catalog/stats","query":{}},
+  {"path":"/api/packs/p/catalog/stats","query":{"locale":"zh_cn"}},
   {"path":"/api/packs/p/catalog/namespaces","query":{"generation":"generation-1","kind":"item_model","registry":"item","limit":"12"}},
   {"path":"/api/packs/p/catalog/tag-suggestions","query":{"generation":"generation-1","registry":"item","limit":"20"}},
   {"path":"/api/packs/p/catalog/filter-counts","query":{"generation":"generation-1","kind":"item_model","registry":"item","f":"@minecraft:1","fmode":"and"}},

@@ -18,6 +18,9 @@ type Worker struct {
 	Kinds        []Kind
 	ExcludeKinds bool
 	WaitForIdle  func(context.Context) error
+	// AfterRun is a notification after the runner has recorded the outcome.
+	// A handler returning is earlier than the durable transition.
+	AfterRun func()
 }
 
 // NewWorker creates a safe, cancellable worker loop.
@@ -58,7 +61,17 @@ func (w *Worker) Run(ctx context.Context) error {
 				return err
 			}
 		}
-		_, err := w.queue.runOnce(ctx, w.ID, kinds, w.ExcludeKinds, w.WaitForIdle != nil)
+		// Subscribe before the claim to close the check/sleep race.
+		w.queue.notifyMu.Lock()
+		if w.queue.notify == nil {
+			w.queue.notify = make(chan struct{})
+		}
+		notify := w.queue.notify
+		w.queue.notifyMu.Unlock()
+		job, err := w.queue.runOnce(ctx, w.ID, kinds, w.ExcludeKinds, w.WaitForIdle != nil)
+		if job != nil && w.AfterRun != nil {
+			w.AfterRun()
+		}
 		if err == nil {
 			delay = min
 			continue
@@ -68,6 +81,9 @@ func (w *Worker) Run(ctx context.Context) error {
 		}
 		if errors.Is(err, ErrNoTaskAvailable) {
 			select {
+			case <-notify:
+				delay = min
+				continue
 			case <-ctx.Done():
 				return ctx.Err()
 			case <-time.After(delay):

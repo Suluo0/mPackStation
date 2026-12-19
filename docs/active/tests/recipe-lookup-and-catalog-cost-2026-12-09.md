@@ -4,7 +4,7 @@
 
 ## 一次查配方实际需要的工作
 
-十月的设计已经要求按来源保存配方关系。之前的生产关系图用已发布的 SQL 目录读取合成与用途，找一个物品也得等待解析、图标、搜索词、拼音和多语言排序发布完成。作为成本对照，用既有配方解析器单线程读取 195 个 JAR 的 43,339 个配方 JSON，正文共 15,616,166 字节。直接材料和产物产生 67,221 条去重关系，用时 1.525 秒。这项试验只测读取、解析与内存映射。[十月设计](../architecture/mounted-index-workspace-design-2026-10-15.md)
+十月的设计已经要求按来源保存配方关系。之前的生产关系图用已发布的 SQL 目录读取合成与用途，找一个物品也得等待解析、图标、搜索词、拼音和多语言排序发布完成。作为成本对照，用既有配方解析器单线程读取 195 个 JAR 的 43,339 个配方 JSON，正文共 15,616,166 字节。直接材料和产物产生 67,221 条去重关系，用时 1.525 秒。这项试验只测读取、解析与内存映射。[十月设计](../../backup/architecture/mounted-index-workspace-design-2026-10-15.md)
 
 本机同系列 Project Kindling 历史日志 `logs/debug-2.log.gz` 记载 JEI 19.44.0.401 注册配方用了 5.884 秒，构建物品搜索过滤器用了 5.232 秒，JEI 自身初始化用了 13.15 秒。JEI 使用游戏已加载的配方，并按原料角色建立查询映射。本机历史实例与这次离线清单的模组数量有差异，日志也没有记录一次按键的耗时。[JEI 配方映射](https://github.com/mezz/JustEnoughItems/blob/1.21.1/Library/src/main/java/mezz/jei/library/recipes/collect/RecipeMap.java) · [原料查询表](https://github.com/mezz/JustEnoughItems/blob/1.21.1/Library/src/main/java/mezz/jei/library/recipes/collect/RecipeIngredientTable.java)
 

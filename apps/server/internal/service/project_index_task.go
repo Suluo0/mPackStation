@@ -91,24 +91,29 @@ func (a *API) RunProjectFileDispatcher(ctx context.Context) {
 	defer ticker.Stop()
 	var recoveryAfter int64
 	var observationCursor store.ProjectObservationCursor
+	periodic := true
 	for {
-		observationCtx, cancel := context.WithTimeout(ctx, 2*time.Second)
-		observation, observeErr := a.observeExternalProjectFiles(observationCtx, observationCursor)
-		cancel()
-		observationCursor = observation.After
-		if observeErr != nil && !errors.Is(observeErr, context.DeadlineExceeded) && ctx.Err() == nil {
-			slog.Warn("registered project file observation failed", "component", "project_index", "error", observeErr)
+		if periodic {
+			observationCtx, cancel := context.WithTimeout(ctx, 2*time.Second)
+			observation, observeErr := a.observeExternalProjectFiles(observationCtx, observationCursor)
+			cancel()
+			observationCursor = observation.After
+			if observeErr != nil && !errors.Is(observeErr, context.DeadlineExceeded) && ctx.Err() == nil {
+				slog.Warn("registered project file observation failed", "component", "project_index", "error", observeErr)
+			}
 		}
 		if _, err := a.DispatchProjectIndexOutbox(ctx); err != nil && ctx.Err() == nil {
 			slog.Warn("project index outbox dispatch failed", "component", "project_index", "error", err)
 		}
-		next, count, err := a.dispatchProjectChanges(ctx, recoveryAfter, true)
-		if err != nil && ctx.Err() == nil {
-			slog.Warn("project index recovery dispatch failed", "component", "project_index", "error", err)
-		}
-		recoveryAfter = next
-		if err == nil && count == 0 {
-			recoveryAfter = 0
+		if periodic {
+			next, count, err := a.dispatchProjectChanges(ctx, recoveryAfter, true)
+			if err != nil && ctx.Err() == nil {
+				slog.Warn("project index recovery dispatch failed", "component", "project_index", "error", err)
+			}
+			recoveryAfter = next
+			if err == nil && count == 0 {
+				recoveryAfter = 0
+			}
 		}
 		if _, err := a.DispatchModCatalogRefreshes(ctx); err != nil && ctx.Err() == nil {
 			slog.Warn("mod catalog dispatch failed", "component", "project_index", "error", err)
@@ -120,6 +125,9 @@ func (a *API) RunProjectFileDispatcher(ctx context.Context) {
 		case <-ctx.Done():
 			return
 		case <-ticker.C:
+			periodic = true
+		case <-a.mounts.wake:
+			periodic = false
 		}
 	}
 }
@@ -127,6 +135,7 @@ func (a *API) RunProjectFileDispatcher(ctx context.Context) {
 // HandleProjectIndexTask accepts one checked parse batch under a live lease.
 // Directory publication remains a separate step; task success means parsed.
 func (a *API) HandleProjectIndexTask(ctx context.Context, ex *task.Execution) error {
+	defer a.wakeProjectDispatcher()
 	if a == nil || a.repo == nil || ex == nil || ex.Task == nil || ex.Task.PackID == nil || ex.Task.Kind != task.KindIndex {
 		return ErrInvalidArgument
 	}
@@ -242,7 +251,7 @@ func (a *API) DispatchProjectCatalogPublications(ctx context.Context) (int, erro
 		return 0, err
 	}
 	for index, target := range targets {
-		payload, _ := json.Marshal(catalogInitPayload{PackID: target.PackID, Locale: catalogLocale("")})
+		payload, _ := json.Marshal(catalogInitPayload{PackID: target.PackID, Locale: a.currentLocale(target.PackID)})
 		_, _, err := a.queue.Submit(ctx, task.SubmitRequest{PackID: &target.PackID,
 			Kind: task.KindCatalogInit, Title: "刷新项目资源目录", Payload: payload,
 			IdempotencyKey: fmt.Sprintf("%s%s:%d", projectCatalogKeyPrefix, target.PackID, target.ConfigRevision), MaxAttempts: 3})
@@ -252,3 +261,17 @@ func (a *API) DispatchProjectCatalogPublications(ctx context.Context) (int, erro
 	}
 	return len(targets), nil
 }
+
+func (a *API) wakeProjectDispatcher() {
+	if a == nil || a.mounts == nil {
+		return
+	}
+	select {
+	case a.mounts.wake <- struct{}{}:
+	default:
+	}
+}
+
+// NotifyCatalogWorkerDone retries pending project changes that arrived
+// between publishing a view and retiring the previous queue lease.
+func (a *API) NotifyCatalogWorkerDone() { a.wakeProjectDispatcher() }

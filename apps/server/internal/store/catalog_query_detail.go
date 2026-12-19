@@ -75,8 +75,14 @@ func catalogDisplayArgs(pack, generation, locale string) []any {
 // from the list row that linked to it, and it never falls back to a newer
 // generation or to the mutable compatibility catalog.
 func (r *Repository) ReadCatalogResourceDetail(ctx context.Context, packID, requested, keyID, locale string) (result CatalogResourceDetail, err error) {
+
 	if keyID == "" || len(keyID) > 256 || strings.ContainsRune(keyID, 0) || !utf8.ValidString(keyID) || !utf8.ValidString(locale) || strings.ContainsRune(locale, 0) {
 		return result, ErrInvalidArgument
+	}
+	if m, e := r.mount(ctx, packID, requested, locale); e != nil {
+		return result, e
+	} else if m != nil {
+		return m.detail(keyID)
 	}
 	err = r.WithReadTx(ctx, func(tx *Repository) error {
 		g, err := tx.queryGeneration(ctx, packID, requested)
@@ -156,6 +162,7 @@ func (r *Repository) ReadCatalogResourceDetail(ctx context.Context, packID, requ
 // with the publisher writing an empty qualifier, so the scan is bounded by the
 // request length rather than by the size of the catalog.
 func (r *Repository) ResolveCatalogNames(ctx context.Context, packID string, ids []string, kind, registry, locale, requested string) (result CatalogNameBatch, err error) {
+
 	if len(ids) < 1 || len(ids) > 200 || !utf8.ValidString(locale) || strings.ContainsRune(locale, 0) || !utf8.ValidString(kind) || !utf8.ValidString(registry) {
 		return result, ErrInvalidArgument
 	}
@@ -172,6 +179,11 @@ func (r *Repository) ResolveCatalogNames(ctx context.Context, packID string, ids
 		}
 		seen[id] = struct{}{}
 		unique = append(unique, id)
+	}
+	if m, e := r.mount(ctx, packID, requested, locale); e != nil {
+		return result, e
+	} else if m != nil {
+		return m.names(unique, kind, registry)
 	}
 	err = r.WithReadTx(ctx, func(tx *Repository) error {
 		g, err := tx.queryGeneration(ctx, packID, requested)

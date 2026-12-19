@@ -231,3 +231,18 @@ test('prefix hints query remote tags/namespaces and search preview keeps full ma
     client.dispose();
   });
 });
+
+test('viewport pages expose labels without rendering a page of icons', async () => {
+  await fixture(async requests => {
+    const client = new CatalogResourceClient('pack', 'zh_cn');
+    const result = await client.itemPage({generation:'generation-1', limit:200}, undefined, true);
+    assert.equal(requests.length, 1);
+    assert.equal(result.items[0].keyId, item.keyId);
+    assert.equal(result.items[0].displayName, item.displayName);
+    assert.equal(result.items[0].icon, undefined);
+    const names = await client.names(result.generation, [item.id]);
+    assert.equal(names.resolved[0].icon.status, 'none');
+    assert.equal(requests.length, 2);
+    client.dispose();
+  });
+});

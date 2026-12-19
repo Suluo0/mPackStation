@@ -4,7 +4,7 @@
 
 Go全量两次复现未修改task锁等待测试SQLITE_BUSY；中间一次17包通过、单项连续5次通过，但最终16包通过/task失败，**全仓门禁未通过**，失败保留且不声称修复。Demo实包/交互烟测与13项测试通过；vet、tsc/build、边界/diff通过。生产、共享服务/数据库、原JAR未改，未提交推送。**当前等待用户验收Demo，不能自动接入生产。** 完整领域语义、图形界面、持久编辑/全依赖失效、生产级索引GC/内存预算仍不在已完成范围。
 
-详见[Demo烟测报告](../../tests/demo-workspace-smoke-2026-10-15.md)、[证据](../../tests/evidence/demo-workspace-2026-10-15/README.md)、[架构方案](../../architecture/mounted-index-workspace-design-2026-10-15.md)。下方旧时间窗口保留。
+详见[Demo烟测报告](../../tests/demo-workspace-smoke-2026-10-15.md)、[证据](../../tests/evidence/demo-workspace-2026-10-15/README.md)、[架构方案](../../../backup/architecture/mounted-index-workspace-design-2026-10-15.md)。下方旧时间窗口保留。
 
 
 用户验收、生产集成和Git交付未完成，与Demo自测通过分开记录。沿用原缺陷ID，不因原型成功关闭整个F-02/F-05/B-09/F-07。

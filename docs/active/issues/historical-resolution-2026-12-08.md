@@ -32,7 +32,7 @@
 
 ## 打开项目、修改一个模组和从零重建的区别
 
-10 月 15 日的方案要求原文留在 JAR，打开文件就能读，已完成的单文件或单模组索引直接供全包使用。10 月 27 日，原文件浏览与搜索接入正式工作台。配方关系、标签覆盖和物品名称仍由既有分析流程生成。设计里按变化范围更新这些结果的部分尚未完成。[原设计](../architecture/mounted-index-workspace-design-2026-10-15.md) · [正式接入决定](../decisions/ADR-2026-10-27-original-archive-index-production.md)
+10 月 15 日的方案要求原文留在 JAR，打开文件就能读，已完成的单文件或单模组索引直接供全包使用。10 月 27 日，原文件浏览与搜索接入正式工作台。配方关系、标签覆盖和物品名称仍由既有分析流程生成。设计里按变化范围更新这些结果的部分尚未完成。[原设计](../../backup/architecture/mounted-index-workspace-design-2026-10-15.md) · [正式接入决定](../decisions/ADR-2026-10-27-original-archive-index-production.md)
 
 | 用户操作 | 实际结果 |
 | --- | --- |

@@ -1,0 +1,904 @@
+{
+  "date": "2026-12-19",
+  "zone": "America/Los_Angeles",
+  "branch": "Suluo0/DEV_2612-WK3",
+  "base": "7e9b231a91ac7433e283f617d954c5a1c0eaca3c",
+  "schema": 62,
+  "versions": {
+    "go": "1.27.0 windows/amd64",
+    "node": "24.19.0",
+    "npm": "12.0.2",
+    "powershell": "7.7.1",
+    "segment": "semantic-1/mod-content-v3",
+    "view": "mounted-v1",
+    "GOMEMLIMIT": "672MiB"
+  },
+  "archiveManifestSHA256": "f758d5ffea5723bef90190823e163cdf1c4c1aed5d1c8e5d2c11a33d2545eabb",
+  "mcVersion": "1.21.1",
+  "sourceCount": 195,
+  "modCount": 194,
+  "baseline": {
+    "file": "../wk3-2026-12-19/verification.json",
+    "program": "c9247f2",
+    "timings": {
+      "catalogIncludingVanillaMs": 849400,
+      "mods": 194,
+      "parseAndPersistMs": 318859,
+      "scope": "real selected mod+vanilla inputs in fresh disposable DB; no network; excludes shared DB history and server queue wait; OS file cache uncontrolled",
+      "totalMs": 1168261
+    },
+    "resources": {
+      "samples": 522,
+      "peakWorkingSetBytes": 2713059328,
+      "sampledPrivateBytes": 2766155776,
+      "sampledDBIncludingWALSHMBytes": 6120982456,
+      "sampledProcessHandles": 162
+    },
+    "semanticChecks": {
+      "blocks": 29621,
+      "catalogSha256": "57a1373fa8ea9b43ff63a79432e534399f0ef6a3a8fe4a18ebfb91df9de3e956",
+      "completeness": "partial",
+      "coverageGroups": 20,
+      "coverageSha256": "020a054cab8d60d1d419c79aafabe5b8d7c87ae563d76f4e5bc95834aebe6803",
+      "items": 37446,
+      "locales": 126,
+      "nameOrderRows": 617693,
+      "nameOrderSha256": "061d492960dc56573a1c0deecd08c95b88fa8e9e132ef070e9b028bb748d8e86",
+      "recipes": 34287,
+      "tags": 6684
+    }
+  },
+  "policy": {
+    "gameStarted": false,
+    "sharedDB": false,
+    "developmentPorts": false,
+    "modrinthUploadTests": false,
+    "goUploadExclusions": "^Test(ModrinthPublishHTTP|PublicationRequiresTrustworthyProjectVersionAndDigest|P7RecoversRealHTTPUploadWithoutRepeatingIt|P7CurseForgeAndModrinthPublishTasksAndPolling|P7PublishFailureDuplicateAndExplicitRetry|P7PollingFailurePreservesPublishingState)$",
+    "network": false,
+    "osFileCacheControlled": false
+  },
+  "totals": {
+    "items": 37446,
+    "blocks": 29621,
+    "recipes": 34287,
+    "tags": 6684,
+    "locales": [
+      "zh_cn",
+      "en_us"
+    ],
+    "completeness": "partial"
+  },
+  "compatibility": {
+    "releaseBoundKeyCount": 13,
+    "jarCount": 5,
+    "keyFile": "apps/server/internal/service/legacy_item_keys.json",
+    "fileSHA256": "5b31ad0a646fd8ce598fbd475288ee47ece4bd78f319ca0567eb19feb994c180",
+    "singleCharacterQuery": {
+      "text": "钟",
+      "priorMatches": 18,
+      "mountedMatches": 17
+    }
+  },
+  "samplesAgainstOriginalFiles": [
+    "sample=mekanism:steel_casing sha256=97c07770ae1e0d9325004ad3a3de62d9bcc2e3d40c4d449ae8e19efbcaf7ad46 status=parsed refs=10 selected=&{ParseStatus:parsed RuntimeStatus:static Diagnostics:{} SourceFile:Mekanism-1.21.1-10.7.19.85.jar} availability=available",
+    "sample=ae2:special/facade sha256=733ec0034ba58d7e34a57b2297ae618cd723f7e600b222319172e4a5843bf782 status=unsupported refs=0 selected=&{ParseStatus:partial RuntimeStatus:dynamic Diagnostics:{} SourceFile:appliedenergistics2-19.2.17.jar} availability=unsupported",
+    "sample=modern_industrialization:compat/ae2/craft/me_wire_direct sha256=f5c2eac16cb67abb011421d739b9ea3e7817704b01f918d8f7ea9942465a50c6 raw_status=partial raw_refs=9 selected=false availability=pending",
+    "tag=c:ingots/osmium status=resolved members=[mekanism:ingot_osmium nuclearcraft:osmium_ingot]",
+    "query=\"steel_casing\" total=2 first=create:shadow_steel_casing",
+    "query=\"钢质机壳\" total=1 first=mekanism:steel_casing",
+    "query=\"minecraft:clock\" total=1 first=minecraft:clock",
+    "query=\"钟\" total=17 first=minecraft:bell",
+    "clock preview=32x32 icon_sha256=08347d3e8edc808d2e91f3553b71f30c8cb8faaeef7ef38a643998102912c068 frame=00 frame_sha256=52652043a299f6d27da9229f1ccadd64e94018e6126c0bb2cbdf283bec114d87 differing_pixels=0",
+    "clock preview=32x32 icon_sha256=08347d3e8edc808d2e91f3553b71f30c8cb8faaeef7ef38a643998102912c068 frame=32 frame_sha256=b3a7a625bc99e27a1b03962bf321412223a661887127ba10c1d620b3deb2b324 differing_pixels=216"
+  ],
+  "trialCommand": "scripts/verify-mounted-catalog.ps1 -Manifest <offline-manifest> -Runs 3",
+  "trialScriptSHA256": "64d569fbbdcea2d14014c9bbbffb5617d9382b2aed1e4e53c628c1a1d1e19a8b",
+  "sampleColumns": [
+    "elapsedMs",
+    "workingSetBytes",
+    "privateBytes",
+    "handles",
+    "peakWorkingSetBytes"
+  ],
+  "samplePeriodMs": 100,
+  "trials": [
+    {
+      "run": 1,
+      "startedAt": "2026-12-19T13:24:47.375862-08:00",
+      "cold": {
+        "catalogIncludingVanillaMs": 1929,
+        "mods": 194,
+        "parseAndPersistMs": 3089,
+        "scope": "real selected mod+vanilla inputs in fresh disposable DB; no network; excludes fixture setup and worker scheduling delay; OS file cache uncontrolled",
+        "totalMs": 5019
+      },
+      "measurements": {
+        "cold_admission_ms": 100.028,
+        "elapsed_ms": 3089,
+        "icons_before_requests": 0,
+        "archive_rows": 0,
+        "projection_rows": 0,
+        "generations": 1,
+        "plan_bytes": 1755627,
+        "icon_bytes": 564,
+        "segment_files": 195,
+        "binding_plans": 1,
+        "sqlite_bytes": 28130984,
+        "segments_bytes": 10101558,
+        "sort_name_ms": 40.033,
+        "sort_id_ms": 5.514,
+        "sort_type_ms": 25.007,
+        "reopen_including_db_ms": 855.821,
+        "reopen_appended_bytes": 0,
+        "sources": 195,
+        "save_ms": 161.886,
+        "undo_ms": 79.889,
+        "replace_parse_ms": 128.88,
+        "replace_ms": 272.767,
+        "restore_parse_ms": 53.349,
+        "restore_ms": 201.692,
+        "after_edits_sqlite_bytes": 5961680,
+        "after_edits_segments_bytes": 10305776,
+        "total_ready_bytes": 39988733
+      },
+      "reopenStagesMs": {
+        "inputs": 18,
+        "segments": 337,
+        "bind": 463
+      },
+      "hot": [
+        {
+          "query": "zh_cn/钢质机壳/",
+          "ms": 12.024,
+          "count": 1,
+          "first": "mekanism:steel_casing"
+        },
+        {
+          "query": "zh_cn/gangzhijike/",
+          "ms": 8.509,
+          "count": 1,
+          "first": "mekanism:steel_casing"
+        },
+        {
+          "query": "zh_cn/gzjk/",
+          "ms": 7.022,
+          "count": 1,
+          "first": "mekanism:steel_casing"
+        },
+        {
+          "query": "zh_cn/gangzjk/",
+          "ms": 8.019,
+          "count": 1,
+          "first": "mekanism:steel_casing"
+        },
+        {
+          "query": "zh_cn/#ingots/osmium/",
+          "ms": 5.499,
+          "count": 2,
+          "first": "mekanism:ingot_osmium"
+        },
+        {
+          "query": "zh_cn/steel casing/",
+          "ms": 8.51,
+          "count": 1,
+          "first": "mekanism:steel_casing"
+        },
+        {
+          "query": "zh_cn//steel_casing$/",
+          "ms": 9.519,
+          "count": 2,
+          "first": "create:shadow_steel_casing"
+        },
+        {
+          "query": "//input",
+          "ms": 0.5,
+          "count": 21,
+          "first": "mekanism:antiprotonic_nucleosynthesizer"
+        },
+        {
+          "query": "//output",
+          "ms": 0.0,
+          "count": 1,
+          "first": "mekanism:steel_casing"
+        }
+      ],
+      "reopenFirstQuery": {
+        "query": "zh_cn/钢质机壳/",
+        "ms": 824.934,
+        "count": 1,
+        "first": "mekanism:steel_casing"
+      },
+      "switch": [
+        {
+          "query": "en_us/steel casing/",
+          "ms": 121.041,
+          "count": 1,
+          "first": "mekanism:steel_casing"
+        },
+        {
+          "query": "zh_cn/steel casing/",
+          "ms": 265.828,
+          "count": 1,
+          "first": "mekanism:steel_casing"
+        }
+      ],
+      "windows": {
+        "peak": 730628096,
+        "working": 730533888,
+        "private": 762138624,
+        "handles": 217
+      },
+      "samplesFile": "run1-samples.json",
+      "samples": 163,
+      "logSHA256": "69cec88d43743d15e491aa49ff96660e24aa3a07b552705e17542387de6f0f2d",
+      "exit": 0
+    },
+    {
+      "run": 2,
+      "startedAt": "2026-12-19T13:25:06.064920-08:00",
+      "cold": {
+        "catalogIncludingVanillaMs": 1548,
+        "mods": 194,
+        "parseAndPersistMs": 2963,
+        "scope": "real selected mod+vanilla inputs in fresh disposable DB; no network; excludes fixture setup and worker scheduling delay; OS file cache uncontrolled",
+        "totalMs": 4512
+      },
+      "measurements": {
+        "cold_admission_ms": 93.26,
+        "elapsed_ms": 2963,
+        "icons_before_requests": 0,
+        "archive_rows": 0,
+        "projection_rows": 0,
+        "generations": 1,
+        "plan_bytes": 1750740,
+        "icon_bytes": 564,
+        "segment_files": 195,
+        "binding_plans": 1,
+        "sqlite_bytes": 28275184,
+        "segments_bytes": 10101558,
+        "sort_name_ms": 30.582,
+        "sort_id_ms": 5.999,
+        "sort_type_ms": 21.508,
+        "reopen_including_db_ms": 747.836,
+        "reopen_appended_bytes": 0,
+        "sources": 195,
+        "save_ms": 147.865,
+        "undo_ms": 79.718,
+        "replace_parse_ms": 125.916,
+        "replace_ms": 262.309,
+        "restore_parse_ms": 43.739,
+        "restore_ms": 159.289,
+        "after_edits_sqlite_bytes": 5928792,
+        "after_edits_segments_bytes": 10305776,
+        "total_ready_bytes": 40128046
+      },
+      "reopenStagesMs": {
+        "inputs": 21,
+        "segments": 294,
+        "bind": 387
+      },
+      "hot": [
+        {
+          "query": "zh_cn/钢质机壳/",
+          "ms": 6.003,
+          "count": 1,
+          "first": "mekanism:steel_casing"
+        },
+        {
+          "query": "zh_cn/gangzhijike/",
+          "ms": 7.499,
+          "count": 1,
+          "first": "mekanism:steel_casing"
+        },
+        {
+          "query": "zh_cn/gzjk/",
+          "ms": 9.002,
+          "count": 1,
+          "first": "mekanism:steel_casing"
+        },
+        {
+          "query": "zh_cn/gangzjk/",
+          "ms": 6.016,
+          "count": 1,
+          "first": "mekanism:steel_casing"
+        },
+        {
+          "query": "zh_cn/#ingots/osmium/",
+          "ms": 3.498,
+          "count": 2,
+          "first": "mekanism:ingot_osmium"
+        },
+        {
+          "query": "zh_cn/steel casing/",
+          "ms": 9.016,
+          "count": 1,
+          "first": "mekanism:steel_casing"
+        },
+        {
+          "query": "zh_cn//steel_casing$/",
+          "ms": 6.999,
+          "count": 2,
+          "first": "create:shadow_steel_casing"
+        },
+        {
+          "query": "//input",
+          "ms": 0.501,
+          "count": 21,
+          "first": "mekanism:antiprotonic_nucleosynthesizer"
+        },
+        {
+          "query": "//output",
+          "ms": 0.0,
+          "count": 1,
+          "first": "mekanism:steel_casing"
+        }
+      ],
+      "reopenFirstQuery": {
+        "query": "zh_cn/钢质机壳/",
+        "ms": 707.756,
+        "count": 1,
+        "first": "mekanism:steel_casing"
+      },
+      "switch": [
+        {
+          "query": "en_us/steel casing/",
+          "ms": 122.491,
+          "count": 1,
+          "first": "mekanism:steel_casing"
+        },
+        {
+          "query": "zh_cn/steel casing/",
+          "ms": 263.422,
+          "count": 1,
+          "first": "mekanism:steel_casing"
+        }
+      ],
+      "windows": {
+        "peak": 731234304,
+        "working": 729710592,
+        "private": 760909824,
+        "handles": 221
+      },
+      "samplesFile": "run2-samples.json",
+      "samples": 111,
+      "logSHA256": "057b6e6b7628da46b410148544881b6767dd04cc095d3aebccbd1469c4acfa1c",
+      "exit": 0
+    },
+    {
+      "run": 3,
+      "startedAt": "2026-12-19T13:25:18.771401-08:00",
+      "cold": {
+        "catalogIncludingVanillaMs": 2070,
+        "mods": 194,
+        "parseAndPersistMs": 3743,
+        "scope": "real selected mod+vanilla inputs in fresh disposable DB; no network; excludes fixture setup and worker scheduling delay; OS file cache uncontrolled",
+        "totalMs": 5818
+      },
+      "measurements": {
+        "cold_admission_ms": 53.042,
+        "elapsed_ms": 3743,
+        "icons_before_requests": 0,
+        "archive_rows": 0,
+        "projection_rows": 0,
+        "generations": 1,
+        "plan_bytes": 1753741,
+        "icon_bytes": 564,
+        "segment_files": 195,
+        "binding_plans": 1,
+        "sqlite_bytes": 28147464,
+        "segments_bytes": 10101558,
+        "sort_name_ms": 32.567,
+        "sort_id_ms": 7.507,
+        "sort_type_ms": 19.563,
+        "reopen_including_db_ms": 908.089,
+        "reopen_appended_bytes": 0,
+        "sources": 195,
+        "save_ms": 163.885,
+        "undo_ms": 79.109,
+        "replace_parse_ms": 143.614,
+        "replace_ms": 306.848,
+        "restore_parse_ms": 63.785,
+        "restore_ms": 198.184,
+        "after_edits_sqlite_bytes": 5969944,
+        "after_edits_segments_bytes": 10305776,
+        "total_ready_bytes": 40003327
+      },
+      "reopenStagesMs": {
+        "inputs": 16,
+        "segments": 433,
+        "bind": 417
+      },
+      "hot": [
+        {
+          "query": "zh_cn/钢质机壳/",
+          "ms": 19.73,
+          "count": 1,
+          "first": "mekanism:steel_casing"
+        },
+        {
+          "query": "zh_cn/gangzhijike/",
+          "ms": 9.015,
+          "count": 1,
+          "first": "mekanism:steel_casing"
+        },
+        {
+          "query": "zh_cn/gzjk/",
+          "ms": 17.047,
+          "count": 1,
+          "first": "mekanism:steel_casing"
+        },
+        {
+          "query": "zh_cn/gangzjk/",
+          "ms": 6.501,
+          "count": 1,
+          "first": "mekanism:steel_casing"
+        },
+        {
+          "query": "zh_cn/#ingots/osmium/",
+          "ms": 3.509,
+          "count": 2,
+          "first": "mekanism:ingot_osmium"
+        },
+        {
+          "query": "zh_cn/steel casing/",
+          "ms": 5.005,
+          "count": 1,
+          "first": "mekanism:steel_casing"
+        },
+        {
+          "query": "zh_cn//steel_casing$/",
+          "ms": 7.007,
+          "count": 2,
+          "first": "create:shadow_steel_casing"
+        },
+        {
+          "query": "//input",
+          "ms": 0.0,
+          "count": 21,
+          "first": "mekanism:antiprotonic_nucleosynthesizer"
+        },
+        {
+          "query": "//output",
+          "ms": 0.0,
+          "count": 1,
+          "first": "mekanism:steel_casing"
+        }
+      ],
+      "reopenFirstQuery": {
+        "query": "zh_cn/钢质机壳/",
+        "ms": 874.046,
+        "count": 1,
+        "first": "mekanism:steel_casing"
+      },
+      "switch": [
+        {
+          "query": "en_us/steel casing/",
+          "ms": 112.025,
+          "count": 1,
+          "first": "mekanism:steel_casing"
+        },
+        {
+          "query": "zh_cn/steel casing/",
+          "ms": 251.336,
+          "count": 1,
+          "first": "mekanism:steel_casing"
+        }
+      ],
+      "windows": {
+        "peak": 730988544,
+        "working": 730263552,
+        "private": 761757696,
+        "handles": 216
+      },
+      "samplesFile": "run3-samples.json",
+      "samples": 129,
+      "logSHA256": "03e10e5db9a70c76ba1564c6fe5d55d778f4791b1faec84afbd8f80f3b32875e",
+      "exit": 0
+    }
+  ],
+  "foreground": [
+    "scoped source=ae2 request=1 elapsed=52.5725ms",
+    "scoped source=ae2 request=2 elapsed=4.3108ms",
+    "original source=ae2 elapsed=50.8508ms",
+    "scoped source=mekanism request=1 elapsed=35.6723ms",
+    "scoped source=mekanism request=2 elapsed=6.3294ms",
+    "original source=mekanism elapsed=2.7814ms",
+    "foreground sources ready=0, semantic runs=0, semantic generations=0, idle sources ready=195, idle to complete=12.4277744s"
+  ],
+  "firstForegroundProbe": [
+    "scoped source=ae2 request=1 elapsed=50.4332ms",
+    "scoped source=ae2 request=2 elapsed=3.6816ms",
+    "original source=ae2 elapsed=50.9172ms",
+    "scoped source=mekanism request=1 elapsed=34.4203ms",
+    "scoped source=mekanism request=2 elapsed=5.5404ms",
+    "original source=mekanism elapsed=2.0284ms",
+    "foreground sources ready=0, semantic runs=0, semantic generations=0, idle sources ready=195, idle to complete=11.0368516s"
+  ],
+  "developmentRuns": {
+    "beforeReceiptBatch": {
+      "coldMs": [
+        9720,
+        5016,
+        4298
+      ],
+      "reopenMs": [
+        831.186,
+        817.011,
+        735.859
+      ],
+      "workerAndCoverageMs": [
+        6230.5549,
+        37233.1156
+      ]
+    },
+    "beforeSharedRowIndexes": {
+      "coldMs": [
+        4731,
+        9664,
+        5583
+      ],
+      "reopenMs": [
+        1338.349,
+        3606.764,
+        1006.632
+      ],
+      "saveMs": [
+        518.549,
+        382.857,
+        347.536
+      ],
+      "maximumRegexMs": 53.038
+    },
+    "beforeQueueWakeMs": [
+      5235,
+      4927
+    ],
+    "concurrentFixtureCopy": {
+      "coldMs": 9159,
+      "admissionMs": 200.723,
+      "reopenMs": 1218.843,
+      "replaceMs": 559.538
+    },
+    "beforeVerificationOverlap": {
+      "coldMs": [
+        5908,
+        5843,
+        5912
+      ],
+      "reopenMs": [
+        1007.015,
+        1377.012,
+        1004.572
+      ]
+    }
+  },
+  "browser": {
+    "transport": "headless Chromium to Go httptest over stdio; unrelated requests stubbed",
+    "real": {
+      "test": "TestMountedWorkbenchReal",
+      "coldWithWorkersAndCoverageSeconds": 6.4497629,
+      "requests": 215,
+      "mutations": 2,
+      "httpDurationMs": {
+        "stats": [
+          2,
+          107,
+          283,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "resources": [
+          4,
+          25,
+          7,
+          3,
+          5,
+          7,
+          6,
+          8,
+          5,
+          5,
+          6,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          5,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "names": [
+          22,
+          64,
+          40,
+          2,
+          36,
+          47,
+          41,
+          5,
+          7,
+          4,
+          3,
+          5,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          3,
+          11,
+          3,
+          0,
+          3,
+          1,
+          0,
+          1,
+          0,
+          1,
+          0
+        ]
+      },
+      "workerCount": 2,
+      "passed": true
+    },
+    "realExtended": {
+      "test": "TestMountedWorkbenchReal",
+      "coldWithWorkersAndCoverageSeconds": 4.1257656,
+      "requests": 357,
+      "mutations": 2,
+      "httpDurationMs": {
+        "stats": [
+          0,
+          67,
+          168,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          7,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "resources": [
+          3,
+          3,
+          3,
+          23,
+          29,
+          7,
+          3,
+          2,
+          5,
+          5,
+          6,
+          6,
+          4,
+          4,
+          3,
+          4,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          4,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "names": [
+          17,
+          43,
+          39,
+          32,
+          30,
+          27,
+          30,
+          29,
+          33,
+          37,
+          28,
+          2,
+          28,
+          34,
+          3,
+          2,
+          33,
+          14,
+          4,
+          0,
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          3,
+          3,
+          2,
+          0,
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "workerCount": 2,
+      "passed": true,
+      "wholeCatalogRequests": 0,
+      "previewMs": 56,
+      "scriptSHA256": "9ecfcc7ea35287bbd664e0cea9f255f62b5df4ac65eb558e1f9edf8d69340b97",
+      "checks": [
+        "grid",
+        "table",
+        "first/last page",
+        "name, type and id sort",
+        "osmium members",
+        "@mekanism filter on/off",
+        "zh_cn",
+        "full, initial and mixed pinyin",
+        "regex",
+        "item icon",
+        "en_us and zh_cn",
+        "1 output",
+        "deep link reload",
+        "steel_casing original preview and close",
+        "21 uses",
+        "invalid recipe",
+        "save",
+        "reload",
+        "cancel remove",
+        "confirm remove",
+        "restore"
+      ]
+    },
+    "fixture": {
+      "tests": [
+        "TestWorkbenchRecipeRoundTrip",
+        "TestWorkbenchSessionRoundTrip"
+      ],
+      "items": 617,
+      "edits": [
+        {
+          "method": "PUT",
+          "definitionSHA256": "43fd5f57c7ad69c1eaceace5e2d040da797d885a4ee425c84ab8aa4371081a15",
+          "generation": "view-3d4deaf4144b51da601e5b78.zh_cn",
+          "sourceFingerprint": "3d6210743493956a274d2ed26846c5e6321de420b13c9cefd859598e850f9dd8",
+          "mrpackSHA256": "1fd62c5c5d8d68f612c7463b6f48db9e28a832f543e98f94363466996e1b0e9a",
+          "synchronousPublicationMs": 121.5379
+        },
+        {
+          "method": "DELETE",
+          "definitionSHA256": "d095cf55a2e2983d12d1b412a2471124b99a9bb7c1983338e49cf65bd2bd3eb8",
+          "generation": "view-142728f436aafe9310ac4a41.zh_cn",
+          "sourceFingerprint": "07faa732c2bf46e6f786d01ccfa3de49a1c8c77f438103d62df01f88ec641a49",
+          "mrpackSHA256": "26931137a495efee9eed639cf396d63b1718150108903fbfc7690a8b2232b00f",
+          "synchronousPublicationMs": 42.5546
+        }
+      ],
+      "simulatedSessions": [
+        {
+          "mode": "normal",
+          "duplicateStatus": 409,
+          "replay": 3,
+          "exit": 0
+        },
+        {
+          "mode": "debug",
+          "duplicateStatus": 409,
+          "replay": 3,
+          "exit": 0
+        }
+      ],
+      "installRecovery": true,
+      "passed": true
+    }
+  },
+  "summary": {
+    "coldMedianMs": 5019,
+    "coldWorstMs": 5818,
+    "reopenWorstMs": 908.089,
+    "maxReadyBytes": 40128046,
+    "peakWorkingSetBytes": 731234304,
+    "maxHotMs": 19.73,
+    "maxSortMs": 40.033,
+    "maxLocaleMs": 265.828,
+    "maxSaveMs": 163.885,
+    "maxUndoMs": 79.889,
+    "maxReplaceMs": 306.848,
+    "maxRestoreMs": 201.692
+  },
+  "gates": {
+    "goVet": true,
+    "server": [
+      "ok  \tmpackstation/cmd/server\t1.743s",
+      "ok  \tmpackstation/internal/application/composition\t1.797s",
+      "ok  \tmpackstation/internal/blobstore\t0.371s",
+      "ok  \tmpackstation/internal/catalogrecipe\t1.063s",
+      "ok  \tmpackstation/internal/catalogresolver\t0.048s",
+      "ok  \tmpackstation/internal/catalogtext\t0.504s",
+      "ok  \tmpackstation/internal/config\t0.094s",
+      "ok  \tmpackstation/internal/httpapi\t49.788s",
+      "ok  \tmpackstation/internal/instlock\t0.083s",
+      "ok  \tmpackstation/internal/logging\t0.179s",
+      "ok  \tmpackstation/internal/mountedindex\t1.116s",
+      "ok  \tmpackstation/internal/obs\t0.477s",
+      "ok  \tmpackstation/internal/platform\t0.351s",
+      "ok  \tmpackstation/internal/provider\t0.578s",
+      "ok  \tmpackstation/internal/service\t159.758s",
+      "ok  \tmpackstation/internal/service/launcher\t4.318s",
+      "ok  \tmpackstation/internal/store\t104.481s",
+      "ok  \tmpackstation/internal/task\t14.460s",
+      "ok  \tmpackstation/internal/workgate\t5.833s"
+    ],
+    "resourcefsVet": true,
+    "resourcefs": [
+      "ok  \tgithub.com/Suluo0/mPackStation/modules/resourcefs\t4.728s",
+      "ok  \tgithub.com/Suluo0/mPackStation/modules/resourcefs/examples/smallhost\t0.077s"
+    ],
+    "webTypeCheck": true,
+    "node": {
+      "pass": 207,
+      "skipped": 0,
+      "failed": 0
+    },
+    "webBuild": [
+      "dist/assets/index-DCnAv0Yl.css                   59.04 kB │ gzip:  11.03 kB",
+      "dist/assets/index-vvTph89l.js                   135.96 kB │ gzip:  44.97 kB",
+      "dist/assets/controls-AEs2Z2cp.js                381.65 kB │ gzip: 129.19 kB",
+      "✓ built in 8.99s"
+    ]
+  }
+}

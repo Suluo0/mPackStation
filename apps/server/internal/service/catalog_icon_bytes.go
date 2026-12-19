@@ -128,6 +128,21 @@ func (a *API) ReadCatalogIconBytes(ctx context.Context, packID, generation, keyI
 	if err := catalogDetailGeneration(generation); err != nil {
 		return result, err
 	}
+	if m, e := a.mountedReader(ctx, packID, generation, ""); e != nil {
+		return result, catalogQueryFailure(e)
+	} else if m != nil {
+		f, data, e := m.Icon(keyID)
+		if e != nil {
+			return result, catalogQueryFailure(e)
+		}
+		if f.Status == "" {
+			return result, NotFoundError("icon_not_recorded", "这个物品没有图标")
+		}
+		if f.Status != "ready" {
+			return result, NotFoundError("icon_failed", "图标渲染失败")
+		}
+		return CatalogIconBytes{Generation: m.Generation, Completeness: m.Completeness, Stale: m.Stale, KeyID: keyID, Mime: f.Mime, Width: f.Width, Height: f.Height, SHA256: f.SHA256, Data: data}, nil
+	}
 	file, err := a.repo.ReadCatalogIconFile(ctx, packID, generation, keyID)
 	if err != nil {
 		return result, catalogQueryFailure(err)

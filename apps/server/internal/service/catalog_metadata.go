@@ -113,6 +113,18 @@ func catalogMetadataLimit(limit, def, max int) (int, error) {
 // published generation. It never builds a catalog and never falls back to the
 // full compatibility snapshot.
 func (a *API) GetCatalogStats(ctx context.Context, packID, generation string) (CatalogStats, error) {
+	return a.GetCatalogStatsForLocale(ctx, packID, generation, "")
+}
+
+// GetCatalogStatsForLocale pins the language before a client requests its
+// first page, so totals, rows, icons and reverse lookups use the same version.
+func (a *API) GetCatalogStatsForLocale(ctx context.Context, packID, generation, locale string) (CatalogStats, error) {
+	if locale != "" {
+		locale = catalogLocale(locale)
+		if !catalogLocalePattern.MatchString(locale) {
+			return CatalogStats{}, ErrInvalidArgument
+		}
+	}
 	var result CatalogStats
 	if err := a.ready(); err != nil {
 		return result, err
@@ -122,7 +134,7 @@ func (a *API) GetCatalogStats(ctx context.Context, packID, generation string) (C
 	}
 	// Minecraft meaning stays here: items are item_model/item, recipes are
 	// recipe/recipe, and craftable counts distinct item outputs of that version.
-	counts, err := a.repo.CountCatalogResources(ctx, packID, generation, store.CatalogCountRequest{
+	counts, err := a.repo.CountCatalogResources(ctx, packID, generation, store.CatalogCountRequest{Locale: locale,
 		Scopes:   []store.CatalogScope{{Kind: "item_model", Registry: "item"}, {Kind: "recipe", Registry: "recipe"}},
 		Relation: &store.CatalogRelationCount{Role: "output", RefKind: "item"},
 	})

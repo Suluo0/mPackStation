@@ -251,9 +251,15 @@ func normalizeCatalogQuery(q resourcefs.Query) (resourcefs.Query, error) {
 // only. Filtering, seek pagination and relation selection run inside one WAL
 // snapshot; bodies and complete name/tag catalogs are never loaded here.
 func (r *Repository) QueryCatalogResources(ctx context.Context, packID string, query resourcefs.Query) (page resourcefs.Page, err error) {
+
 	q, err := normalizeCatalogQuery(query)
 	if err != nil {
 		return page, err
+	}
+	if m, e := r.mount(ctx, packID, query.Generation, query.Locale); e != nil {
+		return page, e
+	} else if m != nil {
+		return m.query(ctx, query)
 	}
 	fingerprint := catalogQueryFingerprint(packID, q)
 	var cursor queryCursor
@@ -439,8 +445,14 @@ func (r *Repository) queryRecipeRelations(ctx context.Context, pack, generation 
 // ReadCatalogDefinition reads exactly one winning immutable definition from a
 // specified generation, never a newer mutable compatibility payload.
 func (r *Repository) ReadCatalogDefinition(ctx context.Context, packID, generation, key string) (result resourcefs.Definition, err error) {
+
 	if packID == "" || generation == "" || key == "" || len(key) > 256 || len(generation) > 256 {
 		return result, ErrInvalidArgument
+	}
+	if m, e := r.mount(ctx, packID, generation, ""); e != nil {
+		return result, e
+	} else if m != nil {
+		return m.definition(key)
 	}
 	err = r.WithReadTx(ctx, func(tx *Repository) error {
 		g, err := tx.queryGeneration(ctx, packID, generation)

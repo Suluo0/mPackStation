@@ -58,3 +58,27 @@ func TestSortKeysMatchProductionOrdering(t *testing.T) {
 		}
 	}
 }
+
+func TestResourceIDMatchesFullCollation(t *testing.T) {
+	s := NewSorter()
+	check := func(id string) {
+		t.Helper()
+		if actual, want := s.ResourceNameKey(id), string(s.NameKeyBytes(id)); actual != want {
+			t.Fatalf("name %q got %x want %x", id, actual, want)
+		}
+		if actual, want := s.ResourceIDKey(id), string(s.IDKeyBytes(id)); actual != want {
+			t.Fatalf("id %q got %x want %x", id, actual, want)
+		}
+	}
+	for _, a := range resourceAlphabet {
+		if asciiWeights[a] == nil || asciiNameWeights[a] == nil {
+			t.Fatalf("no ASCII weight for %q: %x", a, s.IDKeyBytes(string(a)))
+		}
+		for _, b := range resourceAlphabet {
+			check(string([]rune{a, b}))
+		}
+	}
+	for _, id := range []string{"demo:iron_ore", "Vanilla:钟", resourceAlphabet, "a:b/12.3"} {
+		check(id)
+	}
+}

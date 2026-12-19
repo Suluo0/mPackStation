@@ -58,7 +58,7 @@ var errModCatalogRefreshSuperseded = errors.New("catalog refresh superseded")
 // parser. Use the enqueue transaction to close the gap between this check and
 // publication admission, and reuse the same follow-up across parse retries.
 func (a *API) queueSelectionCatalogPublication(ctx context.Context, packID string, execution *task.Execution) error {
-	payload, _ := json.Marshal(catalogInitPayload{PackID: packID, Locale: catalogLocale(""), SelectionRefresh: true})
+	payload, _ := json.Marshal(catalogInitPayload{PackID: packID, Locale: a.currentLocale(packID), SelectionRefresh: true})
 	_, _, err := a.queue.SubmitWithEffect(ctx, task.SubmitRequest{
 		PackID: &packID, Kind: task.KindCatalogInit, Title: "更新物品目录", Payload: payload,
 		IdempotencyKey: "mod-catalog-publish:" + execution.Task.ID, MaxAttempts: 3,

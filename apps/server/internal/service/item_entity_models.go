@@ -38,7 +38,7 @@ func (a entityAtlas) rect(x, y, w, h float64) [4]float64 {
 // atlasOf 取图集的真实像素尺寸；贴图缺失时退回给定尺寸。
 func (r *iconResources) atlasOf(id string, fallbackW, fallbackH float64) entityAtlas {
 	a := entityAtlas{id: id, width: fallbackW, height: fallbackH}
-	if raw := r.textures[id]; len(raw) > 0 {
+	if raw := r.textureBytes(id); len(raw) > 0 {
 		if cfg, err := png.DecodeConfig(bytes.NewReader(raw)); err == nil && cfg.Width > 0 && cfg.Height > 0 {
 			a.width, a.height = float64(cfg.Width), float64(cfg.Height)
 		}

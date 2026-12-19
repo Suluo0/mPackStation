@@ -7,6 +7,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"sort"
@@ -17,6 +18,7 @@ import (
 	"mpackstation/internal/provider"
 	"mpackstation/internal/store"
 	"mpackstation/internal/store/storetest"
+	"mpackstation/internal/task"
 )
 
 // Opt-in real-byte probe; reads existing selected archives only. It deliberately
@@ -215,6 +217,33 @@ func TestRealPackParseAndCatalogPerformance(t *testing.T) {
 		input.Inputs = input.Inputs[:limit]
 	}
 	work := t.TempDir()
+	if os.Getenv("MPACK_REAL_PARSE_EVIDENCE") == "1" {
+		// The mutation probe may write KubeJS and a replacement archive.
+		// Never point a writable pack at the supplied offline instance.
+		input.InstanceDir = filepath.Join(work, "instance")
+		dir := filepath.Join(input.InstanceDir, "mods")
+		if err := os.MkdirAll(dir, 0700); err != nil {
+			t.Fatal(err)
+		}
+		for i, a := range input.Inputs {
+			dst := filepath.Join(dir, filepath.Base(a.File))
+			from, err := os.Open(a.File)
+			if err != nil {
+				t.Fatal(err)
+			}
+			to, err := os.OpenFile(dst, os.O_CREATE|os.O_WRONLY|os.O_EXCL, 0600)
+			if err != nil {
+				from.Close()
+				t.Fatal(err)
+			}
+			_, err = io.Copy(to, from)
+			from.Close()
+			if closeErr := to.Close(); err != nil || closeErr != nil {
+				t.Fatal(err, closeErr)
+			}
+			input.Inputs[i].File = dst
+		}
+	}
 	for _, cache := range []struct{ src, dst string }{
 		{input.MinecraftJar, filepath.Join(work, "cache", "minecraft-assets", input.MCVersion+".jar")},
 		{input.MinecraftLanguage, filepath.Join(work, "cache", "minecraft-assets", input.MCVersion, "lang", "zh_cn.json")},
@@ -279,12 +308,49 @@ func TestRealPackParseAndCatalogPerformance(t *testing.T) {
 		t.Log("diagnostic only: row invalidation triggers removed in disposable fixture")
 	}
 	start := time.Now()
-	for i := range input.Inputs {
-		if _, err := api.parseAndPersistModContent(ctx, pack.ID, fmt.Sprintf("probe-mod-%d", i), "", nil); err != nil {
-			t.Fatalf("parse/persist %d/%d after %s: %v", i+1, len(input.Inputs), time.Since(start), err)
+	var queue *task.Queue
+	run := func(kind task.Kind) {
+		t.Helper()
+		job, e := queue.RunOnce(ctx, "catalog-cold-worker")
+		if e != nil {
+			t.Fatal(e)
 		}
-		if (i+1)%25 == 0 {
-			t.Logf("persisted=%d/%d elapsed=%s", i+1, len(input.Inputs), time.Since(start))
+		state, e := queue.Get(ctx, job.ID)
+		if e != nil || state.Status != task.StatusSucceeded || state.Kind != kind {
+			t.Fatalf("job %+v err=%v", state, e)
+		}
+	}
+	if os.Getenv("MPACK_REAL_PARSE_EVIDENCE") == "1" {
+		queue, err = task.NewQueue(store.NewTaskStore(db))
+		if err != nil {
+			t.Fatal(err)
+		}
+		api.SetTaskQueue(queue)
+		if err = queue.RegisterHandler(task.KindParseModContent, task.HandlerFunc(api.HandleParseModContentTask)); err != nil {
+			t.Fatal(err)
+		}
+		if err = queue.RegisterHandler(task.KindCatalogInit, task.HandlerFunc(api.HandleCatalogInitTask)); err != nil {
+			t.Fatal(err)
+		}
+		status, err := api.PrepareCatalogSearch(ctx, pack.ID)
+		if err != nil || !status.Accepted {
+			t.Fatalf("prepare %+v %v", status, err)
+		}
+		t.Logf("cold_admission_ms=%.3f state=%s", float64(time.Since(start).Microseconds())/1000, status.State)
+		run(task.KindParseModContent)
+	} else {
+		mods, err := api.repo.ListPackMods(ctx, pack.ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		failures, err := api.parseBatch(ctx, mods, "", false, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for i, failure := range failures {
+			if failure != nil {
+				t.Fatalf("%s: %v", mods[i].ModID, failure)
+			}
 		}
 	}
 	parseDuration := time.Since(start)
@@ -317,16 +383,35 @@ func TestRealPackParseAndCatalogPerformance(t *testing.T) {
 		t.Fatal("interactive measurement requires the selected Mekanism archive")
 	}
 	catalogAt := time.Now()
-	catalog, err := api.RebuildItemCatalog(ctx, pack.ID, "zh_cn", "real-byte-probe")
+	var catalog ItemCatalog
+	if queue != nil {
+		run(task.KindCatalogInit)
+		current := api.mounts.active.Load()
+		if current == nil {
+			t.Fatal("missing snapshot")
+		}
+		catalog = catalogView(current.catalog.Data, current.catalog.Locale)
+		catalog.Generation = current.catalog.Generation
+	} else {
+		catalog, err = api.RebuildItemCatalog(ctx, pack.ID, "zh_cn", "real-byte-probe")
+	}
 	if err != nil {
 		t.Fatalf("catalog after %s: %v", time.Since(start), err)
 	}
-	result := map[string]any{"mods": len(input.Inputs), "parseAndPersistMs": parseDuration.Milliseconds(), "catalogIncludingVanillaMs": time.Since(catalogAt).Milliseconds(), "totalMs": time.Since(start).Milliseconds(), "scope": "real selected mod+vanilla inputs in fresh disposable DB; no network; excludes shared DB history and server queue wait; OS file cache uncontrolled", "catalog": catalog}
+	result := map[string]any{"mods": len(input.Inputs), "parseAndPersistMs": parseDuration.Milliseconds(), "catalogIncludingVanillaMs": time.Since(catalogAt).Milliseconds(), "totalMs": time.Since(start).Milliseconds(), "scope": "real selected mod+vanilla inputs in fresh disposable DB; no network; excludes fixture setup and worker scheduling delay; OS file cache uncontrolled", "catalog": catalog}
 	// Avoid dumping the large catalog. Its contents can be checked with normal
 	// catalog contract regressions; this probe records only phase durations.
 	delete(result, "catalog")
 	encoded, _ := json.Marshal(result)
 	t.Log(string(encoded))
+	t.Logf("mounted totals items=%d blocks=%d recipes=%d tags=%d", len(catalog.Items), len(catalog.Blocks), len(catalog.Recipes), len(catalog.Tags))
+	if queue != nil {
+		pngs, e := filepath.Glob(filepath.Join(work, "cache", "semantic-icons", "*.png"))
+		if e != nil || len(pngs) != 0 {
+			t.Fatalf("cold build rendered %d icons: %v", len(pngs), e)
+		}
+		t.Log("icons_before_requests=0")
+	}
 	if os.Getenv("MPACK_REAL_KINDLING_SAMPLES") == "1" {
 		files := map[string]string{"minecraft": input.MinecraftJar}
 		for _, source := range input.Inputs {
@@ -335,6 +420,6 @@ func TestRealPackParseAndCatalogPerformance(t *testing.T) {
 		verifyKindlingSamples(t, ctx, api, pack.ID, catalog, files)
 	}
 	if os.Getenv("MPACK_REAL_PARSE_EVIDENCE") == "1" {
-		logRealCatalogEvidence(t, ctx, db, pack.ID, catalog)
+		measureMountedCatalog(t, ctx, api, db, pack.ID, work, catalog)
 	}
 }

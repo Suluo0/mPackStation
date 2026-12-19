@@ -175,6 +175,7 @@ func catalogTagMemberEvidenceStatement(packID, generation, tagKeyID string, memb
 // OFFSET or a full in-memory tag. Evidence is read only for the members this page
 // actually returns, under its own row budget.
 func (r *Repository) ReadCatalogTagMembers(ctx context.Context, packID, requested, tagKeyID, locale, cursor string, limit int, wantTotal bool) (result CatalogTagMemberPage, err error) {
+
 	if tagKeyID == "" || len(tagKeyID) > 256 || strings.ContainsRune(tagKeyID, 0) || !utf8.ValidString(tagKeyID) {
 		return result, ErrInvalidArgument
 	}
@@ -186,6 +187,11 @@ func (r *Repository) ReadCatalogTagMembers(ctx context.Context, packID, requeste
 	}
 	if limit < 1 || limit > catalogTagMemberMaxLimit {
 		return result, ErrInvalidArgument
+	}
+	if m, e := r.mount(ctx, packID, requested, locale); e != nil {
+		return result, e
+	} else if m != nil {
+		return m.members(tagKeyID, cursor, limit, wantTotal)
 	}
 	fingerprint := catalogTagMemberFingerprint(packID, tagKeyID, limit)
 	start := catalogTagMemberCursor{}

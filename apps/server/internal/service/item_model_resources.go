@@ -17,6 +17,7 @@ import (
 // Resource locations retain item/ and block/: these are different models even
 // when the registry id is identical. Only item models become inventory icons.
 type iconResources struct {
+	load          func(string, bool) []byte
 	models        map[string]json.RawMessage
 	textures      map[string][]byte
 	tags          map[string][]json.RawMessage
@@ -33,11 +34,12 @@ func resourceID(s string) string {
 	return s
 }
 func assetID(p, category, ext string) string {
-	parts := strings.SplitN(p, "/", 3)
-	if len(parts) != 3 || parts[0] != "assets" || !strings.HasPrefix(parts[2], category) || !strings.HasSuffix(p, ext) {
+	raw, valid := strings.CutPrefix(p, "assets/")
+	ns, rest, found := strings.Cut(raw, "/")
+	if !valid || !found || !strings.HasPrefix(rest, category) || !strings.HasSuffix(p, ext) {
 		return ""
 	}
-	return parts[1] + ":" + strings.TrimSuffix(strings.TrimPrefix(parts[2], category), ext)
+	return ns + ":" + strings.TrimSuffix(strings.TrimPrefix(rest, category), ext)
 }
 func (r *iconResources) addContent(out *ExtractedContent) {
 	for _, it := range out.Tags {
@@ -248,6 +250,13 @@ func (r *iconResources) model(id string, seen map[string]bool) (iconModel, bool)
 		return iconModel{Textures: map[string]string{}, generated: true}, true
 	}
 	raw, exists := r.models[id]
+	if !exists && r.load != nil {
+		raw = r.load(id, false)
+		exists = len(raw) > 0
+		if exists {
+			r.models[id] = raw
+		}
+	}
 	if !exists {
 		// Standard cube fallback lets standalone mod extraction work without vanilla.
 		if id == "minecraft:block/cube_all" {
@@ -430,7 +439,7 @@ func (r *iconResources) textureWithCache(ref string, variables map[string]string
 	if img, ok := cache.get(key); ok {
 		return img
 	}
-	raw := r.textures[key]
+	raw := r.textureBytes(key)
 	if len(raw) == 0 {
 		return nil
 	}

@@ -3,7 +3,10 @@ package service
 import (
 	"context"
 	"encoding/json"
+	"errors"
+
 	"fmt"
+	"mpackstation/internal/store"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -42,6 +45,11 @@ func (a *API) ResolveModContentIcons(ctx context.Context, packID, modID string) 
 	if !assetVersionPattern.MatchString(pack.MCVersion) {
 		return result, ErrInvalidArgument
 	}
+	if _, err := a.repo.LatestModContentRun(ctx, modID); errors.Is(err, store.ErrNotFound) {
+		return result, nil
+	} else if err != nil {
+		return result, err
+	}
 	r := newIconResources()
 	// Keep the request within the HTTP server's write deadline. A failed vanilla
 	// fetch does not discard usable mod icons and is explicitly reported to UI.
@@ -61,7 +69,7 @@ func (a *API) ResolveModContentIcons(ctx context.Context, packID, modID string) 
 			if err := ctx.Err(); err != nil {
 				return result, err
 			}
-			rows, next, _, err := a.repo.ListModContent(ctx, packID, modID, kind, 500, cursor)
+			rows, next, _, _, err := a.ListModContent(ctx, packID, modID, kind, 500, cursor)
 			if err != nil {
 				return result, err
 			}

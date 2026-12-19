@@ -313,6 +313,7 @@ func (a *API) ReadProjectFileContent(ctx context.Context, packID, entryID, ifMat
 // the disk is touched, which is what lets a replay return a directory the disk no longer holds without
 // silently re-creating it.
 func (a *API) CreateProjectFile(ctx context.Context, packID string, in CreateProjectFileInput) (ProjectFileEntry, bool, error) {
+	defer a.wakeProjectDispatcher()
 	if err := projectFileKeyError(in.IdempotencyKey); err != nil {
 		return ProjectFileEntry{}, false, err
 	}
@@ -401,6 +402,7 @@ func (a *API) createProjectFileEntry(ctx context.Context, b *boundProjectFiles, 
 // statuses. Reading the intent first is what lets a key reused for other work be 422 while the file it
 // would have touched stays exactly as it was.
 func (a *API) SaveProjectFile(ctx context.Context, packID, entryID, key, ifMatch string, content []byte) (ProjectFileEntry, bool, error) {
+	defer a.wakeProjectDispatcher()
 	if err := projectFileKeyError(key); err != nil {
 		return ProjectFileEntry{}, false, err
 	}
@@ -448,6 +450,7 @@ func (a *API) SaveProjectFile(ctx context.Context, packID, entryID, key, ifMatch
 // MoveProjectFile re-keys one registered file. The entry id is carried over by the store, not recomputed,
 // which is the entire reason the contract can promise that a client's id survives a move.
 func (a *API) MoveProjectFile(ctx context.Context, packID, entryID, key, ifMatch, parentDirectoryID, name string) (ProjectFileEntry, bool, error) {
+	defer a.wakeProjectDispatcher()
 	if err := projectFileKeyError(key); err != nil {
 		return ProjectFileEntry{}, false, err
 	}
@@ -536,6 +539,7 @@ func (a *API) MoveProjectFile(ctx context.Context, packID, entryID, key, ifMatch
 // replays as reused instead of 410, because the caller's own key is the evidence that this request already
 // did its work; a fresh key against the same id is the case 410 exists for.
 func (a *API) DeleteProjectFile(ctx context.Context, packID, entryID, key, ifMatch string) (bool, error) {
+	defer a.wakeProjectDispatcher()
 	if err := projectFileKeyError(key); err != nil {
 		return false, err
 	}

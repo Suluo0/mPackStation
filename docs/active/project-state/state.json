@@ -6,7 +6,7 @@
     "goal_source": "user",
     "active_iteration": {
       "name": "2612 WK3",
-      "goal": "接续合并后的工作台，在独立测试库核对编辑链路、目录增量发布、存储回收与并发边界。",
+      "goal": "使用按来源挂载的目录和当前语言检索，在独立测试库核对编辑、交付、存储回收与并发边界。",
       "report": "docs/active/project-state/weekly-2026-12-07.md",
       "branch": "Suluo0/DEV_2612-WK3",
       "handoff": "docs/active/project-state/HANDOFF.md",
@@ -257,6 +257,44 @@
       "model_source_rows_before_and_after": [105468, 105468]
     }
   },
+  "mounted_catalog_2026_12_19": {
+    "date": "2026-12-19",
+    "branch": "Suluo0/DEV_2612-WK3",
+    "base_head": "7e9b231a91ac7433e283f617d954c5a1c0eaca3c",
+    "schema": 62,
+    "decision": "docs/active/decisions/ADR-2026-12-19-mounted-catalog.md",
+    "report": "docs/active/tests/mounted-catalog-2026-12-19.md",
+    "evidence": "docs/active/tests/evidence/mounted-catalog-2026-12-19/verification.json",
+    "view": "mounted-v1",
+    "locales": [
+      "zh_cn",
+      "en_us"
+    ],
+    "sources": 195,
+    "cold_ms": [
+      5019,
+      4512,
+      5818
+    ],
+    "reopen_including_db_ms": [
+      855.821,
+      747.836,
+      908.089
+    ],
+    "reopen_index_bytes": 0,
+    "max_ready_bytes": 40128046,
+    "peak_working_set_bytes": 731234304,
+    "verification": [
+      "三轮新库无 JAR 正文和 SQL 查询投影，四类数量及五个原包样本通过",
+      "同包保存和撤销覆盖、换一份配方变动的模组和还原均低于 500 毫秒",
+      "离屏 Chromium 在 194 模组的独立副本上通过分页、语言、关系与配方编辑，另用小型工程查验 Git 和交付制品"
+    ],
+    "limits": [
+      "重开尚未达到 500 毫秒，原件 I/O 和系统负载影响冷建尾部",
+      "只检索当前语言和英文。13 个历史物品键按具体发行包摘要兼容",
+      "既有 SQL 库保留，仍需单独核实跨任务资源预算及未登记文件持有关系"
+    ]
+  },
   "wk3_integration_2026_12_19": {
     "date": "2026-12-19",
     "branch": "Suluo0/DEV_2612-WK3",
@@ -354,7 +392,7 @@
     "updated_at": "2026-10-28T00:03:17+08:00"
   },
   "repository": {
-    "snapshot_scope": "下列分支、进程及文件状态来自十月历史快照。当前工作树见 wk3_integration_2026_12_19。",
+    "snapshot_scope": "下列分支、进程及文件状态来自十月历史快照。当前工作树见 mounted_catalog_2026_12_19。",
     "path": "D:\\workIn\\mPackStation",
     "is_git": true,
     "initial_commit": "0c6edbe",
@@ -8136,16 +8174,22 @@
       "kind": "task",
       "title": "WK3 目录、资源和交付回归",
       "status": "implemented",
-      "summary": "按键增量发布和限定范围回收已实现，完整语义冷建和总预算仍在验收。",
+      "summary": "新语义目录通过 194 模组冷建和重开目标。历史回收与全局预算仍按缺陷台账分项跟踪。",
       "evidence": [
         {
           "type": "report",
           "level": "observed",
           "claim": "独立库与合并前实机证据分开记录",
           "source": "docs/active/tests/wk3-integration-2026-12-19.md"
+        },
+        {
+          "type": "report",
+          "level": "observed",
+          "claim": "同清单三轮挂载目录和 Chromium 回归",
+          "source": "docs/active/tests/mounted-catalog-2026-12-19.md"
         }
       ],
-      "updated_at": "2026-12-19T11:51:07-08:00",
+      "updated_at": "2026-12-19T13:15:19-08:00",
       "verification": "partial",
       "acceptance": "pending",
       "delivery": "committed",
@@ -9379,14 +9423,14 @@
     "recommended_item": "task-wk3-integration-20261219",
     "read_first": [
       "AGENTS.md",
-      "docs/active/tests/wk3-integration-2026-12-19.md",
+      "docs/active/decisions/ADR-2026-12-19-mounted-catalog.md",
+      "docs/active/tests/mounted-catalog-2026-12-19.md",
       "docs/active/project-state/weekly-2026-12-07.md",
-      "docs/active/tests/workbench-local-2026-12-12.md",
-      "docs/active/decisions/ADR-2026-10-14-parse-and-publication-write-amplification.md"
+      "docs/active/issues/architecture-defects-2026-10-13.md"
     ],
     "first_action": "在本工作树核对本周清单与尚未通过的指标。避开共享库，不启动游戏，优先利用已有采样和小型离线回归。",
     "queue": [
-      "完整目录冷建耗时和数据库写放大",
+      "关注重开 500 毫秒进阶目标、资产大改与慢磁盘下的尾部耗时",
       "剩余投影、文件引用回收及多任务总预算",
       "暂缓 Modrinth 上传测试，保留 CurseForge 的真实能力边界"
     ]
@@ -9396,7 +9440,7 @@
     "read_first": [
       "docs/active/tests/demo-workspace-smoke-2026-10-15.md",
       "docs/active/tests/index-mount-demo-2026-10-14.md",
-      "docs/active/decisions/ADR-2026-10-14-parse-and-publication-write-amplification.md",
+      "docs/backup/decisions/ADR-2026-10-14-parse-and-publication-write-amplification.md",
       "docs/active/tests/catalog-performance-investigation-2026-10-14.md",
       "docs/active/tests/primary-repair-and-performance-2026-10-14.md",
       "docs/active/tests/batch3-independent-review-2026-10-14.md",

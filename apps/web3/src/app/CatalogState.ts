@@ -20,6 +20,7 @@ export type CatalogState = {
      链在这里断开，界面必须能区分「真没有配方」和「有配方但读不出边」。 */
   unstructuredByMention: Map<string, CatalogRecipe[]>;
   namespaces: {ns: string; count: number}[];       // 来源栏/索引态的命名空间计数
+  followPublication?: (generation: string) => void;
   reload: () => Promise<void>;                     // 仅重读，不能触发重建任务
   rebuild: () => Promise<void>;                    // 触发重建；轮询由本 context 负责
   refreshing: boolean;

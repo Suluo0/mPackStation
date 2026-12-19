@@ -14,6 +14,12 @@ import (
 // UI browsing should use the bounded query APIs. Every table read is pinned to
 // the same generation inside one read transaction.
 func (r *Repository) ReadCatalogGeneration(ctx context.Context, packID, requested string, workbench bool, locale string) (c Catalog, generation string, err error) {
+
+	if m, e := r.mount(ctx, packID, requested, locale); e != nil {
+		return c, "", e
+	} else if m != nil {
+		return m.legacy(ctx, workbench)
+	}
 	c.Items, c.Blocks, c.Tags, c.Recipes, c.Warnings, c.AvailableLocales = []CatalogItem{}, []CatalogBlock{}, []CatalogTag{}, []CatalogRecipe{}, []string{}, []string{}
 	err = r.WithReadTx(ctx, func(tx *Repository) error {
 		g, e := tx.queryGeneration(ctx, packID, requested)

@@ -53,6 +53,7 @@ type ScopedDefinition struct {
 }
 
 type ScopedParse struct {
+	SegmentFiles, SegmentErrors, SegmentDynamic    int
 	PackID, RunID, SourceID, TaskID, ParserVersion string
 	Environment                                    json.RawMessage
 	EnvironmentSHA256                              string
@@ -289,6 +290,8 @@ func (r *Repository) HasCurrentScopedParse(ctx context.Context, packID, modID, p
  JOIN pack_mods pm ON pm.pack_id=s.pack_id AND pm.current_selection_id=s.selection_id
  JOIN parse_runs r ON r.pack_id=s.pack_id AND r.source_id=s.id
  WHERE s.pack_id=? AND pm.id=? AND r.execution_status='succeeded'
+ AND EXISTS(SELECT 1 FROM source_inputs si JOIN file_objects f ON f.id=si.file_id
+   WHERE si.pack_id=s.pack_id AND si.source_id=s.id AND si.input_no=0 AND (coalesce(pm.sha1,'')='' OR f.sha1=pm.sha1))
  AND r.parser_version=? AND r.environment_sha256=?
  AND NOT EXISTS(
    SELECT 1 FROM source_inputs si JOIN file_objects f ON f.id=si.file_id
@@ -353,12 +356,20 @@ func (r *Repository) persistScopedParse(ctx context.Context, p ScopedParse) erro
 			dynamicCount++
 		}
 	}
+	total := len(p.Definitions)
+	if p.SegmentFiles > 0 {
+		if total != 0 || p.SegmentErrors < 0 || p.SegmentDynamic < 0 || p.SegmentErrors+p.SegmentDynamic > p.SegmentFiles {
+			return ErrInvalidArgument
+		}
+		total, errorCount, dynamicCount = p.SegmentFiles, p.SegmentErrors, p.SegmentDynamic
+		partialCount = dynamicCount
+	}
 	completeness := "complete"
 	if partialCount+dynamicCount+unsupportedCount+errorCount > 0 {
 		completeness = "partial"
 	}
-	parsedCount := len(p.Definitions) - unsupportedCount - errorCount
-	if _, err := r.execPrepared(ctx, `INSERT INTO parse_runs(pack_id,id,source_id,phase,task_id,config_revision,environment,environment_sha256,parser_version,input_sha256,execution_status,completeness,total_files,parsed_count,partial_count,dynamic_count,unsupported_count,error_count,diagnostics,started_at,finished_at,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,'succeeded',?,?,?,?,?,?,?, '{}',?,?,?)`, p.PackID, p.RunID, p.SourceID, "content", p.TaskID, p.ConfigRevision, string(environment), p.EnvironmentSHA256, p.ParserVersion, p.InputSHA256, completeness, len(p.Definitions), parsedCount, partialCount, dynamicCount, unsupportedCount, errorCount, p.CreatedAt, p.CreatedAt, p.CreatedAt); err != nil {
+	parsedCount := total - unsupportedCount - errorCount
+	if _, err := r.execPrepared(ctx, `INSERT INTO parse_runs(pack_id,id,source_id,phase,task_id,config_revision,environment,environment_sha256,parser_version,input_sha256,execution_status,completeness,total_files,parsed_count,partial_count,dynamic_count,unsupported_count,error_count,diagnostics,started_at,finished_at,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,'succeeded',?,?,?,?,?,?,?, '{}',?,?,?)`, p.PackID, p.RunID, p.SourceID, "content", p.TaskID, p.ConfigRevision, string(environment), p.EnvironmentSHA256, p.ParserVersion, p.InputSHA256, completeness, total, parsedCount, partialCount, dynamicCount, unsupportedCount, errorCount, p.CreatedAt, p.CreatedAt, p.CreatedAt); err != nil {
 		return fmt.Errorf("create scoped parse run: %w", err)
 	}
 	if _, err := r.execPrepared(ctx, `INSERT INTO parse_run_inputs(pack_id,run_id,input_no,source_input_no,logical_path,actual_sha256,file_id) VALUES(?,?,?,?,?,?,?)`, p.PackID, p.RunID, 0, 0, nonEmpty(p.LogicalPath, p.File.ID), p.File.SHA256, p.File.ID); err != nil {
@@ -436,7 +447,7 @@ func (r *Repository) persistScopedParse(ctx context.Context, p ScopedParse) erro
 			return fmt.Errorf("record parse coverage: %w", err)
 		}
 	}
-	if _, err := r.execPrepared(ctx, `INSERT INTO parse_coverage(pack_id,run_id,kind,resource_status,completeness,scanned_count,parsed_count,partial_count,dynamic_count,unsupported_count,invalid_count) VALUES(?,?,'archive','ready',?,?,?,?,?,?,?)`, p.PackID, p.RunID, completeness, len(p.Definitions), parsedCount, partialCount, dynamicCount, unsupportedCount, errorCount); err != nil {
+	if _, err := r.execPrepared(ctx, `INSERT INTO parse_coverage(pack_id,run_id,kind,resource_status,completeness,scanned_count,parsed_count,partial_count,dynamic_count,unsupported_count,invalid_count) VALUES(?,?,'archive','ready',?,?,?,?,?,?,?)`, p.PackID, p.RunID, completeness, total, parsedCount, partialCount, dynamicCount, unsupportedCount, errorCount); err != nil {
 		return fmt.Errorf("record archive coverage: %w", err)
 	}
 	if _, err := r.execPrepared(ctx, `UPDATE pack_content_sources SET descriptor=json_set(descriptor,'$.resource_parser_version',?,'$.resource_environment_sha256',?,'$.resource_source_rules_version','source-adapter-v1','$.resource_condition_rules_version','mc-condition-evidence-v1') WHERE pack_id=? AND id=?`, p.ParserVersion, p.EnvironmentSHA256, p.PackID, p.SourceID); err != nil {

@@ -5,7 +5,6 @@ package service
 // persist), and read-only query methods consumed by httpapi.
 
 import (
-	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -28,14 +27,18 @@ func modContentEnvironment(pack store.PackRecord) ([]byte, string) {
 }
 
 func (a *API) currentModContentRun(ctx context.Context, mod store.PackModRecord, environmentSHA256 string) (store.ModContentRunRecord, bool, error) {
+	return currentSourceRun(ctx, a.repo, mod, environmentSHA256)
+}
+
+func currentSourceRun(ctx context.Context, repo *store.Repository, mod store.PackModRecord, environmentSHA256 string) (store.ModContentRunRecord, bool, error) {
 	if mod.SHA1 == "" {
 		return store.ModContentRunRecord{}, false, nil
 	}
-	current, err := a.repo.HasCurrentScopedParse(ctx, mod.PackID, mod.ID, modContentParserVersion, environmentSHA256)
+	current, err := repo.HasCurrentScopedParse(ctx, mod.PackID, mod.ID, modContentParserVersion, environmentSHA256)
 	if err != nil || !current {
 		return store.ModContentRunRecord{}, false, err
 	}
-	run, err := a.repo.GetModContentRunBySHA(ctx, mod.ID, mod.SHA1)
+	run, err := repo.GetModContentRunBySHA(ctx, mod.ID, mod.SHA1)
 	if errors.Is(err, store.ErrNotFound) {
 		// Older versions could commit scoped evidence before the directory
 		// projection. Treat a missing legacy result as retryable work.
@@ -236,42 +239,42 @@ func (a *API) HandleParsePackContentTask(ctx context.Context, ex *task.Execution
 	}
 	_, environmentSHA256 := modContentEnvironment(pack)
 	summary := PackParseSummary{Failures: []string{}}
-	for i, mod := range mods {
-		if err := workgate.Checkpoint(ctx); err != nil {
-			return err
-		}
-		if len(wanted) > 0 && !wanted[mod.ID] {
-			continue
-		}
-		if mod.Status != "installed" && mod.ModID != "minecraft" {
+	var selected []store.PackModRecord
+	for _, mod := range mods {
+		if len(wanted) > 0 && !wanted[mod.ID] || !activeArchiveSelection(mod) {
 			continue
 		}
 		summary.Total++
 		if !p.Force {
-			_, current, currentErr := a.currentModContentRun(ctx, mod, environmentSHA256)
-			if currentErr != nil {
-				return currentErr
+			_, current, e := a.currentModContentRun(ctx, mod, environmentSHA256)
+			if e != nil {
+				return e
 			}
 			if current {
 				summary.Skipped++
 				continue
 			}
 		}
-		pct := 5 + float64(i)/float64(len(mods)+1)*90
-		_ = ex.Progress(ctx, pct, "解析 "+mod.DisplayName)
-		if _, perr := a.parseAndPersistModContentOpts(ctx, p.PackID, mod.ID, ex.Task.ID, nil, p.Force); perr != nil {
-			if ctx.Err() != nil {
-				return ctx.Err()
-			}
-			summary.Failed++
-			_ = ex.Progress(ctx, pct, "解析失败："+mod.DisplayName+"；"+perr.Error())
-			if len(summary.Failures) < 20 {
-				summary.Failures = append(summary.Failures, mod.DisplayName+": "+perr.Error())
-			}
-			slog.Warn("pack parse: mod failed", "task_id", ex.Task.ID, "mod", mod.DisplayName, "err", perr.Error())
+		selected = append(selected, mod)
+	}
+	failures, err := a.parseBatch(ctx, selected, ex.Task.ID, p.Force, func(done int) {
+		if done%10 == 0 || done == len(selected) {
+			_ = ex.Progress(ctx, 5+float64(done)*90/float64(len(selected)), fmt.Sprintf("已处理 %d / %d 个模组", done, len(selected)))
+		}
+	})
+	if err != nil {
+		return err
+	}
+	for i, e := range failures {
+		if e == nil {
+			summary.Parsed++
 			continue
 		}
-		summary.Parsed++
+		summary.Failed++
+		if len(summary.Failures) < 20 {
+			summary.Failures = append(summary.Failures, selected[i].DisplayName+": "+e.Error())
+		}
+		slog.Warn("pack parse: mod failed", "task_id", ex.Task.ID, "mod", selected[i].DisplayName, "err", e.Error())
 	}
 	// Publish once after the batch. Cached source runs can still be the
 	// ingredients of a stale or missing catalog.
@@ -285,7 +288,7 @@ func (a *API) HandleParsePackContentTask(ctx context.Context, ex *task.Execution
 			return err
 		}
 		if !current {
-			if _, err := a.SubmitCatalogInit(ctx, p.PackID, "zh_cn"); err != nil {
+			if _, err := a.SubmitCatalogInit(ctx, p.PackID, a.currentLocale(p.PackID)); err != nil {
 				return &task.TaskError{Code: "catalog_enqueue_failed", Message: "无法排入物品目录更新任务", Retryable: true}
 			}
 		}
@@ -326,7 +329,7 @@ func (a *API) HandleParseModContentTask(ctx context.Context, ex *task.Execution)
 		return err
 	}
 	if a.queue != nil {
-		if _, err := a.SubmitCatalogInit(ctx, p.PackID, "zh_cn"); err != nil {
+		if _, err := a.SubmitCatalogInit(ctx, p.PackID, a.currentLocale(p.PackID)); err != nil {
 			return &task.TaskError{Code: "catalog_enqueue_failed", Message: "mod parsed but catalog rebuild could not be queued", Retryable: true}
 		}
 	}
@@ -350,6 +353,14 @@ func (a *API) parseAndPersistModContentOpts(ctx context.Context, packID, modID, 
 		return nil, err
 	}
 	defer semanticWork.Release(archiveParseReservation)
+	return a.parseReserved(ctx, packID, modID, taskID, progress, force, "zh_cn")
+}
+
+func (a *API) parseReserved(ctx context.Context, packID, modID, taskID string, progress func(float64, string), force bool, locale string) (*ParseResult, error) {
+	return a.scanSelected(ctx, packID, modID, taskID, progress, force, locale, nil)
+}
+
+func (a *API) scanSelected(ctx context.Context, packID, modID, taskID string, progress func(float64, string), force bool, locale string, staged *sourceReceipt) (*ParseResult, error) {
 	mod, err := a.repo.GetPackModInPack(ctx, packID, modID)
 	if err != nil {
 		return nil, &task.TaskError{Code: "mod_not_found", Message: "mod not found"}
@@ -392,8 +403,8 @@ func (a *API) parseAndPersistModContentOpts(ctx context.Context, packID, modID, 
 		archiveLocation = "mojang:client:" + declaredVersion
 		descriptorPath = "mojang:version_metadata"
 		archiveBytes, err = a.loadMinecraftClientArchive(ctx, declaredVersion)
-		if err == nil {
-			languageBytes, _ = a.loadVanillaLanguage(ctx, declaredVersion, "zh_cn")
+		if err == nil && locale != "en_us" {
+			languageBytes, _ = a.loadVanillaLanguage(ctx, declaredVersion, locale)
 		}
 	} else {
 		acquired, err = a.fetchModContentArchive(ctx, mod)
@@ -415,7 +426,7 @@ func (a *API) parseAndPersistModContentOpts(ctx context.Context, packID, modID, 
 	if progress != nil {
 		progress(30, "extracting content")
 	}
-	extracted, err := extractModContentArchive(ctx, bytes.NewReader(archiveBytes), int64(len(archiveBytes)))
+	seg, err := a.scanSegment(ctx, actualSHA256, archiveBytes)
 	if err != nil {
 		message := "无法提取模组内容，请检查文件完整性"
 		if errors.Is(err, ErrJarTooLarge) {
@@ -429,12 +440,12 @@ func (a *API) parseAndPersistModContentOpts(ctx context.Context, packID, modID, 
 		recordScopedFailure("extract_failed", err.Error())
 		return nil, &task.TaskError{Code: "extract_failed", Message: message}
 	}
+	extracted := &ExtractedContent{ModID: seg.ModID, Version: seg.Version, Loader: seg.Loader, Metadata: ContentItem{Path: seg.Descriptor}, Stats: seg.Stats}
 	if mod.ModID == "minecraft" {
 		extracted.ModID, extracted.Version, extracted.Loader = "minecraft", declaredVersion, "builtin"
 		metadata, _ := json.Marshal(map[string]string{"loader": "builtin", "modid": "minecraft", "version": declaredVersion, "source": descriptorPath})
 		extracted.Metadata = ContentItem{Kind: "metadata", Path: descriptorPath, Key: "minecraft:metadata", Payload: metadata}
 		if len(languageBytes) > 0 {
-			extracted.Langs = append(extracted.Langs, ContentItem{Kind: "lang", Path: "assets/minecraft/lang/zh_cn.json", Key: "minecraft:lang/zh_cn", Payload: json.RawMessage(languageBytes)})
 			extracted.Stats.TotalFiles++
 			extracted.Stats.ParsedCount++
 		}
@@ -446,6 +457,17 @@ func (a *API) parseAndPersistModContentOpts(ctx context.Context, packID, modID, 
 	if canonicalModID == "" || (mod.ModID != "" && canonicalModID != mod.ModID) {
 		recordScopedFailure("mod_identity_mismatch", "archive mod id does not match selected mod")
 		return nil, &task.TaskError{Code: "mod_identity_mismatch", Message: "archive mod id does not match selected mod"}
+	}
+	// Remote-only selections need one durable original JAR for range reads.
+	// Local JARs are always referenced in place.
+	if mod.ModID != "minecraft" && !acquired.Local && acquired.HashSource == nil {
+		blobs, e := a.iconBlobStore()
+		if e != nil {
+			return nil, e
+		}
+		if _, e = blobs.PutBytes(archiveBytes); e != nil {
+			return nil, e
+		}
 	}
 	selectedBeforeRecovery := mod
 	adoptHashSource := acquired.HashSource != nil && mod.Source == "local" && mod.ProjectID == "" && mod.VersionID == ""
@@ -482,7 +504,7 @@ func (a *API) parseAndPersistModContentOpts(ctx context.Context, packID, modID, 
 	}
 	if len(languageBytes) > 0 {
 		langSHA1, langSHA256, _ := measuredArchive(languageBytes)
-		selection.AdditionalFiles = append(selection.AdditionalFiles, store.PackScopedInput{File: store.PackScopedFile{ID: store.NewGlobalID("file", langSHA256), SHA256: langSHA256, SHA1: langSHA1, SizeBytes: int64(len(languageBytes)), MediaType: "application/json", Location: "mojang:asset:zh_cn:" + declaredVersion, Verified: true}, Role: "language", LogicalPath: "assets/minecraft/lang/zh_cn.json"})
+		selection.AdditionalFiles = append(selection.AdditionalFiles, store.PackScopedInput{File: store.PackScopedFile{ID: store.NewGlobalID("file", langSHA256), SHA256: langSHA256, SHA1: langSHA1, SizeBytes: int64(len(languageBytes)), MediaType: "application/json", Location: "mojang:asset:" + locale + ":" + declaredVersion, Verified: true}, Role: "language", LogicalPath: "assets/minecraft/lang/" + locale + ".json"})
 		selection.ManifestSHA256 = manifestHash(actualSHA256, langSHA256)
 		selection.VersionID = store.NewGlobalID("version", canonicalModID+"\x00"+declaredVersion+"\x00"+selection.ManifestSHA256)
 		selection.SelectionID = store.NewScopedID("selection", packID, mod.ID+"\x00"+selection.VersionID)
@@ -491,97 +513,42 @@ func (a *API) parseAndPersistModContentOpts(ctx context.Context, packID, modID, 
 	if err := workgate.Checkpoint(ctx); err != nil {
 		return nil, err
 	}
-	if err := a.repo.WithTx(ctx, func(tx *store.Repository) error {
-		current, err := tx.GetPackModInPack(ctx, mod.PackID, mod.ID)
-		if err != nil {
-			return err
-		}
-		if current.Source != selectedBeforeRecovery.Source || catalogRelevantModChange(selectedBeforeRecovery, current) {
-			return fmt.Errorf("selected mod changed while its archive was being read")
-		}
-		// These are user fields; parsing must not erase edits made during a download.
-		mod.Category, mod.Description, mod.Required = current.Category, current.Description, current.Required
-		if adoptHashSource {
-			if err := tx.SetPackModPlatform(ctx, mod.PackID, mod.ID, mod.Source, mod.ProjectID, mod.VersionID, mod.UpdatedAt); err != nil {
-				return err
-			}
-		}
-		if err := tx.UpsertJarIndex(ctx, store.JarIndexRecord{SHA1: mod.SHA1, SHA256: actualSHA256, FilePath: archiveLocation, SizeBytes: int64(len(archiveBytes)), ModIDs: []string{canonicalModID}, Loaders: []string{extracted.Loader}, ParsedAt: mod.UpdatedAt}); err != nil {
-			return err
-		}
-		if err := tx.UpdatePackMod(ctx, mod); err != nil {
-			return err
-		}
-		return tx.EnsurePackSelection(ctx, selection)
-	}); err != nil {
-		if errors.Is(err, store.ErrConflict) {
-			return nil, &task.TaskError{Code: "duplicate_mod_identity", Message: "the same mod id already exists in this pack"}
-		}
-		return nil, &task.TaskError{Code: "selection_write_failed", Message: err.Error()}
-	}
-
-	// Re-check after resolving the archive's measured identity and hash.
-	if !force {
-		run, current, err := a.currentModContentRun(ctx, mod, environmentSHA256)
-		if err != nil {
-			return nil, err
-		}
-		if current {
-			return &ParseResult{TotalFiles: run.TotalFiles, ParsedCount: run.ParsedCount, DynamicCount: run.DynamicCount, ErrorCount: run.ErrorCount}, nil
-		}
-	}
-
-	if err := a.repo.UpsertModContentRun(ctx, store.ModContentRunRecord{
-		ID: runID, PackID: mod.PackID, ModID: mod.ID, SHA1: mod.SHA1,
-		Status: "running", StartedAt: now,
-	}); err != nil {
-		return nil, &task.TaskError{Code: "db_error", Message: "failed to record parse run"}
-	}
-
-	if progress != nil {
-		progress(80, "persisting results")
-	}
-	records := a.toModContentRecords(extracted, mod)
-	finishedAt := a.now().UnixMilli()
-	configRevision, err := a.repo.GetPackConfigRevision(ctx, packID)
-	if err != nil {
-		return nil, &task.TaskError{Code: "db_error", Message: "failed to read pack revision"}
-	}
 	scoped := store.ScopedParse{
 		PackID: packID, RunID: runID, SourceID: selection.SourceID, TaskID: taskID,
-		ParserVersion: modContentParserVersion, Environment: json.RawMessage(environmentJSON), EnvironmentSHA256: environmentSHA256, ConfigRevision: configRevision,
+		ParserVersion: modContentParserVersion, Environment: json.RawMessage(environmentJSON), EnvironmentSHA256: environmentSHA256,
 		InputSHA256: selection.ManifestSHA256,
 		File:        *selection.File, AdditionalFiles: selection.AdditionalFiles,
 		LogicalPath: selection.LogicalPath, FileRole: selection.FileRole,
 		DeclaredModID: canonicalModID, DeclaredVersion: declaredVersion, DescriptorPath: descriptorPath,
-		CreatedAt: now, Definitions: scopedDefinitions(packID, runID, records),
+		CreatedAt: now, SegmentFiles: extracted.Stats.TotalFiles, SegmentErrors: extracted.Stats.ErrorCount, SegmentDynamic: extracted.Stats.DynamicCount,
 	}
 	run := store.ModContentRunRecord{
 		ID: runID, PackID: mod.PackID, ModID: mod.ID, SHA1: mod.SHA1,
 		Status:     "succeeded",
 		TotalFiles: extracted.Stats.TotalFiles, ParsedCount: extracted.Stats.ParsedCount,
 		DynamicCount: extracted.Stats.DynamicCount, ErrorCount: extracted.Stats.ErrorCount,
-		StartedAt: now, FinishedAt: finishedAt,
+		StartedAt: now, FinishedAt: a.now().UnixMilli(),
 	}
-	detail := map[string]any{
-		"mod_id": mod.ID, "sha1": mod.SHA1,
-		"parsed_count":  extracted.Stats.ParsedCount,
-		"dynamic_count": extracted.Stats.DynamicCount,
-		"error_count":   extracted.Stats.ErrorCount,
+	receipt := sourceReceipt{
+		mod: mod, previous: selectedBeforeRecovery, adopt: adoptHashSource, force: force,
+		selection: selection, parse: scoped, run: run,
+		jar: store.JarIndexRecord{SHA1: mod.SHA1, SHA256: actualSHA256, FilePath: archiveLocation, SizeBytes: int64(len(archiveBytes)), ModIDs: []string{canonicalModID}, Loaders: []string{extracted.Loader}, ParsedAt: mod.UpdatedAt},
 	}
-	if err := workgate.RetryWhenIdle(ctx, func(commitCtx context.Context) error {
-		return a.repo.PublishModContentParse(commitCtx, scoped, records, run, "task:"+taskID, detail)
-	}); err != nil {
-		a.finishModContentRun(ctx, runID, mod.PackID, mod.ID, mod.SHA1, "failed", 0, 0, 0, 0, "database write failed", now)
-		return nil, &task.TaskError{Code: "db_error", Message: "failed to persist extracted content: " + err.Error()}
+	if staged != nil {
+		*staged = receipt
+	} else {
+		if progress != nil {
+			progress(80, "persisting results")
+		}
+		err := workgate.RetryWhenIdle(ctx, func(commitCtx context.Context) error {
+			return a.repo.WithTx(commitCtx, func(tx *store.Repository) error { return receipt.publish(commitCtx, tx) })
+		})
+		if err != nil {
+			a.recordReceiptFailure(ctx, receipt, err)
+			return nil, err
+		}
 	}
-
-	return &ParseResult{
-		TotalFiles:   extracted.Stats.TotalFiles,
-		ParsedCount:  extracted.Stats.ParsedCount,
-		DynamicCount: extracted.Stats.DynamicCount,
-		ErrorCount:   extracted.Stats.ErrorCount,
-	}, nil
+	return &ParseResult{TotalFiles: run.TotalFiles, ParsedCount: run.ParsedCount, DynamicCount: run.DynamicCount, ErrorCount: run.ErrorCount}, nil
 }
 
 func scopedDefinitions(packID, runID string, records []store.ModContentRecord) []store.ScopedDefinition {
@@ -645,7 +612,7 @@ func (a *API) fetchModJarBytes(ctx context.Context, mod store.PackModRecord) ([]
 func (a *API) fetchModContentArchive(ctx context.Context, mod store.PackModRecord) (acquiredModArchive, error) {
 	var attempted []string
 	if data, err := a.readInstanceModArchive(ctx, mod); err == nil {
-		return acquiredModArchive{Bytes: data, Location: mod.Source + ":" + mod.ProjectID + ":" + mod.VersionID}, nil
+		return acquiredModArchive{Local: true, Bytes: data, Location: mod.Source + ":" + mod.ProjectID + ":" + mod.VersionID}, nil
 	} else {
 		if ctx.Err() != nil {
 			return acquiredModArchive{}, ctx.Err()
@@ -743,6 +710,14 @@ func (a *API) ListModContent(ctx context.Context, packID, modID, kind string, li
 	if err != nil {
 		return nil, "", 0, nil, ErrModContentNotParsed
 	}
+	if run.Status == "succeeded" {
+		if src, e := a.modMount(ctx, packID, modID); e != nil {
+			return nil, "", 0, nil, e
+		} else if src != nil {
+			items, next, total, e := src.page(ctx, kind, cursor, "", limit)
+			return items, next, total, toModContentRun(run), e
+		}
+	}
 	records, nextCursor, total, err := a.repo.ListModContent(ctx, packID, modID, kind, limit, cursor)
 	if err != nil {
 		return nil, "", 0, nil, err
@@ -758,6 +733,18 @@ func (a *API) ListModContent(ctx context.Context, packID, modID, kind string, li
 func (a *API) GetModContent(ctx context.Context, packID, modID, contentID string) (ModContentItem, error) {
 	if err := a.ready(); err != nil {
 		return ModContentItem{}, err
+	}
+	if src, e := a.modMount(ctx, packID, modID); e != nil {
+		return ModContentItem{}, e
+	} else if src != nil {
+		items, _, _, e := src.page(ctx, "", "", contentID, 1)
+		if e != nil {
+			return ModContentItem{}, e
+		}
+		if len(items) == 0 {
+			return ModContentItem{}, store.ErrNotFound
+		}
+		return items[0], nil
 	}
 	r, err := a.repo.GetModContent(ctx, packID, modID, contentID)
 	if err != nil {

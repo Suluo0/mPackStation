@@ -6,11 +6,7 @@
 
 ## 调用边界
 
-四个只读端点全部走 `service → store`，与 `/catalog/resources` 复用同一套已发布投影表（`catalog_query_entries`、`catalog_query_recipe_refs`、`catalog_query_terms`、`catalog_tag_members`）和同一个 generation 解析函数。
-
-本轮**不扩展 `modules/resourcefs` 的公开契约**：统计、命名空间、建议属于宿主 SQL 适配，通用模块继续保持与 MC/SQL/HTTP 无关。resourcefs 依赖与边界不变。
-
-数据源只有已发布投影：不读取定义正文，不把整个目录加载进 Go 内存，不查询兼容旧表 `pack_catalog_*`，不下载全量快照。计数针对完整指定版本，然后分页；不先截取候选再计数或排序。
+2026-12-19 起，四个端点与资源分页共用一份版本。新版本由已发布来源回执和挂载分段提供，进程内按需建立当前语言视图。旧 SQL 版本继续使用原有投影，升级不触发重建。统计、命名空间、建议和条件计数都在完整版本上计算，再截取请求的页。接口不返回全包快照，通用 resourcefs 接口保持不变。详见[目录挂载决策](../decisions/ADR-2026-12-19-mounted-catalog.md)。
 
 MC 语义（物品=哪个 kind/registry、可合成=哪个关系）由 service 解释，store 只提供通用的按 kind/registry 计数、按关系角色去重计数、按命名空间分组计数。
 
@@ -18,7 +14,8 @@ MC 语义（物品=哪个 kind/registry、可合成=哪个关系）由 service �
 
 | 参数 | 语义与限制 |
 |---|---|
-| generation | 可省略；省略取当前版本；指定版本必须已发布且查询投影就绪 |
+| generation | 可省略。指定时固定该版本，过期返回 409 |
+| locale | 可省略。未指定版本时按该语言准备视图，例如 `zh_cn` 或 `en_us`，返回的 generation 用于后续分页、名称、图标及关系读取 |
 
 响应：
 
@@ -139,7 +136,7 @@ type CatalogFilterCounts = {
 
 ## 持久化
 
-本文全部能力**不新增 migration**，不改 `catalog_generations.query_version` 取值，不新增依赖：计数从 0037/0038/0039 已有投影读取。因此已经发布过的旧 generation 可以直接查询，无需重建目录即可支撑界面迁移。
+旧库至 0062 的历史迁移保持不变。新回执使用 `mounted-v1`，历史 SQL 回执按其原 query_version 解释。
 
 ## 证据与回归入口
 

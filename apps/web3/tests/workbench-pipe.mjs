@@ -16,8 +16,15 @@ export async function withWorkbench(forward, drive) {
   ].find(existsSync);
   const browser = await chromium.launch({headless: true, executablePath: chrome});
   const lines = createInterface({input: process.stdin});
+  // The Go side processes one request then writes the entire response.
+  // Windows stdout pipes can block synchronously during a burst of icons,
+  // preventing stdin from draining. Keep only one exchange on the wire.
   const pending = [];
-  lines.on('line', line => pending.shift()(JSON.parse(line)));
+  const send = () => process.stdout.write(pending[0].line);
+  lines.on('line', line => {
+    pending.shift().resolve(JSON.parse(line));
+    if (pending.length) send();
+  });
   const errors = [];
   const page = await browser.newPage({viewport: {width: 1440, height: 960}});
   page.setDefaultTimeout(8000);
@@ -40,9 +47,10 @@ export async function withWorkbench(forward, drive) {
       }
       const headers = Object.fromEntries(Object.entries(request.headers()).filter(([k]) =>
         ['content-type','idempotency-key','if-match','accept'].includes(k)));
-      const response = new Promise(resolve => pending.push(resolve));
-      process.stdout.write(JSON.stringify({path:path+url.search,method:request.method(),body:request.postData(),headers})+'\n');
-      const {status,body,type} = await response;
+      const line = JSON.stringify({path:path+url.search,method:request.method(),body:request.postData(),headers})+'\n';
+      const {status,body,type} = await new Promise(resolve => {
+        if (pending.push({line,resolve}) === 1) send();
+      });
       await route.fulfill({status,body:Buffer.from(body ?? '', 'base64'),contentType:type || undefined});
     });
     await drive(page, origin);

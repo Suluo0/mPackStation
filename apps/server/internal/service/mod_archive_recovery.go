@@ -12,6 +12,7 @@ import (
 )
 
 type acquiredModArchive struct {
+	Local      bool
 	Bytes      []byte
 	Location   string
 	HashSource *provider.Version

@@ -58,7 +58,13 @@ func TestWorkbenchRecipeRoundTrip(t *testing.T) {
 	}
 	const id = "minecraft:iron_block"
 	const original = `{"type":"minecraft:crafting_shaped","key":{"#":{"item":"minecraft:iron_ingot"}},"pattern":["###","###","###"],"result":{"id":"minecraft:iron_block","count":1}}`
+	// Fill more than three 200-row pages using ordinary tag references.
+	var names []string
+	for i := 0; i < 615; i++ {
+		names = append(names, fmt.Sprintf(`"probe:token_%03d"`, i))
+	}
 	write(filepath.Join(cache, "1.21.1.jar"), jar(map[string]string{
+		"data/probe/tags/item/pages.json":              `{"values":[` + strings.Join(names, ",") + `]}`,
 		"data/minecraft/recipe/iron_block.json":        original,
 		"assets/minecraft/models/item/iron_block.json": `{"parent":"minecraft:item/generated"}`,
 		"assets/minecraft/lang/en_us.json":             `{"item.minecraft.iron_block":"Iron Block"}`,
@@ -96,8 +102,16 @@ version="2101.7.2-build.377"`})
 	check(app.RegisterProjectIndexHandler(q))
 	check(q.RegisterHandler(task.KindCatalogInit, task.HandlerFunc(app.HandleCatalogInitTask)))
 	router := newRouter(app, service.NewTaskAPI(q), service.NewP7Service(db), nil, "test")
+	runWorkbenchPipe(t, ctx, router, "mounted-workbench.mjs", p.ID, func(req workbenchRequest, w *httptest.ResponseRecorder, _ time.Time) {
+		if w.Code >= 400 {
+			t.Errorf("catalog roundtrip %s: %d", req.Path, w.Code)
+		}
+	})
 	mutations := 0
 	runWorkbenchPipe(t, ctx, router, "recipe-roundtrip.mjs", p.ID, func(req workbenchRequest, w *httptest.ResponseRecorder, at time.Time) {
+		if w.Code >= 400 {
+			t.Errorf("unexpected status %d for %s", w.Code, req.Path)
+		}
 		if w.Code < 300 && (req.Method == "PUT" || req.Method == "DELETE") {
 			mutations++
 			run := func(count int, err error) {

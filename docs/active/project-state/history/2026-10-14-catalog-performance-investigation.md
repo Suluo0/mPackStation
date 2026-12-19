@@ -4,7 +4,7 @@
 
 主Agent已修真实模板漂移（100物品400→8 SQL、1事务、100条可读）及事务内SQL复用（同75模组CPU采样69.339→47.010秒）。正文双写已量化：75模组各175.3MB正文存两份、库约860MB。F-02/F-05/B-09仍开放，下一结构主线是单份来源事实与共享/增量投影，不继续靠小参数微调宣称60秒。
 
-Go16包/vet、前端tsc/build、HTTP边界、diff、原5项overlay及原子性/批写预算回归全部PASS。未新增migration、未动共享服务/库/原实例、未运行真实游戏、未提交或推送。详见[排查报告](../../tests/catalog-performance-investigation-2026-10-14.md)、[证据](../../tests/evidence/catalog-performance-investigation-2026-10-14/README.md)、[写放大ADR](../../decisions/ADR-2026-10-14-parse-and-publication-write-amplification.md)。下方记录保留各自历史窗口。
+Go16包/vet、前端tsc/build、HTTP边界、diff、原5项overlay及原子性/批写预算回归全部PASS。未新增migration、未动共享服务/库/原实例、未运行真实游戏、未提交或推送。详见[排查报告](../../tests/catalog-performance-investigation-2026-10-14.md)、[证据](../../tests/evidence/catalog-performance-investigation-2026-10-14/README.md)、[写放大ADR](../../../backup/decisions/ADR-2026-10-14-parse-and-publication-write-amplification.md)。下方记录保留各自历史窗口。
 
 
 功能验证通过与性能目标未达分开记录；用户验收未取得。历史权限/准入修复未撤销，全部52项架构重构没有据此关闭。源码摘要与完整测量/门禁绑定，未提交/推送。

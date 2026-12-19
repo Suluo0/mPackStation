@@ -4,7 +4,7 @@ import {
   getCatalogStatus, rebuildItemCatalog,
 } from '../api/catalog';
 import {indexCatalog} from '../api/catalogIndex';
-import type {CatalogStats} from '../api/catalogMetadata';
+import {getCatalogStats, type CatalogStats} from '../api/catalogMetadata';
 import {useUrlState} from './url';
 import {SERVICE_RECONNECTED} from './serviceConnection';
 import {contentChangedEvent, type DeletedContent} from './contentEvents';
@@ -57,6 +57,30 @@ export function CatalogProvider({children}: {children: ReactNode}) {
 
   useContentTaskRefresh(packId, load);
 
+  // A fast local edit can finish between two task notifications. Subscribe
+  // at provider scope so changing panels cannot strand an old relation page.
+  const publication = useRef<AbortController | null>(null);
+  useEffect(() => () => publication.current?.abort(), [scope]);
+  const followPublication = useCallback((previous: string) => {
+    if (!packId) return;
+    publication.current?.abort();
+    const pending = new AbortController();
+    publication.current = pending;
+    const {signal} = pending;
+    void (async () => {
+      for (const delay of [0, 70, 90, 120, 150, 250, 500, 1000, 2000]) {
+        if (delay) await new Promise(resolve => window.setTimeout(resolve, delay));
+        if (signal.aborted) return;
+        try {
+          const next = await getCatalogStats(packId, undefined, signal, locale);
+          if (signal.aborted) return;
+          if (!next.stale && next.generation !== previous) break;
+        } catch { /* the previous selection can be retired before publication */ }
+      }
+      if (!signal.aborted) await load();
+    })();
+  }, [packId, locale, load]);
+
   useEffect(() => {
     void load();
     const reload = () => void load();
@@ -100,14 +124,14 @@ export function CatalogProvider({children}: {children: ReactNode}) {
 
   const value = useMemo<CatalogState>(() => ({
     packId, resourceClient, catalog, summary, status, locale, setLocale, ...derived,
-    reload: load,
+    reload: load, followPublication,
     rebuild: async () => {
       if (!packId) return;
       await rebuildItemCatalog(packId, locale);
       await load();   // 触发一次 status 拉取，让轮询接管
     },
     refreshing, error,
-  }), [packId, resourceClient, catalog, summary, status, locale, derived, load, refreshing, error]);
+  }), [packId, resourceClient, catalog, summary, status, locale, derived, load, followPublication, refreshing, error]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

@@ -96,7 +96,7 @@ func TestCatalogReusesExactLegacyModParseUntilAuxiliaryModelsAreIndexed(t *testi
 	if err := db.QueryRow("SELECT g.completeness FROM packs p JOIN catalog_generations g ON g.id=p.current_generation_id WHERE p.id=?", packID).Scan(&completeness); err != nil {
 		t.Fatal(err)
 	}
-	if item := find(legacy); item.IconStatus != "missing" || completeness != "partial" {
+	if item := find(legacy); item.IconStatus != "none" || completeness != "partial" {
 		t.Fatalf("legacy contribution was lost or overstated: item=%+v completeness=%s", item, completeness)
 	}
 	if _, err := app.ParseModContentSync(ctx, packID, mod.ID); err != nil {
@@ -106,7 +106,8 @@ func TestCatalogReusesExactLegacyModParseUntilAuxiliaryModelsAreIndexed(t *testi
 	if err != nil {
 		t.Fatal(err)
 	}
-	if item := find(current); item.IconStatus != "ready" {
+	// The list remains lazy. Request the icon and verify the actual bytes.
+	if item, err := app.GetCatalogItem(ctx, packID, find(current).ID, "en_us"); err != nil || item.IconStatus != "ready" {
 		t.Fatalf("reparse did not restore the static icon: %+v", item)
 	}
 	for _, item := range current.Items {

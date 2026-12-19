@@ -43,7 +43,8 @@ var ErrBuiltinMemberProtected = fmt.Errorf("%w: minecraft is a required builtin 
 
 // Repository is the only application-facing owner of business SQL.
 type Repository struct {
-	db dbExecutor
+	mounted func(context.Context, string, string, string) (*MemoryCatalog, error)
+	db      dbExecutor
 	// A transaction-local cache for immutable parse/projection batches. It is
 	// never attached to the shared repository or reused across transactions.
 	preparedWrites *catalogPreparedWrites

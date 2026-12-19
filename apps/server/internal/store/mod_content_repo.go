@@ -132,7 +132,14 @@ func (r *Repository) PublishModContentParse(ctx context.Context, parse ScopedPar
 			if err := view.persistScopedParse(ctx, parse); err != nil {
 				return err
 			}
-			if err := view.replaceModContentAndFinishRun(ctx, parse.PackID, run.ModID, items, run, parse.Definitions); err != nil {
+			if parse.SegmentFiles > 0 {
+				if len(items) != 0 || parse.SegmentFiles != run.TotalFiles {
+					return ErrInvalidArgument
+				}
+				if err := view.UpsertModContentRun(ctx, run); err != nil {
+					return err
+				}
+			} else if err := view.replaceModContentAndFinishRun(ctx, parse.PackID, run.ModID, items, run, parse.Definitions); err != nil {
 				return err
 			}
 			return AddModContentEvidence(ctx, view, parse.PackID, requestID, parse.CreatedAt, "mod_content.parsed", run.ModID, detail)

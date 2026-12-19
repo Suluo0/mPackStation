@@ -25,6 +25,16 @@ const catalogMemberTagsFrom = ` FROM catalog_tag_members m INDEXED BY catalog_qu
 // published resource key. Possible memberships are deliberately not exposed as
 // ordinary legacy tags.
 func (r *Repository) ReadCatalogResourceTagIDs(ctx context.Context, packID, generation, memberKeyID string) ([]string, error) {
+
+	if m, e := r.mount(ctx, packID, generation, ""); e != nil {
+		return nil, e
+	} else if m != nil {
+		row := m.byKey(memberKeyID)
+		if row == nil {
+			return nil, ErrCatalogKeyNotFound
+		}
+		return row.tags, nil
+	}
 	rows, err := r.db.QueryContext(ctx, `SELECT t.resource_id`+catalogMemberTagsFrom+` AND m.certainty='confirmed' ORDER BY t.registry,t.resource_id`, packID, generation, memberKeyID)
 	if err != nil {
 		return nil, err
@@ -45,6 +55,16 @@ func (r *Repository) ReadCatalogResourceTagIDs(ctx context.Context, packID, gene
 // generation. Callers must pass Generation to every subsequent read so a
 // publication racing this lookup cannot mix two snapshots.
 func (r *Repository) ResolveCatalogResourceRef(ctx context.Context, packID, requested, kind, registry, id string) (result CatalogResourceRef, err error) {
+
+	if m, e := r.mount(ctx, packID, requested, ""); e != nil {
+		return result, e
+	} else if m != nil {
+		row := m.find(kind, registry, id)
+		if row == nil {
+			return result, ErrCatalogKeyNotFound
+		}
+		return CatalogResourceRef{Generation: m.Generation, Completeness: m.Completeness, Stale: m.Stale, KeyID: row.key, ID: id, Kind: kind, Registry: registry}, nil
+	}
 	if kind == "" || registry == "" || id == "" {
 		return result, ErrInvalidArgument
 	}

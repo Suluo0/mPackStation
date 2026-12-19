@@ -16,7 +16,7 @@ import './itemRecipeEditor.css';
 
 type Editing={key:string;source:RecipeEditSource|null;slug:string;text:string;initialText:string;savedText:string|null;doc:string|null;revision:number|null;override:RecipeOverride;target:string};
 export function ItemRecipeEditor({packId,itemId}:{packId:string;itemId:string}) {
-  const {resourceClient,rebuild,refreshing}=useCatalog(),patch=useUrlPatch();
+  const {resourceClient,rebuild,refreshing,followPublication}=useCatalog(),patch=useUrlPatch();
   const version=useCatalogRead(['edit-version',itemId],(client,signal)=>client.getTotals(signal),resourceClient?.pack===packId,0);
   const generation=version.value?.generation??'';
   const names=useCatalogRead(['edit-name',generation,itemId],(client,signal)=>client.names(generation,[itemId],'item_model',signal),!!generation,0);
@@ -73,6 +73,7 @@ export function ItemRecipeEditor({packId,itemId}:{packId:string;itemId:string}) 
         mutation.current=null;
         if(alive.current){
           setEditing(old=>old?.key===captured.key?{...old,override,savedText:captured.text}:old);
+          followPublication?.(generation);
           setNotice('项目配方已保存，目录将自动更新。');
         }
         return;
@@ -91,7 +92,7 @@ export function ItemRecipeEditor({packId,itemId}:{packId:string;itemId:string}) 
     try{
       await deleteProjectFile(packId,entry.entryId,entry.revision,{idempotencyKey:mutationKey(JSON.stringify(['remove',entry.entryId,entry.revision]))});
       mutation.current=null;
-      if(alive.current){setEditing(null);setRemoveConfirm(false);setNotice('项目配方覆盖已移除，目录将自动更新。');}
+      if(alive.current){followPublication?.(generation);setEditing(null);setRemoveConfirm(false);setNotice('项目配方覆盖已移除，目录将自动更新。');}
     }catch(e){if(alive.current)setError(e instanceof Error?e.message:String(e));}
     finally{saving.current=false;if(alive.current)setBusy(false);}
   };
@@ -109,6 +110,11 @@ export function ItemRecipeEditor({packId,itemId}:{packId:string;itemId:string}) 
     }
     catch(e){if(alive.current)setError(e instanceof Error?e.message:String(e));}
   };
+  // The draft pins its save identity. Its preview follows the newly
+  // published row, including after an overlay is added or removed.
+  const preview = generation && editing?.source && (generation===editing.source.identity.generation
+    ? editing.source.row
+    : state?.generation===generation && rows.find(r=>r.keyId===editing.key));
   return <div className="ire">
     <div className="ed-toolbar ire-toolbar"><span className="title">魔改 · {name}</span><span className="grow"/><button className="p-btn" onClick={()=>patch({mode:'graph',doc:null})}>查看物品关系</button></div>
     {(version.error||names.error)&&<div className="p-empty" role="alert">{version.error??names.error}</div>}
@@ -128,7 +134,7 @@ export function ItemRecipeEditor({packId,itemId}:{packId:string;itemId:string}) 
       {error&&<p className="ire-error" role="alert">{error}</p>}{notice&&<p role="status">{notice}</p>}{opening&&<p role="status">正在读取完整配方定义…</p>}
       {!editing?<div className="ed-placeholder">已选中 {name}。选择一条相关配方，或为它新增配方。</div>:<>
         <header className="ire-heading"><h2>{editing.source?'修改相关配方':'新增配方'}</h2><p>{editing.source?.row.id??`产物：${name}`}</p></header>
-        {editing.source&&<div className="ire-source"><h3>目录中的配方</h3><PublishedRecipeCard key={`${editing.source.identity.generation}:${editing.source.row.keyId}`} packId={packId} generation={editing.source.identity.generation} row={editing.source.row} onDrill={setInspected}/>{inspected&&<p>{inspected}</p>}</div>}
+        {preview&&<div className="ire-source"><h3>目录中的配方</h3><PublishedRecipeCard key={`${generation}:${preview.keyId}`} packId={packId} generation={generation} row={preview} onDrill={setInspected}/>{inspected&&<p>{inspected}</p>}</div>}
         <label className="q-field ire-definition">配方定义<textarea className="p-input" aria-label="配方定义" spellCheck={false} disabled={busy||opening} value={editing.text} onChange={e=>{setEditing({...editing,text:e.target.value});setNotice('');}}/></label>
         <div className="ire-actions"><button className="p-btn primary" disabled={busy||opening||!dirty} onClick={()=>void save()}>{busy?'保存中…':dirty?(editing.override.canSave?'保存项目配方':'保存草稿'):'已保存'}</button>{editing.doc&&<button className="p-btn" disabled={busy||dirty} onClick={()=>patch({doc:editing.doc})}>打开已保存文档</button>}{editing.override.entry&&<button className="p-btn" disabled={busy||opening} onClick={()=>setRemoveConfirm(true)}>移除项目覆盖</button>}</div>
         {!editing.override.canSave&&<p className="ire-hint">保存项目配方需要 Minecraft 1.21.1、NeoForge 21.1 和已启用的 KubeJS 2101。</p>}

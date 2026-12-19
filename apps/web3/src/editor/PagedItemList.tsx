@@ -1,5 +1,7 @@
-import {useContext, useEffect, useLayoutEffect, useRef, type KeyboardEvent} from 'react';
+import {useContext, useEffect, useLayoutEffect, useMemo, useReducer, useRef, type KeyboardEvent} from 'react';
 import {CatalogItemWindow, catalogWindowMaxPages, type CatalogWindowState} from '../app/catalogItemWindow';
+import {useCatalog} from '../app/CatalogState';
+import type {CatalogNameResolution} from '../api/catalogDetail';
 import {PublishedItemIcon} from '../app/PublishedItemIcon';
 import {hoverProps, setHoverTarget} from '../app/hoverTarget';
 import {UrlPendingContext} from '../app/urlPatchContext';
@@ -15,6 +17,52 @@ export function PagedItemList(props: Props) {
   const {pack, scope, window: dataWindow, state, view, selectedId} = props;
   const listRef = useRef<HTMLDivElement>(null);
   const rows = useItemGridWindow(listRef, state.items, {scope: `${scope}:${view}`, start: state.start, table: view === 'table'});
+  const {resourceClient} = useCatalog();
+  const {generation, items} = state;
+  const icons = useMemo(() => new Map<string, CatalogNameResolution>(), [resourceClient, generation]);
+  const [, redraw] = useReducer((v: number) => v + 1, 0);
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list || !resourceClient || !generation || !items.length) return;
+    const members = new Map(items.map(row => [row.id, row.keyId]));
+    for (const id of icons.keys()) if (!members.has(id)) icons.delete(id);
+    const controller = new AbortController();
+    const {signal} = controller;
+    const visible = new Set<string>();
+    let loading = false;
+    const load = async () => {
+      if (loading) return;
+      loading = true;
+      try {
+        while (visible.size && !signal.aborted) {
+          const ids = [...visible].slice(0, 16);
+          for (const id of ids) visible.delete(id);
+          const result = await resourceClient.names(generation, ids, 'item_model', signal);
+          if (signal.aborted) return;
+          for (const entry of result.resolved) {
+            if (members.get(entry.id) === entry.keyId) icons.set(entry.id, entry);
+          }
+          redraw();
+        }
+      } catch {
+        // Keep the readable label on cancellation or an unavailable icon.
+        // Re-entering the viewport retries an unresolved batch.
+      } finally {
+        loading = false;
+      }
+    };
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        const id = (entry.target as HTMLElement).dataset.itemId;
+        if (!id || !members.has(id) || icons.has(id)) continue;
+        if (entry.isIntersecting) visible.add(id);
+        else visible.delete(id);
+      }
+      void load();
+    }, {root: list.closest('.ed-scroll')});
+    for (const cell of list.querySelectorAll('[data-item-id]')) observer.observe(cell);
+    return () => { observer.disconnect(); controller.abort(); };
+  }, [generation, icons, items, resourceClient, rows.start, rows.end, view]);
   const navigation = useContext(UrlPendingContext);
   const current = useRef({props, rows, navigation});
   useLayoutEffect(() => { current.current = {props, rows, navigation}; });
@@ -104,7 +152,11 @@ export function PagedItemList(props: Props) {
     const rect = event.currentTarget.getBoundingClientRect();
     props.onQuick(id, {x: rect.left, y: rect.bottom});
   };
-  const icon = (item: CatalogWindowState['items'][number]) => <PublishedItemIcon pack={pack} generation={state.generation} item={item}/>;
+  const icon = (item: CatalogWindowState['items'][number]) => {
+    const resolved = icons.get(item.id);
+    return resolved ? <PublishedItemIcon pack={pack} generation={generation} item={resolved}/>
+      : <span className="row-icon" aria-hidden="true">{item.displayName.slice(0, 1)}</span>;
+  };
 
   if (view === 'table') return <div ref={listRef} tabIndex={0} role="grid" aria-label="物品表格" aria-rowcount={state.total} onKeyDown={onKeyDown} {...hoverProps()}>
     <table className="ed-table"><thead><tr><th className="ed-th-icon"/><th style={{width: '36%'}}>名称</th><th>ID</th><th style={{width: 120}}>来源</th></tr></thead>

@@ -47,6 +47,7 @@ func IsBuiltinMemberProtected(err error) bool { return errors.Is(err, store.ErrB
 
 // API is the stable application boundary consumed by httpapi.
 type API struct {
+	mounts           *mountManager
 	repo             *store.Repository
 	now              func() time.Time
 	dataDir          string
@@ -140,6 +141,8 @@ func New(db *sql.DB, readers ...*sql.DB) *API {
 		api.dataDir = dir
 	}
 	api.sessions = NewRunSessionHub(api.dataDir)
+	api.mounts = &mountManager{wake: make(chan struct{}, 1)}
+	api.repo.SetMountedReader(api.mountedReader)
 	return api
 }
 

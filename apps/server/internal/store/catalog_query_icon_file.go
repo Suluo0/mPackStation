@@ -41,6 +41,13 @@ type CatalogIconFile struct {
 // built), a ready row without one (this generation recorded the icon but never
 // addressed its bytes), and no row at all (the renderer was never attempted).
 func (r *Repository) ReadCatalogIconFile(ctx context.Context, packID, requested, keyID string) (result CatalogIconFile, err error) {
+
+	if m, e := r.mount(ctx, packID, requested, ""); e != nil {
+		return result, e
+	} else if m != nil {
+		icon, _, err := m.Icon(keyID)
+		return icon, err
+	}
 	if keyID == "" || len(keyID) > 256 || strings.ContainsRune(keyID, 0) || !utf8.ValidString(keyID) {
 		return result, ErrInvalidArgument
 	}

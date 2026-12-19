@@ -36,6 +36,7 @@ type CatalogRelationCount struct{ Role, RefKind string }
 
 // CatalogCountRequest asks for several totals inside one read snapshot.
 type CatalogCountRequest struct {
+	Locale   string
 	Scopes   []CatalogScope
 	Relation *CatalogRelationCount
 }
@@ -131,6 +132,7 @@ func catalogMetadataScope(kind, registry string) error {
 // All numbers come from a single generation read snapshot; no bodies or full
 // catalogs load into Go, and an empty result stays distinguishable from 409.
 func (r *Repository) CountCatalogResources(ctx context.Context, packID, generation string, req CatalogCountRequest) (CatalogCounts, error) {
+
 	var out CatalogCounts
 	if len(req.Scopes) == 0 || len(req.Scopes) > catalogMetadataScopes {
 		return out, ErrInvalidArgument
@@ -142,6 +144,30 @@ func (r *Repository) CountCatalogResources(ctx context.Context, packID, generati
 	}
 	if req.Relation != nil && (req.Relation.Role == "" || req.Relation.RefKind == "" || len(req.Relation.Role) > 16 || len(req.Relation.RefKind) > 32) {
 		return out, ErrInvalidArgument
+	}
+	if m, e := r.mount(ctx, packID, generation, req.Locale); e != nil {
+		return CatalogCounts{}, e
+	} else if m != nil {
+		out := CatalogCounts{CatalogGenerationView: m.CatalogGenerationView, HasRelation: req.Relation != nil}
+		if rel := req.Relation; rel != nil {
+			if rel.Role == "output" && rel.RefKind == "item" {
+				out.Relation = m.craftable
+			} else {
+				found := map[string]bool{}
+				for _, recipe := range m.Data.Recipes {
+					for _, ref := range recipe.Refs {
+						if ref.Role == rel.Role && ref.Kind == rel.RefKind {
+							found[ref.ID] = true
+						}
+					}
+				}
+				out.Relation = int64(len(found))
+			}
+		}
+		for _, scope := range req.Scopes {
+			out.Totals = append(out.Totals, int64(len(m.scopes[scope])))
+		}
+		return out, nil
 	}
 	err := r.WithReadTx(ctx, func(tx *Repository) error {
 		g, err := tx.queryGeneration(ctx, packID, generation)
@@ -219,6 +245,7 @@ func encodeCatalogNamespaceCursor(c catalogNamespaceCursor) string {
 // segment. Counting covers the whole generation before paging, so a later page
 // cannot shift because only the first candidates were measured.
 func (r *Repository) ListCatalogNamespaces(ctx context.Context, packID string, query CatalogNamespaceQuery) (CatalogNamespacePage, error) {
+
 	var page CatalogNamespacePage
 	q := query
 	if err := catalogMetadataScope(q.Kind, q.Registry); err != nil {
@@ -234,6 +261,11 @@ func (r *Repository) ListCatalogNamespaces(ctx context.Context, packID string, q
 	}
 	if q.Limit < 1 || q.Limit > catalogNamespaceMaxLimit {
 		return page, ErrInvalidArgument
+	}
+	if m, e := r.mount(ctx, packID, query.Generation, ""); e != nil {
+		return CatalogNamespacePage{}, e
+	} else if m != nil {
+		return m.namespaces(q)
 	}
 	fingerprint := catalogNamespaceFingerprint(packID, q)
 	cursor := catalogNamespaceCursor{Count: -1}
@@ -302,6 +334,7 @@ func (r *Repository) ListCatalogNamespaces(ctx context.Context, packID string, q
 // generation. Membership rows already belong to the published view, so this
 // reads no definitions and no compatibility tag tables.
 func (r *Repository) ListCatalogTagSuggestions(ctx context.Context, packID string, query CatalogTagSuggestionQuery) (CatalogTagSuggestionPage, error) {
+
 	var page CatalogTagSuggestionPage
 	q := query
 	if err := catalogMetadataScope("tag", q.Registry); err != nil {
@@ -319,6 +352,11 @@ func (r *Repository) ListCatalogTagSuggestions(ctx context.Context, packID strin
 		return page, ErrInvalidArgument
 	}
 	page.Tags = []CatalogTagSuggestion{}
+	if m, e := r.mount(ctx, packID, query.Generation, ""); e != nil {
+		return CatalogTagSuggestionPage{}, e
+	} else if m != nil {
+		return m.suggestions(q)
+	}
 	err = r.WithReadTx(ctx, func(tx *Repository) error {
 		g, err := tx.queryGeneration(ctx, packID, q.Generation)
 		if err != nil {
@@ -354,6 +392,7 @@ func (r *Repository) ListCatalogTagSuggestions(ctx context.Context, packID strin
 // whole group once, using the same predicates, budgets and regex session as
 // /catalog/resources, so a condition cannot report two different numbers.
 func (r *Repository) CountCatalogFilters(ctx context.Context, packID string, query resourcefs.Query) (CatalogFilterCounts, error) {
+
 	var out CatalogFilterCounts
 	if query.Cursor != "" || query.Seek != "" || query.Text != "" || query.Namespace != "" || query.Source != "" || query.RelatedTo != "" {
 		return out, ErrInvalidArgument
@@ -364,6 +403,11 @@ func (r *Repository) CountCatalogFilters(ctx context.Context, packID string, que
 	}
 	if len(q.Filters) == 0 {
 		return out, ErrInvalidArgument
+	}
+	if m, e := r.mount(ctx, packID, query.Generation, ""); e != nil {
+		return CatalogFilterCounts{}, e
+	} else if m != nil {
+		return m.filterCounts(ctx, query)
 	}
 	session, err := newCatalogRegexSession(ctx, q)
 	if err != nil {

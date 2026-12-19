@@ -79,11 +79,16 @@ func verifyKindlingSamples(t *testing.T, ctx context.Context, a *API, pack strin
 			t.Errorf("missing %s", id)
 			continue
 		}
+		body, bodyErr := a.GetCatalogDefinition(ctx, pack, ref.Generation, ref.KeyID)
+		if bodyErr != nil || !bytes.Equal(original, []byte(body.RawText)) {
+			t.Errorf("raw byte mismatch %s %v", id, bodyErr)
+		}
+		r.Payload = json.RawMessage(body.RawText)
 		var expected, actual any
 		if json.Unmarshal(original, &expected) != nil || json.Unmarshal(r.Payload, &actual) != nil || !reflect.DeepEqual(expected, actual) {
 			t.Errorf("wrong selected definition for %s", id)
 		}
-		if r.Status != sample.status || (r.Type == "ae2:facade" && len(r.Refs) != 0) {
+		if r.Status != sample.status || (id == "ae2:special/facade" && len(r.Refs) != 0) || (id == "mekanism:steel_casing" && (len(r.Refs) != 10 || len(detail.Resource.Relations) != 10)) {
 			t.Errorf("unexpected static interpretation %s: %s %d", id, r.Status, len(r.Refs))
 		}
 		if detail.Recipe == nil || detail.Recipe.ParseStatus != r.Status || detail.DefinitionState == nil || detail.DefinitionState.RuntimeStatus != sample.runtimeStatus {
@@ -100,6 +105,11 @@ func verifyKindlingSamples(t *testing.T, ctx context.Context, a *API, pack strin
 		tagFound = true
 		names := slices.Clone(tag.Members)
 		slices.Sort(names)
+		for _, member := range names {
+			if !slices.ContainsFunc(c.Items, func(it CatalogItemView) bool { return it.ID == member && slices.Contains(it.Tags, tag.ID) }) {
+				t.Errorf("missing reverse tag on %s", member)
+			}
+		}
 		t.Logf("tag=%s status=%s members=%v", tag.ID, tag.Status, names)
 		if !slices.Equal(names, []string{"mekanism:ingot_osmium", "nuclearcraft:osmium_ingot"}) {
 			t.Errorf("unexpected effective osmium members %v", names)
@@ -114,6 +124,9 @@ func verifyKindlingSamples(t *testing.T, ctx context.Context, a *API, pack strin
 			t.Errorf("missing full-text query %q: %v", text, err)
 			continue
 		}
+		if text == "钢质机壳" && (page.Resources[0].ID != "mekanism:steel_casing" || page.Resources[0].Name != text) {
+			t.Error("Chinese exact match missing")
+		}
 		t.Logf("query=%q total=%d first=%s", text, *page.Total, page.Resources[0].ID)
 	}
 	icon, err := a.GetCatalogIcon(ctx, pack, "minecraft:clock")
@@ -125,6 +138,9 @@ func verifyKindlingSamples(t *testing.T, ctx context.Context, a *API, pack strin
 		t.Fatal(err)
 	}
 	width, height := preview.Bounds().Dx(), preview.Bounds().Dy()
+	if width != 32 || height != 32 {
+		t.Fatalf("unexpected preview %dx%d", width, height)
+	}
 	for _, frame := range []string{"00", "32"} {
 		raw := read("minecraft", "assets/minecraft/textures/item/clock_"+frame+".png")
 		img, err := png.Decode(bytes.NewReader(raw))

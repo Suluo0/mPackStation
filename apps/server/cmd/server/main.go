@@ -11,6 +11,7 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"runtime/debug"
 	"syscall"
 	"time"
 
@@ -27,6 +28,11 @@ import (
 var version = "dev"
 
 func main() {
+	// Keep collection pressure predictable during large mounted scans. An
+	// explicit operator setting still takes precedence over this soft limit.
+	if _, set := os.LookupEnv("GOMEMLIMIT"); !set {
+		debug.SetMemoryLimit(672 << 20)
+	}
 	addr := flag.String("addr", config.ListenAddr, "local listen address")
 	dataDir := flag.String("data", config.Default().DataDir, "data directory (db, cache, jars)")
 	configPath := flag.String("config", "", "config file path (default: the per-OS user config dir, see config.DefaultPath)")
@@ -154,8 +160,9 @@ func main() {
 	worker := task.NewWorker(queue, "server-worker")
 	worker.Kinds, worker.ExcludeKinds = indexKinds, true
 	idleWorker := task.NewWorker(queue, "index-worker")
-	idleWorker.Kinds, idleWorker.WaitForIdle = indexKinds, projectFiles.WaitForIndexIdle
-	idleWorker.IdleMax = time.Second
+	// Explicit catalog tasks do not wait for archive browsing to go idle.
+	idleWorker.Kinds = indexKinds
+	idleWorker.AfterRun = projectFiles.NotifyCatalogWorkerDone
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	projectDispatchDone := make(chan struct{})

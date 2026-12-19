@@ -1,3 +1,7 @@
+# WK3 挂载目录 · 2026-12-19
+
+当前入口见[决策](../decisions/ADR-2026-12-19-mounted-catalog.md)、[验收记录](../tests/mounted-catalog-2026-12-19.md)和[周清单](weekly-2026-12-07.md)。每个 JAR 只建紧凑事实与位置索引，SQLite 保留输入回执。旧库读兼容，避免重建或清空已有环境。下文保留早期验收时的现场和未决项。
+
 # WK3 续验 · 2026-12-19
 
 当前分支 `Suluo0/DEV_2612-WK3` 已更新到包含 WK2 的主分支 `93aadec` 并接续开发。先看 [WK3 记录](../tests/wk3-integration-2026-12-19.md)和[周清单](weekly-2026-12-07.md)。共享库、其他工作树和已占用的开发端口不动。本轮不启动游戏，跳过 Modrinth 上传相关测试。优先核对完整语义构建的剩余写放大、跨任务资源峰值及未登记文件的引用归属。
@@ -6,7 +10,7 @@
 
 当前分支为 `DEV_2612-WK2`。先读[本周清单](weekly-2026-12-07.md)和[验收记录](../tests/workbench-local-2026-12-12.md)。按仓库 `AGENTS.md`，仅在当前工作树调试，本机服务使用 `.tmp/dev-local/`。不访问共享库，不启动游戏。启动和恢复用模拟进程回归，配方和资源用离线样例与已有日志对照。
 
-仍需区分完整目录冷建与按需查配方。完整目录未达到 60 秒，排查可从已有的检查点采样及[写放大记录](../decisions/ADR-2026-10-14-parse-and-publication-write-amplification.md)开始。平台发布只验收到本机 HTTP 端点和浏览器夹具。下文保留十月各阶段记录。
+仍需区分完整目录冷建与按需查配方。完整目录未达到 60 秒，排查可从已有的检查点采样及[写放大记录](../../backup/decisions/ADR-2026-10-14-parse-and-publication-write-amplification.md)开始。平台发布只验收到本机 HTTP 端点和浏览器夹具。下文保留十月各阶段记录。
 
 # 原包定位索引已接入正式流程 · 2026-10-27
 
@@ -22,7 +26,7 @@
 
 Go全量两次复现未修改task锁等待测试SQLITE_BUSY；中间一次17包通过、单项连续5次通过，但最终16包通过/task失败，**全仓门禁未通过**，失败保留且不声称修复。Demo实包/交互烟测与13项测试通过；vet、tsc/build、边界/diff通过。生产、共享服务/数据库、原JAR未改，未提交推送。**当前等待用户验收Demo，不能自动接入生产。** 完整领域语义、图形界面、持久编辑/全依赖失效、生产级索引GC/内存预算仍不在已完成范围。
 
-详见[Demo烟测报告](../tests/demo-workspace-smoke-2026-10-15.md)、[证据](../tests/evidence/demo-workspace-2026-10-15/README.md)、[架构方案](../architecture/mounted-index-workspace-design-2026-10-15.md)。下方旧时间窗口保留。
+详见[Demo烟测报告](../tests/demo-workspace-smoke-2026-10-15.md)、[证据](../tests/evidence/demo-workspace-2026-10-15/README.md)、[架构方案](../../backup/architecture/mounted-index-workspace-design-2026-10-15.md)。下方旧时间窗口保留。
 
 # 轻量索引挂载Demo已实测 · 2026-10-14T13:29:58+08:00
 
@@ -36,7 +40,7 @@ Go全量两次复现未修改task锁等待测试SQLITE_BUSY；中间一次17包�
 
 主Agent已修真实模板漂移（100物品400→8 SQL、1事务、100条可读）及事务内SQL复用（同75模组CPU采样69.339→47.010秒）。正文双写已量化：75模组各175.3MB正文存两份、库约860MB。F-02/F-05/B-09仍开放，下一结构主线是单份来源事实与共享/增量投影，不继续靠小参数微调宣称60秒。
 
-Go16包/vet、前端tsc/build、HTTP边界、diff、原5项overlay及原子性/批写预算回归全部PASS。未新增migration、未动共享服务/库/原实例、未运行真实游戏、未提交或推送。详见[排查报告](../tests/catalog-performance-investigation-2026-10-14.md)、[证据](../tests/evidence/catalog-performance-investigation-2026-10-14/README.md)、[写放大ADR](../decisions/ADR-2026-10-14-parse-and-publication-write-amplification.md)。下方记录保留各自历史窗口。
+Go16包/vet、前端tsc/build、HTTP边界、diff、原5项overlay及原子性/批写预算回归全部PASS。未新增migration、未动共享服务/库/原实例、未运行真实游戏、未提交或推送。详见[排查报告](../tests/catalog-performance-investigation-2026-10-14.md)、[证据](../tests/evidence/catalog-performance-investigation-2026-10-14/README.md)、[写放大ADR](../../backup/decisions/ADR-2026-10-14-parse-and-publication-write-amplification.md)。下方记录保留各自历史窗口。
 
 # 主Agent接手修复与当前性能结论 · 2026-10-14T01:10:56+08:00
 

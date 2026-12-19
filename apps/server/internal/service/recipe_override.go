@@ -102,6 +102,9 @@ func (a *API) GetRecipeOverride(ctx context.Context, packID, id string) (RecipeO
 
 // SaveRecipeOverride uses the same journal and revision fence as project files.
 func (a *API) SaveRecipeOverride(ctx context.Context, packID, id, key string, in SaveRecipeOverrideInput) (RecipeOverride, error) {
+	// A new override goes through createProjectFileEntry with an already
+	// bound root, bypassing the public CreateProjectFile wrapper.
+	defer a.wakeProjectDispatcher()
 	target, err := recipeOverridePath(id)
 	if err != nil {
 		return RecipeOverride{}, err

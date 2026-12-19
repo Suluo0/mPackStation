@@ -169,29 +169,51 @@ OR (s.selection_id IS NULL AND json_extract(s.descriptor,'$.resource_indexed')=1
 	if err := errors.Join(rows.Err(), rows.Close()); err != nil {
 		return nil, "", err
 	}
-	for index := range manifest {
-		source := &manifest[index]
-		inputHash := sha256.New()
-		inputs, err := r.db.QueryContext(ctx, `SELECT i.input_no,i.role,i.logical_path,f.sha256 FROM source_inputs i JOIN file_objects f ON f.id=i.file_id WHERE i.pack_id=? AND i.source_id=? ORDER BY i.input_no`, packID, source.SourceID)
-		if err != nil {
-			return nil, "", err
-		}
-		for inputs.Next() {
-			var n int
-			var role, path, digest string
-			if err := inputs.Scan(&n, &role, &path, &digest); err != nil {
-				inputs.Close()
-				return nil, "", err
-			}
-			part, _ := json.Marshal([]any{n, role, path, digest})
-			_, _ = inputHash.Write(part)
-		}
-		if err := errors.Join(inputs.Err(), inputs.Close()); err != nil {
-			return nil, "", err
-		}
-		source.InputFingerprint = hex.EncodeToString(inputHash.Sum(nil))
+	ids := make([]string, len(manifest))
+	for i := range manifest {
+		ids[i] = manifest[i].SourceID
+	}
+	parts, err := r.catalogInputTuples(ctx, packID, ids)
+	if err != nil {
+		return nil, "", err
+	}
+	for i := range manifest {
+		source := &manifest[i]
+		sum := sha256.Sum256(parts[source.SourceID])
+		source.InputFingerprint = hex.EncodeToString(sum[:])
 	}
 	body, _ := json.Marshal(manifest)
 	digest := sha256.Sum256(body)
 	return manifest, hex.EncodeToString(digest[:]), nil
+}
+
+// One ordered read for the selected sources, including unresolved inputs.
+// JSON tuples keep the legacy fingerprint byte-for-byte even for paths
+// containing delimiters. Never fetch historical sources from another view.
+func (r *Repository) catalogInputTuples(ctx context.Context, pack string, ids []string) (map[string][]byte, error) {
+	selected, err := json.Marshal(ids)
+	if err != nil {
+		return nil, err
+	}
+	rows, err := r.db.QueryContext(ctx, `SELECT i.source_id,i.input_no,i.role,i.logical_path,f.sha256
+ FROM json_each(?) selected CROSS JOIN source_inputs i JOIN file_objects f ON f.id=i.file_id
+ WHERE i.pack_id=? AND i.source_id=selected.value ORDER BY i.source_id,i.input_no`, string(selected), pack)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	parts := make(map[string][]byte, len(ids))
+	for rows.Next() {
+		var n int
+		var id, role, path, digest string
+		if err := rows.Scan(&id, &n, &role, &path, &digest); err != nil {
+			return nil, err
+		}
+		part, err := json.Marshal([]any{n, role, path, digest})
+		if err != nil {
+			return nil, err
+		}
+		parts[id] = append(parts[id], part...)
+	}
+	return parts, errors.Join(rows.Err(), rows.Close())
 }

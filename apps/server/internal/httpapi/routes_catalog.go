@@ -220,7 +220,7 @@ func registerCatalogRoutes(mux *http.ServeMux, app *service.API) {
 		_, _ = w.Write(icon.Data)
 	})
 	mux.HandleFunc("GET /api/packs/{packId}/catalog/stats", func(w http.ResponseWriter, r *http.Request) {
-		result, err := app.GetCatalogStats(r.Context(), r.PathValue("packId"), r.URL.Query().Get("generation"))
+		result, err := app.GetCatalogStatsForLocale(r.Context(), r.PathValue("packId"), r.URL.Query().Get("generation"), r.URL.Query().Get("locale"))
 		if err != nil {
 			writeError(w, r, err)
 			return

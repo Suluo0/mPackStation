@@ -1,0 +1,45 @@
+[
+  {
+    "sha256": "0f69ce0d31caa4f31e1fa4959541120121e27c652cd2d954839af6b5162f0c70",
+    "evidence": "assets/quark/lang/fi_fi.json",
+    "keys": [
+      "item.quark.root_item"
+    ]
+  },
+  {
+    "sha256": "90796df69bfb39b1a9c79edbfa01c2425e5b86aea47dc55ebdcbf30e88f47592",
+    "evidence": "assets/ars_nouveau/lang/af_za.json",
+    "keys": [
+      "item.ars_nouveau.bucket_of_source"
+    ]
+  },
+  {
+    "sha256": "aa418cb320104f6371ba5b3bb1a7c34568f7ff4226a34387ca87409d20ec1f4b",
+    "evidence": "assets/supplementaries/lang/fr_fr.json",
+    "keys": [
+      "item.supplementaries.cannon_boat_acacia",
+      "item.supplementaries.cannon_boat_birch",
+      "item.supplementaries.cannon_boat_cherry",
+      "item.supplementaries.cannon_boat_dark_oak",
+      "item.supplementaries.cannon_boat_jungle",
+      "item.supplementaries.cannon_boat_mangrove",
+      "item.supplementaries.cannon_boat_spruce",
+      "item.supplementaries.way_sign_bamboo",
+      "item.supplementaries.way_sign_cherry"
+    ]
+  },
+  {
+    "sha256": "c76a257fdf5da2bf2c21dcc4e474a7a1ff11202a13fca02fedc97e329426e517",
+    "evidence": "assets/naturesaura/lang/ru_ru.json",
+    "keys": [
+      "item.naturesaura.book"
+    ]
+  },
+  {
+    "sha256": "d0348d1bbf15cd7f8ec5821457887240150d073fb5f612bc70f9517515225d10",
+    "evidence": "assets/vinery/lang/pl_pl.json",
+    "keys": [
+      "item.vinery.applesauce"
+    ]
+  }
+]

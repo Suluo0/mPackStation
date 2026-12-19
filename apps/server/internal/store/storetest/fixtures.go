@@ -21,9 +21,15 @@ const (
 	ReleasedIcons
 	BlobLocations
 	ParseRuns
+	ArchiveRows
+	MountedProjections
+	Generations
 )
 
 var counts = [...]string{
+	ArchiveRows:        "SELECT (SELECT count(*) FROM mod_content)+(SELECT count(*) FROM content_definitions)",
+	MountedProjections: "SELECT (SELECT count(*) FROM catalog_query_entries)+(SELECT count(*) FROM catalog_query_terms)+(SELECT count(*) FROM catalog_icons)+(SELECT count(*) FROM catalog_entries)",
+	Generations:        "SELECT count(*) FROM catalog_generations",
 	RunTargets:         "SELECT COUNT(*) FROM pack_run_artifacts",
 	BlockedConflicts:   "SELECT COUNT(*) FROM delivery_checks WHERE status='blocked' AND kind='conflict'",
 	BuildArtifacts:     "SELECT COUNT(*) FROM artifacts",
@@ -102,4 +108,14 @@ FROM catalog_query_entries q JOIN catalog_query_name_orders n
  ON n.pack_id=q.pack_id AND n.generation_id=COALESCE(q.term_owner,q.generation_id) AND n.key_id=q.key_id
 WHERE q.pack_id=? AND q.generation_id=?
 ORDER BY n.locale,n.kind,n.registry,n.name_order,n.base_order,q.resource_id`, pack, generation)
+}
+
+// RejectAlphaReceipt injects a failure after the scoped evidence write.
+// This trigger exists only in the caller's disposable test database.
+func RejectAlphaReceipt(t testing.TB, db *sql.DB) func() {
+	t.Helper()
+	exec(t, db, `CREATE TRIGGER refuse_alpha_success BEFORE INSERT ON mod_content_runs
+	WHEN NEW.status='succeeded' AND EXISTS(SELECT 1 FROM pack_mods WHERE pack_id=NEW.pack_id AND id=NEW.mod_id AND file_name='alpha.jar')
+	BEGIN SELECT RAISE(ABORT,'refused test receipt'); END`)
+	return func() { exec(t, db, "DROP TRIGGER refuse_alpha_success") }
 }

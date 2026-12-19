@@ -9,7 +9,7 @@ type Reader<T> = (client: CatalogResourceClient, query: CatalogQuery & {generati
 const noSubscribe = () => () => {};
 const noRevision = () => 0;
 const noState = () => null;
-const items: Reader<CatalogListItem> = (client, query, signal): Promise<CatalogItemPage> => client.itemPage(query, signal);
+const items: Reader<CatalogListItem> = (client, query, signal): Promise<CatalogItemPage> => client.itemPage(query, signal, true);
 const resources: Reader<CatalogResourceSummary> = async (client, query, signal) => {
   const page = await client.page(query, signal);
   return {...page, items: page.resources};

@@ -32,7 +32,7 @@ export function ModeIndex() {
 function CatalogTable({q, ns, view}: {q: string; ns: string | null; view: 'grid' | 'table'}) {
   const patch = useUrlPatch();
   const {packId, f, fmode, sort, dir, fs} = useUrlState();
-  const {rebuild} = useCatalog();
+  const {rebuild, locale, setLocale} = useCatalog();
   const {window: dataWindow, state, scope} = useCatalogItemWindow({q, ns: ns ?? undefined, f: f ?? undefined,
     fmode: fmode === 'or' ? 'or' : 'and', sort: sort === 'id' || sort === 'name' || sort === 'type' ? sort : 'def',
     dir: dir === 'desc' ? 'desc' : 'asc'});
@@ -82,6 +82,10 @@ function CatalogTable({q, ns, view}: {q: string; ns: string | null; view: 'grid'
           </span>
         )}
         {fs === '1' && <FilterBuilder/>}
+        <select className="p-input" value={locale} aria-label="目录语言" onChange={event=>setLocale(event.target.value)} style={{width:98}}>
+          <option value="zh_cn">简体中文</option>
+          <option value="en_us">English</option>
+        </select>
         <select className="p-input" value={sort} onChange={e => patch({sort: e.target.value === 'def' ? null : e.target.value})} style={{width: 92}} title="排序">
           <option value="def">默认排序</option>
           <option value="name">按名称</option>
