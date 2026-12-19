@@ -13,6 +13,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -24,7 +25,15 @@ import (
 // Exercise replacement and undo without writing into the selected instance.
 // The changed JAR is only for the static archive reader and must never be run.
 func TestRealArchiveRecipeRefresh(t *testing.T) {
-	ctx, cancel := context.WithTimeout(t.Context(), 3*time.Minute)
+	var soak time.Duration
+	if requested := os.Getenv("MPACK_REAL_ARCHIVE_SOAK"); requested != "" {
+		d, err := time.ParseDuration(requested)
+		if err != nil || d <= 0 || d > time.Hour {
+			t.Fatal("expected a positive soak duration up to 1h", requested)
+		}
+		soak = d
+	}
+	ctx, cancel := context.WithTimeout(t.Context(), 3*time.Minute+soak)
 	defer cancel()
 	f := openRealArchiveFixture(t, ctx)
 	repo := store.NewRepository(f.db)
@@ -128,13 +137,16 @@ func TestRealArchiveRecipeRefresh(t *testing.T) {
 	}
 	var lastRevision string
 	var previous int64
-	for i, step := range []struct {
+	versions := []struct {
 		mod            store.PackModRecord
 		target, absent string
 		want           []byte
 	}{
-		{original, oldID, newID, raw}, {changed, newID, oldID, updated}, {original, oldID, newID, raw},
-	} {
+		{original, oldID, newID, raw}, {changed, newID, oldID, updated},
+	}
+	var warmed time.Time
+	for i := 0; ; i++ {
+		step := versions[i%2]
 		start := time.Now()
 		if i > 0 {
 			check(repo.UpdatePackMod(ctx, step.mod))
@@ -181,7 +193,26 @@ func TestRealArchiveRecipeRefresh(t *testing.T) {
 		if growth := index.Size() - previous; index.Size() <= 0 || (i > 0 && (growth < 0 || growth > 64<<10)) {
 			t.Fatal("unexpected index growth", growth)
 		}
+		if i > 2 && index.Size() != previous {
+			t.Fatalf("warm selection %d rewrote the index: %d -> %d", i, previous, index.Size())
+		}
 		t.Logf("step=%d first_ready=%d selected=%s admit=%s first=%s all195=%s index=%d appended=%d", i, firstReady, step.mod.SHA1, admit, first, all, index.Size(), index.Size()-previous)
 		previous = index.Size()
+		// Start timing only after both revisions have been indexed. Always
+		// finish with the original selected and its exact bytes verified.
+		if i == 2 {
+			warmed = time.Now()
+		}
+		if i >= 2 && i%2 == 0 {
+			elapsed := time.Since(warmed)
+			if soak > 0 && ((i-2)%100 == 0 || elapsed >= soak) {
+				var mem runtime.MemStats
+				runtime.ReadMemStats(&mem)
+				t.Logf("warm_switches=%d elapsed=%s heap_bytes=%d goroutines=%d index_bytes=%d", i-2, elapsed, mem.HeapAlloc, runtime.NumGoroutine(), previous)
+			}
+			if elapsed >= soak {
+				break
+			}
+		}
 	}
 }
