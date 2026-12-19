@@ -12,6 +12,7 @@ import (
 	"github.com/Suluo0/mPackStation/modules/resourcefs"
 	"mpackstation/internal/provider"
 	"mpackstation/internal/store"
+	"mpackstation/internal/store/storetest"
 	"mpackstation/internal/task"
 )
 
@@ -308,10 +309,7 @@ func (p modCatalogReleaseProvider) Download(_ context.Context, request provider.
 func TestModCatalogSelectionRefreshUsesCurrentlySelectedRelease(t *testing.T) {
 	f := newModCatalogFixture(t, true)
 	ctx := t.Context()
-	var previous string
-	if err := f.db.QueryRow("SELECT current_generation_id FROM packs WHERE id=?", f.packID).Scan(&previous); err != nil {
-		t.Fatal(err)
-	}
+	previous := storetest.CurrentGeneration(t, f.db, f.packID)
 	archives := map[string][]byte{}
 	for version, name := range map[string]string{"1": "First Release", "2": "Second Release"} {
 		archives[version] = libraryTestJar(t, map[string][]byte{
@@ -338,13 +336,9 @@ func TestModCatalogSelectionRefreshUsesCurrentlySelectedRelease(t *testing.T) {
 	}
 	f.assertItem(t, "bravo", true)
 	// Switching one selection reuses the untouched sources' search rows.
-	var borrowed, newRows int
-	if err := f.db.QueryRow(`SELECT count(*) FILTER(WHERE q.term_owner=? AND q.resource_id IN ('alpha:anchor','bravo:anchor')),
-	count(*) FILTER(WHERE q.term_owner IS NULL AND q.resource_id='versioned:anchor')
-	FROM catalog_query_entries q JOIN packs p ON p.id=q.pack_id AND q.generation_id=p.current_generation_id
-	WHERE p.id=? AND q.registry='item' AND q.kind='item_model'`, previous, f.packID).Scan(&borrowed, &newRows); err != nil || borrowed != 2 || newRows != 1 {
-		t.Fatalf("borrowed=%d new=%d err=%v", borrowed, newRows, err)
-	}
+	storetest.RequireTermOwner(t, f.db, f.packID, "alpha:anchor", previous)
+	storetest.RequireTermOwner(t, f.db, f.packID, "bravo:anchor", previous)
+	storetest.RequireTermOwner(t, f.db, f.packID, "versioned:anchor", "")
 	var runs int
 	if err := f.db.QueryRow("SELECT count(*) FROM mod_content_runs WHERE pack_id=? AND mod_id=? AND status='succeeded'", f.packID, mod.ID).Scan(&runs); err != nil || runs != 1 {
 		t.Fatalf("intermediate release was parsed: count=%d, %v", runs, err)

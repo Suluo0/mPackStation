@@ -16,6 +16,7 @@ import (
 
 	"mpackstation/internal/provider"
 	"mpackstation/internal/store"
+	"mpackstation/internal/store/storetest"
 )
 
 // Opt-in real-byte probe; reads existing selected archives only. It deliberately
@@ -130,11 +131,7 @@ ON g.pack_id=p.id AND g.id=p.current_generation_id WHERE p.id=? AND g.status='re
 		t.Fatal(err)
 	}
 	evidence["completeness"] = completeness
-	rows, err := db.QueryContext(ctx, `SELECT n.locale,n.kind,n.registry,n.name_order,n.base_order,q.resource_id
-FROM catalog_query_entries q JOIN catalog_query_name_orders n
- ON n.pack_id=q.pack_id AND n.generation_id=COALESCE(q.term_owner,q.generation_id) AND n.key_id=q.key_id
-WHERE q.pack_id=? AND q.generation_id=?
-ORDER BY n.locale,n.kind,n.registry,n.name_order,n.base_order,q.resource_id`, pack, generation)
+	rows, err := storetest.PublishedNameOrders(ctx, db, pack, generation)
 	if err != nil {
 		t.Fatal(err)
 	}

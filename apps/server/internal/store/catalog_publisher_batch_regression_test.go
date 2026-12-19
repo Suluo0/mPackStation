@@ -124,20 +124,24 @@ func TestPublisherBatchesMixedProjections(t *testing.T) {
 	for table, want := range map[string]int{
 		"catalog_query_terms": 11*resources + 1, "catalog_query_pinyin": 4 * resources,
 		"catalog_query_pinyin_syllables": 24 * resources, "catalog_tag_member_evidence": resources,
-		"catalog_icons": resources,
+		"catalog_icons": resources, "catalog_tag_members": resources,
 	} {
 		query := `SELECT count(*) FROM ` + table + ` WHERE pack_id='journal-pack' AND generation_id=?`
 		if table == "catalog_query_terms" {
-			// The shared tag keeps its original search terms while membership changes.
-			query = `SELECT count(*) FROM catalog_query_entries q JOIN catalog_query_terms t
-              ON t.pack_id=q.pack_id AND t.key_id=q.key_id AND t.generation_id=COALESCE(q.term_owner,q.generation_id)
-              WHERE q.pack_id='journal-pack' AND q.generation_id=?`
-			if inherited := tagMemberRows(t, f.db, "SELECT count(*) FROM catalog_query_entries WHERE term_owner IS NOT NULL AND generation_id=?", generation); inherited != 1 {
-				t.Errorf("inherited %d keys, want exactly the tag", inherited)
+			// The tag ID is unchanged, but its status and entire member set changed.
+			// Terms and membership must now come from the same fresh owner.
+			if inherited := tagMemberRows(t, f.db, "SELECT count(*) FROM catalog_query_entries WHERE pack_id='journal-pack' AND term_owner IS NOT NULL AND generation_id=?", generation); inherited != 0 {
+				t.Errorf("inherited %d keys despite replacing every projection", inherited)
 			}
 		}
 		if got := tagMemberRows(t, f.db, query, generation); got != want {
 			t.Errorf("%s rows=%d, want %d", table, got, want)
+		}
+	}
+	for _, member := range tagMemberCatalogMembers {
+		ids, err := f.repo.ReadCatalogResourceTagIDs(ctx, "journal-pack", generation, detailKeyID("item_model", "item", member))
+		if err != nil || len(ids) != 0 {
+			t.Errorf("obsolete member %s returned tags %v, err=%v", member, ids, err)
 		}
 	}
 }

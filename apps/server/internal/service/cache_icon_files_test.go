@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	"mpackstation/internal/store/storetest"
 	"mpackstation/internal/task"
 )
 
@@ -32,12 +33,12 @@ func TestIconPackReclaimedOnlyAfterAllExtentsExpire(t *testing.T) {
 	add := func(id, path string) {
 		t.Helper()
 		sha := fmt.Sprintf("%x", sha1.Sum([]byte(id)))
-		mustExec(t, f.db, "INSERT INTO file_objects(id,sha1,sha256,size_bytes,created_at) VALUES(?,?,?,?,1)", id, sha, sha256Hex([]byte(id)), len(id))
-		mustExec(t, f.db, "INSERT INTO file_locations(file_id,location,availability,verified_at) VALUES(?,?,'available',1)", id, path)
+		storetest.SeedFile(t, f.db, id, sha, sha256Hex([]byte(id)), len(id))
+		storetest.SeedFileLocation(t, f.db, id, path)
 	}
 	release := func(id string) {
 		t.Helper()
-		mustExec(t, f.db, "INSERT INTO released_icon_locations(file_id,location,released_at) SELECT file_id,location,? FROM file_locations WHERE file_id=?", now.UnixMilli(), id)
+		storetest.ReleaseIcon(t, f.db, id, now.UnixMilli())
 	}
 	for i, part := range parts {
 		add(part, fmt.Sprintf("%s/%d", pack, i*4))
@@ -73,7 +74,7 @@ func TestIconPackReclaimedOnlyAfterAllExtentsExpire(t *testing.T) {
 	now = now.Add(8 * 24 * time.Hour)
 	run()
 	assert(pack, false)
-	projectIndexCount(t, f.db, "SELECT COUNT(*) FROM released_icon_locations", 0)
-	projectIndexCount(t, f.db, "SELECT COUNT(*) FROM file_locations WHERE location LIKE 'blobs/%'", 0)
+	storetest.RequireCount(t, f.db, storetest.ReleasedIcons, 0)
+	storetest.RequireCount(t, f.db, storetest.BlobLocations, 0)
 	run()
 }

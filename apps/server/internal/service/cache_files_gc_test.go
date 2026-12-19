@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"mpackstation/internal/store"
+	"mpackstation/internal/store/storetest"
 	"mpackstation/internal/task"
 )
 
@@ -128,12 +129,10 @@ func TestCacheGCRespectsBlobGraceReferencesAndRemoteExpiry(t *testing.T) {
 		path, err := blobs.Location(hash)
 		check(err)
 		files[id] = filepath.Join(f.app.dataDir, filepath.FromSlash(path))
-		_, err = f.db.Exec("INSERT INTO jar_index(sha1,sha256,file_path,size_bytes,parsed_at) VALUES(?,?,?,?,1)", hash, sha256Hex(data), path, len(data))
-		check(err)
+		storetest.SeedJar(t, f.db, hash, sha256Hex(data), path, len(data))
 	}
 	link := func(id string) {
-		_, err := f.db.Exec("INSERT INTO file_objects(id,sha1,sha256,size_bytes,created_at) VALUES(?,?,?,?,1)", id, digest[id], sha256Hex([]byte(id)), len(id))
-		check(err)
+		storetest.SeedFile(t, f.db, id, digest[id], sha256Hex([]byte(id)), len(id))
 	}
 	link("linked")
 	for _, id := range []string{"expired-remote", "stale-remote", "shared", "modified-remote", "foreign"} {
@@ -151,8 +150,7 @@ func TestCacheGCRespectsBlobGraceReferencesAndRemoteExpiry(t *testing.T) {
 			stamp = now.Add(-2 * time.Hour)
 		}
 		insert := func(key string) {
-			_, err := f.db.Exec("INSERT INTO remote_cache(cache_key,provider,payload_path,payload_sha256,size_bytes,fetched_at,ttl_seconds) VALUES(?,'modrinth',?,?,?,?,3600)", key, path, sha, len(data), stamp.UnixMilli())
-			check(err)
+			storetest.SeedRemoteCache(t, f.db, key, path, sha, len(data), stamp.UnixMilli())
 		}
 		insert(id)
 		if id == "shared" {
@@ -172,9 +170,9 @@ func TestCacheGCRespectsBlobGraceReferencesAndRemoteExpiry(t *testing.T) {
 	for _, id := range []string{"expired", "stale-remote", "shared", "modified-remote", "foreign", "linked"} {
 		assert(id, true)
 	}
-	projectIndexCount(t, f.db, "SELECT COUNT(*) FROM blob_grace", 3)
+	storetest.RequireCount(t, f.db, storetest.BlobGrace, 3)
 	link("rebound")
-	projectIndexCount(t, f.db, "SELECT COUNT(*) FROM blob_grace", 2)
+	storetest.RequireCount(t, f.db, storetest.BlobGrace, 2)
 	check(os.WriteFile(files["changed"], []byte("Changed"), 0600))
 	now = now.Add(8 * 24 * time.Hour)
 	run()
@@ -183,11 +181,11 @@ func TestCacheGCRespectsBlobGraceReferencesAndRemoteExpiry(t *testing.T) {
 	for _, id := range []string{"changed", "rebound", "linked", "shared", "modified-remote", "foreign"} {
 		assert(id, true)
 	}
-	projectIndexCount(t, f.db, "SELECT COUNT(*) FROM jar_index", 3)
-	projectIndexCount(t, f.db, "SELECT COUNT(*) FROM blob_grace WHERE attempts=1 AND last_error<>''", 1)
+	storetest.RequireCount(t, f.db, storetest.JarIndex, 3)
+	storetest.RequireCount(t, f.db, storetest.RetainedBlobErrors, 1)
 	if _, err := blobs.OpenCacheDirectory(fmt.Sprintf("../blobs/aa/%x", sha1.Sum([]byte("foreign")))); err == nil {
 		t.Fatal("accepted traversal")
 	}
 	run()
-	projectIndexCount(t, f.db, "SELECT COUNT(*) FROM jar_index", 3)
+	storetest.RequireCount(t, f.db, storetest.JarIndex, 3)
 }

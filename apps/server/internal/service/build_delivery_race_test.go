@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"mpackstation/internal/store"
+	"mpackstation/internal/store/storetest"
 )
 
 func TestBuildRechecksDeliveryOnAdmissionRegistrationAndReuse(t *testing.T) {
@@ -23,7 +24,7 @@ func TestBuildRechecksDeliveryOnAdmissionRegistrationAndReuse(t *testing.T) {
 				if _, err := app.BuildPack(ctx, in); err != nil {
 					t.Fatal(err)
 				}
-				mustExec(t, db, "DELETE FROM pack_run_artifacts WHERE pack_id=?", pack)
+				storetest.ClearRunTarget(t, db, pack)
 			}
 			// A second invocation records a block after the initial read, just
 			// before this build gets its writer. No sleeps or concurrent I/O.
@@ -45,10 +46,10 @@ func TestBuildRechecksDeliveryOnAdmissionRegistrationAndReuse(t *testing.T) {
 			if _, err := build.BuildPack(ctx, in); !errors.Is(err, ErrDeliveryBlocked) || calls != blockAt {
 				t.Fatalf("calls=%d build error=%v", calls, err)
 			}
-			projectIndexCount(t, db, "SELECT COUNT(*) FROM pack_run_artifacts", 0)
-			projectIndexCount(t, db, "SELECT COUNT(*) FROM delivery_checks WHERE status='blocked' AND kind='conflict'", 1)
+			storetest.RequireCount(t, db, storetest.RunTargets, 0)
+			storetest.RequireCount(t, db, storetest.BlockedConflicts, 1)
 			if stage != "reuse" {
-				projectIndexCount(t, db, "SELECT COUNT(*) FROM artifacts", 0)
+				storetest.RequireCount(t, db, storetest.BuildArtifacts, 0)
 			}
 			if _, err := app.RunDeliveryChecks(ctx, pack, version, nil); err != nil {
 				t.Fatal(err)
@@ -56,8 +57,8 @@ func TestBuildRechecksDeliveryOnAdmissionRegistrationAndReuse(t *testing.T) {
 			if _, err := app.BuildPack(ctx, in); err != nil {
 				t.Fatal("retry after new checks", err)
 			}
-			projectIndexCount(t, db, "SELECT COUNT(*) FROM artifacts", 1)
-			projectIndexCount(t, db, "SELECT COUNT(*) FROM pack_run_artifacts", 1)
+			storetest.RequireCount(t, db, storetest.BuildArtifacts, 1)
+			storetest.RequireCount(t, db, storetest.RunTargets, 1)
 		})
 	}
 }

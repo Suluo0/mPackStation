@@ -15,6 +15,7 @@ import (
 
 	"mpackstation/internal/provider"
 	"mpackstation/internal/store"
+	"mpackstation/internal/store/storetest"
 )
 
 // Saturate the process across independent API instances. An operation that
@@ -124,7 +125,7 @@ func TestRealConcurrentArchiveBudget(t *testing.T) {
 	runTwoParsingWorkers(t, 8*time.Minute, fixtures[0], fixtures[1], fixtures[2])
 	for _, f := range fixtures {
 		check(store.CheckIntegrity(f.db))
-		projectIndexCount(t, f.db, "SELECT COUNT(*) FROM mod_content_runs", 1)
+		storetest.RequireCount(t, f.db, storetest.ParseRuns, 1)
 	}
 }
 
@@ -170,7 +171,7 @@ func runTwoParsingWorkers(t *testing.T, limit time.Duration, f1, f2, f3 *modCata
 	if _, err := f3.app.ParseModContentSync(wait, f3.packID, f3.alphaID); !errors.Is(err, context.DeadlineExceeded) {
 		t.Fatalf("third parse got %v", err)
 	}
-	projectIndexCount(t, f3.db, "SELECT COUNT(*) FROM mod_content_runs", 0)
+	storetest.RequireCount(t, f3.db, storetest.ParseRuns, 0)
 	close(release)
 	for range 2 {
 		if err := <-done; err != nil {
