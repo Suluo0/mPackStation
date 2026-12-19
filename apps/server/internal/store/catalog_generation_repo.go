@@ -178,7 +178,7 @@ func (r *Repository) publishCatalogGeneration(ctx context.Context, packID string
 	if err != nil {
 		return err
 	}
-	if err = writer.prepareTerms(ctx, packID, catalog); err != nil {
+	if err = writer.prepareTerms(ctx, packID, catalog, winners); err != nil {
 		return err
 	}
 	entryKeys := map[string]string{}
@@ -348,6 +348,11 @@ func (r *Repository) publishCatalogGeneration(ctx context.Context, packID string
 			memberKey, err := ensureEntry(kind, tag.Registry, member, "available", "", "", "")
 			if err != nil {
 				return err
+			}
+			// Each member needs a current entry even if its edge and the
+			// selected-definition evidence are inherited from the base.
+			if writer.terms.borrowed[tagKey] {
+				continue
 			}
 			if err := writer.exec(`INSERT OR IGNORE INTO catalog_tag_members(pack_id,generation_id,tag_key_id,member_key_id,certainty) VALUES(?,?,?,?,?)`, packID, generationID, tagKey, memberKey, memberCertainty); err != nil {
 				return err

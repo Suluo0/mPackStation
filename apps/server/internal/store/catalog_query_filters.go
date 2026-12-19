@@ -154,5 +154,5 @@ func (b *catalogMatchBuilder) tag(query string, concepts []string) string {
 	}
 	return `SELECT tm.member_key_id AS key_id,MIN(m.score) AS score FROM catalog_tag_members tm
    JOIN (` + stmt + `) m ON m.key_id=tm.tag_key_id
-   WHERE tm.pack_id=:pack AND tm.generation_id=:generation AND tm.certainty='confirmed' GROUP BY tm.member_key_id`
+   WHERE tm.pack_id=:pack AND ` + b.projectionOwner("tm", "tag_key_id") + ` AND tm.certainty='confirmed' GROUP BY tm.member_key_id`
 }

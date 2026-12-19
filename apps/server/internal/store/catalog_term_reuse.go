@@ -33,12 +33,14 @@ type catalogTermPlan struct {
 	base     string
 	previous map[string][32]byte
 	recipes  map[string][32]byte
+	tags     map[string]CatalogTag
+	winners  map[string]string
 	names    map[string][]CatalogName
 	byKey    map[string][]CatalogName
 	borrowed map[string]bool
 }
 
-func (w *catalogBatchWriter) prepareTerms(ctx context.Context, pack string, c Catalog) error {
+func (w *catalogBatchWriter) prepareTerms(ctx context.Context, pack string, c Catalog, winners map[string]string) error {
 	p := &w.terms
 	p.names = make(map[string][]CatalogName)
 	p.byKey = make(map[string][]CatalogName)
@@ -65,8 +67,14 @@ func (w *catalogBatchWriter) prepareTerms(ctx context.Context, pack string, c Ca
 	for _, block := range c.Blocks {
 		p.names[catalogEntryIdentity("item_model", "block", block.ID, "")] = block.Names
 	}
+	p.tags = make(map[string]CatalogTag, len(c.Tags))
+	p.winners = winners
 	for _, tag := range c.Tags {
-		p.names[catalogEntryIdentity("tag", tag.Registry, tag.ID, "")] = tag.Names
+		key := catalogEntryIdentity("tag", tag.Registry, tag.ID, "")
+		if _, duplicate := p.tags[key]; duplicate {
+			return ErrInvalidArgument
+		}
+		p.names[key], p.tags[key] = tag.Names, tag
 	}
 	// A child may combine locales from two physical generations. Validate
 	// the union of actual labels, including those not rewritten this time.
@@ -124,7 +132,16 @@ func (p *catalogTermPlan) identity(key, mapKey string) ([]byte, any) {
 		}
 	}
 	digest, isRecipe := p.recipes[mapKey]
-	if !isRecipe {
+	if tag, ok := p.tags[mapKey]; ok {
+		// A nested edit can change effective memberships even if this
+		// definition is unchanged. Evidence also pins the winner's ID.
+		encoded, _ := json.Marshal(struct {
+			Names                     []CatalogName
+			Members                   []string
+			Status, Certainty, Winner string
+		}{labels, tag.Members, tag.Status, tag.MemberCertainty, p.winners[key]})
+		digest = sha256.Sum256(encoded)
+	} else if !isRecipe {
 		encoded, _ := json.Marshal(labels)
 		digest = sha256.Sum256(encoded)
 	}

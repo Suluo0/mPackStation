@@ -75,7 +75,7 @@ func (r *Repository) ReadCatalogGeneration(ctx context.Context, packID, requeste
 			switch {
 			case kind == "item_model" && registry == "item":
 				item := CatalogItem{ID: id, KeyID: key, Evidence: completeness, Source: source, ModelPath: path, IconStatus: iconStatus, IconReason: iconReason, Names: names, Tags: []string{}}
-				tagRows, x := tx.db.QueryContext(ctx, `SELECT t.resource_id FROM catalog_tag_members m JOIN catalog_query_entries t ON t.pack_id=m.pack_id AND t.generation_id=m.generation_id AND t.key_id=m.tag_key_id WHERE m.pack_id=? AND m.generation_id=? AND m.member_key_id=? AND m.certainty='confirmed' ORDER BY t.resource_id`, packID, g.id, key)
+				tagRows, x := tx.db.QueryContext(ctx, `SELECT t.resource_id`+catalogMemberTagsFrom+` AND m.certainty='confirmed' ORDER BY t.resource_id`, packID, g.id, key)
 				if x != nil {
 					return x
 				}
@@ -121,7 +121,7 @@ func (r *Repository) ReadCatalogGeneration(ctx context.Context, packID, requeste
 					continue
 				}
 				tag := CatalogTag{Registry: registry, ID: id, Status: availability, Names: names, Diagnostics: []string{}, Members: []string{}}
-				memberRows, x := tx.db.QueryContext(ctx, `SELECT e.resource_id FROM catalog_tag_members m JOIN catalog_query_entries e ON e.pack_id=m.pack_id AND e.generation_id=m.generation_id AND e.key_id=m.member_key_id WHERE m.pack_id=? AND m.generation_id=? AND m.tag_key_id=? AND m.certainty='confirmed' ORDER BY e.resource_id`, packID, g.id, key)
+				memberRows, x := tx.db.QueryContext(ctx, `SELECT e.resource_id FROM catalog_tag_members m JOIN catalog_query_entries e ON e.pack_id=m.pack_id AND e.generation_id=?2 AND e.key_id=m.member_key_id WHERE m.pack_id=?1 AND m.generation_id=(SELECT COALESCE(t.term_owner,t.generation_id) FROM catalog_query_entries t WHERE t.pack_id=?1 AND t.generation_id=?2 AND t.key_id=?3) AND m.tag_key_id=?3 AND m.certainty='confirmed' ORDER BY e.resource_id`, packID, g.id, key)
 				if x != nil {
 					return x
 				}

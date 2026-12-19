@@ -112,13 +112,18 @@ func encodeCatalogTagMemberCursor(c catalogTagMemberCursor) string {
 	return base64.RawURLEncoding.EncodeToString(body)
 }
 
+// A single owner supplies both the edges and their evidence. The requested
+// generation still controls member labels, icons and pagination.
+const tagProjectionGeneration = `(SELECT COALESCE(t.term_owner,t.generation_id)
+ FROM catalog_query_entries t WHERE t.pack_id=:pack AND t.generation_id=:generation AND t.key_id=:tag AND t.kind='tag')`
+
 // catalogTagMemberPageFrom builds the member page's join graph. tagMembers and
 // the icon join are this read's own additions to the shared projection: the
 // membership PK gives at most one row per member key and catalog_icons' primary
 // key pins view_kind, so neither join can multiply a row the page would show
 // twice, and the same graph therefore counts the complete member set.
 func catalogTagMemberPageFrom() string {
-	return catalogQueryDisplayFrom() + ` JOIN catalog_tag_members tm ON tm.pack_id=q.pack_id AND tm.generation_id=q.generation_id AND tm.member_key_id=q.key_id` +
+	return catalogQueryDisplayFrom() + ` JOIN catalog_tag_members tm ON tm.pack_id=q.pack_id AND tm.generation_id=` + tagProjectionGeneration + ` AND tm.member_key_id=q.key_id` +
 		` LEFT JOIN catalog_icons ic ON ic.pack_id=q.pack_id AND ic.generation_id=q.generation_id AND ic.key_id=q.key_id AND ic.view_kind='inventory' `
 }
 
@@ -159,7 +164,7 @@ func catalogTagMemberEvidenceStatement(packID, generation, tagKeyID string, memb
 		` LEFT JOIN content_definitions d ON d.pack_id=em.pack_id AND d.id=em.definition_id` +
 		` LEFT JOIN parse_runs pr ON pr.pack_id=d.pack_id AND pr.id=d.run_id` +
 		` LEFT JOIN pack_content_sources s ON s.pack_id=em.pack_id AND s.id=pr.source_id` +
-		` WHERE em.pack_id=:pack AND em.generation_id=:generation AND em.tag_key_id=:tag AND em.member_key_id IN (` + strings.Join(holders, ",") + `)` +
+		` WHERE em.pack_id=:pack AND em.generation_id=` + tagProjectionGeneration + ` AND em.tag_key_id=:tag AND em.member_key_id IN (` + strings.Join(holders, ",") + `)` +
 		` ORDER BY em.member_key_id,em.definition_id,em.entry_ordinal,em.id LIMIT :lim`
 	return statement, args
 }

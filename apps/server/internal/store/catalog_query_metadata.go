@@ -327,7 +327,7 @@ func (r *Repository) ListCatalogTagSuggestions(ctx context.Context, packID strin
 		page.CatalogGenerationView = catalogMetadataView(g)
 		page.Registry = q.Registry
 		rows, err := tx.db.QueryContext(ctx, `SELECT q.key_id,q.resource_id,COUNT(tm.member_key_id) FROM catalog_query_entries q
- LEFT JOIN catalog_tag_members tm ON tm.pack_id=q.pack_id AND tm.generation_id=q.generation_id AND tm.tag_key_id=q.key_id AND tm.certainty='confirmed'
+ LEFT JOIN catalog_tag_members tm ON tm.pack_id=q.pack_id AND tm.generation_id=COALESCE(q.term_owner,q.generation_id) AND tm.tag_key_id=q.key_id AND tm.certainty='confirmed'
  WHERE q.pack_id=:pack AND q.generation_id=:generation AND q.kind='tag' AND q.registry=:registry AND (:needle='' OR instr(lower(q.resource_id),:needle)>0)
  GROUP BY q.key_id,q.resource_id ORDER BY COUNT(tm.member_key_id) DESC, q.resource_id ASC LIMIT :limit`,
 			sql.Named("pack", packID), sql.Named("generation", g.id), sql.Named("registry", q.Registry), sql.Named("needle", q.Needle), sql.Named("limit", q.Limit))

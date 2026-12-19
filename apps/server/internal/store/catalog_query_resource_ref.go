@@ -13,11 +13,19 @@ type CatalogResourceRef struct {
 	Stale                                               bool
 }
 
+// Seek both indexed membership ranges, then discard removed tags and
+// stale edges by checking the owning generation on the live tag.
+const catalogMemberTagsFrom = ` FROM catalog_tag_members m INDEXED BY catalog_query_tag_reverse
+ JOIN catalog_query_entries t ON t.pack_id=m.pack_id AND t.generation_id=?2 AND t.key_id=m.tag_key_id
+ AND COALESCE(t.term_owner,t.generation_id)=m.generation_id
+ WHERE m.pack_id=?1 AND m.generation_id IN (?2,(SELECT base_id FROM catalog_term_bases WHERE pack_id=?1 AND generation_id=?2))
+ AND m.member_key_id=?3 `
+
 // ReadCatalogResourceTagIDs returns only confirmed reverse edges for one
 // published resource key. Possible memberships are deliberately not exposed as
 // ordinary legacy tags.
 func (r *Repository) ReadCatalogResourceTagIDs(ctx context.Context, packID, generation, memberKeyID string) ([]string, error) {
-	rows, err := r.db.QueryContext(ctx, `SELECT t.resource_id FROM catalog_tag_members m JOIN catalog_query_entries t ON t.pack_id=m.pack_id AND t.generation_id=m.generation_id AND t.key_id=m.tag_key_id WHERE m.pack_id=? AND m.generation_id=? AND m.member_key_id=? AND m.certainty='confirmed' ORDER BY t.registry,t.resource_id`, packID, generation, memberKeyID)
+	rows, err := r.db.QueryContext(ctx, `SELECT t.resource_id`+catalogMemberTagsFrom+` AND m.certainty='confirmed' ORDER BY t.registry,t.resource_id`, packID, generation, memberKeyID)
 	if err != nil {
 		return nil, err
 	}

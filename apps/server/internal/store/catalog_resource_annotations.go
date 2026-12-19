@@ -103,16 +103,16 @@ func (r *Repository) ReadCatalogAnnotations(ctx context.Context, pack, generatio
 			if kind != "item_model" || registry != "item" {
 				return ErrInvalidArgument
 			}
-			from := ` FROM catalog_tag_members m JOIN content_keys t ON t.pack_id=m.pack_id AND t.id=m.tag_key_id WHERE m.pack_id=? AND m.generation_id=? AND m.member_key_id=? AND t.kind='tag' AND t.registry='item'`
+			from := catalogMemberTagsFrom + ` AND t.kind='tag' AND t.registry='item'`
 			if e = tx.db.QueryRowContext(ctx, `SELECT COUNT(*)`+from, pack, g.id, key).Scan(&result.Total); e != nil {
 				return e
 			}
 			args := []any{pack, g.id, key}
 			if cursor != "" {
-				from += ` AND (t.resource_key,t.id)>(?,?)`
+				from += ` AND (t.resource_id,t.key_id)>(?,?)`
 				args = append(args, position.Last, position.Tie)
 			}
-			rows, e := tx.db.QueryContext(ctx, `SELECT t.id,t.resource_key,m.certainty`+from+` ORDER BY t.resource_key,t.id LIMIT ?`, append(args, limit+1)...)
+			rows, e := tx.db.QueryContext(ctx, `SELECT t.key_id,t.resource_id,m.certainty`+from+` ORDER BY t.resource_id,t.key_id LIMIT ?`, append(args, limit+1)...)
 			if e != nil {
 				return e
 			}

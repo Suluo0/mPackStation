@@ -595,7 +595,7 @@ func catalogQueryPlanForGeneration(packID string, g queryGeneration, q resourcef
 		args = append(args, sql.Named("related", q.RelatedTo), sql.Named("role", q.Role))
 		where += ` AND q.key_id IN (
     SELECT ref.recipe_key_id FROM catalog_query_recipe_refs ref INDEXED BY catalog_query_recipe_reverse WHERE ref.pack_id=:pack AND ` + builder.projectionOwner("ref", "recipe_key_id") + ` AND ref.ref_kind='item' AND ref.target_id=:related AND (ref.role=:role OR (:role='all' AND ref.role IN('input','output','mention')))
-    UNION SELECT ref.recipe_key_id FROM content_keys item CROSS JOIN catalog_tag_members tm INDEXED BY catalog_query_tag_reverse ON tm.pack_id=item.pack_id AND tm.member_key_id=item.id AND tm.generation_id=:generation AND tm.certainty='confirmed'
+    UNION SELECT ref.recipe_key_id FROM content_keys item CROSS JOIN catalog_tag_members tm INDEXED BY catalog_query_tag_reverse ON tm.pack_id=item.pack_id AND tm.member_key_id=item.id AND ` + builder.projectionOwner("tm", "tag_key_id") + ` AND tm.certainty='confirmed'
      CROSS JOIN content_keys tag ON tag.pack_id=tm.pack_id AND tag.id=tm.tag_key_id AND tag.kind='tag' AND tag.registry='item'
      CROSS JOIN catalog_query_recipe_refs ref INDEXED BY catalog_query_recipe_reverse ON ref.pack_id=:pack AND ` + builder.projectionOwner("ref", "recipe_key_id") + ` AND ref.ref_kind='item_tag' AND ref.target_id=tag.resource_key AND (ref.role=:role OR (:role='all' AND ref.role IN('input','output','mention')))
      WHERE item.pack_id=:pack AND item.kind='item_model' AND item.registry='item' AND item.resource_key=:related
