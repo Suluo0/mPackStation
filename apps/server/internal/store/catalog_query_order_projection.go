@@ -1,10 +1,12 @@
 package store
 
 import (
+	"bytes"
 	"context"
 	"database/sql"
 	"errors"
 	"fmt"
+	"slices"
 	"sort"
 	"strings"
 	"sync/atomic"
@@ -55,6 +57,39 @@ func (w *catalogBatchWriter) stageNameOrders(pack, generation string) error {
 		defer cancel()
 		_, _ = w.repo.db.ExecContext(cleanupCtx, "DROP TABLE IF EXISTS temp."+stage)
 	}()
+	// Sorting one bounded run by the TEMP primary key keeps adjacent writes
+	// on the same pages. Keep the global ordering and final copy in SQLite
+	// so the Go buffer does not scale with the number of languages or mods.
+	type stageRow struct {
+		id, locale string
+		order      []byte
+	}
+	const runRows = 32768
+	var run []stageRow
+	var runBytes int64
+	flushRun := func() error {
+		if err := workgate.Checkpoint(w.ctx); err != nil {
+			return err
+		}
+		slices.SortFunc(run, func(a, b stageRow) int {
+			if cmp := strings.Compare(a.locale, b.locale); cmp != 0 {
+				return cmp
+			}
+			if cmp := bytes.Compare(a.order, b.order); cmp != 0 {
+				return cmp
+			}
+			return strings.Compare(a.id, b.id)
+		})
+		for _, row := range run {
+			if err := w.exec("INSERT INTO temp."+stage+"(key_id,locale,name_order) VALUES(?,?,?)", row.id, row.locale, row.order); err != nil {
+				return err
+			}
+		}
+		clear(run)
+		run = run[:0]
+		runBytes = 0
+		return nil
+	}
 	// Learn languages while reading actual per-key translations. A separate
 	// DISTINCT used to scan every name and every missing resource/language pair
 	// was visited again below, even though sparse storage never writes it.
@@ -88,6 +123,9 @@ func (w *catalogBatchWriter) stageNameOrders(pack, generation string) error {
 			return err
 		}
 		if len(entries) == 0 {
+			if err := flushRun(); err != nil {
+				return err
+			}
 			return w.copyNameOrderStage(stage, pack, generation)
 		}
 		// The publisher already owns immutable translations. Do not read
@@ -174,9 +212,14 @@ func (w *catalogBatchWriter) stageNameOrders(pack, generation string) error {
 					key = w.sorter.NameKeyBytes(value)
 					cache[value] = key
 				}
-				if err = w.exec(`INSERT INTO `+"temp."+stage+`(key_id,locale,name_order) VALUES(?,?,?)`, item.key, locale, key); err != nil {
-					return err
+				weight := int64(64 + len(item.key) + len(locale) + cap(key))
+				if len(run) >= runRows || runBytes+weight > catalogBatchPayloadBytes {
+					if err := flushRun(); err != nil {
+						return err
+					}
 				}
+				run = append(run, stageRow{item.key, locale, key})
+				runBytes += weight
 			}
 		}
 		// The private TEMP table maintains copy order as each bounded batch arrives.

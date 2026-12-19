@@ -2,11 +2,19 @@ package service
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
+	"io"
+	"os"
+	"path/filepath"
 	"runtime"
+	"sort"
 	"sync"
 	"testing"
 	"time"
+
+	"mpackstation/internal/provider"
+	"mpackstation/internal/store"
 )
 
 // Saturate the process across independent API instances. An operation that
@@ -48,9 +56,82 @@ func TestSemanticBudgetCancellationAndRecovery(t *testing.T) {
 // Exercise the reservation at the point where each worker actually holds its
 // verified archive. The third parser must wait, even for another pack.
 func TestTwoParsingWorkersShareBudgetAcrossPacks(t *testing.T) {
-	ctx, cancel := context.WithTimeout(t.Context(), 20*time.Second)
+	runTwoParsingWorkers(t, 20*time.Second, newModCatalogFixture(t, false), newModCatalogFixture(t, false), newModCatalogFixture(t, false))
+}
+
+// Opt in separately so this does not overlap a large catalog probe. Copy only
+// the three largest verified inputs into independent disposable packs.
+func TestRealConcurrentArchiveBudget(t *testing.T) {
+	path := os.Getenv("MPACK_REAL_PARSE_INPUTS")
+	if path == "" || os.Getenv("MPACK_REAL_CONCURRENT") != "1" {
+		t.Skip("opt-in real archive concurrency")
+	}
+	check := func(err error) {
+		t.Helper()
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	b, err := os.ReadFile(path)
+	check(err)
+	var manifest struct {
+		MCVersion, Loader, LoaderVersion string
+		Inputs                           []struct {
+			ModID, File, SHA1 string
+			Size              int64
+		}
+	}
+	check(json.Unmarshal(b, &manifest))
+	if len(manifest.Inputs) < 3 {
+		t.Fatal("need at least three input files")
+	}
+	for i, src := range manifest.Inputs {
+		info, err := os.Stat(src.File)
+		check(err)
+		manifest.Inputs[i].Size = info.Size()
+	}
+	sort.Slice(manifest.Inputs, func(i, j int) bool { return manifest.Inputs[i].Size > manifest.Inputs[j].Size })
+	var fixtures []*modCatalogFixture
+	for _, src := range manifest.Inputs[:3] {
+		ctx := t.Context()
+		f := &modCatalogFixture{dbPath: filepath.Join(t.TempDir(), "worker.db"), instance: t.TempDir(), alphaID: src.ModID}
+		f.open(t)
+		t.Cleanup(func() { f.app.CloseArchiveIndexes(); _ = f.db.Close() })
+		f.app.SetProviderRegistry(provider.NewRegistry())
+		pack, err := f.app.CreatePack(ctx, CreatePackInput{Name: "worker", MCVersion: manifest.MCVersion, Loader: manifest.Loader, LoaderVersion: manifest.LoaderVersion}, "concurrent")
+		check(err)
+		f.packID = pack.ID
+		check(f.app.repo.SetPackInstanceDir(ctx, f.packID, f.instance))
+		name := filepath.Base(src.File)
+		check(os.Mkdir(filepath.Join(f.instance, "mods"), 0700))
+		copyPath := filepath.Join(f.instance, "mods", name)
+		in, err := os.Open(src.File)
+		check(err)
+		out, err := os.OpenFile(copyPath, os.O_CREATE|os.O_WRONLY|os.O_EXCL, 0600)
+		check(err)
+		n, err := io.Copy(out, in)
+		check(in.Close())
+		check(out.Close())
+		check(err)
+		if n != src.Size || src.SHA1 == "" {
+			t.Fatal("incomplete input", src.ModID)
+		}
+		check(f.app.repo.UpsertJarIndex(ctx, store.JarIndexRecord{SHA1: src.SHA1, FilePath: copyPath, SizeBytes: n, ModIDs: []string{src.ModID}}))
+		check(f.app.repo.AddPackMod(ctx, &store.PackModRecord{ID: f.alphaID, ModID: src.ModID, PackID: f.packID, Source: "local", FileName: name, SHA1: src.SHA1, Status: "installed", Origin: "manual", DisplayName: src.ModID}))
+		t.Logf("worker=%s input_bytes=%d sha1=%s", src.ModID, n, src.SHA1)
+		fixtures = append(fixtures, f)
+	}
+	runTwoParsingWorkers(t, 8*time.Minute, fixtures[0], fixtures[1], fixtures[2])
+	for _, f := range fixtures {
+		check(store.CheckIntegrity(f.db))
+		projectIndexCount(t, f.db, "SELECT COUNT(*) FROM mod_content_runs", 1)
+	}
+}
+
+func runTwoParsingWorkers(t *testing.T, limit time.Duration, f1, f2, f3 *modCatalogFixture) {
+	t.Helper()
+	ctx, cancel := context.WithTimeout(t.Context(), limit)
 	defer cancel()
-	f1, f2, f3 := newModCatalogFixture(t, false), newModCatalogFixture(t, false), newModCatalogFixture(t, false)
 	ready := make(chan struct{}, 2)
 	release := make(chan struct{})
 	done := make(chan error, 2)

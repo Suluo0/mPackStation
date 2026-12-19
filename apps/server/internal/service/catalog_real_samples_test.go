@@ -1,0 +1,126 @@
+package service
+
+import (
+	"archive/zip"
+	"bytes"
+	"context"
+	"crypto/sha256"
+	"encoding/json"
+	"image/color"
+	"image/png"
+	"io/fs"
+	"reflect"
+	"slices"
+	"strings"
+	"testing"
+
+	"github.com/Suluo0/mPackStation/modules/resourcefs"
+)
+
+// Compare the selected archives, the assembled catalog and the actual pinned
+// read path. This is an offline check, never a RecipeManager observation.
+func verifyKindlingSamples(t *testing.T, ctx context.Context, a *API, pack string, c ItemCatalog, files map[string]string) {
+	t.Helper()
+	read := func(source, path string) []byte {
+		t.Helper()
+		jar, err := zip.OpenReader(files[source])
+		if err != nil {
+			t.Fatal(source, err)
+		}
+		defer jar.Close()
+		data, err := fs.ReadFile(jar, path)
+		if err != nil {
+			t.Fatal(source, path, err)
+		}
+		return data
+	}
+	recipes := make(map[string]CatalogRecipeView)
+	for _, r := range c.Recipes {
+		recipes[r.ID] = r
+	}
+	for _, sample := range []struct{ id, status string }{
+		{"mekanism:steel_casing", "parsed"},
+		{"ae2:special/facade", "unsupported"},
+		{"modern_industrialization:compat/ae2/craft/me_wire_direct", "partial"},
+	} {
+		id := sample.id
+		source, name, _ := strings.Cut(id, ":")
+		original := read(source, "data/"+source+"/recipe/"+name+".json")
+		r, ok := recipes[id]
+		if !ok {
+			t.Errorf("missing %s", id)
+			continue
+		}
+		var expected, actual any
+		if json.Unmarshal(original, &expected) != nil || json.Unmarshal(r.Payload, &actual) != nil || !reflect.DeepEqual(expected, actual) {
+			t.Errorf("wrong selected definition for %s", id)
+		}
+		if r.Status != sample.status || (r.Type == "ae2:facade" && len(r.Refs) != 0) {
+			t.Errorf("unexpected static interpretation %s: %s %d", id, r.Status, len(r.Refs))
+		}
+		ref, err := a.repo.ResolveCatalogResourceRef(ctx, pack, "", "recipe", "recipe", id)
+		if err != nil {
+			t.Errorf("%s key: %v", id, err)
+			continue
+		}
+		detail, err := a.repo.ReadCatalogResourceDetail(ctx, pack, ref.Generation, ref.KeyID, "zh_cn")
+		if err != nil || detail.Recipe == nil || detail.Recipe.ParseStatus != r.Status {
+			t.Errorf("%s detail: %v %+v", id, err, detail.Recipe)
+			continue
+		}
+		t.Logf("sample=%s sha256=%x status=%s refs=%d selected=%+v availability=%s", id, sha256.Sum256(original), r.Status, len(r.Refs), detail.DefinitionState, detail.Resource.Availability)
+	}
+	tagFound := false
+	for _, tag := range c.Tags {
+		if tag.ID != "c:ingots/osmium" || tag.Registry != "item" {
+			continue
+		}
+		tagFound = true
+		names := slices.Clone(tag.Members)
+		slices.Sort(names)
+		t.Logf("tag=%s status=%s members=%v", tag.ID, tag.Status, names)
+		if !slices.Equal(names, []string{"mekanism:ingot_osmium", "nuclearcraft:osmium_ingot"}) {
+			t.Errorf("unexpected effective osmium members %v", names)
+		}
+	}
+	if !tagFound {
+		t.Error("missing osmium tag")
+	}
+	for _, text := range []string{"steel_casing", "钢质机壳", "minecraft:clock", "钟"} {
+		page, err := a.repo.QueryCatalogResources(ctx, pack, resourcefs.Query{Kind: "item_model", Registry: "item", Locale: "zh_cn", Text: text, Limit: 100, WithTotal: true})
+		if err != nil || page.Total == nil || len(page.Resources) == 0 {
+			t.Errorf("missing full-text query %q: %v", text, err)
+			continue
+		}
+		t.Logf("query=%q total=%d first=%s", text, *page.Total, page.Resources[0].ID)
+	}
+	icon, err := a.GetCatalogIcon(ctx, pack, "minecraft:clock")
+	if err != nil {
+		t.Fatal(err)
+	}
+	preview, err := png.Decode(bytes.NewReader(icon.Data))
+	if err != nil {
+		t.Fatal(err)
+	}
+	width, height := preview.Bounds().Dx(), preview.Bounds().Dy()
+	for _, frame := range []string{"00", "32"} {
+		raw := read("minecraft", "assets/minecraft/textures/item/clock_"+frame+".png")
+		img, err := png.Decode(bytes.NewReader(raw))
+		if err != nil {
+			t.Fatal(err)
+		}
+		diff := 0
+		for y := range height {
+			for x := range width {
+				want := img.At(x*img.Bounds().Dx()/width, y*img.Bounds().Dy()/height)
+				if color.RGBAModel.Convert(want) != color.RGBAModel.Convert(preview.At(x, y)) {
+					diff++
+				}
+			}
+		}
+		t.Logf("clock preview=%dx%d icon_sha256=%x frame=%s frame_sha256=%x differing_pixels=%d", width, height, sha256.Sum256(icon.Data), frame, sha256.Sum256(raw), diff)
+		if (frame == "00") != (diff == 0) {
+			t.Errorf("unexpected clock preview for frame %s: %d pixels differ", frame, diff)
+		}
+	}
+}

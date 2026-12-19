@@ -330,6 +330,13 @@ func TestRealPackParseAndCatalogPerformance(t *testing.T) {
 	delete(result, "catalog")
 	encoded, _ := json.Marshal(result)
 	t.Log(string(encoded))
+	if os.Getenv("MPACK_REAL_KINDLING_SAMPLES") == "1" {
+		files := map[string]string{"minecraft": input.MinecraftJar}
+		for _, source := range input.Inputs {
+			files[source.ModID] = source.File
+		}
+		verifyKindlingSamples(t, ctx, api, pack.ID, catalog, files)
+	}
 	if os.Getenv("MPACK_REAL_PARSE_EVIDENCE") == "1" {
 		logRealCatalogEvidence(t, ctx, db, pack.ID, catalog)
 	}
