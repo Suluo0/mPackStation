@@ -279,6 +279,42 @@ func (w *workspace) recipeNamespaceSource(namespace string, requireSHA bool) str
 	return fallback
 }
 
+// ReopenLazy replaces the caller's exclusively held workspace on a selection
+// change. Close all old handles and workers, retaining only immutable relations
+// for the very same selected files. Recompute tag expansion, paging scope and
+// readiness against the new manifest. Never copy pending work or failures.
+func ReopenLazy(previous *Workspace, manifest Manifest, indexFile string, openFile func(context.Context, Input) (*os.File, error)) (*Workspace, error) {
+	if previous == nil {
+		return OpenLazy(manifest, indexFile, openFile)
+	}
+	if err := previous.Close(); err != nil {
+		return nil, err
+	}
+	w, err := OpenLazy(manifest, indexFile, openFile)
+	if err != nil || indexFile == "" || previous.indexFile != indexFile {
+		return w, err
+	}
+	for source, binding := range previous.relationReady {
+		input, ok := w.inputs[source]
+		if !ok || input != binding.Input || previous.sourceSelections[source] != w.sourceSelections[source] ||
+			previous.sourceNamespaces[source] != w.sourceNamespaces[source] || binding.Observed == nil || binding.Index == nil {
+			continue
+		}
+		now, err := os.Stat(input.File)
+		if err != nil || !sameRelationFile(binding.Observed, now) {
+			continue
+		}
+		w.relationReady[source] = binding
+		w.stats.RecipeRelationsReused++
+		w.relationRevision++
+	}
+	return w, nil
+}
+
+func sameRelationFile(prior, now os.FileInfo) bool {
+	return prior == nil && now == nil || prior != nil && now != nil && os.SameFile(prior, now) && now.Size() == prior.Size() && now.ModTime().Equal(prior.ModTime())
+}
+
 func (w *workspace) validateRecipeRelationSources(ctx context.Context) error {
 	type observedSource struct {
 		file      os.FileInfo
@@ -300,8 +336,7 @@ func (w *workspace) validateRecipeRelationSources(ctx context.Context) error {
 			return err
 		}
 		now, _ := os.Stat(w.inputs[source].File)
-		unchanged := prior.file == nil && now == nil || prior.file != nil && now != nil && os.SameFile(prior.file, now) && now.Size() == prior.file.Size() && now.ModTime().Equal(prior.file.ModTime())
-		if unchanged {
+		if sameRelationFile(prior.file, now) {
 			continue
 		}
 		w.mu.Lock()

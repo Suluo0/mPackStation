@@ -194,13 +194,11 @@ func (a *API) archiveWorkspace(ctx context.Context, packID string) (*mountedinde
 		slot.mu.RUnlock()
 		slot.mu.Lock()
 		if slot.workspace == nil || slot.key != key {
-			if slot.workspace != nil {
-				_ = slot.workspace.Close()
-				slot.workspace = nil
-			}
+			previous := slot.workspace
+			slot.workspace = nil
 			packKey := sha256.Sum256([]byte(packID))
 			indexFile := filepath.Join(a.dataDir, "mounted-index", hex.EncodeToString(packKey[:]), "main.midx")
-			w, openErr := mountedindex.OpenLazy(manifest, indexFile, func(openCtx context.Context, in mountedindex.Input) (*os.File, error) {
+			w, openErr := mountedindex.ReopenLazy(previous, manifest, indexFile, func(openCtx context.Context, in mountedindex.Input) (*os.File, error) {
 				expected, ok := selected[in.ModID]
 				if !ok {
 					return nil, os.ErrNotExist
