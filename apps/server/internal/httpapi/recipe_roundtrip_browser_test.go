@@ -7,12 +7,10 @@ import (
 	"crypto/sha1"
 	"crypto/sha256"
 	"crypto/sha512"
-	"encoding/json"
 	"fmt"
 	"io"
 	"net/http/httptest"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -98,43 +96,8 @@ version="2101.7.2-build.377"`})
 	check(app.RegisterProjectIndexHandler(q))
 	check(q.RegisterHandler(task.KindCatalogInit, task.HandlerFunc(app.HandleCatalogInitTask)))
 	router := newRouter(app, service.NewTaskAPI(q), service.NewP7Service(db), nil, "test")
-	cmd := exec.CommandContext(ctx, "node", "../../../web3/tests/recipe-roundtrip.mjs", p.ID)
-	cmd.Stderr = os.Stderr
-	from, err := cmd.StdoutPipe()
-	check(err)
-	to, err := cmd.StdinPipe()
-	check(err)
-	check(cmd.Start())
-	defer func() {
-		_ = to.Close()
-		if cmd.ProcessState == nil {
-			cancel()
-			_ = cmd.Wait()
-		}
-	}()
-	requests, responses := json.NewDecoder(from), json.NewEncoder(to)
 	mutations := 0
-	for {
-		var req struct {
-			Method, Path, Body string
-			Headers            map[string]string
-		}
-		err = requests.Decode(&req)
-		if err == io.EOF {
-			break
-		}
-		check(err)
-		r := httptest.NewRequest(req.Method, req.Path, strings.NewReader(req.Body))
-		r.Host = "localhost"
-		for k, v := range req.Headers {
-			r.Header.Set(k, v)
-		}
-		w := httptest.NewRecorder()
-		at := time.Now()
-		router.ServeHTTP(w, r)
-		if w.Code >= 400 {
-			t.Log(req.Method, req.Path, w.Code, w.Body.String())
-		}
+	runWorkbenchPipe(t, ctx, router, "recipe-roundtrip.mjs", p.ID, func(req workbenchRequest, w *httptest.ResponseRecorder, at time.Time) {
 		if w.Code < 300 && (req.Method == "PUT" || req.Method == "DELETE") {
 			mutations++
 			run := func(count int, err error) {
@@ -159,9 +122,7 @@ version="2101.7.2-build.377"`})
 			verifyRecipeBuild(t, ctx, app, p.ID, instance, id, original, mutations)
 			t.Logf("%s to published catalog: %v", req.Method, elapsed)
 		}
-		check(responses.Encode(map[string]any{"status": w.Code, "body": w.Body.Bytes(), "type": w.Header().Get("Content-Type")}))
-	}
-	check(cmd.Wait())
+	})
 	if mutations != 2 {
 		t.Fatalf("expected one save and one undo, got %d", mutations)
 	}
