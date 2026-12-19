@@ -32,20 +32,30 @@ func (r *Repository) catalogContentKeyIDs(ctx context.Context, pack string) (map
 	return out, rows.Err()
 }
 
-const catalogQueryVersion = "resource-query-v3-" + catalogtext.PinyinVersion + "-" + catalogtext.SortVersion
+const legacyCatalogQueryVersion = "resource-query-v3-" + catalogtext.PinyinVersion + "-" + catalogtext.SortVersion
+const catalogQueryVersion = "resource-query-v4-" + catalogtext.PinyinVersion + "-" + catalogtext.SortVersion
 
 func catalogQueryNormalize(value string) string { return strings.ToLower(strings.TrimSpace(value)) }
 
 // Search uses indexed rune grams so Chinese one/two-character queries are not
 // dependent on a word tokenizer. Exact substring verification removes gram
 // false positives; queries never scan all resource bodies or labels.
-func catalogQueryGrams(value string, all bool) []string {
-	raw := catalogQueryRawGrams(value, all)
-	out := make([]string, 0, len(raw))
-	for _, gram := range raw {
-		out = append(out, "g"+hex.EncodeToString([]byte(gram)))
+// Both external-content FTS5 tables use the ascii tokenizer. Non-ASCII
+// UTF-8 bytes are token characters. Escape ASCII punctuation, upper case
+// and the escape character itself, so no input can supply an FTS operator.
+// The x prefix also keeps gram tokens separate from the scope marker.
+func appendCompactGram(dst []byte, gram string) []byte {
+	const digits = "0123456789abcdef"
+	dst = append(dst, 'x')
+	for i := 0; i < len(gram); i++ {
+		c := gram[i]
+		if c >= utf8.RuneSelf || c >= 'a' && c < 'z' || c >= '0' && c <= '9' {
+			dst = append(dst, c)
+		} else {
+			dst = append(dst, 'z', digits[c>>4], digits[c&15])
+		}
 	}
-	return out
+	return dst
 }
 
 func catalogQueryRawGrams(value string, all bool) []string {
@@ -77,12 +87,18 @@ func catalogQueryRawGrams(value string, all bool) []string {
 	for gram := range set {
 		out = append(out, gram)
 	}
-	// ASCII hex encoding preserves byte-lexical order.
 	sort.Strings(out)
 	return out
 }
 
 func catalogQueryScopeToken(pack, generation string) string {
+	sum := sha256.Sum256([]byte(pack + "\x00" + generation))
+	// Only a candidate filter. SQL verifies the exact pack, generation
+	// and live owner of every match. The immutable input hashes are separate.
+	return "s" + hex.EncodeToString(sum[:12])
+}
+
+func legacyCatalogQueryScopeToken(pack, generation string) string {
 	sum := sha256.Sum256([]byte(pack + "\x00" + generation))
 	return "scope" + hex.EncodeToString(sum[:])
 }
@@ -105,7 +121,7 @@ func appendCatalogGramText(dst []byte, value string) []byte {
 		return append(dst, ' ')
 	}
 	for _, gram := range grams {
-		dst = hex.AppendEncode(append(dst, ' ', 'g'), []byte(gram))
+		dst = appendCompactGram(append(dst, ' '), gram)
 	}
 	return dst
 }

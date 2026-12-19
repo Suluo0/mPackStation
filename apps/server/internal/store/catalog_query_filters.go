@@ -2,6 +2,7 @@ package store
 
 import (
 	"database/sql"
+	"encoding/hex"
 	"fmt"
 	"strings"
 	"unicode"
@@ -11,17 +12,30 @@ import (
 
 type catalogMatchBuilder struct {
 	pack, generation, base string
+	legacyTerms            bool
 	args                   *[]any
 	serial                 int
 	regexSession           *catalogRegexSession
 }
 
-func (b *catalogMatchBuilder) termScope() string {
-	scope := catalogQueryScopeToken(b.pack, b.generation)
-	if b.base == "" {
-		return scope
+func (b *catalogMatchBuilder) termMatch(text string) string {
+	scopeToken := catalogQueryScopeToken
+	if b.legacyTerms {
+		scopeToken = legacyCatalogQueryScopeToken
 	}
-	return "(" + scope + " OR " + catalogQueryScopeToken(b.pack, b.base) + ")"
+	scope := scopeToken(b.pack, b.generation)
+	if b.base != "" {
+		scope = "(" + scope + " OR " + scopeToken(b.pack, b.base) + ")"
+	}
+	tokens := []string{scope}
+	for _, gram := range catalogQueryRawGrams(text, false) {
+		if b.legacyTerms {
+			tokens = append(tokens, "g"+hex.EncodeToString([]byte(gram)))
+		} else {
+			tokens = append(tokens, string(appendCompactGram(nil, gram)))
+		}
+	}
+	return strings.Join(tokens, " AND ")
 }
 
 // FTS hits from the base must still belong to a borrowed key in this
@@ -91,8 +105,7 @@ func (b *catalogMatchBuilder) text(query string) string {
 		return b.regex(query)
 	}
 	word := b.bind("text", query)
-	tokens := append([]string{b.termScope()}, catalogQueryGrams(query, false)...)
-	match := b.bind("match", strings.Join(tokens, " AND "))
+	match := b.bind("match", b.termMatch(query))
 	textMatch := `
  SELECT t.key_id,MIN(CASE WHEN t.role='id' AND t.normalized=:text THEN 0 WHEN t.role='name' AND t.normalized=:text THEN 1
    WHEN t.role='id' AND substr(t.normalized,1,length(:text))=:text THEN 2
@@ -126,8 +139,7 @@ func (b *catalogMatchBuilder) tag(query string, concepts []string) string {
 		return "SELECT NULL AS key_id,0 AS score WHERE 0"
 	}
 	word := b.bind("tag", query)
-	tokens := append([]string{b.termScope()}, catalogQueryGrams(query, false)...)
-	match := b.bind("tag_match", strings.Join(tokens, " AND "))
+	match := b.bind("tag_match", b.termMatch(query))
 	segment := `substr(t.normalized,instr(t.normalized,':')+1)`
 	stmt := `SELECT t.key_id,CASE WHEN ` + segment + "=" + word + ` THEN 1 WHEN substr(` + segment + ",1,length(" + word + "))=" + word + ` THEN 2 ELSE 3 END AS score
    FROM catalog_query_fts JOIN catalog_query_terms t ON t.id=catalog_query_fts.rowid

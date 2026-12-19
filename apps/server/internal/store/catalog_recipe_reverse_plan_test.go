@@ -13,7 +13,7 @@ func TestRecipeReversePlanStartsWithExactItemAndMatchingMembership(t *testing.T)
 		for _, role := range []string{"input", "output", "mention", "all"} {
 			q := resourcefs.Query{Kind: "recipe", Registry: "recipe", RelatedRegistry: "item", RelatedTo: "minecraft:bamboo_door", Role: role, Locale: "zh_cn", Limit: 20, Sort: "def"}
 			for _, count := range []bool{false, true} {
-				statement, args := catalogQueryPlanWithBase("journal-pack", "fixture-generation", base, q, queryCursor{}, nil, count)
+				statement, args := catalogQueryPlanForGeneration("journal-pack", queryGeneration{id: "fixture-generation", termBase: base}, q, queryCursor{}, nil, count)
 				rows, err := f.db.Query("EXPLAIN QUERY PLAN "+statement, args...)
 				if err != nil {
 					t.Fatal(err)

@@ -193,8 +193,7 @@ func (b *catalogMatchBuilder) regex(expression string) string {
 	from, candidate := "catalog_query_terms t", ""
 	if literal := matcher.RequiredLiteral(); literal != "" {
 		from = "catalog_query_fts JOIN catalog_query_terms t ON t.id=catalog_query_fts.rowid"
-		tokens := append([]string{b.termScope()}, catalogQueryGrams(literal, false)...)
-		candidate = "catalog_query_fts MATCH " + b.bind("regex_match", strings.Join(tokens, " AND ")) + " AND "
+		candidate = "catalog_query_fts MATCH " + b.bind("regex_match", b.termMatch(literal)) + " AND "
 	}
 	return "SELECT t.key_id,3 AS score FROM " + from + " WHERE " + candidate + "t.pack_id=:pack AND " + b.termOwner("t") + " AND mps_catalog_regexp(" + sessionID + "," + patternID + ",t.value)=1 GROUP BY t.key_id"
 }

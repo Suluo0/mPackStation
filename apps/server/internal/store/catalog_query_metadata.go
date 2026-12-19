@@ -382,7 +382,7 @@ func (r *Repository) CountCatalogFilters(ctx context.Context, packID string, que
 		}
 		out.CatalogGenerationView = catalogMetadataView(g)
 		count := func(scope resourcefs.Query) (int64, error) {
-			statement, args := catalogQueryPlanWithBase(packID, g.id, g.termBase, scope, queryCursor{}, session, true)
+			statement, args := catalogQueryPlanForGeneration(packID, g, scope, queryCursor{}, session, true)
 			var total int64
 			if err := tx.db.QueryRowContext(ctx, statement, args...).Scan(&total); err != nil {
 				return 0, err

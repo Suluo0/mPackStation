@@ -49,6 +49,7 @@ type queryGeneration struct {
 	id, completeness, termBase string
 	stale                      bool
 	presentationReady          bool
+	legacyTerms                bool
 }
 
 func (r *Repository) queryGeneration(ctx context.Context, packID, requested string) (queryGeneration, error) {
@@ -91,7 +92,8 @@ func (r *Repository) queryGeneration(ctx context.Context, packID, requested stri
 	if status != "ready" && status != "superseded" {
 		return g, ErrCatalogCursorConflict
 	}
-	if version != catalogQueryVersion {
+	g.legacyTerms = version == legacyCatalogQueryVersion
+	if version != catalogQueryVersion && !g.legacyTerms {
 		return g, ErrCatalogQueryNotBuilt
 	}
 	var source, built int64
@@ -286,7 +288,7 @@ func (r *Repository) QueryCatalogResources(ctx context.Context, packID string, q
 			return ErrCatalogQueryNotBuilt
 		}
 		page.Generation, page.Completeness, page.Stale = g.id, g.completeness, g.stale
-		statement, args := catalogQueryPlanWithBase(packID, g.id, g.termBase, q, cursor, regexSession, false)
+		statement, args := catalogQueryPlanForGeneration(packID, g, q, cursor, regexSession, false)
 		if q.Position != nil || q.AtKey != "" {
 			position, err := tx.catalogRecipeLocation(ctx, q, statement, args)
 			if err != nil {
@@ -350,7 +352,7 @@ func (r *Repository) QueryCatalogResources(ctx context.Context, packID string, q
 			}
 		}
 		if q.WithTotal {
-			statement, args := catalogQueryPlanWithBase(packID, g.id, g.termBase, q, queryCursor{}, regexSession, true)
+			statement, args := catalogQueryPlanForGeneration(packID, g, q, queryCursor{}, regexSession, true)
 			var total int64
 			if err = tx.db.QueryRowContext(ctx, statement, args...).Scan(&total); err != nil {
 				return err
@@ -516,16 +518,17 @@ func catalogQueryReversed(q resourcefs.Query, cursor queryCursor) bool {
 }
 
 func catalogQueryPlan(packID, generation string, q resourcefs.Query, cursor queryCursor, regexSession *catalogRegexSession, count bool) (string, []any) {
-	return catalogQueryPlanWithBase(packID, generation, "", q, cursor, regexSession, count)
+	return catalogQueryPlanForGeneration(packID, queryGeneration{id: generation}, q, cursor, regexSession, count)
 }
 
-func catalogQueryPlanWithBase(packID, generation, base string, q resourcefs.Query, cursor queryCursor, regexSession *catalogRegexSession, count bool) (string, []any) {
+func catalogQueryPlanForGeneration(packID string, g queryGeneration, q resourcefs.Query, cursor queryCursor, regexSession *catalogRegexSession, count bool) (string, []any) {
+	generation, base := g.id, g.termBase
 	args := []any{sql.Named("pack", packID), sql.Named("generation", generation), sql.Named("locale", q.Locale), sql.Named("kind", q.Kind), sql.Named("registry", q.Registry), sql.Named("source", q.Source), sql.Named("limit", q.Limit+1)}
 	prefix, join, score := "", "", "0"
 	if base != "" {
 		args = append(args, sql.Named("term_base", base))
 	}
-	builder := catalogMatchBuilder{pack: packID, generation: generation, base: base, args: &args, regexSession: regexSession}
+	builder := catalogMatchBuilder{legacyTerms: g.legacyTerms, pack: packID, generation: generation, base: base, args: &args, regexSession: regexSession}
 	if catalogQueryRanked(q.Text) {
 		statement := ""
 		if strings.HasPrefix(q.Text, "#") {
