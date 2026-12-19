@@ -5,10 +5,10 @@
     "goal": "Minecraft 整合包工作台:模板开局 → 模组/依赖锁定 → 内容/任务书 → 构建 .mrpack → 部署冒烟 → 便携 Prism 导入并启动 Minecraft。流水线终局必须通向启动一个 Minecraft,否则前面工作没有意义(用户 2026-08-30 定调)。",
     "goal_source": "user",
     "active_iteration": {
-      "name": "2612 WK2",
-      "goal": "本机完成工作台启动与编辑链路、原包性能、安装恢复、构建检查、任务队列与平台发布回归。",
+      "name": "2612 WK3",
+      "goal": "接续合并后的工作台，在独立测试库核对编辑链路、目录增量发布、存储回收与并发边界。",
       "report": "docs/active/project-state/weekly-2026-12-07.md",
-      "branch": "DEV_2612-WK2",
+      "branch": "Suluo0/DEV_2612-WK3",
       "handoff": "docs/active/project-state/HANDOFF.md",
       "environment": "仅当前工作树。使用 .tmp/dev-local，不使用共享库。本机不启动游戏。"
     },
@@ -257,6 +257,36 @@
       "model_source_rows_before_and_after": [105468, 105468]
     }
   },
+  "wk3_integration_2026_12_19": {
+    "date": "2026-12-19",
+    "branch": "Suluo0/DEV_2612-WK3",
+    "base_head": "93aadec26ed477f2e7da78de9134091385db9e38",
+    "report": "docs/active/tests/wk3-integration-2026-12-19.md",
+    "evidence": "docs/active/tests/evidence/wk3-2026-12-19/verification.json",
+    "schema": 62,
+    "environment": "WK2 快进合入本机 main 后更新 WK3。仅临时库应用迁移，未动已有服务或共享库，未开游戏。",
+    "verified": [
+      "Chromium 物品改配方、重开、Git、目录、制品和撤销",
+      "Chromium 恢复半成品安装，重复提交只登记一次，普通和调试按钮各生成一个测试进程会话",
+      "195 个真实来源的按需关系在单文件替换后 4.467 秒全部就绪，撤销 0.176 秒，旧修订 409",
+      "标签成员增量写入 3072 → 64 → 0 条，已验证两向查询、旧游标和来源证据",
+      "web3 入口 135.43 kB，最大分块 381.65 kB，206 项前端测试通过",
+      "B-19 输入和产物登记、复用前的并发阻断及重试，B-10 队列持久化边界",
+      "按键复用检索和配方关系，旧代退役、正文和受管缓存回收",
+      "三包解析调度、原包小夹具连续替换 1200 次、Windows 模拟进程认领",
+      "三个最大模组分包并发回归，工作集峰值 873066496 字节，第三个请求超时后重试成功",
+      "195 个来源热切换 2898 次，P95 为 191.57 ms，10 分钟内索引无增长",
+      "小型临时库从 59 升至 62，重开后两代 v3 检索可用，保留旧代宽限",
+      "CurseForge 明确拒绝新发布，已知及未知回执保留原状，未发起请求",
+      "194 模组临时库语义冷建 1168.261 秒，规范化目录、排序与覆盖摘要一致。抽查动态和条件配方、锇锭标签及原版时钟预览通过"
+    ],
+    "open": [
+      "完整语义目录未达到 60 秒，仍有跨代投影重复写入",
+      "通用引用回收及多任务的内存、磁盘、文件句柄预算仍未全覆盖",
+      "原生目录选择和大包游戏结果仍缺实机回读",
+      "按用户要求跳过 Modrinth 上传相关测试，CurseForge 尚未实现生产上传"
+    ]
+  },
   "local_workbench_2026_12_13": {
     "date": "2026-12-13",
     "branch": "DEV_2612-WK2",
@@ -324,7 +354,7 @@
     "updated_at": "2026-10-28T00:03:17+08:00"
   },
   "repository": {
-    "snapshot_scope": "下列分支、进程及文件状态来自十月历史快照。十二月工作树见 local_workbench_2026_12_13。",
+    "snapshot_scope": "下列分支、进程及文件状态来自十月历史快照。当前工作树见 wk3_integration_2026_12_19。",
     "path": "D:\\workIn\\mPackStation",
     "is_git": true,
     "initial_commit": "0c6edbe",
@@ -8100,6 +8130,27 @@
       "delivery": "working_tree",
       "ownership": "session_owned",
       "scope": "project"
+    },
+    {
+      "id": "task-wk3-integration-20261219",
+      "kind": "task",
+      "title": "WK3 目录、资源和交付回归",
+      "status": "implemented",
+      "summary": "按键增量发布和限定范围回收已实现，完整语义冷建和总预算仍在验收。",
+      "evidence": [
+        {
+          "type": "report",
+          "level": "observed",
+          "claim": "独立库与合并前实机证据分开记录",
+          "source": "docs/active/tests/wk3-integration-2026-12-19.md"
+        }
+      ],
+      "updated_at": "2026-12-19T11:51:07-08:00",
+      "verification": "partial",
+      "acceptance": "pending",
+      "delivery": "committed",
+      "ownership": "session_owned",
+      "scope": "project"
     }
   ],
   "issues": [
@@ -9325,9 +9376,10 @@
     }
   ],
   "next_session": {
-    "recommended_item": "task-local-workbench-20261213",
+    "recommended_item": "task-wk3-integration-20261219",
     "read_first": [
       "AGENTS.md",
+      "docs/active/tests/wk3-integration-2026-12-19.md",
       "docs/active/project-state/weekly-2026-12-07.md",
       "docs/active/tests/workbench-local-2026-12-12.md",
       "docs/active/decisions/ADR-2026-10-14-parse-and-publication-write-amplification.md"
@@ -9335,7 +9387,8 @@
     "first_action": "在本工作树核对本周清单与尚未通过的指标。避开共享库，不启动游戏，优先利用已有采样和小型离线回归。",
     "queue": [
       "完整目录冷建耗时和数据库写放大",
-      "真实平台发布仍缺授权的测试项目和凭据，保留本机模拟验收"
+      "剩余投影、文件引用回收及多任务总预算",
+      "暂缓 Modrinth 上传测试，保留 CurseForge 的真实能力边界"
     ]
   },
   "next_session_2026_10": {

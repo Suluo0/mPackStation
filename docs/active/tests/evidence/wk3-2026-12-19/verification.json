@@ -1,0 +1,784 @@
+{
+  "date": "2026-12-19",
+  "branch": "Suluo0/DEV_2612-WK3",
+  "base": "93aadec",
+  "scope": "Windows, in-process HTTP, isolated SQLite databases, no live game or publication. The launcher simulator is a test child process.",
+  "archiveManifestSHA256": "f758d5ffea5723bef90190823e163cdf1c4c1aed5d1c8e5d2c11a33d2545eabb",
+  "archive": {
+    "archives": 195,
+    "basicIndexMS": 16740.748,
+    "exactHTTPReads": 196,
+    "firstDirectoryMS": 12.693,
+    "indexBytes": 66412809,
+    "legacyParseRuns": 0,
+    "originalFiles": 496021,
+    "pass": true,
+    "reopenAppendedBytes": 0,
+    "reopenDirectoryMS": 16.352,
+    "reopenIndexMS": 8846.87,
+    "sampleJSON": "computercraft.forge.mixins.json",
+    "scope": "production service and HTTP handlers; original JARs read-only; all unique ZIP file entries independently counted; OS caches uncontrolled"
+  },
+  "archiveQueries": [
+    "cold R: first=76.2388ms all_195_sources=11.1593607s original=data/mekanism/recipe/steel_casing.json",
+    "warm input minecraft:iron_ingot: elapsed=42.0791ms total=697 first=data/actuallyadditions/recipe/atomic_reconstructor.json",
+    "warm input #c:ingots/osmium: elapsed=40.6679ms total=9 first=data/mekanism/recipe/chemical_tank/basic.json",
+    "warm input mekanism:ingot_osmium: elapsed=42.4532ms total=12 first=data/industrialforegoing/recipe/mycelial_meatallurgic.json",
+    "warm output ae2:cable_anchor: elapsed=42.3ms total=1 first=data/ae2/recipe/network/parts/cable_anchor.json",
+    "reopened R: first=92.7209ms ready=1 index_bytes=1215503"
+  ],
+  "archiveEditBaseline": [
+    "step=0 selected=b78945c40cfe7640408f3fd1e44da385a8c8b805 admit=0s first=75.4636ms all195=11.4008425s index=1216383 appended=1216383",
+    "step=1 selected=f82dce7acad48272da2083c7a97c31a8cb83e5a4 admit=1.5088ms first=4.3185563s all195=7.3258414s index=1231015 appended=14632",
+    "step=2 selected=b78945c40cfe7640408f3fd1e44da385a8c8b805 admit=523.4µs first=106.1509ms all195=7.4224396s index=1231015 appended=0"
+  ],
+  "archiveEditReuse": [
+    "step=0 first_ready=0 selected=b78945c40cfe7640408f3fd1e44da385a8c8b805 admit=0s first=89.9254ms all195=13.75152s index=1216767 appended=1216767",
+    "step=1 first_ready=194 selected=f82dce7acad48272da2083c7a97c31a8cb83e5a4 admit=1.04ms first=4.4674699s all195=4.4674699s index=1231345 appended=14578",
+    "step=2 first_ready=195 selected=b78945c40cfe7640408f3fd1e44da385a8c8b805 admit=516.8µs first=176.0862ms all195=176.0862ms index=1231345 appended=0"
+  ],
+  "semanticColdRuns": [
+    {
+      "program": "00743ef",
+      "resources": {
+        "samples": 750,
+        "peakWorkingSetBytes": 2678943744,
+        "sampledPrivateBytes": 2726273024,
+        "sampledDBIncludingWALSHMBytes": 4796689600
+      },
+      "phases": [
+        {
+          "phase": "fingerprint",
+          "elapsed_ms": 1592,
+          "operations": 0,
+          "statements": 0,
+          "transactions": 0,
+          "write_ms": 0,
+          "writer_wait_and_finalize_ms": 0
+        },
+        {
+          "phase": "inputs_and_winners",
+          "elapsed_ms": 718,
+          "operations": 0,
+          "statements": 0,
+          "transactions": 0,
+          "write_ms": 0,
+          "writer_wait_and_finalize_ms": 0
+        },
+        {
+          "phase": "project_recipes",
+          "elapsed_ms": 93737,
+          "operations": 244320,
+          "statements": 3909,
+          "transactions": 174,
+          "write_ms": 17243,
+          "writer_wait_and_finalize_ms": 44798
+        },
+        {
+          "phase": "items",
+          "elapsed_ms": 188543,
+          "operations": 836364,
+          "statements": 15103,
+          "transactions": 642,
+          "write_ms": 60473,
+          "writer_wait_and_finalize_ms": 123986
+        },
+        {
+          "phase": "blocks",
+          "elapsed_ms": 208428,
+          "operations": 374742,
+          "statements": 6739,
+          "transactions": 645,
+          "write_ms": 101820,
+          "writer_wait_and_finalize_ms": 103751
+        },
+        {
+          "phase": "recipes",
+          "elapsed_ms": 378917,
+          "operations": 335435,
+          "statements": 5927,
+          "transactions": 1096,
+          "write_ms": 220327,
+          "writer_wait_and_finalize_ms": 157233
+        },
+        {
+          "phase": "tags",
+          "elapsed_ms": 241967,
+          "operations": 477501,
+          "statements": 8431,
+          "transactions": 614,
+          "write_ms": 86805,
+          "writer_wait_and_finalize_ms": 154458
+        },
+        {
+          "phase": "icons",
+          "elapsed_ms": 29124,
+          "operations": 128761,
+          "statements": 5773,
+          "transactions": 135,
+          "write_ms": 16986,
+          "writer_wait_and_finalize_ms": 11979
+        },
+        {
+          "phase": "name_orders",
+          "elapsed_ms": 91533,
+          "operations": 283500,
+          "statements": 4536,
+          "transactions": 189,
+          "write_ms": 9163,
+          "writer_wait_and_finalize_ms": 1748
+        }
+      ],
+      "result": [
+        "--- FAIL: TestRealPackParseAndCatalogPerformance (1804.45s)"
+      ],
+      "samplesAgainstOriginalFiles": [],
+      "limitSeconds": 1800,
+      "failure": [
+        "catalog after 30m0.3036998s: context deadline exceeded"
+      ],
+      "parseAndPersistMs": 439686
+    },
+    {
+      "program": "working copy at schema 61 before compact tokens, icon GC and order presorting",
+      "resources": {
+        "samples": 730,
+        "peakWorkingSetBytes": 2703175680,
+        "sampledPrivateBytes": 2757394432,
+        "sampledDBIncludingWALSHMBytes": 6199531040
+      },
+      "timings": {
+        "catalogIncludingVanillaMs": 1177053,
+        "mods": 194,
+        "parseAndPersistMs": 338433,
+        "scope": "real selected mod+vanilla inputs in fresh disposable DB; no network; excludes shared DB history and server queue wait; OS file cache uncontrolled",
+        "totalMs": 1515488
+      },
+      "phases": [
+        {
+          "phase": "fingerprint",
+          "elapsed_ms": 1872,
+          "operations": 0,
+          "statements": 0,
+          "transactions": 0,
+          "write_ms": 0,
+          "writer_wait_and_finalize_ms": 0
+        },
+        {
+          "phase": "inputs_and_winners",
+          "elapsed_ms": 62,
+          "operations": 0,
+          "statements": 0,
+          "transactions": 0,
+          "write_ms": 0,
+          "writer_wait_and_finalize_ms": 0
+        },
+        {
+          "phase": "project_recipes",
+          "elapsed_ms": 48797,
+          "operations": 244320,
+          "statements": 3909,
+          "transactions": 110,
+          "write_ms": 13957,
+          "writer_wait_and_finalize_ms": 27530
+        },
+        {
+          "phase": "items",
+          "elapsed_ms": 148524,
+          "operations": 836364,
+          "statements": 13591,
+          "transactions": 314,
+          "write_ms": 37776,
+          "writer_wait_and_finalize_ms": 107188
+        },
+        {
+          "phase": "blocks",
+          "elapsed_ms": 144837,
+          "operations": 374742,
+          "statements": 6108,
+          "transactions": 254,
+          "write_ms": 35816,
+          "writer_wait_and_finalize_ms": 106673
+        },
+        {
+          "phase": "recipes",
+          "elapsed_ms": 203536,
+          "operations": 335435,
+          "statements": 5412,
+          "transactions": 546,
+          "write_ms": 99395,
+          "writer_wait_and_finalize_ms": 102962
+        },
+        {
+          "phase": "tags",
+          "elapsed_ms": 179696,
+          "operations": 477501,
+          "statements": 7780,
+          "transactions": 357,
+          "write_ms": 55538,
+          "writer_wait_and_finalize_ms": 123542
+        },
+        {
+          "phase": "icons",
+          "elapsed_ms": 9225,
+          "operations": 128761,
+          "statements": 5773,
+          "transactions": 45,
+          "write_ms": 4863,
+          "writer_wait_and_finalize_ms": 4193
+        },
+        {
+          "phase": "name_orders",
+          "elapsed_ms": 355523,
+          "operations": 1235386,
+          "statements": 9979,
+          "transactions": 502,
+          "write_ms": 113673,
+          "writer_wait_and_finalize_ms": 136483
+        },
+        {
+          "phase": "final_input_fence",
+          "elapsed_ms": 458,
+          "operations": 0,
+          "statements": 0,
+          "transactions": 0,
+          "write_ms": 0,
+          "writer_wait_and_finalize_ms": 0
+        }
+      ],
+      "semanticChecks": {
+        "blocks": 29621,
+        "catalogSha256": "57a1373fa8ea9b43ff63a79432e534399f0ef6a3a8fe4a18ebfb91df9de3e956",
+        "completeness": "partial",
+        "coverageGroups": 20,
+        "coverageSha256": "020a054cab8d60d1d419c79aafabe5b8d7c87ae563d76f4e5bc95834aebe6803",
+        "items": 37446,
+        "locales": 126,
+        "nameOrderRows": 617693,
+        "nameOrderSha256": "061d492960dc56573a1c0deecd08c95b88fa8e9e132ef070e9b028bb748d8e86",
+        "recipes": 34287,
+        "tags": 6684
+      },
+      "result": [
+        "--- PASS: TestRealPackParseAndCatalogPerformance (1647.52s)"
+      ],
+      "samplesAgainstOriginalFiles": []
+    },
+    {
+      "program": "783b8a7",
+      "resources": {
+        "samples": 521,
+        "peakWorkingSetBytes": 2689888256,
+        "sampledPrivateBytes": 2743115776,
+        "sampledDBIncludingWALSHMBytes": 6122466000,
+        "sampledProcessHandles": 161
+      },
+      "timings": {
+        "catalogIncludingVanillaMs": 827008,
+        "mods": 194,
+        "parseAndPersistMs": 323521,
+        "scope": "real selected mod+vanilla inputs in fresh disposable DB; no network; excludes shared DB history and server queue wait; OS file cache uncontrolled",
+        "totalMs": 1150530
+      },
+      "phases": [
+        {
+          "phase": "fingerprint",
+          "elapsed_ms": 1978,
+          "operations": 0,
+          "statements": 0,
+          "transactions": 0,
+          "write_ms": 0,
+          "writer_wait_and_finalize_ms": 0
+        },
+        {
+          "phase": "inputs_and_winners",
+          "elapsed_ms": 91,
+          "operations": 0,
+          "statements": 0,
+          "transactions": 0,
+          "write_ms": 0,
+          "writer_wait_and_finalize_ms": 0
+        },
+        {
+          "phase": "project_recipes",
+          "elapsed_ms": 68874,
+          "operations": 244320,
+          "statements": 3909,
+          "transactions": 110,
+          "write_ms": 13849,
+          "writer_wait_and_finalize_ms": 29814
+        },
+        {
+          "phase": "items",
+          "elapsed_ms": 132688,
+          "operations": 836364,
+          "statements": 13591,
+          "transactions": 348,
+          "write_ms": 43603,
+          "writer_wait_and_finalize_ms": 86022
+        },
+        {
+          "phase": "blocks",
+          "elapsed_ms": 73676,
+          "operations": 374742,
+          "statements": 6108,
+          "transactions": 166,
+          "write_ms": 20805,
+          "writer_wait_and_finalize_ms": 50955
+        },
+        {
+          "phase": "recipes",
+          "elapsed_ms": 96244,
+          "operations": 335435,
+          "statements": 5412,
+          "transactions": 163,
+          "write_ms": 19857,
+          "writer_wait_and_finalize_ms": 75387
+        },
+        {
+          "phase": "tags",
+          "elapsed_ms": 168479,
+          "operations": 477501,
+          "statements": 7780,
+          "transactions": 249,
+          "write_ms": 31937,
+          "writer_wait_and_finalize_ms": 135994
+        },
+        {
+          "phase": "icons",
+          "elapsed_ms": 10486,
+          "operations": 128761,
+          "statements": 5773,
+          "transactions": 42,
+          "write_ms": 4452,
+          "writer_wait_and_finalize_ms": 5882
+        },
+        {
+          "phase": "name_orders",
+          "elapsed_ms": 196494,
+          "operations": 1235386,
+          "statements": 9979,
+          "transactions": 412,
+          "write_ms": 49501,
+          "writer_wait_and_finalize_ms": 139798
+        },
+        {
+          "phase": "final_input_fence",
+          "elapsed_ms": 368,
+          "operations": 0,
+          "statements": 0,
+          "transactions": 0,
+          "write_ms": 0,
+          "writer_wait_and_finalize_ms": 0
+        }
+      ],
+      "semanticChecks": {
+        "blocks": 29621,
+        "catalogSha256": "57a1373fa8ea9b43ff63a79432e534399f0ef6a3a8fe4a18ebfb91df9de3e956",
+        "completeness": "partial",
+        "coverageGroups": 20,
+        "coverageSha256": "020a054cab8d60d1d419c79aafabe5b8d7c87ae563d76f4e5bc95834aebe6803",
+        "items": 37446,
+        "locales": 126,
+        "nameOrderRows": 617693,
+        "nameOrderSha256": "061d492960dc56573a1c0deecd08c95b88fa8e9e132ef070e9b028bb748d8e86",
+        "recipes": 34287,
+        "tags": 6684
+      },
+      "result": [
+        "--- FAIL: TestRealPackParseAndCatalogPerformance (1166.09s)"
+      ],
+      "samplesAgainstOriginalFiles": [
+        "sample=mekanism:steel_casing sha256=97c07770ae1e0d9325004ad3a3de62d9bcc2e3d40c4d449ae8e19efbcaf7ad46 status=parsed refs=10 selected=&{ParseStatus:parsed RuntimeStatus:static Diagnostics:{\"parse_error\":\"\"} SourceFile:Mekanism-1.21.1-10.7.19.85.jar} availability=available",
+        "sample=ae2:special/facade sha256=733ec0034ba58d7e34a57b2297ae618cd723f7e600b222319172e4a5843bf782 status=unsupported refs=0 selected=&{ParseStatus:partial RuntimeStatus:dynamic Diagnostics:{\"parse_error\":\"\"} SourceFile:appliedenergistics2-19.2.17.jar} availability=unsupported",
+        "missing modern_industrialization:compat/ae2/craft/me_wire_direct",
+        "tag=c:ingots/osmium status=resolved members=[mekanism:ingot_osmium nuclearcraft:osmium_ingot]",
+        "query=\"steel_casing\" total=2 first=create:shadow_steel_casing",
+        "query=\"钢质机壳\" total=1 first=mekanism:steel_casing",
+        "query=\"minecraft:clock\" total=1 first=minecraft:clock",
+        "query=\"钟\" total=18 first=minecraft:bell",
+        "clock preview=32x32 icon_sha256=08347d3e8edc808d2e91f3553b71f30c8cb8faaeef7ef38a643998102912c068 frame=00 frame_sha256=52652043a299f6d27da9229f1ccadd64e94018e6126c0bb2cbdf283bec114d87 differing_pixels=0",
+        "clock preview=32x32 icon_sha256=08347d3e8edc808d2e91f3553b71f30c8cb8faaeef7ef38a643998102912c068 frame=32 frame_sha256=b3a7a625bc99e27a1b03962bf321412223a661887127ba10c1d620b3deb2b324 differing_pixels=216"
+      ]
+    },
+    {
+      "program": "c9247f2",
+      "resources": {
+        "samples": 522,
+        "peakWorkingSetBytes": 2713059328,
+        "sampledPrivateBytes": 2766155776,
+        "sampledDBIncludingWALSHMBytes": 6120982456,
+        "sampledProcessHandles": 162
+      },
+      "timings": {
+        "catalogIncludingVanillaMs": 849400,
+        "mods": 194,
+        "parseAndPersistMs": 318859,
+        "scope": "real selected mod+vanilla inputs in fresh disposable DB; no network; excludes shared DB history and server queue wait; OS file cache uncontrolled",
+        "totalMs": 1168261
+      },
+      "phases": [
+        {
+          "phase": "fingerprint",
+          "elapsed_ms": 1920,
+          "operations": 0,
+          "statements": 0,
+          "transactions": 0,
+          "write_ms": 0,
+          "writer_wait_and_finalize_ms": 0
+        },
+        {
+          "phase": "inputs_and_winners",
+          "elapsed_ms": 92,
+          "operations": 0,
+          "statements": 0,
+          "transactions": 0,
+          "write_ms": 0,
+          "writer_wait_and_finalize_ms": 0
+        },
+        {
+          "phase": "project_recipes",
+          "elapsed_ms": 58926,
+          "operations": 244320,
+          "statements": 3909,
+          "transactions": 105,
+          "write_ms": 13322,
+          "writer_wait_and_finalize_ms": 33910
+        },
+        {
+          "phase": "items",
+          "elapsed_ms": 136290,
+          "operations": 836364,
+          "statements": 13591,
+          "transactions": 348,
+          "write_ms": 43861,
+          "writer_wait_and_finalize_ms": 89399
+        },
+        {
+          "phase": "blocks",
+          "elapsed_ms": 70975,
+          "operations": 374742,
+          "statements": 6108,
+          "transactions": 173,
+          "write_ms": 22014,
+          "writer_wait_and_finalize_ms": 47042
+        },
+        {
+          "phase": "recipes",
+          "elapsed_ms": 99512,
+          "operations": 335435,
+          "statements": 5412,
+          "transactions": 182,
+          "write_ms": 23356,
+          "writer_wait_and_finalize_ms": 75187
+        },
+        {
+          "phase": "tags",
+          "elapsed_ms": 203333,
+          "operations": 477501,
+          "statements": 7780,
+          "transactions": 378,
+          "write_ms": 66653,
+          "writer_wait_and_finalize_ms": 136112
+        },
+        {
+          "phase": "icons",
+          "elapsed_ms": 10057,
+          "operations": 128761,
+          "statements": 5773,
+          "transactions": 49,
+          "write_ms": 5607,
+          "writer_wait_and_finalize_ms": 4317
+        },
+        {
+          "phase": "name_orders",
+          "elapsed_ms": 200592,
+          "operations": 1235386,
+          "statements": 9979,
+          "transactions": 412,
+          "write_ms": 43487,
+          "writer_wait_and_finalize_ms": 131006
+        },
+        {
+          "phase": "final_input_fence",
+          "elapsed_ms": 363,
+          "operations": 0,
+          "statements": 0,
+          "transactions": 0,
+          "write_ms": 0,
+          "writer_wait_and_finalize_ms": 0
+        }
+      ],
+      "semanticChecks": {
+        "blocks": 29621,
+        "catalogSha256": "57a1373fa8ea9b43ff63a79432e534399f0ef6a3a8fe4a18ebfb91df9de3e956",
+        "completeness": "partial",
+        "coverageGroups": 20,
+        "coverageSha256": "020a054cab8d60d1d419c79aafabe5b8d7c87ae563d76f4e5bc95834aebe6803",
+        "items": 37446,
+        "locales": 126,
+        "nameOrderRows": 617693,
+        "nameOrderSha256": "061d492960dc56573a1c0deecd08c95b88fa8e9e132ef070e9b028bb748d8e86",
+        "recipes": 34287,
+        "tags": 6684
+      },
+      "result": [
+        "--- PASS: TestRealPackParseAndCatalogPerformance (1190.37s)"
+      ],
+      "samplesAgainstOriginalFiles": [
+        "sample=mekanism:steel_casing sha256=97c07770ae1e0d9325004ad3a3de62d9bcc2e3d40c4d449ae8e19efbcaf7ad46 status=parsed refs=10 selected=&{ParseStatus:parsed RuntimeStatus:static Diagnostics:{\"parse_error\":\"\"} SourceFile:Mekanism-1.21.1-10.7.19.85.jar} availability=available",
+        "sample=ae2:special/facade sha256=733ec0034ba58d7e34a57b2297ae618cd723f7e600b222319172e4a5843bf782 status=unsupported refs=0 selected=&{ParseStatus:partial RuntimeStatus:dynamic Diagnostics:{\"parse_error\":\"\"} SourceFile:appliedenergistics2-19.2.17.jar} availability=unsupported",
+        "sample=modern_industrialization:compat/ae2/craft/me_wire_direct sha256=f5c2eac16cb67abb011421d739b9ea3e7817704b01f918d8f7ea9942465a50c6 raw_status=partial raw_refs=9 selected=false availability=pending",
+        "tag=c:ingots/osmium status=resolved members=[mekanism:ingot_osmium nuclearcraft:osmium_ingot]",
+        "query=\"steel_casing\" total=2 first=create:shadow_steel_casing",
+        "query=\"钢质机壳\" total=1 first=mekanism:steel_casing",
+        "query=\"minecraft:clock\" total=1 first=minecraft:clock",
+        "query=\"钟\" total=18 first=minecraft:bell",
+        "clock preview=32x32 icon_sha256=08347d3e8edc808d2e91f3553b71f30c8cb8faaeef7ef38a643998102912c068 frame=00 frame_sha256=52652043a299f6d27da9229f1ccadd64e94018e6126c0bb2cbdf283bec114d87 differing_pixels=0",
+        "clock preview=32x32 icon_sha256=08347d3e8edc808d2e91f3553b71f30c8cb8faaeef7ef38a643998102912c068 frame=32 frame_sha256=b3a7a625bc99e27a1b03962bf321412223a661887127ba10c1d620b3deb2b324 differing_pixels=216"
+      ]
+    }
+  ],
+  "incrementalCost": [
+    "cold elapsed=2.2289827s page_growth_bytes=40124416 operations=63000 statements=879 transactions=16",
+    "changed elapsed=1.6139121s page_growth_bytes=11497472 operations=10827 statements=184 transactions=6"
+  ],
+  "tagMemberships": [
+    "stored=3072 reverse=48 confirmed=64",
+    "stored=64 reverse=47 confirmed=64",
+    "stored=0 reverse=48 confirmed=64"
+  ],
+  "concurrent": {
+    "details": [
+      "worker=cobblemon input_bytes=128748941 sha1=580ea363bbc391c98e548962a47c683155522f38",
+      "worker=goety input_bytes=78380259 sha1=94f43d0d9093b006c8570924cb95b7509ada5ecf",
+      "worker=cataclysm input_bytes=73362730 sha1=f16c6bf69232ebdf85cc861450a8dd5def310e5b",
+      "active=2 reserved_bytes=4294967296 heap_at_barrier=215096696"
+    ],
+    "resources": {
+      "samples": 18,
+      "peakWorkingSetBytes": 873066496,
+      "sampledPrivateBytes": 956395520,
+      "sampledDBIncludingWALSHMBytes": 332208976,
+      "sampledProcessHandles": 149
+    },
+    "result": [
+      "--- PASS: TestRealConcurrentArchiveBudget (12.74s)"
+    ]
+  },
+  "browser": {
+    "result": [
+      "--- PASS: TestWorkbenchRecipeRoundTrip (6.92s)",
+      "--- PASS: TestWorkbenchSessionRoundTrip (7.24s)"
+    ],
+    "details": [
+      "step=1 file=kubejs/data/minecraft/recipe/iron_block.json definitionSHA256=43fd5f57c7ad69c1eaceace5e2d040da797d885a4ee425c84ab8aa4371081a15 generation=generation-be39c4cfd53f69b6734b8df8 fingerprint=a85108df9fdeb7486d816bf588753958e5044101763f1d917978681fa539c04e mrpackSHA256=1fd62c5c5d8d68f612c7463b6f48db9e28a832f543e98f94363466996e1b0e9a",
+      "PUT to published catalog: 51.8265ms",
+      "step=2 file=kubejs/data/minecraft/recipe/iron_block.json definitionSHA256=d095cf55a2e2983d12d1b412a2471124b99a9bb7c1983338e49cf65bd2bd3eb8 generation=generation-8b395f6a67c2ffaa5dc97a13 fingerprint=75342bf075a5697a5acf9a2ab83b2ae7dd10a7b94bd08edcec73d48af76e51d0 mrpackSHA256=26931137a495efee9eed639cf396d63b1718150108903fbfc7690a8b2232b00f",
+      "DELETE to published catalog: 34.1704ms",
+      "interrupted=t-1797708534779748100-28 recovered=t-1797708536328421800-36 duplicate=same installs=1 pending=0",
+      "mode=normal task=t-1797708536559872800-47 session=rs-9eb22a1a4c9bb2bb9e3b9882 duplicate=409 replay=3 exit=0 elapsed=117.8717ms",
+      "mode=debug task=t-1797708536941670900-58 session=rs-70660870bf9057088560b57c duplicate=409 replay=3 exit=0 elapsed=127.6009ms"
+    ],
+    "earlierRun": [
+      "step=1 file=kubejs/data/minecraft/recipe/iron_block.json definitionSHA256=43fd5f57c7ad69c1eaceace5e2d040da797d885a4ee425c84ab8aa4371081a15 generation=generation-51ea66414b0093a499be28ce fingerprint=b93648a51c41e9fe8b0c19f1f2221db5aa934be5cd525797d05adc03c3fc8ecf mrpackSHA256=1fd62c5c5d8d68f612c7463b6f48db9e28a832f543e98f94363466996e1b0e9a",
+      "PUT to published catalog: 64.2223ms",
+      "step=2 file=kubejs/data/minecraft/recipe/iron_block.json definitionSHA256=d095cf55a2e2983d12d1b412a2471124b99a9bb7c1983338e49cf65bd2bd3eb8 generation=generation-6708346754b80a5c5581338f fingerprint=7a279e302345a47352704bdeb435769389dc3201da7a395139c0bfb25f0b0b06 mrpackSHA256=26931137a495efee9eed639cf396d63b1718150108903fbfc7690a8b2232b00f",
+      "DELETE to published catalog: 27.8587ms",
+      "interrupted=t-1797706165837274000-28 recovered=t-1797706167288384300-36 duplicate=same installs=1 pending=0",
+      "mode=normal task=t-1797706167580887900-47 session=rs-5912095da92d4a23416db001 duplicate=409 replay=3 exit=0 elapsed=144.5124ms",
+      "mode=debug task=t-1797706167964966300-58 session=rs-8554518965730356e4725965 duplicate=409 replay=3 exit=0 elapsed=126.0547ms"
+    ]
+  },
+  "goGates": [
+    "server vet 0",
+    "server test 0",
+    "resourcefs vet 0",
+    "resourcefs test 0"
+  ],
+  "modrinthUploads": "skipped by request",
+  "node": [
+    "ℹ tests 206",
+    "ℹ suites 0",
+    "ℹ pass 206",
+    "ℹ fail 0",
+    "ℹ cancelled 0",
+    "ℹ skipped 0",
+    "ℹ todo 0",
+    "ℹ duration_ms 10643.2236"
+  ],
+  "webBuild": [
+    "dist/assets/index-DoZ_KSsz.js                   135.43 kB │ gzip:  44.80 kB",
+    "dist/assets/react-CDqR7f2L.js                   314.94 kB │ gzip: 100.44 kB",
+    "dist/assets/controls-AEs2Z2cp.js                381.65 kB │ gzip: 129.19 kB"
+  ],
+  "cargo": [
+    "test result: ok. 129 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 7.85s",
+    "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+    "test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+    "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.54s",
+    "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+    "test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+    "test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+    "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+  ],
+  "goUploadExclusions": "^Test(ModrinthPublishHTTP|PublicationRequiresTrustworthyProjectVersionAndDigest|P7RecoversRealHTTPUploadWithoutRepeatingIt|P7CurseForgeAndModrinthPublishTasksAndPolling|P7PublishFailureDuplicateAndExplicitRetry|P7PollingFailurePreservesPublishingState)$",
+  "curseForgeUnsupported": [
+    "--- PASS: TestCurseForgePublicationRequiresAuthorSupport (0.31s)"
+  ],
+  "goNewTests": {
+    "mixedAndSharedTags": [
+      "--- PASS: TestPublisherBatchesMixedProjections (9.76s)",
+      "--- PASS: TestSharedTagEdgesOnlyRewriteChangedTag (0.74s)",
+      "--- PASS: TestSharedTagEdgesKeepEvidenceAndCurrentMemberPresentation (0.55s)",
+      "--- PASS: TestTermReuseRecipeRelationsMatchIndependentPublication (0.93s)",
+      "--- PASS: TestTermReuseKeepsSnapshotsAndExcludesRemovedAndRenamedTerms (0.64s)"
+    ],
+    "conditional": [
+      "--- PASS: TestCatalogConditionalRecipeCannotWinFromSourceActivation (0.00s)",
+      "--- PASS: TestConditionalRecipeRemainsPendingWithoutASelectedDefinition (0.53s)",
+      "--- PASS: TestModCatalogSelectionRefreshUsesCurrentlySelectedRelease (0.58s)"
+    ]
+  },
+  "warmSwitches": {
+    "result": [
+      "--- PASS: TestRealArchiveRecipeRefresh (634.26s)"
+    ],
+    "firstThree": [
+      "step=0 first_ready=0 selected=b78945c40cfe7640408f3fd1e44da385a8c8b805 admit=0s first=84.1904ms all195=10.2938783s index=1215747 appended=1215747",
+      "step=1 first_ready=194 selected=f82dce7acad48272da2083c7a97c31a8cb83e5a4 admit=524.4µs first=4.2894297s all195=4.2894297s index=1230387 appended=14640",
+      "step=2 first_ready=195 selected=b78945c40cfe7640408f3fd1e44da385a8c8b805 admit=515µs first=175.0625ms all195=175.0625ms index=1230387 appended=0"
+    ],
+    "checkpoints": [
+      "warm_switches=0 elapsed=0s heap_bytes=49846048 goroutines=3 index_bytes=1230387",
+      "warm_switches=100 elapsed=21.5906679s heap_bytes=49970304 goroutines=3 index_bytes=1230387",
+      "warm_switches=200 elapsed=43.3197633s heap_bytes=55878248 goroutines=3 index_bytes=1230387",
+      "warm_switches=300 elapsed=1m3.7961396s heap_bytes=48652552 goroutines=3 index_bytes=1230387",
+      "warm_switches=400 elapsed=1m25.4644322s heap_bytes=69305112 goroutines=3 index_bytes=1230387",
+      "warm_switches=500 elapsed=1m47.0454234s heap_bytes=51268944 goroutines=3 index_bytes=1230387",
+      "warm_switches=600 elapsed=2m8.460282s heap_bytes=66762792 goroutines=3 index_bytes=1230387",
+      "warm_switches=700 elapsed=2m30.5663098s heap_bytes=68330336 goroutines=3 index_bytes=1230387",
+      "warm_switches=800 elapsed=2m53.4641925s heap_bytes=70517072 goroutines=3 index_bytes=1230387",
+      "warm_switches=900 elapsed=3m14.6067546s heap_bytes=65526256 goroutines=3 index_bytes=1230387",
+      "warm_switches=1000 elapsed=3m36.2895111s heap_bytes=51561872 goroutines=3 index_bytes=1230387",
+      "warm_switches=1100 elapsed=3m57.9885154s heap_bytes=52011952 goroutines=3 index_bytes=1230387",
+      "warm_switches=1200 elapsed=4m18.2983251s heap_bytes=65512144 goroutines=3 index_bytes=1230387",
+      "warm_switches=1300 elapsed=4m38.8521998s heap_bytes=66312832 goroutines=3 index_bytes=1230387",
+      "warm_switches=1400 elapsed=5m0.5981898s heap_bytes=49108784 goroutines=3 index_bytes=1230387",
+      "warm_switches=1500 elapsed=5m20.7599798s heap_bytes=69259064 goroutines=3 index_bytes=1230387",
+      "warm_switches=1600 elapsed=5m40.0550402s heap_bytes=69779512 goroutines=3 index_bytes=1230387",
+      "warm_switches=1700 elapsed=6m0.3522895s heap_bytes=69034928 goroutines=3 index_bytes=1230387",
+      "warm_switches=1800 elapsed=6m21.3418927s heap_bytes=50137248 goroutines=3 index_bytes=1230387",
+      "warm_switches=1900 elapsed=6m41.3577076s heap_bytes=49257816 goroutines=3 index_bytes=1230387",
+      "warm_switches=2000 elapsed=7m1.337039s heap_bytes=67188496 goroutines=3 index_bytes=1230387",
+      "warm_switches=2100 elapsed=7m22.0185943s heap_bytes=53011144 goroutines=3 index_bytes=1230387",
+      "warm_switches=2200 elapsed=7m42.4453549s heap_bytes=49360424 goroutines=3 index_bytes=1230387",
+      "warm_switches=2300 elapsed=8m2.8999901s heap_bytes=51467736 goroutines=3 index_bytes=1230387",
+      "warm_switches=2400 elapsed=8m21.8419129s heap_bytes=70412216 goroutines=3 index_bytes=1230387",
+      "warm_switches=2500 elapsed=8m39.8000878s heap_bytes=56338616 goroutines=3 index_bytes=1230387",
+      "warm_switches=2600 elapsed=8m59.2150183s heap_bytes=49470288 goroutines=3 index_bytes=1230387",
+      "warm_switches=2700 elapsed=9m19.0298324s heap_bytes=66233936 goroutines=3 index_bytes=1230387",
+      "warm_switches=2800 elapsed=9m39.4696977s heap_bytes=49187816 goroutines=3 index_bytes=1230387",
+      "warm_switches=2898 elapsed=10m0.3280232s heap_bytes=48813976 goroutines=3 index_bytes=1230387"
+    ],
+    "resources": {
+      "samples": 612,
+      "peakWorkingSetBytes": 138448896,
+      "sampledPrivateBytes": 163590144,
+      "sampledDBIncludingWALSHMBytes": 36008088,
+      "sampledProcessHandles": 142
+    },
+    "switchStats": {
+      "n": 2898,
+      "p50ms": 162.7964,
+      "p95ms": 191.5717,
+      "maxMs": 762.7256,
+      "minReady": 195
+    }
+  },
+  "migration59To62": {
+    "timings": [
+      "open=1 open_ms=37.883 with_integrity_ms=40.526 with_both_queries_ms=44.660",
+      "open=2 open_ms=12.669 with_integrity_ms=14.253 with_both_queries_ms=17.991"
+    ],
+    "result": [
+      "--- PASS: TestCatalogUpgradeFrom59KeepsLegacySearchAndStartsGrace (0.38s)"
+    ]
+  },
+  "measures": "Each cold run uses a fresh database. Time excludes subsequent content checks. Per-process samples include verification. The last run overlapped the low-memory archive switching test and standard Go checks. Uncontrolled I/O and file cache.",
+  "webTypeCheck": "npm notice run tsc --noEmit",
+  "goServerPackagesPassed": 19,
+  "resourceFSPackagesPassed": 2,
+  "gitRevisions": [
+    {
+      "prior": "14bec0ebb6068aac1af8aa08e57ba9245f6c99a9",
+      "current": "3613d8dcad92189b4ae76baf588c79d07bb1bbfa",
+      "identicalTree": "053d51f2427a7ac24bc6399c6843212b37b4fc3e"
+    },
+    {
+      "prior": "d32b86787593697003e968fbe3ce7f1b4b0b3bca",
+      "current": "c9247f22a24a436aa35bcea17469d9dac8198a2a",
+      "identicalTree": "3d072c884f5ff8fd84b3cb48e782c5a58f8ca177"
+    },
+    {
+      "prior": "859d0ae05f944a369623890af03a441a094b199a",
+      "current": "130b289eafd9a338752cda07a822e6e0df002179",
+      "identicalTree": "8be5f917a8f1ca73d5d12dd9f193894f145fa5ba"
+    },
+    {
+      "prior": "c97c9d3f72667f1874f91ac8b8fab8462433243f",
+      "current": "839c26b50a6b43f484f728f9dd6a83ff063be1a6",
+      "identicalTree": "a72dcd748803e8f5acba3bc2f48291b3ac12b5af"
+    },
+    {
+      "prior": "b36f7fe8308894e46a05679492b9874119fd1ce3",
+      "current": "d61050928c82104809219b88e38457e1c8be381e",
+      "identicalTree": "a602a2f3593e87f45bc2a5e84eebfae92b81153f"
+    },
+    {
+      "prior": "820e5b45c958f4d4d5c41f1dbaf3a56da739e993",
+      "current": "783b8a702a3e0158c6162407defce5b3b8be37f5",
+      "identicalTree": "3f2c37b404c199f16d4a469c425e86391975bc18"
+    },
+    {
+      "prior": "cabd5edd3fdc5145c387ebbcc14da8d040501352",
+      "current": "5f97f350fee4e4e3990e6f1f7237bf7e1b881ac0",
+      "identicalTree": "6e92f4a50fadd35c4d11a58c9c2d8f748d8608e4"
+    },
+    {
+      "prior": "0874952d3f72e209a9a9dbd76c0d26fc478fff32",
+      "current": "8f914fffbb67d54324880742e7453ce129b9faa2",
+      "identicalTree": "9c825349eb19d14aaccc1b4f5e12d16f767d440f"
+    },
+    {
+      "prior": "38ae426839d225028375e00a54faea2676ba67b6",
+      "current": "7ae2d6d60e641df0555b8a89ec320ae345f7c590",
+      "identicalTree": "f5f91ab9444b57662ff60159c0cd265aed1f70c7"
+    },
+    {
+      "prior": "be56d7093a83a73459cb037ed5b9617d5b85a2a3",
+      "current": "9c316696b81c0d723812d65c762414c2c1d7f8a7",
+      "identicalTree": "09205a3f8f6d9372a4a11cc9430658d7157021b3"
+    },
+    {
+      "prior": "cb204f5931d372623a4582745b3b4e79235085a1",
+      "current": "fbed450170a9727b5f08215a4378728a8bb53c40",
+      "identicalTree": "830ad16c2f8457d6f8e22258004fd650dc0d2fa8"
+    },
+    {
+      "prior": "1fa10a60315058048f341b5fa8db902d8e5a126f",
+      "current": "cbc7539af7136746ece47f75a1c2b3adc7625064",
+      "identicalTree": "6dd5cabed5a9e35369f96e6e28c31675d61ed23f"
+    },
+    {
+      "prior": "f8e3799d4e1d1fd95eea64ebd11a3fc2eb01d32c",
+      "current": "93aadec26ed477f2e7da78de9134091385db9e38",
+      "identicalTree": "ad928c78bfa5da46bed5249fe2432882dec9a00b"
+    },
+    {
+      "prior": "6ff8eedc9ca21cedae19e08cd393d9bb2b55ea3c",
+      "current": "00743ef8a8235b7c659f665be3ecf9c320420ec2",
+      "identicalTree": "de3390949d7e29ac8c17f1735a9d7c782345c1f1"
+    }
+  ]
+}
