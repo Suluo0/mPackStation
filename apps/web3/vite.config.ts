@@ -20,4 +20,17 @@ export default defineConfig({
   }],
   server: endpoint,
   preview: endpoint,
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (!id.includes('/node_modules/')) return;
+          if (/\/(react|react-dom|scheduler|react-router|react-router-dom)\//.test(id)) return 'react';
+          if (id.includes('/zod/')) return 'schemas';
+          if (id.includes('/lucide-react/')) return 'icons';
+          if (id.includes('/antd/') || id.includes('/@ant-design/') || id.includes('/@rc-component/')) return 'controls';
+        },
+      },
+    },
+  },
 });

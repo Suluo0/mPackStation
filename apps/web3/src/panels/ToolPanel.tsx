@@ -1,14 +1,16 @@
+import {lazy, Suspense} from 'react';
 import {useUrlPatch, useUrlState} from '../app/url';
-import {NavTree} from '../app/NavTree';
 import {ActivityFooter} from './ActivityFooter';
-import {QuestPanel} from './QuestPanel';
-import {StorePanel} from './StorePanel';
-import {BuildPanel} from './BuildPanel';
-import {RunPanel} from './RunPanel';
-import {ContentPanel} from './ContentPanel';
-import {VcsPanel} from './VcsPanel';
 import {ResizeHandle} from '../ui/ResizeHandle';
 import './panels.css';
+
+const NavTree = lazy(() => import('../app/NavTree').then(m => ({default: m.NavTree})));
+const QuestPanel = lazy(() => import('./QuestPanel').then(m => ({default: m.QuestPanel})));
+const StorePanel = lazy(() => import('./StorePanel').then(m => ({default: m.StorePanel})));
+const BuildPanel = lazy(() => import('./BuildPanel').then(m => ({default: m.BuildPanel})));
+const RunPanel = lazy(() => import('./RunPanel').then(m => ({default: m.RunPanel})));
+const ContentPanel = lazy(() => import('./ContentPanel').then(m => ({default: m.ContentPanel})));
+const VcsPanel = lazy(() => import('./VcsPanel').then(m => ({default: m.VcsPanel})));
 
 /* 侧边栏（六区骨架里的第 3 区）：**一块区域**，内容由第 2 区（图标轨）的按钮决定。
 
@@ -30,13 +32,15 @@ export function ToolPanel({width, minWidth, maxWidth, onResize}: {
     <aside className="tool-panel" style={{width}} data-panel={panel}>
       <button type="button" className="panel-close" aria-label="收起侧边栏"
         onClick={() => patch({panel: '0'})}>✕</button>
-      {tool === 'sources' && <NavTree/>}
-      {tool === 'quest' && <QuestPanel/>}
-      {tool === 'store' && <StorePanel/>}
-      {tool === 'build' && <BuildPanel key={packId}/>}
-      {tool === 'run' && <RunPanel/>}
-      {tool === 'content' && <ContentPanel/>}
-      {(tool === 'vcs' || tool === 'releases') && <VcsPanel key={tool} initialTab={tool === 'releases' ? 'releases' : 'commit'}/>}
+      <Suspense fallback={<div className="p-empty" role="status">正在打开侧栏…</div>}>
+        {tool === 'sources' && <NavTree/>}
+        {tool === 'quest' && <QuestPanel/>}
+        {tool === 'store' && <StorePanel/>}
+        {tool === 'build' && <BuildPanel key={packId}/>}
+        {tool === 'run' && <RunPanel/>}
+        {tool === 'content' && <ContentPanel/>}
+        {(tool === 'vcs' || tool === 'releases') && <VcsPanel key={tool} initialTab={tool === 'releases' ? 'releases' : 'commit'}/>}
+      </Suspense>
       <ActivityFooter/>
       <ResizeHandle className="tp-resizer" orientation="vertical" label="调整侧边栏宽度"
         value={width} min={minWidth} max={maxWidth} onChange={onResize}/>
