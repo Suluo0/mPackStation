@@ -351,7 +351,7 @@ func (a *API) BuildPack(ctx context.Context, in BuildInput) (BuildResult, error)
 		}
 		if verifyArtifactFile(old.Path, old.SHA256, old.SizeBytes) == nil {
 			if err := a.commitRepo(ctx, func(ctx context.Context, repo *store.Repository) error {
-				if err := inputs.verifyAuthority(ctx, repo); err != nil {
+				if err := inputs.verifyBuildCommit(ctx, repo); err != nil {
 					return err
 				}
 				return repo.SelectRunArtifact(ctx, old)
@@ -376,7 +376,7 @@ func (a *API) BuildPack(ctx context.Context, in BuildInput) (BuildResult, error)
 	// under the task's fenced commit transaction when a handler drives the
 	// build, so a build whose turn ended cannot admit new inputs (B-14).
 	if err := a.commitRepo(ctx, func(ctx context.Context, repo *store.Repository) error {
-		if err := inputs.verifyAuthority(ctx, repo); err != nil {
+		if err := inputs.verifyBuildCommit(ctx, repo); err != nil {
 			return err
 		}
 		return repo.RecordBuildInputs(ctx, in.PackID, in.PackVersionID, inputs.inputs, inputs.checks)
@@ -431,7 +431,7 @@ func (a *API) BuildPack(ctx context.Context, in BuildInput) (BuildResult, error)
 	// not make that file the recorded artifact (B-14).
 	var registered store.ArtifactRecord
 	err = a.commitRepo(ctx, func(ctx context.Context, repo *store.Repository) error {
-		if err := inputs.verifyAuthority(ctx, repo); err != nil {
+		if err := inputs.verifyBuildCommit(ctx, repo); err != nil {
 			return err
 		}
 		var rerr error

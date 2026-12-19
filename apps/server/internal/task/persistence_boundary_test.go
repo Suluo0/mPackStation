@@ -33,7 +33,7 @@ func checkTaskPersistenceSource(t *testing.T, file string, taskPackage bool) {
 	}
 	for _, imported := range parsed.Imports {
 		path, _ := strconv.Unquote(imported.Path.Value)
-		if taskPackage && path == "database/sql" {
+		if taskPackage && (path == "database/sql" || strings.HasPrefix(path, "database/sql/") || path == "modernc.org/sqlite") {
 			t.Errorf("%s must use the store task persistence port", file)
 		}
 		if !taskPackage && path == "mpackstation/internal/task" {
@@ -49,7 +49,7 @@ func checkTaskPersistenceSource(t *testing.T, file string, taskPackage bool) {
 			return true
 		}
 		switch selectExpr.Sel.Name {
-		case "ExecContext", "QueryContext", "QueryRowContext", "BeginTx", "PrepareContext":
+		case "Exec", "ExecContext", "Query", "QueryContext", "QueryRow", "QueryRowContext", "BeginTx", "Prepare", "PrepareContext", "Stmt", "StmtContext":
 			t.Errorf("%s executes SQL via %s", file, selectExpr.Sel.Name)
 		}
 		return true

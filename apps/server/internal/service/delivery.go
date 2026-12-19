@@ -144,6 +144,23 @@ func (a *API) verifyBuildLockMembers(ctx context.Context, packID string, lock st
 	return nil
 }
 
+// Recheck on all three write paths. A delivery run can block this exact
+// input after the first check, including while the archive is being written.
+// Only a fresh delivery run may clear an existing block.
+func (d preparedDelivery) verifyBuildCommit(ctx context.Context, repo *store.Repository) error {
+	if err := d.verifyAuthority(ctx, repo); err != nil {
+		return err
+	}
+	blocked, err := repo.HasBlockedDeliveryCheck(ctx, d.input.PackID, d.input.PackVersionID, d.fingerprint)
+	if err != nil {
+		return err
+	}
+	if blocked {
+		return ErrDeliveryBlocked
+	}
+	return nil
+}
+
 func (d preparedDelivery) verifyAuthority(ctx context.Context, repo *store.Repository) error {
 	current, err := repo.DeliveryAuthority(ctx, d.input.PackID, d.input.PackVersionID)
 	if err != nil {
