@@ -46,9 +46,9 @@ func (a *CatalogIndexReader) ReadDefinition(ctx context.Context, scope, generati
 }
 
 type queryGeneration struct {
-	id, completeness  string
-	stale             bool
-	presentationReady bool
+	id, completeness, termBase string
+	stale                      bool
+	presentationReady          bool
 }
 
 func (r *Repository) queryGeneration(ctx context.Context, packID, requested string) (queryGeneration, error) {
@@ -81,7 +81,7 @@ func (r *Repository) queryGeneration(ctx context.Context, packID, requested stri
 	var g queryGeneration
 	var status, version, presentationVersion string
 	var revision int64
-	err = r.db.QueryRowContext(ctx, `SELECT id,status,config_revision,completeness,query_version,recipe_presentation_version FROM catalog_generations WHERE pack_id=? AND id=?`, packID, requested).Scan(&g.id, &status, &revision, &g.completeness, &version, &presentationVersion)
+	err = r.db.QueryRowContext(ctx, `SELECT id,status,config_revision,completeness,query_version,recipe_presentation_version,COALESCE((SELECT b.base_id FROM catalog_term_bases b WHERE b.pack_id=g.pack_id AND b.generation_id=g.id),'') FROM catalog_generations g WHERE pack_id=? AND id=? AND retired_at IS NULL`, packID, requested).Scan(&g.id, &status, &revision, &g.completeness, &version, &presentationVersion, &g.termBase)
 	if errors.Is(err, sql.ErrNoRows) {
 		return g, ErrCatalogCursorConflict
 	}
@@ -286,7 +286,7 @@ func (r *Repository) QueryCatalogResources(ctx context.Context, packID string, q
 			return ErrCatalogQueryNotBuilt
 		}
 		page.Generation, page.Completeness, page.Stale = g.id, g.completeness, g.stale
-		statement, args := catalogQueryStatementWithRegex(packID, g.id, q, cursor, regexSession)
+		statement, args := catalogQueryPlanWithBase(packID, g.id, g.termBase, q, cursor, regexSession, false)
 		if q.Position != nil || q.AtKey != "" {
 			position, err := tx.catalogRecipeLocation(ctx, q, statement, args)
 			if err != nil {
@@ -350,7 +350,7 @@ func (r *Repository) QueryCatalogResources(ctx context.Context, packID string, q
 			}
 		}
 		if q.WithTotal {
-			statement, args := catalogQueryPlan(packID, g.id, q, queryCursor{}, regexSession, true)
+			statement, args := catalogQueryPlanWithBase(packID, g.id, g.termBase, q, queryCursor{}, regexSession, true)
 			var total int64
 			if err = tx.db.QueryRowContext(ctx, statement, args...).Scan(&total); err != nil {
 				return err
@@ -410,7 +410,9 @@ func (r *Repository) queryRecipeRelations(ctx context.Context, pack, generation 
 		return nil
 	}
 	holders = holders[:len(positions)]
-	rows, err := r.db.QueryContext(ctx, `SELECT recipe_key_id,role,ref_kind,target_id,slot,alternative,count,certainty FROM catalog_query_recipe_refs WHERE pack_id=? AND generation_id=? AND recipe_key_id IN (`+strings.Join(holders, ",")+`) ORDER BY recipe_key_id,ref_no LIMIT 10001`, args...)
+	rows, err := r.db.QueryContext(ctx, `SELECT ref.recipe_key_id,ref.role,ref.ref_kind,ref.target_id,ref.slot,ref.alternative,ref.count,ref.certainty FROM catalog_query_entries active
+ CROSS JOIN catalog_query_recipe_refs ref ON ref.pack_id=active.pack_id AND ref.generation_id=COALESCE(active.term_owner,active.generation_id) AND ref.recipe_key_id=active.key_id
+ WHERE active.pack_id=? AND active.generation_id=? AND active.key_id IN (`+strings.Join(holders, ",")+`) ORDER BY recipe_key_id,ref_no LIMIT 10001`, args...)
 	if err != nil {
 		return err
 	}
@@ -474,10 +476,10 @@ func catalogQueryStatement(packID, generation string, q resourcefs.Query, cursor
 func catalogQueryDisplayColumns() string {
 	return `q.key_id AS query_key,q.resource_id,q.kind,q.registry,q.resource_type,e.availability,q.source_name,COALESCE(pr.source_id,''),COALESCE(d.id,''),COALESCE(d.archive_path,q.path),
     COALESCE(ri.logical_path,''),COALESCE(f.sha256,''),COALESCE(f.size_bytes,0),
-    COALESCE((SELECT value FROM catalog_query_terms t WHERE t.pack_id=q.pack_id AND t.generation_id=q.generation_id AND t.key_id=q.key_id AND t.role='name' AND t.locale=:locale),
-      (SELECT value FROM catalog_query_terms t WHERE t.pack_id=q.pack_id AND t.generation_id=q.generation_id AND t.key_id=q.key_id AND t.role='name' AND t.locale='en_us'),q.resource_id),
-    COALESCE((SELECT locale FROM catalog_query_terms t WHERE t.pack_id=q.pack_id AND t.generation_id=q.generation_id AND t.key_id=q.key_id AND t.role='name' AND t.locale=:locale),
-      (SELECT locale FROM catalog_query_terms t WHERE t.pack_id=q.pack_id AND t.generation_id=q.generation_id AND t.key_id=q.key_id AND t.role='name' AND t.locale='en_us'),'')`
+    COALESCE((SELECT value FROM catalog_query_terms t WHERE t.pack_id=q.pack_id AND t.generation_id=COALESCE(q.term_owner,q.generation_id) AND t.key_id=q.key_id AND t.role='name' AND t.locale=:locale),
+      (SELECT value FROM catalog_query_terms t WHERE t.pack_id=q.pack_id AND t.generation_id=COALESCE(q.term_owner,q.generation_id) AND t.key_id=q.key_id AND t.role='name' AND t.locale='en_us'),q.resource_id),
+    COALESCE((SELECT locale FROM catalog_query_terms t WHERE t.pack_id=q.pack_id AND t.generation_id=COALESCE(q.term_owner,q.generation_id) AND t.key_id=q.key_id AND t.role='name' AND t.locale=:locale),
+      (SELECT locale FROM catalog_query_terms t WHERE t.pack_id=q.pack_id AND t.generation_id=COALESCE(q.term_owner,q.generation_id) AND t.key_id=q.key_id AND t.role='name' AND t.locale='en_us'),'')`
 }
 
 func catalogQueryDisplayFrom() string {
@@ -514,9 +516,16 @@ func catalogQueryReversed(q resourcefs.Query, cursor queryCursor) bool {
 }
 
 func catalogQueryPlan(packID, generation string, q resourcefs.Query, cursor queryCursor, regexSession *catalogRegexSession, count bool) (string, []any) {
+	return catalogQueryPlanWithBase(packID, generation, "", q, cursor, regexSession, count)
+}
+
+func catalogQueryPlanWithBase(packID, generation, base string, q resourcefs.Query, cursor queryCursor, regexSession *catalogRegexSession, count bool) (string, []any) {
 	args := []any{sql.Named("pack", packID), sql.Named("generation", generation), sql.Named("locale", q.Locale), sql.Named("kind", q.Kind), sql.Named("registry", q.Registry), sql.Named("source", q.Source), sql.Named("limit", q.Limit+1)}
 	prefix, join, score := "", "", "0"
-	builder := catalogMatchBuilder{pack: packID, generation: generation, args: &args, regexSession: regexSession}
+	if base != "" {
+		args = append(args, sql.Named("term_base", base))
+	}
+	builder := catalogMatchBuilder{pack: packID, generation: generation, base: base, args: &args, regexSession: regexSession}
 	if catalogQueryRanked(q.Text) {
 		statement := ""
 		if strings.HasPrefix(q.Text, "#") {
@@ -539,10 +548,10 @@ func catalogQueryPlan(packID, generation string, q resourcefs.Query, cursor quer
 		} else {
 			predicate += " OR " + builder.regexValue(q.OutputText, "ref.target_id")
 		}
-		where += ` AND q.key_id IN(SELECT ref.recipe_key_id FROM catalog_query_recipe_refs ref LEFT JOIN catalog_query_entries target ON target.pack_id=ref.pack_id AND target.generation_id=ref.generation_id AND target.registry='item' AND target.resource_id=ref.target_id AND target.kind=CASE WHEN ref.ref_kind='item_tag' THEN 'tag' ELSE 'item_model' END WHERE ref.pack_id=:pack AND ref.generation_id=:generation AND ref.role='output' AND ref.ref_kind IN('item','item_tag') AND (` + predicate + `))`
+		where += ` AND q.key_id IN(SELECT ref.recipe_key_id FROM catalog_query_recipe_refs ref LEFT JOIN catalog_query_entries target ON target.pack_id=ref.pack_id AND target.generation_id=:generation AND target.registry='item' AND target.resource_id=ref.target_id AND target.kind=CASE WHEN ref.ref_kind='item_tag' THEN 'tag' ELSE 'item_model' END WHERE ref.pack_id=:pack AND ` + builder.projectionOwner("ref", "recipe_key_id") + ` AND ref.role='output' AND ref.ref_kind IN('item','item_tag') AND (` + predicate + `))`
 	}
 	if q.ParseState == "unparsed" {
-		where += ` AND EXISTS(SELECT 1 FROM catalog_recipe_presentations rp WHERE rp.pack_id=q.pack_id AND rp.generation_id=q.generation_id AND rp.key_id=q.key_id AND json_extract(rp.presentation,'$.parseStatus')<>'parsed')`
+		where += ` AND EXISTS(SELECT 1 FROM catalog_recipe_presentations rp WHERE rp.pack_id=q.pack_id AND rp.generation_id=COALESCE(q.term_owner,q.generation_id) AND rp.key_id=q.key_id AND json_extract(rp.presentation,'$.parseStatus')<>'parsed')`
 	}
 	if q.Kind != "" {
 		where += ` AND q.kind=:kind`
@@ -582,10 +591,10 @@ func catalogQueryPlan(packID, generation string, q resourcefs.Query, cursor quer
 	if q.RelatedTo != "" {
 		args = append(args, sql.Named("related", q.RelatedTo), sql.Named("role", q.Role))
 		where += ` AND q.key_id IN (
-    SELECT recipe_key_id FROM catalog_query_recipe_refs INDEXED BY catalog_query_recipe_reverse WHERE pack_id=:pack AND generation_id=:generation AND ref_kind='item' AND target_id=:related AND (role=:role OR (:role='all' AND role IN('input','output','mention')))
+    SELECT ref.recipe_key_id FROM catalog_query_recipe_refs ref INDEXED BY catalog_query_recipe_reverse WHERE ref.pack_id=:pack AND ` + builder.projectionOwner("ref", "recipe_key_id") + ` AND ref.ref_kind='item' AND ref.target_id=:related AND (ref.role=:role OR (:role='all' AND ref.role IN('input','output','mention')))
     UNION SELECT ref.recipe_key_id FROM content_keys item CROSS JOIN catalog_tag_members tm INDEXED BY catalog_query_tag_reverse ON tm.pack_id=item.pack_id AND tm.member_key_id=item.id AND tm.generation_id=:generation AND tm.certainty='confirmed'
      CROSS JOIN content_keys tag ON tag.pack_id=tm.pack_id AND tag.id=tm.tag_key_id AND tag.kind='tag' AND tag.registry='item'
-     CROSS JOIN catalog_query_recipe_refs ref INDEXED BY catalog_query_recipe_reverse ON ref.pack_id=:pack AND ref.generation_id=:generation AND ref.ref_kind='item_tag' AND ref.target_id=tag.resource_key AND (ref.role=:role OR (:role='all' AND ref.role IN('input','output','mention')))
+     CROSS JOIN catalog_query_recipe_refs ref INDEXED BY catalog_query_recipe_reverse ON ref.pack_id=:pack AND ` + builder.projectionOwner("ref", "recipe_key_id") + ` AND ref.ref_kind='item_tag' AND ref.target_id=tag.resource_key AND (ref.role=:role OR (:role='all' AND ref.role IN('input','output','mention')))
      WHERE item.pack_id=:pack AND item.kind='item_model' AND item.registry='item' AND item.resource_key=:related
    )`
 	}
@@ -603,8 +612,8 @@ func catalogQueryPlan(packID, generation string, q resourcefs.Query, cursor quer
 		// Merge two indexed order streams: explicit translations and the shared
 		// fallback excluding those overrides. Dense historical projections also
 		// satisfy this rule, so their existing cursors retain the same order.
-		from += ` JOIN catalog_query_name_orders n ON n.pack_id=q.pack_id AND n.generation_id=q.generation_id AND n.key_id=q.key_id `
-		where += ` AND n.pack_id=:pack AND n.generation_id=:generation`
+		from += ` JOIN catalog_query_name_orders n ON n.pack_id=q.pack_id AND n.generation_id=COALESCE(q.term_owner,q.generation_id) AND n.key_id=q.key_id `
+		where += ` AND n.pack_id=:pack`
 		if q.Kind != "" {
 			where += ` AND n.kind=:kind`
 		}
@@ -652,7 +661,15 @@ func catalogQueryPlan(packID, generation string, q resourcefs.Query, cursor quer
 		if reversed {
 			compoundOrder = strings.Join(aliases, " DESC,") + " DESC"
 		}
-		statement = prefix + projection + ` AND n.locale=:locale AND :locale<>'' UNION ALL ` + projection + ` AND n.locale='' AND NOT EXISTS(SELECT 1 FROM catalog_query_name_orders override WHERE override.pack_id=:pack AND override.generation_id=:generation AND override.key_id=n.key_id AND override.locale=:locale AND :locale<>'') ORDER BY ` + compoundOrder + ` LIMIT :limit`
+		streams := func(owner string) string {
+			source := projection + " AND n.generation_id=" + owner
+			return source + ` AND n.locale=:locale AND :locale<>'' UNION ALL ` + source + ` AND n.locale='' AND NOT EXISTS(SELECT 1 FROM catalog_query_name_orders override WHERE override.pack_id=:pack AND override.generation_id=n.generation_id AND override.key_id=n.key_id AND override.locale=:locale AND :locale<>'')`
+		}
+		statement = prefix + streams(":generation")
+		if base != "" {
+			statement += " UNION ALL " + streams(":term_base")
+		}
+		statement += " ORDER BY " + compoundOrder + " LIMIT :limit"
 	}
 	return statement, args
 }

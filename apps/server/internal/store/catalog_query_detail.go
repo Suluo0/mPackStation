@@ -113,7 +113,9 @@ func (r *Repository) ReadCatalogResourceDetail(ctx context.Context, packID, requ
 		result.Resource = relations[0]
 		if res.Kind == "recipe" {
 			var raw string
-			err = tx.db.QueryRowContext(ctx, `SELECT presentation FROM catalog_recipe_presentations WHERE pack_id=? AND generation_id=? AND key_id=?`, packID, g.id, keyID).Scan(&raw)
+			err = tx.db.QueryRowContext(ctx, `SELECT p.presentation FROM catalog_query_entries q JOIN catalog_recipe_presentations p
+ ON p.pack_id=q.pack_id AND p.generation_id=COALESCE(q.term_owner,q.generation_id) AND p.key_id=q.key_id
+ WHERE q.pack_id=? AND q.generation_id=? AND q.key_id=?`, packID, g.id, keyID).Scan(&raw)
 			if err != nil && err != sql.ErrNoRows {
 				return err
 			}

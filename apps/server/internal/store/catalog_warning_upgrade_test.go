@@ -56,7 +56,20 @@ func TestCatalogWarningCacheUpgradePreservesEvidence(t *testing.T) {
 				list[1] = "其它警告" + full
 			}
 			c := Catalog{Revision: state.SourceRevision, BuiltAt: 20, Warnings: list}
-			if e = repo.PublishCatalogGeneration(ctx, pack, 1, c, "catalog-v6", "publish-"+pack); e != nil {
+			// Populate the historical v58 shape directly. The current publisher
+			// requires the term ownership metadata introduced in v60.
+			historical, err := json.Marshal(map[string]any{"warnings": list})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if _, e = old.Exec(`INSERT INTO catalog_generations(pack_id,id,config_revision,input_sha256,resolver_version,status,completeness,started_at,finished_at,diagnostics)
+              VALUES(?,'original',1,?,'catalog-v6','ready','complete',20,21,?)`, pack, strings.Repeat("a", 64), string(historical)); e != nil {
+				t.Fatal(e)
+			}
+			if _, e = old.Exec("UPDATE packs SET current_generation_id='original' WHERE id=?", pack); e != nil {
+				t.Fatal(e)
+			}
+			if e = repo.WithTx(ctx, func(tx *Repository) error { return tx.finishCatalogPublicationState(ctx, pack, "publish-"+pack, c) }); e != nil {
 				t.Fatal(e)
 			}
 			var d string

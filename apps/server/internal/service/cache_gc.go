@@ -14,7 +14,7 @@ func (a *API) ScheduleCacheGC(ctx context.Context) error {
 	if a == nil || a.queue == nil {
 		return ErrUnavailable
 	}
-	_, _, err := a.queue.SubmitActive(ctx, task.SubmitRequest{Kind: task.KindCacheGC, Title: "清理已过期的暂存和投递记录", MaxAttempts: 2})
+	_, _, err := a.queue.SubmitActive(ctx, task.SubmitRequest{Kind: task.KindCacheGC, Title: "清理过期缓存", MaxAttempts: 2})
 	return err
 }
 
@@ -31,17 +31,29 @@ func (a *API) HandleCacheGCTask(ctx context.Context, execution *task.Execution) 
 	if err != nil {
 		return err
 	}
-	var delivered, projections int64
+
 	if err := execution.CommitEffect(ctx, authority, input, func(commitCtx context.Context, repo *store.Repository) error {
 		var err error
-		delivered, err = repo.PruneDeliveredOutbox(commitCtx, now.AddDate(0, 0, -30).UnixMilli())
+		_, err = repo.PruneDeliveredOutbox(commitCtx, now.AddDate(0, 0, -30).UnixMilli())
 		if err != nil {
 			return err
 		}
-		projections, err = repo.PruneFailedCatalogProjection(commitCtx, now.AddDate(0, 0, -7).UnixMilli())
-		return err
+		cutoff := now.AddDate(0, 0, -7).UnixMilli()
+		_, err = repo.PruneFailedCatalogProjection(commitCtx, cutoff)
+		if err != nil {
+			return err
+		}
+		_, err = repo.PruneSupersededCatalogProjection(commitCtx, cutoff, now.UnixMilli())
+		if err != nil {
+			return err
+		}
+		_, err = repo.PruneReleasedRecipeBodies(commitCtx, cutoff)
+		if err != nil {
+			return err
+		}
+		return repo.ObserveBlobGrace(commitCtx, now.UnixMilli(), now.Add(7*24*time.Hour).UnixMilli())
 	}); err != nil {
-		return fmt.Errorf("prune delivered outbox: %w", err)
+		return fmt.Errorf("prune expired cache records: %w", err)
 	}
 	if err := execution.Progress(ctx, 40, "核对已过期的图标暂存"); err != nil {
 		return err
@@ -50,14 +62,17 @@ func (a *API) HandleCacheGCTask(ctx context.Context, execution *task.Execution) 
 	if err != nil {
 		return err
 	}
-	stages, err := blobs.PruneIconPackStages(ctx, now.Add(-24*time.Hour), 128)
+	_, err = blobs.PruneIconPackStages(ctx, now.Add(-24*time.Hour), 128)
 	if err != nil {
 		return fmt.Errorf("prune abandoned icon stages: %w", err)
 	}
 	cutoff := now.Add(-24 * time.Hour).UnixMilli()
-	importStages, collectErr := a.collectExpiredImportStages(ctx, execution, authority, input, cutoff)
+	_, collectErr := a.collectExpiredImportStages(ctx, execution, authority, input, cutoff)
 	if collectErr != nil {
 		return fmt.Errorf("prune expired import stages: %w", collectErr)
 	}
-	return execution.Progress(ctx, 100, fmt.Sprintf("已清理 %d 个图标暂存、%d 条导入暂存记录、%d 条过期投递记录和 %d 条失败目录记录", stages, importStages, delivered, projections))
+	if err := a.collectCacheFiles(ctx, execution, authority, input, now.UnixMilli()); err != nil {
+		return err
+	}
+	return execution.Progress(ctx, 100, "过期缓存清理完成")
 }

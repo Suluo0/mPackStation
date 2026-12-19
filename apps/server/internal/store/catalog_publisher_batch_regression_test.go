@@ -15,7 +15,7 @@ func TestProductionItemWritesRemainBatchable(t *testing.T) {
 		`INSERT OR IGNORE INTO content_keys(pack_id,id,kind,registry,resource_key,qualifier) VALUES(?,?,?,?,?,?)`,
 		`INSERT INTO catalog_entries(pack_id,generation_id,key_id,winner_definition_id,availability,completeness) VALUES(?,?,?,?,?,?)`,
 		`INSERT INTO catalog_definition_decisions(pack_id,generation_id,definition_id,key_id,decision,precedence,condition_result,reason) VALUES(?,?,?,?,'selected',NULL,'true',?)`,
-		`INSERT INTO catalog_query_entries(pack_id,generation_id,key_id,kind,registry,resource_id,sort_key,resource_type,source_name,path,id_order,type_order) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)`,
+		`INSERT INTO catalog_query_entries(pack_id,generation_id,key_id,kind,registry,resource_id,sort_key,resource_type,source_name,path,id_order,type_order,term_digest,term_owner) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
 	}
 	var ops []catalogWriteOperation
 	for i := 0; i < 100; i++ {
@@ -126,7 +126,17 @@ func TestPublisherBatchesMixedProjections(t *testing.T) {
 		"catalog_query_pinyin_syllables": 24 * resources, "catalog_tag_member_evidence": resources,
 		"catalog_icons": resources,
 	} {
-		if got := tagMemberRows(t, f.db, `SELECT count(*) FROM `+table+` WHERE pack_id='journal-pack' AND generation_id=?`, generation); got != want {
+		query := `SELECT count(*) FROM ` + table + ` WHERE pack_id='journal-pack' AND generation_id=?`
+		if table == "catalog_query_terms" {
+			// The shared tag keeps its original search terms while membership changes.
+			query = `SELECT count(*) FROM catalog_query_entries q JOIN catalog_query_terms t
+              ON t.pack_id=q.pack_id AND t.key_id=q.key_id AND t.generation_id=COALESCE(q.term_owner,q.generation_id)
+              WHERE q.pack_id='journal-pack' AND q.generation_id=?`
+			if inherited := tagMemberRows(t, f.db, "SELECT count(*) FROM catalog_query_entries WHERE term_owner IS NOT NULL AND generation_id=?", generation); inherited != 1 {
+				t.Errorf("inherited %d keys, want exactly the tag", inherited)
+			}
+		}
+		if got := tagMemberRows(t, f.db, query, generation); got != want {
 			t.Errorf("%s rows=%d, want %d", table, got, want)
 		}
 	}

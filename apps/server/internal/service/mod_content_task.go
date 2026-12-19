@@ -346,6 +346,10 @@ func (a *API) parseAndPersistModContent(ctx context.Context, packID, modID, task
 }
 
 func (a *API) parseAndPersistModContentOpts(ctx context.Context, packID, modID, taskID string, progress func(float64, string), force bool) (*ParseResult, error) {
+	if err := semanticWork.Acquire(ctx, archiveParseReservation); err != nil {
+		return nil, err
+	}
+	defer semanticWork.Release(archiveParseReservation)
 	mod, err := a.repo.GetPackModInPack(ctx, packID, modID)
 	if err != nil {
 		return nil, &task.TaskError{Code: "mod_not_found", Message: "mod not found"}

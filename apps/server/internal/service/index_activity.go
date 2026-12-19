@@ -4,10 +4,23 @@ import (
 	"context"
 	"time"
 
+	"golang.org/x/sync/semaphore"
 	"mpackstation/internal/task"
 )
 
 const indexIdleGrace = 4 * time.Second
+
+// Reserve room for the heavy phases across packs and queue workers, including
+// direct rebuilds. These estimates limit concurrency, not the Go heap or RSS.
+// A full snapshot, icon renderer and publisher share one reservation. A single
+// mod can hold both archive bytes and decoded definitions. Foreground lookups
+// use their existing bounded readers without waiting behind a whole pack.
+const (
+	semanticWorkBudget      = 4 << 30
+	archiveParseReservation = 2 << 30
+)
+
+var semanticWork = semaphore.NewWeighted(semanticWorkBudget)
 
 func (a *API) beginIndexForeground() func() {
 	if a == nil || a.indexActivity == nil {

@@ -6,6 +6,7 @@ require (
 	github.com/Suluo0/mPackStation/modules/resourcefs v0.0.0
 	github.com/dlclark/regexp2/v2 v2.8.4
 	github.com/yngpiu/pinyin-pro-go v0.0.0-20260627161159-30549cfd9d96
+	golang.org/x/sync v0.24.0
 	golang.org/x/sys v0.47.0
 	golang.org/x/text v0.43.0
 	modernc.org/sqlite v1.57.0

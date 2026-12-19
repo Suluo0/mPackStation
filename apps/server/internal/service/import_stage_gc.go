@@ -90,8 +90,6 @@ func (a *API) importStageCommit(ctx context.Context, execution *task.Execution, 
 func (a *API) collectImportStage(ctx context.Context, root *os.Root, stage store.ImportStageForGC, cutoff int64, commit importStageCommit) (bool, error) {
 	name, relErr := filepath.Rel(importStageDirectory(a.dataDir), stage.Path)
 	receipt := store.NewScopedID("import-stage-gc", stage.ID, stage.SHA256)
-	vault := "." + receipt
-	private := filepath.Join(vault, "archive")
 	detach := func(reason, retained string) func(context.Context, *store.Repository) error {
 		return func(ctx context.Context, repo *store.Repository) error {
 			if reason != "" {
@@ -109,22 +107,31 @@ func (a *API) collectImportStage(ctx context.Context, root *os.Root, stage store
 		return false, err
 	}
 
+	return collectVerifiedCacheEntry(ctx, root, importStageDirectory(a.dataDir), name, receipt, stage.SHA256, -1, commit, detach)
+}
+
+// Use the same verified move, second hash and no-replace restoration protocol
+// for import files and content-addressed cache receipts. Hashing never holds
+// the task's commit transaction.
+func collectVerifiedCacheEntry(ctx context.Context, root *os.Root, dir, name, receipt, digest string, size int64, commit importStageCommit, detach func(string, string) func(context.Context, *store.Repository) error) (bool, error) {
+	vault := "." + receipt
+	private := filepath.Join(vault, "archive")
 	// A deterministic recovery name allows an interrupted move to be resumed
 	// using the original preview receipt and its reference checks.
 	if info, err := root.Lstat(vault); err == nil && !info.IsDir() {
-		_, err := commit(detach("invalid_recovery_location", filepath.Join(importStageDirectory(a.dataDir), vault)), nil)
+		_, err := commit(detach("invalid_recovery_location", filepath.Join(dir, vault)), nil)
 		return false, err
 	} else if err != nil && !errors.Is(err, os.ErrNotExist) {
 		return false, err
 	}
 	_, err := root.Lstat(private)
 	if errors.Is(err, os.ErrNotExist) {
-		current, err := inspectCollectibleImportFile(ctx, root, name, stage.SHA256)
+		current, err := inspectCollectibleImportFile(ctx, root, name, digest)
 		switch {
 		case errors.Is(err, os.ErrNotExist):
 			return commit(detach("", ""), nil)
-		case errors.Is(err, errImportStageIdentity):
-			_, err := commit(detach("input_identity_changed", stage.Path), nil)
+		case errors.Is(err, errImportStageIdentity) || err == nil && size >= 0 && current.Size() != size:
+			_, err := commit(detach("input_identity_changed", filepath.Join(dir, name)), nil)
 			return false, err
 		case err != nil:
 			return false, err
@@ -153,14 +160,14 @@ func (a *API) collectImportStage(ctx context.Context, root *os.Root, stage store
 
 	// Hash the isolated entry outside the writer lock. Even if a different
 	// inode entered the source path during the move, it is never unlinked.
-	staged, err := inspectCollectibleImportFile(ctx, root, private, stage.SHA256)
-	if errors.Is(err, errImportStageIdentity) {
+	staged, err := inspectCollectibleImportFile(ctx, root, private, digest)
+	if errors.Is(err, errImportStageIdentity) || err == nil && size >= 0 && staged.Size() != size {
 		_, err := commit(func(ctx context.Context, repo *store.Repository) error {
 			retained, err := restoreImportStage(root, name, private)
 			if err != nil {
 				return err
 			}
-			return detach("input_identity_changed", filepath.Join(importStageDirectory(a.dataDir), retained))(ctx, repo)
+			return detach("input_identity_changed", filepath.Join(dir, retained))(ctx, repo)
 		}, func() error {
 			_, err := restoreImportStage(root, name, private)
 			return err

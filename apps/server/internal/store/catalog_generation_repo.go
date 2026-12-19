@@ -99,6 +99,10 @@ func (r *Repository) publishCatalogGeneration(ctx context.Context, packID string
 		if _, err := tx.db.ExecContext(ctx, `INSERT INTO catalog_generations(pack_id,id,config_revision,input_sha256,resolver_version,status,completeness,started_at,finished_at,diagnostics,recipe_presentation_version) VALUES(?,?,?,?,?,'building',?,?,NULL,?,'recipe-display-v1')`, packID, generationID, configRevision, inputSHA, resolverVersion, completeness, catalog.BuiltAt, string(diagnostics)); err != nil {
 			return err
 		}
+		writer.terms.base, err = tx.pinTermBase(ctx, packID, generationID)
+		if err != nil {
+			return err
+		}
 		for _, source := range sources {
 			condition := source.condition
 			status := "included"
@@ -174,6 +178,9 @@ func (r *Repository) publishCatalogGeneration(ctx context.Context, packID string
 	if err != nil {
 		return err
 	}
+	if err = writer.prepareTerms(ctx, packID, catalog); err != nil {
+		return err
+	}
 	entryKeys := map[string]string{}
 	unresolvedKeys := map[string]bool{}
 	generationCompleteness := completeness
@@ -217,7 +224,7 @@ func (r *Repository) publishCatalogGeneration(ctx context.Context, packID string
 				return "", err
 			}
 		}
-		if err := writer.queryEntry(packID, generationID, keyID, kind, registry, resourceKey, resourceType, source, path, nil); err != nil {
+		if err := writer.queryEntry(packID, generationID, keyID, kind, registry, resourceKey, resourceType, source, path, mapKey); err != nil {
 			return "", err
 		}
 		entryKeys[mapKey] = keyID
@@ -238,6 +245,9 @@ func (r *Repository) publishCatalogGeneration(ctx context.Context, packID string
 		keyID, err := ensureEntry("item_model", "item", item.ID, "available", "", item.Source, item.ModelPath)
 		if err != nil {
 			return err
+		}
+		if writer.terms.borrowed[keyID] {
+			continue
 		}
 		for _, name := range item.Names {
 			if err := writer.exec(`INSERT INTO catalog_text_resolutions(pack_id,generation_id,key_id,role,requested_locale,text,resolved_locale,fallback_kind) VALUES(?,?,?,'display_name',?,?,?,'translation')`, packID, generationID, keyID, name.Locale, name.Name, name.Locale); err != nil {
@@ -268,10 +278,6 @@ func (r *Repository) publishCatalogGeneration(ctx context.Context, packID string
 		if err != nil {
 			return err
 		}
-		presentation, err := recipePresentation(recipe)
-		if err != nil {
-			return err
-		}
 		if winners[keyID] == "" && len(recipe.Payload) > 0 {
 			digest := sha256.Sum256(recipe.Payload)
 			hash := hex.EncodeToString(digest[:])
@@ -282,6 +288,13 @@ func (r *Repository) publishCatalogGeneration(ctx context.Context, packID string
 			if err = writer.exec(`INSERT INTO catalog_recipe_body_bindings(pack_id,generation_id,key_id,id,sha256) VALUES(?,?,?,?,?)`, packID, generationID, keyID, id, hash); err != nil {
 				return err
 			}
+		}
+		if writer.terms.borrowed[keyID] {
+			continue
+		}
+		presentation, err := recipePresentation(recipe)
+		if err != nil {
+			return err
 		}
 		presentationJSON, err := json.Marshal(presentation)
 		if err != nil {
@@ -430,7 +443,12 @@ func (r *Repository) publishCatalogGeneration(ctx context.Context, packID string
 		if _, err := tx.db.ExecContext(ctx, `UPDATE catalog_generations SET completeness=? WHERE pack_id=? AND id=? AND status='building'`, generationCompleteness, packID, generationID); err != nil {
 			return err
 		}
-		if _, err := tx.db.ExecContext(ctx, `UPDATE catalog_generations SET status='superseded' WHERE pack_id=? AND status='ready' AND id<>?`, packID, generationID); err != nil {
+		if writer.terms.base != "" && len(writer.terms.borrowed) == 0 {
+			if _, err := tx.db.ExecContext(ctx, "DELETE FROM catalog_term_bases WHERE pack_id=? AND generation_id=?", packID, generationID); err != nil {
+				return err
+			}
+		}
+		if _, err := tx.db.ExecContext(ctx, `UPDATE catalog_generations SET status='superseded',superseded_at=? WHERE pack_id=? AND status='ready' AND id<>?`, time.Now().UnixMilli(), packID, generationID); err != nil {
 			return err
 		}
 		if _, err := tx.db.ExecContext(ctx, `UPDATE catalog_generations SET status='ready',query_version=?,finished_at=? WHERE pack_id=? AND id=? AND status='building'`, catalogQueryVersion, time.Now().UnixMilli(), packID, generationID); err != nil {
@@ -479,6 +497,7 @@ func catalogEntryIdentity(kind, registry, resourceKey, qualifier string) string 
 }
 
 type catalogBatchWriter struct {
+	terms                               catalogTermPlan
 	gramPack, gramGeneration, gramScope string
 	sorter                              *catalogtext.Sorter
 	repo                                *Repository
@@ -536,7 +555,14 @@ func (w *catalogBatchWriter) enqueue(operation catalogWriteOperation) error {
 	w.pendingBytes += bytes
 	// A permitted large single definition is executed alone, not rejected by
 	// the queue budget. Its parser/reader retains the existing single-file cap.
-	if len(w.pending) >= catalogBatchStatements || w.pendingBytes >= catalogBatchPayloadBytes {
+	// Make the first partial batch visible promptly. After that, amortize
+	// statement preparation and WAL finalization without increasing either
+	// the payload budget or the time slice held by the single writer.
+	limit := catalogBatchStatements
+	if w.metrics.Transactions > 0 {
+		limit *= 4
+	}
+	if len(w.pending) >= limit || w.pendingBytes >= catalogBatchPayloadBytes {
 		return w.flush()
 	}
 	return nil

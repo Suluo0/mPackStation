@@ -163,7 +163,9 @@ func (r *Repository) CountCatalogResources(ctx context.Context, packID, generati
 			return nil
 		}
 		var total int64
-		if err = tx.db.QueryRowContext(ctx, `SELECT COUNT(DISTINCT target_id) FROM catalog_query_recipe_refs WHERE pack_id=? AND generation_id=? AND role=? AND ref_kind=?`,
+		if err = tx.db.QueryRowContext(ctx, `SELECT COUNT(DISTINCT ref.target_id) FROM catalog_query_entries q CROSS JOIN catalog_query_recipe_refs ref
+ ON ref.pack_id=q.pack_id AND ref.generation_id=COALESCE(q.term_owner,q.generation_id) AND ref.recipe_key_id=q.key_id
+ WHERE q.pack_id=? AND q.generation_id=? AND q.kind='recipe' AND ref.role=? AND ref.ref_kind=?`,
 			packID, g.id, req.Relation.Role, req.Relation.RefKind).Scan(&total); err != nil {
 			return err
 		}
@@ -380,7 +382,7 @@ func (r *Repository) CountCatalogFilters(ctx context.Context, packID string, que
 		}
 		out.CatalogGenerationView = catalogMetadataView(g)
 		count := func(scope resourcefs.Query) (int64, error) {
-			statement, args := catalogQueryPlan(packID, g.id, scope, queryCursor{}, session, true)
+			statement, args := catalogQueryPlanWithBase(packID, g.id, g.termBase, scope, queryCursor{}, session, true)
 			var total int64
 			if err := tx.db.QueryRowContext(ctx, statement, args...).Scan(&total); err != nil {
 				return 0, err

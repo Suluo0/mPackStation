@@ -59,7 +59,10 @@ func catalogQueryRawGrams(value string, all bool) []string {
 	}
 	count := len(offsets)
 	offsets = append(offsets, len(value))
-	longest := min(3, count)
+	// Longer literals are verified by instr/regexp on the FTS candidates.
+	// Every old projection also indexed adjacent pairs, so pinned generations
+	// stay searchable without rewriting the old FTS tables.
+	longest := min(2, count)
 	shortest := longest
 	if all {
 		shortest = 1
@@ -107,7 +110,7 @@ func appendCatalogGramText(dst []byte, value string) []byte {
 	return dst
 }
 
-func (w *catalogBatchWriter) queryEntry(pack, generation, key, kind, registry, id, resourceType, source, path string, names []CatalogName) error {
+func (w *catalogBatchWriter) queryEntry(pack, generation, key, kind, registry, id, resourceType, source, path, mapKey string) error {
 	if !utf8.ValidString(id) || utf8.RuneCountInString(id) > 1024 {
 		return ErrInvalidArgument
 	}
@@ -119,41 +122,18 @@ func (w *catalogBatchWriter) queryEntry(pack, generation, key, kind, registry, i
 	if kind == "item_model" && strings.HasSuffix(strings.ToLower(id), "_spawn_egg") {
 		bucket = "0"
 	}
-	if err := w.exec(`INSERT INTO catalog_query_entries(pack_id,generation_id,key_id,kind,registry,resource_id,sort_key,resource_type,source_name,path,id_order,type_order) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)`, pack, generation, key, kind, registry, id, catalogQueryNormalize(id), resourceType, source, path, idOrder, bucket+idOrder); err != nil {
+	digest, owner := w.terms.identity(key, mapKey)
+	if err := w.exec(`INSERT INTO catalog_query_entries(pack_id,generation_id,key_id,kind,registry,resource_id,sort_key,resource_type,source_name,path,id_order,type_order,term_digest,term_owner) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)`, pack, generation, key, kind, registry, id, catalogQueryNormalize(id), resourceType, source, path, idOrder, bucket+idOrder, digest, owner); err != nil {
 		return err
 	}
-	terms := []CatalogName{{Name: id}}
-	seen := map[string]bool{}
-	for _, name := range names {
-		if name.Name == "" {
-			continue
-		}
-		if seen[name.Locale] {
-			return ErrInvalidArgument
-		}
-		seen[name.Locale] = true
-		terms = append(terms, name)
+	if owner != nil {
+		return nil
 	}
-	for i, term := range terms {
-		role := "name"
-		if i == 0 {
-			role = "id"
-		}
-		norm := catalogQueryNormalize(term.Name)
-		// An excessive label is an explicit indexing failure, never silent truncation.
-		if !utf8.ValidString(term.Name) || utf8.RuneCountInString(term.Name) > 1024 || !utf8.ValidString(norm) || utf8.RuneCountInString(norm) > 1024 {
-			return ErrInvalidArgument
-		}
-		if err := w.exec(`INSERT INTO catalog_query_terms(pack_id,generation_id,key_id,term_no,role,locale,value,normalized,grams,source_name) VALUES(?,?,?,?,?,?,?,?,?,?)`, pack, generation, key, i, role, term.Locale, term.Name, norm, w.queryGramText(pack, generation, norm, ""), term.Source); err != nil {
-			return err
-		}
-		if role == "name" {
-			if err := w.queryPinyin(pack, generation, key, term.Locale, term.Name); err != nil {
-				return err
-			}
-		}
+	norm := catalogQueryNormalize(id)
+	if !utf8.ValidString(norm) || utf8.RuneCountInString(norm) > 1024 {
+		return ErrInvalidArgument
 	}
-	return nil
+	return w.exec(`INSERT INTO catalog_query_terms(pack_id,generation_id,key_id,term_no,role,locale,value,normalized,grams,source_name) VALUES(?,?,?,?,?,?,?,?,?,?)`, pack, generation, key, 0, "id", "", id, norm, w.queryGramText(pack, generation, norm, ""), "")
 }
 
 func (w *catalogBatchWriter) queryNames(pack, generation, key, source, path, resourceType string, names []CatalogName) error {
@@ -166,6 +146,9 @@ func (w *catalogBatchWriter) queryNames(pack, generation, key, source, path, res
 // Generation publication supplies metadata in the initial entry INSERT. Keep
 // the update wrapper for callers that explicitly replace an existing entry.
 func (w *catalogBatchWriter) queryTranslatedNames(pack, generation, key string, names []CatalogName) error {
+	if w.terms.borrowed[key] {
+		return nil
+	}
 	seen := map[string]bool{}
 	for i, name := range names {
 		if name.Name == "" {

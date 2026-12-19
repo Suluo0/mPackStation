@@ -760,6 +760,11 @@ func (a *API) rebuildItemCatalog(ctx context.Context, packID, locale, requestID 
 	if err := advance("source_snapshot"); err != nil {
 		return ItemCatalog{}, err
 	}
+	// Acquire only after the nested vanilla parse has returned its reservation.
+	if err := semanticWork.Acquire(ctx, semanticWorkBudget); err != nil {
+		return ItemCatalog{}, err
+	}
+	defer semanticWork.Release(semanticWorkBudget)
 	hostSnapshot, err := a.repo.CatalogHostSnapshot(ctx, packID)
 	if err != nil {
 		return ItemCatalog{}, err

@@ -7,20 +7,33 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"runtime"
 	"testing"
 	"time"
 )
 
 func TestSelectedSegmentsStayBoundedAcrossArchiveReplacement(t *testing.T) {
+	checkRepeatedSelection(t, 42, 15*time.Second)
+}
+
+func TestArchiveReplacementSoak(t *testing.T) {
+	if os.Getenv("MPACK_ARCHIVE_SOAK") != "1" {
+		t.Skip("opt-in sustained replacement")
+	}
+	checkRepeatedSelection(t, 1200, 4*time.Minute)
+}
+
+func checkRepeatedSelection(t *testing.T, rounds int, budget time.Duration) {
 	root := t.TempDir()
 	jar, file := filepath.Join(root, "source.jar"), filepath.Join(root, "cache", "main.midx")
 	const itemPath = "assets/demo/models/item/diamond.json"
 	const recipePath = "data/demo/recipe/diamond.json"
 	manifest := Manifest{Inputs: []Input{{ModID: "demo", File: jar}}}
-	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	ctx, cancel := context.WithTimeout(t.Context(), budget)
 	defer cancel()
 	var largest int64
-	for i := 0; i < 42; i++ {
+	started := time.Now()
+	for i := 0; i < rounds; i++ {
 		name := fmt.Sprintf("demo:cut_%d", i)
 		writeRecipeRelationJar(t, jar, [][2]string{{itemPath, "{}"}, {recipePath, fmt.Sprintf(`{"type":"minecraft:stonecutting","ingredient":"demo:base","result":"%s"}`, name)}})
 		w, err := Open(manifest, file, nil)
@@ -42,6 +55,11 @@ func TestSelectedSegmentsStayBoundedAcrossArchiveReplacement(t *testing.T) {
 		if err := w.Close(); err != nil {
 			t.Fatal(err)
 		}
+		if (i+1)%300 == 0 {
+			var mem runtime.MemStats
+			runtime.ReadMemStats(&mem)
+			t.Logf("rounds=%d elapsed=%s heap_bytes=%d goroutines=%d", i+1, time.Since(started), mem.HeapAlloc, runtime.NumGoroutine())
+		}
 	}
 	w, err := Open(manifest, file, nil)
 	if err != nil {
@@ -51,12 +69,12 @@ func TestSelectedSegmentsStayBoundedAcrossArchiveReplacement(t *testing.T) {
 	if err := w.Ensure(ctx, "demo", 100); err != nil {
 		t.Fatal(err)
 	}
-	hit := waitRecipeRelations(t, ctx, w, "demo:cut_41", "output")
+	hit := waitRecipeRelations(t, ctx, w, fmt.Sprintf("demo:cut_%d", rounds-1), "output")
 	if !hit.Complete || hit.Total != 1 || w.Search("diamond", "models/item", "", 10).Total != 1 {
 		t.Fatal("active recipe or dependent item lost", hit, w.Search("diamond", "", "", 10))
 	}
 	stats := w.Stats()
-	t.Logf("42 selections, max file %d, after reopen: %d bytes (%d segments)", largest, stats.IndexBytes, stats.Segments)
+	t.Logf("%d selections, max file %d, after reopen: %d bytes (%d segments)", rounds, largest, stats.IndexBytes, stats.Segments)
 	if stats.Segments > 21 || stats.Reused != 1 || stats.RecipeRelationsReused != 1 {
 		t.Fatalf("unbounded retention or rebuilt selection: %+v", stats)
 	}

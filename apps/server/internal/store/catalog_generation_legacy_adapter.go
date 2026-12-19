@@ -35,7 +35,7 @@ func (r *Repository) ReadCatalogGeneration(ctx context.Context, packID, requeste
 			c.Warnings = diagnosticPayload.Warnings
 		}
 		readNames := func(key string) ([]CatalogName, error) {
-			query := `SELECT t.locale,t.value,q.source_name FROM catalog_query_terms t JOIN catalog_query_entries q ON q.pack_id=t.pack_id AND q.generation_id=t.generation_id AND q.key_id=t.key_id WHERE t.pack_id=? AND t.generation_id=? AND t.key_id=? AND t.role='name'`
+			query := `SELECT t.locale,t.value,q.source_name FROM catalog_query_terms t JOIN catalog_query_entries q ON q.pack_id=t.pack_id AND COALESCE(q.term_owner,q.generation_id)=t.generation_id AND q.key_id=t.key_id WHERE q.pack_id=? AND q.generation_id=? AND q.key_id=? AND t.role='name'`
 			args := []any{packID, g.id, key}
 			if workbench {
 				query += ` AND t.locale IN (?, 'en_us')`
@@ -171,7 +171,9 @@ func (r *Repository) ReadCatalogGeneration(ctx context.Context, packID, requeste
 					return x
 				}
 				var presentation string
-				x = tx.db.QueryRowContext(ctx, `SELECT presentation FROM catalog_recipe_presentations WHERE pack_id=? AND generation_id=? AND key_id=?`, packID, g.id, key).Scan(&presentation)
+				x = tx.db.QueryRowContext(ctx, `SELECT p.presentation FROM catalog_query_entries q JOIN catalog_recipe_presentations p
+ ON p.pack_id=q.pack_id AND p.generation_id=COALESCE(q.term_owner,q.generation_id) AND p.key_id=q.key_id
+ WHERE q.pack_id=? AND q.generation_id=? AND q.key_id=?`, packID, g.id, key).Scan(&presentation)
 				if x == nil {
 					var p CatalogRecipePresentation
 					if json.Unmarshal([]byte(presentation), &p) == nil {
@@ -180,7 +182,9 @@ func (r *Repository) ReadCatalogGeneration(ctx context.Context, packID, requeste
 				} else if !errors.Is(x, sql.ErrNoRows) {
 					return x
 				}
-				refRows, x := tx.db.QueryContext(ctx, `SELECT role,ref_kind,target_id,slot,alternative,count FROM catalog_query_recipe_refs WHERE pack_id=? AND generation_id=? AND recipe_key_id=? ORDER BY ref_no`, packID, g.id, key)
+				refRows, x := tx.db.QueryContext(ctx, `SELECT r.role,r.ref_kind,r.target_id,r.slot,r.alternative,r.count FROM catalog_query_entries q CROSS JOIN catalog_query_recipe_refs r
+ ON r.pack_id=q.pack_id AND r.generation_id=COALESCE(q.term_owner,q.generation_id) AND r.recipe_key_id=q.key_id
+ WHERE q.pack_id=? AND q.generation_id=? AND q.key_id=? ORDER BY r.ref_no`, packID, g.id, key)
 				if x != nil {
 					return x
 				}
@@ -203,7 +207,7 @@ func (r *Repository) ReadCatalogGeneration(ctx context.Context, packID, requeste
 		if e = rows.Err(); e != nil {
 			return e
 		}
-		localeRows, e := tx.db.QueryContext(ctx, `SELECT DISTINCT locale FROM catalog_query_terms WHERE pack_id=? AND generation_id=? AND role='name' ORDER BY locale`, packID, g.id)
+		localeRows, e := tx.db.QueryContext(ctx, `SELECT DISTINCT t.locale FROM catalog_query_entries q JOIN catalog_query_terms t ON t.pack_id=q.pack_id AND t.generation_id=COALESCE(q.term_owner,q.generation_id) AND t.key_id=q.key_id WHERE q.pack_id=? AND q.generation_id=? AND t.role='name' ORDER BY t.locale`, packID, g.id)
 		if e != nil {
 			return e
 		}

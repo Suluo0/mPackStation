@@ -16,7 +16,7 @@ func (r *Repository) ReadCatalogResourceNames(ctx context.Context, packID, gener
 		if e != nil {
 			return e
 		}
-		rows, e := tx.db.QueryContext(ctx, `SELECT t.locale,t.value,q.source_name FROM catalog_query_terms t JOIN catalog_query_entries q ON q.pack_id=t.pack_id AND q.generation_id=t.generation_id AND q.key_id=t.key_id WHERE t.pack_id=? AND t.generation_id=? AND t.key_id=? AND t.role='name' ORDER BY t.locale LIMIT ?`, packID, g.id, keyID, catalogResourceNameMax+1)
+		rows, e := tx.db.QueryContext(ctx, `SELECT t.locale,t.value,q.source_name FROM catalog_query_terms t JOIN catalog_query_entries q ON q.pack_id=t.pack_id AND COALESCE(q.term_owner,q.generation_id)=t.generation_id AND q.key_id=t.key_id WHERE q.pack_id=? AND q.generation_id=? AND q.key_id=? AND t.role='name' ORDER BY t.locale LIMIT ?`, packID, g.id, keyID, catalogResourceNameMax+1)
 		if e != nil {
 			return e
 		}

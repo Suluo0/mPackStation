@@ -64,7 +64,7 @@ func (w *catalogBatchWriter) stageNameOrders(pack, generation string) error {
 		if err := workgate.Checkpoint(w.ctx); err != nil {
 			return err
 		}
-		rows, err := w.repo.db.QueryContext(w.ctx, `SELECT key_id,resource_id FROM catalog_query_entries WHERE pack_id=? AND generation_id=? AND key_id>? ORDER BY key_id LIMIT 64`, pack, generation, last)
+		rows, err := w.repo.db.QueryContext(w.ctx, `SELECT key_id,resource_id FROM catalog_query_entries WHERE pack_id=? AND generation_id=? AND term_owner IS NULL AND key_id>? ORDER BY key_id LIMIT 64`, pack, generation, last)
 		if err != nil {
 			return err
 		}
@@ -90,39 +90,59 @@ func (w *catalogBatchWriter) stageNameOrders(pack, generation string) error {
 		if len(entries) == 0 {
 			return w.copyNameOrderStage(stage, pack, generation)
 		}
-		args := []any{pack, generation}
-		holders := make([]string, len(entries))
-		for i, item := range entries {
-			holders[i] = "?"
-			args = append(args, item.key)
-		}
-		rows, err = w.repo.db.QueryContext(w.ctx, `SELECT key_id,locale,value FROM catalog_query_terms WHERE pack_id=? AND generation_id=? AND role='name' AND key_id IN (`+strings.Join(holders, ",")+`)`, args...)
-		if err != nil {
-			return err
-		}
-		bytes := 0
-		for rows.Next() {
-			var key, locale, value string
-			if err = rows.Scan(&key, &locale, &value); err != nil {
-				rows.Close()
+		// The publisher already owns immutable translations. Do not read
+		// the large FTS payload table a second time merely to sort labels.
+		// Standalone re-projection still loads the bounded SQL window.
+		if w.terms.byKey != nil {
+			bytes := 0
+			for _, item := range entries {
+				for _, name := range w.terms.byKey[item.key] {
+					if name.Name == "" {
+						continue
+					}
+					bytes += len(item.key) + len(name.Locale) + len(name.Name)
+					if bytes > 8*1024*1024 {
+						return ErrCatalogQueryTooLarge
+					}
+					item.names[name.Locale] = name.Name
+				}
+			}
+		} else {
+			args := []any{pack, generation}
+			holders := make([]string, len(entries))
+			for i, item := range entries {
+				holders[i] = "?"
+				args = append(args, item.key)
+			}
+			rows, err = w.repo.db.QueryContext(w.ctx, `SELECT key_id,locale,value FROM catalog_query_terms WHERE pack_id=? AND generation_id=? AND role='name' AND key_id IN (`+strings.Join(holders, ",")+`)`, args...)
+			if err != nil {
 				return err
 			}
-			bytes += len(value) + len(locale) + len(key)
-			if bytes > 8*1024*1024 {
-				rows.Close()
-				return ErrCatalogQueryTooLarge
-			}
-			entries[positions[key]].names[locale] = value
-			if locale != "" {
-				seenLocales[locale] = true
-				if len(seenLocales) > 256 {
+			bytes := 0
+			for rows.Next() {
+				var key, locale, value string
+				if err = rows.Scan(&key, &locale, &value); err != nil {
+					rows.Close()
+					return err
+				}
+				bytes += len(value) + len(locale) + len(key)
+				if bytes > 8*1024*1024 {
 					rows.Close()
 					return ErrCatalogQueryTooLarge
 				}
+				entries[positions[key]].names[locale] = value
+				if locale != "" {
+					seenLocales[locale] = true
+					if len(seenLocales) > 256 {
+						rows.Close()
+						return ErrCatalogQueryTooLarge
+					}
+				}
 			}
-		}
-		if err = errors.Join(rows.Err(), rows.Close()); err != nil {
-			return err
+			if err = errors.Join(rows.Err(), rows.Close()); err != nil {
+				return err
+			}
+
 		}
 		// Close readers before flushing writes: the publisher must also work with
 		// a single SQL connection and may not hold a read cursor across its tx.

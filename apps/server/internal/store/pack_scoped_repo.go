@@ -392,10 +392,31 @@ func (r *Repository) persistScopedParse(ctx context.Context, p ScopedParse) erro
 		}
 		return id, err
 	}
-	for _, d := range p.Definitions {
-		if err := r.persistScopedDefinition(ctx, p.PackID, p.RunID, d, ensureReferenceKey); err != nil {
+	for i := 0; i < len(p.Definitions); {
+		end := i
+		bytes := 0
+		for end < len(p.Definitions) && end-i < parseWriteBatchSize {
+			d := p.Definitions[end]
+			if d.Kind != "item_model" && d.Kind != "block_model" && d.Kind != "texture" {
+				break
+			}
+			bytes += len(d.Payload) + len(d.Diagnostics)
+			if bytes > 2<<20 {
+				break
+			}
+			end++
+		}
+		if end-i > 1 {
+			if err := r.persistAssetBatch(ctx, p.PackID, p.RunID, p.Definitions[i:end]); err != nil {
+				return err
+			}
+			i = end
+			continue
+		}
+		if err := r.persistScopedDefinition(ctx, p.PackID, p.RunID, p.Definitions[i], ensureReferenceKey); err != nil {
 			return err
 		}
+		i++
 	}
 	kinds := map[string][2]int{}
 	for _, d := range p.Definitions {
@@ -424,13 +445,9 @@ func (r *Repository) persistScopedParse(ctx context.Context, p ScopedParse) erro
 	return nil
 }
 
-func (r *Repository) PersistScopedDefinition(ctx context.Context, packID, runID string, d ScopedDefinition) error {
-	return r.persistScopedDefinition(ctx, packID, runID, d, r.ensureContentKey)
-}
-
-func (r *Repository) persistScopedDefinition(ctx context.Context, packID, runID string, d ScopedDefinition, ensureReferenceKey func(context.Context, string, string, string, string) (string, error)) error {
+func normalizedDefinition(d ScopedDefinition) (ScopedDefinition, error) {
 	if d.ID == "" || d.KeyID == "" || d.ResourceKey == "" {
-		return ErrInvalidArgument
+		return d, ErrInvalidArgument
 	}
 	if d.ParseStatus == "" {
 		d.ParseStatus = "parsed"
@@ -438,14 +455,50 @@ func (r *Repository) persistScopedDefinition(ctx context.Context, packID, runID 
 	if d.RuntimeStatus == "" {
 		d.RuntimeStatus = "static"
 	}
-	diag := d.Diagnostics
-	if len(diag) == 0 {
-		diag = json.RawMessage(`{}`)
+	if len(d.Diagnostics) == 0 {
+		d.Diagnostics = json.RawMessage(`{}`)
+	}
+	return d, nil
+}
+
+// Only adjacent asset definitions have no term or tag reference side effects.
+// Keep each table in source order and all writes in the original parse tx.
+func (r *Repository) persistAssetBatch(ctx context.Context, pack, run string, batch []ScopedDefinition) error {
+	keys, definitions, assets := make([]any, 0, len(batch)*5), make([]any, 0, len(batch)*10), make([]any, 0, len(batch)*4)
+	for _, item := range batch {
+		d, err := normalizedDefinition(item)
+		if err != nil {
+			return err
+		}
+		keys = append(keys, pack, d.KeyID, d.Kind, d.Registry, d.ResourceKey)
+		definitions = append(definitions, pack, d.ID, d.KeyID, run, d.InputNo, d.ArchivePath, string(d.Payload), d.ParseStatus, d.RuntimeStatus, string(d.Diagnostics))
+		assets = append(assets, pack, d.ID, d.Kind, d.ParseStatus)
+	}
+	if _, err := r.execPrepared(ctx, `INSERT OR IGNORE INTO content_keys(pack_id,id,kind,registry,resource_key,qualifier) VALUES `+parseWriteValues(`(?,?,?,?,?,'')`, len(batch)), keys...); err != nil {
+		return fmt.Errorf("create content keys: %w", err)
+	}
+	if _, err := r.execPrepared(ctx, `INSERT INTO content_definitions(pack_id,id,key_id,run_id,input_no,archive_path,fragment_key,raw_text,parse_status,runtime_status,diagnostics) VALUES `+parseWriteValues(`(?,?,?,?,?,?,'',?,?,?,?)`, len(batch)), definitions...); err != nil {
+		return fmt.Errorf("create content definitions: %w", err)
+	}
+	if _, err := r.execPrepared(ctx, `INSERT INTO asset_definitions(pack_id,definition_id,form,support_status,reason) VALUES `+parseWriteValues(`(?,?,?,?,'')`, len(batch)), assets...); err != nil {
+		return fmt.Errorf("create asset definitions: %w", err)
+	}
+	return nil
+}
+
+func (r *Repository) PersistScopedDefinition(ctx context.Context, packID, runID string, d ScopedDefinition) error {
+	return r.persistScopedDefinition(ctx, packID, runID, d, r.ensureContentKey)
+}
+
+func (r *Repository) persistScopedDefinition(ctx context.Context, packID, runID string, d ScopedDefinition, ensureReferenceKey func(context.Context, string, string, string, string) (string, error)) error {
+	d, err := normalizedDefinition(d)
+	if err != nil {
+		return err
 	}
 	if _, err := r.execPrepared(ctx, `INSERT OR IGNORE INTO content_keys(pack_id,id,kind,registry,resource_key,qualifier) VALUES(?,?,?,?,?,?)`, packID, d.KeyID, d.Kind, d.Registry, d.ResourceKey, ""); err != nil {
 		return fmt.Errorf("create content key: %w", err)
 	}
-	if _, err := r.execPrepared(ctx, `INSERT INTO content_definitions(pack_id,id,key_id,run_id,input_no,archive_path,fragment_key,raw_text,parse_status,runtime_status,diagnostics) VALUES(?,?,?,?,?,?,?,?,?,?,?)`, packID, d.ID, d.KeyID, runID, d.InputNo, d.ArchivePath, "", string(d.Payload), d.ParseStatus, d.RuntimeStatus, string(diag)); err != nil {
+	if _, err := r.execPrepared(ctx, `INSERT INTO content_definitions(pack_id,id,key_id,run_id,input_no,archive_path,fragment_key,raw_text,parse_status,runtime_status,diagnostics) VALUES(?,?,?,?,?,?,?,?,?,?,?)`, packID, d.ID, d.KeyID, runID, d.InputNo, d.ArchivePath, "", string(d.Payload), d.ParseStatus, d.RuntimeStatus, string(d.Diagnostics)); err != nil {
 		return fmt.Errorf("create content definition: %w", err)
 	}
 	switch d.Kind {

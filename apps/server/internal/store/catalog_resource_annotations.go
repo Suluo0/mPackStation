@@ -56,8 +56,8 @@ func (r *Repository) ReadCatalogAnnotations(ctx context.Context, pack, generatio
 		if e != nil {
 			return e
 		}
-		var kind, registry string
-		e = tx.db.QueryRowContext(ctx, `SELECT kind,registry FROM catalog_query_entries WHERE pack_id=? AND generation_id=? AND key_id=?`, pack, g.id, key).Scan(&kind, &registry)
+		var kind, registry, owner string
+		e = tx.db.QueryRowContext(ctx, `SELECT kind,registry,COALESCE(term_owner,generation_id) FROM catalog_query_entries WHERE pack_id=? AND generation_id=? AND key_id=?`, pack, g.id, key).Scan(&kind, &registry, &owner)
 		if e == sql.ErrNoRows {
 			return ErrCatalogKeyNotFound
 		}
@@ -67,12 +67,12 @@ func (r *Repository) ReadCatalogAnnotations(ctx context.Context, pack, generatio
 		result.CatalogGenerationView = CatalogGenerationView{Generation: g.id, Stale: g.stale, Completeness: g.completeness}
 		result.KeyID, result.View, result.Limit = key, view, limit
 		if view == "names" {
-			e = tx.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM catalog_query_terms WHERE pack_id=? AND generation_id=? AND key_id=? AND role='name'`, pack, g.id, key).Scan(&result.Total)
+			e = tx.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM catalog_query_terms WHERE pack_id=? AND generation_id=? AND key_id=? AND role='name'`, pack, owner, key).Scan(&result.Total)
 			if e != nil {
 				return e
 			}
 			query := `SELECT locale,value,source_name FROM catalog_query_terms WHERE pack_id=? AND generation_id=? AND key_id=? AND role='name'`
-			args := []any{pack, g.id, key}
+			args := []any{pack, owner, key}
 			if cursor != "" {
 				query += ` AND locale>?`
 				args = append(args, position.Last)
