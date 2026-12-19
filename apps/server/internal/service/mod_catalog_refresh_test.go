@@ -91,6 +91,11 @@ func (f *modCatalogFixture) add(t *testing.T, name string) string {
 		"assets/" + name + "/models/item/anchor.json": []byte(`{"parent":"minecraft:item/generated"}`),
 		"assets/" + name + "/lang/en_us.json":         []byte(`{"item.` + name + `.anchor":"Known Item"}`),
 	})
+	return f.addJar(t, name, jar)
+}
+
+func (f *modCatalogFixture) addJar(t *testing.T, name string, jar []byte) string {
+	t.Helper()
 	path := "mods/" + name + ".jar"
 	if err := os.WriteFile(filepath.Join(f.instance, filepath.FromSlash(path)), jar, 0o600); err != nil {
 		t.Fatal(err)
@@ -103,6 +108,43 @@ func (f *modCatalogFixture) add(t *testing.T, name string) string {
 		t.Fatal(err)
 	}
 	return mod.ID
+}
+
+func TestConditionalRecipeRemainsPendingWithoutASelectedDefinition(t *testing.T) {
+	f := newModCatalogFixture(t, false)
+	ctx := t.Context()
+	const id = "demo:conditional_wire"
+	mod := f.addJar(t, "demo", libraryTestJar(t, map[string][]byte{
+		"fabric.mod.json": []byte(`{"id":"demo","version":"1"}`),
+		"data/demo/recipe/conditional_wire.json": []byte(`{
+			"neoforge:conditions":[{"type":"demo:compat_loaded"}],
+			"type":"minecraft:crafting_shaped","key":{"C":{"item":"demo:metal"}},
+			"pattern":["CC"],"result":{"id":"demo:wire","count":16}
+		}`),
+	}))
+	for _, source := range []string{f.alphaID, f.bravoID, mod} {
+		if _, err := f.app.ParseModContentSync(ctx, f.packID, source); err != nil {
+			t.Fatal(err)
+		}
+	}
+	c, err := f.app.RebuildItemCatalog(ctx, f.packID, "zh_cn", "conditional")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, r := range c.Recipes {
+		if r.ID == id {
+			t.Fatal("unverified recipe became effective", r)
+		}
+	}
+	ref, err := f.app.repo.ResolveCatalogResourceRef(ctx, f.packID, "", "recipe", "recipe", id)
+	if err != nil {
+		t.Fatal("missing pending key", err)
+	}
+	detail, err := f.app.repo.ReadCatalogResourceDetail(ctx, f.packID, ref.Generation, ref.KeyID, "zh_cn")
+	if err != nil || detail.Resource.Availability != "pending" || detail.Resource.DefinitionID != "" ||
+		detail.DefinitionState != nil || detail.Recipe != nil || len(detail.Resource.Relations) != 0 {
+		t.Fatalf("expected pending key without a winner or relations: %+v, %v", detail, err)
+	}
 }
 
 func (f *modCatalogFixture) run(t *testing.T, kind task.Kind) {

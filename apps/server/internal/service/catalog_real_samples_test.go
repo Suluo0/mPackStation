@@ -15,6 +15,7 @@ import (
 	"testing"
 
 	"github.com/Suluo0/mPackStation/modules/resourcefs"
+	"mpackstation/internal/catalogrecipe"
 )
 
 // Compare the selected archives, the assembled catalog and the actual pinned
@@ -38,15 +39,42 @@ func verifyKindlingSamples(t *testing.T, ctx context.Context, a *API, pack strin
 	for _, r := range c.Recipes {
 		recipes[r.ID] = r
 	}
-	for _, sample := range []struct{ id, status string }{
-		{"mekanism:steel_casing", "parsed"},
-		{"ae2:special/facade", "unsupported"},
-		{"modern_industrialization:compat/ae2/craft/me_wire_direct", "partial"},
+	for _, sample := range []struct{ id, status, runtimeStatus string }{
+		{"mekanism:steel_casing", "parsed", "static"},
+		{"ae2:special/facade", "unsupported", "dynamic"},
+		{"modern_industrialization:compat/ae2/craft/me_wire_direct", "partial", "pending"},
 	} {
 		id := sample.id
 		source, name, _ := strings.Cut(id, ":")
 		original := read(source, "data/"+source+"/recipe/"+name+".json")
 		r, ok := recipes[id]
+		ref, err := a.repo.ResolveCatalogResourceRef(ctx, pack, "", "recipe", "recipe", id)
+		if err != nil {
+			t.Errorf("%s key: %v", id, err)
+			continue
+		}
+		detail, err := a.repo.ReadCatalogResourceDetail(ctx, pack, ref.Generation, ref.KeyID, "zh_cn")
+		if err != nil {
+			t.Errorf("%s detail: %v", id, err)
+			continue
+		}
+		if sample.runtimeStatus == "pending" {
+			// A readable layout does not establish that the loader condition
+			// holds. The published key must survive without a selected recipe.
+			raw, err := catalogrecipe.Parse(original)
+			if err != nil || raw.Status != sample.status || !bytes.Contains(original, []byte(`"modern_industrialization:ae_compat_loaded"`)) ||
+				!slices.ContainsFunc(raw.References, func(r catalogrecipe.Reference) bool {
+					return r.Role == "output" && r.ID == "modern_industrialization:me_wire" && r.Count == 16
+				}) {
+				t.Errorf("conditional source %s: %v %+v", id, err, raw)
+			}
+			if ok || detail.Resource.Availability != "pending" || detail.Resource.DefinitionID != "" || detail.DefinitionState != nil ||
+				detail.Recipe != nil || len(detail.Resource.Relations) != 0 {
+				t.Errorf("condition projected as a winner or lost: %s selected=%t detail=%+v", id, ok, detail)
+			}
+			t.Logf("sample=%s sha256=%x raw_status=%s raw_refs=%d selected=%t availability=%s", id, sha256.Sum256(original), raw.Status, len(raw.References), ok, detail.Resource.Availability)
+			continue
+		}
 		if !ok {
 			t.Errorf("missing %s", id)
 			continue
@@ -58,14 +86,8 @@ func verifyKindlingSamples(t *testing.T, ctx context.Context, a *API, pack strin
 		if r.Status != sample.status || (r.Type == "ae2:facade" && len(r.Refs) != 0) {
 			t.Errorf("unexpected static interpretation %s: %s %d", id, r.Status, len(r.Refs))
 		}
-		ref, err := a.repo.ResolveCatalogResourceRef(ctx, pack, "", "recipe", "recipe", id)
-		if err != nil {
-			t.Errorf("%s key: %v", id, err)
-			continue
-		}
-		detail, err := a.repo.ReadCatalogResourceDetail(ctx, pack, ref.Generation, ref.KeyID, "zh_cn")
-		if err != nil || detail.Recipe == nil || detail.Recipe.ParseStatus != r.Status {
-			t.Errorf("%s detail: %v %+v", id, err, detail.Recipe)
+		if detail.Recipe == nil || detail.Recipe.ParseStatus != r.Status || detail.DefinitionState == nil || detail.DefinitionState.RuntimeStatus != sample.runtimeStatus {
+			t.Errorf("%s detail: %+v %+v", id, detail.Recipe, detail.DefinitionState)
 			continue
 		}
 		t.Logf("sample=%s sha256=%x status=%s refs=%d selected=%+v availability=%s", id, sha256.Sum256(original), r.Status, len(r.Refs), detail.DefinitionState, detail.Resource.Availability)
